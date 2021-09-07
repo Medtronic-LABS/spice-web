@@ -1,1 +1,21 @@
+@import './styles/variables';
+
+.btn {
+  font-size: 0.875rem;
+  padding: 0.625rem 0.75rem;
+  width: 100%;
+  border-radius: 0.187rem;
+  &:focus {
+    box-shadow: none;
+  }
+}
+
 // SCSS
+
+.link-text {
+  color: $link-text-color;
+}
+
+.fs-1dot5 {
+  font-size: 1.5rem;
+}

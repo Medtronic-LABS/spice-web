@@ -1,0 +1,69 @@
+:root {
+  // text
+  --primary-title-text-color: #001e46;
+
+  // primary btn
+  --primary-btn-background: #178acb;
+  --primary-btn-hover-background: #0e71b0;
+  --primary-btn-active-background: #004b87;
+  --primary-btn-text-color: #fff;
+  --primary-btn-hover-text-color: #fff;
+  --primary-btn-active-text-color: #fff;
+  --primary-btn-outline: #004b87;
+
+  // secondary-btn
+  --secondary-btn-background: #fff;
+  --secondary-btn-hover-background: #fff;
+  --secondary-btn-active-background: #004b87;
+  --secondary-btn-text-color: #0085ca;
+  --secondary-btn-active-text-color: #fff;
+  --secondary-btn-border-color: #0085ca;
+  --secondary-btn-active-border-color: #004b87;
+
+  // btn
+  --disabled-btn-color: #b1b3b3;
+
+  // checkbox
+  --checkbox-selection-color: #178acb;
+}
+
+.primary-btn {
+  background-color: var(--primary-btn-background);
+  color: var(--primary-btn-text-color);
+  &:hover {
+    background-color: var(--primary-btn-hover-background);
+    color: var(--primary-btn-hover-text-color);
+  }
+  &:active {
+    background-color: var(--primary-btn-active-background);
+    color: var(--primary-btn-active-text-color);
+  }
+  &:disabled {
+    background-color: var(--disabled-btn-color);
+  }
+  &:focus {
+    border: 1px solid var(--primary-btn-outline);
+  }
+}
+
+.secondary-btn {
+  background-color: var(--secondary-btn-background);
+  color: var(--secondary-btn-text-color);
+  border: 1px solid var(--secondary-btn-border-color);
+  &:hover {
+    background-color: var(--secondary-btn-hover-background);
+  }
+  &:active {
+    background-color: var(--secondary-btn-active-background);
+    color: var(--secondary-btn-active-text-color);
+    border-color: var(--secondary-btn-active-border-color);
+  }
+  &:disabled {
+    border-color: var(--disabled-btn-color);
+    color: var(--disabled-btn-color);
+  }
+}
+
+.primary-title {
+  color: var(--primary-title-text-color);
+}
