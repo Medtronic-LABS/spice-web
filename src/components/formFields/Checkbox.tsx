@@ -1,4 +1,4 @@
-import React, { RefObject, useCallback, useRef } from 'react';
+import React, { useCallback, useRef } from 'react';
 import styles from './Checkbox.module.scss';
 
 interface ICheckboxProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -8,6 +8,7 @@ interface ICheckboxProps extends React.InputHTMLAttributes<HTMLInputElement> {
 const Checkbox = ({ label, ...inputProps }: ICheckboxProps) => {
   const checkboxRef = useRef<HTMLInputElement>(null);
   const onKeyPress = useCallback((e: React.KeyboardEvent) => {
+    e.preventDefault();
     e.stopPropagation();
     if (e.key === 'Enter') {
       checkboxRef.current?.click();

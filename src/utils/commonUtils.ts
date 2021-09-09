@@ -1,0 +1,33 @@
+import crypto from 'crypto';
+
+import APPCONSTANTS from '../constants/appConstants';
+
+const getEncryptionKey = () => {
+  return crypto.pbkdf2Sync(
+    process.env.REACT_APP_CRYPTR_SECRET_KEY as string,
+    APPCONSTANTS.ENCRYPTION.SALT,
+    APPCONSTANTS.ENCRYPTION.ITERATION,
+    APPCONSTANTS.ENCRYPTION.KEYLEN,
+    APPCONSTANTS.ENCRYPTION.DIGEST
+  );
+};
+
+export const decryptData = (password: string) => {
+  const key = getEncryptionKey();
+  const decipher = crypto.createDecipheriv(
+    APPCONSTANTS.ENCRYPTION.ALGM,
+    key,
+    APPCONSTANTS.ENCRYPTION.IV
+  );
+  return decipher.update(password, 'base64', 'utf8');
+};
+
+export const encryptData = (value: string) => {
+  const key = getEncryptionKey();
+  const cipher = crypto.createCipheriv(
+    APPCONSTANTS.ENCRYPTION.ALGM,
+    key,
+    APPCONSTANTS.ENCRYPTION.IV
+  );
+  return cipher.update(value, 'utf8', 'base64') + cipher.final('base64');
+};

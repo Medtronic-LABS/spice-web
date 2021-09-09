@@ -1,5 +1,7 @@
 import React from 'react';
 import { Field, Form } from 'react-final-form';
+import { Dispatch } from 'redux';
+import { connect } from 'react-redux';
 
 import logo from '../../assets/images/logo.png';
 import TextInput from '../../components/formFields/TextInput';
@@ -9,9 +11,51 @@ import {
   required,
   validateEmail
 } from '../../utils/validation';
+import { loginRequest } from '../../store/user/actions';
+import { AppState } from '../../store/rootReducer';
+import localStorageServices from '../../global/localStorageServices';
+import { decryptData } from '../../utils/commonUtils';
+import APPCONSTANTS from '../../constants/appConstants';
 import styles from './Authentication.module.scss';
 
-export default class Login extends React.Component {
+interface IStateProps {
+  loggingIn: boolean;
+}
+
+interface IDispatchProps {
+  loginRequest: (
+    username: string,
+    password: string,
+    rememberMe: boolean
+  ) => void;
+}
+
+interface ILoginForm {
+  email: string;
+  password: string;
+  rememberMe: boolean;
+}
+
+type Props = IStateProps & IDispatchProps;
+
+/**
+ * Component that handles the user login
+ */
+class Login extends React.Component<Props> {
+  private initialFormValues?: ILoginForm;
+  public constructor(props: Props) {
+    super(props);
+    const username = localStorageServices.getItem(APPCONSTANTS.USERNAME);
+    const password = localStorageServices.getItem(APPCONSTANTS.PASSWORD);
+    if (username && password) {
+      this.initialFormValues = {
+        email: username,
+        password: decryptData(password),
+        rememberMe: true
+      };
+    }
+  }
+
   public render() {
     return (
       <div className={styles.loginPage}>
@@ -26,8 +70,8 @@ export default class Login extends React.Component {
             Login to your account
           </div>
           <Form
-            // tslint:disable-next-line: no-empty
-            onSubmit={() => {}}
+            onSubmit={this.onSubmit}
+            initialValues={this.initialFormValues}
             render={({ handleSubmit, valid }) => (
               <form onSubmit={handleSubmit}>
                 <Field
@@ -58,14 +102,20 @@ export default class Login extends React.Component {
                 />
                 <div className='d-flex align-items-center justify-content-between mt-1 mb-4'>
                   <div>
-                    <Checkbox label='Remember me' />
+                    <Field
+                      name='rememberMe'
+                      type='checkbox'
+                      render={({ input }) => (
+                        <Checkbox label='Remember me' {...input} />
+                      )}
+                    />
                   </div>
                   <div className={`link-text ${styles.forgotPassword}`}>
                     Forgot password?
                   </div>
                 </div>
                 <button
-                  disabled={!valid}
+                  disabled={!valid || this.props.loggingIn}
                   type='submit'
                   className='mt-2 btn primary-btn'
                 >
@@ -78,4 +128,31 @@ export default class Login extends React.Component {
       </div>
     );
   }
+
+  /**
+   * Submit handler for the login form
+   * @param { email: string; password: string; } param0
+   */
+  private onSubmit = ({
+    email,
+    password,
+    rememberMe = false
+  }: {
+    email: string;
+    password: string;
+    rememberMe: boolean;
+  }) => {
+    this.props.loginRequest(email, password, rememberMe);
+  };
 }
+
+const mapStateToProps = (state: AppState): IStateProps => ({
+  loggingIn: state.user.loggingIn
+});
+
+const mapDispatchToProps = (dispatch: Dispatch): IDispatchProps => ({
+  loginRequest: (username: string, password: string, rememberMe: boolean) =>
+    dispatch(loginRequest(username, password, rememberMe))
+});
+
+export default connect(mapStateToProps, mapDispatchToProps)(Login);

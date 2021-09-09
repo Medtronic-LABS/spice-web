@@ -7,6 +7,9 @@ import './index.scss';
 import App from './App';
 import store from './store';
 import * as serviceWorker from './serviceWorker';
+import { setupInterceptors } from './global/interceptors';
+
+setupInterceptors(store);
 
 ReactDOM.render(
   <React.StrictMode>
