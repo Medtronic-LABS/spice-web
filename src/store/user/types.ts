@@ -1,4 +1,11 @@
-import { LOGIN_REQUEST, LOGIN_SUCCESS, LOGIN_FAILURE } from './actionTypes';
+import {
+  LOGIN_REQUEST,
+  LOGIN_SUCCESS,
+  LOGIN_FAILURE,
+  LOGOUT_REQUEST,
+  LOGOUT_SUCCESS,
+  LOGOUT_FAILURE
+} from './actionTypes';
 
 export interface IUser {
   userId: string;
@@ -10,6 +17,7 @@ export interface IUser {
 export interface IUserState {
   isLoggedIn: boolean;
   loggingIn: boolean;
+  loggingOut: boolean;
   user: IUser;
   error: string | null;
 }
@@ -37,4 +45,22 @@ export interface ILoginFailure {
   payload: ILoginFailurePayload;
 }
 
-export type UserActions = ILoginRequest | ILoginSuccess | ILoginFailure;
+export interface ILogoutRequest {
+  type: typeof LOGOUT_REQUEST;
+}
+
+export interface ILogoutSuccess {
+  type: typeof LOGOUT_SUCCESS;
+}
+
+export interface ILogoutFailure {
+  type: typeof LOGOUT_FAILURE;
+}
+
+export type UserActions =
+  | ILoginRequest
+  | ILoginSuccess
+  | ILoginFailure
+  | ILogoutRequest
+  | ILogoutSuccess
+  | ILogoutFailure;

@@ -2,8 +2,13 @@ import { SagaIterator } from 'redux-saga';
 import { all, call, put, takeLatest } from 'redux-saga/effects';
 import crypto from 'crypto';
 
-import { loginFailure, loginSuccess } from './actions';
-import { LOGIN_REQUEST } from './actionTypes';
+import {
+  loginFailure,
+  loginSuccess,
+  logoutFailure,
+  logoutSuccess
+} from './actions';
+import { LOGIN_REQUEST, LOGOUT_REQUEST } from './actionTypes';
 import { ILoginRequest } from './types';
 import * as userService from '../../services/userAPI';
 import APPCONSTANTS from '../../constants/appConstants';
@@ -44,6 +49,17 @@ function* login({
   }
 }
 
+function* logout(): SagaIterator {
+  try {
+    yield call(userService.logout);
+    sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
+    yield put(logoutSuccess());
+  } catch (e) {
+    sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
+    yield put(logoutFailure());
+  }
+}
+
 function updateRememberMe(
   username: string,
   password: string,
@@ -74,6 +90,7 @@ function updateRememberMe(
 */
 function* userSaga() {
   yield all([takeLatest(LOGIN_REQUEST, login)]);
+  yield all([takeLatest(LOGOUT_REQUEST, logout)]);
 }
 
 export default userSaga;

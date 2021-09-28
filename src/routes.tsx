@@ -6,6 +6,7 @@ import Home from './containers/home/Home';
 import Login from './containers/authentication/Login';
 import Todo from './containers/todo/Todo';
 import { getIsLoggedInSelector } from './store/user/selectors';
+import Region from './containers/region/Region';
 
 const protectedRoutes: any = [
   {
@@ -17,6 +18,11 @@ const protectedRoutes: any = [
     path: PROTECTED_ROUTES.todo,
     exact: true,
     component: Todo
+  },
+  {
+    path: PROTECTED_ROUTES.region,
+    exact: true,
+    component: Region
   }
 ];
 
@@ -42,7 +48,7 @@ export const AppRoutes = () => {
           )}
         />
       ))}
-      <Redirect exact={true} to={PROTECTED_ROUTES.home} />
+      <Redirect exact={true} to={PROTECTED_ROUTES.region} />
     </Switch>
   ) : (
     <Switch>

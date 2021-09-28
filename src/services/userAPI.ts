@@ -6,3 +6,9 @@ export const login = (username: string, password: string) =>
     url: '/login',
     data: { username, password }
   });
+
+export const logout = () =>
+  axios({
+    method: 'POST',
+    url: '/logout'
+  });

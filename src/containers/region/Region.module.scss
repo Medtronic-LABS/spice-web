@@ -1,0 +1,43 @@
+@import '../../styles/variables';
+
+.regionContainer {
+  background-color: $primary-background;
+  min-height: 100%;
+  .regionsList {
+    padding: 1.5rem 4vw 1.5rem;
+    .regionListWrapper {
+      max-width: 1280px;
+    }
+    .regionHeader {
+      margin-bottom: 0.5625rem;
+      .regionTitle {
+        margin-top: 1.6875rem;
+        margin-bottom: 0.531rem;
+        padding: 0 0.781rem;
+      }
+      .createNewButton {
+        border: none;
+        border-radius: 0.25rem;
+        font-size: 0.875rem;
+        padding: 0.625rem 0.75rem;
+        &::after {
+          display: none;
+        }
+      }
+      .createNewButton :matches(.show) {
+        img {
+          transform: rotate(180deg);
+        }
+      }
+    }
+    .regionWrapper {
+      padding-top: 0.781rem;
+      padding-bottom: 0.781rem;
+      max-width: 700px;
+    }
+    .loadMoreBtn {
+      max-width: 8.75rem;
+      font-size: 0.875rem;
+    }
+  }
+}

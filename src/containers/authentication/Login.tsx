@@ -100,7 +100,7 @@ class Login extends React.Component<Props> {
                     />
                   )}
                 />
-                <div className='d-flex align-items-center justify-content-between mt-1 mb-4'>
+                <div className='d-flex align-items-center justify-content-between mt-1'>
                   <div>
                     <Field
                       name='rememberMe'

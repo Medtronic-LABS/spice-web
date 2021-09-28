@@ -1,5 +1,7 @@
 $primary: #8208d4;
 $white: #fff;
+$navy-blue: #071e43;
+$blue-grey: #637e93;
 
 // Input field variables
 $field-label-color: #53565a;
@@ -17,3 +19,13 @@ $primary-background: #f1f9fd;
 
 // loader
 $loader-color: #178acb;
+
+// dropdown
+$dropdown-toggler-light-hover-color: #f2f9fc;
+$dropdown-item-hover-background-color: #f8f9fb;
+$dropdown-item-hover-color: #178acb;
+$dropdown-border-color: rgba(2, 31, 69, 0.25);
+$dropdown-box-shadow: rgba(0, 0, 0, 0.15);
+
+// header height
+$app-navbar-height: 4.125rem;

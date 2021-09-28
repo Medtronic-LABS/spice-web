@@ -1,0 +1,46 @@
+@import '../../styles/variables';
+
+$placeholder-color: #b1b3b3;
+$searchbar-color: #b1b3b3;
+
+.searchbarContainer {
+  position: relative;
+  width: 12.5rem;
+  .searchbar {
+    padding: 0.5625rem 1.75rem;
+    border: none;
+    border-bottom: 1px solid $searchbar-color;
+    background: transparent;
+    outline: none;
+    width: 100%;
+    font-size: 0.875rem;
+    &:focus {
+      border-color: $field-focus-border-color;
+      & + img {
+        filter: none;
+      }
+    }
+    &::-webkit-input-placeholder {
+      /* Edge */
+      color: $placeholder-color;
+    }
+
+    &:-ms-input-placeholder {
+      /* Internet Explorer 10-11 */
+      color: $placeholder-color;
+    }
+
+    &::placeholder {
+      color: $placeholder-color;
+    }
+  }
+  img {
+    position: absolute;
+    left: 0.5rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    filter: brightness(1.99);
+  }
+}

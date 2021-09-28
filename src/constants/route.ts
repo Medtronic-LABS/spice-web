@@ -4,5 +4,6 @@ export const PUBLIC_ROUTES = {
 
 export const PROTECTED_ROUTES = {
   home: '/home',
-  todo: '/todo'
+  todo: '/todo',
+  region: '/region'
 };

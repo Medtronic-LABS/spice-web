@@ -1,3 +1,42 @@
-.link {
-  color: rgb(255, 0, 200);
+@import '../../styles/variables';
+
+$user-logo-background: linear-gradient(180deg, #b382f1 0%, #a56fea 100%);
+$user-options-hover-background-color: #f2f9fc;
+$dropdown-item-hover-background: #f8f9fb;
+
+.appNavbar {
+  height: $app-navbar-height;
+  padding-top: 0.1875rem;
+  padding-bottom: 0.1875rem;
+  .userOptions {
+    border-radius: 0.5rem;
+    &:hover {
+      background-color: $user-options-hover-background-color;
+    }
+    .userLogo {
+      background: $user-logo-background;
+      border-radius: 50%;
+      width: 2.25rem;
+      height: 2.25rem;
+      color: $white;
+    }
+  }
+  .navbarDropdown {
+    .navbarDropdownItem {
+      &:hover {
+        .iconWrapper {
+          img {
+            filter: none;
+          }
+        }
+      }
+      .iconWrapper {
+        width: 2rem;
+        height: 2rem;
+        img {
+          filter: brightness(0.3);
+        }
+      }
+    }
+  }
 }
