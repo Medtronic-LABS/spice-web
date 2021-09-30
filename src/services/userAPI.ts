@@ -12,3 +12,9 @@ export const logout = () =>
     method: 'POST',
     url: '/logout'
   });
+
+export const forgotPassword = (reqObj: object) => axios({
+  method: 'post',
+  url: '/user/forgot-password',
+  data: reqObj
+});

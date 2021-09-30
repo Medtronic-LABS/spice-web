@@ -5,6 +5,7 @@ import { PROTECTED_ROUTES, PUBLIC_ROUTES } from './constants/route';
 import Home from './containers/home/Home';
 import Login from './containers/authentication/Login';
 import Todo from './containers/todo/Todo';
+import ForgotPassword from './containers/authentication/ForgotPassword';
 import { getIsLoggedInSelector } from './store/user/selectors';
 import Region from './containers/region/Region';
 
@@ -31,6 +32,11 @@ const publicRoutes = [
     path: PUBLIC_ROUTES.login,
     exact: true,
     component: Login
+  },
+  {
+    path: '/forgot-password',
+    exact: true,
+    component: ForgotPassword
   }
 ];
 

@@ -2,8 +2,9 @@ import React from 'react';
 import { Field, Form } from 'react-final-form';
 import { Dispatch } from 'redux';
 import { connect } from 'react-redux';
+import { Link } from 'react-router-dom';
 
-import logo from '../../assets/images/logo.png';
+import logo from '../../assets/images/app-logo.jpg';
 import TextInput from '../../components/formFields/TextInput';
 import Checkbox from '../../components/formFields/Checkbox';
 import {
@@ -17,6 +18,7 @@ import localStorageServices from '../../global/localStorageServices';
 import { decryptData } from '../../utils/commonUtils';
 import APPCONSTANTS from '../../constants/appConstants';
 import styles from './Authentication.module.scss';
+import { PUBLIC_ROUTES } from '../../constants/route';
 
 interface IStateProps {
   loggingIn: boolean;
@@ -111,13 +113,13 @@ class Login extends React.Component<Props> {
                     />
                   </div>
                   <div className={`link-text ${styles.forgotPassword}`}>
-                    Forgot password?
+                    <Link to={PUBLIC_ROUTES.forgotPassword}>Forgot password?</Link>
                   </div>
                 </div>
                 <button
                   disabled={!valid || this.props.loggingIn}
                   type='submit'
-                  className='mt-2 btn primary-btn'
+                  className='mt-2 btn primary-btn w-100'
                 >
                   Login
                 </button>

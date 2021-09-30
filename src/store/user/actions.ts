@@ -1,4 +1,4 @@
-import * as ACTION_TYPES from './actionTypes';
+import * as USERTYPES from './actionTypes';
 import {
   ILoginSuccessPayload,
   ILoginFailurePayload,
@@ -7,7 +7,8 @@ import {
   ILoginFailure,
   ILogoutRequest,
   ILogoutSuccess,
-  ILogoutFailure
+  ILogoutFailure,
+  IForgotPasswordReq, IForgotPasswordSuccess, IForgotPasswordFailure
 } from './types';
 
 export const loginRequest = (
@@ -15,30 +16,47 @@ export const loginRequest = (
   password: string,
   rememberMe: boolean
 ): ILoginRequest => ({
-  type: ACTION_TYPES.LOGIN_REQUEST,
+  type: USERTYPES.LOGIN_REQUEST,
   username,
   password,
   rememberMe
 });
 
 export const loginSuccess = (payload: ILoginSuccessPayload): ILoginSuccess => ({
-  type: ACTION_TYPES.LOGIN_SUCCESS,
+  type: USERTYPES.LOGIN_SUCCESS,
   payload
 });
 
 export const loginFailure = (payload: ILoginFailurePayload): ILoginFailure => ({
-  type: ACTION_TYPES.LOGIN_FAILURE,
+  type: USERTYPES.LOGIN_FAILURE,
   payload
 });
 
 export const logoutRequest = (): ILogoutRequest => ({
-  type: ACTION_TYPES.LOGOUT_REQUEST
+  type: USERTYPES.LOGOUT_REQUEST
 });
 
 export const logoutSuccess = (): ILogoutSuccess => ({
-  type: ACTION_TYPES.LOGOUT_SUCCESS
+  type: USERTYPES.LOGOUT_SUCCESS
 });
 
 export const logoutFailure = (): ILogoutFailure => ({
-  type: ACTION_TYPES.LOGOUT_FAILURE
+  type: USERTYPES.LOGOUT_FAILURE
+});
+
+export const forgotPasswordRequest = (
+  { email, successCB }: { email: string, successCB: () => void }
+): IForgotPasswordReq => ({
+  type: USERTYPES.USER_FORGOT_PASSWORD_REQUEST,
+  email,
+  successCB
+});
+
+export const forgotPasswordSuccess = (): IForgotPasswordSuccess => ({
+  type: USERTYPES.USER_FORGOT_PASSWORD_SUCCESS
+});
+
+export const forgotPasswordFail = (error: any): IForgotPasswordFailure => ({
+  type: USERTYPES.USER_FORGOT_PASSWORD_FAIL,
+  error
 });

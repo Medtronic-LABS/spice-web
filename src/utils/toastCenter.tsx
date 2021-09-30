@@ -9,12 +9,13 @@ import InfoIcon from '../assets/images/Info-blue.svg';
  * @param brief short message
  * @param body description
  */
-export const warning = (brief: string, body?: string) => {
+export const error = (brief: string, body?: string) => {
   toast.warning(messageFormatter(brief, body), {
     icon: <img src={WarningIcon} alt='' />,
     closeButton: false,
     hideProgressBar: true,
-    position: toast.POSITION.BOTTOM_RIGHT
+    position: toast.POSITION.BOTTOM_RIGHT,
+    autoClose: false
   });
 };
 
@@ -46,6 +47,7 @@ export const info = (brief: string, body?: string) => {
   });
 };
 
+
 /**
  * Formats the message strings into JSX elements and applies styles
  * @param brief short message
@@ -61,6 +63,6 @@ const messageFormatter = (brief: string, body?: string) => {
   );
 };
 
-const toastCenter = { info, success, warning };
+const toastCenter = { info, success, error };
 
 export default toastCenter;

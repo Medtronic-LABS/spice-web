@@ -1,6 +1,6 @@
 import APPCONSTANTS from '../../constants/appConstants';
 import sessionStorageServices from '../../global/sessionStorageServices';
-import * as ACTION_TYPES from './actionTypes';
+import * as USERTYPES from './actionTypes';
 
 import { UserActions, IUserState } from './types';
 
@@ -14,17 +14,20 @@ const initialState: IUserState = {
     lastName: '',
     userId: ''
   },
-  error: null
+  error: null,
+  loading: false,
+  isPasswordSet: false,
+  email: ''
 };
 
-const todoReducer = (state = initialState, action: UserActions): IUserState => {
+const userReducer = (state = initialState, action: UserActions): IUserState => {
   switch (action.type) {
-    case ACTION_TYPES.LOGIN_REQUEST:
+    case USERTYPES.LOGIN_REQUEST:
       return {
         ...state,
         loggingIn: true
       };
-    case ACTION_TYPES.LOGIN_SUCCESS:
+    case USERTYPES.LOGIN_SUCCESS:
       return {
         ...state,
         loggingIn: false,
@@ -32,7 +35,7 @@ const todoReducer = (state = initialState, action: UserActions): IUserState => {
         user: action.payload,
         error: null
       };
-    case ACTION_TYPES.LOGIN_FAILURE:
+    case USERTYPES.LOGIN_FAILURE:
       return {
         ...state,
         loggingIn: false,
@@ -40,22 +43,33 @@ const todoReducer = (state = initialState, action: UserActions): IUserState => {
         user: initialState.user,
         error: action.payload.error
       };
-    case ACTION_TYPES.LOGOUT_REQUEST:
+    case USERTYPES.LOGOUT_REQUEST:
       return {
         ...state,
         loggingOut: true
       };
-    case ACTION_TYPES.LOGOUT_SUCCESS:
+    case USERTYPES.LOGOUT_SUCCESS:
       return {
         ...state,
         isLoggedIn: false,
         loggingOut: false
       };
-    case ACTION_TYPES.LOGOUT_FAILURE:
+    case USERTYPES.LOGOUT_FAILURE:
       return {
         ...state,
         isLoggedIn: false,
         loggingOut: false
+      };
+    case USERTYPES.USER_FORGOT_PASSWORD_REQUEST:
+      return {
+        ...state,
+        loading: true
+      };
+    case USERTYPES.USER_FORGOT_PASSWORD_SUCCESS:
+    case USERTYPES.USER_FORGOT_PASSWORD_FAIL:
+      return {
+        ...state,
+        loading: false
       };
     default:
       return {
@@ -64,4 +78,4 @@ const todoReducer = (state = initialState, action: UserActions): IUserState => {
   }
 };
 
-export default todoReducer;
+export default userReducer;

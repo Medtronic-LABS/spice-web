@@ -9,10 +9,9 @@
 }
 
 .btn {
-  font-size: 0.875rem;
-  padding: 0.625rem 0.75rem;
-  width: 100%;
-  border-radius: 0.187rem;
+  border-radius: .187rem;
+  font-size: .875rem;
+  padding: .625rem .75rem;
   &:focus {
     box-shadow: none;
   }
@@ -22,6 +21,14 @@
 
 .link-text {
   color: $link-text-color;
+}
+
+a {
+  @extend .link-text;
+  text-decoration: none;
+  &:hover {
+    @extend .link-text;
+  }
 }
 
 .fs-1dot5 {

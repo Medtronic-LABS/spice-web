@@ -1,11 +1,4 @@
-import {
-  LOGIN_REQUEST,
-  LOGIN_SUCCESS,
-  LOGIN_FAILURE,
-  LOGOUT_REQUEST,
-  LOGOUT_SUCCESS,
-  LOGOUT_FAILURE
-} from './actionTypes';
+import * as USER_TYPES from './actionTypes';
 
 export interface IUser {
   userId: string;
@@ -20,6 +13,9 @@ export interface IUserState {
   loggingOut: boolean;
   user: IUser;
   error: string | null;
+  loading: boolean;
+  isPasswordSet: boolean;
+  email: string;
 }
 
 export type ILoginSuccessPayload = IUser;
@@ -29,32 +25,47 @@ export interface ILoginFailurePayload {
 }
 
 export interface ILoginRequest {
-  type: typeof LOGIN_REQUEST;
+  type: typeof USER_TYPES.LOGIN_REQUEST;
   username: string;
   password: string;
   rememberMe: boolean;
 }
 
 export interface ILoginSuccess {
-  type: typeof LOGIN_SUCCESS;
+  type: typeof USER_TYPES.LOGIN_SUCCESS;
   payload: ILoginSuccessPayload;
 }
 
 export interface ILoginFailure {
-  type: typeof LOGIN_FAILURE;
+  type: typeof USER_TYPES.LOGIN_FAILURE;
   payload: ILoginFailurePayload;
 }
 
 export interface ILogoutRequest {
-  type: typeof LOGOUT_REQUEST;
+  type: typeof USER_TYPES.LOGOUT_REQUEST;
 }
 
 export interface ILogoutSuccess {
-  type: typeof LOGOUT_SUCCESS;
+  type: typeof USER_TYPES.LOGOUT_SUCCESS;
 }
 
 export interface ILogoutFailure {
-  type: typeof LOGOUT_FAILURE;
+  type: typeof USER_TYPES.LOGOUT_FAILURE;
+}
+
+export interface IForgotPasswordReq {
+  type: typeof USER_TYPES.USER_FORGOT_PASSWORD_REQUEST;
+  email: string;
+  successCB: () => void;
+}
+
+export interface IForgotPasswordSuccess {
+  type: typeof USER_TYPES.USER_FORGOT_PASSWORD_SUCCESS;
+}
+
+export interface IForgotPasswordFailure {
+  type: typeof USER_TYPES.USER_FORGOT_PASSWORD_FAIL;
+  error: any;
 }
 
 export type UserActions =
@@ -63,4 +74,7 @@ export type UserActions =
   | ILoginFailure
   | ILogoutRequest
   | ILogoutSuccess
-  | ILogoutFailure;
+  | ILogoutFailure
+  | IForgotPasswordReq
+  | IForgotPasswordSuccess
+  | IForgotPasswordFailure;

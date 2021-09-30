@@ -1,27 +1,37 @@
 @import '../../styles/variables';
 
 .loginPage {
-  padding: 2.875rem 1rem;
-  min-height: 100vh;
   background-color: $primary-background;
   display: flex;
   justify-content: center;
+  min-height: 100vh;
   overflow-x: hidden;
+  padding: 0 1rem 2.875rem;
   .loginFormContainer {
-    width: 100%;
     max-width: 20rem;
+    width: 100%;
     .brand {
       margin-bottom: 3.562rem;
     }
-    .loginTitle {
-      margin-bottom: 2rem;
-      line-height: 2rem;
-      font-size: 1.5rem;
-      font-weight: bold;
-    }
     .forgotPassword {
       cursor: pointer;
-      font-size: 0.875rem;
+      font-size: .875rem;
+    }
+    .loginTitle {
+      font-size: 1.5rem;
+      font-weight: bold;
+      line-height: 2rem;
+      margin-bottom: 2rem;
+    }
+    .backToLoginFooter {
+      bottom: 0;
+      color: var(--primary-btn-background);
+      cursor: pointer;
+      margin-top: 20px;
+      position: sticky;
+      text-align: center;
+      top: 100%;
+      width: 100%;
     }
   }
 }

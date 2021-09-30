@@ -2,22 +2,20 @@ import { SagaIterator } from 'redux-saga';
 import { all, call, put, takeLatest } from 'redux-saga/effects';
 import crypto from 'crypto';
 
-import {
-  loginFailure,
-  loginSuccess,
-  logoutFailure,
-  logoutSuccess
-} from './actions';
-import { LOGIN_REQUEST, LOGOUT_REQUEST } from './actionTypes';
+import { loginFailure, loginSuccess, logoutFailure,
+  logoutSuccess,
+  forgotPasswordSuccess, forgotPasswordFail } from './actions';
+import * as USERTYPES from './actionTypes';
 import { ILoginRequest } from './types';
 import * as userService from '../../services/userAPI';
 import APPCONSTANTS from '../../constants/appConstants';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import localStorageServices from '../../global/localStorageServices';
 import { encryptData } from '../../utils/commonUtils';
+import { success, error } from '../../utils/toastCenter';
 
 /*
-  Worker Saga: Fired on FETCH_TODO_REQUEST action
+  Worker Saga: Fired on LOGIN_REQUEST action
 */
 function* login({
   username,
@@ -44,7 +42,7 @@ function* login({
         userId
       })
     );
-  } catch (e) {
+  } catch (e: any) {
     yield put(loginFailure({ error: e.message }));
   }
 }
@@ -84,13 +82,28 @@ function updateRememberMe(
   }
 }
 
+export function* userForgotPassword(action: any) {
+  const { email, successCB } = action;
+  try {
+    yield call(userService.forgotPassword, { email: email.toLowerCase() });
+    yield put(forgotPasswordSuccess());
+    success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PASSWORD_RESET_EMAIL_SENT_MESSAGE);
+    successCB();
+  } catch (e: any) {
+    yield put(forgotPasswordFail(e));
+    error(APPCONSTANTS.ALERT, e.message);
+  }
+}
+
+
 /*
-  Starts worker saga on latest dispatched `FETCH_TODO_REQUEST` action.
+  Starts worker saga on latest dispatched `LOGIN_REQUEST` action.
   Allows concurrent increments.
 */
 function* userSaga() {
-  yield all([takeLatest(LOGIN_REQUEST, login)]);
-  yield all([takeLatest(LOGOUT_REQUEST, logout)]);
+  yield all([takeLatest(USERTYPES.LOGIN_REQUEST, login)]);
+  yield all([takeLatest(USERTYPES.LOGOUT_REQUEST, logout)]);
+  yield all([takeLatest(USERTYPES.USER_FORGOT_PASSWORD_REQUEST, userForgotPassword)]);
 }
 
 export default userSaga;
