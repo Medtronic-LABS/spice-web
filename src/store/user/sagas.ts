@@ -2,9 +2,8 @@ import { SagaIterator } from 'redux-saga';
 import { all, call, put, takeLatest } from 'redux-saga/effects';
 import crypto from 'crypto';
 
-import { loginFailure, loginSuccess, logoutFailure,
-  logoutSuccess,
-  forgotPasswordSuccess, forgotPasswordFail } from './actions';
+import * as userActions from './actions';
+import { IActionProps, GeneratorFunction } from '../../typings/global';
 import * as USERTYPES from './actionTypes';
 import { ILoginRequest } from './types';
 import * as userService from '../../services/userAPI';
@@ -35,7 +34,7 @@ function* login({
     sessionStorageServices.setItem(APPCONSTANTS.AUTHTOKEN, token);
     updateRememberMe(username, password, rememberMe);
     yield put(
-      loginSuccess({
+      userActions.loginSuccess({
         email,
         firstName,
         lastName,
@@ -43,7 +42,7 @@ function* login({
       })
     );
   } catch (e: any) {
-    yield put(loginFailure({ error: e.message }));
+    yield put(userActions.loginFailure({ error: e.message }));
   }
 }
 
@@ -51,10 +50,10 @@ function* logout(): SagaIterator {
   try {
     yield call(userService.logout);
     sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
-    yield put(logoutSuccess());
+    yield put(userActions.logoutSuccess());
   } catch (e) {
     sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
-    yield put(logoutFailure());
+    yield put(userActions.logoutFailure());
   }
 }
 
@@ -86,12 +85,50 @@ export function* userForgotPassword(action: any) {
   const { email, successCB } = action;
   try {
     yield call(userService.forgotPassword, { email: email.toLowerCase() });
-    yield put(forgotPasswordSuccess());
+    yield put(userActions.forgotPasswordSuccess());
     success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PASSWORD_RESET_EMAIL_SENT_MESSAGE);
     successCB();
   } catch (e: any) {
-    yield put(forgotPasswordFail(e));
     error(APPCONSTANTS.ALERT, e.message);
+    yield put(userActions.forgotPasswordFail(e));
+  }
+}
+
+export function* resetPassword(action: IActionProps) {
+  const { email, password, token, successCB } = action.data;
+  try {
+    yield call(userService.resetPasswordReq, {email, password}, token);
+    yield put(userActions.resetPasswordSuccess());
+    success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PASSWORD_SET_SUCCESS);
+    successCB();
+  } catch (e: any) {
+    yield put(userActions.resetPasswordFail(e));
+    const message = e?.message || APPCONSTANTS.PASSWORD_SET_FAILED;
+    error(APPCONSTANTS.ALERT, message);
+  }
+}
+
+export function* getUsername(action: IActionProps): GeneratorFunction {
+  const { token, successCB } = action;
+  try {
+    const userData = yield call(userService.getUsername, token);
+    yield put(userActions.getUserNameSuccess(userData.data));
+    successCB();
+  } catch (e) {
+    yield put(userActions.getUserNameFail(e));
+  }
+}
+
+export function* createPassword(action: IActionProps) {
+  const { data, id, successCB } = action;
+  try {
+    yield call(userService.createPassword, data, id);
+    yield put(userActions.createPasswordSuccess());
+    success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PASSWORD_SET_SUCCESS);
+    successCB();
+  } catch (e: any) {
+    yield put(userActions.createpasswordFail(e.message));
+    error(APPCONSTANTS.ALERT, APPCONSTANTS.PASSWORD_SET_FAILED);
   }
 }
 
@@ -104,6 +141,9 @@ function* userSaga() {
   yield all([takeLatest(USERTYPES.LOGIN_REQUEST, login)]);
   yield all([takeLatest(USERTYPES.LOGOUT_REQUEST, logout)]);
   yield all([takeLatest(USERTYPES.USER_FORGOT_PASSWORD_REQUEST, userForgotPassword)]);
+  yield all([takeLatest(USERTYPES.RESET_PASSWORD_REQUEST, resetPassword)]);
+  yield all([takeLatest(USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET, getUsername)]);
+  yield all([takeLatest(USERTYPES.CREATE_PASSWORD_REQUEST, createPassword)]);
 }
 
 export default userSaga;

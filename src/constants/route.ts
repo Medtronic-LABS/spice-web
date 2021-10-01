@@ -1,6 +1,7 @@
 export const PUBLIC_ROUTES = {
   login: '/',
-  forgotPassword: '/forgot-password'
+  forgotPassword: '/forgot-password',
+  resetPassword: '/reset-password/:token'
 };
 
 export const PROTECTED_ROUTES = {

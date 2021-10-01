@@ -1,3 +1,4 @@
+@use "sass:math";
 @import '../../styles/variables';
 
 $summary-card-border-color: #ebebeb;
@@ -67,10 +68,10 @@ $summary-element-hover-background: rgb(248, 248, 248);
     left: 0;
   }
   50% {
-    left: (0.75rem + 1.5rem) / 2;
+    left: math.div(-0.75rem + 1.5rem, 2);
   }
   51% {
-    left: -(0.75rem + 1.5rem) / 2;
+    left: -(math.div(-0.75rem + 1.5rem, 2));
   }
   100% {
     left: 0;
@@ -82,10 +83,10 @@ $summary-element-hover-background: rgb(248, 248, 248);
     left: 0;
   }
   50% {
-    left: -(0.75rem + 1.5rem) / 2;
+    left: -(math.div(-0.75rem + 1.5rem, 2));
   }
   51% {
-    left: (0.75rem + 1.5rem) / 2;
+    left: math.div(-0.75rem + 1.5rem, 2);
   }
   100% {
     left: 0;

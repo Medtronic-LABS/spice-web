@@ -68,6 +68,53 @@ export interface IForgotPasswordFailure {
   error: any;
 }
 
+export interface IResetPasswordReq {
+  type: typeof USER_TYPES.RESET_PASSWORD_REQUEST;
+  data: { email: string, password: string, token: string,
+    successCB: () => void };
+}
+
+export interface IResetPasswordSuccess {
+  type: typeof USER_TYPES.RESET_PASSWORD_SUCCESS;
+}
+
+export interface IResetPasswordFail {
+  type: typeof USER_TYPES.RESET_PASSWORD_FAIL;
+  error: any;
+}
+
+export interface ICreatePasswordReq {
+  type: typeof USER_TYPES.CREATE_PASSWORD_REQUEST;
+  data: { email: string, password: string };
+  id: string;
+  successCB: () => void;
+}
+
+export interface ICreatePasswordSuccess {
+  type: typeof USER_TYPES.CREATE_PASSWORD_SUCCESS;
+}
+
+export interface ICreatePasswordFail {
+  type: typeof USER_TYPES.CREATE_PASSWORD_FAIL;
+  error: any;
+}
+
+export interface IGetUserNameReq {
+  type: typeof USER_TYPES.GET_USERNAME_FOR_PASSWORD_RESET;
+  token: string;
+  successCB: () => void;
+}
+
+export interface IGetUserNameSuccess {
+  type: typeof USER_TYPES.GET_USERNAME_FOR_PASSWORD_RESET_SUCCESS;
+  response: { email: string, username: string, is_password_set: boolean };
+}
+
+export interface IGetUserNameFail {
+  type: typeof USER_TYPES.GET_USERNAME_FOR_PASSWORD_RESET_FAIL;
+  error: any;
+}
+
 export type UserActions =
   | ILoginRequest
   | ILoginSuccess
@@ -77,4 +124,7 @@ export type UserActions =
   | ILogoutFailure
   | IForgotPasswordReq
   | IForgotPasswordSuccess
-  | IForgotPasswordFailure;
+  | IForgotPasswordFailure
+  | IResetPasswordReq | IResetPasswordSuccess | IResetPasswordFail
+  | ICreatePasswordReq | ICreatePasswordSuccess | ICreatePasswordFail
+  | IGetUserNameReq | IGetUserNameSuccess | IGetUserNameFail;

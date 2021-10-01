@@ -4,6 +4,7 @@ import { Route, Switch, Redirect } from 'react-router-dom';
 import { PROTECTED_ROUTES, PUBLIC_ROUTES } from './constants/route';
 import Home from './containers/home/Home';
 import Login from './containers/authentication/Login';
+import ResetPassword from './containers/authentication/ResetPassword';
 import Todo from './containers/todo/Todo';
 import ForgotPassword from './containers/authentication/ForgotPassword';
 import { getIsLoggedInSelector } from './store/user/selectors';
@@ -34,9 +35,14 @@ const publicRoutes = [
     component: Login
   },
   {
-    path: '/forgot-password',
+    path: PUBLIC_ROUTES.forgotPassword,
     exact: true,
     component: ForgotPassword
+  },
+  {
+    path: PUBLIC_ROUTES.resetPassword,
+    exact: true,
+    component: ResetPassword
   }
 ];
 

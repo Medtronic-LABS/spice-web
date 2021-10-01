@@ -28,6 +28,11 @@ export function validateEmail(email: string) {
   return regex.test(email) ? '' : 'Please enter a valid ';
 }
 
+export function validatePassword(password: string) {
+  const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{6,64}$/;
+  return regex.test(password) ? '' : 'Please enter a valid password';
+}
+
 export function composeValidators(...validators: any) {
   return (value: string, allValues: object) =>
     validators.reduce(

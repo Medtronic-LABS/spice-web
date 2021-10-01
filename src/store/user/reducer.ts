@@ -61,15 +61,30 @@ const userReducer = (state = initialState, action: UserActions): IUserState => {
         loggingOut: false
       };
     case USERTYPES.USER_FORGOT_PASSWORD_REQUEST:
+    case USERTYPES.RESET_PASSWORD_REQUEST:
+    case USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET:
+    case USERTYPES.CREATE_PASSWORD_REQUEST:
       return {
         ...state,
         loading: true
       };
     case USERTYPES.USER_FORGOT_PASSWORD_SUCCESS:
     case USERTYPES.USER_FORGOT_PASSWORD_FAIL:
+    case USERTYPES.RESET_PASSWORD_FAIL:
+    case USERTYPES.RESET_PASSWORD_SUCCESS:
+    case USERTYPES.CREATE_PASSWORD_SUCCESS:
+    case USERTYPES.CREATE_PASSWORD_FAIL:
+    case USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET_FAIL:
       return {
         ...state,
         loading: false
+      };
+    case USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        email: action.response.email,
+        isPasswordSet: action.response.is_password_set
       };
     default:
       return {

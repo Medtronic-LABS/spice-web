@@ -12,10 +12,10 @@ import InfoIcon from '../assets/images/Info-blue.svg';
 export const error = (brief: string, body?: string) => {
   toast.warning(messageFormatter(brief, body), {
     icon: <img src={WarningIcon} alt='' />,
-    closeButton: false,
+    closeButton: true,
     hideProgressBar: true,
     position: toast.POSITION.BOTTOM_RIGHT,
-    autoClose: false
+    autoClose: 30000
   });
 };
 
