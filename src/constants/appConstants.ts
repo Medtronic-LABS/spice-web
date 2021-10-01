@@ -12,13 +12,20 @@ const APPCONSTANTS = {
     KEYLEN: 32,
     DIGEST: 'sha512'
   },
+  REGIONS_PER_PAGE: 10,
   LINK_EXPIRED: 'Link has expired',
   ACCOUNT_ALREADY_ACTIVATED: 'Your account has been already activated.',
   ALERT: 'Alert',
   PASSWORD_SET_SUCCESS: 'Password has been set successfully.',
   PASSWORD_SET_FAILED: 'Failed to set password. Please try again.',
   SUCCESS: 'Success',
-  PASSWORD_RESET_EMAIL_SENT_MESSAGE: 'You will receive the email notification to reset the password if your account exists in our system.'
+  PASSWORD_RESET_EMAIL_SENT_MESSAGE:
+    'You will receive the email notification to reset the password if your account exists in our system.',
+  OOPS: 'Oops',
+  REGION_FETCH_ERROR: 'Unable to load regions. Please try after sometime.',
+  NETWORK_ERROR: 'Network Error',
+  CONNECTION_LOST:
+    'There is an issue with the connection. Please try after sometime.'
 };
 
 export default APPCONSTANTS;

@@ -1,287 +1,181 @@
-import { Link } from 'react-router-dom';
-import { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 
 import SummaryCard from '../../components/summaryCard/SummaryCard';
 import Searchbar from '../../components/searchbar/Searchbar';
+import Loader from '../../components/loader/Loader';
+import Dropdown from '../../components/dropdown/Dropdown';
+import ERRORS from '../../constants/error';
+import APPCONSTANTS from '../../constants/appConstants';
 import { useLoadMorePagination } from '../../hooks/pagination';
-import CaretDownIcon from '../../assets/images/caret-down-white.svg';
-import CountryIndiaIcon from '../../assets/images/in.svg';
-import CountryKenyaIcon from '../../assets/images/kenya.svg';
+import { fetchRegionsRequest } from '../../store/region/actions';
+import {
+  getRegionsCountSelector,
+  getRegionsLoadingMoreSelector,
+  getRegionsLoadingSelector,
+  getRegionsSelector
+} from '../../store/region/selectors';
+import { appendZeroBefore } from '../../utils/commonUtils';
+import toastCenter from '../../utils/toastCenter';
 
 import styles from './Region.module.scss';
 
-const Region = () => {
-  const regionData = [
-    {
-      region: 'India',
-      partOf: 'South Asia',
-      img: CountryIndiaIcon,
-      data: [
-        {
-          type: 'number',
-          value: '02',
-          label: 'Account/s',
-          disableEllipsis: true,
-          route: '#'
-        },
-        { type: 'number', value: '04', label: 'Operating Unit/s', route: '#' },
-        {
-          type: 'number',
-          value: '05',
-          label: 'Site/s',
-          disableEllipsis: true,
-          route: '#'
-        }
-      ]
-    },
-    {
-      region: 'Kenya',
-      partOf: 'East Africa',
-      img: CountryKenyaIcon,
-      data: [
-        {
-          type: 'number',
-          value: '03',
-          label: 'Account/s',
-          disableEllipsis: true,
-          route: '#'
-        },
-        { type: 'number', value: '07', label: 'Operating Unit/s', route: '#' },
-        {
-          type: 'number',
-          value: '07',
-          label: 'Site/s',
-          disableEllipsis: true,
-          route: '#'
-        }
-      ]
-    },
-    {
-      region: 'Ghana',
-      partOf: 'West Africa',
-      data: [
-        {
-          type: 'number',
-          value: '01',
-          label: 'Account/s',
-          disableEllipsis: true,
-          route: '#'
-        },
-        { type: 'number', value: '03', label: 'Operating Unit/s', route: '#' },
-        {
-          type: 'number',
-          value: '-',
-          label: 'Site/s',
-          disableEllipsis: true,
-          route: '#'
-        }
-      ]
-    },
-    {
-      region: 'Union of Soviet Socialist Republics',
-      partOf: 'West Africa',
-      data: [
-        {
-          type: 'number',
-          value: '01',
-          label: 'Account/s',
-          disableEllipsis: true,
-          route: '#'
-        },
-        { type: 'number', value: '03', label: 'Operating Unit/s', route: '#' },
-        {
-          type: 'number',
-          value: '02',
-          label: 'Site/s',
-          disableEllipsis: true,
-          route: '#'
-        }
-      ]
-    },
-    {
-      region: 'Union of Soviet Socialist Republics',
-      partOf: 'West Africa',
-      data: [
-        {
-          type: 'number',
-          value: '01',
-          label: 'Account/s',
-          disableEllipsis: true,
-          route: '#'
-        },
-        { type: 'number', value: '03', label: 'Operating Unit/s', route: '#' },
-        {
-          type: 'number',
-          value: '02',
-          label: 'Site/s',
-          disableEllipsis: true,
-          route: '#'
-        }
-      ]
-    },
-    {
-      region: 'Union of Soviet Socialist Republics',
-      partOf: 'West Africa',
-      data: [
-        {
-          type: 'number',
-          value: '01',
-          label: 'Account/s',
-          disableEllipsis: true,
-          route: '#'
-        },
-        { type: 'number', value: '03', label: 'Operating Unit/s', route: '#' },
-        {
-          type: 'number',
-          value: '02',
-          label: 'Site/s',
-          disableEllipsis: true,
-          route: '#'
-        }
-      ]
-    },
-    {
-      region: 'Union of Soviet Socialist Republics',
-      partOf: 'West Africa',
-      data: [
-        {
-          type: 'number',
-          value: '01',
-          label: 'Account/s',
-          disableEllipsis: true,
-          route: '#'
-        },
-        { type: 'number', value: '03', label: 'Operating Unit/s', route: '#' },
-        {
-          type: 'number',
-          value: '02',
-          label: 'Site/s',
-          disableEllipsis: true,
-          route: '#'
-        }
-      ]
-    },
-    {
-      region: 'Union of Soviet Socialist Republics',
-      partOf: 'West Africa',
-      data: [
-        {
-          type: 'number',
-          value: '01',
-          label: 'Account/s',
-          disableEllipsis: true,
-          route: '#'
-        },
-        { type: 'number', value: '03', label: 'Operating Unit/s', route: '#' },
-        {
-          type: 'number',
-          value: '02',
-          label: 'Site/s',
-          disableEllipsis: true,
-          route: '#'
-        }
-      ]
-    },
-    {
-      region: 'Union of Soviet Socialist Republics',
-      partOf: 'West Africa',
-      data: [
-        {
-          type: 'number',
-          value: '01',
-          label: 'Account/s',
-          disableEllipsis: true,
-          route: '#'
-        },
-        { type: 'number', value: '03', label: 'Operating Unit/s', route: '#' },
-        {
-          type: 'number',
-          value: '02',
-          label: 'Site/s',
-          disableEllipsis: true,
-          route: '#'
-        }
-      ]
-    },
-    {
-      region: 'Union of Soviet Socialist Republics',
-      partOf: 'West Africa',
-      data: [
-        {
-          type: 'number',
-          value: '01',
-          label: 'Account/s',
-          disableEllipsis: true,
-          route: '#'
-        },
-        { type: 'number', value: '03', label: 'Operating Unit/s', route: '#' },
-        {
-          type: 'number',
-          value: '02',
-          label: 'Site/s',
-          disableEllipsis: true,
-          route: '#'
-        }
-      ]
+const regionDropdownMenuItems = [
+  { route: '/', menuText: 'Super Admin', menuClass: 'no-pointer-events' },
+  { route: '/', menuText: 'Region', menuClass: 'no-pointer-events' }
+];
+
+/**
+ * Lists all the regions
+ * Provides search feature
+ * Provided the links to navigate to creation page of super admin and region
+ * @returns {React.ReactElement}
+ */
+const Region = (): React.ReactElement => {
+  const dispatch = useDispatch();
+  const regions = useSelector(getRegionsSelector);
+  const regionsCount = useSelector(getRegionsCountSelector);
+  const loading = useSelector(getRegionsLoadingSelector);
+  const loadingMore = useSelector(getRegionsLoadingMoreSelector);
+  const { isLastPage, loadMore, resetPage } = useLoadMorePagination({
+    total: regionsCount,
+    itemsPerPage: APPCONSTANTS.REGIONS_PER_PAGE,
+    onLoadMore: ({ skip, limit, onFail }) => {
+      dispatch(
+        fetchRegionsRequest({
+          skip,
+          limit,
+          isLoadMore: true,
+          failureCb: (e) => {
+            onFail();
+            if (e.message === ERRORS.NETWORK_ERROR.message) {
+              toastCenter.error(
+                APPCONSTANTS.NETWORK_ERROR,
+                APPCONSTANTS.CONNECTION_LOST
+              );
+            } else {
+              toastCenter.error(
+                APPCONSTANTS.OOPS,
+                APPCONSTANTS.REGION_FETCH_ERROR
+              );
+            }
+          }
+        })
+      );
     }
-  ];
-
-  const [regions, setRegions] = useState([...regionData]);
-
-  const dropdownTogglerId = useRef<string>(new Date().getTime().toString());
-
-  const { isLastPage, loadMore } = useLoadMorePagination({
-    total: 30,
-    itemsPerPage: 10,
-    onLoadMore: () => {
-      setRegions([...regions, ...regionData]);
-    },
-    defaultPage: 1
   });
 
+  useEffect(() => {
+    dispatch(
+      fetchRegionsRequest({
+        skip: 0,
+        limit: APPCONSTANTS.REGIONS_PER_PAGE,
+        failureCb: (e) => {
+          if (e.message === ERRORS.NETWORK_ERROR.message) {
+            toastCenter.error(
+              APPCONSTANTS.NETWORK_ERROR,
+              APPCONSTANTS.CONNECTION_LOST
+            );
+          } else {
+            toastCenter.error(
+              APPCONSTANTS.OOPS,
+              APPCONSTANTS.REGION_FETCH_ERROR
+            );
+          }
+        }
+      })
+    );
+  }, [dispatch]);
+
+  const searchText = useRef<string>('');
+  const onSearch = useCallback(
+    (search: string) => {
+      searchText.current = search;
+      dispatch(
+        fetchRegionsRequest({
+          skip: 0,
+          limit: APPCONSTANTS.REGIONS_PER_PAGE,
+          search,
+          successCb: () => resetPage(),
+          failureCb: (e) => {
+            if (e.message === ERRORS.NETWORK_ERROR.message) {
+              toastCenter.error(
+                APPCONSTANTS.NETWORK_ERROR,
+                APPCONSTANTS.CONNECTION_LOST
+              );
+            } else {
+              toastCenter.error(
+                APPCONSTANTS.OOPS,
+                APPCONSTANTS.REGION_FETCH_ERROR
+              );
+            }
+          }
+        })
+      );
+    },
+    [dispatch, resetPage]
+  );
+
+  const parsedData = useMemo(
+    () =>
+      regions.map(({ OUcount, sitecount, accountscount, name }) => ({
+        region: name,
+        data: [
+          {
+            type: 'number',
+            value: Number(accountscount)
+              ? appendZeroBefore(accountscount, 2)
+              : '-',
+            label: 'Account/s',
+            disableEllipsis: true,
+            route: '#'
+          },
+          {
+            type: 'number',
+            value: Number(OUcount) ? appendZeroBefore(OUcount, 2) : '-',
+            label: 'Operating Unit/s',
+            route: '#'
+          },
+          {
+            type: 'number',
+            value: Number(sitecount) ? appendZeroBefore(sitecount, 2) : '-',
+            label: 'Site/s',
+            disableEllipsis: true,
+            route: '#'
+          }
+        ]
+      })),
+    [regions]
+  );
+
+  const noRegionsAvailable = !(searchText.current || parsedData.length);
+  const noSearchResultAvailable = Boolean(
+    searchText.current && !parsedData.length
+  );
+
   return (
-    <div className={styles.regionContainer}>
+    <div className={`position-relative ${styles.regionContainer}`}>
       <div className={styles.regionsList}>
         <div className={`row mx-auto ${styles.regionListWrapper}`}>
           <div
             className={`col-12 d-flex align-items-sm-center align-items-start flex-sm-row flex-column ${styles.regionHeader}`}
           >
             <h4 className='page-title mb-sm-0 mb-dot5'>Regions</h4>
-            <span className='ms-sm-auto mb-sm-0 mb-1'>
-              <Searchbar placeholder='Search Region' />
-            </span>
-            <button
-              className={`dropdown-toggle primary-btn d-flex align-items-center ms-sm-1dot5 py-dot625 ps-dot75 pe-1 ${styles.createNewButton}`}
-              id={dropdownTogglerId.current}
-              data-bs-toggle='dropdown'
-              aria-expanded='false'
-            >
-              <img className='me-dot875' src={CaretDownIcon} alt='caret-down' />
-              Create New
-            </button>
-            <ul
-              className={`dropdown-menu dropdown-menu-start highlight-small-text ${styles.createNewDropdown}`}
-              aria-labelledby={dropdownTogglerId.current}
-            >
-              <li>
-                <Link
-                  className='dropdown-item d-flex align-items-center'
-                  to='/'
-                >
-                  Super Admin
-                </Link>
-              </li>
-              <li>
-                <Link
-                  className={`dropdown-item d-flex align-items-center ${styles.dropdownItem}`}
-                  to='/'
-                >
-                  Region
-                </Link>
-              </li>
-            </ul>
+            {!noRegionsAvailable && (
+              <>
+                <span className='ms-sm-auto mb-sm-0 mb-1'>
+                  <Searchbar placeholder='Search Region' onSearch={onSearch} />
+                </span>
+                <span className='ms-sm-1dot5'>
+                  <Dropdown
+                    label='Create new'
+                    menuItems={regionDropdownMenuItems}
+                  />
+                </span>
+              </>
+            )}
           </div>
-          {regions.map(({ data, ...regionInfo }, i) => (
+          {parsedData.map(({ data, partOf, ...regionInfo }: any, i: number) => (
             <div
               key={`region${i}`}
               className={`col-lg-6 col-12 mx-lg-0 mx-auto ${styles.regionWrapper}`}
@@ -293,16 +187,48 @@ const Region = () => {
               />
             </div>
           ))}
-          {!isLastPage && (
+          {noRegionsAvailable && !loading && (
+            <div
+              className={`col-12 text-center mt-1 py-3dot75 ${styles.noData}`}
+            >
+              <div className='fw-bold highlight-text'>Let’s Get Started!</div>
+              <div className='subtle-color fs-dot875 lh-1dot25 mb-1'>
+                Create a new region or super admin
+              </div>
+              <Dropdown
+                label='Create new'
+                menuItems={regionDropdownMenuItems}
+                className='mx-auto'
+              />
+            </div>
+          )}
+          {noSearchResultAvailable && (
+            <div
+              className={`col-12 text-center mt-1 py-3dot75 ${styles.noData}`}
+            >
+              <div className='fw-bold highlight-text'>No regions available</div>
+              <div className='subtle-color fs-dot875 lh-1dot25 mb-1'>
+                Try changing the search keyword
+              </div>
+            </div>
+          )}
+          {!isLastPage && !loadingMore && (
             <div className='col-12 text-center mt-3dot75'>
               <button
                 className={`btn primary-btn ${styles.loadMoreBtn}`}
                 onClick={loadMore}
               >
-                Load More
+                Load More<b className={styles.ellipsis}>...</b>
               </button>
             </div>
           )}
+          {loadingMore || loading ? (
+            <div
+              className={loadingMore ? `${styles.loaderWrapper} mt-3dot75` : ''}
+            >
+              <Loader isFulllScreen={!loadingMore} />
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

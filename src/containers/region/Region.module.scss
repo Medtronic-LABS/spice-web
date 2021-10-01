@@ -1,5 +1,9 @@
 @import '../../styles/variables';
 
+$load-more-btn-height: 2.678rem;
+$no-data-message-background-color: $white;
+$no-data-message-border-color: #b1b3b3;
+
 .regionContainer {
   background-color: $primary-background;
   min-height: 100%;
@@ -38,6 +42,22 @@
     .loadMoreBtn {
       max-width: 8.75rem;
       font-size: 0.875rem;
+      height: $load-more-btn-height;
+      font-weight: 500;
+      .ellipsis {
+        margin-left: 2px;
+        letter-spacing: 2px;
+      }
+    }
+    .loaderWrapper {
+      // height of loader and load more button should be same to prevent UI flickering
+      // since these the elements are shown and hidden at same time
+      height: $load-more-btn-height;
+    }
+    .noData {
+      background-color: $no-data-message-background-color;
+      border-radius: 0.75rem;
+      border: 0.5px solid $no-data-message-border-color;
     }
   }
 }

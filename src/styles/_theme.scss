@@ -38,19 +38,23 @@
 .primary-btn {
   background-color: var(--primary-btn-background);
   color: var(--primary-btn-text-color);
+  border: 1px solid var(--primary-btn-background);
   &:hover {
     background-color: var(--primary-btn-hover-background);
     color: var(--primary-btn-hover-text-color);
+    border-color: var(--primary-btn-hover-background);
   }
   &:active {
     background-color: var(--primary-btn-active-background);
     color: var(--primary-btn-active-text-color);
+    border: var(--primary-btn-active-background);
   }
   &:disabled {
     background-color: var(--disabled-btn-color);
+    border-color: var(--disabled-btn-color);
   }
   &:focus {
-    border: 1px solid var(--primary-btn-outline);
+    border-color: var(--primary-btn-outline);
   }
 }
 
@@ -105,8 +109,12 @@
   letter-spacing: -0.02em;
 }
 
+.subtle-color {
+  color: var(--subtle-text-color);
+}
+
 .subtle-small-text {
   font-size: 0.75rem;
   line-height: 0.9375rem;
-  color: var(--subtle-text-color);
+  @extend .subtle-color;
 }

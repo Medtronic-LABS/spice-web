@@ -9,9 +9,9 @@
 }
 
 .btn {
-  border-radius: .187rem;
-  font-size: .875rem;
-  padding: .625rem .75rem;
+  border-radius: 0.187rem;
+  font-size: 0.875rem;
+  padding: 0.625rem 0.75rem;
   &:focus {
     box-shadow: none;
   }
@@ -31,8 +31,16 @@ a {
   }
 }
 
+.fs-dot875 {
+  font-size: 0.875rem;
+}
+
 .fs-1dot5 {
   font-size: 1.5rem;
+}
+
+.lh-1dot25 {
+  line-height: 1.25rem;
 }
 
 a,
@@ -59,4 +67,8 @@ a,
 
 .pointer {
   cursor: pointer;
+}
+
+.no-pointer-events {
+  pointer-events: none;
 }

@@ -31,3 +31,18 @@ export const encryptData = (value: string) => {
   );
   return cipher.update(value, 'utf8', 'base64') + cipher.final('base64');
 };
+
+/**
+ * Appends zero before given number if number of digitd is less that minimumIntegerDigits
+ * @param num
+ * @param minimumIntegerDigits
+ * @returns {string}
+ */
+export const appendZeroBefore = (
+  num: number,
+  minimumIntegerDigits: number
+): string =>
+  (Number(num) || 0).toLocaleString('en-US', {
+    minimumIntegerDigits,
+    useGrouping: false
+  });

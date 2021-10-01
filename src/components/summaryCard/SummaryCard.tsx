@@ -62,12 +62,6 @@ const SummaryCard = ({ data, regionInfo }: ISummaryCard) => {
             >
               {regionInfo.region}
             </div>
-            <div
-              className='subtle-small-text text-ellipsis'
-              title={regionInfo.partOf || undefined}
-            >
-              {regionInfo.partOf}
-            </div>
           </div>
         </div>
       )}

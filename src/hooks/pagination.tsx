@@ -1,9 +1,9 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef } from 'react';
 
 /**
  * A hook for load more pagination
  * @param param0
- * @returns { isLastPage: boolean; loadMore: () => void; }
+ * @returns { isLastPage: boolean; loadMore: () => void; resetPage: () => void; }
  */
 export const useLoadMorePagination = ({
   total,
@@ -13,20 +13,37 @@ export const useLoadMorePagination = ({
 }: {
   total: number;
   itemsPerPage: number;
-  onLoadMore: (page: number) => void;
+  onLoadMore: (data: {
+    skip: number;
+    limit: number | null;
+    onFail: () => void;
+  }) => void;
   defaultPage?: number;
-}) => {
-  const totalPages = Math.ceil(total / itemsPerPage);
+}): {
+  isLastPage: boolean;
+  loadMore: () => void;
+  resetPage: () => void;
+} => {
+  const totalPages = Math.max(Math.ceil(total / itemsPerPage), 1);
   const page = useRef<number>(defaultPage <= totalPages ? defaultPage : 1);
-  const [isLastPage, setIsLastPage] = useState(totalPages === page.current);
   const loadMore = useCallback(() => {
     if (totalPages > page.current) {
       page.current = page.current + 1;
-      onLoadMore(page.current);
-      if (totalPages === page.current) {
-        setIsLastPage(true);
-      }
+      onLoadMore({
+        skip: (page.current - 1) * itemsPerPage,
+        limit: itemsPerPage,
+        onFail: () => {
+          page.current = page.current - 1;
+        }
+      });
     }
-  }, [totalPages, onLoadMore]);
-  return { loadMore, isLastPage };
+  }, [totalPages, itemsPerPage, onLoadMore]);
+  const resetPage = useCallback(() => {
+    page.current = 1;
+  }, []);
+  return {
+    loadMore,
+    isLastPage: totalPages === page.current,
+    resetPage
+  };
 };
