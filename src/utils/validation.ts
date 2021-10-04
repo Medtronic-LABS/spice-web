@@ -33,10 +33,41 @@ export function validatePassword(password: string) {
   return regex.test(password) ? '' : 'Please enter a valid password';
 }
 
+/**
+ * Validates the maxixmum length of characters to enter.
+ * @param max Text to verify maximum length
+ */
+export function maxLength(max: number) {
+  return (value: string) => {
+    if (value && value.length > max) {
+      return 'Please enter a valid';
+    }
+  };
+}
+
+/**
+ * Composes all the validators into single function
+ * @param validators
+ * @returns
+ */
 export function composeValidators(...validators: any) {
   return (value: string, allValues: object) =>
     validators.reduce(
       (error: string, validator: any) => error || validator(value, allValues),
       undefined
     );
+}
+
+/**
+ * Removes all characters except numerics in the given string
+ * @param value
+ * @returns {string}
+ */
+export function convertToNumber(value: string): string {
+  if (value) {
+    value = value.replace(/[^\d]/g, '');
+    return value;
+  } else {
+    return value;
+  }
 }

@@ -24,14 +24,17 @@ const APPCONSTANTS = {
   OOPS: 'Oops',
   REGION_FETCH_ERROR: 'Unable to load regions. Please try after sometime.',
   NETWORK_ERROR: 'Network Error',
+  LOGIN_FAILED: 'Login failed',
   CONNECTION_LOST:
     'There is an issue with the connection. Please try after sometime.',
-  PASSWORD_RULE: 'Password must contain 6 or more characters, including uppercase, lowercase and number characters.',
+  PASSWORD_RULE:
+    'Password must contain 6 or more characters, including uppercase, lowercase and number characters.',
   ENTER_PASSWORD: 'Please enter new password.',
   ENTER_CONFIRM_PASSWORD: 'Please enter confirm password.',
-  PASSWORD_SHOULD_NOT_MATCH_ACC_NAME: 'New password should not match the user\'s account name.',
+  PASSWORD_SHOULD_NOT_MATCH_ACC_NAME: `New password should not match the user's account name.`,
   COMMON_PASSWORDS_ARE_NOT_ALLOWED: 'Common passwords are not allowed.',
-  CONFIRM_PASSWORD_SHOULD_MATCH: 'Confirm new password should be match with new password.'
+  CONFIRM_PASSWORD_SHOULD_MATCH:
+    'Confirm new password should be match with new password.'
 };
 
 export default APPCONSTANTS;

@@ -19,7 +19,9 @@ import { success, error } from '../../utils/toastCenter';
 function* login({
   username,
   password,
-  rememberMe
+  rememberMe,
+  successCb,
+  failureCb
 }: ILoginRequest): SagaIterator {
   try {
     const hmac = crypto.createHmac(
@@ -33,15 +35,16 @@ function* login({
     } = yield call(userService.login, username, hashedPassword);
     sessionStorageServices.setItem(APPCONSTANTS.AUTHTOKEN, token);
     updateRememberMe(username, password, rememberMe);
-    yield put(
-      userActions.loginSuccess({
-        email,
-        firstName,
-        lastName,
-        userId
-      })
-    );
+    const payload = {
+      email,
+      firstName,
+      lastName,
+      userId
+    };
+    successCb?.(payload);
+    yield put(userActions.loginSuccess(payload));
   } catch (e: any) {
+    failureCb?.(e);
     yield put(userActions.loginFailure({ error: e.message }));
   }
 }
@@ -86,7 +89,10 @@ export function* userForgotPassword(action: any) {
   try {
     yield call(userService.forgotPassword, { email: email.toLowerCase() });
     yield put(userActions.forgotPasswordSuccess());
-    success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PASSWORD_RESET_EMAIL_SENT_MESSAGE);
+    success(
+      APPCONSTANTS.SUCCESS,
+      APPCONSTANTS.PASSWORD_RESET_EMAIL_SENT_MESSAGE
+    );
     successCB();
   } catch (e: any) {
     error(APPCONSTANTS.ALERT, e.message);
@@ -97,7 +103,7 @@ export function* userForgotPassword(action: any) {
 export function* resetPassword(action: IActionProps) {
   const { email, password, token, successCB } = action.data;
   try {
-    yield call(userService.resetPasswordReq, {email, password}, token);
+    yield call(userService.resetPasswordReq, { email, password }, token);
     yield put(userActions.resetPasswordSuccess());
     success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PASSWORD_SET_SUCCESS);
     successCB();
@@ -132,7 +138,6 @@ export function* createPassword(action: IActionProps) {
   }
 }
 
-
 /*
   Starts worker saga on latest dispatched `LOGIN_REQUEST` action.
   Allows concurrent increments.
@@ -140,9 +145,13 @@ export function* createPassword(action: IActionProps) {
 function* userSaga() {
   yield all([takeLatest(USERTYPES.LOGIN_REQUEST, login)]);
   yield all([takeLatest(USERTYPES.LOGOUT_REQUEST, logout)]);
-  yield all([takeLatest(USERTYPES.USER_FORGOT_PASSWORD_REQUEST, userForgotPassword)]);
+  yield all([
+    takeLatest(USERTYPES.USER_FORGOT_PASSWORD_REQUEST, userForgotPassword)
+  ]);
   yield all([takeLatest(USERTYPES.RESET_PASSWORD_REQUEST, resetPassword)]);
-  yield all([takeLatest(USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET, getUsername)]);
+  yield all([
+    takeLatest(USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET, getUsername)
+  ]);
   yield all([takeLatest(USERTYPES.CREATE_PASSWORD_REQUEST, createPassword)]);
 }
 

@@ -1,7 +1,13 @@
 import { Tooltip } from 'bootstrap';
 import { useEffect, useRef } from 'react';
 
-const CustomTooltip = ({ children, title }: { children: any, title: string }) => {
+const CustomTooltip = ({
+  children,
+  title
+}: {
+  children: any;
+  title: string;
+}) => {
   const tooltipNode = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     // tslint:disable-next-line: no-unused-expression
@@ -9,9 +15,14 @@ const CustomTooltip = ({ children, title }: { children: any, title: string }) =>
   }, []);
 
   return (
-    <span ref={tooltipNode}
+    <span
+      ref={tooltipNode}
       data-bs-toggle='tooltip'
-      data-bs-placement='top' title={title}>{children}</span>
+      data-bs-placement='top'
+      title={title}
+    >
+      {children}
+    </span>
   );
 };
 

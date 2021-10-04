@@ -9,6 +9,7 @@ import Todo from './containers/todo/Todo';
 import ForgotPassword from './containers/authentication/ForgotPassword';
 import { getIsLoggedInSelector } from './store/user/selectors';
 import Region from './containers/region/Region';
+import CreateRegion from './containers/createRegion/CreateRegion';
 
 const protectedRoutes: any = [
   {
@@ -25,6 +26,11 @@ const protectedRoutes: any = [
     path: PROTECTED_ROUTES.region,
     exact: true,
     component: Region
+  },
+  {
+    path: PROTECTED_ROUTES.createRegion,
+    exact: true,
+    component: CreateRegion
   }
 ];
 

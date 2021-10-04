@@ -14,15 +14,13 @@ const TextInput = ({
   ...props
 }: ITextInputProps) => {
   return (
-    <div className={styles.textInput}>
+    <div className={`${styles.textInput} ${error ? styles.danger : ''}`}>
       <label htmlFor={props.name}>{label}</label>
       <br />
       <input {...props} />
-      {
-        <div className={styles.error}>
-          {error} {error && errorLabel}
-        </div>
-      }
+      <div className={styles.error}>
+        {error} {error && errorLabel}
+      </div>
     </div>
   );
 };

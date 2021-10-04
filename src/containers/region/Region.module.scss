@@ -10,7 +10,7 @@ $no-data-message-border-color: #b1b3b3;
   .regionsList {
     padding: 1.5rem 4vw 1.5rem;
     .regionListWrapper {
-      max-width: 1280px;
+      max-width: $main-content-max-width;
     }
     .regionHeader {
       margin-bottom: 0.5625rem;

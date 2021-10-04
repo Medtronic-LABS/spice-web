@@ -33,12 +33,25 @@ $spacers: (
   1dot25: $spacer * 1.25,
   1dot375: $spacer * 1.375,
   1dot5: $spacer * 1.5,
+  1dot75: $spacer * 1.75,
   1dot875: $spacer * 1.875,
   2dot25: $spacer * 2.25,
   2dot5: $spacer * 2.5,
   2dot75: $spacer * 2.75,
   3dot125: $spacer * 3.125,
   3dot75: $spacer * 3.75
+);
+
+$grid-gutter-width: 1.5rem;
+$gutters: (
+  0: 0,
+  1: $spacer * 1,
+  2: $spacer * 2,
+  3: $spacer,
+  4: $spacer * 3,
+  5: $spacer * 4,
+  // special cases
+  1dot25: $spacer * 1.25
 );
 
 @import 'bootstrap/scss/bootstrap';
@@ -68,9 +81,9 @@ $spacers: (
 }
 
 .dropdown-item {
-  padding: 0.625rem 1rem;
+  padding: 0.625rem 1rem !important;
   &:hover {
-    background-color: $dropdown-item-hover-background-color;
-    color: $dropdown-item-hover-color;
+    background-color: $dropdown-item-hover-background-color !important;
+    color: $dropdown-item-hover-color !important;
   }
 }

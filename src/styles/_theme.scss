@@ -3,6 +3,9 @@
   --primary-title-text-color: #001e46;
   --secondary-title-text-color: #021f45;
 
+  --theme-color: #178acb;
+  --danger-color: #e35205;
+
   //
   --highlight-color: #001e46;
   --subtle-text-color: #5b7f95;
@@ -47,7 +50,7 @@
   &:active {
     background-color: var(--primary-btn-active-background);
     color: var(--primary-btn-active-text-color);
-    border: var(--primary-btn-active-background);
+    border-color: var(--primary-btn-active-background);
   }
   &:disabled {
     background-color: var(--disabled-btn-color);
@@ -64,6 +67,7 @@
   border: 1px solid var(--secondary-btn-border-color);
   &:hover {
     background-color: var(--secondary-btn-hover-background);
+    color: var(--secondary-btn-text-color);
   }
   &:active {
     background-color: var(--secondary-btn-active-background);
@@ -117,4 +121,12 @@
   font-size: 0.75rem;
   line-height: 0.9375rem;
   @extend .subtle-color;
+}
+
+.danger-text {
+  color: var(--danger-color);
+}
+
+.theme-text {
+  color: var(--theme-color);
 }

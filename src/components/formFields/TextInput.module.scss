@@ -14,6 +14,7 @@
     padding: 0.625rem 0.75rem 0.75rem;
     width: 100%;
     height: 2.5rem;
+    color: $field-text-color;
     &:hover {
       border-color: $field-focus-border-color;
     }
@@ -45,5 +46,10 @@
     font-size: 0.85rem;
     min-height: 1.5rem;
     color: $field-error-color;
+  }
+  &.danger {
+    input {
+      border-color: $field-error-color;
+    }
   }
 }

@@ -24,11 +24,21 @@ export interface ILoginFailurePayload {
   error: string;
 }
 
+export interface ILoginRequestPayload {
+  username: string;
+  password: string;
+  rememberMe: boolean;
+  successCb?: (payload: ILoginSuccessPayload) => void;
+  failureCb?: (error: Error) => void;
+}
+
 export interface ILoginRequest {
   type: typeof USER_TYPES.LOGIN_REQUEST;
   username: string;
   password: string;
   rememberMe: boolean;
+  successCb?: (payload: ILoginSuccessPayload) => void;
+  failureCb?: (error: Error) => void;
 }
 
 export interface ILoginSuccess {
@@ -70,8 +80,12 @@ export interface IForgotPasswordFailure {
 
 export interface IResetPasswordReq {
   type: typeof USER_TYPES.RESET_PASSWORD_REQUEST;
-  data: { email: string, password: string, token: string,
-    successCB: () => void };
+  data: {
+    email: string;
+    password: string;
+    token: string;
+    successCB: () => void;
+  };
 }
 
 export interface IResetPasswordSuccess {
@@ -85,7 +99,7 @@ export interface IResetPasswordFail {
 
 export interface ICreatePasswordReq {
   type: typeof USER_TYPES.CREATE_PASSWORD_REQUEST;
-  data: { email: string, password: string };
+  data: { email: string; password: string };
   id: string;
   successCB: () => void;
 }
@@ -107,7 +121,7 @@ export interface IGetUserNameReq {
 
 export interface IGetUserNameSuccess {
   type: typeof USER_TYPES.GET_USERNAME_FOR_PASSWORD_RESET_SUCCESS;
-  response: { email: string, username: string, is_password_set: boolean };
+  response: { email: string; username: string; is_password_set: boolean };
 }
 
 export interface IGetUserNameFail {
@@ -125,6 +139,12 @@ export type UserActions =
   | IForgotPasswordReq
   | IForgotPasswordSuccess
   | IForgotPasswordFailure
-  | IResetPasswordReq | IResetPasswordSuccess | IResetPasswordFail
-  | ICreatePasswordReq | ICreatePasswordSuccess | ICreatePasswordFail
-  | IGetUserNameReq | IGetUserNameSuccess | IGetUserNameFail;
+  | IResetPasswordReq
+  | IResetPasswordSuccess
+  | IResetPasswordFail
+  | ICreatePasswordReq
+  | ICreatePasswordSuccess
+  | ICreatePasswordFail
+  | IGetUserNameReq
+  | IGetUserNameSuccess
+  | IGetUserNameFail;

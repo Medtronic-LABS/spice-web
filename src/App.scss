@@ -31,6 +31,14 @@ a {
   }
 }
 
+.pb-1px {
+  padding-bottom: 1px;
+}
+
+.fs-dot75 {
+  font-size: 0.75rem;
+}
+
 .fs-dot875 {
   font-size: 0.875rem;
 }
@@ -39,8 +47,16 @@ a {
   font-size: 1.5rem;
 }
 
+.lh-1dot375 {
+  line-height: 1.375rem;
+}
+
 .lh-1dot25 {
   line-height: 1.25rem;
+}
+
+.lh-0 {
+  line-height: 0;
 }
 
 a,

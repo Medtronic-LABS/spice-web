@@ -19,17 +19,16 @@ import { decryptData } from '../../utils/commonUtils';
 import APPCONSTANTS from '../../constants/appConstants';
 import styles from './Authentication.module.scss';
 import { PUBLIC_ROUTES } from '../../constants/route';
+import { ILoginRequestPayload } from '../../store/user/types';
+import toastCenter from '../../utils/toastCenter';
+import ERRORS from '../../constants/error';
 
 interface IStateProps {
   loggingIn: boolean;
 }
 
 interface IDispatchProps {
-  loginRequest: (
-    username: string,
-    password: string,
-    rememberMe: boolean
-  ) => void;
+  loginRequest: (payload: ILoginRequestPayload) => void;
 }
 
 interface ILoginForm {
@@ -113,7 +112,9 @@ class Login extends React.Component<Props> {
                     />
                   </div>
                   <div className={`link-text ${styles.forgotPassword}`}>
-                    <Link to={PUBLIC_ROUTES.forgotPassword}>Forgot password?</Link>
+                    <Link to={PUBLIC_ROUTES.forgotPassword}>
+                      Forgot password?
+                    </Link>
                   </div>
                 </div>
                 <button
@@ -144,7 +145,21 @@ class Login extends React.Component<Props> {
     password: string;
     rememberMe: boolean;
   }) => {
-    this.props.loginRequest(email, password, rememberMe);
+    this.props.loginRequest({
+      username: email,
+      password,
+      rememberMe,
+      failureCb: (e: Error) => {
+        if (e.message === ERRORS.NETWORK_ERROR.message) {
+          toastCenter.error(
+            APPCONSTANTS.NETWORK_ERROR,
+            APPCONSTANTS.CONNECTION_LOST
+          );
+        } else {
+          toastCenter.error(APPCONSTANTS.LOGIN_FAILED, e.message);
+        }
+      }
+    });
   };
 }
 
@@ -153,8 +168,8 @@ const mapStateToProps = (state: AppState): IStateProps => ({
 });
 
 const mapDispatchToProps = (dispatch: Dispatch): IDispatchProps => ({
-  loginRequest: (username: string, password: string, rememberMe: boolean) =>
-    dispatch(loginRequest(username, password, rememberMe))
+  loginRequest: (payload: ILoginRequestPayload) =>
+    dispatch(loginRequest(payload))
 });
 
 export default connect(mapStateToProps, mapDispatchToProps)(Login);

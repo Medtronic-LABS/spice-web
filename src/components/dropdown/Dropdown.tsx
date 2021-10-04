@@ -46,7 +46,10 @@ const Dropdown = ({
         {menuItems.map(({ menuText, route, onClick, menuClass = '' }, i) => (
           <li key={`${menuText}${i}`} onClick={onClick} className={menuClass}>
             {route ? (
-              <Link className='dropdown-item d-flex align-items-center' to='/'>
+              <Link
+                className='dropdown-item d-flex align-items-center'
+                to={route}
+              >
                 {menuText}
               </Link>
             ) : (

@@ -19,10 +19,11 @@ import { appendZeroBefore } from '../../utils/commonUtils';
 import toastCenter from '../../utils/toastCenter';
 
 import styles from './Region.module.scss';
+import { PROTECTED_ROUTES } from '../../constants/route';
 
 const regionDropdownMenuItems = [
   { route: '/', menuText: 'Super Admin', menuClass: 'no-pointer-events' },
-  { route: '/', menuText: 'Region', menuClass: 'no-pointer-events' }
+  { route: PROTECTED_ROUTES.createRegion, menuText: 'Region' }
 ];
 
 /**
