@@ -1,4 +1,4 @@
-import * as ACTION_TYPES from './actionTypes';
+import * as USER_TYPES from './actionTypes';
 import {
   ILoginSuccessPayload,
   ILoginFailurePayload,
@@ -20,7 +20,8 @@ import {
   IGetUserNameReq,
   IGetUserNameSuccess,
   IGetUserNameFail,
-  ILoginRequestPayload
+  ILoginRequestPayload,
+  IFetchTimezoneListSuccessPayload
 } from './types';
 
 export const loginRequest = ({
@@ -30,7 +31,7 @@ export const loginRequest = ({
   successCb,
   failureCb
 }: ILoginRequestPayload): ILoginRequest => ({
-  type: ACTION_TYPES.LOGIN_REQUEST,
+  type: USER_TYPES.LOGIN_REQUEST,
   username,
   password,
   rememberMe,
@@ -39,25 +40,25 @@ export const loginRequest = ({
 });
 
 export const loginSuccess = (payload: ILoginSuccessPayload): ILoginSuccess => ({
-  type: ACTION_TYPES.LOGIN_SUCCESS,
+  type: USER_TYPES.LOGIN_SUCCESS,
   payload
 });
 
 export const loginFailure = (payload: ILoginFailurePayload): ILoginFailure => ({
-  type: ACTION_TYPES.LOGIN_FAILURE,
+  type: USER_TYPES.LOGIN_FAILURE,
   payload
 });
 
 export const logoutRequest = (): ILogoutRequest => ({
-  type: ACTION_TYPES.LOGOUT_REQUEST
+  type: USER_TYPES.LOGOUT_REQUEST
 });
 
 export const logoutSuccess = (): ILogoutSuccess => ({
-  type: ACTION_TYPES.LOGOUT_SUCCESS
+  type: USER_TYPES.LOGOUT_SUCCESS
 });
 
 export const logoutFailure = (): ILogoutFailure => ({
-  type: ACTION_TYPES.LOGOUT_FAILURE
+  type: USER_TYPES.LOGOUT_FAILURE
 });
 
 export const forgotPasswordRequest = ({
@@ -67,17 +68,17 @@ export const forgotPasswordRequest = ({
   email: string;
   successCB: () => void;
 }): IForgotPasswordReq => ({
-  type: ACTION_TYPES.USER_FORGOT_PASSWORD_REQUEST,
+  type: USER_TYPES.USER_FORGOT_PASSWORD_REQUEST,
   email,
   successCB
 });
 
 export const forgotPasswordSuccess = (): IForgotPasswordSuccess => ({
-  type: ACTION_TYPES.USER_FORGOT_PASSWORD_SUCCESS
+  type: USER_TYPES.USER_FORGOT_PASSWORD_SUCCESS
 });
 
 export const forgotPasswordFail = (error: any): IForgotPasswordFailure => ({
-  type: ACTION_TYPES.USER_FORGOT_PASSWORD_FAIL,
+  type: USER_TYPES.USER_FORGOT_PASSWORD_FAIL,
   error
 });
 
@@ -87,16 +88,16 @@ export const resetPassword = (data: {
   token: string;
   successCB: () => void;
 }): IResetPasswordReq => ({
-  type: ACTION_TYPES.RESET_PASSWORD_REQUEST,
+  type: USER_TYPES.RESET_PASSWORD_REQUEST,
   data
 });
 
 export const resetPasswordSuccess = (): IResetPasswordSuccess => ({
-  type: ACTION_TYPES.RESET_PASSWORD_SUCCESS
+  type: USER_TYPES.RESET_PASSWORD_SUCCESS
 });
 
 export const resetPasswordFail = (error: any): IResetPasswordFail => ({
-  type: ACTION_TYPES.RESET_PASSWORD_FAIL,
+  type: USER_TYPES.RESET_PASSWORD_FAIL,
   error
 });
 
@@ -104,7 +105,7 @@ export const getUserName = (
   token: string,
   successCB: () => void
 ): IGetUserNameReq => ({
-  type: ACTION_TYPES.GET_USERNAME_FOR_PASSWORD_RESET,
+  type: USER_TYPES.GET_USERNAME_FOR_PASSWORD_RESET,
   token,
   successCB
 });
@@ -114,12 +115,12 @@ export const getUserNameSuccess = (response: {
   username: string;
   is_password_set: boolean;
 }): IGetUserNameSuccess => ({
-  type: ACTION_TYPES.GET_USERNAME_FOR_PASSWORD_RESET_SUCCESS,
+  type: USER_TYPES.GET_USERNAME_FOR_PASSWORD_RESET_SUCCESS,
   response
 });
 
 export const getUserNameFail = (error: any): IGetUserNameFail => ({
-  type: ACTION_TYPES.GET_USERNAME_FOR_PASSWORD_RESET_FAIL,
+  type: USER_TYPES.GET_USERNAME_FOR_PASSWORD_RESET_FAIL,
   error
 });
 
@@ -128,19 +129,34 @@ export const createPasswordRequest = (
   id: string,
   successCB: () => void
 ): ICreatePasswordReq => ({
-  type: ACTION_TYPES.CREATE_PASSWORD_REQUEST,
+  type: USER_TYPES.CREATE_PASSWORD_REQUEST,
   data,
   id,
   successCB
 });
 
 export const createPasswordSuccess = (): ICreatePasswordSuccess => ({
-  type: ACTION_TYPES.CREATE_PASSWORD_SUCCESS
+  type: USER_TYPES.CREATE_PASSWORD_SUCCESS
 });
 
 export const createpasswordFail = (
   error: ILoginFailurePayload
 ): ICreatePasswordFail => ({
-  type: ACTION_TYPES.CREATE_PASSWORD_FAIL,
+  type: USER_TYPES.CREATE_PASSWORD_FAIL,
   error
+});
+
+export const fetchTimezoneListRequest = () => ({
+  type: USER_TYPES.FETCH_TIMEZONE_LIST_REQUEST
+});
+
+export const fetchTimezoneListSuccess = (
+  payload: IFetchTimezoneListSuccessPayload
+) => ({
+  type: USER_TYPES.FETCH_TIMEZONE_LIST_SUCCESS,
+  payload
+});
+
+export const fetchTimezoneListFailure = () => ({
+  type: USER_TYPES.FETCH_TIMEZONE_LIST_FAILURE
 });

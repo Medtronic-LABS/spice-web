@@ -4,12 +4,20 @@ import { History } from 'history';
 import { Link } from 'react-router-dom';
 import { Form, FormRenderProps } from 'react-final-form';
 import arrayMutators from 'final-form-arrays';
+import { Dispatch } from 'redux';
+import { connect } from 'react-redux';
 
 import RegionForm from './RegionForm';
 import RegionAdminForm, { IRegionAdminFormValues } from './RegionAdminForm';
 import FormContainer from '../../components/formContainer/FormContainer';
 import { ISelectOption } from '../../components/formFields/SelectInput';
+import APPCONSTANTS from '../../constants/appConstants';
+import ERRORS from '../../constants/error';
 import { PROTECTED_ROUTES } from '../../constants/route';
+import { AppState } from '../../store/rootReducer';
+import { createRegionRequest } from '../../store/region/actions';
+import { ICreateRegionRequestPayload } from '../../store/region/types';
+import toastCenter from '../../utils/toastCenter';
 import HomeIcon from '../../assets/images/home.svg';
 import RegionFormIcon from '../../assets/images/info-grey.svg';
 import RegionAdminFormIcon from '../../assets/images/avatar-o.svg';
@@ -19,23 +27,34 @@ import styles from './CreateRegion.module.scss';
 export interface IRegionFormValues {
   region: {
     name: string;
+    phoneNumber: string;
     countryCode: string;
     email: string;
     geographicFields: ISelectOption;
     unitMeasurements: ISelectOption;
     algorithms: ISelectOption;
   };
-  regionAdmin: IRegionAdminFormValues[];
+  regionAdmins: IRegionAdminFormValues[];
 }
 
 interface IRouteProps {
   history: History;
 }
 
+interface IDispatchProps {
+  createRegionRequest: (data: ICreateRegionRequestPayload) => void;
+}
+
+interface IStateProps {
+  loading: boolean;
+}
+
+type Props = IStateProps & IDispatchProps & IRouteProps;
+
 /**
  * Renders the form for region creation
  */
-class CreateRegion extends React.Component<IRouteProps> {
+class CreateRegion extends React.Component<Props> {
   private formInstance?: FormApi<IRegionFormValues>;
   public render() {
     return (
@@ -54,9 +73,7 @@ class CreateRegion extends React.Component<IRouteProps> {
           </div>
           <div className='px-sm-2dot25 px-0 py-1dot375'>
             <Form
-              onSubmit={() => {
-                /* Handling form submition */
-              }}
+              onSubmit={this.onSubmit}
               mutators={{
                 ...arrayMutators,
                 resetFields: this.resetFields
@@ -139,6 +156,59 @@ class CreateRegion extends React.Component<IRouteProps> {
   private onCancel = () => {
     this.props.history.push(PROTECTED_ROUTES.region);
   };
+
+  /**
+   * Handler for form submition action
+   * @param values
+   */
+  private onSubmit = ({ region, regionAdmins }: IRegionFormValues) => {
+    const data = {
+      name: region.name,
+      phone_number: region.phoneNumber,
+      country_code: region.countryCode,
+      email: region.email,
+      users: regionAdmins.map((regionAdmin) => ({
+        first_name: regionAdmin.firstName,
+        last_name: regionAdmin.lastName,
+        username: regionAdmin.email,
+        email: regionAdmin.email,
+        country_code: regionAdmin.countryCode,
+        phone_number: regionAdmin.phoneNumber,
+        timezone: regionAdmin.timezone.value,
+        address: regionAdmin.address,
+        gender: regionAdmin.gender
+      }))
+    };
+    this.props.createRegionRequest({
+      data,
+      successCb: () => {
+        this.props.history.push(PROTECTED_ROUTES.region);
+        toastCenter.success(
+          APPCONSTANTS.SUCCESS,
+          APPCONSTANTS.REGION_CREATION_SUCCESS
+        );
+      },
+      failureCb: (e) => {
+        if (e.message === ERRORS.NETWORK_ERROR.message) {
+          toastCenter.error(
+            APPCONSTANTS.NETWORK_ERROR,
+            APPCONSTANTS.CONNECTION_LOST
+          );
+        } else {
+          toastCenter.error(APPCONSTANTS.OOPS, e.message);
+        }
+      }
+    });
+  };
 }
 
-export default CreateRegion;
+const mapStateToProps = (state: AppState) => ({
+  loading: state.region.loading
+});
+
+const mapDispatchToProps = (dispatch: Dispatch) => ({
+  createRegionRequest: (data: ICreateRegionRequestPayload) =>
+    dispatch(createRegionRequest(data))
+});
+
+export default connect(mapStateToProps, mapDispatchToProps)(CreateRegion);

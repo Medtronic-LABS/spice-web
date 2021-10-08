@@ -18,6 +18,7 @@ interface ISelectBoxProps {
   onChange?: (e: any) => void;
   value?: { value: string; label: string };
   options: ISelectOption[];
+  loadingOptions?: boolean;
 }
 
 /**
@@ -34,7 +35,8 @@ const SelectInput = ({
   onChange,
   error = '',
   errorLabel = '',
-  options
+  options,
+  loadingOptions
 }: ISelectBoxProps): React.ReactElement => {
   return (
     <div className={`d-flex flex-column ${styles.selectInputContainer}`}>
@@ -48,8 +50,10 @@ const SelectInput = ({
         onChange={(val) => onChange?.({ target: { value: val } })}
         value={value}
         openMenuOnFocus={true}
+        isLoading={loadingOptions}
+        menuPlacement='auto'
       />
-      <div className={`${styles.error} fs-dot75`}>
+      <div className={styles.error}>
         {error} {error && errorLabel}
       </div>
     </div>

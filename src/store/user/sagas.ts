@@ -138,6 +138,17 @@ export function* createPassword(action: IActionProps) {
   }
 }
 
+export function* fetchTimezoneList() {
+  try {
+    const {
+      data: { data: timezoneList }
+    } = yield call(userService.fetchTimezoneList);
+    yield put(userActions.fetchTimezoneListSuccess(timezoneList));
+  } catch (e) {
+    yield put(userActions.fetchTimezoneListFailure());
+  }
+}
+
 /*
   Starts worker saga on latest dispatched `LOGIN_REQUEST` action.
   Allows concurrent increments.
@@ -153,6 +164,9 @@ function* userSaga() {
     takeLatest(USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET, getUsername)
   ]);
   yield all([takeLatest(USERTYPES.CREATE_PASSWORD_REQUEST, createPassword)]);
+  yield all([
+    takeLatest(USERTYPES.FETCH_TIMEZONE_LIST_REQUEST, fetchTimezoneList)
+  ]);
 }
 
 export default userSaga;

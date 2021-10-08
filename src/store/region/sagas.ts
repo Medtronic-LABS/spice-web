@@ -2,12 +2,16 @@ import { SagaIterator } from 'redux-saga';
 import { all, call, put, takeLatest } from 'redux-saga/effects';
 
 import * as regionService from '../../services/regionAPI';
-import { IFetchRegionsRequest } from './types';
-import { fetchRegionsFailure, fetchRegionsSuccess } from './actions';
-import { FETCH_REGIONS_REQUEST } from './actionTypes';
+import { ICreateRegionRequest, IFetchRegionsRequest } from './types';
+import {
+  createRegionSuccess,
+  fetchRegionsFailure,
+  fetchRegionsSuccess
+} from './actions';
+import { CREATE_REGION_REQUEST, FETCH_REGIONS_REQUEST } from './actionTypes';
 
 /*
-  Worker Saga: Fired on FETCH_TODO_REQUEST action
+  Worker Saga: Fired on FETCH_REGIONS_REQUEST action
 */
 function* fetchRegions({
   isLoadMore,
@@ -37,11 +41,30 @@ function* fetchRegions({
 }
 
 /*
+  Worker Saga: Fired on CREATE_REGION_REQUEST action
+*/
+function* createRegion({
+  data,
+  successCb,
+  failureCb
+}: ICreateRegionRequest): SagaIterator {
+  try {
+    yield call(regionService.createRegion as any, data);
+    successCb?.();
+    yield put(createRegionSuccess());
+  } catch (e) {
+    failureCb?.(e);
+    yield put(fetchRegionsFailure(e));
+  }
+}
+
+/*
   Starts worker saga on latest dispatched `FETCH_TODO_REQUEST` action.
   Allows concurrent increments.
 */
 function* userSaga() {
   yield all([takeLatest(FETCH_REGIONS_REQUEST, fetchRegions)]);
+  yield all([takeLatest(CREATE_REGION_REQUEST, createRegion)]);
 }
 
 export default userSaga;

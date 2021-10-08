@@ -1,7 +1,8 @@
 import { FormApi } from 'final-form';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { Field } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
+import { useDispatch, useSelector } from 'react-redux';
 
 import { IRegionFormValues } from './CreateRegion';
 import TextInput from '../../components/formFields/TextInput';
@@ -14,6 +15,15 @@ import {
 } from '../../utils/validation';
 import BinIcon from '../../assets/images/bin.svg';
 import ResetIcon from '../../assets/images/reset.svg';
+import Radio from '../../components/formFields/Radio';
+import SelectInput, {
+  ISelectOption
+} from '../../components/formFields/SelectInput';
+import { fetchTimezoneListRequest } from '../../store/user/actions';
+import {
+  timezoneListSelector,
+  loadingSelector
+} from '../../store/user/selectors';
 
 import styles from './CreateRegion.module.scss';
 
@@ -23,6 +33,9 @@ export interface IRegionAdminFormValues {
   lastName: string;
   countryCode: string;
   phoneNumber: string;
+  timezone: ISelectOption;
+  gender: string;
+  address: string;
 }
 
 interface IRegionAdminFormProps {
@@ -37,8 +50,9 @@ interface IRegionAdminFormProps {
 const RegionAdminForm = ({
   form
 }: IRegionAdminFormProps): React.ReactElement => {
-  const formName = 'regionAdmin';
-  const initialValue = useMemo<IRegionAdminFormValues[]>(
+  const formName = 'regionAdmins';
+  const dispatch = useDispatch();
+  const initialValue = useMemo<Array<Partial<IRegionAdminFormValues>>>(
     // memoizing the initial value to prevent infinite render cycles
     () => [
       {
@@ -46,7 +60,9 @@ const RegionAdminForm = ({
         firstName: '',
         lastName: '',
         phoneNumber: '',
-        countryCode: ''
+        countryCode: '',
+        address: '',
+        gender: ''
       }
     ],
     []
@@ -59,6 +75,24 @@ const RegionAdminForm = ({
     },
     [initialValue, form.mutators]
   );
+
+  const regionAdminErrors = form?.getState()?.errors?.regionAdmin || [];
+
+  const timezoneList = useSelector(timezoneListSelector);
+  const isTmezoneListLoading = useSelector(loadingSelector);
+  useEffect(() => {
+    if (!timezoneList.length) {
+      dispatch(fetchTimezoneListRequest());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const timezoneListOptions = useMemo(() => {
+    return timezoneList?.map(({ description, _id }) => ({
+      value: _id,
+      label: description
+    }));
+  }, [timezoneList]);
 
   return (
     <>
@@ -119,6 +153,40 @@ const RegionAdminForm = ({
                       )}
                     />
                   </div>
+                  <div className='col-12'>
+                    <div className={`mb-1 ${styles.genderLabel}`}>Gender</div>
+                    <Field
+                      name={`${name}.gender`}
+                      validate={required}
+                      type='radio'
+                      value='male'
+                      render={({ input }) => <Radio {...input} label='Male' />}
+                    />
+                    <Field
+                      name={`${name}.gender`}
+                      validate={required}
+                      type='radio'
+                      value='female'
+                      render={({ input }) => (
+                        <Radio {...input} label='Female' />
+                      )}
+                    />
+                    <Field
+                      name={`${name}.gender`}
+                      validate={required}
+                      type='radio'
+                      value='other'
+                      render={({ input }) => <Radio {...input} label='Other' />}
+                    />
+                    <div
+                      className={`mt-dot25 ${styles.genderError} ${styles.danger}`}
+                    >
+                      {regionAdminErrors[index]?.gender &&
+                      form?.getState()?.submitFailed
+                        ? 'Please select gender'
+                        : ''}
+                    </div>
+                  </div>
                   <div className='col-sm-6 col-12'>
                     <Field
                       name={`${name}.countryCode`}
@@ -147,6 +215,38 @@ const RegionAdminForm = ({
                           {...input}
                           label='Phone Number'
                           errorLabel='phone number'
+                          error={(meta.touched && meta.error) || undefined}
+                        />
+                      )}
+                    />
+                  </div>
+                  <div className='col-12'>
+                    <Field
+                      name={`${name}.address`}
+                      type='text'
+                      validate={composeValidators(required)}
+                      render={({ input, meta }) => (
+                        <TextInput
+                          {...input}
+                          label='Address'
+                          errorLabel='address'
+                          error={(meta.touched && meta.error) || undefined}
+                        />
+                      )}
+                    />
+                  </div>
+                  <div className='col-sm-6 col-12'>
+                    <Field
+                      name={`${name}.timezone`}
+                      type='text'
+                      validate={composeValidators(required)}
+                      render={({ input, meta }) => (
+                        <SelectInput
+                          {...(input as any)}
+                          label='Timezone'
+                          errorLabel='timezone'
+                          options={timezoneListOptions}
+                          loadingOptions={isTmezoneListLoading}
                           error={(meta.touched && meta.error) || undefined}
                         />
                       )}

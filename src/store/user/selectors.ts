@@ -7,6 +7,8 @@ const getIsLoggingIn = (state: AppState) => state.user.loggingIn;
 const getIsLoggingOut = (state: AppState) => state.user.loggingOut;
 const getFirstName = (state: AppState) => state.user.user.firstName;
 const getLastName = (state: AppState) => state.user.user.lastName;
+const getTimezoneList = (state: AppState) => state.user.timezoneList;
+const getLoading = (state: AppState) => state.user.loading;
 
 export const getIsLoggedInSelector = createSelector(
   getIsLoggedIn,
@@ -32,3 +34,10 @@ export const lastNameSelector = createSelector(
   getLastName,
   (lastName) => lastName
 );
+
+export const timezoneListSelector = createSelector(
+  getTimezoneList,
+  (timezoneList) => timezoneList
+);
+
+export const loadingSelector = createSelector(getLoading, (loading) => loading);

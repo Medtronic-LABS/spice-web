@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { IRegionPayload } from '../store/region/types';
 
 export const fetchRegions = (
   limit: number | null,
@@ -15,4 +16,11 @@ export const fetchRegions = (
       sort,
       ...(search ? { searchName: search } : {})
     }
+  });
+
+export const createRegion = (data: IRegionPayload) =>
+  axios({
+    method: 'POST',
+    url: '/region/create',
+    data
   });

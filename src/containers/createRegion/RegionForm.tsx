@@ -1,7 +1,6 @@
 import React from 'react';
 import { Field } from 'react-final-form';
 
-import SelectInput from '../../components/formFields/SelectInput';
 import TextInput from '../../components/formFields/TextInput';
 import {
   composeValidators,
@@ -49,7 +48,7 @@ const RegionForm = (): React.ReactElement => {
           )}
         />
       </div>
-      <div className='col-12'>
+      <div className='col-sm-6 col-12'>
         <Field
           name='region.email'
           type='text'
@@ -66,59 +65,18 @@ const RegionForm = (): React.ReactElement => {
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name='region.geographicFields'
+          name='region.phoneNumber'
+          type='text'
           validate={required}
-          render={({ meta, input }) => {
-            return (
-              <SelectInput
-                {...(input as any)}
-                label='Geographic Fields'
-                options={[
-                  { value: '1', label: 'State & District' },
-                  { value: '2', label: 'County & Subcounty' }
-                ]}
-                error={(meta.touched && meta.error) || undefined}
-                errorLabel='geographic fields'
-              />
-            );
-          }}
-        />
-      </div>
-      <div className='col-sm-6 col-12 mt-0'>
-        <Field
-          name='region.unitMeasurements'
-          validate={required}
-          render={({ meta, input }) => {
-            return (
-              <SelectInput
-                {...(input as any)}
-                label='Unit Measurements'
-                options={[{ value: '1', label: 'Metric system' }]}
-                error={(meta.touched && meta.error) || undefined}
-                errorLabel='unit measurements'
-              />
-            );
-          }}
-        />
-      </div>
-      <div className='col-sm-6 col-12 mt-0'>
-        <Field
-          name='region.algorithms'
-          validate={required}
-          render={({ meta, input }) => {
-            return (
-              <SelectInput
-                {...(input as any)}
-                label='Algorithms'
-                options={[
-                  { value: '1', label: 'South Asia' },
-                  { value: '2', label: 'West Africa' }
-                ]}
-                error={(meta.touched && meta.error) || undefined}
-                errorLabel='algorithms'
-              />
-            );
-          }}
+          parse={convertToNumber}
+          render={({ input, meta }) => (
+            <TextInput
+              {...input}
+              label='Phone Number'
+              errorLabel='phone number'
+              error={(meta.touched && meta.error) || undefined}
+            />
+          )}
         />
       </div>
     </div>

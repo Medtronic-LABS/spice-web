@@ -17,7 +17,8 @@ const initialState: IUserState = {
   error: null,
   loading: false,
   isPasswordSet: false,
-  email: ''
+  email: '',
+  timezoneList: []
 };
 
 const userReducer = (state = initialState, action: UserActions): IUserState => {
@@ -59,6 +60,22 @@ const userReducer = (state = initialState, action: UserActions): IUserState => {
         ...state,
         isLoggedIn: false,
         loggingOut: false
+      };
+    case USERTYPES.FETCH_TIMEZONE_LIST_REQUEST:
+      return {
+        ...state,
+        loading: true
+      };
+    case USERTYPES.FETCH_TIMEZONE_LIST_SUCCESS:
+      return {
+        ...state,
+        timezoneList: action.payload,
+        loading: false
+      };
+    case USERTYPES.FETCH_TIMEZONE_LIST_FAILURE:
+      return {
+        ...state,
+        loading: false
       };
     case USERTYPES.USER_FORGOT_PASSWORD_REQUEST:
     case USERTYPES.RESET_PASSWORD_REQUEST:

@@ -22,6 +22,7 @@ const APPCONSTANTS = {
   PASSWORD_RESET_EMAIL_SENT_MESSAGE:
     'You will receive the email notification to reset the password if your account exists in our system.',
   OOPS: 'Oops',
+  REGION_CREATION_SUCCESS: 'Region created successfully.',
   REGION_FETCH_ERROR: 'Unable to load regions. Please try after sometime.',
   NETWORK_ERROR: 'Network Error',
   LOGIN_FAILED: 'Login failed',

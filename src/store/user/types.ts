@@ -16,6 +16,7 @@ export interface IUserState {
   loading: boolean;
   isPasswordSet: boolean;
   email: string;
+  timezoneList: ITimezone[];
 }
 
 export type ILoginSuccessPayload = IUser;
@@ -31,6 +32,13 @@ export interface ILoginRequestPayload {
   successCb?: (payload: ILoginSuccessPayload) => void;
   failureCb?: (error: Error) => void;
 }
+
+export interface ITimezone {
+  _id: string;
+  description: string;
+}
+
+export type IFetchTimezoneListSuccessPayload = ITimezone[];
 
 export interface ILoginRequest {
   type: typeof USER_TYPES.LOGIN_REQUEST;
@@ -129,6 +137,19 @@ export interface IGetUserNameFail {
   error: any;
 }
 
+export interface IFetchTimezoneListRequest {
+  type: typeof USER_TYPES.FETCH_TIMEZONE_LIST_REQUEST;
+}
+
+export interface IFetchTimezoneListSuccess {
+  type: typeof USER_TYPES.FETCH_TIMEZONE_LIST_SUCCESS;
+  payload: IFetchTimezoneListSuccessPayload;
+}
+
+export interface IFetchTimezoneListFailure {
+  type: typeof USER_TYPES.FETCH_TIMEZONE_LIST_FAILURE;
+}
+
 export type UserActions =
   | ILoginRequest
   | ILoginSuccess
@@ -147,4 +168,7 @@ export type UserActions =
   | ICreatePasswordFail
   | IGetUserNameReq
   | IGetUserNameSuccess
-  | IGetUserNameFail;
+  | IGetUserNameFail
+  | IFetchTimezoneListRequest
+  | IFetchTimezoneListSuccess
+  | IFetchTimezoneListFailure;

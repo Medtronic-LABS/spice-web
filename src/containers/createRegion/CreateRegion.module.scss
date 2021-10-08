@@ -32,5 +32,22 @@ $divider-background-color: rgba(#b1b3b3, 0.5);
       margin-left: -1.25rem;
       margin-right: -1.25rem;
     }
+    .genderLabel {
+      color: $field-label-color;
+      line-height: 1.25rem;
+      padding-left: 1px;
+    }
+    .genderError {
+      padding-left: 1px;
+      padding-top: 1px;
+      font-size: 0.85rem;
+      min-height: 1.5rem;
+      color: $field-error-color;
+      &.danger {
+        input {
+          border-color: $field-error-color;
+        }
+      }
+    }
   }
 }
