@@ -165,7 +165,7 @@ const Region = (): React.ReactElement => {
             {!noRegionsAvailable && (
               <>
                 <span className='ms-sm-auto mb-sm-0 mb-1'>
-                  <Searchbar placeholder='Search Region' onSearch={onSearch} />
+                  <Searchbar placeholder='Search Region' onSearch={onSearch} isOutlined={false} />
                 </span>
                 <span className='ms-sm-1dot5'>
                   <Dropdown
@@ -185,6 +185,7 @@ const Region = (): React.ReactElement => {
                 key={`region${i}`}
                 data={data as any}
                 regionInfo={regionInfo}
+                detailRoute={PROTECTED_ROUTES.regionDetail}
               />
             </div>
           ))}

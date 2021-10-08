@@ -1,0 +1,177 @@
+import React from 'react';
+import EditIcon from '../../assets/images/edit.svg';
+import styles from './CustomTable.module.scss';
+import Loader from '../loader/Loader';
+import DeleteIcon from '../../assets/images/bin.svg';
+interface IAnyObject {
+  [key: string]: any;
+}
+
+interface ICustomTableProps {
+  handlePageChange?: (pageNo: number, rowsPerPage?: number) => void;
+  columnsDef: IColumns[];
+  rowData: any;
+  isEdit: boolean;
+  isDelete: boolean;
+  page?: number;
+  count?: number;
+  onRowEdit?: (data: any) => void;
+  confirmationTitle?: string;
+  loading?: boolean;
+  onDeleteClick?: (deleteData: { data: any, index: number, pageNo: number }) => void;
+  className?: string;
+  isSearching?: boolean;
+  noDataText?: string;
+  orderBy?: string;
+  order?: number;
+  rowsPerPage?: number;
+}
+
+export interface IColumns {
+  id: number;
+  name: string;
+  label: string;
+  width?: string;
+  cellFormatter?: (data: IAnyObject, column: IColumns) => void;
+  disableSort?: boolean;
+  align?: 'center' | 'left';
+}
+
+interface ICustomTableState {
+  openDialog: boolean;
+}
+
+export default class CustomTable extends React.PureComponent<ICustomTableProps, ICustomTableState> {
+  currentDeleteObj: any = {};
+  currentEditObj = {};
+  tableRef: React.RefObject<HTMLInputElement>;
+  constructor(props: ICustomTableProps) {
+    super(props);
+    this.tableRef = React.createRef();
+    this.state = {
+      openDialog: false
+    };
+  }
+
+  /**
+   * Handle pagination change of custom table
+   * @param e Mouse event for onchange
+   * @param pageNo Current page number
+   * @param rowsPerPage Row count per page
+   */
+  handlePageChange = (pageNo: number, rowsPerPage: number) => {
+    if (this.tableRef && this.tableRef.current) {
+      this.tableRef.current.scrollTo(0, 0);
+    }
+    if (this.props.handlePageChange) {
+      this.props.handlePageChange(pageNo - 1, rowsPerPage);
+    }
+  }
+
+  /**
+   * Handle delete of custom table
+   * @param data Data to delete
+   * @param index Index of data
+   * @param pageNo Current page number
+   */
+  handleDelete =
+    (e: React.MouseEvent<HTMLSpanElement, MouseEvent>, data: IAnyObject, index: number, pageNo: number | undefined,
+      rowData: any) => {
+      e.stopPropagation();
+      if (rowData.length === 1 && pageNo) {
+        this.currentDeleteObj = { data, index, pageNo: pageNo - 1 };
+      } else {
+        this.currentDeleteObj = { data, index, pageNo };
+      }
+      this.setState({ openDialog: true });
+    }
+
+  handleEdit = (e: React.MouseEvent<HTMLSpanElement, MouseEvent>, data: any, index: number) => {
+    e.stopPropagation();
+    if (this.props.onRowEdit) {
+      this.props.onRowEdit({ ...data, index });
+    }
+  }
+
+  /**
+   * Handles cancel event of confirmation dialog
+   */
+  handleConfirmationClose = () => {
+    this.currentDeleteObj = {};
+    this.setState({ openDialog: false });
+  }
+
+  /**
+   * Handles proceed event of confirmation dialog
+   */
+  handleConfirmationSuccess = () => {
+    this.setState({ openDialog: false });
+    if (this.props.onDeleteClick) {
+      this.props.onDeleteClick(this.currentDeleteObj);
+    }
+  }
+
+  handleChangeRowsPerPage = (rowsPerPage: number) => {
+    if (this.tableRef && this.tableRef.current) {
+      this.tableRef.current.scrollTo(0, 0);
+    }
+    if (this.props.handlePageChange) {
+      this.props.handlePageChange(0, Number(rowsPerPage));
+    }
+  }
+
+  render() {
+    const { columnsDef, rowData, isEdit, isDelete, loading } = this.props;
+    const actions = (isEdit || isDelete);
+    return (
+      <div className={styles.customTable}>
+        <table>
+          {<thead>
+            <tr>
+              {columnsDef && columnsDef.map((column: IColumns, index: number) =>
+                <th key={index} style={{ width: column.width }}>
+                  {column.label}
+                </th>
+              )}
+              {actions && <th className='text-center' style={{ width: '75px' }}>Actions</th>}
+            </tr>
+          </thead>}
+          <tbody>
+            {rowData.length && !loading ?
+              <>
+                {rowData.map((data: IAnyObject, idx: number) => (
+                  <tr key={idx}>
+                    {columnsDef && columnsDef.map((column: IColumns) =>
+                      <td key={column.id}>
+                        {column.cellFormatter ? column.cellFormatter(data, column) : data[column.name]}
+                      </td>
+                    )}
+                    {actions &&
+                      <td key={idx} className='text-center'>
+                        <div className='d-inline-flex'>
+                          {isEdit &&
+                            <div className={styles.editIcon} onClick={(e) => this.handleEdit(e, data, idx)}>
+                              <img src={EditIcon} alt='edit-icon' />
+                            </div>}
+                          {isDelete &&
+                            <div className={styles.deleteIcon} onClick={(e) => this.handleEdit(e, data, idx)}>
+                              <img src={DeleteIcon} alt='delete-icon' />
+                            </div>}
+                        </div>
+                      </td>
+                    }
+                  </tr>
+                ))}
+              </> :
+              <tr className='cursor-default'>
+                <td colSpan={actions ? (columnsDef.length + 1) : columnsDef.length}>
+                  {loading && <Loader isFulllScreen={false} />}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+}

@@ -6,6 +6,7 @@ import styles from './Searchbar.module.scss';
 interface ISearchbarProps {
   placeholder?: string;
   onSearch: (search: string) => void;
+  isOutlined?: boolean;
 }
 
 /**
@@ -15,7 +16,8 @@ interface ISearchbarProps {
  */
 const Searchbar = ({
   placeholder,
-  onSearch
+  onSearch,
+  isOutlined = true
 }: ISearchbarProps): React.ReactElement => {
   const [searchText, setSearchText] = useState('');
   const timerId: React.MutableRefObject<number | undefined> = useRef<number>();
@@ -31,7 +33,7 @@ const Searchbar = ({
   return (
     <div className={styles.searchbarContainer}>
       <input
-        className={styles.searchbar}
+        className={isOutlined ? styles.searchbarOutlined : styles.searchbar}
         placeholder={placeholder || 'Search'}
         onChange={onChange}
         value={searchText}

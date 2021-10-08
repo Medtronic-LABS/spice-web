@@ -5,7 +5,6 @@ $no-data-message-background-color: $white;
 $no-data-message-border-color: #b1b3b3;
 
 .regionContainer {
-  background-color: $primary-background;
   min-height: 100%;
   .regionsList {
     padding: 1.5rem 4vw 1.5rem;
@@ -58,6 +57,36 @@ $no-data-message-border-color: #b1b3b3;
       background-color: $no-data-message-background-color;
       border-radius: 0.75rem;
       border: 0.5px solid $no-data-message-border-color;
+    }
+  }
+  .regionDetailWrapper {
+    max-width: $main-content-max-width;
+    .title {
+      color: $field-label-color;
+      font-size: .875rem;
+    }
+    .value {
+      color: var(--primary-title-text-color);
+      font-size: 1rem;
+    }
+    .homeIcon {
+      width: 1.5rem;
+      height: 1.5rem;
+      border: 1px solid $cobalt-blue;
+      border-radius: 50%;
+      img {
+        width: 0.875rem;
+        height: 0.75rem;
+      }
+      &:hover {
+        background-color: $icon-hover-background-color;
+      }
+      &:active {
+        background: $cobalt-blue;
+        img {
+          filter: brightness(0) invert(1);
+        }
+      }
     }
   }
 }

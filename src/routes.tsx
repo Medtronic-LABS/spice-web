@@ -10,6 +10,7 @@ import ForgotPassword from './containers/authentication/ForgotPassword';
 import { getIsLoggedInSelector } from './store/user/selectors';
 import Region from './containers/region/Region';
 import CreateRegion from './containers/createRegion/CreateRegion';
+import RegionDetail from './containers/region/RegionDetail';
 
 const protectedRoutes: any = [
   {
@@ -31,6 +32,11 @@ const protectedRoutes: any = [
     path: PROTECTED_ROUTES.createRegion,
     exact: true,
     component: CreateRegion
+  },
+  {
+    path: PROTECTED_ROUTES.regionDetail,
+    exact: true,
+    component: RegionDetail
   }
 ];
 

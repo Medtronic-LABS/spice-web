@@ -3,8 +3,9 @@
 .app-body {
   height: 100vh;
   &.logged-in {
-    overflow: auto;
+    background-color: $primary-background;
     height: calc(100vh - #{$app-navbar-height});
+    overflow: auto;
   }
 }
 
@@ -87,4 +88,25 @@ a,
 
 .no-pointer-events {
   pointer-events: none;
+}
+
+/* Browser scrollbar override */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  box-shadow: inset 0 0 5px transparent;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background-color: #c3c3c3;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-corner {
+  background-color: transparent;
+}
+::-webkit-scrollbar-button {
+  width: 0;
+  height: 0;
+  display: none;
 }

@@ -34,13 +34,30 @@ $searchbar-color: #b1b3b3;
       color: $placeholder-color;
     }
   }
+  .searchbarOutlined {
+    background: $white;
+    border: .5px solid $searchbar-color;
+    border-radius: 4px;
+    box-sizing: border-box;
+    font-size: .875rem;
+    outline: none;
+    padding: .5625rem 1.75rem;
+    width: 100%;
+    &:focus {
+      border-color: $field-focus-border-color;
+      box-shadow: inset 0 4px 8px $field-focus-box-shadow-color;
+      & + img {
+        filter: none;
+      }
+    }
+  }
   img {
+    filter: brightness(1.99);
+    height: .75rem;
+    left: .5rem;
     position: absolute;
-    left: 0.5rem;
-    width: 0.75rem;
-    height: 0.75rem;
     top: 50%;
     transform: translateY(-50%);
-    filter: brightness(1.99);
+    width: .75rem;
   }
 }

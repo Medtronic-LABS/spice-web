@@ -14,9 +14,10 @@ interface ISummaryCard {
     route: string;
     disableEllipsis?: boolean;
   }>;
+  detailRoute?: string;
 }
 
-const SummaryCard = ({ data, regionInfo }: ISummaryCard) => {
+const SummaryCard = ({ data, regionInfo, detailRoute }: ISummaryCard) => {
   const handleLinkHover = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
       // this classname is added only after mouse enters the element
@@ -82,7 +83,7 @@ const SummaryCard = ({ data, regionInfo }: ISummaryCard) => {
         </Link>
       ))}
       <Link
-        to='#'
+        to={detailRoute || '#'}
         className={`align-self-center ${styles.moveForward} my-dot5`}
         onMouseEnter={handleLinkHover}
       >

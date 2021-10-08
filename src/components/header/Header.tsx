@@ -23,7 +23,7 @@ export default function Header() {
         className={`navbar navbar-expand navbar-light bg-light ps-sm-3dot125 ps-1 pe-sm-1dot5 pe-1 ${styles.appNavbar}`}
       >
         <Link to={PROTECTED_ROUTES.home} className='navbar-brand'>
-          <img src={AppLogo} alt='logo' />
+          <img src={AppLogo} alt='logo' width={60} height={60} />
         </Link>
         <div className={`nav-item dropdown ms-auto`}>
           <div
