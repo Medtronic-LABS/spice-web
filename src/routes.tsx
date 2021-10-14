@@ -11,6 +11,7 @@ import { getIsLoggedInSelector } from './store/user/selectors';
 import Region from './containers/region/Region';
 import CreateRegion from './containers/createRegion/CreateRegion';
 import RegionDetail from './containers/region/RegionDetail';
+import { AppLayout } from './components/appLayout/AppLayout';
 
 const protectedRoutes: any = [
   {
@@ -34,7 +35,7 @@ const protectedRoutes: any = [
     component: CreateRegion
   },
   {
-    path: PROTECTED_ROUTES.regionDetail,
+    path: PROTECTED_ROUTES.regionSummary,
     exact: true,
     component: RegionDetail
   }
@@ -61,19 +62,21 @@ const publicRoutes = [
 export const AppRoutes = () => {
   const isLoggedIn = useSelector(getIsLoggedInSelector);
   return isLoggedIn ? (
-    <Switch>
-      {protectedRoutes.map((route: any, index: number) => (
-        <Route
-          path={route.path}
-          exact={route.exact}
-          key={index}
-          render={(routeProps: any) => (
-            <route.component key={routeProps.location.key} {...routeProps} />
-          )}
-        />
-      ))}
-      <Redirect exact={true} to={PROTECTED_ROUTES.region} />
-    </Switch>
+    <AppLayout>
+      <Switch>
+        {protectedRoutes.map((route: any, index: number) => (
+          <Route
+            path={route.path}
+            exact={route.exact}
+            key={index}
+            render={(routeProps: any) => (
+              <route.component key={routeProps.location.key} {...routeProps} />
+            )}
+          />
+        ))}
+        <Redirect exact={true} to={PROTECTED_ROUTES.region} />
+      </Switch>
+    </AppLayout>
   ) : (
     <Switch>
       {publicRoutes.map((route: any, index: number) => (

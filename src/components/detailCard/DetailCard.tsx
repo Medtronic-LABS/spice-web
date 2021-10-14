@@ -19,27 +19,29 @@ interface IDetailCardProps {
  * @returns React.ReactElement
  */
 const DetailCard = ({
-  header, buttonLabel, isEdit, children, onSearch, isSearch = false
+  header,
+  buttonLabel,
+  isEdit,
+  children,
+  onSearch,
+  isSearch = false
 }: IDetailCardProps): React.ReactElement => {
   return (
-    <div className={`card ${styles.detail} mt-1`}>
+    <div className={`card ${styles.detail}`}>
       <div className={`card-header bg-transparent ${styles.header}`}>
         <span className={styles.headerLabel}>{header}</span>
         <div className='d-flex'>
-          {isSearch && onSearch &&
+          {isSearch && onSearch && (
             <div className='me-1'>
               <Searchbar onSearch={onSearch} />
             </div>
-          }
+          )}
           <IconButton label={buttonLabel} isEdit={isEdit} />
         </div>
       </div>
-      <div className='card-body p-0'>
-        {children}
-      </div>
+      <div className='card-body p-0'>{children}</div>
     </div>
   );
 };
 
 export default DetailCard;
-

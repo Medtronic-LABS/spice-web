@@ -29,7 +29,7 @@ $spacers: (
   dot5: $spacer * 0.5,
   dot625: $spacer * 0.625,
   dot75: $spacer * 0.75,
-  dot875: $spacer * 0.625,
+  dot875: $spacer * 0.875,
   1dot125: $spacer * 1.125,
   1dot25: $spacer * 1.25,
   1dot375: $spacer * 1.375,
@@ -52,6 +52,7 @@ $gutters: (
   4: $spacer * 3,
   5: $spacer * 4,
   // special cases
+  dot625: $spacer * 0.625,
   1dot25: $spacer * 1.25
 );
 

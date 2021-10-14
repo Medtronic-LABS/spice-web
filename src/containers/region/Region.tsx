@@ -121,7 +121,7 @@ const Region = (): React.ReactElement => {
     () =>
       regions.map(({ OUcount, sitecount, accountscount, name, _id }) => ({
         region: name,
-        _id,
+        route: PROTECTED_ROUTES.regionSummary.replace(':regionId', _id),
         data: [
           {
             type: 'number',
@@ -158,7 +158,7 @@ const Region = (): React.ReactElement => {
   return (
     <div className={`position-relative ${styles.regionContainer}`}>
       <div className={styles.regionsList}>
-        <div className={`row mx-auto ${styles.regionListWrapper}`}>
+        <div className='row'>
           <div
             className={`col-12 d-flex align-items-sm-center align-items-start flex-sm-row flex-column ${styles.regionHeader}`}
           >
@@ -166,7 +166,11 @@ const Region = (): React.ReactElement => {
             {!noRegionsAvailable && (
               <>
                 <span className='ms-sm-auto mb-sm-0 mb-1'>
-                  <Searchbar placeholder='Search Region' onSearch={onSearch} isOutlined={false} />
+                  <Searchbar
+                    placeholder='Search Region'
+                    onSearch={onSearch}
+                    isOutlined={false}
+                  />
                 </span>
                 <span className='ms-sm-1dot5'>
                   <Dropdown
@@ -177,19 +181,21 @@ const Region = (): React.ReactElement => {
               </>
             )}
           </div>
-          {parsedData.map(({ data, partOf, _id, ...regionInfo }: any, i: number) => (
-            <div
-              key={`region${i}`}
-              className={`col-lg-6 col-12 mx-lg-0 mx-auto ${styles.regionWrapper}`}
-            >
-              <SummaryCard
+          {parsedData.map(
+            ({ data, partOf, route, ...regionInfo }: any, i: number) => (
+              <div
                 key={`region${i}`}
-                data={data as any}
-                regionInfo={regionInfo}
-                detailRoute={`/region-detail/${_id}`}
-              />
-            </div>
-          ))}
+                className={`col-lg-6 col-12 mx-lg-0 mx-auto ${styles.regionWrapper}`}
+              >
+                <SummaryCard
+                  key={`region${i}`}
+                  data={data as any}
+                  regionInfo={regionInfo}
+                  detailRoute={route}
+                />
+              </div>
+            )
+          )}
           {noRegionsAvailable && !loading && (
             <div
               className={`col-12 text-center mt-1 py-3dot75 ${styles.noData}`}

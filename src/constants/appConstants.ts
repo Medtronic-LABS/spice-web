@@ -12,6 +12,7 @@ const APPCONSTANTS = {
     KEYLEN: 32,
     DIGEST: 'sha512'
   },
+  IS_SIDEMENU_COLLAPSED: 'isSmCollapsed',
   REGIONS_PER_PAGE: 10,
   LINK_EXPIRED: 'Link has expired',
   ACCOUNT_ALREADY_ACTIVATED: 'Your account has been already activated.',
