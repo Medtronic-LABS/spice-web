@@ -20,7 +20,7 @@ const ERRORS = {
       name: 'USER_NOT_FOUND'
     },
     NOT_AUTHENTICATED: {
-      message: 'Please enter a valid username and password.',
+      message: 'Invalid credentials.',
       name: 'NOT_AUTHENTICATED'
     },
     UNAUTHORIZED: {

@@ -130,9 +130,6 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
           <div className={`${styles.brand} text-center`}>
             <img src={logo} alt='Medtronics' />
           </div>
-          <div className='primary-title text-center'>
-            <b>Welcome</b>
-          </div>
           <div className={`primary-title text-center ${styles.loginTitle}`}>
             Reset your password
           </div>
@@ -150,6 +147,7 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
                       <TextInput
                         {...input}
                         label='New Password'
+                        placeholder='Enter New Password'
                         error={(meta.touched && meta.error) || undefined}
                       />
                     </CustomTooltip>
@@ -162,6 +160,7 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
                   render={({ input, meta }) => (
                     <TextInput
                       {...input}
+                      placeholder='Re-enter New Password'
                       label='Confirm New Password'
                       errorLabel=''
                       error={(meta.touched && meta.error) || undefined}

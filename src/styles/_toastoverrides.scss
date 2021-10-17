@@ -5,6 +5,7 @@ $toast-message-color: #001e46;
   --toastify-color-warning: #e35205 !important;
   --toastify-icon-color-success: #77bc1f !important;
   --toastify-icon-color-info: #0085ca !important;
+  --toastify-toast-font-style: AppFont, sans-serif !important;
 }
 
 .Toastify__toast-body {
@@ -16,6 +17,7 @@ $toast-message-color: #001e46;
 }
 
 .Toastify__toast {
+  font-family: var(--toastify-toast-font-style) !important;
   padding: 0.75rem !important;
   box-shadow: 0px 8px 16px rgba(83, 86, 90, 0.2) !important;
   border-radius: 0.5rem !important;

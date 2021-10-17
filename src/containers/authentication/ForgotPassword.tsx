@@ -49,11 +49,8 @@ class ForgotPassword extends React.Component<Props, {}> {
         <div className={`${styles.brand} text-center`}>
           <img src={logo} alt='Medtronics' />
         </div>
-        <div className='primary-title text-center'>
-          <b>Welcome</b>
-        </div>
         <div className={`primary-title text-center ${styles.loginTitle}`}>
-          Forgot Password ?
+          Forgot Password
         </div>
         <Form
           onSubmit={this.onSubmitForm}
