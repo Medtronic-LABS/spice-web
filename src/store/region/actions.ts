@@ -4,12 +4,15 @@ import {
   IFetchRegionsSuccess,
   IFetchRegionsFailure,
   IFetchRegionsSuccessPayload,
-  IFetchRegionsFailurePayload,
   ICreateRegionRequest,
   ICreateRegionFailure,
   ICreateRegionFailurePayload,
   ICreateRegionSuccess,
-  ICreateRegionRequestPayload
+  ICreateRegionRequestPayload,
+  IFetchRegionDetailReq,
+  IFetchRegionDetailSuccess, IFetchRegionDetailFail, IRegionDetail,
+  IFetchRegionDetailReqPayload,
+  IRegionAdmin, ISearchRegionAdminSuccess
 } from './types';
 
 export const fetchRegionsRequest = ({
@@ -44,10 +47,10 @@ export const fetchRegionsSuccess = (
 });
 
 export const fetchRegionsFailure = (
-  payload: IFetchRegionsFailurePayload
+  error: Error
 ): IFetchRegionsFailure => ({
   type: REGION_TYPES.FETCH_REGIONS_FAILURE,
-  payload
+  error
 });
 
 export const createRegionRequest = ({
@@ -69,5 +72,33 @@ export const createRegionFailure = (
   payload: ICreateRegionFailurePayload
 ): ICreateRegionFailure => ({
   type: REGION_TYPES.CREATE_REGION_FAILURE,
+  payload
+});
+
+export const fetchRegionDetailReq = (
+  payload: IFetchRegionDetailReqPayload
+): IFetchRegionDetailReq  => ({
+  type: REGION_TYPES.FETCH_REGION_DETAIL_REQUEST,
+  payload
+});
+
+export const fetchRegionDetailSuccess = (
+  payload: IRegionDetail
+): IFetchRegionDetailSuccess => ({
+  type: REGION_TYPES.FETCH_REGION_DETAIL_SUCCESS,
+  payload
+});
+
+export const fetchRegionDetailFail = (
+  error: Error
+): IFetchRegionDetailFail => ({
+  type: REGION_TYPES.FETCH_REGION_DETAIL_FAILURE,
+  error
+});
+
+export const searchUserSuccess = (
+  payload: IRegionAdmin[]
+): ISearchRegionAdminSuccess => ({
+  type: REGION_TYPES.SEACRH_REGION_USER_SUCCESS,
   payload
 });

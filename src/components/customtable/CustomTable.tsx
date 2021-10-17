@@ -1,8 +1,10 @@
 import React from 'react';
+
 import EditIcon from '../../assets/images/edit.svg';
 import styles from './CustomTable.module.scss';
 import Loader from '../loader/Loader';
 import DeleteIcon from '../../assets/images/bin.svg';
+import APPCONSTANTS from '../../constants/appConstants';
 interface IAnyObject {
   [key: string]: any;
 }
@@ -32,7 +34,7 @@ export interface IColumns {
   name: string;
   label: string;
   width?: string;
-  cellFormatter?: (data: IAnyObject, column: IColumns) => void;
+  cellFormatter?: (data: any, column: IColumns) => void;
   disableSort?: boolean;
   align?: 'center' | 'left';
 }
@@ -166,6 +168,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
               <tr className='cursor-default'>
                 <td colSpan={actions ? (columnsDef.length + 1) : columnsDef.length}>
                   {loading && <Loader isFulllScreen={false} />}
+                  <div className='text-center'>{APPCONSTANTS.NO_RECORDS_FOUND}</div>
                 </td>
               </tr>
             }

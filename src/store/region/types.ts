@@ -14,7 +14,8 @@ export interface IRegionState {
   loadingMore: boolean;
   regions: IRegion[];
   total: number;
-  error: string | null;
+  error: string | null | Error;
+  detail: IRegionDetail;
 }
 
 export interface IFetchRegionsSuccessPayload {
@@ -23,9 +24,6 @@ export interface IFetchRegionsSuccessPayload {
   isLoadMore?: boolean;
 }
 
-export interface IFetchRegionsFailurePayload {
-  error: string;
-}
 
 export interface IRegionPayload {
   name: string;
@@ -72,7 +70,60 @@ export interface IFetchRegionsSuccess {
 
 export interface IFetchRegionsFailure {
   type: typeof ACTION_TYPES.FETCH_REGIONS_FAILURE;
-  payload: IFetchRegionsFailurePayload;
+  error: Error;
+}
+
+export interface IFetchRegionDetailReqPayload {
+  tenantId: string;
+  searchParams?: string;
+  failureCb: (error: Error) => void;
+}
+export interface IFetchRegionDetailReq {
+  type: typeof ACTION_TYPES.FETCH_REGION_DETAIL_REQUEST;
+  payload: IFetchRegionDetailReqPayload;
+}
+
+export interface IRegionAdmin {
+  _id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone_number: number;
+  address: string;
+  username: string;
+  gender: string;
+  country_code: string;
+  timezone: {
+     _id: string;
+    description: string;
+  };
+}
+export interface IRegionDetail {
+  _id: string;
+  users: IRegionAdmin[];
+  name: string;
+  country_code: string;
+  email: string;
+  phone_number: string;
+}
+
+export interface IFetchRegionDetailFailurePayload {
+  error: string;
+}
+
+export interface IFetchRegionDetailSuccess {
+  type: typeof ACTION_TYPES.FETCH_REGION_DETAIL_SUCCESS;
+  payload: IRegionDetail;
+}
+
+export interface IFetchRegionDetailFail {
+  type: typeof ACTION_TYPES.FETCH_REGION_DETAIL_FAILURE;
+  error: Error;
+}
+
+export interface ISearchRegionAdminSuccess {
+  type: typeof ACTION_TYPES.SEACRH_REGION_USER_SUCCESS;
+  payload: IRegionAdmin[];
 }
 
 export interface ICreateRegionRequest {
@@ -97,4 +148,6 @@ export type RegionActions =
   | IFetchRegionsFailure
   | ICreateRegionRequest
   | ICreateRegionSuccess
-  | ICreateRegionFailure;
+  | ICreateRegionFailure
+  | IFetchRegionDetailReq | IFetchRegionDetailSuccess | IFetchRegionDetailFail
+  | ISearchRegionAdminSuccess;

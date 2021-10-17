@@ -119,8 +119,9 @@ const Region = (): React.ReactElement => {
 
   const parsedData = useMemo(
     () =>
-      regions.map(({ OUcount, sitecount, accountscount, name }) => ({
+      regions.map(({ OUcount, sitecount, accountscount, name, _id }) => ({
         region: name,
+        _id,
         data: [
           {
             type: 'number',
@@ -176,7 +177,7 @@ const Region = (): React.ReactElement => {
               </>
             )}
           </div>
-          {parsedData.map(({ data, partOf, ...regionInfo }: any, i: number) => (
+          {parsedData.map(({ data, partOf, _id, ...regionInfo }: any, i: number) => (
             <div
               key={`region${i}`}
               className={`col-lg-6 col-12 mx-lg-0 mx-auto ${styles.regionWrapper}`}
@@ -185,7 +186,7 @@ const Region = (): React.ReactElement => {
                 key={`region${i}`}
                 data={data as any}
                 regionInfo={regionInfo}
-                detailRoute={PROTECTED_ROUTES.regionDetail}
+                detailRoute={`/region-detail/${_id}`}
               />
             </div>
           ))}

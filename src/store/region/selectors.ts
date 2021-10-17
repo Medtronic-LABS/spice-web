@@ -6,6 +6,7 @@ const getLoading = (state: AppState) => state.region.loading;
 const getLoadingMore = (state: AppState) => state.region.loadingMore;
 const getRegions = (state: AppState) => state.region.regions;
 const getRegionsCount = (state: AppState) => state.region.total;
+const getRegionDetail = (state: AppState) => state.region.detail;
 
 export const getRegionsLoadingSelector = createSelector(
   getLoading,
@@ -25,4 +26,9 @@ export const getRegionsCountSelector = createSelector(
 export const getRegionsLoadingMoreSelector = createSelector(
   getLoadingMore,
   (loadingMore) => loadingMore
+);
+
+export const getRegionDetailSelector = createSelector(
+  getRegionDetail,
+  (detail) => detail
 );

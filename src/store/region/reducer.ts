@@ -7,7 +7,15 @@ const initialState: IRegionState = {
   total: 0,
   loading: false,
   loadingMore: false,
-  error: null
+  error: null,
+  detail: {
+    _id: '',
+    name: '',
+    country_code: '',
+    phone_number: '',
+    email: '',
+    users: []
+  }
 };
 
 const regionReducer = (
@@ -31,12 +39,30 @@ const regionReducer = (
         total: action.payload.isLoadMore ? state.total : action.payload.total,
         error: null
       };
+    case REGION_TYPES.FETCH_REGION_DETAIL_REQUEST:
+      return {
+        ...state,
+        loading: true
+      };
     case REGION_TYPES.FETCH_REGIONS_FAILURE:
+    case REGION_TYPES.FETCH_REGION_DETAIL_FAILURE:
       return {
         ...state,
         loading: false,
         loadingMore: false,
-        error: action.payload.error
+        error: action.error
+      };
+    case REGION_TYPES.FETCH_REGION_DETAIL_SUCCESS:
+      return {
+        ...state,
+        detail: action.payload,
+        loading: false
+      };
+    case REGION_TYPES.SEACRH_REGION_USER_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        detail: {...state.detail, users: action.payload}
       };
     case REGION_TYPES.CREATE_REGION_REQUEST:
       return {

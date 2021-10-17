@@ -2,14 +2,15 @@ import { SagaIterator } from 'redux-saga';
 import { all, call, put, takeLatest } from 'redux-saga/effects';
 
 import * as regionService from '../../services/regionAPI';
-import { ICreateRegionRequest, IFetchRegionsRequest } from './types';
+import { ICreateRegionRequest, IFetchRegionsRequest, IFetchRegionDetailReq } from './types';
 import {
   createRegionSuccess,
   fetchRegionsFailure,
-  fetchRegionsSuccess
+  fetchRegionsSuccess, fetchRegionDetailFail, fetchRegionDetailSuccess,
+  searchUserSuccess
 } from './actions';
-import { CREATE_REGION_REQUEST, FETCH_REGIONS_REQUEST } from './actionTypes';
-
+import { CREATE_REGION_REQUEST, FETCH_REGIONS_REQUEST, FETCH_REGION_DETAIL_REQUEST } from './actionTypes';
+import { searchUser } from '../../services/userAPI';
 /*
   Worker Saga: Fired on FETCH_REGIONS_REQUEST action
 */
@@ -35,8 +36,28 @@ function* fetchRegions({
     successCb?.(payload);
     yield put(fetchRegionsSuccess(payload));
   } catch (e) {
-    failureCb?.(e);
-    yield put(fetchRegionsFailure(e));
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(fetchRegionsFailure(e));
+    }
+  }
+}
+
+function* fetchRegionDetail(action: IFetchRegionDetailReq): SagaIterator {
+  const { tenantId, failureCb, searchParams } = action.payload;
+  try {
+    if (searchParams) {
+      const users = yield call(searchUser, { tenant_id: tenantId, searchParams });
+      yield put(searchUserSuccess(users.data.data));
+    } else {
+      const response = yield call(regionService.getRegionDetail, { tenant_id: tenantId });
+      yield put(fetchRegionDetailSuccess(response.data));
+    }
+  } catch (e: any) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(fetchRegionDetailFail(e));
+    }
   }
 }
 
@@ -59,12 +80,13 @@ function* createRegion({
 }
 
 /*
-  Starts worker saga on latest dispatched `FETCH_TODO_REQUEST` action.
+  Starts worker saga on latest dispatched specific action.
   Allows concurrent increments.
 */
-function* userSaga() {
+function* regionSaga() {
   yield all([takeLatest(FETCH_REGIONS_REQUEST, fetchRegions)]);
   yield all([takeLatest(CREATE_REGION_REQUEST, createRegion)]);
+  yield all([takeLatest(FETCH_REGION_DETAIL_REQUEST, fetchRegionDetail)]);
 }
 
-export default userSaga;
+export default regionSaga;

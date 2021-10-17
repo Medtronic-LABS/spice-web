@@ -9,5 +9,5 @@ export const PROTECTED_ROUTES = {
   todo: '/todo',
   region: '/region',
   createRegion: '/create-region',
-  regionDetail: '/region-detail'
+  regionDetail: '/region-detail/:id'
 };

@@ -22,7 +22,7 @@ function* fetchTodoSaga(): SagaIterator {
         todos: response.data
       })
     );
-  } catch (e) {
+  } catch (e: any) {
     yield put(
       fetchTodoFailure({
         error: e.message

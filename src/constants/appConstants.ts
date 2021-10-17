@@ -35,7 +35,10 @@ const APPCONSTANTS = {
   PASSWORD_SHOULD_NOT_MATCH_ACC_NAME: `New password should not match the user's account name.`,
   COMMON_PASSWORDS_ARE_NOT_ALLOWED: 'Common passwords are not allowed.',
   CONFIRM_PASSWORD_SHOULD_MATCH:
-    'Confirm new password should be match with new password.'
+    'Confirm new password should be match with new password.',
+  REGION_DETAIL_FETCH_ERROR: 'Unable to load region summary. Please try after sometime.',
+  NO_RECORDS_FOUND: 'No records found',
+  SEARCH_USER_ERROR: 'Unable to search the admin. Please try after sometime.'
 };
 
 export default APPCONSTANTS;

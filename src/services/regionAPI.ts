@@ -24,3 +24,9 @@ export const createRegion = (data: IRegionPayload) =>
     url: '/region/create',
     data
   });
+
+export const getRegionDetail = (data: { tenant_id: string}) => axios({
+  url: '/region/details',
+  method: 'POST',
+  data
+});

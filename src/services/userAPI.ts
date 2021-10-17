@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { constructUrl } from '../utils/constructURL';
 
 export const login = (username: string, password: string) =>
   axios({
@@ -52,3 +53,10 @@ export const fetchTimezoneList = () =>
     method: 'GET',
     url: '/forms/timezone?$limit=null'
   });
+
+export const searchUser = ({searchParams, tenant_id}: {[key: string]: any}) => axios({
+  method: 'get',
+  url: constructUrl({ resource: '/forms/users',
+  query: { search: [{ field: 'email', value: searchParams}, { field: 'first_name', value: searchParams},
+    { field: 'last_name', value: searchParams}], limit: 'all', filters: `tenant_id=${tenant_id}` } })
+});
