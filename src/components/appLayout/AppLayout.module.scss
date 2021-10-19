@@ -4,28 +4,10 @@
   height: 100%;
   .contentCenter {
     max-width: $main-content-max-width;
+    width: 100%;
   }
   .header {
     margin: 0 -2.25rem;
-    .homeIcon {
-      width: 1.5rem;
-      height: 1.5rem;
-      border: 1px solid $cobalt-blue;
-      border-radius: 50%;
-      img {
-        width: 0.875rem;
-        height: 0.75rem;
-      }
-      &:hover {
-        background-color: $icon-hover-background-color;
-      }
-      &:active {
-        background: $cobalt-blue;
-        img {
-          filter: brightness(0) invert(1);
-        }
-      }
-    }
   }
   .body {
     display: flex;

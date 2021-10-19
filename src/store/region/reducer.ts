@@ -62,7 +62,7 @@ const regionReducer = (
       return {
         ...state,
         loading: false,
-        detail: {...state.detail, users: action.payload}
+        detail: { ...state.detail, users: action.payload }
       };
     case REGION_TYPES.CREATE_REGION_REQUEST:
       return {

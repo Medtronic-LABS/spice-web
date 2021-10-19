@@ -24,7 +24,6 @@ export interface IFetchRegionsSuccessPayload {
   isLoadMore?: boolean;
 }
 
-
 export interface IRegionPayload {
   name: string;
   phone_number: string;
@@ -94,7 +93,7 @@ export interface IRegionAdmin {
   gender: string;
   country_code: string;
   timezone: {
-     _id: string;
+    _id: string;
     description: string;
   };
 }
@@ -149,5 +148,7 @@ export type RegionActions =
   | ICreateRegionRequest
   | ICreateRegionSuccess
   | ICreateRegionFailure
-  | IFetchRegionDetailReq | IFetchRegionDetailSuccess | IFetchRegionDetailFail
+  | IFetchRegionDetailReq
+  | IFetchRegionDetailSuccess
+  | IFetchRegionDetailFail
   | ISearchRegionAdminSuccess;

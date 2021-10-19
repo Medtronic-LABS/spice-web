@@ -1,0 +1,30 @@
+@import '../../styles/variables';
+@import '../../styles/theme';
+
+.breadcrumb {
+  @extend .subtle-color;
+  .homeIcon {
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid $cobalt-blue;
+    border-radius: 50%;
+    img {
+      width: 0.875rem;
+      height: 0.75rem;
+    }
+    &:hover {
+      background-color: $icon-hover-background-color;
+    }
+    &:active {
+      background: $cobalt-blue;
+      img {
+        filter: brightness(0) invert(1);
+      }
+    }
+  }
+  .breadcrumbLink {
+    &:hover {
+      @extend .primary-title;
+    }
+  }
+}

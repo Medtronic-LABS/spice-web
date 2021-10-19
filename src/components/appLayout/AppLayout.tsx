@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { Link, matchPath, useLocation } from 'react-router-dom';
-import HomeIcon from '../../assets/images/home.svg';
+import { matchPath, useLocation } from 'react-router-dom';
 import { PROTECTED_ROUTES } from '../../constants/route';
+import Breadrumb from '../breadcrumb/Breadcrumb';
 import SideMenu from '../sideMenu/SideMenu';
 import styles from './AppLayout.module.scss';
 
@@ -67,15 +67,9 @@ export const AppLayout = ({ children }: IAppLayout) => {
       <div className={styles.contentCenter}>
         {isSideMenuEnabled ? (
           <header
-            className={`${styles.header} mb-dot75 page-title d-flex align-items-center`}
+            className={`${styles.header} mb-1dot375 d-flex align-items-center`}
           >
-            <Link
-              className={`${styles.homeIcon} d-flex align-items-center justify-content-center me-dot75 lh-0`}
-              to={PROTECTED_ROUTES.region}
-            >
-              <img className='d-inline-block' src={HomeIcon} alt='Home' />
-            </Link>
-            Home
+            <Breadrumb />
           </header>
         ) : null}
         <div className='row gx-1dot25'>
