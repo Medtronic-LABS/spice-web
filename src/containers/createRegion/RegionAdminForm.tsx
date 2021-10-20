@@ -87,13 +87,6 @@ const RegionAdminForm = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const timezoneListOptions = useMemo(() => {
-    return timezoneList?.map(({ description, _id }) => ({
-      value: _id,
-      label: description
-    }));
-  }, [timezoneList]);
-
   return (
     <>
       <FieldArray name={formName} initialValue={initialValue}>
@@ -245,7 +238,9 @@ const RegionAdminForm = ({
                           {...(input as any)}
                           label='Timezone'
                           errorLabel='timezone'
-                          options={timezoneListOptions}
+                          labelKey='description'
+                          valueKey='_id'
+                          options={timezoneList}
                           loadingOptions={isTmezoneListLoading}
                           error={(meta.touched && meta.error) || undefined}
                         />

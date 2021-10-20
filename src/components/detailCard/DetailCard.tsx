@@ -11,6 +11,7 @@ interface IDetailCardProps {
   children: React.ReactElement;
   onSearch?: (searchStr: string) => void;
   isSearch?: boolean;
+  onButtonClick: () => void;
 }
 
 /**
@@ -24,7 +25,8 @@ const DetailCard = ({
   isEdit,
   children,
   onSearch,
-  isSearch = false
+  isSearch = false,
+  onButtonClick
 }: IDetailCardProps): React.ReactElement => {
   return (
     <div className={`card ${styles.detail}`}>
@@ -36,7 +38,7 @@ const DetailCard = ({
               <Searchbar onSearch={onSearch} />
             </div>
           )}
-          <IconButton label={buttonLabel} isEdit={isEdit} />
+          <IconButton label={buttonLabel} isEdit={isEdit} handleClick={onButtonClick} />
         </div>
       </div>
       <div className='card-body p-0'>{children}</div>

@@ -89,3 +89,7 @@ $gutters: (
     color: $dropdown-item-hover-color !important;
   }
 }
+
+.modal-footer > * {
+  margin: 0 !important;
+}

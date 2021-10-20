@@ -31,6 +31,15 @@
   --secondary-btn-border-color: #0085ca;
   --secondary-btn-active-border-color: #004b87;
 
+  // danger-btn
+  --danger-btn-background: #fff;
+  --danger-btn-hover-background: #fef6f2;
+  --danger-btn-active-background: #e35205;
+  --danger-btn-text-color: #e35205;
+  --danger-btn-active-text-color: #fff;
+  --danger-btn-border-color: #e35205;
+  --danger-btn-active-border-color: #e35205;
+
   // btn
   --disabled-btn-color: #b1b3b3;
 
@@ -76,6 +85,25 @@
     background-color: var(--secondary-btn-active-background);
     color: var(--secondary-btn-active-text-color);
     border-color: var(--secondary-btn-active-border-color);
+  }
+  &:disabled {
+    border-color: var(--disabled-btn-color);
+    color: var(--disabled-btn-color);
+  }
+}
+
+.danger-btn {
+  background-color: var(--danger-btn-background);
+  color: var(--danger-btn-text-color);
+  border: 1px solid var(--danger-btn-border-color);
+  &:hover {
+    background-color: var(--danger-btn-hover-background);
+    color: var(--danger-btn-text-color);
+  }
+  &:active {
+    background-color: var(--danger-btn-active-background);
+    color: var(--danger-btn-active-text-color);
+    border-color: var(--danger-btn-active-border-color);
   }
   &:disabled {
     border-color: var(--disabled-btn-color);

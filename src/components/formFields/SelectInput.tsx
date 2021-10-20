@@ -19,6 +19,8 @@ interface ISelectBoxProps {
   value?: { value: string; label: string };
   options: ISelectOption[];
   loadingOptions?: boolean;
+  labelKey?: string;
+  valueKey?: string;
 }
 
 /**
@@ -36,8 +38,25 @@ const SelectInput = ({
   error = '',
   errorLabel = '',
   options,
-  loadingOptions
+  loadingOptions,
+  valueKey, labelKey
 }: ISelectBoxProps): React.ReactElement => {
+  const getOptionLabel = (option: {[key: string]: string}) => {
+    if (labelKey) {
+      return option[labelKey];
+    } else {
+      return option.label;
+    }
+  };
+
+  const getOptionValue = (option: {[key: string]: string}) => {
+    if (valueKey) {
+      return option[valueKey];
+    } else {
+      return option.value;
+    }
+  };
+
   return (
     <div className={`d-flex flex-column ${styles.selectInputContainer}`}>
       <label className='mb-dot5 fs-dot875 lh-1dot25'>{label}</label>
@@ -52,6 +71,8 @@ const SelectInput = ({
         openMenuOnFocus={true}
         isLoading={loadingOptions}
         menuPlacement='auto'
+        getOptionLabel={getOptionLabel}
+        getOptionValue={getOptionValue}
       />
       <div className={styles.error}>
         {error} {error && errorLabel}

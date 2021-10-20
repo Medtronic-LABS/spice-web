@@ -1,0 +1,96 @@
+import ReactDOM from 'react-dom';
+import { Form } from 'react-final-form';
+import React from 'react';
+
+import styles from './ModalForm.module.scss';
+import close from '../../assets/images/close.svg';
+
+interface IModalProps {
+  title: string;
+  cancelText: string;
+  submitText: string;
+  children: React.ReactElement;
+  show: boolean;
+  handleCancel: () => void;
+  dangerText?: string;
+  handleFormSubmit: (values?: object) => void;
+  handleDeactivate?: () => void;
+  initialValues?: object;
+}
+
+const ModalForm = ({
+  children,
+  show,
+  handleCancel,
+  title,
+  cancelText,
+  submitText,
+  dangerText,
+  handleFormSubmit,
+  handleDeactivate,
+  initialValues = {}
+}: IModalProps) => {
+  if (!show) { return null; }
+  return ReactDOM.createPortal(
+    <div
+      className={`${styles.modal} modal modal-show`}
+    >
+      <div className='modal-dialog modal-lg'>
+        <div className={`modal-content ${styles.modalContent}`}>
+          <div className='modal-header py-1 px-1dot25'>
+            <h5 className={`modal-title ${styles.modalTitle}`}>{title}</h5>
+            <div
+              className={`d-flex justify-content-center align-items-center ${styles.closeIcon}`}
+              onClick={handleCancel}
+            >
+              <img src={close} alt='close' />
+            </div>
+          </div>
+          <Form
+            onSubmit={handleFormSubmit}
+            initialValues={initialValues}
+            render={({
+              handleSubmit,
+              form
+            }) => {
+              return (
+                <form onSubmit={handleSubmit}>
+                  <div className='modal-body px-1dot25 py-1dot5'>
+                    {children}
+                  </div>
+                  <div className={`modal-footer py-dot75 px-1dot25`}>
+                    {dangerText ? (
+                      <button
+                        type='button'
+                        className='btn danger-btn me-auto'
+                        data-dismiss='modal'
+                        onClick={handleDeactivate}
+                      >
+                        {dangerText}
+                      </button>
+                    ) : null}
+                    <button
+                      type='button'
+                      className='btn secondary-btn me-dot5'
+                      data-dismiss='modal'
+                      onClick={handleCancel}
+                    >
+                      {cancelText}
+                    </button>
+                    <button
+                      type='submit'
+                      className='btn primary-btn'
+                    >
+                      {submitText}
+                    </button>
+                  </div>
+                </form>
+              );
+            }}
+          />
+        </div>
+      </div>
+    </div>, document.body
+  );
+};
+export default ModalForm;
