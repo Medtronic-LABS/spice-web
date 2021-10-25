@@ -10,23 +10,53 @@ import logo from '../../assets/images/app-logo.jpg';
 import TextInput from '../../components/formFields/TextInput';
 import { AppState } from '../../store/rootReducer';
 import {
-  composeValidators, validatePassword, isEmpty
+  composeValidators,
+  validatePassword,
+  isEmpty
 } from '../../utils/validation';
 import { info } from '../../utils/toastCenter';
 import styles from './Authentication.module.scss';
 import APPCONSTANTS from '../../constants/appConstants';
-import { getUserName, resetPassword, createPasswordRequest } from '../../store/user/actions';
+import {
+  getUserName,
+  resetPassword,
+  createPasswordRequest
+} from '../../store/user/actions';
 import { PUBLIC_ROUTES } from '../../constants/route';
 import commonPassword from '../../utils/Common_Passwords';
 import CustomTooltip from '../../components/tooltip';
 import Loader from '../../components/loader/Loader';
 
 interface IDispatchProps {
-  createPassword: ({ email, password, token, successCB }:
-    { email: string, password: string, token: string, successCB: () => void }) => void;
-  getUserName: ({ token, successCB }: { token: string, successCB: () => void }) => void;
-  resetPassword: ({ email, password, token, successCB }:
-    { email: string, password: string, token: string, successCB: () => void }) => void;
+  createPassword: ({
+    email,
+    password,
+    token,
+    successCB
+  }: {
+    email: string;
+    password: string;
+    token: string;
+    successCB: () => void;
+  }) => void;
+  getUserName: ({
+    token,
+    successCB
+  }: {
+    token: string;
+    successCB: () => void;
+  }) => void;
+  resetPassword: ({
+    email,
+    password,
+    token,
+    successCB
+  }: {
+    email: string;
+    password: string;
+    token: string;
+    successCB: () => void;
+  }) => void;
 }
 
 interface IStateProps {
@@ -35,7 +65,7 @@ interface IStateProps {
   email: string;
 }
 
-interface IRouteProps extends RouteComponentProps<{ token: string }> { }
+interface IRouteProps extends RouteComponentProps<{ token: string }> {}
 
 type Props = IRouteProps & IDispatchProps & IStateProps;
 
@@ -66,7 +96,9 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
         info('', APPCONSTANTS.LINK_EXPIRED);
       }
     }
-    if (canRequest) { this.getUsername(); }
+    if (canRequest) {
+      this.getUsername();
+    }
   }
 
   validatePasswordMatch = (value: string, allValues: any) => {
@@ -76,17 +108,17 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
       return APPCONSTANTS.CONFIRM_PASSWORD_SHOULD_MATCH;
     }
     return '';
-  }
+  };
 
   backToLogin = () => {
     this.props.history.push({ pathname: PUBLIC_ROUTES.login });
-  }
+  };
 
   getUsername = () => {
     const { token } = this.props.match.params;
     this.setState({ token });
     this.props.getUserName({ token, successCB: this.showToast });
-  }
+  };
 
   showToast = () => {
     const { isResetPassword } = this.state;
@@ -95,20 +127,33 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
     } else if (this.props.isPasswordSet) {
       info('', APPCONSTANTS.ACCOUNT_ALREADY_ACTIVATED);
     }
-  }
+  };
 
   onSubmitForm = (values: any) => {
     const email = values.email;
-    const hmac = crypto.createHmac(APPCONSTANTS.HASH_ALGORITM, process.env.REACT_APP_PASSWORD_HASH_KEY as string);
+    const hmac = crypto.createHmac(
+      APPCONSTANTS.HASH_ALGORITM,
+      process.env.REACT_APP_PASSWORD_HASH_KEY as string
+    );
     hmac.update(values.password);
     const password = hmac.digest('hex');
     const { token, isResetPassword } = this.state;
     if (isResetPassword) {
-      this.props.resetPassword({ email, password, token, successCB: this.backToLogin });
+      this.props.resetPassword({
+        email,
+        password,
+        token,
+        successCB: this.backToLogin
+      });
     } else {
-      this.props.createPassword({ email, password, token, successCB: this.backToLogin });
+      this.props.createPassword({
+        email,
+        password,
+        token,
+        successCB: this.backToLogin
+      });
     }
-  }
+  };
 
   checkUsername = (password: string) => {
     const { email } = this.props;
@@ -119,7 +164,7 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
     } else if (commonPassword.includes(password)) {
       return APPCONSTANTS.COMMON_PASSWORDS_ARE_NOT_ALLOWED;
     }
-  }
+  };
 
   render() {
     const { email, loading } = this.props;
@@ -141,7 +186,10 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
                 <Field
                   name='password'
                   type='password'
-                  validate={composeValidators(validatePassword, this.checkUsername)}
+                  validate={composeValidators(
+                    validatePassword,
+                    this.checkUsername
+                  )}
                   render={({ input, meta }) => (
                     <CustomTooltip title={APPCONSTANTS.PASSWORD_RULE}>
                       <TextInput
@@ -155,7 +203,7 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
                 />
                 <Field
                   name='confirmPassword'
-                  type='password'
+                  type='text'
                   validate={this.validatePasswordMatch}
                   render={({ input, meta }) => (
                     <TextInput
@@ -189,15 +237,35 @@ const mapStateToProps = (state: AppState): IStateProps => ({
 });
 
 const mapDispatchToProps = (dispatch: Dispatch) => ({
-  createPassword: ({ email, password, token, successCB }:
-    { email: string, password: string, token: string, successCB: () => void }) =>
-    dispatch(createPasswordRequest({ email, password }, token, successCB)),
-  getUserName: ({ token, successCB }: { token: string, successCB: () => void }) =>
-    dispatch(getUserName(token, successCB)),
-  resetPassword: ({ email, password, token, successCB }:
-    { email: string, password: string, token: string, successCB: () => void }) =>
-    dispatch(resetPassword({ email, password, token, successCB }))
+  createPassword: ({
+    email,
+    password,
+    token,
+    successCB
+  }: {
+    email: string;
+    password: string;
+    token: string;
+    successCB: () => void;
+  }) => dispatch(createPasswordRequest({ email, password }, token, successCB)),
+  getUserName: ({
+    token,
+    successCB
+  }: {
+    token: string;
+    successCB: () => void;
+  }) => dispatch(getUserName(token, successCB)),
+  resetPassword: ({
+    email,
+    password,
+    token,
+    successCB
+  }: {
+    email: string;
+    password: string;
+    token: string;
+    successCB: () => void;
+  }) => dispatch(resetPassword({ email, password, token, successCB }))
 });
 
-export default connect(mapStateToProps, mapDispatchToProps)
-  (ResetPassword);
+export default connect(mapStateToProps, mapDispatchToProps)(ResetPassword);

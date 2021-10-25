@@ -15,13 +15,25 @@
     }
     .forgotPassword {
       cursor: pointer;
-      font-size: .875rem;
+      font-size: 0.875rem;
     }
     .loginTitle {
       font-size: 1.5rem;
       font-weight: bold;
       line-height: 2rem;
       margin-bottom: 2rem;
+    }
+    .togglePassword {
+      position: relative;
+      .eyeIcon {
+        cursor: pointer;
+        position: absolute;
+        left: 17.938rem;
+        top: 2.5rem;
+      }
+    }
+    .passwordBox {
+      padding-right: 2.5rem;
     }
     .backToLoginFooter {
       bottom: 0;

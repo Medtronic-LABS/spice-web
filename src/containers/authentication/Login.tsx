@@ -5,13 +5,11 @@ import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 
 import logo from '../../assets/images/app-logo.jpg';
+import showPass from '../../assets/images/showPass.svg';
+import hidePass from '../../assets/images/hidePass.svg';
 import TextInput from '../../components/formFields/TextInput';
 import Checkbox from '../../components/formFields/Checkbox';
-import {
-  composeValidators,
-  required,
-  validateEmail
-} from '../../utils/validation';
+import { composeValidators, required, validateEmail } from '../../utils/validation';
 import { loginRequest } from '../../store/user/actions';
 import { AppState } from '../../store/rootReducer';
 import localStorageServices from '../../global/localStorageServices';
@@ -37,12 +35,16 @@ interface ILoginForm {
   rememberMe: boolean;
 }
 
+interface ILoginState {
+  isShowPassword: boolean;
+}
+
 type Props = IStateProps & IDispatchProps;
 
 /**
  * Component that handles the user login
  */
-class Login extends React.Component<Props> {
+class Login extends React.Component<Props, ILoginState> {
   private initialFormValues?: ILoginForm;
   public constructor(props: Props) {
     super(props);
@@ -55,9 +57,13 @@ class Login extends React.Component<Props> {
         rememberMe: true
       };
     }
+    this.state = {
+      isShowPassword: false
+    };
   }
 
   public render() {
+    const { isShowPassword } = this.state;
     return (
       <div className={styles.loginPage}>
         <div className={styles.loginFormContainer}>
@@ -67,9 +73,7 @@ class Login extends React.Component<Props> {
           <div className='primary-title text-center'>
             <b>Welcome</b>
           </div>
-          <div className={`primary-title text-center ${styles.loginTitle}`}>
-            Login to your account
-          </div>
+          <div className={`primary-title text-center ${styles.loginTitle}`}>Login to your account</div>
           <Form
             onSubmit={this.onSubmit}
             initialValues={this.initialFormValues}
@@ -88,40 +92,42 @@ class Login extends React.Component<Props> {
                     />
                   )}
                 />
-                <Field
-                  name='password'
-                  type='password'
-                  validate={required}
-                  render={({ input, meta }) => (
-                    <TextInput
-                      {...input}
-                      label='Password'
-                      errorLabel='password'
-                      error={(meta.touched && meta.error) || undefined}
-                    />
-                  )}
-                />
+                <div className={styles.togglePassword}>
+                  <Field
+                    name='password'
+                    type={isShowPassword ? 'text' : 'password'}
+                    validate={required}
+                    render={({ input, meta }) => (
+                      <TextInput
+                        {...input}
+                        label='Password'
+                        errorLabel='password'
+                        error={(meta.touched && meta.error) || undefined}
+                        className={styles.passwordBox}
+                      />
+                    )}
+                  />
+                  <img
+                    className={styles.eyeIcon}
+                    title={isShowPassword ? 'Hide password' : 'Show password'}
+                    src={isShowPassword ? showPass : hidePass}
+                    onClick={this.setShowPassword}
+                    alt={isShowPassword ? 'Hide password' : 'Show password'}
+                  />
+                </div>
                 <div className='d-flex align-items-center justify-content-between mt-1'>
                   <div>
                     <Field
                       name='rememberMe'
                       type='checkbox'
-                      render={({ input }) => (
-                        <Checkbox label='Remember me' {...input} />
-                      )}
+                      render={({ input }) => <Checkbox label='Remember me' {...input} />}
                     />
                   </div>
                   <div className={`link-text ${styles.forgotPassword}`}>
-                    <Link to={PUBLIC_ROUTES.forgotPassword}>
-                      Forgot password?
-                    </Link>
+                    <Link to={PUBLIC_ROUTES.forgotPassword}>Forgot password?</Link>
                   </div>
                 </div>
-                <button
-                  disabled={!valid || this.props.loggingIn}
-                  type='submit'
-                  className='mt-2 btn primary-btn w-100'
-                >
+                <button disabled={!valid || this.props.loggingIn} type='submit' className='mt-2 btn primary-btn w-100'>
                   Login
                 </button>
               </form>
@@ -151,15 +157,18 @@ class Login extends React.Component<Props> {
       rememberMe,
       failureCb: (e: Error) => {
         if (e.message === ERRORS.NETWORK_ERROR.message) {
-          toastCenter.error(
-            APPCONSTANTS.NETWORK_ERROR,
-            APPCONSTANTS.CONNECTION_LOST
-          );
+          toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
         } else {
           toastCenter.error(APPCONSTANTS.LOGIN_FAILED, e.message);
         }
       }
     });
+  };
+
+  private setShowPassword = () => {
+    this.setState((prevState) => ({
+      isShowPassword: !prevState.isShowPassword
+    }));
   };
 }
 
@@ -168,8 +177,7 @@ const mapStateToProps = (state: AppState): IStateProps => ({
 });
 
 const mapDispatchToProps = (dispatch: Dispatch): IDispatchProps => ({
-  loginRequest: (payload: ILoginRequestPayload) =>
-    dispatch(loginRequest(payload))
+  loginRequest: (payload: ILoginRequestPayload) => dispatch(loginRequest(payload))
 });
 
 export default connect(mapStateToProps, mapDispatchToProps)(Login);
