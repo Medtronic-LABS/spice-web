@@ -23,12 +23,13 @@ import RegionFormIcon from '../../assets/images/info-grey.svg';
 import RegionAdminFormIcon from '../../assets/images/avatar-o.svg';
 
 import styles from './CreateRegion.module.scss';
+import Loader from '../../components/loader/Loader';
 
 export interface IRegionFormValues {
   region: {
     name: string;
-    phoneNumber: string;
-    countryCode: string;
+    phone_number: string;
+    country_code: string;
     email: string;
     geographicFields: ISelectOption;
     unitMeasurements: ISelectOption;
@@ -57,11 +58,11 @@ type Props = IStateProps & IDispatchProps & IRouteProps;
 class CreateRegion extends React.Component<Props> {
   private formInstance?: FormApi<IRegionFormValues>;
   public render() {
+    const { loading } = this.props;
     return (
       <div className={styles.createRegionContainer}>
-        <div
-          className={`${styles.createRegionWrapper} mx-auto px-1 pt-1dot875 pb-3dot125`}
-        >
+        {loading && <Loader />}
+        <div className={`${styles.createRegionWrapper} mx-auto px-1 pt-1dot875 pb-3dot125`}>
           <div className='page-title d-flex align-items-center'>
             <Link
               className={`${styles.homeIcon} d-flex align-items-center justify-content-center me-dot75 lh-0`}
@@ -78,27 +79,18 @@ class CreateRegion extends React.Component<Props> {
                 ...arrayMutators,
                 resetFields: this.resetFields
               }}
-              render={({
-                handleSubmit,
-                form
-              }: FormRenderProps<IRegionFormValues>) => {
+              render={({ handleSubmit, form }: FormRenderProps<IRegionFormValues>) => {
                 this.formInstance = form;
                 return (
                   <form onSubmit={handleSubmit}>
                     <div className='row g-1dot25'>
                       <div className='col-lg-6 col-12'>
-                        <FormContainer
-                          label='Basic Details'
-                          icon={RegionFormIcon}
-                        >
+                        <FormContainer label='Basic Details' icon={RegionFormIcon}>
                           <RegionForm />
                         </FormContainer>
                       </div>
                       <div className='col-lg-6 col-12'>
-                        <FormContainer
-                          label='Region Admin'
-                          icon={RegionAdminFormIcon}
-                        >
+                        <FormContainer label='Region Admin' icon={RegionAdminFormIcon}>
                           <RegionAdminForm form={this.formInstance} />
                         </FormContainer>
                       </div>
@@ -111,10 +103,7 @@ class CreateRegion extends React.Component<Props> {
                       >
                         Cancel
                       </button>
-                      <button
-                        type='submit'
-                        className='btn primary-btn px-1dot75'
-                      >
+                      <button type='submit' className='btn primary-btn px-1dot75'>
                         Create
                       </button>
                     </div>
@@ -134,11 +123,7 @@ class CreateRegion extends React.Component<Props> {
    * @param state
    * @param utils
    */
-  private resetFields = (
-    [subStrOfKey]: [string],
-    state: any,
-    utils: Tools<IRegionFormValues>
-  ) => {
+  private resetFields = ([subStrOfKey]: [string], state: any, utils: Tools<IRegionFormValues>) => {
     try {
       Object.keys(state.fields).forEach((key: string) => {
         if (key.includes(subStrOfKey)) {
@@ -163,18 +148,14 @@ class CreateRegion extends React.Component<Props> {
    */
   private onSubmit = ({ region, regionAdmins }: IRegionFormValues) => {
     const data = {
-      name: region.name,
-      phone_number: region.phoneNumber,
-      country_code: region.countryCode,
-      email: region.email,
+      ...region,
       users: regionAdmins.map((regionAdmin) => ({
         first_name: regionAdmin.firstName,
         last_name: regionAdmin.lastName,
         username: regionAdmin.email,
         email: regionAdmin.email,
-        country_code: regionAdmin.countryCode,
         phone_number: regionAdmin.phoneNumber,
-        timezone: regionAdmin.timezone.value,
+        timezone: regionAdmin.timezone._id,
         address: regionAdmin.address,
         gender: regionAdmin.gender
       }))
@@ -183,17 +164,11 @@ class CreateRegion extends React.Component<Props> {
       data,
       successCb: () => {
         this.props.history.push(PROTECTED_ROUTES.region);
-        toastCenter.success(
-          APPCONSTANTS.SUCCESS,
-          APPCONSTANTS.REGION_CREATION_SUCCESS
-        );
+        toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_CREATION_SUCCESS);
       },
       failureCb: (e) => {
         if (e.message === ERRORS.NETWORK_ERROR.message) {
-          toastCenter.error(
-            APPCONSTANTS.NETWORK_ERROR,
-            APPCONSTANTS.CONNECTION_LOST
-          );
+          toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
         } else {
           toastCenter.error(APPCONSTANTS.OOPS, e.message);
         }
@@ -207,8 +182,7 @@ const mapStateToProps = (state: AppState) => ({
 });
 
 const mapDispatchToProps = (dispatch: Dispatch) => ({
-  createRegionRequest: (data: ICreateRegionRequestPayload) =>
-    dispatch(createRegionRequest(data))
+  createRegionRequest: (data: ICreateRegionRequestPayload) => dispatch(createRegionRequest(data))
 });
 
 export default connect(mapStateToProps, mapDispatchToProps)(CreateRegion);

@@ -16,6 +16,7 @@ interface IModalProps {
   handleFormSubmit: (values?: object) => void;
   handleDeactivate?: () => void;
   initialValues?: object;
+  size?: 'modal-md' | 'modal-lg';
 }
 
 const ModalForm = ({
@@ -28,14 +29,15 @@ const ModalForm = ({
   dangerText,
   handleFormSubmit,
   handleDeactivate,
-  initialValues = {}
+  initialValues = {},
+  size = 'modal-lg'
 }: IModalProps) => {
-  if (!show) { return null; }
+  if (!show) {
+    return null;
+  }
   return ReactDOM.createPortal(
-    <div
-      className={`${styles.modal} modal modal-show`}
-    >
-      <div className='modal-dialog modal-lg'>
+    <div className={`${styles.modal} modal modal-show`}>
+      <div className={`modal-dialog modal-dialog-centered ${size}`}>
         <div className={`modal-content ${styles.modalContent}`}>
           <div className='modal-header py-1 px-1dot25'>
             <h5 className={`modal-title ${styles.modalTitle}`}>{title}</h5>
@@ -49,15 +51,10 @@ const ModalForm = ({
           <Form
             onSubmit={handleFormSubmit}
             initialValues={initialValues}
-            render={({
-              handleSubmit,
-              form
-            }) => {
+            render={({ handleSubmit, form }) => {
               return (
                 <form onSubmit={handleSubmit}>
-                  <div className='modal-body px-1dot25 py-1dot5'>
-                    {children}
-                  </div>
+                  <div className='modal-body px-1dot25 py-1dot5'>{children}</div>
                   <div className={`modal-footer py-dot75 px-1dot25`}>
                     {dangerText ? (
                       <button
@@ -77,10 +74,7 @@ const ModalForm = ({
                     >
                       {cancelText}
                     </button>
-                    <button
-                      type='submit'
-                      className='btn primary-btn'
-                    >
+                    <button type='submit' className='btn primary-btn'>
                       {submitText}
                     </button>
                   </div>
@@ -90,7 +84,8 @@ const ModalForm = ({
           />
         </div>
       </div>
-    </div>, document.body
+    </div>,
+    document.body
   );
 };
 export default ModalForm;

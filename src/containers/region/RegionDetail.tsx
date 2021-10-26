@@ -6,11 +6,23 @@ import { Dispatch } from 'redux';
 import styles from './Region.module.scss';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
-import { fetchRegionDetailReq } from '../../store/region/actions';
+import {
+  createRegionAdmin,
+  fetchRegionDetailReq,
+  updateRegionAdmin,
+  updateRegionDetail,
+  deleteRegionAdmin
+} from '../../store/region/actions';
 import toastCenter from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
 import Loader from '../../components/loader/Loader';
-import { IFetchRegionDetailReqPayload, IRegionAdmin, IRegionDetail } from '../../store/region/types';
+import {
+  IDeleteRegionAdminPayload,
+  IFetchRegionDetailReqPayload,
+  IRegionAdmin,
+  IRegionDetail,
+  IRegionInfo
+} from '../../store/region/types';
 import Modal from '../../components/modal/ModalForm';
 import { AppState } from '../../store/rootReducer';
 import RegionForm from '../createRegion/RegionForm';
@@ -25,6 +37,42 @@ interface IMatchProps extends RouteComponentProps<IMatchParams> {}
 
 interface IDispatchProps {
   fetchRegionDetailReq: (data: IFetchRegionDetailReqPayload) => void;
+  updateRegionDetail: ({
+    data,
+    successCb,
+    failureCb
+  }: {
+    data: IRegionInfo;
+    successCb?: () => void;
+    failureCb?: (error: Error) => void;
+  }) => void;
+  updateRegionAdmin: ({
+    data,
+    successCb,
+    failureCb
+  }: {
+    data: IRegionAdmin;
+    successCb?: () => void;
+    failureCb?: (error: Error) => void;
+  }) => void;
+  createRegionAdmin: ({
+    data,
+    successCb,
+    failureCb
+  }: {
+    data: IRegionAdmin;
+    successCb?: () => void;
+    failureCb?: (error: Error) => void;
+  }) => void;
+  deleteRegionAdmin: ({
+    data,
+    successCb,
+    failureCb
+  }: {
+    data: IDeleteRegionAdminPayload;
+    successCb: () => void;
+    failureCb: () => void;
+  }) => void;
 }
 
 interface IStateProps {
@@ -37,7 +85,6 @@ interface IRegionDetailState {
   isOpenAdminModal: boolean;
   isOpenRegionModal: boolean;
   adminInitialValues: IRegionAdmin;
-  regionInitialValues: IRegionDetail;
   isAdd: boolean;
 }
 
@@ -54,76 +101,19 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
       isOpenAdminModal: false,
       isOpenRegionModal: false,
       adminInitialValues: {} as IRegionAdmin,
-      regionInitialValues: {} as IRegionDetail,
       isAdd: false
     };
   }
 
   componentDidMount() {
-    this.props.fetchRegionDetailReq({
-      tenantId: this.props.match.params.regionId,
-      failureCb: () => {
-        toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.REGION_DETAIL_FETCH_ERROR);
-      }
-    });
+    this.getRegionDetail();
   }
 
-  handleSearch = (search: string) => {
-    this.props.fetchRegionDetailReq({
-      tenantId: this.props.match.params.regionId,
-      searchParams: search,
-      failureCb: (e) => {
-        toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.SEARCH_USER_ERROR);
-      }
-    });
-  };
-
-  formatName = (user: IRegionAdmin) => {
-    return `${user.first_name} ${user.last_name}`;
-  };
-
-  formatPhone = (user: IRegionAdmin) => {
-    return `${user.country_code} ${user.phone_number}`;
-  };
-
-  formatCountry = () => {
-    const { detail } = this.props;
-    return detail.name;
-  };
-
-  openEditModal = (values: IRegionAdmin) => {
-    this.setState({ isOpenAdminModal: true, adminInitialValues: values });
-  };
-
-  openRegionEditModal = () => {
-    this.setState({ isOpenRegionModal: true });
-  };
-
-  handleCancelClick = () => {
-    this.setState({ isOpenAdminModal: false, isOpenRegionModal: false });
-  };
-
-  openAddModal = () => {
-    this.setState({
-      isOpenAdminModal: true,
-      isAdd: true,
-      adminInitialValues: {} as IRegionAdmin
-    });
-  };
-
-  handleAdminSubmit = () => {
-    // TO-DO: Implement region admin form submit API integration
-  };
-
-  handleRegionFormSubmit = () => {
-    // TO-DO: Implement region form submit API integration
-  };
-
-  render() {
+  public render() {
     const { loading, timezoneList, detail } = this.props;
-    const { isOpenAdminModal, adminInitialValues, isOpenRegionModal, isAdd, regionInitialValues } = this.state;
+    const { isOpenAdminModal, adminInitialValues, isOpenRegionModal, isAdd } = this.state;
     return (
-      <div className={`${styles.regionContainer} row g-dot625`}>
+      <div className='row g-dot625'>
         {loading && <Loader />}
         <div className='col-12'>
           <DetailCard
@@ -140,7 +130,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
               <div className='col-lg-4 col-sm-6'>
                 <div className={styles.title}>Phone Number</div>
                 <div className={styles.value}>
-                  {detail.country_code} {detail.phone_number}
+                  +{detail.country_code} {detail.phone_number}
                 </div>
               </div>
               <div className='col-lg-4 col-sm-6'>
@@ -171,10 +161,9 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
                 { id: 2, name: 'email', label: 'Email ID', width: '220px' },
                 {
                   id: 3,
-                  name: 'country',
-                  label: 'Country',
-                  width: '110px',
-                  cellFormatter: this.formatCountry
+                  name: 'gender',
+                  label: 'Gender',
+                  width: '110px'
                 },
                 {
                   id: 5,
@@ -187,6 +176,9 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
               isEdit={true}
               isDelete={true}
               onRowEdit={this.openEditModal}
+              onDeleteClick={this.handleAdminDeleteClick}
+              confirmationTitle={APPCONSTANTS.REGION_ADMIN_DELETE_CONFIRMATION}
+              deleteTitle={APPCONSTANTS.REGION_ADMIN_DELETE_TITLE}
             />
           </DetailCard>
         </div>
@@ -208,13 +200,164 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
           submitText='Save Changes'
           handleCancel={this.handleCancelClick}
           handleFormSubmit={this.handleRegionFormSubmit}
-          initialValues={regionInitialValues}
+          initialValues={{ region: detail }}
         >
           <RegionForm />
         </Modal>
       </div>
     );
   }
+
+  /**
+   * Loads the region detail
+   */
+  private getRegionDetail = () => {
+    const { regionId } = this.props.match.params;
+    this.props.fetchRegionDetailReq({
+      tenantId: regionId,
+      failureCb: (e) => {
+        toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.REGION_DETAIL_FETCH_ERROR);
+      }
+    });
+  };
+
+  /**
+   * Handler for search region admin
+   * @param search search string
+   */
+  private handleSearch = (search: string) => {
+    const { regionId } = this.props.match.params;
+    this.props.fetchRegionDetailReq({
+      tenantId: regionId,
+      searchParams: search,
+      failureCb: (e) => {
+        toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.SEARCH_USER_ERROR);
+      }
+    });
+  };
+
+  /**
+   * Generates the full name using first name and last name
+   * @param user
+   * @returns
+   */
+  private formatName = (user: IRegionAdmin) => {
+    return `${user.first_name} ${user.last_name}`;
+  };
+
+  /**
+   * Formats the phone number with country code
+   * @param user
+   * @returns
+   */
+  private formatPhone = (user: IRegionAdmin) => {
+    const { detail } = this.props;
+    return `+${detail.country_code} ${user.phone_number}`;
+  };
+
+  /**
+   * Handler to open region admin edit modal
+   * @param values
+   */
+  private openEditModal = (values: IRegionAdmin) => {
+    this.setState({ isOpenAdminModal: true, adminInitialValues: values });
+  };
+
+  /**
+   * Handler to open region edit modal with prepopulated values
+   */
+  private openRegionEditModal = () => {
+    this.setState({ isOpenRegionModal: true });
+  };
+
+  /**
+   * Handle for modal cancel
+   */
+  private handleCancelClick = () => {
+    this.setState({ isOpenAdminModal: false, isOpenRegionModal: false, adminInitialValues: {} as IRegionAdmin });
+  };
+
+  /**
+   * Handler for admin create modal
+   */
+  private openAddModal = () => {
+    this.setState({
+      isOpenAdminModal: true,
+      isAdd: true,
+      adminInitialValues: {} as IRegionAdmin
+    });
+  };
+
+  /**
+   * Handler for add/edit admin form submit.
+   * @param values
+   */
+  private handleAdminSubmit = (values: any) => {
+    const { isAdd } = this.state;
+    const { regionId } = this.props.match.params;
+    if (isAdd) {
+      this.props.createRegionAdmin({
+        data: { ...values, username: values.email, tenant_id: regionId, timezone: values.timezone._id },
+        successCb: () => {
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_ADMIN_CREATE_SUCCESS);
+          this.handleCancelClick();
+          this.getRegionDetail();
+        },
+        failureCb: () => {
+          toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_ADMIN_CREATE_FAIL);
+        }
+      });
+    } else {
+      this.props.updateRegionAdmin({
+        data: values,
+        successCb: () => {
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_UPDATE_SUCCESS);
+          this.handleCancelClick();
+          this.getRegionDetail();
+        },
+        failureCb: () => {
+          toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_UPDATE_FAIL);
+        }
+      });
+    }
+  };
+
+  /**
+   * Handler for region edit form submit.
+   * @param values
+   */
+  private handleRegionFormSubmit = (values?: object) => {
+    const data = JSON.parse(JSON.stringify(values));
+    delete data.region.users;
+    this.props.updateRegionDetail({
+      data: data.region,
+      successCb: () => {
+        toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_UPDATE_SUCCESS);
+        this.handleCancelClick();
+      },
+      failureCb: () => {
+        toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_UPDATE_FAIL);
+      }
+    });
+  };
+
+  /**
+   * Handler for admin delete action
+   * @param values
+   */
+  private handleAdminDeleteClick = (values: { data: IRegionDetail; index: number }) => {
+    const { regionId } = this.props.match.params;
+    this.props.deleteRegionAdmin({
+      data: { _id: values.data._id, tenant_id: regionId },
+      successCb: () => {
+        toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_ADMIN_DELETE_SUCCESS);
+        this.getRegionDetail();
+      },
+      failureCb: () => {
+        toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_ADMIN_DELETE_FAIL);
+      }
+    });
+  };
 }
 
 const mapStateToProps = (state: AppState) => ({
@@ -224,7 +367,43 @@ const mapStateToProps = (state: AppState) => ({
 });
 
 const mapDispatchToProps = (dispatch: Dispatch) => ({
-  fetchRegionDetailReq: (data: IFetchRegionDetailReqPayload) => dispatch(fetchRegionDetailReq(data))
+  fetchRegionDetailReq: (data: IFetchRegionDetailReqPayload) => dispatch(fetchRegionDetailReq(data)),
+  updateRegionDetail: ({
+    data,
+    successCb,
+    failureCb
+  }: {
+    data: IRegionInfo;
+    successCb?: () => void;
+    failureCb?: (error: Error) => void;
+  }) => dispatch(updateRegionDetail({ data, successCb, failureCb })),
+  updateRegionAdmin: ({
+    data,
+    successCb,
+    failureCb
+  }: {
+    data: IRegionAdmin;
+    successCb?: () => void;
+    failureCb?: (error: Error) => void;
+  }) => dispatch(updateRegionAdmin({ data, successCb, failureCb })),
+  createRegionAdmin: ({
+    data,
+    successCb,
+    failureCb
+  }: {
+    data: IRegionAdmin;
+    successCb?: () => void;
+    failureCb?: (error: Error) => void;
+  }) => dispatch(createRegionAdmin({ data, successCb, failureCb })),
+  deleteRegionAdmin: ({
+    data,
+    successCb,
+    failureCb
+  }: {
+    data: IDeleteRegionAdminPayload;
+    successCb?: () => void;
+    failureCb?: (error: Error) => void;
+  }) => dispatch(deleteRegionAdmin({ data, successCb, failureCb }))
 });
 
 export default connect(mapStateToProps, mapDispatchToProps)(RegionDetail);

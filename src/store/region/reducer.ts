@@ -18,10 +18,7 @@ const initialState: IRegionState = {
   }
 };
 
-const regionReducer = (
-  state = initialState,
-  action: RegionActions
-): IRegionState => {
+const regionReducer = (state = initialState, action: RegionActions): IRegionState => {
   switch (action.type) {
     case REGION_TYPES.FETCH_REGIONS_REQUEST:
       return {
@@ -33,16 +30,9 @@ const regionReducer = (
         ...state,
         loading: false,
         loadingMore: false,
-        regions: action.payload.isLoadMore
-          ? [...state.regions, ...action.payload.regions]
-          : action.payload.regions,
+        regions: action.payload.isLoadMore ? [...state.regions, ...action.payload.regions] : action.payload.regions,
         total: action.payload.isLoadMore ? state.total : action.payload.total,
         error: null
-      };
-    case REGION_TYPES.FETCH_REGION_DETAIL_REQUEST:
-      return {
-        ...state,
-        loading: true
       };
     case REGION_TYPES.FETCH_REGIONS_FAILURE:
     case REGION_TYPES.FETCH_REGION_DETAIL_FAILURE:
@@ -64,22 +54,40 @@ const regionReducer = (
         loading: false,
         detail: { ...state.detail, users: action.payload }
       };
+    case REGION_TYPES.FETCH_REGION_DETAIL_REQUEST:
     case REGION_TYPES.CREATE_REGION_REQUEST:
+    case REGION_TYPES.UPDATE_REGION_DETAIL_REQUEST:
+    case REGION_TYPES.CREATE_REGION_ADMIN_REQUEST:
+    case REGION_TYPES.UPDATE_REGION_ADMIN_REQUEST:
+    case REGION_TYPES.DELETE_REGION_ADMIN_REQUEST:
       return {
         ...state,
         loading: true
       };
     case REGION_TYPES.CREATE_REGION_SUCCESS:
+    case REGION_TYPES.CREATE_REGION_ADMIN_SUCCESS:
+    case REGION_TYPES.UPDATE_REGION_ADMIN_SUCCESS:
+    case REGION_TYPES.CREATE_REGION_ADMIN_FAIL:
+    case REGION_TYPES.UPDATE_REGION_ADMIN_FAIL:
+    case REGION_TYPES.DELETE_REGION_ADMIN_SUCCESS:
+    case REGION_TYPES.DELETE_REGION_ADMIN_FAIL:
       return {
         ...state,
         loading: false,
         error: null
       };
-    case REGION_TYPES.CREATE_REGION_FAILURE:
+    case REGION_TYPES.UPDATE_REGION_DETAIL_SUCCESS:
       return {
         ...state,
         loading: false,
-        error: action.payload.error
+        detail: { ...state.detail, ...action.data }
+      };
+    case REGION_TYPES.CREATE_REGION_FAILURE:
+    case REGION_TYPES.UPDATE_REGION_DETAIL_FAIL:
+      return {
+        ...state,
+        loading: false,
+        error: action.error
       };
     default:
       return {

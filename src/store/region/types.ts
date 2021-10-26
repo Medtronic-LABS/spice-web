@@ -1,3 +1,4 @@
+import { ITimezone } from '../user/types';
 import * as ACTION_TYPES from './actionTypes';
 
 interface IRegion {
@@ -34,7 +35,6 @@ export interface IRegionPayload {
     last_name: string;
     username: string;
     email: string;
-    country_code: string;
     phone_number: string;
     gender: string;
     address: string;
@@ -46,10 +46,6 @@ export interface ICreateRegionRequestPayload {
   data: IRegionPayload;
   successCb: () => void;
   failureCb: (error: Error) => void;
-}
-
-export interface ICreateRegionFailurePayload {
-  error: string;
 }
 
 export interface IFetchRegionsRequest {
@@ -92,14 +88,20 @@ export interface IRegionAdmin {
   username: string;
   gender: string;
   country_code: string;
-  timezone: {
-    _id: string;
-    description: string;
-  };
+  timezone: ITimezone | string;
+  country?: string;
 }
 export interface IRegionDetail {
   _id: string;
   users: IRegionAdmin[];
+  name: string;
+  country_code: string;
+  email: string;
+  phone_number: string;
+}
+
+export interface IRegionInfo {
+  _id: string;
   name: string;
   country_code: string;
   email: string;
@@ -138,7 +140,76 @@ export interface ICreateRegionSuccess {
 
 export interface ICreateRegionFailure {
   type: typeof ACTION_TYPES.CREATE_REGION_FAILURE;
-  payload: ICreateRegionFailurePayload;
+  error: Error;
+}
+
+export interface IUpdateRegionReq {
+  type: typeof ACTION_TYPES.UPDATE_REGION_DETAIL_REQUEST;
+  data: IRegionInfo;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IUpdateRegionSuccess {
+  type: typeof ACTION_TYPES.UPDATE_REGION_DETAIL_SUCCESS;
+  data: IRegionInfo;
+}
+
+export interface IUpdateRegionFailure {
+  type: typeof ACTION_TYPES.UPDATE_REGION_DETAIL_FAIL;
+  error: Error;
+}
+
+export interface ICreateRegionAdminReq {
+  type: typeof ACTION_TYPES.CREATE_REGION_ADMIN_REQUEST;
+  data: IRegionAdmin;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface ICreateRegionAdminSuccess {
+  type: typeof ACTION_TYPES.CREATE_REGION_ADMIN_SUCCESS;
+}
+
+export interface ICreateRegionAdminFail {
+  type: typeof ACTION_TYPES.CREATE_REGION_ADMIN_FAIL;
+  error: Error;
+}
+
+export interface IUpdateRegionAdminReq {
+  type: typeof ACTION_TYPES.UPDATE_REGION_ADMIN_REQUEST;
+  data: IRegionAdmin;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IUpdateRegionAdminSuccess {
+  type: typeof ACTION_TYPES.UPDATE_REGION_ADMIN_SUCCESS;
+}
+
+export interface IUpdateRegionAdminFail {
+  type: typeof ACTION_TYPES.UPDATE_REGION_ADMIN_FAIL;
+  error: Error;
+}
+
+export interface IDeleteRegionAdminPayload {
+  _id: string;
+  tenant_id: string;
+}
+export interface IDeleteRegionAdminReq {
+  type: typeof ACTION_TYPES.DELETE_REGION_ADMIN_REQUEST;
+  data: IDeleteRegionAdminPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IDeleteRegionAdminSuccess {
+  type: typeof ACTION_TYPES.DELETE_REGION_ADMIN_SUCCESS;
+}
+
+export interface IDeleteRegionAdminFail {
+  type: typeof ACTION_TYPES.DELETE_REGION_ADMIN_FAIL;
+  error: Error;
 }
 
 export type RegionActions =
@@ -151,4 +222,17 @@ export type RegionActions =
   | IFetchRegionDetailReq
   | IFetchRegionDetailSuccess
   | IFetchRegionDetailFail
-  | ISearchRegionAdminSuccess;
+  | ISearchRegionAdminSuccess
+  | ISearchRegionAdminSuccess
+  | IUpdateRegionReq
+  | IUpdateRegionSuccess
+  | IUpdateRegionFailure
+  | ICreateRegionAdminReq
+  | ICreateRegionAdminSuccess
+  | ICreateRegionAdminFail
+  | IUpdateRegionAdminReq
+  | IUpdateRegionAdminSuccess
+  | IUpdateRegionAdminFail
+  | IDeleteRegionAdminReq
+  | IDeleteRegionAdminSuccess
+  | IDeleteRegionAdminFail;

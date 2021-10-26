@@ -20,6 +20,8 @@ import toastCenter from '../../utils/toastCenter';
 
 import styles from './Region.module.scss';
 import { PROTECTED_ROUTES } from '../../constants/route';
+import { fetchTimezoneListRequest } from '../../store/user/actions';
+import { timezoneListSelector } from '../../store/user/selectors';
 
 const regionDropdownMenuItems = [
   { route: '/', menuText: 'Super Admin', menuClass: 'no-pointer-events' },
@@ -38,6 +40,7 @@ const Region = (): React.ReactElement => {
   const regionsCount = useSelector(getRegionsCountSelector);
   const loading = useSelector(getRegionsLoadingSelector);
   const loadingMore = useSelector(getRegionsLoadingMoreSelector);
+  const timezoneList = useSelector(timezoneListSelector);
   const { isLastPage, loadMore, resetPage } = useLoadMorePagination({
     total: regionsCount,
     itemsPerPage: APPCONSTANTS.REGIONS_PER_PAGE,
@@ -50,15 +53,9 @@ const Region = (): React.ReactElement => {
           failureCb: (e) => {
             onFail();
             if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(
-                APPCONSTANTS.NETWORK_ERROR,
-                APPCONSTANTS.CONNECTION_LOST
-              );
+              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
             } else {
-              toastCenter.error(
-                APPCONSTANTS.OOPS,
-                APPCONSTANTS.REGION_FETCH_ERROR
-              );
+              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.REGION_FETCH_ERROR);
             }
           }
         })
@@ -73,19 +70,16 @@ const Region = (): React.ReactElement => {
         limit: APPCONSTANTS.REGIONS_PER_PAGE,
         failureCb: (e) => {
           if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(
-              APPCONSTANTS.NETWORK_ERROR,
-              APPCONSTANTS.CONNECTION_LOST
-            );
+            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
           } else {
-            toastCenter.error(
-              APPCONSTANTS.OOPS,
-              APPCONSTANTS.REGION_FETCH_ERROR
-            );
+            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.REGION_FETCH_ERROR);
           }
         }
       })
     );
+    if (!timezoneList.length) {
+      dispatch(fetchTimezoneListRequest());
+    }
   }, [dispatch]);
 
   const searchText = useRef<string>('');
@@ -100,15 +94,9 @@ const Region = (): React.ReactElement => {
           successCb: () => resetPage(),
           failureCb: (e) => {
             if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(
-                APPCONSTANTS.NETWORK_ERROR,
-                APPCONSTANTS.CONNECTION_LOST
-              );
+              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
             } else {
-              toastCenter.error(
-                APPCONSTANTS.OOPS,
-                APPCONSTANTS.REGION_FETCH_ERROR
-              );
+              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.REGION_FETCH_ERROR);
             }
           }
         })
@@ -125,9 +113,7 @@ const Region = (): React.ReactElement => {
         data: [
           {
             type: 'number',
-            value: Number(accountscount)
-              ? appendZeroBefore(accountscount, 2)
-              : '-',
+            value: Number(accountscount) ? appendZeroBefore(accountscount, 2) : '-',
             label: 'Account/s',
             disableEllipsis: true,
             route: '#'
@@ -151,9 +137,7 @@ const Region = (): React.ReactElement => {
   );
 
   const noRegionsAvailable = !(searchText.current || parsedData.length);
-  const noSearchResultAvailable = Boolean(
-    searchText.current && !parsedData.length
-  );
+  const noSearchResultAvailable = Boolean(searchText.current && !parsedData.length);
 
   return (
     <div className={`position-relative ${styles.regionContainer}`}>
@@ -166,75 +150,41 @@ const Region = (): React.ReactElement => {
             {!noRegionsAvailable && (
               <>
                 <span className='ms-sm-auto mb-sm-0 mb-1'>
-                  <Searchbar
-                    placeholder='Search Region'
-                    onSearch={onSearch}
-                    isOutlined={false}
-                  />
+                  <Searchbar placeholder='Search Region' onSearch={onSearch} isOutlined={false} />
                 </span>
                 <span className='ms-sm-1dot5'>
-                  <Dropdown
-                    label='Create new'
-                    menuItems={regionDropdownMenuItems}
-                  />
+                  <Dropdown label='Create new' menuItems={regionDropdownMenuItems} />
                 </span>
               </>
             )}
           </div>
-          {parsedData.map(
-            ({ data, partOf, route, ...regionInfo }: any, i: number) => (
-              <div
-                key={`region${i}`}
-                className={`col-lg-6 col-12 mx-lg-0 mx-auto ${styles.regionWrapper}`}
-              >
-                <SummaryCard
-                  key={`region${i}`}
-                  data={data as any}
-                  regionInfo={regionInfo}
-                  detailRoute={route}
-                />
-              </div>
-            )
-          )}
+          {parsedData.map(({ data, partOf, route, ...regionInfo }: any, i: number) => (
+            <div key={`region${i}`} className={`col-lg-6 col-12 mx-lg-0 mx-auto ${styles.regionWrapper}`}>
+              <SummaryCard key={`region${i}`} data={data as any} regionInfo={regionInfo} detailRoute={route} />
+            </div>
+          ))}
           {noRegionsAvailable && !loading && (
-            <div
-              className={`col-12 text-center mt-1 py-3dot75 ${styles.noData}`}
-            >
+            <div className={`col-12 text-center mt-1 py-3dot75 ${styles.noData}`}>
               <div className='fw-bold highlight-text'>Let’s Get Started!</div>
-              <div className='subtle-color fs-dot875 lh-1dot25 mb-1'>
-                Create a new region or super admin
-              </div>
-              <Dropdown
-                label='Create new'
-                menuItems={regionDropdownMenuItems}
-                className='mx-auto'
-              />
+              <div className='subtle-color fs-dot875 lh-1dot25 mb-1'>Create a new region or super admin</div>
+              <Dropdown label='Create new' menuItems={regionDropdownMenuItems} className='mx-auto' />
             </div>
           )}
           {noSearchResultAvailable && (
-            <div
-              className={`col-12 text-center mt-1 py-3dot75 ${styles.noData}`}
-            >
+            <div className={`col-12 text-center mt-1 py-3dot75 ${styles.noData}`}>
               <div className='fw-bold highlight-text'>No regions available</div>
-              <div className='subtle-color fs-dot875 lh-1dot25 mb-1'>
-                Try changing the search keyword
-              </div>
+              <div className='subtle-color fs-dot875 lh-1dot25 mb-1'>Try changing the search keyword</div>
             </div>
           )}
           {!isLastPage && !loadingMore && (
             <div className='col-12 text-center mt-3dot75'>
-              <button
-                className={`btn primary-btn ${styles.loadMoreBtn}`}
-                onClick={loadMore}
-              >
+              <button className={`btn primary-btn ${styles.loadMoreBtn}`} onClick={loadMore}>
                 Load More<b className={styles.ellipsis}>...</b>
               </button>
             </div>
           )}
           {loadingMore || loading ? (
-            <div
-              className={loadingMore ? `${styles.loaderWrapper} mt-3dot75` : ''}
-            >
+            <div className={loadingMore ? `${styles.loaderWrapper} mt-3dot75` : ''}>
               <Loader isFulllScreen={!loadingMore} />
             </div>
           ) : null}

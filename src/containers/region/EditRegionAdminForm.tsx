@@ -3,11 +3,9 @@ import { Field } from 'react-final-form';
 import Radio from '../../components/formFields/Radio';
 import SelectInput from '../../components/formFields/SelectInput';
 import TextInput from '../../components/formFields/TextInput';
+import APPCONSTANTS from '../../constants/appConstants';
 import { ITimezone } from '../../store/user/types';
-import {
-  composeValidators, required, validateEmail, maxLength,
-  convertToNumber
-} from '../../utils/validation';
+import { composeValidators, required, validateEmail, convertToNumber } from '../../utils/validation';
 import styles from './Region.module.scss';
 
 const EditRegionAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => {
@@ -58,55 +56,12 @@ const EditRegionAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) =>
           )}
         />
       </div>
-      <div className='col-12'>
+      <div className='col-6'>
         <div className={`mb-1 ${styles.genderLabel}`}>Gender</div>
         <Field
           name='gender'
           validate={required}
-          type='radio'
-          value='male'
-          render={({ input }) => <Radio {...input} label='Male' />}
-        />
-        <Field
-          name='gender'
-          validate={required}
-          type='radio'
-          value='female'
-          render={({ input }) => (
-            <Radio {...input} label='Female' />
-          )}
-        />
-        <Field
-          name='gender'
-          validate={required}
-          type='radio'
-          value='other'
-          render={({ input }) => <Radio {...input} label='Other' />}
-        />
-        <div
-          className={`mt-dot25 ${styles.genderError} ${styles.danger}`}
-        >
-          {/* {regionAdminErrors[index]?.gender &&
-                            form?.getState()?.submitFailed
-                            ? 'Please select gender'
-                            : ''} */}
-        </div>
-      </div>
-      <div className='col-sm-6 col-12'>
-        <Field
-          name='country_code'
-          validate={composeValidators(required, maxLength(4))}
-          parse={convertToNumber}
-          render={({ meta, input }) => {
-            return (
-              <TextInput
-                {...(input as any)}
-                label='Country Code'
-                error={(meta.touched && meta.error) || undefined}
-                errorLabel='country code'
-              />
-            );
-          }}
+          render={(props) => <Radio {...props} errorLabel='gender' options={APPCONSTANTS.GENDER_OPTIONS} />}
         />
       </div>
       <div className='col-sm-6 col-12'>

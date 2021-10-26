@@ -17,7 +17,7 @@ interface ISelectBoxProps {
   onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
   onChange?: (e: any) => void;
   value?: { value: string; label: string };
-  options: ISelectOption[];
+  options: any;
   loadingOptions?: boolean;
   labelKey?: string;
   valueKey?: string;
@@ -39,9 +39,10 @@ const SelectInput = ({
   errorLabel = '',
   options,
   loadingOptions,
-  valueKey, labelKey
+  valueKey,
+  labelKey
 }: ISelectBoxProps): React.ReactElement => {
-  const getOptionLabel = (option: {[key: string]: string}) => {
+  const getOptionLabel = (option: { [key: string]: string }) => {
     if (labelKey) {
       return option[labelKey];
     } else {
@@ -49,7 +50,7 @@ const SelectInput = ({
     }
   };
 
-  const getOptionValue = (option: {[key: string]: string}) => {
+  const getOptionValue = (option: { [key: string]: string }) => {
     if (valueKey) {
       return option[valueKey];
     } else {

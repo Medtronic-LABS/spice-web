@@ -2,13 +2,7 @@ import React from 'react';
 import { Field } from 'react-final-form';
 
 import TextInput from '../../components/formFields/TextInput';
-import {
-  composeValidators,
-  convertToNumber,
-  maxLength,
-  required,
-  validateEmail
-} from '../../utils/validation';
+import { composeValidators, convertToNumber, maxLength, required, validateEmail } from '../../utils/validation';
 
 /**
  * Renders the fields for region form
@@ -23,18 +17,13 @@ const RegionForm = (): React.ReactElement => {
           type='text'
           validate={composeValidators(required)}
           render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              label='Name'
-              errorLabel='name'
-              error={(meta.touched && meta.error) || undefined}
-            />
+            <TextInput {...input} label='Name' errorLabel='name' error={(meta.touched && meta.error) || undefined} />
           )}
         />
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name='region.countryCode'
+          name='region.country_code'
           type='text'
           validate={composeValidators(required, maxLength(4))}
           parse={convertToNumber}
@@ -65,7 +54,7 @@ const RegionForm = (): React.ReactElement => {
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name='region.phoneNumber'
+          name='region.phone_number'
           type='text'
           validate={required}
           parse={convertToNumber}

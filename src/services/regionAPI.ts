@@ -1,12 +1,7 @@
 import axios from 'axios';
-import { IRegionPayload } from '../store/region/types';
+import { IRegionInfo, IRegionPayload } from '../store/region/types';
 
-export const fetchRegions = (
-  limit: number | null,
-  skip: number,
-  sort: string,
-  search?: string
-) =>
+export const fetchRegions = (limit: number | null, skip: number, sort: string, search?: string) =>
   axios({
     method: 'POST',
     url: '/region/list',
@@ -25,8 +20,37 @@ export const createRegion = (data: IRegionPayload) =>
     data
   });
 
-export const getRegionDetail = (data: { tenant_id: string}) => axios({
-  url: '/region/details',
-  method: 'POST',
-  data
-});
+export const getRegionDetail = (data: { tenant_id: string }) =>
+  axios({
+    url: '/region/details',
+    method: 'POST',
+    data
+  });
+
+export const updateRegion = (data: IRegionInfo) =>
+  axios({
+    url: '/region/update',
+    method: 'POST',
+    data
+  });
+
+export const createRegionAdmin = (data: any) =>
+  axios({
+    url: '/region/create-user',
+    method: 'POST',
+    data
+  });
+
+export const updateRegionAdmin = (data: any) =>
+  axios({
+    url: '/region/update-user',
+    method: 'POST',
+    data
+  });
+
+export const deleteRegionAdmin = (data: any) =>
+  axios({
+    url: '/region/delete-user',
+    method: 'POST',
+    data
+  });

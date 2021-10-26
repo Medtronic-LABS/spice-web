@@ -6,34 +6,23 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import { IRegionFormValues } from './CreateRegion';
 import TextInput from '../../components/formFields/TextInput';
-import {
-  composeValidators,
-  convertToNumber,
-  maxLength,
-  required,
-  validateEmail
-} from '../../utils/validation';
+import { composeValidators, convertToNumber, required, validateEmail } from '../../utils/validation';
 import BinIcon from '../../assets/images/bin.svg';
 import ResetIcon from '../../assets/images/reset.svg';
 import Radio from '../../components/formFields/Radio';
-import SelectInput, {
-  ISelectOption
-} from '../../components/formFields/SelectInput';
+import SelectInput from '../../components/formFields/SelectInput';
 import { fetchTimezoneListRequest } from '../../store/user/actions';
-import {
-  timezoneListSelector,
-  loadingSelector
-} from '../../store/user/selectors';
+import { timezoneListSelector, loadingSelector } from '../../store/user/selectors';
 
 import styles from './CreateRegion.module.scss';
+import APPCONSTANTS from '../../constants/appConstants';
 
 export interface IRegionAdminFormValues {
   email: string;
   firstName: string;
   lastName: string;
-  countryCode: string;
   phoneNumber: string;
-  timezone: ISelectOption;
+  timezone: { _id: string; description: string };
   gender: string;
   address: string;
 }
@@ -47,9 +36,7 @@ interface IRegionAdminFormProps {
  * @param param0
  * @returns {React.ReactElement}
  */
-const RegionAdminForm = ({
-  form
-}: IRegionAdminFormProps): React.ReactElement => {
+const RegionAdminForm = ({ form }: IRegionAdminFormProps): React.ReactElement => {
   const formName = 'regionAdmins';
   const dispatch = useDispatch();
   const initialValue = useMemo<Array<Partial<IRegionAdminFormValues>>>(
@@ -60,7 +47,6 @@ const RegionAdminForm = ({
         firstName: '',
         lastName: '',
         phoneNumber: '',
-        countryCode: '',
         address: '',
         gender: ''
       }
@@ -75,8 +61,6 @@ const RegionAdminForm = ({
     },
     [initialValue, form.mutators]
   );
-
-  const regionAdminErrors = form?.getState()?.errors?.regionAdmin || [];
 
   const timezoneList = useSelector(timezoneListSelector);
   const isTmezoneListLoading = useSelector(loadingSelector);
@@ -96,11 +80,7 @@ const RegionAdminForm = ({
             const isFirstChild = !index;
             return (
               <span key={`form_${name}`}>
-                <div
-                  className={`row gx-1dot25 ${
-                    isLastChild ? '' : styles.borderBottom
-                  }`}
-                >
+                <div className={`row gx-1dot25 ${isLastChild ? '' : styles.borderBottom}`}>
                   <div className={`col-12 ${isFirstChild ? '' : 'mt-1dot5'}`}>
                     <Field
                       name={`${name}.email`}
@@ -151,50 +131,7 @@ const RegionAdminForm = ({
                     <Field
                       name={`${name}.gender`}
                       validate={required}
-                      type='radio'
-                      value='male'
-                      render={({ input }) => <Radio {...input} label='Male' />}
-                    />
-                    <Field
-                      name={`${name}.gender`}
-                      validate={required}
-                      type='radio'
-                      value='female'
-                      render={({ input }) => (
-                        <Radio {...input} label='Female' />
-                      )}
-                    />
-                    <Field
-                      name={`${name}.gender`}
-                      validate={required}
-                      type='radio'
-                      value='other'
-                      render={({ input }) => <Radio {...input} label='Other' />}
-                    />
-                    <div
-                      className={`mt-dot25 ${styles.genderError} ${styles.danger}`}
-                    >
-                      {regionAdminErrors[index]?.gender &&
-                      form?.getState()?.submitFailed
-                        ? 'Please select gender'
-                        : ''}
-                    </div>
-                  </div>
-                  <div className='col-sm-6 col-12'>
-                    <Field
-                      name={`${name}.countryCode`}
-                      validate={composeValidators(required, maxLength(4))}
-                      parse={convertToNumber}
-                      render={({ meta, input }) => {
-                        return (
-                          <TextInput
-                            {...(input as any)}
-                            label='Country Code'
-                            error={(meta.touched && meta.error) || undefined}
-                            errorLabel='country code'
-                          />
-                        );
-                      }}
+                      render={(props) => <Radio {...props} errorLabel='gender' options={APPCONSTANTS.GENDER_OPTIONS} />}
                     />
                   </div>
                   <div className='col-sm-6 col-12'>
@@ -208,21 +145,6 @@ const RegionAdminForm = ({
                           {...input}
                           label='Phone Number'
                           errorLabel='phone number'
-                          error={(meta.touched && meta.error) || undefined}
-                        />
-                      )}
-                    />
-                  </div>
-                  <div className='col-12'>
-                    <Field
-                      name={`${name}.address`}
-                      type='text'
-                      validate={composeValidators(required)}
-                      render={({ input, meta }) => (
-                        <TextInput
-                          {...input}
-                          label='Address'
-                          errorLabel='address'
                           error={(meta.touched && meta.error) || undefined}
                         />
                       )}
@@ -247,11 +169,22 @@ const RegionAdminForm = ({
                       )}
                     />
                   </div>
-                  <div
-                    className={`col-12 d-flex justify-content-between mt-dot5 ${
-                      isLastChild ? '' : 'mb-2'
-                    }`}
-                  >
+                  <div className='col-12'>
+                    <Field
+                      name={`${name}.address`}
+                      type='text'
+                      validate={composeValidators(required)}
+                      render={({ input, meta }) => (
+                        <TextInput
+                          {...input}
+                          label='Address'
+                          errorLabel='address'
+                          error={(meta.touched && meta.error) || undefined}
+                        />
+                      )}
+                    />
+                  </div>
+                  <div className={`col-12 d-flex justify-content-between mt-dot5 ${isLastChild ? '' : 'mb-2'}`}>
                     {isLastChild ? (
                       <div
                         className='theme-text lh-1dot25 pointer d-flex align-items-center'
@@ -261,18 +194,12 @@ const RegionAdminForm = ({
                         Add Another Admin
                       </div>
                     ) : (
-                      <div
-                        className='danger-text lh-1dot25 pointer'
-                        onClick={() => fields.remove(index)}
-                      >
+                      <div className='danger-text lh-1dot25 pointer' onClick={() => fields.remove(index)}>
                         <img className='me-dot5' src={BinIcon} alt='' />
                         Remove Admin
                       </div>
                     )}
-                    <div
-                      className='theme-text lh-1dot25 pointer'
-                      onClick={() => resetAdminForm(fields, index)}
-                    >
+                    <div className='theme-text lh-1dot25 pointer' onClick={() => resetAdminForm(fields, index)}>
                       <img className='me-dot5' src={ResetIcon} alt='' />
                       Reset Fields
                     </div>

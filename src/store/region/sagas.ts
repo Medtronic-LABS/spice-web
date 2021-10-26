@@ -2,46 +2,42 @@ import { SagaIterator } from 'redux-saga';
 import { all, call, put, takeLatest } from 'redux-saga/effects';
 
 import * as regionService from '../../services/regionAPI';
-import {
-  ICreateRegionRequest,
-  IFetchRegionsRequest,
-  IFetchRegionDetailReq
-} from './types';
+import { ICreateRegionRequest, IFetchRegionsRequest, IFetchRegionDetailReq } from './types';
 import {
   createRegionSuccess,
   fetchRegionsFailure,
   fetchRegionsSuccess,
   fetchRegionDetailFail,
   fetchRegionDetailSuccess,
-  searchUserSuccess
+  searchUserSuccess,
+  updateRegionDetailSuccess,
+  createRegionFailure,
+  updateRegionDetailFail,
+  updateRegionAdminFail,
+  updateRegionAdminSuccess,
+  createRegionAdminFail,
+  createRegionAdminSuccess,
+  deleteRegionAdminSuccess,
+  deleteRegionAdminFail
 } from './actions';
 import {
+  CREATE_REGION_ADMIN_REQUEST,
   CREATE_REGION_REQUEST,
+  DELETE_REGION_ADMIN_REQUEST,
   FETCH_REGIONS_REQUEST,
-  FETCH_REGION_DETAIL_REQUEST
+  FETCH_REGION_DETAIL_REQUEST,
+  UPDATE_REGION_ADMIN_REQUEST,
+  UPDATE_REGION_DETAIL_REQUEST
 } from './actionTypes';
 import { searchUser } from '../../services/userAPI';
 /*
   Worker Saga: Fired on FETCH_REGIONS_REQUEST action
 */
-function* fetchRegions({
-  isLoadMore,
-  skip,
-  limit,
-  search,
-  successCb,
-  failureCb
-}: IFetchRegionsRequest): SagaIterator {
+function* fetchRegions({ isLoadMore, skip, limit, search, successCb, failureCb }: IFetchRegionsRequest): SagaIterator {
   try {
     const {
       data: { data: regions, totalCount: total }
-    } = yield call(
-      regionService.fetchRegions as any,
-      limit,
-      skip,
-      undefined,
-      search
-    );
+    } = yield call(regionService.fetchRegions as any, limit, skip, undefined, search);
     const payload = { regions, total, isLoadMore };
     successCb?.(payload);
     yield put(fetchRegionsSuccess(payload));
@@ -79,11 +75,7 @@ function* fetchRegionDetail(action: IFetchRegionDetailReq): SagaIterator {
 /*
   Worker Saga: Fired on CREATE_REGION_REQUEST action
 */
-function* createRegion({
-  data,
-  successCb,
-  failureCb
-}: ICreateRegionRequest): SagaIterator {
+function* createRegion({ data, successCb, failureCb }: ICreateRegionRequest): SagaIterator {
   try {
     yield call(regionService.createRegion as any, data);
     successCb?.();
@@ -91,7 +83,59 @@ function* createRegion({
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
-      yield put(fetchRegionsFailure(e));
+      yield put(createRegionFailure(e));
+    }
+  }
+}
+
+function* updateRegionDetail({ data, successCb, failureCb }: any): SagaIterator {
+  try {
+    yield call(regionService.updateRegion, data);
+    successCb?.();
+    yield put(updateRegionDetailSuccess(data));
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(updateRegionDetailFail(e));
+    }
+  }
+}
+
+function* updateRegionAdminInfo({ data, successCb, failureCb }: any): SagaIterator {
+  try {
+    yield call(regionService.updateRegionAdmin, data);
+    yield put(updateRegionAdminSuccess());
+    successCb?.();
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(updateRegionAdminFail(e));
+    }
+  }
+}
+
+function* createRegionAdminInfo({ data, successCb, failureCb }: any): SagaIterator {
+  try {
+    yield call(regionService.createRegionAdmin, data);
+    yield put(createRegionAdminSuccess());
+    successCb?.();
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(createRegionAdminFail(e));
+    }
+  }
+}
+
+function* removeRegionAdmin({ data, successCb, failureCb }: any) {
+  try {
+    yield call(regionService.deleteRegionAdmin, data);
+    yield put(deleteRegionAdminSuccess());
+    successCb?.();
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(deleteRegionAdminFail(e));
     }
   }
 }
@@ -104,6 +148,10 @@ function* regionSaga() {
   yield all([takeLatest(FETCH_REGIONS_REQUEST, fetchRegions)]);
   yield all([takeLatest(CREATE_REGION_REQUEST, createRegion)]);
   yield all([takeLatest(FETCH_REGION_DETAIL_REQUEST, fetchRegionDetail)]);
+  yield all([takeLatest(UPDATE_REGION_DETAIL_REQUEST, updateRegionDetail)]);
+  yield all([takeLatest(UPDATE_REGION_ADMIN_REQUEST, updateRegionAdminInfo)]);
+  yield all([takeLatest(CREATE_REGION_ADMIN_REQUEST, createRegionAdminInfo)]);
+  yield all([takeLatest(DELETE_REGION_ADMIN_REQUEST, removeRegionAdmin)]);
 }
 
 export default regionSaga;
