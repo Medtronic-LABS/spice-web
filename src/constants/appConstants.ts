@@ -50,7 +50,10 @@ const APPCONSTANTS = {
     { value: 'Male', label: 'Male' },
     { value: 'Female', label: 'Female' },
     { value: 'Other', label: 'Other' }
-  ]
+  ],
+  REGION_DEACTIVATE_SUCCESS: 'Region deactivated successfully.',
+  REGION_DEACTIVATE_FAIL: 'Unable to deactivate the region. Please try after sometime.',
+  DEACTIVATE_REASON: [{ label: 'Other', value: 'Other' }]
 };
 
 export default APPCONSTANTS;

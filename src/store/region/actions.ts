@@ -28,7 +28,11 @@ import {
   IDeleteRegionAdminFail,
   IDeleteRegionAdminSuccess,
   IDeleteRegionAdminReq,
-  IDeleteRegionAdminPayload
+  IDeleteRegionAdminPayload,
+  IDeactivateRegionFail,
+  IDeactivateRegionReq,
+  IDeactivateRegionSuccess,
+  IDeactivateReqPayload
 } from './types';
 
 export const fetchRegionsRequest = ({
@@ -199,5 +203,19 @@ export const deleteRegionAdminSuccess = (): IDeleteRegionAdminSuccess => ({
 
 export const deleteRegionAdminFail = (error: Error): IDeleteRegionAdminFail => ({
   type: REGION_TYPES.DELETE_REGION_ADMIN_FAIL,
+  error
+});
+
+export const decactivateRegionReq = (payload: IDeactivateReqPayload): IDeactivateRegionReq => ({
+  type: REGION_TYPES.DEACTIVATE_REGION_REQUEST,
+  payload
+});
+
+export const deactivateRegionSuccess = (): IDeactivateRegionSuccess => ({
+  type: REGION_TYPES.DEACTIVATE_REGION_SUCCESS
+});
+
+export const deactivateRegionFail = (error: Error): IDeactivateRegionFail => ({
+  type: REGION_TYPES.DEACTIVATE_REGION_FAIL,
   error
 });

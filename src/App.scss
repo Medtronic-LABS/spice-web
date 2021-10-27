@@ -12,7 +12,7 @@
 .btn {
   border-radius: 0.187rem;
   font-size: 0.875rem;
-  padding: 0.625rem 0.75rem;
+  padding: 0.6rem 0.75rem;
   &:focus {
     box-shadow: none;
   }
@@ -88,6 +88,10 @@ a,
 
 .no-pointer-events {
   pointer-events: none;
+}
+
+.deactivateInfo {
+  color: var(--secondary-btn-text-color);
 }
 
 /* Browser scrollbar override */

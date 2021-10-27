@@ -11,12 +11,14 @@ import {
   fetchRegionDetailReq,
   updateRegionAdmin,
   updateRegionDetail,
-  deleteRegionAdmin
+  deleteRegionAdmin,
+  decactivateRegionReq
 } from '../../store/region/actions';
 import toastCenter from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
 import Loader from '../../components/loader/Loader';
 import {
+  IDeactivateReqPayload,
   IDeleteRegionAdminPayload,
   IFetchRegionDetailReqPayload,
   IRegionAdmin,
@@ -28,6 +30,12 @@ import { AppState } from '../../store/rootReducer';
 import RegionForm from '../createRegion/RegionForm';
 import EditRegionAdminForm from './EditRegionAdminForm';
 import { ITimezone } from '../../store/user/types';
+import { Field } from 'react-final-form';
+import { composeValidators, required } from '../../utils/validation';
+import SelectInput from '../../components/formFields/SelectInput';
+import TextAreaInput from '../../components/formFields/TextAreaInput';
+import InfoIcon from '../../assets/images/Info-blue.svg';
+import { PROTECTED_ROUTES } from '../../constants/route';
 
 interface IMatchParams {
   regionId: string;
@@ -73,6 +81,7 @@ interface IDispatchProps {
     successCb: () => void;
     failureCb: () => void;
   }) => void;
+  decactivateRegionReq: (payload: IDeactivateReqPayload) => void;
 }
 
 interface IStateProps {
@@ -86,6 +95,7 @@ interface IRegionDetailState {
   isOpenRegionModal: boolean;
   adminInitialValues: IRegionAdmin;
   isAdd: boolean;
+  isOpenDeactivaModal: boolean;
 }
 
 type Props = IMatchProps & IDispatchProps & IStateProps;
@@ -101,7 +111,8 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
       isOpenAdminModal: false,
       isOpenRegionModal: false,
       adminInitialValues: {} as IRegionAdmin,
-      isAdd: false
+      isAdd: false,
+      isOpenDeactivaModal: false
     };
   }
 
@@ -111,7 +122,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
 
   public render() {
     const { loading, timezoneList, detail } = this.props;
-    const { isOpenAdminModal, adminInitialValues, isOpenRegionModal, isAdd } = this.state;
+    const { isOpenAdminModal, adminInitialValues, isOpenRegionModal, isAdd, isOpenDeactivaModal } = this.state;
     return (
       <div className='row g-dot625'>
         {loading && <Loader />}
@@ -149,7 +160,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
             onButtonClick={this.openAddModal}
           >
             <CustomTable
-              rowData={detail.users}
+              rowData={detail.users || []}
               columnsDef={[
                 {
                   id: 1,
@@ -195,14 +206,62 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
         </Modal>
         <Modal
           show={isOpenRegionModal}
-          title='Edit Region Details'
+          title={isOpenDeactivaModal ? 'Deactivate Region' : 'Edit Region Details'}
           cancelText='Cancel'
-          submitText='Save Changes'
+          submitText={isOpenDeactivaModal ? 'Confirm Deactivation' : 'Save Changes'}
           handleCancel={this.handleCancelClick}
-          handleFormSubmit={this.handleRegionFormSubmit}
-          initialValues={{ region: detail }}
+          handleFormSubmit={!isOpenDeactivaModal ? this.handleRegionFormSubmit : this.handleDeactivate}
+          initialValues={!isOpenDeactivaModal ? { region: detail } : {}}
+          /* Need to enable for region deactivate option */
+          // dangerText={!isOpenDeactivaModal ? 'Deactivate Region' : ''}
+          // handleDeactivate={this.showDeactivateModal}
+          // isDeactivateModal={isOpenDeactivaModal}
         >
-          <RegionForm />
+          {isOpenDeactivaModal ? (
+            <div className='row gx-1dot25'>
+              <div className='col-sm-6 col-12'>
+                <Field
+                  name='reason'
+                  type='text'
+                  validate={composeValidators(required)}
+                  render={({ input, meta }) => (
+                    <SelectInput
+                      {...(input as any)}
+                      label='Reason'
+                      errorLabel='reason'
+                      options={APPCONSTANTS.DEACTIVATE_REASON}
+                      error={(meta.touched && meta.error) || undefined}
+                    />
+                  )}
+                />
+              </div>
+              <div className='col-12'>
+                <Field
+                  name='reason_description'
+                  type='text'
+                  render={({ input, meta }) => (
+                    <TextAreaInput
+                      {...input}
+                      label='Describe the reason in detail'
+                      error={(meta.touched && meta.error) || undefined}
+                      rows={3}
+                    />
+                  )}
+                />
+              </div>
+              <div className='d-inline-flex'>
+                <span className='pe-dot75'>
+                  <img src={InfoIcon} alt='info-icon' />
+                </span>
+                <span className='deactivateInfo'>
+                  Deactivating the region will no longer let the region admin and their subordinates access the region
+                  and its data but you can reactivate the region anytime back from the profile menu.{' '}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <RegionForm />
+          )}
         </Modal>
       </div>
     );
@@ -274,7 +333,12 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
    * Handle for modal cancel
    */
   private handleCancelClick = () => {
-    this.setState({ isOpenAdminModal: false, isOpenRegionModal: false, adminInitialValues: {} as IRegionAdmin });
+    this.setState({
+      isOpenAdminModal: false,
+      isOpenRegionModal: false,
+      adminInitialValues: {} as IRegionAdmin,
+      isOpenDeactivaModal: false
+    });
   };
 
   /**
@@ -294,10 +358,10 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
    */
   private handleAdminSubmit = (values: any) => {
     const { isAdd } = this.state;
-    const { regionId } = this.props.match.params;
+    const { tenant_id } = this.props.detail;
     if (isAdd) {
       this.props.createRegionAdmin({
-        data: { ...values, username: values.email, tenant_id: regionId, timezone: values.timezone._id },
+        data: { ...values, username: values.email, tenant_id, timezone: values.timezone._id },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_ADMIN_CREATE_SUCCESS);
           this.handleCancelClick();
@@ -346,15 +410,36 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
    * @param values
    */
   private handleAdminDeleteClick = (values: { data: IRegionDetail; index: number }) => {
-    const { regionId } = this.props.match.params;
+    const { tenant_id } = this.props.detail;
     this.props.deleteRegionAdmin({
-      data: { _id: values.data._id, tenant_id: regionId },
+      data: { _id: values.data._id, tenant_id },
       successCb: () => {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_ADMIN_DELETE_SUCCESS);
         this.getRegionDetail();
       },
       failureCb: () => {
         toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_ADMIN_DELETE_FAIL);
+      }
+    });
+  };
+
+  /**
+   * Handler to show the region deactivate modal
+   */
+  private showDeactivateModal = () => {
+    this.setState({ isOpenDeactivaModal: true });
+  };
+
+  private handleDeactivate = (values: object | undefined) => {
+    const { tenant_id } = this.props.detail;
+    this.props.decactivateRegionReq({
+      data: { tenant_id },
+      successCb: () => {
+        toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_DEACTIVATE_SUCCESS);
+        this.props.history.push(PROTECTED_ROUTES.region);
+      },
+      failureCb: () => {
+        toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_DEACTIVATE_FAIL);
       }
     });
   };
@@ -403,7 +488,8 @@ const mapDispatchToProps = (dispatch: Dispatch) => ({
     data: IDeleteRegionAdminPayload;
     successCb?: () => void;
     failureCb?: (error: Error) => void;
-  }) => dispatch(deleteRegionAdmin({ data, successCb, failureCb }))
+  }) => dispatch(deleteRegionAdmin({ data, successCb, failureCb })),
+  decactivateRegionReq: (payload: IDeactivateReqPayload) => dispatch(decactivateRegionReq(payload))
 });
 
 export default connect(mapStateToProps, mapDispatchToProps)(RegionDetail);

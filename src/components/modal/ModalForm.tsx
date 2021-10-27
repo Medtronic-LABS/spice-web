@@ -17,6 +17,7 @@ interface IModalProps {
   handleDeactivate?: () => void;
   initialValues?: object;
   size?: 'modal-md' | 'modal-lg';
+  isDeactivateModal?: boolean;
 }
 
 const ModalForm = ({
@@ -30,7 +31,8 @@ const ModalForm = ({
   handleFormSubmit,
   handleDeactivate,
   initialValues = {},
-  size = 'modal-lg'
+  size = 'modal-lg',
+  isDeactivateModal = false
 }: IModalProps) => {
   if (!show) {
     return null;
@@ -74,7 +76,7 @@ const ModalForm = ({
                     >
                       {cancelText}
                     </button>
-                    <button type='submit' className='btn primary-btn'>
+                    <button type='submit' className={`btn ${isDeactivateModal ? 'danger-btn' : 'primary-btn'}`}>
                       {submitText}
                     </button>
                   </div>

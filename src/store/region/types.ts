@@ -98,6 +98,7 @@ export interface IRegionDetail {
   country_code: string;
   email: string;
   phone_number: string;
+  tenant_id: string;
 }
 
 export interface IRegionInfo {
@@ -212,6 +213,25 @@ export interface IDeleteRegionAdminFail {
   error: Error;
 }
 
+export interface IDeactivateReqPayload {
+  data: { tenant_id: string };
+  successCb: () => void;
+  failureCb: () => void;
+}
+export interface IDeactivateRegionReq {
+  type: typeof ACTION_TYPES.DEACTIVATE_REGION_REQUEST;
+  payload: IDeactivateReqPayload;
+}
+
+export interface IDeactivateRegionSuccess {
+  type: typeof ACTION_TYPES.DEACTIVATE_REGION_SUCCESS;
+}
+
+export interface IDeactivateRegionFail {
+  type: typeof ACTION_TYPES.DEACTIVATE_REGION_FAIL;
+  error: Error;
+}
+
 export type RegionActions =
   | IFetchRegionsRequest
   | IFetchRegionsSuccess
@@ -235,4 +255,7 @@ export type RegionActions =
   | IUpdateRegionAdminFail
   | IDeleteRegionAdminReq
   | IDeleteRegionAdminSuccess
-  | IDeleteRegionAdminFail;
+  | IDeleteRegionAdminFail
+  | IDeactivateRegionReq
+  | IDeactivateRegionSuccess
+  | IDeactivateRegionFail;

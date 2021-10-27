@@ -14,7 +14,8 @@ const initialState: IRegionState = {
     country_code: '',
     phone_number: '',
     email: '',
-    users: []
+    users: [],
+    tenant_id: ''
   }
 };
 
@@ -40,7 +41,8 @@ const regionReducer = (state = initialState, action: RegionActions): IRegionStat
         ...state,
         loading: false,
         loadingMore: false,
-        error: action.error
+        error: action.error,
+        detail: initialState.detail
       };
     case REGION_TYPES.FETCH_REGION_DETAIL_SUCCESS:
       return {
@@ -60,6 +62,7 @@ const regionReducer = (state = initialState, action: RegionActions): IRegionStat
     case REGION_TYPES.CREATE_REGION_ADMIN_REQUEST:
     case REGION_TYPES.UPDATE_REGION_ADMIN_REQUEST:
     case REGION_TYPES.DELETE_REGION_ADMIN_REQUEST:
+    case REGION_TYPES.DEACTIVATE_REGION_REQUEST:
       return {
         ...state,
         loading: true
@@ -71,6 +74,7 @@ const regionReducer = (state = initialState, action: RegionActions): IRegionStat
     case REGION_TYPES.UPDATE_REGION_ADMIN_FAIL:
     case REGION_TYPES.DELETE_REGION_ADMIN_SUCCESS:
     case REGION_TYPES.DELETE_REGION_ADMIN_FAIL:
+    case REGION_TYPES.DEACTIVATE_REGION_SUCCESS:
       return {
         ...state,
         loading: false,
@@ -84,6 +88,7 @@ const regionReducer = (state = initialState, action: RegionActions): IRegionStat
       };
     case REGION_TYPES.CREATE_REGION_FAILURE:
     case REGION_TYPES.UPDATE_REGION_DETAIL_FAIL:
+    case REGION_TYPES.DEACTIVATE_REGION_FAIL:
       return {
         ...state,
         loading: false,
