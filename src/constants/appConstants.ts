@@ -53,7 +53,8 @@ const APPCONSTANTS = {
   ],
   REGION_DEACTIVATE_SUCCESS: 'Region deactivated successfully.',
   REGION_DEACTIVATE_FAIL: 'Unable to deactivate the region. Please try after sometime.',
-  DEACTIVATE_REASON: [{ label: 'Other', value: 'Other' }]
+  DEACTIVATE_REASON: [{ label: 'Other', value: 'Other' }],
+  SESSION_EXPIRED: 'Session got expired. Please login again.'
 };
 
 export default APPCONSTANTS;

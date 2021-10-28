@@ -17,6 +17,7 @@ export interface IUserState {
   isPasswordSet: boolean;
   email: string;
   timezoneList: ITimezone[];
+  errorMessage: string;
 }
 
 export type ILoginSuccessPayload = IUser;
@@ -150,6 +151,15 @@ export interface IFetchTimezoneListFailure {
   type: typeof USER_TYPES.FETCH_TIMEZONE_LIST_FAILURE;
 }
 
+export interface ISessionTimeout {
+  type: typeof USER_TYPES.SESSION_TIMEDOUT;
+  message: string;
+}
+
+export interface IResetStore {
+  type: typeof USER_TYPES.RESET_STORE;
+}
+
 export type UserActions =
   | ILoginRequest
   | ILoginSuccess
@@ -171,4 +181,7 @@ export type UserActions =
   | IGetUserNameFail
   | IFetchTimezoneListRequest
   | IFetchTimezoneListSuccess
-  | IFetchTimezoneListFailure;
+  | IFetchTimezoneListFailure
+  | IGetUserNameFail
+  | ISessionTimeout
+  | IResetStore;

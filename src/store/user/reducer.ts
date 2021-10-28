@@ -18,7 +18,8 @@ const initialState: IUserState = {
   loading: false,
   isPasswordSet: false,
   email: '',
-  timezoneList: []
+  timezoneList: [],
+  errorMessage: ''
 };
 
 const userReducer = (state = initialState, action: UserActions): IUserState => {
@@ -102,6 +103,17 @@ const userReducer = (state = initialState, action: UserActions): IUserState => {
         loading: false,
         email: action.response.email,
         isPasswordSet: action.response.is_password_set
+      };
+    case USERTYPES.SESSION_TIMEDOUT:
+      sessionStorageServices.clearAllItem();
+      return {
+        ...state,
+        isLoggedIn: false,
+        errorMessage: action.message
+      };
+    case USERTYPES.RESET_STORE:
+      return {
+        ...state
       };
     default:
       return {

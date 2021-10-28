@@ -16,18 +16,9 @@ import { success, error } from '../../utils/toastCenter';
 /*
   Worker Saga: Fired on LOGIN_REQUEST action
 */
-function* login({
-  username,
-  password,
-  rememberMe,
-  successCb,
-  failureCb
-}: ILoginRequest): SagaIterator {
+function* login({ username, password, rememberMe, successCb, failureCb }: ILoginRequest): SagaIterator {
   try {
-    const hmac = crypto.createHmac(
-      APPCONSTANTS.HASH_ALGORITM,
-      process.env.REACT_APP_PASSWORD_HASH_KEY as string
-    );
+    const hmac = crypto.createHmac(APPCONSTANTS.HASH_ALGORITM, process.env.REACT_APP_PASSWORD_HASH_KEY as string);
     hmac.update(password);
     const hashedPassword = hmac.digest('hex');
     const {
@@ -54,17 +45,14 @@ function* logout(): SagaIterator {
     yield call(userService.logout);
     sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
     yield put(userActions.logoutSuccess());
+    yield put(userActions.resetStore());
   } catch (e) {
     sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
     yield put(userActions.logoutFailure());
   }
 }
 
-function updateRememberMe(
-  username: string,
-  password: string,
-  rememberMe: boolean
-) {
+function updateRememberMe(username: string, password: string, rememberMe: boolean) {
   try {
     if (rememberMe) {
       localStorageServices.setItems([
@@ -73,11 +61,7 @@ function updateRememberMe(
         { key: APPCONSTANTS.REMEMBER_ME, value: rememberMe }
       ]);
     } else {
-      localStorageServices.deleteItems([
-        APPCONSTANTS.USERNAME,
-        APPCONSTANTS.PASSWORD,
-        APPCONSTANTS.REMEMBER_ME
-      ]);
+      localStorageServices.deleteItems([APPCONSTANTS.USERNAME, APPCONSTANTS.PASSWORD, APPCONSTANTS.REMEMBER_ME]);
     }
   } catch (e) {
     console.error('Error occured', e);
@@ -89,10 +73,7 @@ export function* userForgotPassword(action: any) {
   try {
     yield call(userService.forgotPassword, { email: email.toLowerCase() });
     yield put(userActions.forgotPasswordSuccess());
-    success(
-      APPCONSTANTS.SUCCESS,
-      APPCONSTANTS.PASSWORD_RESET_EMAIL_SENT_MESSAGE
-    );
+    success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PASSWORD_RESET_EMAIL_SENT_MESSAGE);
     successCB();
   } catch (e: any) {
     error(APPCONSTANTS.ALERT, e.message);
@@ -156,17 +137,11 @@ export function* fetchTimezoneList() {
 function* userSaga() {
   yield all([takeLatest(USERTYPES.LOGIN_REQUEST, login)]);
   yield all([takeLatest(USERTYPES.LOGOUT_REQUEST, logout)]);
-  yield all([
-    takeLatest(USERTYPES.USER_FORGOT_PASSWORD_REQUEST, userForgotPassword)
-  ]);
+  yield all([takeLatest(USERTYPES.USER_FORGOT_PASSWORD_REQUEST, userForgotPassword)]);
   yield all([takeLatest(USERTYPES.RESET_PASSWORD_REQUEST, resetPassword)]);
-  yield all([
-    takeLatest(USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET, getUsername)
-  ]);
+  yield all([takeLatest(USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET, getUsername)]);
   yield all([takeLatest(USERTYPES.CREATE_PASSWORD_REQUEST, createPassword)]);
-  yield all([
-    takeLatest(USERTYPES.FETCH_TIMEZONE_LIST_REQUEST, fetchTimezoneList)
-  ]);
+  yield all([takeLatest(USERTYPES.FETCH_TIMEZONE_LIST_REQUEST, fetchTimezoneList)]);
 }
 
 export default userSaga;

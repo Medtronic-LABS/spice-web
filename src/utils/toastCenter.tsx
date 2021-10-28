@@ -9,14 +9,31 @@ import InfoIcon from '../assets/images/Info-blue.svg';
  * @param brief short message
  * @param body description
  */
-export const error = (brief: string, body?: string) => {
-  toast.warning(messageFormatter(brief, body), {
-    icon: <img src={WarningIcon} alt='' />,
-    closeButton: true,
-    hideProgressBar: true,
-    position: toast.POSITION.BOTTOM_RIGHT,
-    autoClose: 30000
-  });
+export const error = async (
+  brief: string,
+  body?: string,
+  { preventDuplicate = true, animateIfActive = true }: any = {}
+) => {
+  const toastId = `${brief}_${body || ''}`;
+  if (preventDuplicate && animateIfActive && toast.isActive(toastId)) {
+    toast.update(toastId, {
+      className: 'shake'
+    });
+    setTimeout(() => {
+      toast.update(toastId, {
+        className: undefined
+      });
+    }, 500);
+  } else {
+    toast.warning(messageFormatter(brief, body), {
+      icon: <img src={WarningIcon} alt='' />,
+      closeButton: true,
+      hideProgressBar: true,
+      position: toast.POSITION.BOTTOM_RIGHT,
+      autoClose: 30000,
+      toastId: preventDuplicate ? toastId : undefined
+    });
+  }
 };
 
 /**
@@ -46,7 +63,6 @@ export const info = (brief: string, body?: string) => {
     position: toast.POSITION.BOTTOM_RIGHT
   });
 };
-
 
 /**
  * Formats the message strings into JSX elements and applies styles

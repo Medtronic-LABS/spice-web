@@ -101,10 +101,7 @@ export const resetPasswordFail = (error: any): IResetPasswordFail => ({
   error
 });
 
-export const getUserName = (
-  token: string,
-  successCB: () => void
-): IGetUserNameReq => ({
+export const getUserName = (token: string, successCB: () => void): IGetUserNameReq => ({
   type: USER_TYPES.GET_USERNAME_FOR_PASSWORD_RESET,
   token,
   successCB
@@ -139,9 +136,7 @@ export const createPasswordSuccess = (): ICreatePasswordSuccess => ({
   type: USER_TYPES.CREATE_PASSWORD_SUCCESS
 });
 
-export const createpasswordFail = (
-  error: ILoginFailurePayload
-): ICreatePasswordFail => ({
+export const createpasswordFail = (error: ILoginFailurePayload): ICreatePasswordFail => ({
   type: USER_TYPES.CREATE_PASSWORD_FAIL,
   error
 });
@@ -150,13 +145,20 @@ export const fetchTimezoneListRequest = () => ({
   type: USER_TYPES.FETCH_TIMEZONE_LIST_REQUEST
 });
 
-export const fetchTimezoneListSuccess = (
-  payload: IFetchTimezoneListSuccessPayload
-) => ({
+export const fetchTimezoneListSuccess = (payload: IFetchTimezoneListSuccessPayload) => ({
   type: USER_TYPES.FETCH_TIMEZONE_LIST_SUCCESS,
   payload
 });
 
 export const fetchTimezoneListFailure = () => ({
   type: USER_TYPES.FETCH_TIMEZONE_LIST_FAILURE
+});
+
+export const sessionTimedout = (message: string) => ({
+  type: USER_TYPES.SESSION_TIMEDOUT,
+  message
+});
+
+export const resetStore = () => ({
+  type: USER_TYPES.RESET_STORE
 });

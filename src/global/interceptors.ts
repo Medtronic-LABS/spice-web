@@ -1,8 +1,11 @@
-import axios from 'axios';
+import axios, { AxiosResponse } from 'axios';
+
 import ApiError from './ApiError';
 import ERRORS from '../constants/error';
 import APPCONSTANTS from '../constants/appConstants';
 import sessionStorageServices from './sessionStorageServices';
+import { sessionTimedout } from '../store/user/actions';
+import toastCenter from '../utils/toastCenter';
 
 export const setupInterceptors = (store: any) => {
   axios.defaults.baseURL = process.env.REACT_APP_BASE_URL;
@@ -19,7 +22,7 @@ export const setupInterceptors = (store: any) => {
   );
 
   axios.interceptors.response.use(
-    (response: any) => {
+    (response: AxiosResponse) => {
       const { status } = response;
       if (status > 205 && status !== 201) {
         switch (status) {
@@ -29,10 +32,12 @@ export const setupInterceptors = (store: any) => {
           case 403:
             throw new ApiError(ERRORS.UNAUTHORIZED);
           case 401:
-            if (response.data.message === 'Invalid credentials') {
+            if (response.config.url === '/login') {
               throw new ApiError(ERRORS.NOT_AUTHENTICATED);
             } else {
-              throw new ApiError(response.data);
+              store.dispatch(sessionTimedout(response.data.message || APPCONSTANTS.SESSION_EXPIRED));
+              toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.SESSION_EXPIRED, { animateIfActive: false });
+              return response;
             }
           case 409:
             throw new ApiError(response.data);

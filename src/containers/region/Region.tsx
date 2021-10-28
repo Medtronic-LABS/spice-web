@@ -80,7 +80,7 @@ const Region = (): React.ReactElement => {
     if (!timezoneList.length) {
       dispatch(fetchTimezoneListRequest());
     }
-  }, [dispatch]);
+  }, [dispatch, timezoneList.length]);
 
   const searchText = useRef<string>('');
   const onSearch = useCallback(
