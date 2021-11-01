@@ -21,7 +21,9 @@ const MedicationList = (): React.ReactElement => {
   const medicationList = useSelector(getMedicationListSelector);
   const { regionId }: { regionId: string } = useParams();
 
-  const openEditModal = (value: IMedicationList) => {};
+  const openEditModal = (value: IMedicationList) => {
+    // open edit modal handler
+  };
 
   useEffect(() => {
     dispatch(
@@ -70,7 +72,9 @@ const MedicationList = (): React.ReactElement => {
     [dispatch, regionId]
   );
 
-  const handleAddMedication = () => {};
+  const handleAddMedication = () => {
+    // add medication handler
+  };
 
   const formatName = (medication: IMedicationList) => {
     return medication.medication.name;

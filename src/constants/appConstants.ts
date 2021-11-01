@@ -15,6 +15,7 @@ const APPCONSTANTS = {
   IS_SIDEMENU_COLLAPSED: 'isSmCollapsed',
   REGIONS_PER_PAGE: 10,
   MEDICATION_LIST_PER_PAGE: 10,
+  OPERATING_UNIT_PER_PAGE: 15,
   LINK_EXPIRED: 'Link has expired',
   ACCOUNT_ALREADY_ACTIVATED: 'Your account has been already activated.',
   ALERT: 'Alert',

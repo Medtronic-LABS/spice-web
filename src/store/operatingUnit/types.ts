@@ -3,8 +3,18 @@ export interface IOperatingUnit {
   _id: string;
 }
 
+export interface IOperatingUnitSummary {
+  _id: string;
+  name: string;
+  sitecount: number;
+  groupcount: number;
+}
+
 export interface IOperatingUnitState {
   operatingUnit?: IOperatingUnit;
+  operatingUnitList: IOperatingUnitSummary[];
+  total: number;
+  loading: boolean;
 }
 
 interface IAction {

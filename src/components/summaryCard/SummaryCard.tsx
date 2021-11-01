@@ -5,19 +5,32 @@ import ArrowRight from '../../assets/images/arrow-right-small.svg';
 
 import styles from './SummaryCard.module.scss';
 
-interface ISummaryCard {
-  regionInfo?: { region: string; partOf: string; img?: string };
-  data: Array<{
-    label: string;
-    value: string | number;
-    type?: 'number' | 'string';
-    route: string;
-    disableEllipsis?: boolean;
-  }>;
-  detailRoute?: string;
+export interface ISummaryInfo {
+  label: string;
+  value: string | number;
+  type?: 'number' | 'string';
+  route: string;
+  disableEllipsis?: boolean;
 }
 
-const SummaryCard = ({ data, regionInfo, detailRoute }: ISummaryCard) => {
+export interface ISummaryCardProps {
+  title: string;
+  sub?: string;
+  img?: string;
+  data: ISummaryInfo[];
+  detailRoute?: string;
+  disableImg?: boolean;
+  titleClassName?: string;
+}
+
+const SummaryCard = ({
+  data,
+  title = '',
+  img,
+  detailRoute,
+  disableImg,
+  titleClassName
+}: ISummaryCardProps) => {
   const handleLinkHover = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
       // this classname is added only after mouse enters the element
@@ -41,32 +54,33 @@ const SummaryCard = ({ data, regionInfo, detailRoute }: ISummaryCard) => {
       justify-content-sm-between justify-content-start \
       `}
     >
-      {regionInfo && (
+      {title && (
         <div className='d-flex align-items-center align-self-center mw-0 py-dot5'>
-          {regionInfo.img ? (
+          {img ? (
             <img
-              src={regionInfo.img}
+              src={img}
               alt='more'
               className={`me-dot625 rounded-circle ${styles.countryLogo}`}
             />
-          ) : (
+          ) : null}
+          {!img && !disableImg ? (
             <div
               className={`me-dot625 rounded-circle d-flex align-items-center justify-content-center fw-bold ${styles.countryLogo} ${styles.custom}`}
             >
-              {(regionInfo.region || '').charAt(0).toUpperCase()}
+              {title.charAt(0).toUpperCase()}
             </div>
-          )}
+          ) : null}
           <div className='d-flex flex-column mw-0'>
             <div
-              className={`highlight-text fw-bold text-ellipsis ${styles.regionName}`}
-              title={regionInfo.region || undefined}
+              className={`highlight-text fw-bold text-ellipsis ${styles.title} ${titleClassName}`}
+              title={title}
             >
-              {regionInfo.region}
+              {title}
             </div>
           </div>
         </div>
       )}
-      {data.map(({ label, value, type, route, disableEllipsis }, i) => (
+      {data.map(({ label, value, route, disableEllipsis }, i) => (
         <Link
           className={`${styles.summaryElement} py-sm-1dot125 py-dot5 px-sm-1 px-dot5 d-flex flex-column mw-0`}
           key={`${label}_${i}`}

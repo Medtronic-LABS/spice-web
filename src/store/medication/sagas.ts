@@ -5,8 +5,13 @@ import * as medicationService from '../../services/medicationAPI';
 import { fetchMedicationlistFail, fetchMedicationListSuccess } from './actions';
 import { FETCH_MEDICATIONS_LIST_REQUEST } from './actionTypes';
 
-function* fetchMedicationList({ skip, limit, search, payload, failureCb }: IFetchMedicationListReq): SagaIterator {
-  const { tenantId, countryId } = payload;
+function* fetchMedicationList({
+  skip,
+  limit,
+  search,
+  payload: { tenantId, countryId },
+  failureCb
+}: IFetchMedicationListReq): SagaIterator {
   try {
     const {
       data: { data: list, total }

@@ -3,16 +3,16 @@ import axios from 'axios';
 export const getMedicationList = (
   skip: number,
   limit: number | null,
-  tenant_id: string,
-  country_id: string,
+  tenantId: string,
+  countryId: string,
   search?: string
 ) =>
   axios({
     url: '/medication/list',
     method: 'POST',
     data: {
-      tenant_id,
-      country_id,
+      tenant_id: tenantId,
+      country_id: countryId,
       limit,
       skip,
       sortField: 'medication',

@@ -13,6 +13,7 @@ import CreateRegion from './containers/createRegion/CreateRegion';
 import RegionDetail from './containers/region/RegionDetail';
 import { AppLayout } from './components/appLayout/AppLayout';
 import MedicationList from './containers/medication/MedicationList';
+import OperatingUnitList from './containers/operatingUnit/OperatingUnit';
 
 const protectedRoutes: any = [
   {
@@ -44,6 +45,11 @@ const protectedRoutes: any = [
     path: PROTECTED_ROUTES.medicationByRegion,
     exact: true,
     component: MedicationList
+  },
+  {
+    path: PROTECTED_ROUTES.ou,
+    exact: true,
+    component: OperatingUnitList
   }
 ];
 
@@ -75,9 +81,7 @@ export const AppRoutes = () => {
             path={route.path}
             exact={route.exact}
             key={index}
-            render={(routeProps: any) => (
-              <route.component key={routeProps.location.key} {...routeProps} />
-            )}
+            render={(routeProps: any) => <route.component key={routeProps.location.key} {...routeProps} />}
           />
         ))}
         <Redirect exact={true} to={PROTECTED_ROUTES.region} />
@@ -90,9 +94,7 @@ export const AppRoutes = () => {
           path={route.path}
           exact={route.exact}
           key={index}
-          render={(routeProps: any) => (
-            <route.component key={routeProps.location.key} {...routeProps} />
-          )}
+          render={(routeProps: any) => <route.component key={routeProps.location.key} {...routeProps} />}
         />
       ))}
       <Redirect exact={true} to={PUBLIC_ROUTES.login} />

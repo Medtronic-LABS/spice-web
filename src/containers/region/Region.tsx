@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import SummaryCard from '../../components/summaryCard/SummaryCard';
+import SummaryCard, { ISummaryCardProps } from '../../components/summaryCard/SummaryCard';
 import Searchbar from '../../components/searchbar/Searchbar';
 import Loader from '../../components/loader/Loader';
 import Dropdown from '../../components/dropdown/Dropdown';
@@ -105,11 +105,11 @@ const Region = (): React.ReactElement => {
     [dispatch, resetPage]
   );
 
-  const parsedData = useMemo(
+  const parsedData: ISummaryCardProps[] = useMemo(
     () =>
       regions.map(({ OUcount, sitecount, accountscount, name, _id }) => ({
-        region: name,
-        route: PROTECTED_ROUTES.regionSummary.replace(':regionId', _id),
+        title: name,
+        detailRoute: PROTECTED_ROUTES.regionSummary.replace(':regionId', _id),
         data: [
           {
             type: 'number',
@@ -158,9 +158,9 @@ const Region = (): React.ReactElement => {
               </>
             )}
           </div>
-          {parsedData.map(({ data, partOf, route, ...regionInfo }: any, i: number) => (
+          {parsedData.map((summaryProps: ISummaryCardProps, i: number) => (
             <div key={`region${i}`} className={`col-lg-6 col-12 mx-lg-0 mx-auto ${styles.regionWrapper}`}>
-              <SummaryCard key={`region${i}`} data={data as any} regionInfo={regionInfo} detailRoute={route} />
+              <SummaryCard {...summaryProps} />
             </div>
           ))}
           {noRegionsAvailable && !loading && (

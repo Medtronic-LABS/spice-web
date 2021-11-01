@@ -64,7 +64,7 @@ export const AppLayout = ({ children }: IAppLayout) => {
         isSideMenuEnabled ? 'py-1dot875 px-3dot125' : ''
       } d-flex justify-content-center`}
     >
-      <div className={styles.contentCenter}>
+      <div className={`px-md-3 px-1 ${styles.contentCenter}`}>
         {isSideMenuEnabled ? (
           <header
             className={`${styles.header} mb-1dot375 d-flex align-items-center`}
