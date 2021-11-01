@@ -12,6 +12,7 @@ import Region from './containers/region/Region';
 import CreateRegion from './containers/createRegion/CreateRegion';
 import RegionDetail from './containers/region/RegionDetail';
 import { AppLayout } from './components/appLayout/AppLayout';
+import MedicationList from './containers/medication/MedicationList';
 
 const protectedRoutes: any = [
   {
@@ -38,6 +39,11 @@ const protectedRoutes: any = [
     path: PROTECTED_ROUTES.regionSummary,
     exact: true,
     component: RegionDetail
+  },
+  {
+    path: PROTECTED_ROUTES.medicationByRegion,
+    exact: true,
+    component: MedicationList
   }
 ];
 
