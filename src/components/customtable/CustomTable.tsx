@@ -6,6 +6,7 @@ import Loader from '../loader/Loader';
 import DeleteIcon from '../../assets/images/bin.svg';
 import APPCONSTANTS from '../../constants/appConstants';
 import ModalForm from '../modal/ModalForm';
+import Pagination from '../Pagination';
 interface IAnyObject {
   [key: string]: any;
 }
@@ -68,7 +69,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
       this.tableRef.current.scrollTo(0, 0);
     }
     if (this.props.handlePageChange) {
-      this.props.handlePageChange(pageNo - 1, rowsPerPage);
+      this.props.handlePageChange(pageNo, rowsPerPage);
     }
   };
 
@@ -124,12 +125,13 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
       this.tableRef.current.scrollTo(0, 0);
     }
     if (this.props.handlePageChange) {
-      this.props.handlePageChange(0, Number(rowsPerPage));
+      this.props.handlePageChange(1, Number(rowsPerPage));
     }
   };
 
   render() {
-    const { columnsDef, rowData, isEdit, isDelete, loading, confirmationTitle, deleteTitle } = this.props;
+    const { columnsDef, rowData, isEdit, isDelete, loading, confirmationTitle, deleteTitle, page, rowsPerPage, count } =
+      this.props;
     const { openDialog } = this.state;
     const actions = isEdit || isDelete;
     return (
@@ -205,6 +207,18 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
             <>{confirmationTitle}</>
           </ModalForm>
         )}
+        {page && rowsPerPage && count ? (
+          <div className={styles.paginationWrapper}>
+            <Pagination
+              initialPage={page}
+              total={count}
+              length={rowsPerPage}
+              currentPage={page}
+              onChangePage={this.handlePageChange}
+              onChangeRowsPerPage={this.handleChangeRowsPerPage}
+            />
+          </div>
+        ) : null}
       </div>
     );
   }

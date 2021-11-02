@@ -49,3 +49,22 @@
     }
   }
 }
+
+.pagination-select {
+  @extend .select-field;
+  .select-field__control {
+    min-height: 2.125rem !important;
+  }
+  .select-field__control {
+    min-width: 4rem !important;
+  }
+  .select-field__indicator {
+    padding: 5px 4px !important;
+  }
+  .select-field__input-container {
+    margin-bottom: 1px !important;
+  }
+  .select-field__menu {
+    width: unset !important;
+  }
+}

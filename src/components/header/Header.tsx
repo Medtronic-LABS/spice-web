@@ -1,7 +1,6 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 
-import { PROTECTED_ROUTES } from '../../constants/route';
 import {
   firstNameSelector,
   lastNameSelector
@@ -22,7 +21,7 @@ export default function Header() {
       <nav
         className={`navbar navbar-expand navbar-light bg-light ps-sm-3dot125 ps-1 pe-sm-1dot5 pe-1 ${styles.appNavbar}`}
       >
-        <Link to={PROTECTED_ROUTES.home} className='navbar-brand'>
+        <Link to='/' className='navbar-brand'>
           <img src={AppLogo} alt='logo' width={60} height={60} />
         </Link>
         <div className={`nav-item dropdown ms-auto`}>

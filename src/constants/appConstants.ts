@@ -12,6 +12,8 @@ const APPCONSTANTS = {
     KEYLEN: 32,
     DIGEST: 'sha512'
   },
+  PAGINATION_RANGE: 5,
+  ROWS_PER_PAGE_OF_TABLE: 10,
   IS_SIDEMENU_COLLAPSED: 'isSmCollapsed',
   REGIONS_PER_PAGE: 10,
   MEDICATION_LIST_PER_PAGE: 10,
@@ -57,7 +59,9 @@ const APPCONSTANTS = {
   REGION_DEACTIVATE_SUCCESS: 'Region deactivated successfully.',
   REGION_DEACTIVATE_FAIL: 'Unable to deactivate the region. Please try after sometime.',
   DEACTIVATE_REASON: [{ label: 'Other', value: 'Other' }],
-  SESSION_EXPIRED: 'Session got expired. Please login again.'
+  SESSION_EXPIRED: 'Session got expired. Please login again.',
+  SEARCH_ACCOUNT_ERROR: 'Unable to search the account. Please try after sometime.',
+  ACCOUNT_FETCH_ERROR: 'Unable to load accounts. Please try after sometime.'
 };
 
 export default APPCONSTANTS;

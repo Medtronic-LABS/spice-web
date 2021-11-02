@@ -90,6 +90,12 @@ $gutters: (
   }
 }
 
+.pagination-dropdown {
+  &.dropdown-menu {
+    min-width: unset !important;
+  }
+}
+
 .modal-footer > * {
   margin: 0 !important;
 }
