@@ -1,0 +1,129 @@
+import { FormApi, Tools } from 'final-form';
+import React from 'react';
+import { History } from 'history';
+import { Link } from 'react-router-dom';
+import { Form, FormRenderProps } from 'react-final-form';
+import arrayMutators from 'final-form-arrays';
+import MedicationForm from './MedicationForm';
+import FormContainer from '../../components/formContainer/FormContainer';
+import { PROTECTED_ROUTES } from '../../constants/route';
+import HomeIcon from '../../assets/images/home.svg';
+import MedicationFormIcon from '../../assets/images/info-grey.svg';
+
+import styles from './AddMedication.module.scss';
+import toastCenter from '../../utils/toastCenter';
+import APPCONSTANTS from '../../constants/appConstants';
+
+export interface IMedicationFormValues {
+  medication: {
+    name: string;
+    brand_name: string;
+    classification: string;
+    country: string;
+    dosage_form: string;
+  };
+}
+
+interface IRouteProps {
+  history: History;
+}
+
+interface IStateProps {
+  loading: boolean;
+}
+
+type Props = IStateProps & IRouteProps;
+
+/**
+ * Renders the form for add medication
+ */
+class AddMedication extends React.Component<Props> {
+  private formInstance?: FormApi<IMedicationFormValues>;
+  public render() {
+    return (
+      <div className={styles.addMedicationContainer}>
+        <div className={`${styles.addMedicationWrapper} mx-auto px-1 pt-1dot875 pb-3dot125`}>
+          <div className='page-title d-flex align-items-center'>
+            <Link
+              className={`${styles.homeIcon} d-flex align-items-center justify-content-center me-dot75 lh-0`}
+              to={PROTECTED_ROUTES.region}
+            >
+              <img className='d-inline-block' src={HomeIcon} alt='Home' />
+            </Link>
+            Add Medication
+          </div>
+          <div className='px-sm-2dot25 px-0 py-1dot375'>
+            <Form
+              onSubmit={this.onSubmit}
+              mutators={{
+                ...arrayMutators,
+                resetFields: this.resetFields
+              }}
+              render={({ handleSubmit, form }: FormRenderProps<IMedicationFormValues>) => {
+                this.formInstance = form;
+                return (
+                  <form onSubmit={handleSubmit}>
+                    <div className='row g-1dot25'>
+                      <div className='col-12'>
+                        <FormContainer label='Basic Details' icon={MedicationFormIcon}>
+                          <MedicationForm form={this.formInstance} />
+                        </FormContainer>
+                      </div>
+                    </div>
+                    <div className='col-12 mt-1dot25 d-flex'>
+                      <button
+                        type='button'
+                        className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
+                        onClick={this.onCancel}
+                      >
+                        Cancel
+                      </button>
+                      <button type='submit' className='btn primary-btn px-1dot75'>
+                        Create
+                      </button>
+                    </div>
+                  </form>
+                );
+              }}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /**
+   * Resets all the fields whose name contains given substring,
+   * @param param0
+   * @param state
+   * @param utils
+   */
+  private resetFields = ([subStrOfKey]: [string], state: any, utils: Tools<IMedicationFormValues>) => {
+    try {
+      Object.keys(state.fields).forEach((key: string) => {
+        if (key.includes(subStrOfKey)) {
+          utils.resetFieldState(key);
+        }
+      });
+    } catch {
+      toastCenter.error(APPCONSTANTS.OOPS, 'Error removing form');
+    }
+  };
+
+  /**
+   * Handler for form cancel
+   */
+  private onCancel = () => {
+    this.props.history.push(PROTECTED_ROUTES.medicationByRegion);
+  };
+
+  /**
+   * Handler for form submition action
+   * @param values
+   */
+  private onSubmit = ({ medication }: IMedicationFormValues) => {
+    return;
+  };
+}
+
+export default AddMedication;

@@ -35,6 +35,7 @@ const SelectInput = ({
   onFocus,
   onBlur,
   onChange,
+  placeholder,
   error = '',
   errorLabel = '',
   options,
@@ -69,6 +70,7 @@ const SelectInput = ({
         onBlur={onBlur}
         onChange={(val) => onChange?.({ target: { value: val } })}
         value={value}
+        placeholder={placeholder}
         openMenuOnFocus={true}
         isLoading={loadingOptions}
         menuPlacement='auto'

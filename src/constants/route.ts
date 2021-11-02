@@ -46,6 +46,7 @@ export const PROTECTED_ROUTES = {
   workflowByAccount: '/accout/:accountId/workflow',
 
   medicationByRegion: '/region/:regionId/medication',
+  createMedication: '/region/:regionId/medication/create',
 
   labTestByRegion: '/region/:regionId/lab-test'
 };

@@ -20,6 +20,10 @@
     .select-field__indicator-separator {
       display: none !important;
     }
+    .select-field__placeholder {
+      font-size: 0.875rem !important;
+      color: $field-placeholder-color;
+    }
   }
   &.danger {
     .select-field__control--is-focused,

@@ -8,7 +8,8 @@ import APPCONSTANTS from '../../constants/appConstants';
 import toastCenter from '../../utils/toastCenter';
 import { IMedicationList } from '../../store/medication/types';
 import { getMedicationListSelector } from '../../store/medication/selectors';
-import { useParams } from 'react-router';
+import { useHistory, useParams } from 'react-router';
+import { PROTECTED_ROUTES } from '../../constants/route';
 
 /**
  * Shows the medication list
@@ -19,10 +20,16 @@ import { useParams } from 'react-router';
 const MedicationList = (): React.ReactElement => {
   const dispatch = useDispatch();
   const medicationList = useSelector(getMedicationListSelector);
+
   const { regionId }: { regionId: string } = useParams();
+  const history = useHistory();
+
+  const handleAddMedication = () => {
+    history.push(PROTECTED_ROUTES.createMedication);
+  };
 
   const openEditModal = (value: IMedicationList) => {
-    // open edit modal handler
+    return;
   };
 
   useEffect(() => {
@@ -71,10 +78,6 @@ const MedicationList = (): React.ReactElement => {
     },
     [dispatch, regionId]
   );
-
-  const handleAddMedication = () => {
-    // add medication handler
-  };
 
   const formatName = (medication: IMedicationList) => {
     return medication.medication.name;

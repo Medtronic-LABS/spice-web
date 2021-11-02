@@ -15,6 +15,7 @@ import { AppLayout } from './components/appLayout/AppLayout';
 import MedicationList from './containers/medication/MedicationList';
 import OperatingUnitList from './containers/operatingUnit/OperatingUnit';
 import AccountList from './containers/account/AccountList';
+import AddMedication from './containers/medication/AddMedication';
 
 const protectedRoutes: any = [
   {
@@ -56,6 +57,11 @@ const protectedRoutes: any = [
     path: PROTECTED_ROUTES.accountByRegion,
     exact: true,
     component: AccountList
+  },
+  {
+    path: PROTECTED_ROUTES.createMedication,
+    exact: true,
+    component: AddMedication
   }
 ];
 
