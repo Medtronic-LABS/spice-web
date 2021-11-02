@@ -28,7 +28,7 @@ const regionRoutes = [
     label: 'Medication Database',
     route: PROTECTED_ROUTES.medicationByRegion,
     collapsible: false,
-    disabled: true
+    disabled: false
   },
   {
     label: 'Lab Test Database',
