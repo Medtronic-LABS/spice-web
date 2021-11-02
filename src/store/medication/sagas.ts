@@ -15,9 +15,9 @@ function* fetchMedicationList({
   try {
     const {
       data: { data: list, total }
-    } = yield call(medicationService.getMedicationList as any, skip, limit, tenantId, countryId, search);
-    const payload = { list, total };
-    yield put(fetchMedicationListSuccess(payload));
+    } = yield call(medicationService.getMedicationList, skip, limit, tenantId, countryId, search);
+    const response = { list, total };
+    yield put(fetchMedicationListSuccess(response));
   } catch (e: any) {
     if (e instanceof Error) {
       failureCb?.(e);

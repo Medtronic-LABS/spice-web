@@ -9,23 +9,17 @@ import { Link } from 'react-router-dom';
 import logo from '../../assets/images/app-logo.jpg';
 import TextInput from '../../components/formFields/TextInput';
 import { AppState } from '../../store/rootReducer';
-import {
-  composeValidators,
-  validatePassword,
-  isEmpty
-} from '../../utils/validation';
+import { composeValidators, validatePassword, isEmpty } from '../../utils/validation';
 import { info } from '../../utils/toastCenter';
 import styles from './Authentication.module.scss';
 import APPCONSTANTS from '../../constants/appConstants';
-import {
-  getUserName,
-  resetPassword,
-  createPasswordRequest
-} from '../../store/user/actions';
+import { getUserName, resetPassword, createPasswordRequest } from '../../store/user/actions';
 import { PUBLIC_ROUTES } from '../../constants/route';
 import commonPassword from '../../utils/Common_Passwords';
 import CustomTooltip from '../../components/tooltip';
 import Loader from '../../components/loader/Loader';
+import ShowPasswordIcon from '../../assets/images/showPass.svg';
+import HidePasswordIcon from '../../assets/images/hidePass.svg';
 
 interface IDispatchProps {
   createPassword: ({
@@ -39,13 +33,7 @@ interface IDispatchProps {
     token: string;
     successCB: () => void;
   }) => void;
-  getUserName: ({
-    token,
-    successCB
-  }: {
-    token: string;
-    successCB: () => void;
-  }) => void;
+  getUserName: ({ token, successCB }: { token: string; successCB: () => void }) => void;
   resetPassword: ({
     email,
     password,
@@ -72,13 +60,17 @@ type Props = IRouteProps & IDispatchProps & IStateProps;
 interface IResetPasswordState {
   isResetPassword: boolean;
   token: string;
+  isShowPassword: boolean;
+  isShowConfirmPassword: boolean;
 }
 class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
   constructor(props: Props) {
     super(props);
     this.state = {
       isResetPassword: false,
-      token: ''
+      token: '',
+      isShowPassword: false,
+      isShowConfirmPassword: false
     };
   }
 
@@ -131,10 +123,7 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
 
   onSubmitForm = (values: any) => {
     const email = values.email;
-    const hmac = crypto.createHmac(
-      APPCONSTANTS.HASH_ALGORITM,
-      process.env.REACT_APP_PASSWORD_HASH_KEY as string
-    );
+    const hmac = crypto.createHmac(APPCONSTANTS.HASH_ALGORITM, process.env.REACT_APP_PASSWORD_HASH_KEY as string);
     hmac.update(values.password);
     const password = hmac.digest('hex');
     const { token, isResetPassword } = this.state;
@@ -166,8 +155,19 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
     }
   };
 
+  setShowPassword = () => {
+    this.setState((prevState) => ({
+      isShowPassword: !prevState.isShowPassword
+    }));
+  };
+
+  toggleShowConfirmPassword = () => {
+    this.setState((prevState) => ({ isShowConfirmPassword: !prevState.isShowConfirmPassword }));
+  };
+
   render() {
     const { email, loading } = this.props;
+    const { isShowPassword, isShowConfirmPassword } = this.state;
     return (
       <div className={styles.loginPage}>
         {loading && <Loader />}
@@ -175,46 +175,63 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
           <div className={`${styles.brand} text-center`}>
             <img src={logo} alt='Medtronics' />
           </div>
-          <div className={`primary-title text-center ${styles.loginTitle}`}>
-            Reset your password
-          </div>
+          <div className={`primary-title text-center ${styles.loginTitle}`}>Reset your password</div>
           <Form
             onSubmit={this.onSubmitForm}
             initialValues={{ email }}
             render={({ handleSubmit }) => (
               <form onSubmit={handleSubmit}>
-                <Field
-                  name='password'
-                  type='password'
-                  validate={composeValidators(
-                    validatePassword,
-                    this.checkUsername
-                  )}
-                  render={({ input, meta }) => (
-                    <CustomTooltip title={APPCONSTANTS.PASSWORD_RULE}>
-                      <TextInput
-                        {...input}
-                        label='New Password'
-                        placeholder='Enter New Password'
-                        error={(meta.touched && meta.error) || undefined}
-                      />
-                    </CustomTooltip>
-                  )}
-                />
-                <Field
-                  name='confirmPassword'
-                  type='text'
-                  validate={this.validatePasswordMatch}
-                  render={({ input, meta }) => (
-                    <TextInput
-                      {...input}
-                      placeholder='Re-enter New Password'
-                      label='Confirm New Password'
-                      errorLabel=''
-                      error={(meta.touched && meta.error) || undefined}
-                    />
-                  )}
-                />
+                <div className={styles.togglePassword}>
+                  <Field
+                    name='password'
+                    type={isShowPassword ? 'text' : 'password'}
+                    validate={composeValidators(validatePassword, this.checkUsername)}
+                    render={({ input, meta }) => (
+                      <CustomTooltip title={APPCONSTANTS.PASSWORD_RULE}>
+                        <TextInput
+                          {...input}
+                          label='New Password'
+                          placeholder='Enter New Password'
+                          error={(meta.touched && meta.error) || undefined}
+                          className={styles.passwordBox}
+                        />
+                        <img
+                          className={styles.eyeIcon}
+                          title={isShowPassword ? 'Hide password' : 'Show password'}
+                          src={isShowPassword ? ShowPasswordIcon : HidePasswordIcon}
+                          onClick={this.setShowPassword}
+                          alt={isShowPassword ? 'Hide password' : 'Show password'}
+                        />
+                      </CustomTooltip>
+                    )}
+                  />
+                </div>
+                <div className={styles.togglePassword}>
+                  <Field
+                    name='confirmPassword'
+                    type={isShowConfirmPassword ? 'text' : 'password'}
+                    validate={this.validatePasswordMatch}
+                    render={({ input, meta }) => (
+                      <>
+                        <TextInput
+                          {...input}
+                          placeholder='Re-enter New Password'
+                          label='Confirm New Password'
+                          errorLabel=''
+                          error={(meta.touched && meta.error) || undefined}
+                          className={styles.passwordBox}
+                        />
+                        <img
+                          className={styles.eyeIcon}
+                          title={isShowConfirmPassword ? 'Hide password' : 'Show password'}
+                          src={isShowConfirmPassword ? ShowPasswordIcon : HidePasswordIcon}
+                          onClick={this.toggleShowConfirmPassword}
+                          alt={isShowConfirmPassword ? 'Hide password' : 'Show password'}
+                        />
+                      </>
+                    )}
+                  />
+                </div>
                 <button type='submit' className='mt-2 btn primary-btn w-100'>
                   Submit
                 </button>
@@ -248,13 +265,8 @@ const mapDispatchToProps = (dispatch: Dispatch) => ({
     token: string;
     successCB: () => void;
   }) => dispatch(createPasswordRequest({ email, password }, token, successCB)),
-  getUserName: ({
-    token,
-    successCB
-  }: {
-    token: string;
-    successCB: () => void;
-  }) => dispatch(getUserName(token, successCB)),
+  getUserName: ({ token, successCB }: { token: string; successCB: () => void }) =>
+    dispatch(getUserName(token, successCB)),
   resetPassword: ({
     email,
     password,
