@@ -13,6 +13,7 @@ export const PROTECTED_ROUTES = {
   site: '/site',
   createRegion: '/create-region',
   createAccount: '/create-account',
+  createSuperAdmin: '/create-super-admin',
 
   accountByRegion: '/region/:regionId/account',
 

@@ -81,7 +81,11 @@ const APPCONSTANTS = {
     { value: 'Yes', label: 'Yes' },
     { value: 'No', label: 'No' }
   ],
-  ACCOUNT_CREATION_SUCCESS: 'Account created successfully.'
+  ACCOUNT_CREATION_SUCCESS: 'Account created successfully.',
+  VIEW_REPORTS: [
+    { value: 'Yes', label: 'Yes' },
+    { value: 'No', label: 'No' }
+  ]
 };
 
 export default APPCONSTANTS;

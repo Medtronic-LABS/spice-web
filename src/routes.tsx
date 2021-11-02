@@ -8,6 +8,7 @@ import ForgotPassword from './containers/authentication/ForgotPassword';
 import { getIsLoggedInSelector, rolenameSelector } from './store/user/selectors';
 import Region from './containers/region/Region';
 import CreateRegion from './containers/createRegion/CreateRegion';
+import CreateSuperAdmin from './containers/createSuperAdmin/CreateSuperAdmin';
 import RegionDetail from './containers/region/RegionDetail';
 import { AppLayout } from './components/appLayout/AppLayout';
 import MedicationList from './containers/medication/MedicationList';

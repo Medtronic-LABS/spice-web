@@ -24,7 +24,10 @@ import { fetchTimezoneListRequest } from '../../store/user/actions';
 import { timezoneListSelector } from '../../store/user/selectors';
 
 const regionDropdownMenuItems = [
-  { route: '/', menuText: 'Super Admin', menuClass: 'no-pointer-events' },
+  {
+    route: PROTECTED_ROUTES.createSuperAdmin,
+    menuText: 'Super Admin'
+  },
   { route: PROTECTED_ROUTES.createRegion, menuText: 'Region' }
 ];
 

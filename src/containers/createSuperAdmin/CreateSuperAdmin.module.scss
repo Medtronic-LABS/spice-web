@@ -1,0 +1,79 @@
+@import '../../styles/variables';
+
+$divider-background-color: rgba(#b1b3b3, 0.5);
+
+.createSuperContainer {
+  background-color: $primary-background;
+  min-height: 100%;
+  .createSuperWrapper {
+    max-width: $main-content-max-width;
+    .homeIcon {
+      width: 1.5rem;
+      height: 1.5rem;
+      border: 1px solid $cobalt-blue;
+      border-radius: 50%;
+      img {
+        width: 0.875rem;
+        height: 0.75rem;
+      }
+      &:hover {
+        background-color: $icon-hover-background-color;
+      }
+      &:active {
+        background: $cobalt-blue;
+        img {
+          filter: brightness(0) invert(1);
+        }
+      }
+    }
+    .divider {
+      background-color: $divider-background-color;
+      height: 1px;
+      margin-left: -1.25rem;
+      margin-right: -2.75rem;
+    }
+    .viewReportsLabel {
+      color: $field-label-color;
+      line-height: 1.25rem;
+      padding-left: 1px;
+    }
+    .viewReportsError {
+      padding-left: 1px;
+      padding-top: 1px;
+      font-size: 0.85rem;
+      min-height: 1.5rem;
+      color: $field-error-color;
+      &.danger {
+        input {
+          border-color: $field-error-color;
+        }
+      }
+    }
+    .genderLabel {
+      color: $field-label-color;
+      line-height: 1.25rem;
+      padding-left: 1px;
+    }
+    .addAdmin {
+      font-size: 1.5rem;
+      font-weight: bold;
+      position: absolute;
+      right: 0;
+      line-height: 1.25rem;
+      bottom: 2.5rem;
+      cursor: pointer;
+    }
+    .removeAdmin {
+      position: absolute;
+      right: 0;
+      bottom: 2.5rem;
+      cursor: pointer;
+    }
+    .resetAdmin {
+      position: absolute;
+      right: 0;
+      bottom: 4.75rem;
+      cursor: pointer;
+    }
+  }
+}
