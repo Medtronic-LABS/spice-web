@@ -86,6 +86,7 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
       if (expiresTime < new Date().getTime()) {
         canRequest = false;
         info('', APPCONSTANTS.LINK_EXPIRED);
+        this.backToLogin();
       }
     }
     if (canRequest) {
@@ -116,8 +117,10 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
     const { isResetPassword } = this.state;
     if (this.props.isPasswordSet && isResetPassword) {
       info('', APPCONSTANTS.LINK_EXPIRED);
+      this.backToLogin();
     } else if (this.props.isPasswordSet) {
       info('', APPCONSTANTS.ACCOUNT_ALREADY_ACTIVATED);
+      this.backToLogin();
     }
   };
 

@@ -30,7 +30,7 @@ export function validateEmail(email: string) {
 
 export function validatePassword(password: string) {
   const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{6,64}$/;
-  return regex.test(password) ? '' : 'Please enter a valid password';
+  return regex.test(password) ? '' : 'Please enter a valid password.';
 }
 
 /**
@@ -52,10 +52,7 @@ export function maxLength(max: number) {
  */
 export function composeValidators(...validators: any) {
   return (value: string, allValues: object) =>
-    validators.reduce(
-      (error: string, validator: any) => error || validator(value, allValues),
-      undefined
-    );
+    validators.reduce((error: string, validator: any) => error || validator(value, allValues), undefined);
 }
 
 /**
