@@ -8,6 +8,7 @@ export interface IUser {
   firstName: string;
   lastName: string;
   role: roleType;
+  tenantId: string;
 }
 
 export interface IUserState {

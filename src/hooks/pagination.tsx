@@ -13,11 +13,7 @@ export const useLoadMorePagination = ({
 }: {
   total: number;
   itemsPerPage: number;
-  onLoadMore: (data: {
-    skip: number;
-    limit: number | null;
-    onFail: () => void;
-  }) => void;
+  onLoadMore: (data: { skip: number; limit: number | null; onFail: () => void }) => void;
   defaultPage?: number;
 }): {
   isLastPage: boolean;

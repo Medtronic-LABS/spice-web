@@ -1,3 +1,5 @@
+import * as ACTION_TYPES from './actionTypes';
+
 export interface IOperatingUnit {
   name: string;
   _id: string;
@@ -6,8 +8,8 @@ export interface IOperatingUnit {
 export interface IOperatingUnitSummary {
   _id: string;
   name: string;
-  sitecount: number;
-  groupcount: number;
+  siteCount: number;
+  groupCount: number;
 }
 
 export interface IOperatingUnitState {
@@ -15,10 +17,33 @@ export interface IOperatingUnitState {
   operatingUnitList: IOperatingUnitSummary[];
   total: number;
   loading: boolean;
+  loadingMore: boolean;
 }
 
-interface IAction {
-  type: string;
+export interface IFetchOperaingUnitsSuccessPayload {
+  operatingUnitList: IOperatingUnitSummary[];
+  total: number;
+  isLoadMore?: boolean;
 }
 
-export type OperatingUnitActions = IAction;
+export interface IFetchOperaingUnitsRequest {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_REQUEST;
+  isLoadMore?: boolean;
+  skip: number;
+  limit: number | null;
+  search?: string;
+  successCb?: (payload: IFetchOperaingUnitsSuccessPayload) => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchOperaingUnitsSuccess {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_SUCCESS;
+  payload: IFetchOperaingUnitsSuccessPayload;
+}
+
+export interface IFetchOperaingUnitsFailure {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_FAILURE;
+  error: Error;
+}
+
+export type OperatingUnitActions = IFetchOperaingUnitsRequest | IFetchOperaingUnitsSuccess | IFetchOperaingUnitsFailure;

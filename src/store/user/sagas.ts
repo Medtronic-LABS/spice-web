@@ -23,7 +23,7 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
     hmac.update(password);
     const hashedPassword = hmac.digest('hex');
     const {
-      data: { email, first_name: firstName, last_name: lastName, _id: userId, token }
+      data: { email, first_name: firstName, last_name: lastName, _id: userId, token, tenant_id: tenantId }
     } = yield call(userService.login, username, hashedPassword);
     sessionStorageServices.setItem(APPCONSTANTS.AUTHTOKEN, token);
     const { data: roles } = yield call(userService.fetchUserRoles, userId);
@@ -33,13 +33,15 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
       sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
       throw new Error(APPCONSTANTS.LOGIN_GENERAL_ERROR);
     }
+    sessionStorageServices.setItem(APPCONSTANTS.TENANT_ID, tenantId);
     updateRememberMe(username, password, rememberMe);
     const payload: IUser = {
       email,
       firstName,
       lastName,
       userId,
-      role: filteredRoles[0]
+      role: filteredRoles[0],
+      tenantId
     };
     successCb?.(payload);
     yield put(userActions.loginSuccess(payload));
@@ -53,6 +55,7 @@ function* logout(): SagaIterator {
   try {
     yield call(userService.logout);
     sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
+    sessionStorageServices.deleteItem(APPCONSTANTS.TENANT_ID);
     yield put(userActions.logoutSuccess());
     yield put(userActions.resetStore());
   } catch (e) {
@@ -142,7 +145,7 @@ export function* fetchTimezoneList() {
 export function* fetchLoggedInUser(action: IFetchLoggedInUserRequest): GeneratorFunction {
   try {
     const {
-      data: { email, first_name: firstName, last_name: lastName, _id: userId }
+      data: { email, first_name: firstName, last_name: lastName, _id: userId, tenant_id: tenantId }
     } = yield call(userService.fetchLoggedInUser);
     const { data: roles } = yield call(userService.fetchUserRoles, userId);
     const filteredRoles: roleType[] | undefined =
@@ -156,7 +159,8 @@ export function* fetchLoggedInUser(action: IFetchLoggedInUserRequest): Generator
       firstName,
       lastName,
       userId,
-      role: filteredRoles[0]
+      role: filteredRoles[0],
+      tenantId
     };
     yield put(userActions.fetchLoggedInUserSuccess(payload));
   } catch (e) {

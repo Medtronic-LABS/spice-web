@@ -12,7 +12,7 @@ import CreateSuperAdmin from './containers/createSuperAdmin/CreateSuperAdmin';
 import RegionDetail from './containers/region/RegionDetail';
 import { AppLayout } from './components/appLayout/AppLayout';
 import MedicationList from './containers/medication/MedicationList';
-import OperatingUnitList from './containers/operatingUnit/OperatingUnit';
+import OperatingUnitDashboard from './containers/operatingUnit/OperatingUnitDashboard';
 import AccountList from './containers/account/AccountList';
 import AddMedication from './containers/medication/AddMedication';
 import CreateAccount from './containers/createAccount/CreateAccount';
@@ -61,7 +61,7 @@ const protectedRoutes: IProtectedRoute[] = (() => {
     {
       path: PROTECTED_ROUTES.ouLanding,
       exact: true,
-      component: OperatingUnitList,
+      component: OperatingUnitDashboard,
       authorisedRoles: [ACCOUNT_ADMIN.role]
     },
     {

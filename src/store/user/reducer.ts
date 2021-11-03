@@ -2,15 +2,16 @@ import APPCONSTANTS from '../../constants/appConstants';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import * as USERTYPES from './actionTypes';
 
-import { UserActions, IUserState } from './types';
+import { UserActions, IUserState, IUser } from './types';
 
-const userInitialState = {
+const userInitialStateGetter = (): IUser => ({
   email: '',
   firstName: '',
   lastName: '',
   userId: '',
-  role: APPCONSTANTS.ROLES.SUPER_ADMIN
-};
+  role: APPCONSTANTS.ROLES.SUPER_ADMIN,
+  tenantId: sessionStorageServices.getItem(APPCONSTANTS.TENANT_ID) || ''
+});
 
 // This should be function instead of object,
 // so that the isLoggedIn will be recomputed when RESET_STATE action is dispatched
@@ -18,7 +19,7 @@ const initialStateGetter: () => IUserState = () => ({
   isLoggedIn: Boolean(sessionStorageServices.getItem(APPCONSTANTS.AUTHTOKEN)),
   loggingIn: false,
   loggingOut: false,
-  user: userInitialState,
+  user: userInitialStateGetter(),
   error: null,
   loading: false,
   isPasswordSet: false,
@@ -47,7 +48,7 @@ const userReducer = (state = initialStateGetter(), action: UserActions): IUserSt
         ...state,
         loggingIn: false,
         isLoggedIn: false,
-        user: userInitialState,
+        user: userInitialStateGetter(),
         error: action.payload.error
       };
     case USERTYPES.LOGOUT_REQUEST:

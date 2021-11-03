@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
+import { useSelector } from 'react-redux';
 import { matchPath, useLocation } from 'react-router-dom';
 import { PROTECTED_ROUTES } from '../../constants/route';
+import { loadingSelector } from '../../store/user/selectors';
 import Breadrumb from '../breadcrumb/Breadcrumb';
 import SideMenu from '../sideMenu/SideMenu';
 import styles from './AppLayout.module.scss';
@@ -52,39 +54,31 @@ const routesWithSideMenu = [
 export const AppLayout = ({ children }: IAppLayout) => {
   const { pathname } = useLocation();
   const isSideMenuEnabled = useMemo(
-    () =>
-      Boolean(
-        routesWithSideMenu.find((route) =>
-          matchPath(pathname, { path: route, exact: true })
-        )
-      ),
+    () => Boolean(routesWithSideMenu.find((route) => matchPath(pathname, { path: route, exact: true }))),
     [pathname]
   );
+  const loading = useSelector(loadingSelector);
   return (
     <div
-      className={`${styles.layout} ${
-        isSideMenuEnabled ? 'py-1dot875 px-3dot125' : ''
-      } d-flex justify-content-center`}
+      className={`${styles.layout} ${isSideMenuEnabled ? 'py-1dot875 px-3dot125' : ''} d-flex justify-content-center`}
     >
-      <div className={`px-md-3 px-1 ${styles.contentCenter}`}>
-        {isSideMenuEnabled ? (
-          <header
-            className={`${styles.header} mb-1dot375 d-flex align-items-center`}
-          >
-            <Breadrumb />
-          </header>
-        ) : null}
-        <div className='row gx-1dot25'>
+      {loading ? null : (
+        <div className={`px-md-3 px-1 ${styles.contentCenter}`}>
           {isSideMenuEnabled ? (
-            <div className={`col-auto ${styles.sidemenu}`}>
-              <SideMenu />
-            </div>
+            <header className={`${styles.header} mb-1dot375 d-flex align-items-center`}>
+              <Breadrumb />
+            </header>
           ) : null}
-          <div className={`col ${isSideMenuEnabled ? '' : 'w-100'}`}>
-            {children}
+          <div className='row gx-1dot25'>
+            {isSideMenuEnabled ? (
+              <div className={`col-auto ${styles.sidemenu}`}>
+                <SideMenu />
+              </div>
+            ) : null}
+            <div className={`col ${isSideMenuEnabled ? '' : 'w-100'}`}>{children}</div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

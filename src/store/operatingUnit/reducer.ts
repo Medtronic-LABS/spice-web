@@ -1,23 +1,39 @@
 import { OperatingUnitActions, IOperatingUnitState } from './types';
-
-const operatingUnitList = [
-  { _id: '4 ', name: 'Tami Nadu', sitecount: 12, groupcount: 23 },
-  { _id: '1', name: 'Karnataka', sitecount: 12, groupcount: 23 },
-  { _id: '2', name: 'Andhra Pradesh', sitecount: 12, groupcount: 23 },
-  { _id: '3', name: 'Madhya Pradesh', sitecount: 12, groupcount: 23 }
-];
+import * as ACTION_TYPES from './actionTypes';
 
 const initialState: IOperatingUnitState = {
-  operatingUnitList,
+  operatingUnitList: [],
   total: 0,
-  loading: false
+  loading: false,
+  loadingMore: false
 };
 
 const operatingUnitReducer = (
   state: IOperatingUnitState = initialState,
   action: OperatingUnitActions
-) => {
+): IOperatingUnitState => {
   switch (action.type) {
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_REQUEST:
+      return {
+        ...state,
+        [action.isLoadMore ? 'loadingMore' : 'loading']: true
+      };
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        loadingMore: false,
+        operatingUnitList: action.payload.isLoadMore
+          ? [...state.operatingUnitList, ...action.payload.operatingUnitList]
+          : action.payload.operatingUnitList,
+        total: action.payload.isLoadMore ? state.total : action.payload.total
+      };
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_FAILURE:
+      return {
+        ...state,
+        loading: false,
+        loadingMore: false
+      };
     default:
       return state;
   }

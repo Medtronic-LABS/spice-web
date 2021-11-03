@@ -1,61 +1,118 @@
-import { useMemo } from 'react';
-import { useSelector } from 'react-redux';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+
 import Loader from '../../components/loader/Loader';
 import Searchbar from '../../components/searchbar/Searchbar';
 import SummaryCard, { ISummaryCardProps } from '../../components/summaryCard/SummaryCard';
 import APPCONSTANTS from '../../constants/appConstants';
 import { useLoadMorePagination } from '../../hooks/pagination';
-import styles from './OperatingUnit.module.scss';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import { appendZeroBefore } from '../../utils/commonUtils';
 import {
   operatingUnitCountSelector,
   operatingUnitListSelector,
+  operatingUnitLoadingMoreSelector,
   operatingUnitLoadingSelector
 } from '../../store/operatingUnit/selectors';
+import { IOperatingUnitSummary } from '../../store/operatingUnit/types';
+import { fetchOperatingUnitsRequest } from '../../store/operatingUnit/actions';
+import ERRORS from '../../constants/error';
+import toastCenter from '../../utils/toastCenter';
 
-const OperatngUnitList = () => {
-  const operatingUnits = useSelector(operatingUnitListSelector);
-  const OperatingUnitCount = useSelector(operatingUnitCountSelector);
+import styles from './OperatingUnit.module.scss';
+
+const OperatngUnitDashboard = () => {
+  const dispatch = useDispatch();
+  const operatingUnitList = useSelector(operatingUnitListSelector);
+  const operatingUnitCount = useSelector(operatingUnitCountSelector);
   const loading = useSelector(operatingUnitLoadingSelector);
-  const loadingMore = false;
-  const noOperatingUnitsAvailable = false;
-  const noSearchResultAvailable = false;
-  const { isLastPage, loadMore } = useLoadMorePagination({
-    total: OperatingUnitCount,
+  const loadingMore = useSelector(operatingUnitLoadingMoreSelector);
+  const { isLastPage, loadMore, resetPage } = useLoadMorePagination({
+    total: operatingUnitCount,
     itemsPerPage: APPCONSTANTS.OPERATING_UNIT_PER_PAGE,
-    onLoadMore: () => {
-      // load more handling
+    onLoadMore: ({ skip, limit, onFail }) => {
+      dispatch(
+        fetchOperatingUnitsRequest({
+          skip,
+          limit,
+          isLoadMore: true,
+          failureCb: (e) => {
+            onFail();
+            if (e.message === ERRORS.NETWORK_ERROR.message) {
+              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+            } else {
+              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.OU_FETCH_ERROR);
+            }
+          }
+        })
+      );
     }
   });
 
-  // const searchText = useRef<string>('');
-  const onSearch = () => {
-    // Handling search here
-  };
+  useEffect(() => {
+    dispatch(
+      fetchOperatingUnitsRequest({
+        skip: 0,
+        limit: APPCONSTANTS.OPERATING_UNIT_PER_PAGE,
+        failureCb: (e) => {
+          if (e.message === ERRORS.NETWORK_ERROR.message) {
+            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+          } else {
+            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.OU_FETCH_ERROR);
+          }
+        }
+      })
+    );
+  }, [dispatch]);
+
+  const searchText = useRef<string>('');
+  const onSearch = useCallback(
+    (search: string) => {
+      searchText.current = search;
+      dispatch(
+        fetchOperatingUnitsRequest({
+          skip: 0,
+          limit: APPCONSTANTS.OPERATING_UNIT_PER_PAGE,
+          search,
+          successCb: () => resetPage(),
+          failureCb: (e) => {
+            if (e.message === ERRORS.NETWORK_ERROR.message) {
+              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+            } else {
+              toastCenter.error(APPCONSTANTS.OOPS, e.message);
+            }
+          }
+        })
+      );
+    },
+    [dispatch, resetPage]
+  );
   const parsedData: ISummaryCardProps[] = useMemo(
     () =>
-      operatingUnits.map(({ sitecount, groupcount, name, _id }: any) => ({
+      operatingUnitList.map(({ siteCount, groupCount, name, _id }: IOperatingUnitSummary) => ({
         title: name,
         detailRoute: PROTECTED_ROUTES.ouSummary.replace(':ouId', _id),
         data: [
           {
             type: 'number',
-            value: Number(sitecount) ? appendZeroBefore(sitecount, 2) : '-',
+            value: Number(siteCount) ? appendZeroBefore(siteCount, 2) : '-',
             label: 'Site/s',
             disableEllipsis: true,
             route: '#'
           },
           {
             type: 'number',
-            value: Number(groupcount) ? appendZeroBefore(groupcount, 2) : '-',
+            value: Number(groupCount) ? appendZeroBefore(groupCount, 2) : '-',
             label: 'Group/s',
             route: '#'
           }
         ]
       })),
-    [operatingUnits]
+    [operatingUnitList]
   );
+
+  const noOperatingUnitsAvailable = !(searchText.current || parsedData.length);
+  const noSearchResultAvailable = Boolean(searchText.current && !parsedData.length);
   return (
     <div className={`position-relative ${styles.ouContainer}`}>
       <div className={styles.ouList}>
@@ -79,7 +136,7 @@ const OperatngUnitList = () => {
             <div className='row gx-1dot25 gy-1dot25'>
               {parsedData.map((summaryProps: ISummaryCardProps, i: number) => (
                 <div key={`ou${i}`} className={`col-lg-4 col-md-6 col-12 mx-md-0 mx-auto ${styles.ouWrapper}`}>
-                  <SummaryCard titleClassName={styles.ouSummaryTitle} {...summaryProps} />
+                  <SummaryCard disableImg={true} titleClassName={styles.ouSummaryTitle} {...summaryProps} />
                 </div>
               ))}
             </div>
@@ -115,4 +172,4 @@ const OperatngUnitList = () => {
   );
 };
 
-export default OperatngUnitList;
+export default OperatngUnitDashboard;
