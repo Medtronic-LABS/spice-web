@@ -128,86 +128,77 @@ const SideMenu = () => {
 
   // sidemenu collapse state handling
   const [isCollapsed, setIsCollapsed] = useState(
-    sessionStorageServices.getItem(APPCONSTANTS.IS_SIDEMENU_COLLAPSED) !==
-      'false'
+    sessionStorageServices.getItem(APPCONSTANTS.IS_SIDEMENU_COLLAPSED) !== 'false'
   );
   useEffect(() => {
-    sessionStorageServices.setItem(
-      APPCONSTANTS.IS_SIDEMENU_COLLAPSED,
-      isCollapsed
-    );
+    sessionStorageServices.setItem(APPCONSTANTS.IS_SIDEMENU_COLLAPSED, isCollapsed);
   }, [isCollapsed]);
 
-  const isRegionDirectRoute = useMemo(
-    () =>
-      Boolean(
-        regionRoutes.find(({ route }) =>
-          matchPath(pathname, { path: route, exact: true })
-        )
-      ),
-    [pathname]
-  );
+  const regionIdPathParam = useMemo(() => {
+    const matchedRoute = regionRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }));
+    if (matchedRoute) {
+      return (matchPath(pathname, { path: matchedRoute.route, exact: true })?.params as any)?.regionId;
+    }
+  }, [pathname]);
 
-  const isSiteDirectRoute = useMemo(
-    () =>
-      Boolean(
-        siteRoutes.find(({ route }) =>
-          matchPath(pathname, { path: route, exact: true })
-        )
-      ),
-    [pathname]
-  );
+  const siteIdPathParam = useMemo(() => {
+    const matchedRoute = regionRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }));
+    if (matchedRoute) {
+      return (matchPath(pathname, { path: matchedRoute.route, exact: true })?.params as any)?.siteId;
+    }
+  }, [pathname]);
 
-  const isAccountDirectRoute = useMemo(
-    () =>
-      Boolean(
-        accountRoutes.find(({ route }) =>
-          matchPath(pathname, { path: route, exact: true })
-        )
-      ),
-    [pathname]
-  );
+  const accountIdPathParam = useMemo(() => {
+    const matchedRoute = regionRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }));
+    if (matchedRoute) {
+      return (matchPath(pathname, { path: matchedRoute.route, exact: true })?.params as any)?.accountId;
+    }
+  }, [pathname]);
 
-  const isOuDirectRoute = useMemo(
-    () =>
-      Boolean(
-        ouRoutes.find(({ route }) =>
-          matchPath(pathname, { path: route, exact: true })
-        )
-      ),
-    [pathname]
-  );
+  const ouIdPathParam = useMemo(() => {
+    const matchedRoute = regionRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }));
+    if (matchedRoute) {
+      return (matchPath(pathname, { path: matchedRoute.route, exact: true })?.params as any)?.ouId;
+    }
+  }, [pathname]);
 
   const [collapsibleMenus, nonCollapsibleMenus] = useMemo(() => {
     const collapsibleItems: ISideMenuItem[] = [];
     const nonCollapsibleItems: ISideMenuItem[] = [];
     let choosenRoutes: ISideMenuItem[] = [];
-    if (isRegionDirectRoute) {
-      choosenRoutes = regionRoutes;
+    let pathParamName: string = '';
+    let pathParam: string = '';
+    if (regionIdPathParam) {
+      choosenRoutes = [...regionRoutes];
+      pathParamName = ':regionId';
+      pathParam = regionIdPathParam;
     }
-    if (isAccountDirectRoute) {
-      choosenRoutes = accountRoutes;
+    if (accountIdPathParam) {
+      choosenRoutes = [...accountRoutes];
+      pathParamName = ':accountId';
+      pathParam = accountIdPathParam;
     }
-    if (isOuDirectRoute) {
-      choosenRoutes = ouRoutes;
+    if (ouIdPathParam) {
+      choosenRoutes = [...ouRoutes];
+      pathParamName = ':ouId';
+      pathParam = ouIdPathParam;
     }
-    if (isSiteDirectRoute) {
-      choosenRoutes = siteRoutes;
+    if (siteIdPathParam) {
+      choosenRoutes = [...siteRoutes];
+      pathParamName = ':siteId';
+      pathParam = siteIdPathParam;
     }
     choosenRoutes.forEach((menu: ISideMenuItem) => {
+      menu = { ...menu };
+      menu.route = menu.route.replace(pathParamName, pathParam);
       if (menu.collapsible) {
-        collapsibleItems.push(menu);
+        collapsibleItems.push({ ...menu });
       } else {
-        nonCollapsibleItems.push(menu);
+        nonCollapsibleItems.push({ ...menu });
       }
     });
     return [collapsibleItems, nonCollapsibleItems];
-  }, [
-    isRegionDirectRoute,
-    isAccountDirectRoute,
-    isOuDirectRoute,
-    isSiteDirectRoute
-  ]);
+  }, [regionIdPathParam, accountIdPathParam, ouIdPathParam, siteIdPathParam]);
 
   return (
     <div className={`${styles.sideMenu} py-dot25`}>
@@ -217,11 +208,9 @@ const SideMenu = () => {
           <NavLink
             to={route}
             key={`label_${i}`}
-            className={`d-block lh-1dot375 py-dot625 ps-1 pe-1dot25 my-dot25 pointer ${
-              styles.menuItem
-            } ${isActive ? styles.selected : ''} ${
-              disabled ? 'no-pointer-events' : ''
-            }`}
+            className={`d-block lh-1dot375 py-dot625 ps-1 pe-1dot25 my-dot25 pointer ${styles.menuItem} ${
+              isActive ? styles.selected : ''
+            } ${disabled ? 'no-pointer-events' : ''}`}
           >
             {label}
           </NavLink>
@@ -243,11 +232,9 @@ const SideMenu = () => {
               <NavLink
                 to={route}
                 key={`label_${i}`}
-                className={`d-block lh-1dot375 py-dot625 ps-1 pe-1dot25 my-dot25 pointer ${
-                  styles.menuItem
-                } ${isActive ? styles.selected : ''} ${
-                  disabled ? 'no-pointer-events' : ''
-                }`}
+                className={`d-block lh-1dot375 py-dot625 ps-1 pe-1dot25 my-dot25 pointer ${styles.menuItem} ${
+                  isActive ? styles.selected : ''
+                } ${disabled ? 'no-pointer-events' : ''}`}
               >
                 {label}
               </NavLink>

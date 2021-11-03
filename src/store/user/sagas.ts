@@ -25,12 +25,18 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
       data: { email, firstName, lastName, _id: userId, token }
     } = yield call(userService.login, username, hashedPassword);
     sessionStorageServices.setItem(APPCONSTANTS.AUTHTOKEN, token);
+    const { data: roles } = yield call(userService.fetchUserRoles, userId);
+    if (!roles?.length) {
+      sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
+      throw new Error(APPCONSTANTS.LOGIN_GENERAL_ERROR);
+    }
     updateRememberMe(username, password, rememberMe);
     const payload = {
       email,
       firstName,
       lastName,
-      userId
+      userId,
+      roleName: roles[0]
     };
     successCb?.(payload);
     yield put(userActions.loginSuccess(payload));

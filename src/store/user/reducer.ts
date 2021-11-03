@@ -4,25 +4,30 @@ import * as USERTYPES from './actionTypes';
 
 import { UserActions, IUserState } from './types';
 
-const initialState: IUserState = {
+const userInitialState = {
+  email: '',
+  firstName: '',
+  lastName: '',
+  userId: '',
+  roleName: APPCONSTANTS.ROLES.REGION_ADMIN
+};
+
+// This should be function instead of object,
+// so that the isLoggedIn will be recomputed when RESET_STATE action is dispatched
+const initialStateGetter: () => IUserState = () => ({
   isLoggedIn: Boolean(sessionStorageServices.getItem(APPCONSTANTS.AUTHTOKEN)),
   loggingIn: false,
   loggingOut: false,
-  user: {
-    email: '',
-    firstName: '',
-    lastName: '',
-    userId: ''
-  },
+  user: userInitialState,
   error: null,
   loading: false,
   isPasswordSet: false,
   email: '',
   timezoneList: [],
   errorMessage: ''
-};
+});
 
-const userReducer = (state = initialState, action: UserActions): IUserState => {
+const userReducer = (state = initialStateGetter(), action: UserActions): IUserState => {
   switch (action.type) {
     case USERTYPES.LOGIN_REQUEST:
       return {
@@ -42,7 +47,7 @@ const userReducer = (state = initialState, action: UserActions): IUserState => {
         ...state,
         loggingIn: false,
         isLoggedIn: false,
-        user: initialState.user,
+        user: userInitialState,
         error: action.payload.error
       };
     case USERTYPES.LOGOUT_REQUEST:

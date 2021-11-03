@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { matchPath, useLocation } from 'react-router';
 import HomeIcon from '../../assets/images/home.svg';
-import { PROTECTED_ROUTES } from '../../constants/route';
+import { HOME_PAGE_BY_ROLE, PROTECTED_ROUTES } from '../../constants/route';
 import { useSelector } from 'react-redux';
 import { getRegionDetailSelector } from '../../store/region/selectors';
 import { accountSelector } from '../../store/account/selectors';
@@ -10,16 +10,7 @@ import { operatingUnitSelector } from '../../store/operatingUnit/selectors';
 import { siteSelector } from '../../store/site/selectors';
 
 import styles from './Breadcrumb.module.scss';
-
-const role: 'superAdmin' | 'regionAdmin' | 'acountAdmin' | 'ouAdmin' =
-  'superAdmin';
-
-const home = {
-  superAdmin: PROTECTED_ROUTES.region,
-  regionAdmin: PROTECTED_ROUTES.account,
-  acountAdmin: PROTECTED_ROUTES.ou,
-  ouAdmin: PROTECTED_ROUTES.site
-};
+import { rolenameSelector } from '../../store/user/selectors';
 
 /**
  * Dynamic breadcrumb for application
@@ -31,12 +22,11 @@ const Breadrumb = () => {
   const account = useSelector(accountSelector);
   const operatingUnit = useSelector(operatingUnitSelector);
   const site = useSelector(siteSelector);
+  const roleName = useSelector(rolenameSelector);
 
   const activeRoute = useMemo(
     () =>
-      Object.values(PROTECTED_ROUTES).find((route) =>
-        Boolean(matchPath(pathname, { path: route, exact: true }))
-      ) || '',
+      Object.values(PROTECTED_ROUTES).find((route) => Boolean(matchPath(pathname, { path: route, exact: true }))) || '',
     [pathname]
   );
 
@@ -56,10 +46,7 @@ const Breadrumb = () => {
     if (account?.name && showAccount) {
       result.push({
         label: account.name,
-        route: PROTECTED_ROUTES.accountSummary.replace(
-          ':accountId',
-          account._id
-        ),
+        route: PROTECTED_ROUTES.accountSummary.replace(':accountId', account._id),
         active: activeRoute.includes(':accountId')
       });
     }
@@ -84,7 +71,7 @@ const Breadrumb = () => {
     <div className={`${styles.breadcrumb} d-flex align-items-center`}>
       <Link
         className={`${styles.homeIcon} d-inline-flex align-items-center justify-content-center me-dot75 lh-0`}
-        to={home[role]}
+        to={HOME_PAGE_BY_ROLE[roleName]}
       >
         <img className='d-inline-block' src={HomeIcon} alt='Home' />
       </Link>
@@ -96,9 +83,7 @@ const Breadrumb = () => {
               <Link
                 to={route}
                 className={`${styles.breadcrumbLink} ${
-                  active
-                    ? 'fs-1dot5 primary-title fw-bold no-pointer-events'
-                    : ''
+                  active ? 'fs-1dot5 primary-title fw-bold no-pointer-events' : ''
                 }`}
               >
                 {label}

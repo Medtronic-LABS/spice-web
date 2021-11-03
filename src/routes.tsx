@@ -1,13 +1,11 @@
 import { useSelector } from 'react-redux';
 import { Route, Switch, Redirect } from 'react-router-dom';
 
-import { PROTECTED_ROUTES, PUBLIC_ROUTES } from './constants/route';
-import Home from './containers/home/Home';
+import { HOME_PAGE_BY_ROLE, PROTECTED_ROUTES, PUBLIC_ROUTES } from './constants/route';
 import Login from './containers/authentication/Login';
 import ResetPassword from './containers/authentication/ResetPassword';
-import Todo from './containers/todo/Todo';
 import ForgotPassword from './containers/authentication/ForgotPassword';
-import { getIsLoggedInSelector } from './store/user/selectors';
+import { getIsLoggedInSelector, rolenameSelector } from './store/user/selectors';
 import Region from './containers/region/Region';
 import CreateRegion from './containers/createRegion/CreateRegion';
 import RegionDetail from './containers/region/RegionDetail';
@@ -17,53 +15,65 @@ import OperatingUnitList from './containers/operatingUnit/OperatingUnit';
 import AccountList from './containers/account/AccountList';
 import AddMedication from './containers/medication/AddMedication';
 
-const protectedRoutes: any = [
-  {
-    path: PROTECTED_ROUTES.home,
-    exact: true,
-    component: Home
-  },
-  {
-    path: PROTECTED_ROUTES.todo,
-    exact: true,
-    component: Todo
-  },
-  {
-    path: PROTECTED_ROUTES.region,
-    exact: true,
-    component: Region
-  },
-  {
-    path: PROTECTED_ROUTES.createRegion,
-    exact: true,
-    component: CreateRegion
-  },
-  {
-    path: PROTECTED_ROUTES.regionSummary,
-    exact: true,
-    component: RegionDetail
-  },
-  {
-    path: PROTECTED_ROUTES.medicationByRegion,
-    exact: true,
-    component: MedicationList
-  },
-  {
-    path: PROTECTED_ROUTES.ou,
-    exact: true,
-    component: OperatingUnitList
-  },
-  {
-    path: PROTECTED_ROUTES.accountByRegion,
-    exact: true,
-    component: AccountList
-  },
-  {
-    path: PROTECTED_ROUTES.createMedication,
-    exact: true,
-    component: AddMedication
-  }
-];
+import APPCONSTANTS from './constants/appConstants';
+
+interface IRoute {
+  path: string;
+  exact: boolean;
+  component: React.FunctionComponent<any> | React.ComponentClass<any>;
+}
+
+interface IProtectedRoute extends IRoute {
+  authorisedRoles?: string[];
+}
+
+const protectedRoutes: IProtectedRoute[] = (() => {
+  const { SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN } = APPCONSTANTS.ROLES;
+  return [
+    {
+      path: PROTECTED_ROUTES.regionLanding,
+      exact: true,
+      component: Region,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.createRegion,
+      exact: true,
+      component: CreateRegion,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.regionSummary,
+      exact: true,
+      component: RegionDetail,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.medicationByRegion,
+      exact: true,
+      component: MedicationList,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.ouLanding,
+      exact: true,
+      component: OperatingUnitList,
+      authorisedRoles: [ACCOUNT_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.accountByRegion,
+      exact: true,
+      component: AccountList,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.createMedication,
+      exact: true,
+      component: AddMedication,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
+    }
+  ];
+})();
 
 const publicRoutes = [
   {
@@ -85,18 +95,21 @@ const publicRoutes = [
 
 export const AppRoutes = () => {
   const isLoggedIn = useSelector(getIsLoggedInSelector);
+  const roleName = useSelector(rolenameSelector);
   return isLoggedIn ? (
     <AppLayout>
       <Switch>
-        {protectedRoutes.map((route: any, index: number) => (
-          <Route
-            path={route.path}
-            exact={route.exact}
-            key={index}
-            render={(routeProps: any) => <route.component key={routeProps.location.key} {...routeProps} />}
-          />
-        ))}
-        <Redirect exact={true} to={PROTECTED_ROUTES.region} />
+        {protectedRoutes.map((route: IProtectedRoute, index: number) =>
+          route.authorisedRoles?.includes(roleName) ? (
+            <Route
+              path={route.path}
+              exact={route.exact}
+              key={index}
+              render={(routeProps: any) => <route.component key={routeProps.location.key} {...routeProps} />}
+            />
+          ) : null
+        )}
+        <Redirect exact={true} to={HOME_PAGE_BY_ROLE[roleName]} />
       </Switch>
     </AppLayout>
   ) : (

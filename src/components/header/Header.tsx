@@ -1,10 +1,7 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 
-import {
-  firstNameSelector,
-  lastNameSelector
-} from '../../store/user/selectors';
+import { firstNameSelector, lastNameSelector } from '../../store/user/selectors';
 import { logoutRequest } from '../../store/user/actions';
 import AppLogo from '../../assets/images/app-logo.png';
 import LogoutIcon from '../../assets/images/power-switch.svg';
@@ -32,12 +29,8 @@ export default function Header() {
             data-bs-toggle='dropdown'
             aria-expanded='false'
           >
-            <div
-              className={`d-flex align-items-center justify-content-center me-dot5 fw-bold ${styles.userLogo}`}
-            >
-              {`${firstName.charAt(0) || 'K'}${
-                lastName.charAt(0) || 'S'
-              }`.toUpperCase()}
+            <div className={`d-flex align-items-center justify-content-center me-dot5 fw-bold ${styles.userLogo}`}>
+              {`${firstName.charAt(0) || 'K'}${lastName.charAt(0) || 'S'}`.toUpperCase()}
             </div>
             <div>
               <div className='highlight-text'>Kumar Srivatsan</div>
@@ -54,9 +47,7 @@ export default function Header() {
                 className={`dropdown-item pointer d-flex align-items-center ${styles.navbarDropdownItem}`}
                 onClick={() => dispatch(logoutRequest())}
               >
-                <div
-                  className={`${styles.iconWrapper} d-flex align-items-center justify-content-center`}
-                >
+                <div className={`${styles.iconWrapper} d-flex align-items-center justify-content-center`}>
                   <img src={LogoutIcon} alt='' width={14} height={15} />
                 </div>
                 Logout

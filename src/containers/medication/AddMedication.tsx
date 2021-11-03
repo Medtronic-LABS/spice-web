@@ -46,7 +46,7 @@ class AddMedication extends React.Component<Props> {
           <div className='page-title d-flex align-items-center'>
             <Link
               className={`${styles.homeIcon} d-flex align-items-center justify-content-center me-dot75 lh-0`}
-              to={PROTECTED_ROUTES.region}
+              to={PROTECTED_ROUTES.regionLanding}
             >
               <img className='d-inline-block' src={HomeIcon} alt='Home' />
             </Link>

@@ -1,3 +1,4 @@
+import APPCONSTANTS from '../../constants/appConstants';
 import * as USER_TYPES from './actionTypes';
 
 export interface IUser {
@@ -5,6 +6,7 @@ export interface IUser {
   email: string;
   firstName: string;
   lastName: string;
+  roleName: typeof APPCONSTANTS.ROLES[keyof typeof APPCONSTANTS.ROLES];
 }
 
 export interface IUserState {

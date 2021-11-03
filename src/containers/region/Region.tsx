@@ -77,10 +77,10 @@ const Region = (): React.ReactElement => {
         }
       })
     );
-    if (!timezoneList.length) {
+    if (!timezoneList?.length) {
       dispatch(fetchTimezoneListRequest());
     }
-  }, [dispatch, timezoneList.length]);
+  }, [dispatch, timezoneList?.length]);
 
   const searchText = useRef<string>('');
   const onSearch = useCallback(

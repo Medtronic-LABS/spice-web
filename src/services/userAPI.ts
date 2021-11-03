@@ -21,10 +21,7 @@ export const forgotPassword = (reqObj: object) =>
     data: reqObj
   });
 
-export const resetPasswordReq = (
-  data: { email: string; password: string },
-  token: string
-) =>
+export const resetPasswordReq = (data: { email: string; password: string }, token: string) =>
   axios({
     method: 'put',
     url: `/user/password-reset/${token}`,
@@ -54,9 +51,25 @@ export const fetchTimezoneList = () =>
     url: '/forms/timezone?$limit=null'
   });
 
-export const searchUser = ({searchParams, tenant_id}: {[key: string]: any}) => axios({
-  method: 'get',
-  url: constructUrl({ resource: '/forms/users',
-  query: { search: [{ field: 'email', value: searchParams}, { field: 'first_name', value: searchParams},
-    { field: 'last_name', value: searchParams}], limit: 'all', filters: `tenant_id=${tenant_id}` } })
-});
+export const searchUser = ({ searchParams, tenant_id }: { [key: string]: any }) =>
+  axios({
+    method: 'get',
+    url: constructUrl({
+      resource: '/forms/users',
+      query: {
+        search: [
+          { field: 'email', value: searchParams },
+          { field: 'first_name', value: searchParams },
+          { field: 'last_name', value: searchParams }
+        ],
+        limit: 'all',
+        filters: `tenant_id=${tenant_id}`
+      }
+    })
+  });
+
+export const fetchUserRoles = (userId: string) =>
+  axios({
+    method: 'get',
+    url: `/user/${userId}/get-user-default-roles`
+  });

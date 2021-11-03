@@ -1,3 +1,5 @@
+import APPCONSTANTS from './appConstants';
+
 export const PUBLIC_ROUTES = {
   login: '/',
   forgotPassword: '/forgot-password',
@@ -5,11 +7,9 @@ export const PUBLIC_ROUTES = {
 };
 
 export const PROTECTED_ROUTES = {
-  home: '/home',
-  todo: '/todo',
-  region: '/region',
+  regionLanding: '/region',
   account: '/account',
-  ou: '/ou',
+  ouLanding: '/ou',
   site: '/site',
   createRegion: '/create-region',
 
@@ -49,4 +49,12 @@ export const PROTECTED_ROUTES = {
   createMedication: '/region/:regionId/medication/create',
 
   labTestByRegion: '/region/:regionId/lab-test'
+};
+
+export const HOME_PAGE_BY_ROLE = {
+  [APPCONSTANTS.ROLES.SUPER_USER]: PROTECTED_ROUTES.regionLanding,
+  [APPCONSTANTS.ROLES.SUPER_ADMIN]: PROTECTED_ROUTES.regionLanding,
+  [APPCONSTANTS.ROLES.REGION_ADMIN]: PROTECTED_ROUTES.account,
+  [APPCONSTANTS.ROLES.ACCOUNT_ADMIN]: PROTECTED_ROUTES.ouLanding,
+  [APPCONSTANTS.ROLES.OPERATING_UNIT_ADMIN]: PROTECTED_ROUTES.site
 };
