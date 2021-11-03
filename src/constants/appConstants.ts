@@ -66,6 +66,9 @@ const APPCONSTANTS = {
   REGION_ADMIN_DELETE_FAIL: 'Unable to delete region admin. Please try after sometime.',
   REGION_ADMIN_DELETE_CONFIRMATION: 'Are you sure want to delete region admin?',
   REGION_ADMIN_DELETE_TITLE: 'Delete Region Admin',
+
+  SITE_LIST_DELETE_CONFIRMATION: 'Are you sure want to delete the site?',
+  SITE_LIST_DELETE_TITLE: 'Delete The Site',
   GENDER_OPTIONS: [
     { value: 'Male', label: 'Male' },
     { value: 'Female', label: 'Female' },

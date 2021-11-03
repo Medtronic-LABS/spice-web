@@ -64,7 +64,7 @@ const regionRoutes = [
     label: 'Site/s',
     route: PROTECTED_ROUTES.siteByRegion,
     collapsible: true,
-    disabled: true
+    disabled: false
   },
   {
     label: 'User/s',

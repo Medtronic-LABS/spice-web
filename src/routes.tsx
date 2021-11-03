@@ -16,6 +16,7 @@ import OperatingUnitList from './containers/operatingUnit/OperatingUnit';
 import AccountList from './containers/account/AccountList';
 import AddMedication from './containers/medication/AddMedication';
 import CreateAccount from './containers/createAccount/CreateAccount';
+import SiteList from './containers/siteList/SiteList';
 
 import APPCONSTANTS from './constants/appConstants';
 
@@ -30,7 +31,7 @@ interface IProtectedRoute extends IRoute {
 }
 
 const protectedRoutes: IProtectedRoute[] = (() => {
-  const { SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN } = APPCONSTANTS.ROLES;
+  const { SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN, OPERATING_UNIT_ADMIN } = APPCONSTANTS.ROLES;
   return [
     {
       path: PROTECTED_ROUTES.regionLanding,
@@ -85,6 +86,12 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       exact: true,
       component: CreateSuperAdmin,
       authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
+    },
+    {
+      path: PROTECTED_ROUTES.siteByRegion,
+      exact: true,
+      component: SiteList,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN, OPERATING_UNIT_ADMIN]
     }
   ];
 })();
