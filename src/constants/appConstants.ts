@@ -76,7 +76,12 @@ const APPCONSTANTS = {
   DEACTIVATE_REASON: [{ label: 'Other', value: 'Other' }],
   SESSION_EXPIRED: 'Session got expired. Please login again.',
   SEARCH_ACCOUNT_ERROR: 'Unable to search the account. Please try after sometime.',
-  ACCOUNT_FETCH_ERROR: 'Unable to load accounts. Please try after sometime.'
+  ACCOUNT_FETCH_ERROR: 'Unable to load accounts. Please try after sometime.',
+  RESTRICTION_OPTIONS: [
+    { value: 'Yes', label: 'Yes' },
+    { value: 'No', label: 'No' }
+  ],
+  ACCOUNT_CREATION_SUCCESS: 'Account created successfully.'
 };
 
 export default APPCONSTANTS;

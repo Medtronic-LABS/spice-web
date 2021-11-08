@@ -12,6 +12,7 @@ export const PROTECTED_ROUTES = {
   ouLanding: '/ou',
   site: '/site',
   createRegion: '/create-region',
+  createAccount: '/create-account',
 
   accountByRegion: '/region/:regionId/account',
 

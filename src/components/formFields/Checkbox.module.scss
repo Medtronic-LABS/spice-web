@@ -27,7 +27,7 @@
       left: 0;
       width: 1rem;
       height: 1rem;
-      border: 1px solid $field-border-color;
+      border: 1px solid var(--secondary-btn-text-color);
       border-radius: 0.25rem;
       content: '\2714';
       display: flex;
@@ -46,7 +46,7 @@
   font-size: 0.875rem;
   margin-left: 0.5rem;
   line-height: 1rem;
-  color: $field-label-color;
+  color: $field-text-color;
   -webkit-user-select: none; /* Safari */
   -ms-user-select: none; /* IE 10 and IE 11 */
   user-select: none; /* Standard syntax */

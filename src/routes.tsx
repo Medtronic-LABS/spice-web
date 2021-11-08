@@ -14,6 +14,7 @@ import MedicationList from './containers/medication/MedicationList';
 import OperatingUnitList from './containers/operatingUnit/OperatingUnit';
 import AccountList from './containers/account/AccountList';
 import AddMedication from './containers/medication/AddMedication';
+import CreateAccount from './containers/createAccount/CreateAccount';
 
 import APPCONSTANTS from './constants/appConstants';
 
@@ -71,6 +72,11 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       exact: true,
       component: AddMedication,
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.createAccount,
+      exact: true,
+      component: CreateAccount
     }
   ];
 })();

@@ -35,6 +35,23 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
         loading: false,
         error: action.error
       };
+    case ACCOUNT_TYPES.CREATE_ACCOUNT_REQUEST:
+      return {
+        ...state,
+        loading: true
+      };
+    case ACCOUNT_TYPES.CREATE_ACCOUNT_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        error: null
+      };
+    case ACCOUNT_TYPES.CREATE_ACCOUNT_FAILURE:
+      return {
+        ...state,
+        loading: false,
+        error: action.error
+      };
     default:
       return {
         ...state

@@ -3,7 +3,11 @@ import {
   IFetchAccountsRequest,
   IFetchAccountsSuccess,
   IFetchAccountsFailure,
-  IFetchAccountsSuccessPayload
+  IFetchAccountsSuccessPayload,
+  ICreateAccountRequestPayload,
+  ICreateAccountRequest,
+  ICreateAccountSuccess,
+  ICreateAccountFailure
 } from './types';
 
 export const fetchAccountsRequest = ({
@@ -37,5 +41,25 @@ export const fetchAccountsSuccess = (payload: IFetchAccountsSuccessPayload): IFe
 
 export const fetchAccountsFailure = (error: Error): IFetchAccountsFailure => ({
   type: ACCOUNT_TYPES.FETCH_ACCOUNTS_FAILURE,
+  error
+});
+
+export const createAccountRequest = ({
+  data,
+  successCb,
+  failureCb
+}: ICreateAccountRequestPayload): ICreateAccountRequest => ({
+  type: ACCOUNT_TYPES.CREATE_ACCOUNT_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const createAccountSuccess = (): ICreateAccountSuccess => ({
+  type: ACCOUNT_TYPES.CREATE_ACCOUNT_SUCCESS
+});
+
+export const createAccountFailure = (error: Error): ICreateAccountFailure => ({
+  type: ACCOUNT_TYPES.CREATE_ACCOUNT_FAILURE,
   error
 });
