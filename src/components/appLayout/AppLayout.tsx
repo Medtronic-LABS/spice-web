@@ -44,7 +44,9 @@ const routesWithSideMenu = [
 
   PROTECTED_ROUTES.medicationByRegion,
 
-  PROTECTED_ROUTES.labTestByRegion
+  PROTECTED_ROUTES.labTestByRegion,
+
+  PROTECTED_ROUTES.superAdmin
 ];
 
 export const AppLayout = ({ children }: IAppLayout) => {

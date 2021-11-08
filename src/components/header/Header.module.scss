@@ -23,6 +23,7 @@ $dropdown-item-hover-background: #f8f9fb;
   }
   .navbarDropdown {
     .navbarDropdownItem {
+      padding: 0.5rem 1rem !important;
       &:hover {
         .iconWrapper {
           img {

@@ -5,6 +5,7 @@ import regionSaga from './region/sagas';
 import medicationSaga from './medication/sagas';
 import accountSaga from './account/sagas';
 import siteSaga from './site/sagas';
+import superAdminSaga from './superAdmin/sagas';
 
 export function* rootSaga() {
   yield all([fork(userSaga)]);
@@ -12,4 +13,5 @@ export function* rootSaga() {
   yield all([fork(medicationSaga)]);
   yield all([fork(accountSaga)]);
   yield all([fork(siteSaga)]);
+  yield all([fork(superAdminSaga)]);
 }

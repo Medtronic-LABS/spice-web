@@ -6,6 +6,7 @@ import { logoutRequest } from '../../store/user/actions';
 import AppLogo from '../../assets/images/app-logo.png';
 import LogoutIcon from '../../assets/images/power-switch.svg';
 import CaretDownIcon from '../../assets/images/caret-down-grey.svg';
+import UserMenu from './UserMenu';
 
 import styles from './Header.module.scss';
 
@@ -45,6 +46,7 @@ export default function Header() {
             className={`dropdown-menu dropdown-menu-end highlight-small-text pt-0 ${styles.navbarDropdown}`}
             aria-labelledby='navbarScrollingDropdown'
           >
+            <UserMenu />
             <li>
               <div
                 className={`dropdown-item pointer d-flex align-items-center ${styles.navbarDropdownItem}`}

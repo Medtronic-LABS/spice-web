@@ -50,7 +50,9 @@ export const PROTECTED_ROUTES = {
   medicationByRegion: '/region/:regionId/medication',
   createMedication: '/region/:regionId/medication/create',
 
-  labTestByRegion: '/region/:regionId/lab-test'
+  labTestByRegion: '/region/:regionId/lab-test',
+
+  superAdmin: '/superAdmin'
 };
 
 export const HOME_PAGE_BY_ROLE = {

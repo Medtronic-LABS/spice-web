@@ -1,0 +1,40 @@
+import * as SUPERADMIN_TYPES from './actionTypes';
+
+import { SuperAdminActions, ISuperAdminState } from './types';
+
+const initialState: ISuperAdminState = {
+  superAdmins: [],
+  total: 0,
+  loading: false,
+  error: null
+};
+
+const superAdminReducer = (state = initialState, action: SuperAdminActions): ISuperAdminState => {
+  switch (action.type) {
+    case SUPERADMIN_TYPES.FETCH_SUPERADMINS_REQUEST:
+      return {
+        ...state,
+        loading: true
+      };
+    case SUPERADMIN_TYPES.FETCH_SUPERADMINS_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        superAdmins: action.payload.superAdmins,
+        total: action.payload.total,
+        error: null
+      };
+    case SUPERADMIN_TYPES.FETCH_SUPERADMINS_FAILURE:
+      return {
+        ...state,
+        loading: false,
+        error: action.error
+      };
+    default:
+      return {
+        ...state
+      };
+  }
+};
+
+export default superAdminReducer;

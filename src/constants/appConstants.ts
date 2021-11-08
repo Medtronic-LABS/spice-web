@@ -32,6 +32,7 @@ const APPCONSTANTS = {
   REGIONS_PER_PAGE: 10,
   MEDICATION_LIST_PER_PAGE: 10,
   OPERATING_UNIT_PER_PAGE: 15,
+  SUPERADMINS_PER_PAGE: 10,
   LINK_EXPIRED: 'Link has expired',
   ACCOUNT_ALREADY_ACTIVATED: 'Your account has been already activated.',
   ALERT: 'Alert',
@@ -80,6 +81,7 @@ const APPCONSTANTS = {
   SESSION_EXPIRED: 'Session got expired. Please login again.',
   SEARCH_ACCOUNT_ERROR: 'Unable to search the account. Please try after sometime.',
   ACCOUNT_FETCH_ERROR: 'Unable to load accounts. Please try after sometime.',
+  SUPERADMIN_FETCH_ERROR: 'Unable to load super admins. Please try after sometime.',
   RESTRICTION_OPTIONS: [
     { value: 'Yes', label: 'Yes' },
     { value: 'No', label: 'No' }

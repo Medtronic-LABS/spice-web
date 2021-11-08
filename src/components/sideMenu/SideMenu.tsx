@@ -123,6 +123,12 @@ const siteRoutes = [
   { label: 'Group/s', route: PROTECTED_ROUTES.groupBySite, disabled: true }
 ];
 
+const superAdminRoutes = [
+  { label: 'Super Admins', route: PROTECTED_ROUTES.superAdmin },
+  { label: 'User/s', route: '', disabled: true },
+  { label: 'Group/s', route: '', disabled: true }
+];
+
 const SideMenu = () => {
   const { pathname } = useLocation();
 
@@ -162,6 +168,11 @@ const SideMenu = () => {
     }
   }, [pathname]);
 
+  const isSuperAdminDirectRoute = useMemo(
+    () => Boolean(superAdminRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }))),
+    [pathname]
+  );
+
   const [collapsibleMenus, nonCollapsibleMenus] = useMemo(() => {
     const collapsibleItems: ISideMenuItem[] = [];
     const nonCollapsibleItems: ISideMenuItem[] = [];
@@ -188,6 +199,9 @@ const SideMenu = () => {
       pathParamName = ':siteId';
       pathParam = siteIdPathParam;
     }
+    if (isSuperAdminDirectRoute) {
+      choosenRoutes = superAdminRoutes;
+    }
     choosenRoutes.forEach((menu: ISideMenuItem) => {
       menu = { ...menu };
       menu.route = menu.route.replace(pathParamName, pathParam);
@@ -198,7 +212,7 @@ const SideMenu = () => {
       }
     });
     return [collapsibleItems, nonCollapsibleItems];
-  }, [regionIdPathParam, accountIdPathParam, ouIdPathParam, siteIdPathParam]);
+  }, [regionIdPathParam, accountIdPathParam, ouIdPathParam, siteIdPathParam, isSuperAdminDirectRoute]);
 
   return (
     <div className={`${styles.sideMenu} py-dot25`}>
