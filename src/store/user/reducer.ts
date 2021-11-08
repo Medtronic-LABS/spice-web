@@ -9,7 +9,7 @@ const userInitialState = {
   firstName: '',
   lastName: '',
   userId: '',
-  roleName: APPCONSTANTS.ROLES.SUPER_ADMIN
+  role: APPCONSTANTS.ROLES.SUPER_ADMIN
 };
 
 // This should be function instead of object,
@@ -83,6 +83,7 @@ const userReducer = (state = initialStateGetter(), action: UserActions): IUserSt
         ...state,
         loading: false
       };
+    case USERTYPES.FETCH_LOGGED_IN_USER_REQUEST:
     case USERTYPES.USER_FORGOT_PASSWORD_REQUEST:
     case USERTYPES.RESET_PASSWORD_REQUEST:
     case USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET:
@@ -91,6 +92,7 @@ const userReducer = (state = initialStateGetter(), action: UserActions): IUserSt
         ...state,
         loading: true
       };
+    case USERTYPES.FETCH_LOGGED_IN_USER_FAILURE:
     case USERTYPES.USER_FORGOT_PASSWORD_SUCCESS:
     case USERTYPES.USER_FORGOT_PASSWORD_FAIL:
     case USERTYPES.RESET_PASSWORD_FAIL:
@@ -108,6 +110,12 @@ const userReducer = (state = initialStateGetter(), action: UserActions): IUserSt
         loading: false,
         email: action.response.email,
         isPasswordSet: action.response.is_password_set
+      };
+    case USERTYPES.FETCH_LOGGED_IN_USER_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        user: action.payload
       };
     case USERTYPES.SESSION_TIMEDOUT:
       sessionStorageServices.clearAllItem();

@@ -1,7 +1,7 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 
-import { firstNameSelector, lastNameSelector } from '../../store/user/selectors';
+import { firstNameSelector, lastNameSelector, roleSelector } from '../../store/user/selectors';
 import { logoutRequest } from '../../store/user/actions';
 import AppLogo from '../../assets/images/app-logo.png';
 import LogoutIcon from '../../assets/images/power-switch.svg';
@@ -13,6 +13,7 @@ export default function Header() {
   const dispatch = useDispatch();
   const firstName: string = useSelector(firstNameSelector) || '';
   const lastName: string = useSelector(lastNameSelector) || '';
+  const { label: roleLabel } = useSelector(roleSelector);
   return (
     <div>
       <nav
@@ -30,11 +31,13 @@ export default function Header() {
             aria-expanded='false'
           >
             <div className={`d-flex align-items-center justify-content-center me-dot5 fw-bold ${styles.userLogo}`}>
-              {`${firstName.charAt(0) || 'K'}${lastName.charAt(0) || 'S'}`.toUpperCase()}
+              {`${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase()}
             </div>
             <div>
-              <div className='highlight-text'>Kumar Srivatsan</div>
-              <div className='subtle-small-text'>Super Admin</div>
+              <div className='highlight-text text-capitalize'>
+                {firstName || lastName ? `${firstName} ${lastName}` : 'Settings'}
+              </div>
+              <div className='subtle-small-text'>{roleLabel}</div>
             </div>
             <img src={CaretDownIcon} alt='' className='ms-dot625' />
           </div>

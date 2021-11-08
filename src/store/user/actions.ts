@@ -21,7 +21,8 @@ import {
   IGetUserNameSuccess,
   IGetUserNameFail,
   ILoginRequestPayload,
-  IFetchTimezoneListSuccessPayload
+  IFetchTimezoneListSuccessPayload,
+  IUser
 } from './types';
 
 export const loginRequest = ({
@@ -161,4 +162,17 @@ export const sessionTimedout = (message: string) => ({
 
 export const resetStore = () => ({
   type: USER_TYPES.RESET_STORE
+});
+
+export const fetchLoggedInUser = () => ({
+  type: USER_TYPES.FETCH_LOGGED_IN_USER_REQUEST
+});
+
+export const fetchLoggedInUserSuccess = (payload: IUser) => ({
+  type: USER_TYPES.FETCH_LOGGED_IN_USER_SUCCESS,
+  payload
+});
+
+export const fetchLoggedInUserFail = () => ({
+  type: USER_TYPES.FETCH_LOGGED_IN_USER_FAILURE
 });

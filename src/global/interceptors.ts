@@ -4,7 +4,7 @@ import ApiError from './ApiError';
 import ERRORS from '../constants/error';
 import APPCONSTANTS from '../constants/appConstants';
 import sessionStorageServices from './sessionStorageServices';
-import { sessionTimedout } from '../store/user/actions';
+import { fetchLoggedInUser, sessionTimedout } from '../store/user/actions';
 import toastCenter from '../utils/toastCenter';
 
 export const setupInterceptors = (store: any) => {
@@ -60,4 +60,9 @@ export const setupInterceptors = (store: any) => {
       throw new ApiError(ERRORS.NETWORK_ERROR);
     }
   );
+
+  // get logged in user while refresh
+  if (sessionStorageServices.getItem(APPCONSTANTS.AUTHTOKEN)) {
+    store.dispatch(fetchLoggedInUser());
+  }
 };

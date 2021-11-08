@@ -5,7 +5,7 @@ import { HOME_PAGE_BY_ROLE, PROTECTED_ROUTES, PUBLIC_ROUTES } from './constants/
 import Login from './containers/authentication/Login';
 import ResetPassword from './containers/authentication/ResetPassword';
 import ForgotPassword from './containers/authentication/ForgotPassword';
-import { getIsLoggedInSelector, rolenameSelector } from './store/user/selectors';
+import { getIsLoggedInSelector, roleSelector } from './store/user/selectors';
 import Region from './containers/region/Region';
 import CreateRegion from './containers/createRegion/CreateRegion';
 import CreateSuperAdmin from './containers/createSuperAdmin/CreateSuperAdmin';
@@ -36,48 +36,55 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.regionLanding,
       exact: true,
       component: Region,
-      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
     },
     {
       path: PROTECTED_ROUTES.createRegion,
       exact: true,
       component: CreateRegion,
-      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
     },
     {
       path: PROTECTED_ROUTES.regionSummary,
       exact: true,
       component: RegionDetail,
-      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
     },
     {
       path: PROTECTED_ROUTES.medicationByRegion,
       exact: true,
       component: MedicationList,
-      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
     },
     {
       path: PROTECTED_ROUTES.ouLanding,
       exact: true,
       component: OperatingUnitList,
-      authorisedRoles: [ACCOUNT_ADMIN]
+      authorisedRoles: [ACCOUNT_ADMIN.role]
     },
     {
       path: PROTECTED_ROUTES.accountByRegion,
       exact: true,
       component: AccountList,
-      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
     },
     {
       path: PROTECTED_ROUTES.createMedication,
       exact: true,
       component: AddMedication,
-      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
     },
     {
       path: PROTECTED_ROUTES.createAccount,
       exact: true,
-      component: CreateAccount
+      component: CreateAccount,
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
+    },
+    {
+      path: PROTECTED_ROUTES.createSuperAdmin,
+      exact: true,
+      component: CreateSuperAdmin,
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
     }
   ];
 })();
@@ -102,12 +109,12 @@ const publicRoutes = [
 
 export const AppRoutes = () => {
   const isLoggedIn = useSelector(getIsLoggedInSelector);
-  const roleName = useSelector(rolenameSelector);
+  const { role } = useSelector(roleSelector);
   return isLoggedIn ? (
     <AppLayout>
       <Switch>
         {protectedRoutes.map((route: IProtectedRoute, index: number) =>
-          route.authorisedRoles?.includes(roleName) ? (
+          route.authorisedRoles?.includes(role) ? (
             <Route
               path={route.path}
               exact={route.exact}
@@ -116,7 +123,7 @@ export const AppRoutes = () => {
             />
           ) : null
         )}
-        <Redirect exact={true} to={HOME_PAGE_BY_ROLE[roleName]} />
+        <Redirect exact={true} to={HOME_PAGE_BY_ROLE[role]} />
       </Switch>
     </AppLayout>
   ) : (

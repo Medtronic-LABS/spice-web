@@ -8,9 +8,9 @@ import { getRegionDetailSelector } from '../../store/region/selectors';
 import { accountSelector } from '../../store/account/selectors';
 import { operatingUnitSelector } from '../../store/operatingUnit/selectors';
 import { siteSelector } from '../../store/site/selectors';
+import { roleSelector } from '../../store/user/selectors';
 
 import styles from './Breadcrumb.module.scss';
-import { rolenameSelector } from '../../store/user/selectors';
 
 /**
  * Dynamic breadcrumb for application
@@ -22,7 +22,7 @@ const Breadrumb = () => {
   const account = useSelector(accountSelector);
   const operatingUnit = useSelector(operatingUnitSelector);
   const site = useSelector(siteSelector);
-  const roleName = useSelector(rolenameSelector);
+  const { role } = useSelector(roleSelector);
 
   const activeRoute = useMemo(
     () =>
@@ -71,7 +71,7 @@ const Breadrumb = () => {
     <div className={`${styles.breadcrumb} d-flex align-items-center`}>
       <Link
         className={`${styles.homeIcon} d-inline-flex align-items-center justify-content-center me-dot75 lh-0`}
-        to={HOME_PAGE_BY_ROLE[roleName]}
+        to={HOME_PAGE_BY_ROLE[role]}
       >
         <img className='d-inline-block' src={HomeIcon} alt='Home' />
       </Link>

@@ -73,3 +73,9 @@ export const fetchUserRoles = (userId: string) =>
     method: 'get',
     url: `/user/${userId}/get-user-default-roles`
   });
+
+export const fetchLoggedInUser = () =>
+  axios({
+    method: 'get',
+    url: `/logged-in-user?is_roles_required=true`
+  });

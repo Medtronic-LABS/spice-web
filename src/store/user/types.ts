@@ -1,12 +1,13 @@
 import APPCONSTANTS from '../../constants/appConstants';
 import * as USER_TYPES from './actionTypes';
 
+export type roleType = typeof APPCONSTANTS.ROLES[keyof typeof APPCONSTANTS.ROLES];
 export interface IUser {
   userId: string;
   email: string;
   firstName: string;
   lastName: string;
-  roleName: typeof APPCONSTANTS.ROLES[keyof typeof APPCONSTANTS.ROLES];
+  role: roleType;
 }
 
 export interface IUserState {
@@ -153,6 +154,19 @@ export interface IFetchTimezoneListFailure {
   type: typeof USER_TYPES.FETCH_TIMEZONE_LIST_FAILURE;
 }
 
+export interface IFetchLoggedInUserRequest {
+  type: typeof USER_TYPES.FETCH_LOGGED_IN_USER_REQUEST;
+}
+
+export interface IFetchLoggedInUserSuccess {
+  type: typeof USER_TYPES.FETCH_LOGGED_IN_USER_SUCCESS;
+  payload: IUser;
+}
+
+export interface IFetchLoggedInUserFailure {
+  type: typeof USER_TYPES.FETCH_LOGGED_IN_USER_FAILURE;
+}
+
 export interface ISessionTimeout {
   type: typeof USER_TYPES.SESSION_TIMEDOUT;
   message: string;
@@ -185,5 +199,8 @@ export type UserActions =
   | IFetchTimezoneListSuccess
   | IFetchTimezoneListFailure
   | IGetUserNameFail
+  | IFetchLoggedInUserRequest
+  | IFetchLoggedInUserSuccess
+  | IFetchLoggedInUserFailure
   | ISessionTimeout
   | IResetStore;

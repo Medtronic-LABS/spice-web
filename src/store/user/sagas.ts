@@ -5,13 +5,14 @@ import crypto from 'crypto';
 import * as userActions from './actions';
 import { IActionProps, GeneratorFunction } from '../../typings/global';
 import * as USERTYPES from './actionTypes';
-import { ILoginRequest } from './types';
+import { IFetchLoggedInUserRequest, ILoginRequest, IUser } from './types';
 import * as userService from '../../services/userAPI';
 import APPCONSTANTS from '../../constants/appConstants';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import localStorageServices from '../../global/localStorageServices';
 import { encryptData } from '../../utils/commonUtils';
 import { success, error } from '../../utils/toastCenter';
+import { roleType } from './types';
 
 /*
   Worker Saga: Fired on LOGIN_REQUEST action
@@ -22,21 +23,23 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
     hmac.update(password);
     const hashedPassword = hmac.digest('hex');
     const {
-      data: { email, firstName, lastName, _id: userId, token }
+      data: { email, first_name: firstName, last_name: lastName, _id: userId, token }
     } = yield call(userService.login, username, hashedPassword);
     sessionStorageServices.setItem(APPCONSTANTS.AUTHTOKEN, token);
     const { data: roles } = yield call(userService.fetchUserRoles, userId);
-    if (!roles?.length) {
+    const filteredRoles: roleType[] | undefined =
+      roles?.length && Object.values(APPCONSTANTS.ROLES).filter(({ role }) => role === roles[0]);
+    if (!filteredRoles?.length) {
       sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
       throw new Error(APPCONSTANTS.LOGIN_GENERAL_ERROR);
     }
     updateRememberMe(username, password, rememberMe);
-    const payload = {
+    const payload: IUser = {
       email,
       firstName,
       lastName,
       userId,
-      roleName: roles[0]
+      role: filteredRoles[0]
     };
     successCb?.(payload);
     yield put(userActions.loginSuccess(payload));
@@ -136,6 +139,31 @@ export function* fetchTimezoneList() {
   }
 }
 
+export function* fetchLoggedInUser(action: IFetchLoggedInUserRequest): GeneratorFunction {
+  try {
+    const {
+      data: { email, first_name: firstName, last_name: lastName, _id: userId }
+    } = yield call(userService.fetchLoggedInUser);
+    const { data: roles } = yield call(userService.fetchUserRoles, userId);
+    const filteredRoles: roleType[] | undefined =
+      roles?.length && Object.values(APPCONSTANTS.ROLES).filter(({ role }) => role === roles[0]);
+    if (!filteredRoles?.length) {
+      sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
+      throw new Error(APPCONSTANTS.LOGIN_GENERAL_ERROR);
+    }
+    const payload: IUser = {
+      email,
+      firstName,
+      lastName,
+      userId,
+      role: filteredRoles[0]
+    };
+    yield put(userActions.fetchLoggedInUserSuccess(payload));
+  } catch (e) {
+    yield put(userActions.fetchLoggedInUserFail());
+  }
+}
+
 /*
   Starts worker saga on latest dispatched `LOGIN_REQUEST` action.
   Allows concurrent increments.
@@ -148,6 +176,7 @@ function* userSaga() {
   yield all([takeLatest(USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET, getUsername)]);
   yield all([takeLatest(USERTYPES.CREATE_PASSWORD_REQUEST, createPassword)]);
   yield all([takeLatest(USERTYPES.FETCH_TIMEZONE_LIST_REQUEST, fetchTimezoneList)]);
+  yield takeLatest(USERTYPES.FETCH_LOGGED_IN_USER_REQUEST, fetchLoggedInUser);
 }
 
 export default userSaga;
