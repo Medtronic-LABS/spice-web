@@ -62,7 +62,7 @@ function* fetchRegions({ isLoadMore, skip, limit, search, successCb, failureCb }
 }
 
 function* fetchRegionDetail(action: IFetchRegionDetailReq): SagaIterator {
-  const { tenantId, failureCb, searchParams } = action.payload;
+  const { tenantId, _id, failureCb, searchParams } = action.payload;
   try {
     if (searchParams) {
       const users = yield call(searchUser, {
@@ -72,7 +72,8 @@ function* fetchRegionDetail(action: IFetchRegionDetailReq): SagaIterator {
       yield put(searchUserSuccess(users.data.data));
     } else {
       const response = yield call(regionService.getRegionDetail, {
-        tenant_id: tenantId
+        tenant_id: tenantId,
+        _id
       });
       yield put(fetchRegionDetailSuccess(response.data));
     }

@@ -9,7 +9,7 @@ const userInitialState = {
   firstName: '',
   lastName: '',
   userId: '',
-  roleName: APPCONSTANTS.ROLES.REGION_ADMIN
+  roleName: APPCONSTANTS.ROLES.SUPER_ADMIN
 };
 
 // This should be function instead of object,

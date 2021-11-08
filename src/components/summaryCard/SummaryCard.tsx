@@ -1,7 +1,9 @@
-import React, { useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
+import { Link, useHistory } from 'react-router-dom';
 
 import ArrowRight from '../../assets/images/arrow-right-small.svg';
+import APPCONSTANTS from '../../constants/appConstants';
+import sessionStorageServices from '../../global/sessionStorageServices';
 
 import styles from './SummaryCard.module.scss';
 
@@ -21,30 +23,28 @@ export interface ISummaryCardProps {
   detailRoute?: string;
   disableImg?: boolean;
   titleClassName?: string;
+  formId?: string;
 }
 
-const SummaryCard = ({
-  data,
-  title = '',
-  img,
-  detailRoute,
-  disableImg,
-  titleClassName
-}: ISummaryCardProps) => {
-  const handleLinkHover = useCallback(
-    (e: React.MouseEvent<HTMLAnchorElement>) => {
-      // this classname is added only after mouse enters the element
-      // this is to prevent the animation to be shown during component mount
-      try {
-        (e.target as HTMLAnchorElement)?.classList?.add(
-          styles.animationEnabled
-        );
-      } catch (e) {
-        console.error(e);
-      }
-    },
-    []
-  );
+const SummaryCard = ({ data, title = '', img, detailRoute, disableImg, titleClassName, formId }: ISummaryCardProps) => {
+  const history = useHistory();
+
+  // TODO: Need to implement animation
+  // const handleLinkHover = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
+  //   // this classname is added only after mouse enters the element
+  //   // this is to prevent the animation to be shown during component mount
+  //   try {
+  //     (e.target as HTMLAnchorElement)?.classList?.add(styles.animationEnabled);
+  //   } catch (e) {
+  //     console.error(e);
+  //   }
+  // }, []);
+
+  const handleNavigation = () => {
+    sessionStorageServices.setItem(APPCONSTANTS.FORM_ID, formId);
+    history.push({ pathname: detailRoute });
+  };
+
   return (
     <div
       className={`${styles.summaryCard} px-1dot25 d-flex mw-0 \
@@ -56,13 +56,7 @@ const SummaryCard = ({
     >
       {title && (
         <div className='d-flex align-items-center align-self-center mw-0 py-dot5'>
-          {img ? (
-            <img
-              src={img}
-              alt='more'
-              className={`me-dot625 rounded-circle ${styles.countryLogo}`}
-            />
-          ) : null}
+          {img ? <img src={img} alt='more' className={`me-dot625 rounded-circle ${styles.countryLogo}`} /> : null}
           {!img && !disableImg ? (
             <div
               className={`me-dot625 rounded-circle d-flex align-items-center justify-content-center fw-bold ${styles.countryLogo} ${styles.custom}`}
@@ -71,10 +65,7 @@ const SummaryCard = ({
             </div>
           ) : null}
           <div className='d-flex flex-column mw-0'>
-            <div
-              className={`highlight-text fw-bold text-ellipsis ${styles.title} ${titleClassName}`}
-              title={title}
-            >
+            <div className={`highlight-text fw-bold text-ellipsis ${styles.title} ${titleClassName}`} title={title}>
               {title}
             </div>
           </div>
@@ -87,22 +78,12 @@ const SummaryCard = ({
           to={route}
         >
           <div className='highlight-text'>{value}</div>
-          <div
-            className={`subtle-small-text ${
-              disableEllipsis ? '' : 'text-ellipsis'
-            }`}
-          >
-            {label}
-          </div>
+          <div className={`subtle-small-text ${disableEllipsis ? '' : 'text-ellipsis'}`}>{label}</div>
         </Link>
       ))}
-      <Link
-        to={detailRoute || '#'}
-        className={`align-self-center ${styles.moveForward} my-dot5`}
-        onMouseEnter={handleLinkHover}
-      >
+      <div className={`align-self-center ${styles.moveForward} my-dot5`} onClick={handleNavigation}>
         <img src={ArrowRight} alt='' />
-      </Link>
+      </div>
     </div>
   );
 };

@@ -36,6 +36,7 @@ import SelectInput from '../../components/formFields/SelectInput';
 import TextAreaInput from '../../components/formFields/TextAreaInput';
 import InfoIcon from '../../assets/images/Info-blue.svg';
 import { PROTECTED_ROUTES } from '../../constants/route';
+import sessionStorageServices from '../../global/sessionStorageServices';
 
 interface IMatchParams {
   regionId: string;
@@ -270,10 +271,12 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
   /**
    * Loads the region detail
    */
-  private getRegionDetail = () => {
+  private getRegionDetail = (search?: string) => {
     const { regionId } = this.props.match.params;
     this.props.fetchRegionDetailReq({
       tenantId: regionId,
+      _id: sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
+      searchParams: search,
       failureCb: (e) => {
         toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.REGION_DETAIL_FETCH_ERROR);
       }
@@ -285,14 +288,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
    * @param search search string
    */
   private handleSearch = (search: string) => {
-    const { regionId } = this.props.match.params;
-    this.props.fetchRegionDetailReq({
-      tenantId: regionId,
-      searchParams: search,
-      failureCb: (e) => {
-        toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.SEARCH_USER_ERROR);
-      }
-    });
+    this.getRegionDetail(search);
   };
 
   /**

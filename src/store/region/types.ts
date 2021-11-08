@@ -8,6 +8,7 @@ interface IRegion {
   accountscount: number;
   OUcount: number;
   sitecount: number;
+  form_data_id: string;
 }
 
 export interface IRegionState {
@@ -70,6 +71,7 @@ export interface IFetchRegionsFailure {
 
 export interface IFetchRegionDetailReqPayload {
   tenantId: string;
+  _id: string;
   searchParams?: string;
   failureCb: (error: Error) => void;
 }

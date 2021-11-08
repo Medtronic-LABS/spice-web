@@ -10,6 +10,7 @@ import { IMedicationList } from '../../store/medication/types';
 import { getMedicationListSelector } from '../../store/medication/selectors';
 import { useHistory, useParams } from 'react-router';
 import { PROTECTED_ROUTES } from '../../constants/route';
+import sessionStorageServices from '../../global/sessionStorageServices';
 
 /**
  * Shows the medication list
@@ -40,7 +41,7 @@ const MedicationList = (): React.ReactElement => {
         search: '',
         payload: {
           tenantId: regionId,
-          countryId: regionId
+          countryId: sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
         },
         failureCb: (e) => {
           if (e.message === ERRORS.NETWORK_ERROR.message) {

@@ -83,7 +83,8 @@ const Region = (): React.ReactElement => {
     if (!timezoneList?.length) {
       dispatch(fetchTimezoneListRequest());
     }
-  }, [dispatch, timezoneList?.length]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch]);
 
   const searchText = useRef<string>('');
   const onSearch = useCallback(
@@ -110,9 +111,10 @@ const Region = (): React.ReactElement => {
 
   const parsedData: ISummaryCardProps[] = useMemo(
     () =>
-      regions.map(({ OUcount, sitecount, accountscount, name, _id }) => ({
+      regions.map(({ OUcount, sitecount, accountscount, name, _id, form_data_id }) => ({
         title: name,
         detailRoute: PROTECTED_ROUTES.regionSummary.replace(':regionId', _id),
+        formId: form_data_id,
         data: [
           {
             type: 'number',
