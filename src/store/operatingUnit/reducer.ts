@@ -3,6 +3,7 @@ import * as ACTION_TYPES from './actionTypes';
 
 const initialState: IOperatingUnitState = {
   operatingUnitList: [],
+  operatingUnitDashboardList: [],
   total: 0,
   loading: false,
   loadingMore: false
@@ -23,9 +24,9 @@ const operatingUnitReducer = (
         ...state,
         loading: false,
         loadingMore: false,
-        operatingUnitList: action.payload.isLoadMore
-          ? [...state.operatingUnitList, ...action.payload.operatingUnitList]
-          : action.payload.operatingUnitList,
+        operatingUnitDashboardList: action.payload.isLoadMore
+          ? [...state.operatingUnitDashboardList, ...action.payload.operatingUnitDashboardList]
+          : action.payload.operatingUnitDashboardList,
         total: action.payload.isLoadMore ? state.total : action.payload.total
       };
     case ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_FAILURE:

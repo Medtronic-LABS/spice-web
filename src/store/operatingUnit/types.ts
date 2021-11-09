@@ -12,16 +12,25 @@ export interface IOperatingUnitSummary {
   groupCount: number;
 }
 
+export interface IOperatingUnitList {
+  name: string;
+  email: string;
+  address: string;
+  county: string;
+  accounts: string;
+}
+
 export interface IOperatingUnitState {
   operatingUnit?: IOperatingUnit;
-  operatingUnitList: IOperatingUnitSummary[];
+  operatingUnitList: IOperatingUnitList[];
+  operatingUnitDashboardList: IOperatingUnitSummary[];
   total: number;
   loading: boolean;
   loadingMore: boolean;
 }
 
 export interface IFetchOperaingUnitsSuccessPayload {
-  operatingUnitList: IOperatingUnitSummary[];
+  operatingUnitDashboardList: IOperatingUnitSummary[];
   total: number;
   isLoadMore?: boolean;
 }

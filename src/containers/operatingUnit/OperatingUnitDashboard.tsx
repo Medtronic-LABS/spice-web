@@ -10,7 +10,7 @@ import { PROTECTED_ROUTES } from '../../constants/route';
 import { appendZeroBefore } from '../../utils/commonUtils';
 import {
   operatingUnitCountSelector,
-  operatingUnitListSelector,
+  operatingUnitDashboardListSelector,
   operatingUnitLoadingMoreSelector,
   operatingUnitLoadingSelector
 } from '../../store/operatingUnit/selectors';
@@ -21,9 +21,9 @@ import toastCenter from '../../utils/toastCenter';
 
 import styles from './OperatingUnit.module.scss';
 
-const OperatngUnitDashboard = () => {
+const OperatingUnitDashboard = () => {
   const dispatch = useDispatch();
-  const operatingUnitList = useSelector(operatingUnitListSelector);
+  const operatingUnitList = useSelector(operatingUnitDashboardListSelector);
   const operatingUnitCount = useSelector(operatingUnitCountSelector);
   const loading = useSelector(operatingUnitLoadingSelector);
   const loadingMore = useSelector(operatingUnitLoadingMoreSelector);
@@ -172,4 +172,4 @@ const OperatngUnitDashboard = () => {
   );
 };
 
-export default OperatngUnitDashboard;
+export default OperatingUnitDashboard;

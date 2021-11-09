@@ -1,13 +1,19 @@
 import { createSelector } from 'reselect';
 import { AppState } from '../rootReducer';
 
+const getOperatingUnit = (state: AppState) => state.operatingUnit.operatingUnit;
+const getOperatingUnitDashboardList = (state: AppState) => state.operatingUnit.operatingUnitDashboardList;
 const getOperatingUnitList = (state: AppState) => state.operatingUnit.operatingUnitList;
 const getOperatingUnitCount = (state: AppState) => state.operatingUnit.total;
 const getOperatingUnitLoading = (state: AppState) => state.operatingUnit.loading;
 const getOperatingUnitLoadingMore = (state: AppState) => state.operatingUnit.loadingMore;
-const getOperatingUnit = (state: AppState) => state.operatingUnit.operatingUnit;
 
 export const operatingUnitSelector = createSelector(getOperatingUnit, (operatingUnit) => operatingUnit);
+
+export const operatingUnitDashboardListSelector = createSelector(
+  getOperatingUnitDashboardList,
+  (operatingUnitDashboardList) => operatingUnitDashboardList
+);
 
 export const operatingUnitListSelector = createSelector(getOperatingUnitList, (operatingUnitList) => operatingUnitList);
 

@@ -20,9 +20,9 @@ function* fetchOperatingUnits({
   try {
     const tenantId = yield select((state: AppState) => state.user.user.tenantId);
     const {
-      data: { data: operatingUnitList, total }
+      data: { data: operatingUnitDashboardList, total }
     } = yield call(operatingUnitAPI.fetchOperatingUnitList as any, tenantId, limit, skip, undefined, search);
-    const payload = { operatingUnitList, total, isLoadMore };
+    const payload = { operatingUnitDashboardList, total, isLoadMore };
     successCb?.(payload);
     yield put(operatinUnitActions.fetchOperatingUnitsSuccess(payload));
   } catch (e) {
