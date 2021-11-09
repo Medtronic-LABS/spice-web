@@ -5,8 +5,13 @@ import SelectInput from '../../components/formFields/SelectInput';
 import TextInput from '../../components/formFields/TextInput';
 import APPCONSTANTS from '../../constants/appConstants';
 import { ITimezone } from '../../store/user/types';
-import { composeValidators, required, validateEmail, convertToNumber } from '../../utils/validation';
-import styles from './Region.module.scss';
+import {
+  composeValidators,
+  required,
+  validateEmail,
+  convertToNumber,
+  convertToCaptilize
+} from '../../utils/validation';
 
 const EditRegionAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => {
   return (
@@ -30,7 +35,8 @@ const EditRegionAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) =>
         <Field
           name='first_name'
           type='text'
-          validate={composeValidators(required)}
+          validate={required}
+          parse={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput
               {...input}
@@ -45,7 +51,8 @@ const EditRegionAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) =>
         <Field
           name='last_name'
           type='text'
-          validate={composeValidators(required)}
+          validate={required}
+          parse={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput
               {...input}
@@ -56,19 +63,37 @@ const EditRegionAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) =>
           )}
         />
       </div>
-      <div className='col-6'>
-        <div className={`mb-1 ${styles.genderLabel}`}>Gender</div>
+      <div className='col-12'>
         <Field
           name='gender'
+          render={(props) => (
+            <Radio {...props} errorLabel='gender' fieldLabel='Gender' options={APPCONSTANTS.GENDER_OPTIONS} />
+          )}
+        />
+      </div>
+      <div className='col-sm-6 col-12'>
+        <Field
+          name='timezone'
+          type='text'
           validate={required}
-          render={(props) => <Radio {...props} errorLabel='gender' options={APPCONSTANTS.GENDER_OPTIONS} />}
+          render={({ input, meta }) => (
+            <SelectInput
+              {...(input as any)}
+              label='Timezone'
+              errorLabel='timezone'
+              options={timezoneList}
+              valueKey='_id'
+              labelKey='description'
+              error={(meta.touched && meta.error) || undefined}
+            />
+          )}
         />
       </div>
       <div className='col-sm-6 col-12'>
         <Field
           name='phone_number'
           type='text'
-          validate={composeValidators(required)}
+          validate={required}
           parse={convertToNumber}
           render={({ input, meta }) => (
             <TextInput
@@ -84,30 +109,12 @@ const EditRegionAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) =>
         <Field
           name='address'
           type='text'
-          validate={composeValidators(required)}
           render={({ input, meta }) => (
             <TextInput
               {...input}
               label='Address'
               errorLabel='address'
-              error={(meta.touched && meta.error) || undefined}
-            />
-          )}
-        />
-      </div>
-      <div className='col-sm-6 col-12'>
-        <Field
-          name='timezone'
-          type='text'
-          validate={composeValidators(required)}
-          render={({ input, meta }) => (
-            <SelectInput
-              {...(input as any)}
-              label='Timezone'
-              errorLabel='timezone'
-              options={timezoneList}
-              valueKey='_id'
-              labelKey='description'
+              required={false}
               error={(meta.touched && meta.error) || undefined}
             />
           )}

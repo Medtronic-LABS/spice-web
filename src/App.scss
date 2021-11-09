@@ -13,9 +13,21 @@
   border-radius: 0.187rem;
   font-size: 0.875rem;
   padding: 0.6rem 0.75rem;
+  line-height: normal;
   &:focus {
     box-shadow: none;
   }
+}
+
+.input-field-label {
+  margin-bottom: 0.5rem;
+  color: $field-label-color;
+  line-height: 1.25rem;
+  padding-left: 1px;
+  font-size: 0.875rem;
+}
+.input-asterisk {
+  color: $field-error-color;
 }
 
 // SCSS

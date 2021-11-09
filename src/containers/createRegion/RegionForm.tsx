@@ -2,7 +2,14 @@ import React from 'react';
 import { Field } from 'react-final-form';
 
 import TextInput from '../../components/formFields/TextInput';
-import { composeValidators, convertToNumber, maxLength, required, validateEmail } from '../../utils/validation';
+import {
+  composeValidators,
+  convertToCaptilize,
+  convertToNumber,
+  maxLength,
+  required,
+  validateEmail
+} from '../../utils/validation';
 
 /**
  * Renders the fields for region form
@@ -15,7 +22,8 @@ const RegionForm = (): React.ReactElement => {
         <Field
           name='region.name'
           type='text'
-          validate={composeValidators(required)}
+          validate={required}
+          parse={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput {...input} label='Name' errorLabel='name' error={(meta.touched && meta.error) || undefined} />
           )}
@@ -41,12 +49,14 @@ const RegionForm = (): React.ReactElement => {
         <Field
           name='region.email'
           type='text'
-          validate={composeValidators(required, validateEmail)}
+          validate={validateEmail}
+          parse={(value: string) => value}
           render={({ input, meta }) => (
             <TextInput
               {...input}
               label='Email ID'
               errorLabel='email ID'
+              required={false}
               error={(meta.touched && meta.error) || undefined}
             />
           )}
@@ -56,11 +66,11 @@ const RegionForm = (): React.ReactElement => {
         <Field
           name='region.phone_number'
           type='text'
-          validate={required}
           parse={convertToNumber}
           render={({ input, meta }) => (
             <TextInput
               {...input}
+              required={false}
               label='Phone Number'
               errorLabel='phone number'
               error={(meta.touched && meta.error) || undefined}

@@ -7,15 +7,13 @@ interface ITextInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   errorLabel?: string;
 }
 
-const TextInput = ({
-  label,
-  error = '',
-  errorLabel = '',
-  ...props
-}: ITextInputProps) => {
+const TextInput = ({ label, error = '', errorLabel = '', required = true, ...props }: ITextInputProps) => {
   return (
     <div className={`${styles.textInput} ${error ? styles.danger : ''}`}>
-      <label htmlFor={props.name}>{label}</label>
+      <label htmlFor={props.name}>
+        {label}
+        {required && <span className='input-asterisk'>*</span>}
+      </label>
       <br />
       <input {...props} />
       <div className={styles.error}>

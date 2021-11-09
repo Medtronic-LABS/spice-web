@@ -5,7 +5,6 @@ import TextInput from '../../components/formFields/TextInput';
 import Radio from '../../components/formFields/Radio';
 import Checkbox from '../../components/formFields/Checkbox';
 import { composeValidators, convertToNumber, maxLength, required, validateEmail } from '../../utils/validation';
-import styles from './CreateAccount.module.scss';
 import APPCONSTANTS from '../../constants/appConstants';
 
 /**
@@ -72,12 +71,19 @@ const AccountForm = (): React.ReactElement => {
           )}
         />
       </div>
-      <div className={`col-sm-6 col-12`}>
-        <div className={`mb-1 ${styles.genderLabel}`}>Restrict the no. of users?</div>
+      <div className='col-sm-6 col-12'>
         <Field
           name={'account.isRestrict'}
           validate={required}
-          render={(props) => <Radio {...props} errorLabel='the option' options={APPCONSTANTS.RESTRICTION_OPTIONS} />}
+          render={(props) => (
+            <Radio
+              {...props}
+              required={true}
+              fieldLabel='Restrict the no. of users?'
+              errorLabel='the option'
+              options={APPCONSTANTS.RESTRICTION_OPTIONS}
+            />
+          )}
         />
       </div>
       <div className='col-sm-6 col-12'>
@@ -88,6 +94,7 @@ const AccountForm = (): React.ReactElement => {
           render={({ input, meta }) => (
             <TextInput
               {...input}
+              required={false}
               label='Maximum No.of users'
               errorLabel='Maximum No.of users'
               error={(meta.touched && meta.error) || undefined}
@@ -96,7 +103,7 @@ const AccountForm = (): React.ReactElement => {
         />
       </div>
       <div className='col-12'>
-        <div className={`mb-1 ${styles.checkboxLabel}`}>Clinical Workflows involved</div>
+        <div className='mb-dot5 input-field-label'>Clinical Workflows involved</div>
         <div className='row'>
           <div className='col-sm-6 col-12'>
             <Field

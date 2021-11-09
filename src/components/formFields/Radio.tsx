@@ -5,11 +5,17 @@ interface IRadioProps extends React.InputHTMLAttributes<HTMLInputElement> {
   options: Array<{ value: string; label: string }>;
   input: { [key: string]: any };
   meta?: { [key: string]: any };
+  required?: boolean;
+  fieldLabel?: string;
 }
 
-const Radio = ({ options, meta, input, errorLabel }: IRadioProps) => {
+const Radio = ({ options, meta, input, errorLabel, required = false, fieldLabel }: IRadioProps) => {
   return (
     <>
+      <div className='input-field-label'>
+        {fieldLabel}
+        {required && <span className='input-asterisk'>*</span>}
+      </div>
       {options.map((option: any) => (
         <label key={option.value} className={`d-inline-flex align-items-center ${styles.radioContainer}`}>
           <div className={`${styles.radioWrapper} me-dot5`}>
@@ -24,11 +30,7 @@ const Radio = ({ options, meta, input, errorLabel }: IRadioProps) => {
           {option.label}
         </label>
       ))}
-      {meta?.touched && meta.error && (
-        <div className={styles.error}>
-          {meta.error} {meta.error && errorLabel}
-        </div>
-      )}
+      <div className={styles.error}>{meta?.touched && meta.error ? `${meta.error} ${errorLabel}` : ''}</div>
     </>
   );
 };

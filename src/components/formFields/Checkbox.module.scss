@@ -7,6 +7,7 @@
   position: relative;
   overflow: hidden;
   border-radius: 0.25rem;
+  margin-right: 0.5rem;
   .checkbox {
     cursor: pointer;
     height: 1rem;
@@ -44,10 +45,12 @@
 .checkboxLabel {
   cursor: pointer;
   font-size: 0.875rem;
-  margin-left: 0.5rem;
   line-height: 1rem;
-  color: $field-text-color;
+  color: $field-label-color;
   -webkit-user-select: none; /* Safari */
   -ms-user-select: none; /* IE 10 and IE 11 */
   user-select: none; /* Standard syntax */
+  &:not(:last-child) {
+    margin-right: 1.5rem;
+  }
 }

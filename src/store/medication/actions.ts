@@ -6,7 +6,6 @@ import {
   IFetchMedicationListFailure,
   IFetchMedicationListSuccessPayload,
   IFetchClassificationSuccessPayload,
-  IList,
   IFetchBrandsSuccessPayload,
   ICreateMedicationRequest,
   ICreateMedicationSuccess,

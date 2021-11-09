@@ -22,6 +22,7 @@ interface ISelectBoxProps {
   nestedObject?: boolean;
   labelKey?: string | string[];
   valueKey?: string;
+  required?: boolean;
 }
 
 /**
@@ -43,7 +44,8 @@ const SelectInput = ({
   loadingOptions,
   valueKey,
   nestedObject,
-  labelKey
+  labelKey,
+  required = true
 }: ISelectBoxProps): React.ReactElement => {
   const getOptionLabel = (option: any) => {
     if (labelKey && nestedObject) {
@@ -65,7 +67,10 @@ const SelectInput = ({
 
   return (
     <div className={`d-flex flex-column ${styles.selectInputContainer}`}>
-      <label className='mb-dot5 fs-dot875 lh-1dot25'>{label}</label>
+      <label className='mb-dot5 fs-dot875 lh-1dot25'>
+        {label}
+        {required && <span className='input-asterisk'>*</span>}
+      </label>
       <Select
         options={options}
         className={`select-field ${error ? 'danger' : ''}`}

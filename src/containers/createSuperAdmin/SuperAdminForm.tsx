@@ -176,22 +176,30 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                       />
                     </div>
                     <div className='col-12 col-lg-3 col-md-6 '>
-                      <div className={`mb-1 ${styles.viewReportsLabel}`}>Able to view reports?</div>
                       <Field
                         name={`${name}.viewReports`}
                         validate={required}
                         render={(props) => (
-                          <Radio {...props} errorLabel={'viewReports'} options={APPCONSTANTS.VIEW_REPORTS} />
+                          <Radio
+                            {...props}
+                            errorLabel='viewReports'
+                            fieldLabel='Able to view reports?'
+                            options={APPCONSTANTS.VIEW_REPORTS}
+                          />
                         )}
                       />
                     </div>
                     <div className='col-12 col-lg-6 col-md-9'>
-                      <div className={`mb-1 ${styles.genderLabel}`}>Gender</div>
                       <Field
                         name={`${name}.gender`}
                         validate={required}
                         render={(props) => (
-                          <Radio {...props} errorLabel='gender' options={APPCONSTANTS.GENDER_OPTIONS} />
+                          <Radio
+                            {...props}
+                            errorLabel='gender'
+                            fieldLabel='Gender'
+                            options={APPCONSTANTS.GENDER_OPTIONS}
+                          />
                         )}
                       />
                     </div>

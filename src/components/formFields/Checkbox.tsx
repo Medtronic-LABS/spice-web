@@ -16,7 +16,7 @@ const Checkbox = ({ label, ...inputProps }: ICheckboxProps) => {
   }, []);
 
   return (
-    <label className='d-inline-flex align-items-center'>
+    <label className={`d-inline-flex align-items-center ${styles.checkboxLabel}`}>
       <div className={styles.checkboxWrapper}>
         <input
           type='checkbox'
@@ -27,7 +27,7 @@ const Checkbox = ({ label, ...inputProps }: ICheckboxProps) => {
           onKeyPress={onKeyPress}
         />
       </div>
-      {label && <span className={styles.checkboxLabel}>{label}</span>}
+      {<span>{label}</span>}
     </label>
   );
 };

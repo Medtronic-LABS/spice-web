@@ -68,3 +68,11 @@ export function convertToNumber(value: string): string {
     return value;
   }
 }
+
+/**
+ * Converts the first character into uppercase
+ * @param {string} value Text to convert uppercase
+ */
+export function convertToCaptilize(value: string) {
+  return value && value.trim() ? value.charAt(0).toUpperCase() + value.slice(1) : '';
+}

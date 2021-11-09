@@ -55,7 +55,7 @@ class CreateSuperAdmin extends React.Component {
                         Cancel
                       </button>
                       <button type='submit' className='btn primary-btn px-1dot75'>
-                        Create
+                        Submit
                       </button>
                     </div>
                   </form>

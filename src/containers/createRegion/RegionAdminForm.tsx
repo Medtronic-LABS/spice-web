@@ -6,7 +6,13 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import { IRegionFormValues } from './CreateRegion';
 import TextInput from '../../components/formFields/TextInput';
-import { composeValidators, convertToNumber, required, validateEmail } from '../../utils/validation';
+import {
+  composeValidators,
+  convertToCaptilize,
+  convertToNumber,
+  required,
+  validateEmail
+} from '../../utils/validation';
 import BinIcon from '../../assets/images/bin.svg';
 import ResetIcon from '../../assets/images/reset.svg';
 import Radio from '../../components/formFields/Radio';
@@ -100,7 +106,8 @@ const RegionAdminForm = ({ form }: IRegionAdminFormProps): React.ReactElement =>
                     <Field
                       name={`${name}.firstName`}
                       type='text'
-                      validate={composeValidators(required)}
+                      validate={required}
+                      parse={convertToCaptilize}
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
@@ -115,7 +122,8 @@ const RegionAdminForm = ({ form }: IRegionAdminFormProps): React.ReactElement =>
                     <Field
                       name={`${name}.lastName`}
                       type='text'
-                      validate={composeValidators(required)}
+                      validate={required}
+                      parse={convertToCaptilize}
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
@@ -127,18 +135,23 @@ const RegionAdminForm = ({ form }: IRegionAdminFormProps): React.ReactElement =>
                     />
                   </div>
                   <div className='col-12'>
-                    <div className={`mb-1 ${styles.genderLabel}`}>Gender</div>
                     <Field
                       name={`${name}.gender`}
-                      validate={required}
-                      render={(props) => <Radio {...props} errorLabel='gender' options={APPCONSTANTS.GENDER_OPTIONS} />}
+                      render={(props) => (
+                        <Radio
+                          {...props}
+                          errorLabel='gender'
+                          fieldLabel='Gender'
+                          options={APPCONSTANTS.GENDER_OPTIONS}
+                        />
+                      )}
                     />
                   </div>
                   <div className='col-sm-6 col-12'>
                     <Field
                       name={`${name}.phoneNumber`}
                       type='text'
-                      validate={composeValidators(required)}
+                      validate={required}
                       parse={convertToNumber}
                       render={({ input, meta }) => (
                         <TextInput
@@ -154,7 +167,7 @@ const RegionAdminForm = ({ form }: IRegionAdminFormProps): React.ReactElement =>
                     <Field
                       name={`${name}.timezone`}
                       type='text'
-                      validate={composeValidators(required)}
+                      validate={required}
                       render={({ input, meta }) => (
                         <SelectInput
                           {...(input as any)}
@@ -173,12 +186,12 @@ const RegionAdminForm = ({ form }: IRegionAdminFormProps): React.ReactElement =>
                     <Field
                       name={`${name}.address`}
                       type='text'
-                      validate={composeValidators(required)}
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
                           label='Address'
                           errorLabel='address'
+                          required={false}
                           error={(meta.touched && meta.error) || undefined}
                         />
                       )}

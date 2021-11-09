@@ -1,12 +1,6 @@
 import { SagaIterator } from 'redux-saga';
 import { all, call, put, takeLatest } from 'redux-saga/effects';
-import {
-  ICreateMedicationRequest,
-  IList,
-  IFetchBrandReq,
-  IFetchClassificationsReq,
-  IFetchMedicationListReq
-} from './types';
+import { ICreateMedicationRequest, IFetchBrandReq, IFetchClassificationsReq, IFetchMedicationListReq } from './types';
 import * as medicationService from '../../services/medicationAPI';
 import {
   createMedicationFailure,

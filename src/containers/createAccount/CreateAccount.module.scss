@@ -41,25 +41,5 @@ $divider-background-color: rgba(#b1b3b3, 0.5);
       -ms-user-select: none; /* IE 10 and IE 11 */
       user-select: none; /* Standard syntax */
     }
-    .genderContainer {
-      height: 5.2rem;
-    }
-    .genderLabel {
-      color: $field-label-color;
-      line-height: 1.25rem;
-      padding-left: 1px;
-    }
-    .genderError {
-      padding-left: 1px;
-      padding-top: 1px;
-      font-size: 0.85rem;
-      min-height: 1.5rem;
-      color: $field-error-color;
-      &.danger {
-        input {
-          border-color: $field-error-color;
-        }
-      }
-    }
   }
 }

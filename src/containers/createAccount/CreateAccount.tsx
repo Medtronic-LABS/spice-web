@@ -101,7 +101,7 @@ class CreateAccount extends React.PureComponent<Props> {
                         Cancel
                       </button>
                       <button type='submit' className='btn primary-btn px-1dot75'>
-                        Create
+                        Submit
                       </button>
                     </div>
                   </form>

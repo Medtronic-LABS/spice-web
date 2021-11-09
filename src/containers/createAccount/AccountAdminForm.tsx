@@ -120,11 +120,17 @@ const AccountAdminForm = ({ form }: IAccountAdminFormProps): React.ReactElement 
                       )}
                     />
                   </div>
-                  <div className={`col-12 ${styles.genderContainer}`}>
-                    <div className={`mb-1 ${styles.genderLabel}`}>Gender</div>
+                  <div className='col-12'>
                     <Field
                       name={`${name}.gender`}
-                      render={(props) => <Radio {...props} errorLabel='gender' options={APPCONSTANTS.GENDER_OPTIONS} />}
+                      render={(props) => (
+                        <Radio
+                          {...props}
+                          errorLabel='gender'
+                          fieldLabel='Gender'
+                          options={APPCONSTANTS.GENDER_OPTIONS}
+                        />
+                      )}
                     />
                   </div>
                   <div className='col-sm-6 col-12'>
@@ -167,6 +173,7 @@ const AccountAdminForm = ({ form }: IAccountAdminFormProps): React.ReactElement 
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
+                          required={false}
                           label='Address'
                           errorLabel='address'
                           error={(meta.touched && meta.error) || undefined}

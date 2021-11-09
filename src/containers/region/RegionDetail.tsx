@@ -140,15 +140,21 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
                 <div className={styles.value}>{detail.name}</div>
               </div>
               <div className='col-lg-4 col-sm-6'>
-                <div className={styles.title}>Phone Number</div>
-                <div className={styles.value}>
-                  +{detail.country_code} {detail.phone_number}
+                <div className={styles.title}>Country Code</div>
+                <div className={styles.value}>+{detail.country_code}</div>
+              </div>
+              {detail.email && (
+                <div className='col-lg-4 col-sm-6'>
+                  <div className={styles.title}>Region Email ID</div>
+                  <div className={styles.value}>{detail.email}</div>
                 </div>
-              </div>
-              <div className='col-lg-4 col-sm-6'>
-                <div className={styles.title}>Region Email ID</div>
-                <div className={styles.value}>{detail.email}</div>
-              </div>
+              )}
+              {detail.phone_number && (
+                <div className='col-lg-4 col-sm-6'>
+                  <div className={styles.title}>Region Phone Number</div>
+                  <div className={styles.value}>{detail.phone_number}</div>
+                </div>
+              )}
             </div>
           </DetailCard>
         </div>
@@ -198,7 +204,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
           show={isOpenAdminModal}
           title={`${isAdd ? 'Add' : 'Edit'} Region Admin Details`}
           cancelText='Cancel'
-          submitText={isAdd ? 'Submit' : 'Save Changes'}
+          submitText='Submit'
           handleCancel={this.handleCancelClick}
           handleFormSubmit={this.handleAdminSubmit}
           initialValues={adminInitialValues}
@@ -209,7 +215,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
           show={isOpenRegionModal}
           title={isOpenDeactivaModal ? 'Deactivate Region' : 'Edit Region Details'}
           cancelText='Cancel'
-          submitText={isOpenDeactivaModal ? 'Confirm Deactivation' : 'Save Changes'}
+          submitText={isOpenDeactivaModal ? 'Confirm Deactivation' : 'Submit'}
           handleCancel={this.handleCancelClick}
           handleFormSubmit={!isOpenDeactivaModal ? this.handleRegionFormSubmit : this.handleDeactivate}
           initialValues={!isOpenDeactivaModal ? { region: detail } : {}}

@@ -104,7 +104,7 @@ class CreateRegion extends React.Component<Props> {
                         Cancel
                       </button>
                       <button type='submit' className='btn primary-btn px-1dot75'>
-                        Create
+                        Submit
                       </button>
                     </div>
                   </form>
