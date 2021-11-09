@@ -1,6 +1,6 @@
 import * as ACTION_TYPES from './actionTypes';
 
-interface IList {
+export interface IList {
   _id: string;
   name: string;
 }
@@ -17,6 +17,9 @@ export interface IMedicationState {
   loading: boolean;
   total: number;
   list: IMedicationList[];
+  classifications: IList[];
+  brands: IList[];
+  dosage_forms: IList[];
   error: string | null | Error;
 }
 
@@ -47,10 +50,110 @@ export interface IFetchMedicationListSuccess {
   type: typeof ACTION_TYPES.FETCH_MEDICATIONS_LIST_SUCCESS;
   payload: IFetchMedicationListSuccessPayload;
 }
-
 export interface IFetchMedicationListFailure {
   type: typeof ACTION_TYPES.FETCH_MEDICATIONS_LIST_FAILURE;
   error: Error;
 }
 
-export type MedicationActions = IFetchMedicationListReq | IFetchMedicationListSuccess | IFetchMedicationListFailure;
+export interface IFetchClassificationSuccessPayload {
+  classifications: IList[];
+}
+export interface IFetchBrandsSuccessPayload {
+  brands: IList[];
+}
+export interface IFetchClassificationsReq {
+  type: typeof ACTION_TYPES.FETCH_MEDICATION_CLASSIFICATIONS;
+  countryId: string;
+}
+
+export interface IFetchClassificationSuccess {
+  type: typeof ACTION_TYPES.FETCH_MEDICATION_CLASSIFICATIONS_SUCCESS;
+  payload: IFetchClassificationSuccessPayload;
+}
+
+export interface IFetchClassificationFailure {
+  type: typeof ACTION_TYPES.FETCH_MEDICATION_CLASSIFICATIONS_FAILURE;
+}
+
+export interface IFetchBrandReq {
+  type: typeof ACTION_TYPES.FETCH_MEDICATION_BRANDS;
+  countryId: string;
+  classificationId: string;
+}
+
+export interface IFetchBrandSuccess {
+  type: typeof ACTION_TYPES.FETCH_MEDICATION_BRANDS_SUCCESS;
+  payload: IFetchBrandsSuccessPayload;
+}
+
+export interface IFetchBrandFailure {
+  type: typeof ACTION_TYPES.FETCH_MEDICATION_BRANDS_FAILURE;
+}
+
+export interface IFetchDosageFormSuccessPayload {
+  dosageForms: IList[];
+}
+
+export interface IFetchDosageFormReq {
+  type: typeof ACTION_TYPES.FETCH_MEDICATION_DOSAGE_FORM;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchDosageFormSuccess {
+  type: typeof ACTION_TYPES.FETCH_MEDICATION_DOSAGE_FORM_SUCCESS;
+  payload: IFetchDosageFormSuccessPayload;
+}
+
+export interface IFetchDosageFormFailure {
+  type: typeof ACTION_TYPES.FETCH_MEDICATION_DOSAGE_FORM_FAILURE;
+}
+
+export interface IMedicationPayload {
+  medication: {
+    name: string;
+  };
+  country: string;
+  classification: string;
+  brand: string;
+  dosage_form: string;
+  tenant_id: string;
+}
+
+export interface ICreateMedicationRequestPayload {
+  data: IMedicationPayload[];
+  successCb: () => void;
+  failureCb: (error: Error) => void;
+}
+
+export interface ICreateMedicationRequest {
+  type: typeof ACTION_TYPES.CREATE_MEDICATION_REQUEST;
+  data: any;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface ICreateMedicationSuccess {
+  type: typeof ACTION_TYPES.CREATE_MEDICATION_SUCCESS;
+}
+
+export interface ICreateMedicationFailure {
+  type: typeof ACTION_TYPES.CREATE_MEDICATION_FAILURE;
+  error: Error;
+}
+
+export type MedicationActions =
+  | IFetchMedicationListReq
+  | IFetchMedicationListSuccess
+  | IFetchMedicationListFailure
+  | IFetchClassificationsReq
+  | IFetchClassificationSuccess
+  | IFetchClassificationFailure
+  | IFetchBrandReq
+  | IFetchBrandSuccess
+  | IFetchBrandFailure
+  | IFetchDosageFormReq
+  | IFetchDosageFormSuccess
+  | IFetchDosageFormFailure
+  | ICreateMedicationRequest
+  | ICreateMedicationSuccess
+  | ICreateMedicationFailure;

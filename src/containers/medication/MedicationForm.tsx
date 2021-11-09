@@ -1,22 +1,34 @@
 import { FormApi } from 'final-form';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { Field } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
+import { OnChange } from 'react-final-form-listeners';
 
 import { IMedicationFormValues } from './AddMedication';
 import TextInput from '../../components/formFields/TextInput';
-import { composeValidators, required } from '../../utils/validation';
+import { required } from '../../utils/validation';
 import BinIcon from '../../assets/images/bin.svg';
-import ResetIcon from '../../assets/images/reset.svg';
 import SelectInput from '../../components/formFields/SelectInput';
 
 import styles from './AddMedication.module.scss';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchClassifications, fetchDosageForms, fetchMedicationBrands } from '../../store/medication/actions';
+import {
+  getMedicationBrandsSelector,
+  getMedicationClassificationsSelector,
+  getMedicationDosageFormsSelector,
+  getMedicationLoadingSelector
+} from '../../store/medication/selectors';
+import { IList } from '../../store/medication/types';
+import sessionStorageServices from '../../global/sessionStorageServices';
+import APPCONSTANTS from '../../constants/appConstants';
 
 export interface IMedicationDataFormValues {
   name: string;
-  brand: string;
-  classification: string;
-  dosage_form: string;
+  brand: IList;
+  classification: IList;
+  dosage_form: IList;
+  country: string;
 }
 
 interface IMedicationFormProps {
@@ -30,32 +42,41 @@ interface IMedicationFormProps {
  */
 const MedicationForm = ({ form }: IMedicationFormProps): React.ReactElement => {
   const formName = 'medication';
+  const countryId = sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
+
+  const dispatch = useDispatch();
+  const classificationOptions = useSelector(getMedicationClassificationsSelector);
+  const brandOptions = useSelector(getMedicationBrandsSelector);
+  const dosageFormOptions = useSelector(getMedicationDosageFormsSelector);
+  const isLoading = useSelector(getMedicationLoadingSelector);
+
   const initialValue = useMemo<Array<Partial<IMedicationDataFormValues>>>(
-    // memoizing the initial value to prevent infinite render cycles
     () => [
       {
         name: '',
-        brand: '',
-        classification: '',
-        dosage_form: ''
+        country: countryId
       }
     ],
-    []
+    [countryId]
   );
 
-  const resetMedicationForm = useCallback(
+  const resetBrandField = useCallback(
     (fields, index: number) => {
-      form.mutators?.resetFields?.(`${formName}[${index}]`);
-      fields.update(index, { ...initialValue[0] });
+      form.mutators?.resetFields?.(`${formName}[${index}].brand`);
+      fields.update(index, { ...fields.value[index], brand: undefined });
     },
-    [initialValue, form.mutators]
+    [form.mutators]
   );
 
-  // to be changed along with api
-  const dropdownOptions: Array<{ label: string; value: string }> = [
-    { label: 'ACE inhibitor', value: 'ace_inhibitor' },
-    { label: 'Diuretic', value: 'diuretic' }
-  ];
+  useEffect(() => {
+    if (!classificationOptions.length) {
+      dispatch(fetchClassifications({ countryId }));
+    }
+    if (!dosageFormOptions.length) {
+      dispatch(fetchDosageForms());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch, countryId]);
 
   return (
     <>
@@ -72,7 +93,7 @@ const MedicationForm = ({ form }: IMedicationFormProps): React.ReactElement => {
                       <Field
                         name={`${name}.name`}
                         type='text'
-                        validate={composeValidators(required)}
+                        validate={required}
                         render={({ input, meta }) => (
                           <TextInput
                             {...input}
@@ -88,35 +109,47 @@ const MedicationForm = ({ form }: IMedicationFormProps): React.ReactElement => {
                       <Field
                         name={`${name}.classification`}
                         type='text'
-                        validate={composeValidators(required)}
+                        validate={required}
                         render={({ input, meta }) => (
                           <SelectInput
                             {...(input as any)}
                             label='Classification'
                             placeholder='Select Classification'
                             errorLabel='classification'
-                            labelKey='label'
+                            labelKey={['classification', 'name']}
                             valueKey='_id'
-                            options={dropdownOptions}
+                            nestedObject={true}
+                            options={classificationOptions}
+                            loadingOptions={isLoading}
                             error={(meta.touched && meta.error) || undefined}
                           />
                         )}
                       />
+                      <OnChange name={`${name}.classification`}>
+                        {(value: any) => {
+                          if (value?.classification?._id) {
+                            dispatch(fetchMedicationBrands({ countryId, classificationId: value.classification._id }));
+                          }
+                          resetBrandField(fields, index);
+                        }}
+                      </OnChange>
                     </div>
                     <div className='col-6 col-lg-3'>
                       <Field
                         name={`${name}.brand`}
                         type='text'
-                        validate={composeValidators(required)}
+                        validate={required}
                         render={({ input, meta }) => (
                           <SelectInput
                             {...(input as any)}
                             label='Brand'
                             placeholder='Select Brand'
                             errorLabel='brand'
-                            labelKey='label'
+                            labelKey={['brand', 'name']}
                             valueKey='_id'
-                            options={dropdownOptions}
+                            nestedObject={true}
+                            options={brandOptions}
+                            loadingOptions={isLoading}
                             error={(meta.touched && meta.error) || undefined}
                           />
                         )}
@@ -126,16 +159,17 @@ const MedicationForm = ({ form }: IMedicationFormProps): React.ReactElement => {
                       <Field
                         name={`${name}.dosage_form`}
                         type='text'
-                        validate={composeValidators(required)}
+                        validate={required}
                         render={({ input, meta }) => (
                           <SelectInput
                             {...(input as any)}
                             label='Dosage Form'
                             placeholder='Select Dosage Form'
                             errorLabel='dosage form'
-                            labelKey='label'
+                            labelKey='name'
                             valueKey='_id'
-                            options={dropdownOptions}
+                            options={dosageFormOptions}
+                            loadingOptions={isLoading}
                             error={(meta.touched && meta.error) || undefined}
                           />
                         )}
@@ -155,9 +189,6 @@ const MedicationForm = ({ form }: IMedicationFormProps): React.ReactElement => {
                         <img className='me-dot5' src={BinIcon} alt='' />
                       </div>
                     )}
-                    <div className='theme-text lh-1dot25 pointer' onClick={() => resetMedicationForm(fields, index)}>
-                      <img className='me-dot5' src={ResetIcon} alt='' />
-                    </div>
                   </div>
                 </div>
                 {isLastChild ? null : <div className={styles.divider} />}

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import { useDispatch, useSelector } from 'react-redux';
@@ -7,10 +7,15 @@ import ERRORS from '../../constants/error';
 import APPCONSTANTS from '../../constants/appConstants';
 import toastCenter from '../../utils/toastCenter';
 import { IMedicationList } from '../../store/medication/types';
-import { getMedicationListSelector } from '../../store/medication/selectors';
+import {
+  getMedicationListCountSelector,
+  getMedicationListSelector,
+  getMedicationLoadingSelector
+} from '../../store/medication/selectors';
 import { useHistory, useParams } from 'react-router';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import sessionStorageServices from '../../global/sessionStorageServices';
+import Loader from '../../components/loader/Loader';
 
 /**
  * Shows the medication list
@@ -19,18 +24,30 @@ import sessionStorageServices from '../../global/sessionStorageServices';
  * @returns {React.ReactElement}
  */
 const MedicationList = (): React.ReactElement => {
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE);
+  const [searchTerm, setSearchTerm] = useState('');
+
   const dispatch = useDispatch();
   const medicationList = useSelector(getMedicationListSelector);
+  const loading = useSelector(getMedicationLoadingSelector);
+  const listCount = useSelector(getMedicationListCountSelector);
 
   const { regionId }: { regionId: string } = useParams();
   const history = useHistory();
 
   const handleAddMedication = () => {
-    history.push(PROTECTED_ROUTES.createMedication);
+    const url = PROTECTED_ROUTES.createMedication;
+    const createMedicationURL = url.replace(':regionId', regionId);
+    history.push(createMedicationURL);
+  };
+
+  const handleMedicationDelete = () => {
+    // TODO: delete medication
   };
 
   const openEditModal = (value: IMedicationList) => {
-    return;
+    // TODO: edit medication
   };
 
   useEffect(() => {
@@ -54,15 +71,13 @@ const MedicationList = (): React.ReactElement => {
     );
   }, [dispatch, regionId]);
 
-  const searchText = useRef<string>('');
-  const handleSearch = useCallback(
-    (search: string) => {
-      searchText.current = search;
+  const fetchList = useCallback(
+    (pageNo: number, rowPerPage: number, searchString: string = searchTerm) => {
       dispatch(
         fetchMedicationListReq({
-          skip: 0,
-          limit: APPCONSTANTS.MEDICATION_LIST_PER_PAGE,
-          search,
+          skip: (pageNo - 1) * rowPerPage,
+          limit: rowPerPage,
+          search: searchString,
           payload: {
             tenantId: regionId,
             countryId: regionId
@@ -71,14 +86,29 @@ const MedicationList = (): React.ReactElement => {
             if (e.message === ERRORS.NETWORK_ERROR.message) {
               toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
             } else {
-              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.REGION_FETCH_ERROR);
+              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.MEDICATION_FETCH_ERROR);
             }
           }
         })
       );
     },
-    [dispatch, regionId]
+    [dispatch, regionId, searchTerm]
   );
+
+  const handleSearch = useCallback(
+    (search: string) => {
+      setPage(1);
+      setSearchTerm(search);
+      fetchList(1, rowsPerPage, search);
+    },
+    [fetchList, rowsPerPage]
+  );
+
+  const onPageChange = (pageNo: number, rowPerPage: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
+    setPage(pageNo);
+    setRowsPerPage(rowPerPage);
+    fetchList(pageNo, rowPerPage);
+  };
 
   const formatName = (medication: IMedicationList) => {
     return medication.medication.name;
@@ -94,48 +124,56 @@ const MedicationList = (): React.ReactElement => {
   };
 
   return (
-    <div className='col-lg-12'>
-      <div className='mt-0'>
-        <DetailCard
-          buttonLabel='Add Medication'
-          header='Medication List'
-          isSearch={true}
-          onSearch={handleSearch}
-          onButtonClick={handleAddMedication}
-        >
-          <CustomTable
-            rowData={medicationList}
-            columnsDef={[
-              { id: 1, name: 'medication', label: 'Name', width: '125px', cellFormatter: formatName },
-              {
-                id: 2,
-                name: 'classification.name',
-                label: 'Classification',
-                width: '150px',
-                cellFormatter: formatBrand
-              },
-              {
-                id: 3,
-                name: 'brand.name',
-                label: 'Brand Name',
-                width: '150px',
-                cellFormatter: formatClassification
-              },
-              {
-                id: 4,
-                name: 'dosage_form.name',
-                label: 'Dosage Form',
-                width: '150px',
-                cellFormatter: formatDosageForm
-              }
-            ]}
-            isEdit={true}
-            isDelete={true}
-            onRowEdit={openEditModal}
-          />
-        </DetailCard>
+    <>
+      {loading && <Loader />}
+      <div className='col-lg-12'>
+        <div className='mt-0'>
+          <DetailCard
+            buttonLabel='Add Medication'
+            header='Medication List'
+            isSearch={true}
+            onSearch={handleSearch}
+            onButtonClick={handleAddMedication}
+          >
+            <CustomTable
+              rowData={medicationList}
+              columnsDef={[
+                { id: 1, name: 'medication', label: 'Name', width: '125px', cellFormatter: formatName },
+                {
+                  id: 2,
+                  name: 'classification.name',
+                  label: 'Classification',
+                  width: '150px',
+                  cellFormatter: formatBrand
+                },
+                {
+                  id: 3,
+                  name: 'brand.name',
+                  label: 'Brand Name',
+                  width: '150px',
+                  cellFormatter: formatClassification
+                },
+                {
+                  id: 4,
+                  name: 'dosage_form.name',
+                  label: 'Dosage Form',
+                  width: '150px',
+                  cellFormatter: formatDosageForm
+                }
+              ]}
+              isEdit={true}
+              isDelete={true}
+              onRowEdit={openEditModal}
+              page={page}
+              rowsPerPage={rowsPerPage}
+              count={listCount}
+              onDeleteClick={handleMedicationDelete}
+              handlePageChange={onPageChange}
+            />
+          </DetailCard>
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

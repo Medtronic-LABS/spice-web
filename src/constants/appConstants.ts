@@ -45,6 +45,8 @@ const APPCONSTANTS = {
   ERROR: 'Error',
   REGION_CREATION_SUCCESS: 'Region created successfully.',
   REGION_FETCH_ERROR: 'Unable to load regions. Please try after sometime.',
+  MEDICATION_CREATION_SUCCESS: 'Medication created successfully.',
+  MEDICATION_FETCH_ERROR: 'Unable to load medications. Please try after sometime.',
   NETWORK_ERROR: 'Network Error',
   LOGIN_FAILED: 'Login failed',
   CONNECTION_LOST: 'There is an issue with the connection. Please try after sometime.',

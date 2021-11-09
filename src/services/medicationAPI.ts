@@ -1,4 +1,6 @@
 import axios from 'axios';
+import { IMedicationPayload } from '../store/medication/types';
+import { constructUrl } from '../utils/constructURL';
 
 export const getMedicationList = (
   skip: number,
@@ -16,7 +18,51 @@ export const getMedicationList = (
       limit,
       skip,
       sortField: 'medication',
-      sortOrder: -1,
+      sortOrder: 1,
       ...(search ? { searchTerm: search } : {})
     }
+  });
+
+export const getMedicationClassifications = (countryId: string) =>
+  axios({
+    method: 'GET',
+    url: constructUrl({
+      resource: '/forms/countryclassification',
+      query: {
+        limit: 'all',
+        sortField: 'name',
+        sortOrder: 1,
+        filters: `paginate=false&country=${countryId}`
+      }
+    })
+  });
+
+export const getMedicationBrands = (countryId: string, classificationId: string) =>
+  axios({
+    method: 'GET',
+    url: constructUrl({
+      resource: '/forms/classificationbrand',
+      query: {
+        limit: 'all',
+        sortField: 'name',
+        sortOrder: 1,
+        filters: `paginate=false&classification=${classificationId}&country=${countryId}`
+      }
+    })
+  });
+
+export const getMedicationDosageForm = () =>
+  axios({
+    method: 'GET',
+    url: constructUrl({
+      resource: '/forms/dosageform',
+      query: { limit: 'all', sortField: 'name', sortOrder: 1, filters: `paginate=false` }
+    })
+  });
+
+export const createMedication = (data: IMedicationPayload) =>
+  axios({
+    method: 'POST',
+    url: '/medication/create',
+    data
   });

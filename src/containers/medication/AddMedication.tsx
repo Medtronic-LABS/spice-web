@@ -1,10 +1,10 @@
 import { FormApi, Tools } from 'final-form';
 import React from 'react';
 import { History } from 'history';
-import { Link } from 'react-router-dom';
+import { Link, RouteComponentProps } from 'react-router-dom';
 import { Form, FormRenderProps } from 'react-final-form';
 import arrayMutators from 'final-form-arrays';
-import MedicationForm from './MedicationForm';
+import MedicationForm, { IMedicationDataFormValues } from './MedicationForm';
 import FormContainer from '../../components/formContainer/FormContainer';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import HomeIcon from '../../assets/images/home.svg';
@@ -13,15 +13,19 @@ import MedicationFormIcon from '../../assets/images/info-grey.svg';
 import styles from './AddMedication.module.scss';
 import toastCenter from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
+import { AppState } from '../../store/rootReducer';
+import { Dispatch } from 'redux';
+import { connect } from 'react-redux';
+import ERRORS from '../../constants/error';
+import { ICreateMedicationRequestPayload } from '../../store/medication/types';
+import { createMedicationRequest } from '../../store/medication/actions';
 
 export interface IMedicationFormValues {
-  medication: {
-    name: string;
-    brand_name: string;
-    classification: string;
-    country: string;
-    dosage_form: string;
-  };
+  medication: IMedicationDataFormValues[];
+}
+
+interface IDispatchProps {
+  createMedicationRequest: (data: ICreateMedicationRequestPayload) => void;
 }
 
 interface IRouteProps {
@@ -32,10 +36,16 @@ interface IStateProps {
   loading: boolean;
 }
 
-type Props = IStateProps & IRouteProps;
+interface IMatchParams {
+  regionId: string;
+}
+
+interface IMatchProps extends RouteComponentProps<IMatchParams> {}
+
+type Props = IStateProps & IDispatchProps & IRouteProps & IMatchProps;
 
 /**
- * Renders the form for add medication
+ * Renders the form for create medication
  */
 class AddMedication extends React.Component<Props> {
   private formInstance?: FormApi<IMedicationFormValues>;
@@ -114,16 +124,56 @@ class AddMedication extends React.Component<Props> {
    * Handler for form cancel
    */
   private onCancel = () => {
-    this.props.history.push(PROTECTED_ROUTES.medicationByRegion);
+    this.goBackToMedication();
   };
+
+  private goBackToMedication() {
+    const url = PROTECTED_ROUTES.medicationByRegion;
+    const { regionId } = this.props.match.params;
+    const medicationURL = url.replace(':regionId', regionId);
+    this.props.history.push(medicationURL);
+  }
 
   /**
    * Handler for form submition action
    * @param values
    */
   private onSubmit = ({ medication }: IMedicationFormValues) => {
-    return;
+    const { regionId } = this.props.match.params;
+    const data = medication.map((medicationData: any) => ({
+      country: medicationData.country,
+      classification: medicationData.classification.classification._id,
+      brand: medicationData.brand.brand._id,
+      medication: {
+        name: medicationData.name
+      },
+      dosage_form: medicationData.dosage_form._id,
+      tenant_id: regionId
+    }));
+
+    this.props.createMedicationRequest({
+      data,
+      successCb: () => {
+        this.goBackToMedication();
+        toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.MEDICATION_CREATION_SUCCESS);
+      },
+      failureCb: (e) => {
+        if (e.message === ERRORS.NETWORK_ERROR.message) {
+          toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+        } else {
+          toastCenter.error(APPCONSTANTS.OOPS, e.message);
+        }
+      }
+    });
   };
 }
 
-export default AddMedication;
+const mapStateToProps = (state: AppState) => ({
+  loading: state.medication.loading
+});
+
+const mapDispatchToProps = (dispatch: Dispatch) => ({
+  createMedicationRequest: (data: ICreateMedicationRequestPayload) => dispatch(createMedicationRequest(data))
+});
+
+export default connect(mapStateToProps, mapDispatchToProps)(AddMedication);

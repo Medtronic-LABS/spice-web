@@ -19,7 +19,8 @@ interface ISelectBoxProps {
   value?: { value: string; label: string };
   options: any;
   loadingOptions?: boolean;
-  labelKey?: string;
+  nestedObject?: boolean;
+  labelKey?: string | string[];
   valueKey?: string;
 }
 
@@ -41,10 +42,13 @@ const SelectInput = ({
   options,
   loadingOptions,
   valueKey,
+  nestedObject,
   labelKey
 }: ISelectBoxProps): React.ReactElement => {
-  const getOptionLabel = (option: { [key: string]: string }) => {
-    if (labelKey) {
+  const getOptionLabel = (option: any) => {
+    if (labelKey && nestedObject) {
+      return option[labelKey[0]][labelKey[1]];
+    } else if (labelKey && typeof labelKey === 'string') {
       return option[labelKey];
     } else {
       return option.label;

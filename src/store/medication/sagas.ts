@@ -1,9 +1,32 @@
 import { SagaIterator } from 'redux-saga';
 import { all, call, put, takeLatest } from 'redux-saga/effects';
-import { IFetchMedicationListReq } from './types';
+import {
+  ICreateMedicationRequest,
+  IList,
+  IFetchBrandReq,
+  IFetchClassificationsReq,
+  IFetchMedicationListReq
+} from './types';
 import * as medicationService from '../../services/medicationAPI';
-import { fetchMedicationlistFail, fetchMedicationListSuccess } from './actions';
-import { FETCH_MEDICATIONS_LIST_REQUEST } from './actionTypes';
+import {
+  createMedicationFailure,
+  createMedicationSuccess,
+  fetchClassificationsFailure,
+  fetchClassificationsSuccess,
+  fetchDosageFormsFailure,
+  fetchDosageFormsSuccess,
+  fetchMedicationBrandsFailure,
+  fetchMedicationBrandsSuccess,
+  fetchMedicationlistFail,
+  fetchMedicationListSuccess
+} from './actions';
+import {
+  CREATE_MEDICATION_REQUEST,
+  FETCH_MEDICATIONS_LIST_REQUEST,
+  FETCH_MEDICATION_BRANDS,
+  FETCH_MEDICATION_CLASSIFICATIONS,
+  FETCH_MEDICATION_DOSAGE_FORM
+} from './actionTypes';
 
 function* fetchMedicationList({
   skip,
@@ -26,12 +49,60 @@ function* fetchMedicationList({
   }
 }
 
+function* fetchMedicationClassifications({ countryId }: IFetchClassificationsReq): SagaIterator {
+  try {
+    const { data } = yield call(medicationService.getMedicationClassifications as any, countryId);
+    const payload = { classifications: data };
+    yield put(fetchClassificationsSuccess(payload));
+  } catch {
+    yield put(fetchClassificationsFailure());
+  }
+}
+function* fetchMedicationBrands({ countryId, classificationId }: IFetchBrandReq): SagaIterator {
+  try {
+    const { data } = yield call(medicationService.getMedicationBrands as any, countryId, classificationId);
+    const payload = { brands: data };
+    yield put(fetchMedicationBrandsSuccess(payload));
+  } catch {
+    yield put(fetchMedicationBrandsFailure());
+  }
+}
+function* fetchMedicationDosageForms(): SagaIterator {
+  try {
+    const { data } = yield call(medicationService.getMedicationDosageForm as any);
+    const payload = { dosageForms: data };
+    yield put(fetchDosageFormsSuccess(payload));
+  } catch {
+    yield put(fetchDosageFormsFailure());
+  }
+}
+
+/*
+  Worker Saga: Fired on CREATE_MEDICATION_REQUEST action
+*/
+function* createMedication({ data, successCb, failureCb }: ICreateMedicationRequest): SagaIterator {
+  try {
+    yield call(medicationService.createMedication as any, data);
+    successCb?.();
+    yield put(createMedicationSuccess());
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(createMedicationFailure(e));
+    }
+  }
+}
+
 /*
   Starts worker saga on latest dispatched specific action.
   Allows concurrent increments.
 */
 function* medicationSaga() {
   yield all([takeLatest(FETCH_MEDICATIONS_LIST_REQUEST, fetchMedicationList)]);
+  yield all([takeLatest(FETCH_MEDICATION_CLASSIFICATIONS, fetchMedicationClassifications)]);
+  yield all([takeLatest(FETCH_MEDICATION_BRANDS, fetchMedicationBrands)]);
+  yield all([takeLatest(FETCH_MEDICATION_DOSAGE_FORM, fetchMedicationDosageForms)]);
+  yield all([takeLatest(CREATE_MEDICATION_REQUEST, createMedication)]);
 }
 
 export default medicationSaga;

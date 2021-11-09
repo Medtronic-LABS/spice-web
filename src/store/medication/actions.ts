@@ -4,7 +4,15 @@ import {
   IFetchMedicationListReqPayload,
   IFetchMedicationListSuccess,
   IFetchMedicationListFailure,
-  IFetchMedicationListSuccessPayload
+  IFetchMedicationListSuccessPayload,
+  IFetchClassificationSuccessPayload,
+  IList,
+  IFetchBrandsSuccessPayload,
+  ICreateMedicationRequest,
+  ICreateMedicationSuccess,
+  ICreateMedicationFailure,
+  ICreateMedicationRequestPayload,
+  IFetchDosageFormSuccessPayload
 } from './types';
 
 export const fetchMedicationListReq = ({
@@ -35,9 +43,75 @@ export const fetchMedicationListSuccess = (
   payload
 });
 
-export const fetchMedicationlistFail = (
-  error: Error
-): IFetchMedicationListFailure => ({
+export const fetchMedicationlistFail = (error: Error): IFetchMedicationListFailure => ({
   type: MEDICATION_TYPES.FETCH_MEDICATIONS_LIST_FAILURE,
+  error
+});
+
+export const fetchClassifications = ({ countryId }: { countryId: string }) => ({
+  type: MEDICATION_TYPES.FETCH_MEDICATION_CLASSIFICATIONS,
+  countryId
+});
+
+export const fetchClassificationsSuccess = (payload: IFetchClassificationSuccessPayload) => ({
+  type: MEDICATION_TYPES.FETCH_MEDICATION_CLASSIFICATIONS_SUCCESS,
+  payload
+});
+
+export const fetchClassificationsFailure = () => ({
+  type: MEDICATION_TYPES.FETCH_MEDICATION_CLASSIFICATIONS_FAILURE
+});
+
+export const fetchMedicationBrands = ({
+  countryId,
+  classificationId
+}: {
+  countryId: string;
+  classificationId: string;
+}) => ({
+  type: MEDICATION_TYPES.FETCH_MEDICATION_BRANDS,
+  countryId,
+  classificationId
+});
+
+export const fetchMedicationBrandsSuccess = (payload: IFetchBrandsSuccessPayload) => ({
+  type: MEDICATION_TYPES.FETCH_MEDICATION_BRANDS_SUCCESS,
+  payload
+});
+
+export const fetchMedicationBrandsFailure = () => ({
+  type: MEDICATION_TYPES.FETCH_MEDICATION_BRANDS_FAILURE
+});
+
+export const fetchDosageForms = () => ({
+  type: MEDICATION_TYPES.FETCH_MEDICATION_DOSAGE_FORM
+});
+
+export const fetchDosageFormsSuccess = (payload: IFetchDosageFormSuccessPayload) => ({
+  type: MEDICATION_TYPES.FETCH_MEDICATION_DOSAGE_FORM_SUCCESS,
+  payload
+});
+
+export const fetchDosageFormsFailure = () => ({
+  type: MEDICATION_TYPES.FETCH_MEDICATION_DOSAGE_FORM_FAILURE
+});
+
+export const createMedicationRequest = ({
+  data,
+  successCb,
+  failureCb
+}: ICreateMedicationRequestPayload): ICreateMedicationRequest => ({
+  type: MEDICATION_TYPES.CREATE_MEDICATION_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const createMedicationSuccess = (): ICreateMedicationSuccess => ({
+  type: MEDICATION_TYPES.CREATE_MEDICATION_SUCCESS
+});
+
+export const createMedicationFailure = (error: Error): ICreateMedicationFailure => ({
+  type: MEDICATION_TYPES.CREATE_MEDICATION_FAILURE,
   error
 });
