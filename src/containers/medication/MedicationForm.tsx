@@ -25,14 +25,16 @@ import APPCONSTANTS from '../../constants/appConstants';
 
 export interface IMedicationDataFormValues {
   name: string;
-  brand: IList;
-  classification: IList;
+  brand: { brand: IList };
+  classification: { classification: IList };
   dosage_form: IList;
-  country: string;
+  country: string | IList;
 }
 
 interface IMedicationFormProps {
   form: FormApi<IMedicationFormValues>;
+  initialEditValue?: any;
+  isAdd?: any;
 }
 
 /**
@@ -40,7 +42,7 @@ interface IMedicationFormProps {
  * @param param0
  * @returns {React.ReactElement}
  */
-const MedicationForm = ({ form }: IMedicationFormProps): React.ReactElement => {
+const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps): React.ReactElement => {
   const formName = 'medication';
   const countryId = sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
 
@@ -60,6 +62,9 @@ const MedicationForm = ({ form }: IMedicationFormProps): React.ReactElement => {
     [countryId]
   );
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const initialEditData = useMemo<Array<Partial<IMedicationDataFormValues>>>(() => [{ ...initialEditValue }], []);
+
   const resetBrandField = useCallback(
     (fields, index: number) => {
       form.mutators?.resetFields?.(`${formName}[${index}].brand`);
@@ -75,12 +80,16 @@ const MedicationForm = ({ form }: IMedicationFormProps): React.ReactElement => {
     if (!dosageFormOptions.length) {
       dispatch(fetchDosageForms());
     }
+    const classificationId = initialEditData[0]?.classification?.classification?._id;
+    if (classificationId && isAdd) {
+      dispatch(fetchMedicationBrands({ countryId, classificationId }));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, countryId]);
 
   return (
     <>
-      <FieldArray name={formName} initialValue={initialValue}>
+      <FieldArray name={formName} initialValue={initialEditValue ? initialEditData : initialValue}>
         {({ fields }) =>
           fields.map((name, index) => {
             const isLastChild = (fields?.length || 0) === index + 1;
@@ -88,8 +97,12 @@ const MedicationForm = ({ form }: IMedicationFormProps): React.ReactElement => {
             return (
               <span key={`form_${name}`}>
                 <div className={`position-relative w-100  ${isLastChild ? '' : styles.borderBottom}`}>
-                  <div className={`row gx-1dot25 pe-lg-3 pb-3 pb-lg-0 ${isFirstChild ? '' : 'mt-1dot5'}`}>
-                    <div className={`col-6 col-lg-3`}>
+                  <div
+                    className={`row gx-1dot25 ${isAdd ? 'pe-0 pb-0' : 'pe-lg-3 pb-3 pb-lg-0'} ${
+                      isFirstChild ? '' : 'mt-1dot5'
+                    }`}
+                  >
+                    <div className={`${isAdd ? 'col-6' : 'col-6 col-lg-3'}`}>
                       <Field
                         name={`${name}.name`}
                         type='text'
@@ -105,7 +118,7 @@ const MedicationForm = ({ form }: IMedicationFormProps): React.ReactElement => {
                         )}
                       />
                     </div>
-                    <div className='col-6 col-lg-3'>
+                    <div className={`${isAdd ? 'col-6' : 'col-6 col-lg-3'}`}>
                       <Field
                         name={`${name}.classification`}
                         type='text'
@@ -117,7 +130,7 @@ const MedicationForm = ({ form }: IMedicationFormProps): React.ReactElement => {
                             placeholder='Select Classification'
                             errorLabel='classification'
                             labelKey={['classification', 'name']}
-                            valueKey='_id'
+                            valueKey={['classification', '_id']}
                             nestedObject={true}
                             options={classificationOptions}
                             loadingOptions={isLoading}
@@ -134,7 +147,7 @@ const MedicationForm = ({ form }: IMedicationFormProps): React.ReactElement => {
                         }}
                       </OnChange>
                     </div>
-                    <div className='col-6 col-lg-3'>
+                    <div className={`${isAdd ? 'col-6' : 'col-6 col-lg-3'}`}>
                       <Field
                         name={`${name}.brand`}
                         type='text'
@@ -146,7 +159,7 @@ const MedicationForm = ({ form }: IMedicationFormProps): React.ReactElement => {
                             placeholder='Select Brand'
                             errorLabel='brand'
                             labelKey={['brand', 'name']}
-                            valueKey='_id'
+                            valueKey={['brand', '_id']}
                             nestedObject={true}
                             options={brandOptions}
                             loadingOptions={isLoading}
@@ -155,7 +168,7 @@ const MedicationForm = ({ form }: IMedicationFormProps): React.ReactElement => {
                         )}
                       />
                     </div>
-                    <div className='col-6 col-lg-3'>
+                    <div className={`${isAdd ? 'col-6' : 'col-6 col-lg-3'}`}>
                       <Field
                         name={`${name}.dosage_form`}
                         type='text'
@@ -176,20 +189,22 @@ const MedicationForm = ({ form }: IMedicationFormProps): React.ReactElement => {
                       />
                     </div>
                   </div>
-                  <div className={`d-flex justify-content-center flex-row flex-lg-column ${styles.actionIcons} `}>
-                    {isLastChild ? (
-                      <div
-                        className='theme-text lh-1dot25 pointer pb-lg-1'
-                        onClick={() => fields.push({ ...initialValue[0] })}
-                      >
-                        <div className='me-dot5 fs-1dot5 fw-bold pb-1px'>+</div>
-                      </div>
-                    ) : (
-                      <div className='danger-text lh-1dot25 pointer pb-lg-1' onClick={() => fields.remove(index)}>
-                        <img className='me-dot5' src={BinIcon} alt='' />
-                      </div>
-                    )}
-                  </div>
+                  {!isAdd && (
+                    <div className={`d-flex justify-content-center flex-row flex-lg-column ${styles.actionIcons} `}>
+                      {isLastChild ? (
+                        <div
+                          className='theme-text lh-1dot25 pointer pb-lg-1'
+                          onClick={() => fields.push({ ...initialValue[0] })}
+                        >
+                          <div className='me-dot5 fs-1dot5 fw-bold pb-1px'>+</div>
+                        </div>
+                      ) : (
+                        <div className='danger-text lh-1dot25 pointer pb-lg-1' onClick={() => fields.remove(index)}>
+                          <img className='me-dot5' src={BinIcon} alt='' />
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
                 {isLastChild ? null : <div className={styles.divider} />}
               </span>

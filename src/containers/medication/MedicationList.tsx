@@ -16,6 +16,9 @@ import { useHistory, useParams } from 'react-router';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import Loader from '../../components/loader/Loader';
+import ModalForm from '../../components/modal/ModalForm';
+import MedicationForm from './MedicationForm';
+import arrayMutators from 'final-form-arrays';
 
 /**
  * Shows the medication list
@@ -27,6 +30,9 @@ const MedicationList = (): React.ReactElement => {
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE);
   const [searchTerm, setSearchTerm] = useState('');
+
+  const [isOpenMedicationModal, setOpenMedicationModal] = useState(false);
+  const [medicationInitialValues, setMedicationInitialValues] = useState({});
 
   const dispatch = useDispatch();
   const medicationList = useSelector(getMedicationListSelector);
@@ -46,8 +52,24 @@ const MedicationList = (): React.ReactElement => {
     // TODO: delete medication
   };
 
-  const openEditModal = (value: IMedicationList) => {
-    // TODO: edit medication
+  const openEditModal = (value: any) => {
+    setOpenMedicationModal(true);
+    const editValue = {
+      ...value,
+      name: value?.medication?.name,
+      brand: { brand: value?.brand },
+      classification: { classification: value?.classification }
+    };
+    setMedicationInitialValues(editValue);
+  };
+
+  const handleCancelClick = () => {
+    setOpenMedicationModal(false);
+    setMedicationInitialValues({});
+  };
+
+  const handleMedicationSubmit = ({ medication }: any) => {
+    // TODO: api integration ticket
   };
 
   useEffect(() => {
@@ -123,6 +145,10 @@ const MedicationList = (): React.ReactElement => {
     return medication.dosage_form.name;
   };
 
+  const editModalRender = (form: any) => {
+    return <MedicationForm form={form} initialEditValue={medicationInitialValues} isAdd={true} />;
+  };
+
   return (
     <>
       {loading && <Loader />}
@@ -173,6 +199,17 @@ const MedicationList = (): React.ReactElement => {
           </DetailCard>
         </div>
       </div>
+      <ModalForm
+        show={isOpenMedicationModal}
+        title={`Edit Medication Details`}
+        cancelText='Cancel'
+        submitText='Save Changes'
+        handleCancel={handleCancelClick}
+        handleFormSubmit={handleMedicationSubmit}
+        initialValues={medicationInitialValues}
+        mutators={arrayMutators}
+        render={editModalRender}
+      />
     </>
   );
 };

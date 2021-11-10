@@ -9,12 +9,14 @@ interface IModalProps {
   title: string;
   cancelText: string;
   submitText: string;
-  children: React.ReactElement;
+  children?: React.ReactElement;
   show: boolean;
   handleCancel: () => void;
   dangerText?: string;
   handleFormSubmit: (values?: object) => void;
   handleDeactivate?: () => void;
+  render?: (form?: object) => React.ReactElement;
+  mutators?: object;
   initialValues?: object;
   size?: 'modal-md' | 'modal-lg';
   isDeactivateModal?: boolean;
@@ -32,7 +34,9 @@ const ModalForm = ({
   handleDeactivate,
   initialValues = {},
   size = 'modal-lg',
-  isDeactivateModal = false
+  isDeactivateModal = false,
+  render,
+  mutators
 }: IModalProps) => {
   if (!show) {
     return null;
@@ -53,10 +57,11 @@ const ModalForm = ({
           <Form
             onSubmit={handleFormSubmit}
             initialValues={initialValues}
+            mutators={{ ...mutators }}
             render={({ handleSubmit, form }) => {
               return (
                 <form onSubmit={handleSubmit}>
-                  <div className='modal-body px-1dot25 py-1dot5'>{children}</div>
+                  <div className='modal-body px-1dot25 py-1dot5'>{render ? render(form) : children}</div>
                   <div className={`modal-footer py-dot75 px-1dot25`}>
                     {dangerText ? (
                       <button
