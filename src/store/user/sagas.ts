@@ -168,6 +168,15 @@ export function* fetchLoggedInUser(action: IFetchLoggedInUserRequest): Generator
   }
 }
 
+export function* fetchDefaultRoles() {
+  try {
+    const { data: roles } = yield call(userService.getDefaultRoles);
+    yield put(userActions.fetchDefaultRoleSuccess(roles));
+  } catch (e) {
+    yield put(userActions.fetchDefaultRoleFailure());
+  }
+}
+
 /*
   Starts worker saga on latest dispatched `LOGIN_REQUEST` action.
   Allows concurrent increments.
@@ -181,6 +190,7 @@ function* userSaga() {
   yield all([takeLatest(USERTYPES.CREATE_PASSWORD_REQUEST, createPassword)]);
   yield all([takeLatest(USERTYPES.FETCH_TIMEZONE_LIST_REQUEST, fetchTimezoneList)]);
   yield takeLatest(USERTYPES.FETCH_LOGGED_IN_USER_REQUEST, fetchLoggedInUser);
+  yield all([takeLatest(USERTYPES.FETCH_DEFAULT_ROLE, fetchDefaultRoles)]);
 }
 
 export default userSaga;

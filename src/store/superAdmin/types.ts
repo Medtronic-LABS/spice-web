@@ -1,4 +1,5 @@
 import * as ACTION_TYPES from './actionTypes';
+import { ITimezone } from '../user/types';
 
 interface ISuperAdmin {
   _id: string;
@@ -51,4 +52,44 @@ export interface ISuperAdminUser {
   country?: string;
 }
 
-export type SuperAdminActions = IFetchSuperAdminsRequest | IFetchSuperAdminsSuccess | IFetchSuperAdminsFailure;
+export interface ICreateSuperAdminReq {
+  type: typeof ACTION_TYPES.CREATE_SUPER_ADMIN_REQUEST;
+  data: ICreateSuperAdmin[];
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface ICreateSuperAdminFail {
+  type: typeof ACTION_TYPES.CREATE_SUPER_ADMIN_FAILURE;
+  error: Error;
+}
+
+export interface ICreateSuperAdminSuccess {
+  type: typeof ACTION_TYPES.CREATE_SUPER_ADMIN_SUCCESS;
+}
+
+export interface ISuperAdminFormValues {
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone_number: string;
+  address: string;
+  username: string;
+  gender: string;
+  timezone: ITimezone;
+  country?: string;
+  roles: { default: string[] };
+  view_reports: string;
+}
+
+export interface ICreateSuperAdmin extends Omit<ISuperAdminFormValues, 'timezone'> {
+  timezone: string;
+}
+
+export type SuperAdminActions =
+  | ICreateSuperAdminReq
+  | ICreateSuperAdminFail
+  | ICreateSuperAdminSuccess
+  | IFetchSuperAdminsRequest
+  | IFetchSuperAdminsSuccess
+  | IFetchSuperAdminsFailure;

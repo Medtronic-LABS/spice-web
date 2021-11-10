@@ -14,21 +14,13 @@ const getEncryptionKey = () => {
 
 export const decryptData = (password: string) => {
   const key = getEncryptionKey();
-  const decipher = crypto.createDecipheriv(
-    APPCONSTANTS.ENCRYPTION.ALGM,
-    key,
-    APPCONSTANTS.ENCRYPTION.IV
-  );
+  const decipher = crypto.createDecipheriv(APPCONSTANTS.ENCRYPTION.ALGM, key, APPCONSTANTS.ENCRYPTION.IV);
   return decipher.update(password, 'base64', 'utf8');
 };
 
 export const encryptData = (value: string) => {
   const key = getEncryptionKey();
-  const cipher = crypto.createCipheriv(
-    APPCONSTANTS.ENCRYPTION.ALGM,
-    key,
-    APPCONSTANTS.ENCRYPTION.IV
-  );
+  const cipher = crypto.createCipheriv(APPCONSTANTS.ENCRYPTION.ALGM, key, APPCONSTANTS.ENCRYPTION.IV);
   return cipher.update(value, 'utf8', 'base64') + cipher.final('base64');
 };
 
@@ -38,11 +30,26 @@ export const encryptData = (value: string) => {
  * @param minimumIntegerDigits
  * @returns {string}
  */
-export const appendZeroBefore = (
-  num: number,
-  minimumIntegerDigits: number
-): string =>
+export const appendZeroBefore = (num: number, minimumIntegerDigits: number): string =>
   (Number(num) || 0).toLocaleString('en-US', {
     minimumIntegerDigits,
     useGrouping: false
   });
+
+/**
+ * Resets all the fields whose name contains given substring,
+ * @param param0
+ * @param state
+ * @param utils
+ */
+export const resetFields = ([subStrOfKey]: [string], state: any, utils: any) => {
+  try {
+    Object.keys(state.fields).forEach((key: string) => {
+      if (key.includes(subStrOfKey)) {
+        utils.resetFieldState(key);
+      }
+    });
+  } catch (e) {
+    console.error('Error removing form', e);
+  }
+};

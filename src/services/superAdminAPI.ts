@@ -18,3 +18,10 @@ export const fetchSuperAdmins = (limit: number = 10, skip: number, search?: stri
       }
     })
   });
+
+export const createSuperAdmin = (data: any) =>
+  axios({
+    method: 'POST',
+    url: '/user/super-admin',
+    data
+  });

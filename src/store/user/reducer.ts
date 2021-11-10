@@ -16,6 +16,7 @@ const userInitialStateGetter = (): IUser => ({
 // This should be function instead of object,
 // so that the isLoggedIn will be recomputed when RESET_STATE action is dispatched
 const initialStateGetter: () => IUserState = () => ({
+  defaultRole: [],
   isLoggedIn: Boolean(sessionStorageServices.getItem(APPCONSTANTS.AUTHTOKEN)),
   loggingIn: false,
   loggingOut: false,
@@ -68,21 +69,10 @@ const userReducer = (state = initialStateGetter(), action: UserActions): IUserSt
         isLoggedIn: false,
         loggingOut: false
       };
-    case USERTYPES.FETCH_TIMEZONE_LIST_REQUEST:
-      return {
-        ...state,
-        loading: true
-      };
     case USERTYPES.FETCH_TIMEZONE_LIST_SUCCESS:
       return {
         ...state,
-        timezoneList: action.payload,
-        loading: false
-      };
-    case USERTYPES.FETCH_TIMEZONE_LIST_FAILURE:
-      return {
-        ...state,
-        loading: false
+        timezoneList: action.payload
       };
     case USERTYPES.FETCH_LOGGED_IN_USER_REQUEST:
     case USERTYPES.USER_FORGOT_PASSWORD_REQUEST:
@@ -126,8 +116,18 @@ const userReducer = (state = initialStateGetter(), action: UserActions): IUserSt
         errorMessage: action.message
       };
     case USERTYPES.RESET_STORE:
+    case USERTYPES.FETCH_DEFAULT_ROLE:
+    case USERTYPES.FETCH_DEFAULT_ROLE_FAILURE:
+    case USERTYPES.FETCH_TIMEZONE_LIST_REQUEST:
+    case USERTYPES.FETCH_TIMEZONE_LIST_FAILURE:
       return {
         ...state
+      };
+    case USERTYPES.FETCH_DEFAULT_ROLE_SUCCESS:
+      return {
+        ...state,
+        defaultRole: action.data,
+        loading: false
       };
     default:
       return {

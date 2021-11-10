@@ -52,7 +52,7 @@ export const PROTECTED_ROUTES = {
 
   labTestByRegion: '/region/:regionId/lab-test',
 
-  superAdmin: '/superAdmin'
+  superAdmin: '/super-admin'
 };
 
 export const HOME_PAGE_BY_ROLE = {

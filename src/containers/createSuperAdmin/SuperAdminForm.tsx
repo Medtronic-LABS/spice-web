@@ -1,11 +1,16 @@
 import { FormApi } from 'final-form';
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { Field } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
 
-import { ISuperFormValues } from './CreateSuperAdmin';
 import TextInput from '../../components/formFields/TextInput';
-import { composeValidators, convertToNumber, required, validateEmail } from '../../utils/validation';
+import {
+  composeValidators,
+  convertToCaptilize,
+  convertToNumber,
+  required,
+  validateEmail
+} from '../../utils/validation';
 import BinIcon from '../../assets/images/bin.svg';
 import ResetIcon from '../../assets/images/reset.svg';
 import Radio from '../../components/formFields/Radio';
@@ -13,22 +18,12 @@ import Radio from '../../components/formFields/Radio';
 import styles from './CreateSuperAdmin.module.scss';
 import APPCONSTANTS from '../../constants/appConstants';
 import SelectInput from '../../components/formFields/SelectInput';
-import { useDispatch, useSelector } from 'react-redux';
-import { loadingSelector, timezoneListSelector } from '../../store/user/selectors';
-import { fetchTimezoneListRequest } from '../../store/user/actions';
-
-export interface ISuperAdminFormValues {
-  email: string;
-  firstName: string;
-  lastName: string;
-  phoneNumber: string;
-  address: string;
-  timezone: string;
-  viewReports: string;
-}
+import { useSelector } from 'react-redux';
+import { timezoneListSelector } from '../../store/user/selectors';
+import { ISuperAdminFormValues } from '../../store/superAdmin/types';
 
 interface ISuperAdminFormProps {
-  form: FormApi<ISuperFormValues>;
+  form: FormApi<{ superAdmins: ISuperAdminFormValues[] }>;
 }
 
 /**
@@ -38,24 +33,21 @@ interface ISuperAdminFormProps {
  */
 const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
   const formName = 'superAdmins';
-  const dispatch = useDispatch();
   const initialValue = useMemo<Array<Partial<ISuperAdminFormValues>>>(
     // memoizing the initial value to prevent infinite render cycles
     () => [
       {
         email: '',
-        firstName: '',
-        lastName: '',
-        phoneNumber: '',
+        first_name: '',
+        last_name: '',
+        phone_number: '',
         address: '',
-        timezone: '',
-        viewReports: ''
+        view_reports: ''
       }
     ],
     []
   );
   const timezoneList = useSelector(timezoneListSelector);
-  const isTmezoneListLoading = useSelector(loadingSelector);
 
   const resetAdminForm = useCallback(
     (fields, index: number) => {
@@ -64,13 +56,6 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
     },
     [initialValue, form.mutators]
   );
-
-  useEffect(() => {
-    if (!timezoneList.length) {
-      dispatch(fetchTimezoneListRequest());
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   return (
     <>
@@ -101,9 +86,10 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                     </div>
                     <div className={`col-12 col-lg-3 col-md-6 ${isFirstChild ? '' : 'mt-1dot5'}`}>
                       <Field
-                        name={`${name}.firstName`}
+                        name={`${name}.first_name`}
                         type='text'
-                        validate={composeValidators(required)}
+                        validate={required}
+                        parse={convertToCaptilize}
                         render={({ input, meta }) => (
                           <TextInput
                             {...input}
@@ -117,9 +103,10 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                     </div>
                     <div className={`col-12 col-lg-3 col-md-6 ${isFirstChild ? '' : 'mt-1dot5'}`}>
                       <Field
-                        name={`${name}.lastName`}
+                        name={`${name}.last_name`}
                         type='text'
-                        validate={composeValidators(required)}
+                        validate={required}
+                        parse={convertToCaptilize}
                         render={({ input, meta }) => (
                           <TextInput
                             {...input}
@@ -131,11 +118,24 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         )}
                       />
                     </div>
+                    <div className='col-12 col-lg-3 col-md-6'>
+                      <Field
+                        name={`${name}.gender`}
+                        render={(props) => (
+                          <Radio
+                            {...props}
+                            errorLabel='gender'
+                            fieldLabel='Gender'
+                            options={APPCONSTANTS.GENDER_OPTIONS}
+                          />
+                        )}
+                      />
+                    </div>
                     <div className='col-lg-3 col-12 col-md-6'>
                       <Field
-                        name={`${name}.phoneNumber`}
+                        name={`${name}.phone_number`}
                         type='text'
-                        validate={composeValidators(required)}
+                        validate={required}
                         parse={convertToNumber}
                         render={({ input, meta }) => (
                           <TextInput
@@ -148,19 +148,20 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         )}
                       />
                     </div>
-                    <div className='col-lg-3 col-12 col-md-6'>
+                    <div className='col-lg-6 col-12 col-md-12'>
                       <Field
                         name={`${name}.address`}
                         type='text'
-                        placeholder='Enter Address'
-                        render={(input) => <TextInput {...input} label='Address' />}
+                        render={({ input }) => (
+                          <TextInput {...input} label='Address' required={false} placeholder='Enter Address' />
+                        )}
                       />
                     </div>
                     <div className='col-lg-3 col-12 col-md-6'>
                       <Field
                         name={`${name}.timezone`}
                         type='text'
-                        validate={composeValidators(required)}
+                        validate={required}
                         render={({ input, meta }) => (
                           <SelectInput
                             {...(input as any)}
@@ -169,7 +170,6 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                             labelKey='description'
                             valueKey='_id'
                             options={timezoneList}
-                            loadingOptions={isTmezoneListLoading}
                             error={(meta.touched && meta.error) || undefined}
                           />
                         )}
@@ -177,8 +177,9 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                     </div>
                     <div className='col-12 col-lg-3 col-md-6 '>
                       <Field
-                        name={`${name}.viewReports`}
+                        name={`${name}.view_reports`}
                         validate={required}
+                        required={true}
                         render={(props) => (
                           <Radio
                             {...props}
@@ -189,45 +190,31 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         )}
                       />
                     </div>
-                    <div className='col-12 col-lg-6 col-md-9'>
-                      <Field
-                        name={`${name}.gender`}
-                        validate={required}
-                        render={(props) => (
-                          <Radio
-                            {...props}
-                            errorLabel='gender'
-                            fieldLabel='Gender'
-                            options={APPCONSTANTS.GENDER_OPTIONS}
-                          />
-                        )}
-                      />
-                    </div>
                     <div>
                       {isLastChild ? (
                         <div
-                          className={`theme-text ${styles.addAdmin}`}
+                          className={`theme-text ${styles.addIcon}`}
                           onClick={() => fields.push({ ...initialValue[0] })}
                         >
                           +
                         </div>
                       ) : (
                         <img
-                          className={styles.removeAdmin}
+                          className={styles.removeIcon}
                           src={BinIcon}
                           alt='removeForm'
                           onClick={() => fields.remove(index)}
                         />
                       )}
                       <img
-                        className={styles.resetAdmin}
+                        className={styles.resetIcon}
                         src={ResetIcon}
                         alt='resetForm'
                         onClick={() => resetAdminForm(fields, index)}
                       />
                     </div>
                   </div>
-                  {isLastChild ? null : <div className={styles.divider} />}
+                  {isLastChild ? null : <div className='divider' />}
                 </div>
               </span>
             );

@@ -76,8 +76,8 @@ const APPCONSTANTS = {
   OPERATING_UNIT_DELETE_CONFIRMATION: 'Are you sure want to delete the operating unit?',
   OPERATING_UNIT_DELETE_TITLE: 'Delete Operating Unit',
   GENDER_OPTIONS: [
-    { value: 'Male', label: 'Male' },
-    { value: 'Female', label: 'Female' },
+    { value: 'Male', label: 'M' },
+    { value: 'Female', label: 'F' },
     { value: 'Other', label: 'Other' }
   ],
   REGION_DEACTIVATE_SUCCESS: 'Region deactivated successfully.',
@@ -96,7 +96,9 @@ const APPCONSTANTS = {
     { value: 'Yes', label: 'Yes' },
     { value: 'No', label: 'No' }
   ],
-  FORM_ID: 'formId'
+  FORM_ID: 'formId',
+  SUPER_ADMIN_CREATE_SUCCESS: 'Super admin added successfully.',
+  SUPER_ADMIN_CREATE_FAIL: 'Unable to add super admin. Please try after sometime'
 };
 
 export default APPCONSTANTS;
