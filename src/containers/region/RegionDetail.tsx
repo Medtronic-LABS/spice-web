@@ -36,6 +36,7 @@ import SelectInput from '../../components/formFields/SelectInput';
 import TextAreaInput from '../../components/formFields/TextAreaInput';
 import InfoIcon from '../../assets/images/Info-blue.svg';
 import { PROTECTED_ROUTES } from '../../constants/route';
+import ERRORS from '../../constants/error';
 
 interface IMatchParams {
   regionId: string;
@@ -96,7 +97,7 @@ interface IRegionDetailState {
   isOpenRegionModal: boolean;
   adminInitialValues: IRegionAdmin;
   isAdd: boolean;
-  isOpenDeactivaModal: boolean;
+  isOpenDeactivateModal: boolean;
 }
 
 type Props = IMatchProps & IDispatchProps & IStateProps;
@@ -113,7 +114,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
       isOpenRegionModal: false,
       adminInitialValues: {} as IRegionAdmin,
       isAdd: false,
-      isOpenDeactivaModal: false
+      isOpenDeactivateModal: false
     };
   }
 
@@ -123,7 +124,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
 
   public render() {
     const { loading, timezoneList, detail } = this.props;
-    const { isOpenAdminModal, adminInitialValues, isOpenRegionModal, isAdd, isOpenDeactivaModal } = this.state;
+    const { isOpenAdminModal, adminInitialValues, isOpenRegionModal, isAdd, isOpenDeactivateModal } = this.state;
     return (
       <div className='row g-dot625'>
         {loading && <Loader />}
@@ -213,18 +214,18 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
         </Modal>
         <Modal
           show={isOpenRegionModal}
-          title={isOpenDeactivaModal ? 'Deactivate Region' : 'Edit Region Details'}
+          title={isOpenDeactivateModal ? 'Deactivate Region' : 'Edit Region Details'}
           cancelText='Cancel'
-          submitText={isOpenDeactivaModal ? 'Confirm Deactivation' : 'Submit'}
+          submitText={isOpenDeactivateModal ? 'Confirm Deactivation' : 'Submit'}
           handleCancel={this.handleCancelClick}
-          handleFormSubmit={!isOpenDeactivaModal ? this.handleRegionFormSubmit : this.handleDeactivate}
-          initialValues={!isOpenDeactivaModal ? { region: detail } : {}}
+          handleFormSubmit={!isOpenDeactivateModal ? this.handleRegionFormSubmit : this.handleDeactivate}
+          initialValues={!isOpenDeactivateModal ? { region: detail } : {}}
           /* Need to enable for region deactivate option */
-          // dangerText={!isOpenDeactivaModal ? 'Deactivate Region' : ''}
+          // dangerText={!isOpenDeactivateModal ? 'Deactivate Region' : ''}
           // handleDeactivate={this.showDeactivateModal}
-          // isDeactivateModal={isOpenDeactivaModal}
+          // isDeactivateModal={isOpenDeactivateModal}
         >
-          {isOpenDeactivaModal ? (
+          {isOpenDeactivateModal ? (
             <div className='row gx-1dot25'>
               <div className='col-sm-6 col-12'>
                 <Field
@@ -339,7 +340,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
       isOpenAdminModal: false,
       isOpenRegionModal: false,
       adminInitialValues: {} as IRegionAdmin,
-      isOpenDeactivaModal: false
+      isOpenDeactivateModal: false
     });
   };
 
@@ -401,8 +402,12 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_UPDATE_SUCCESS);
         this.handleCancelClick();
       },
-      failureCb: () => {
-        toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_UPDATE_FAIL);
+      failureCb: (e) => {
+        if (e.message === ERRORS.NETWORK_ERROR.message) {
+          toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+        } else {
+          toastCenter.error(APPCONSTANTS.OOPS, e?.message || APPCONSTANTS.REGION_UPDATE_FAIL);
+        }
       }
     });
   };
@@ -429,7 +434,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
    * Handler to show the region deactivate modal
    */
   private showDeactivateModal = () => {
-    this.setState({ isOpenDeactivaModal: true });
+    this.setState({ isOpenDeactivateModal: true });
   };
 
   private handleDeactivate = (values: object | undefined) => {

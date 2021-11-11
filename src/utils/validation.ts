@@ -76,3 +76,24 @@ export function convertToNumber(value: string): string {
 export function convertToCaptilize(value: string) {
   return value && value.trim() ? value.charAt(0).toUpperCase() + value.slice(1) : '';
 }
+
+/**
+ * To check value contains only character
+ * @param value input value
+ */
+export function validateText(value: string) {
+  const regex = /^[a-zA-Z ]+$/;
+  return regex.test(value) ? '' : 'Please enter a valid ';
+}
+
+/**
+ * Validates the minimum length of characters to enter.
+ * @param min Text to verify minimum length
+ */
+export function minLength(min: number) {
+  return (value: any) => {
+    if (value && value.length < min) {
+      return 'Please enter a valid';
+    }
+  };
+}

@@ -8,7 +8,9 @@ import {
   convertToNumber,
   maxLength,
   required,
-  validateEmail
+  validateEmail,
+  validateText,
+  minLength
 } from '../../utils/validation';
 
 /**
@@ -22,8 +24,8 @@ const RegionForm = (): React.ReactElement => {
         <Field
           name='region.name'
           type='text'
-          validate={required}
-          parse={convertToCaptilize}
+          validate={composeValidators(required, validateText, minLength(2))}
+          format={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput {...input} label='Name' errorLabel='name' error={(meta.touched && meta.error) || undefined} />
           )}
