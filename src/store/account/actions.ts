@@ -7,7 +7,14 @@ import {
   ICreateAccountRequestPayload,
   ICreateAccountRequest,
   ICreateAccountSuccess,
-  ICreateAccountFailure
+  ICreateAccountFailure,
+  IAccountAdmin,
+  IFetchAccountDetailReq,
+  IFetchAccountDetailReqPayload,
+  ISearchAccountAdminSuccess,
+  IAccount,
+  IFetchAccountDetailSuccess,
+  IFetchAccountDetailFail
 } from './types';
 
 export const fetchAccountsRequest = ({
@@ -41,6 +48,26 @@ export const fetchAccountsSuccess = (payload: IFetchAccountsSuccessPayload): IFe
 
 export const fetchAccountsFailure = (error: Error): IFetchAccountsFailure => ({
   type: ACCOUNT_TYPES.FETCH_ACCOUNTS_FAILURE,
+  error
+});
+
+export const searchUserSuccess = (payload: IAccountAdmin[]): ISearchAccountAdminSuccess => ({
+  type: ACCOUNT_TYPES.SEACRH_ACCOUNT_USER_SUCCESS,
+  payload
+});
+
+export const fetchAccountDetailReq = (payload: IFetchAccountDetailReqPayload): IFetchAccountDetailReq => ({
+  type: ACCOUNT_TYPES.FETCH_ACCOUNT_DETAIL_REQUEST,
+  payload
+});
+
+export const fetchAccountDetailSuccess = (payload: IAccount): IFetchAccountDetailSuccess => ({
+  type: ACCOUNT_TYPES.FETCH_ACCOUNT_DETAIL_SUCCESS,
+  payload
+});
+
+export const fetchAccountDetailFail = (error: Error): IFetchAccountDetailFail => ({
+  type: ACCOUNT_TYPES.FETCH_ACCOUNT_DETAIL_FAILURE,
   error
 });
 

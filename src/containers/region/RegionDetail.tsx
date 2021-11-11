@@ -340,7 +340,8 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
       isOpenAdminModal: false,
       isOpenRegionModal: false,
       adminInitialValues: {} as IRegionAdmin,
-      isOpenDeactivateModal: false
+      isOpenDeactivateModal: false,
+      isAdd: false
     });
   };
 
@@ -378,12 +379,12 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
       this.props.updateRegionAdmin({
         data: values,
         successCb: () => {
-          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_UPDATE_SUCCESS);
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_ADMIN_UPDATE_SUCCESS);
           this.handleCancelClick();
           this.getRegionDetail();
         },
         failureCb: () => {
-          toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_UPDATE_FAIL);
+          toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_ADMIN_UPDATE_FAIL);
         }
       });
     }

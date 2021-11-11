@@ -1,7 +1,7 @@
 import { FormApi, Tools } from 'final-form';
 import React from 'react';
 import { History } from 'history';
-import { Link } from 'react-router-dom';
+import { Link, RouteComponentProps } from 'react-router-dom';
 import { Form, FormRenderProps } from 'react-final-form';
 import arrayMutators from 'final-form-arrays';
 import { Dispatch } from 'redux';
@@ -38,7 +38,6 @@ export interface IAccountFormValues {
 
 interface IRouteProps {
   history: History;
-  formDataId: string;
 }
 
 interface IDispatchProps {
@@ -49,6 +48,7 @@ interface IStateProps {
   loading: boolean;
 }
 
+interface IRouteProps extends RouteComponentProps<{ regionId: string; tenantId: string }> {}
 type Props = IStateProps & IDispatchProps & IRouteProps;
 
 /**
@@ -136,7 +136,11 @@ class CreateAccount extends React.PureComponent<Props> {
    * Handler for form cancel
    */
   private onCancel = () => {
-    this.props.history.push(PROTECTED_ROUTES.regionLanding);
+    this.props.history.push(
+      PROTECTED_ROUTES.accountByRegion
+        .replace(':regionId', this.props.match.params.regionId)
+        .replace(':tenantId', this.props.match.params.tenantId)
+    );
   };
 
   /**
@@ -144,14 +148,18 @@ class CreateAccount extends React.PureComponent<Props> {
    * @param values
    */
   private onSubmit = ({ account, accountAdmins }: IAccountFormValues) => {
+    const { regionId, tenantId } = this.props.match.params;
+
     const data = {
       name: account.name,
       phone_number: account.phoneNumber,
       country_code: account.countryCode,
       email: account.email,
-      is_restriction: account.isRestrict,
-      num_of_users: account.max_number_of_users,
+      is_users_restricted: account.isRestrict === 'Yes' ? true : false,
+      max_no_of_users: account.max_number_of_users ? Number(account.max_number_of_users) : 0,
       workfolws: account.workflow,
+      country: regionId,
+      parent_organization_id: tenantId,
       users: accountAdmins.map((accountAdmin) => ({
         first_name: accountAdmin.firstName,
         last_name: accountAdmin.lastName,
@@ -162,16 +170,20 @@ class CreateAccount extends React.PureComponent<Props> {
         timezone: accountAdmin.timezone._id,
         address: accountAdmin.address,
         gender: accountAdmin.gender,
-        country: this.props.formDataId
+        country: regionId
       }))
     };
     this.props.createAccountRequest({
       data,
       successCb: () => {
-        this.props.history.push(PROTECTED_ROUTES.regionLanding);
+        this.props.history.push(
+          PROTECTED_ROUTES.accountByRegion
+            .replace(':regionId', this.props.match.params.regionId)
+            .replace(':tenantId', this.props.match.params.tenantId)
+        );
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_CREATION_SUCCESS);
       },
-      failureCb: (e: { message: string | undefined }) => {
+      failureCb: (e) => {
         if (e.message === ERRORS.NETWORK_ERROR.message) {
           toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
         } else {

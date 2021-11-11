@@ -99,7 +99,14 @@ const APPCONSTANTS = {
   ],
   FORM_ID: 'formId',
   SUPER_ADMIN_CREATE_SUCCESS: 'Super admin added successfully.',
-  SUPER_ADMIN_CREATE_FAIL: 'Unable to add super admin. Please try after sometime'
+  SUPER_ADMIN_CREATE_FAIL: 'Unable to add super admin. Please try after sometime',
+  REGION_ID: 'id',
+  ACC_ID: 'accId',
+  ACCOUNT_ADMIN_DELETE_CONFIRMATION: 'Are you sure want to delete account admin?',
+  ACCOUNT_ADMIN_DELETE_TITLE: 'Delete Account Admin',
+  ACCOUNT_DETAIL_FETCH_ERROR: 'Unable to load account summary. Please try after sometime.',
+  REGION_ADMIN_UPDATE_SUCCESS: 'Region admin updated successfully.',
+  REGION_ADMIN_UPDATE_FAIL: 'Unable to update region admin. Please try after sometime'
 };
 
 export default APPCONSTANTS;

@@ -1,13 +1,30 @@
 import * as ACTION_TYPES from './actionTypes';
+import { ITimezone } from '../user/types';
 
-interface IAccount {
-  name: string;
+export interface IAccount {
   _id: string;
+  users: IAccountAdmin[];
+  name: string;
+  country_code: string;
+  is_users_restricted: boolean;
+  max_no_of_users: string;
+  email: string;
+  phone_number: string;
   tenant_id: string;
 }
-
+export interface IAccountDetail {
+  _id: string;
+  users: IAccountAdmin[];
+  name: string;
+  country_code: string;
+  is_users_restricted: boolean;
+  max_no_of_users: string;
+  email: string;
+  phone_number: string;
+  tenant_id: string;
+}
 export interface IAccountState {
-  account?: IAccount;
+  account: IAccount;
   loading: boolean;
   accounts: IAccount[];
   total: number;
@@ -18,14 +35,24 @@ export interface IFetchAccountsSuccessPayload {
   accounts: IAccount[];
   total: number;
 }
+export interface IFetchAccountDetailSuccess {
+  type: typeof ACTION_TYPES.FETCH_ACCOUNT_DETAIL_SUCCESS;
+  payload: IAccount;
+}
+
+export interface IFetchAccountDetailFail {
+  type: typeof ACTION_TYPES.FETCH_ACCOUNT_DETAIL_FAILURE;
+  error: Error;
+}
 
 export interface IAccountPayload {
   name: string;
   phone_number: string;
   country_code: string;
   email: string;
-  is_restriction: string;
-  num_of_users: number;
+  is_users_restricted: boolean;
+  max_no_of_users: number;
+  parent_organization_id: string;
   workfolws: string[];
   users: Array<{
     first_name: string;
@@ -72,15 +99,39 @@ export interface ICreateAccountRequestPayload {
   successCb: () => void;
   failureCb: (error: Error) => void;
 }
-export interface ICreateAccountFailurePayload {
-  error: string;
-}
 export interface ICreateAccountSuccess {
   type: typeof ACTION_TYPES.CREATE_ACCOUNT_SUCCESS;
 }
 export interface ICreateAccountFailure {
   type: typeof ACTION_TYPES.CREATE_ACCOUNT_FAILURE;
   error: Error;
+}
+export interface IAccountAdmin {
+  _id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone_number: number;
+  address: string;
+  username: string;
+  gender: string;
+  country_code: string;
+  timezone: ITimezone | string;
+  country?: string;
+}
+export interface IFetchAccountDetailReqPayload {
+  tenantId: string;
+  _id: string;
+  searchParams?: string;
+  failureCb: (error: Error) => void;
+}
+export interface IFetchAccountDetailReq {
+  type: typeof ACTION_TYPES.FETCH_ACCOUNT_DETAIL_REQUEST;
+  payload: IFetchAccountDetailReqPayload;
+}
+export interface ISearchAccountAdminSuccess {
+  type: typeof ACTION_TYPES.SEACRH_ACCOUNT_USER_SUCCESS;
+  payload: IAccountAdmin[];
 }
 
 export type AccountActions =
@@ -89,4 +140,8 @@ export type AccountActions =
   | IFetchAccountsFailure
   | ICreateAccountSuccess
   | ICreateAccountRequest
-  | ICreateAccountFailure;
+  | ICreateAccountFailure
+  | IFetchAccountDetailReq
+  | ISearchAccountAdminSuccess
+  | IFetchAccountDetailSuccess
+  | IFetchAccountDetailFail;

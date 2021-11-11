@@ -17,10 +17,17 @@ export const fetchAccounts = (tenantId: string, skip: number, limit: number | nu
 export const createAccount = (data: IAccountPayload) => {
   const bodyFormData = new FormData();
   bodyFormData.append('data', JSON.stringify(data));
-  axios({
+  return axios({
     method: 'POST',
     url: '/account/create',
     data: bodyFormData,
     headers: { 'Content-Type': 'multipart/form-data' }
   });
 };
+
+export const fetchAccountDetails = (data: { tenant_id: string; _id: string }) =>
+  axios({
+    method: 'POST',
+    url: '/account/details',
+    data
+  });

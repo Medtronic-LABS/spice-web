@@ -42,3 +42,11 @@ $no-data-message-border-color: #b1b3b3;
     }
   }
 }
+.title {
+  color: $field-label-color;
+  font-size: 0.875rem;
+}
+.value {
+  color: var(--primary-title-text-color);
+  font-size: 1rem;
+}

@@ -6,7 +6,13 @@ const initialState: IAccountState = {
   account: {
     name: '',
     _id: '',
-    tenant_id: ''
+    tenant_id: '',
+    country_code: '',
+    is_users_restricted: false,
+    max_no_of_users: '',
+    phone_number: '',
+    email: '',
+    users: []
   },
   accounts: [],
   total: 0,
@@ -51,6 +57,30 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
         ...state,
         loading: false,
         error: action.error
+      };
+    case ACCOUNT_TYPES.FETCH_ACCOUNT_DETAIL_FAILURE:
+      return {
+        ...state,
+        loading: false,
+        error: action.error,
+        account: initialState.account
+      };
+    case ACCOUNT_TYPES.FETCH_ACCOUNT_DETAIL_SUCCESS:
+      return {
+        ...state,
+        account: action.payload,
+        loading: false
+      };
+    case ACCOUNT_TYPES.SEACRH_ACCOUNT_USER_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        account: { ...state.account, users: action.payload }
+      };
+    case ACCOUNT_TYPES.FETCH_ACCOUNT_DETAIL_REQUEST:
+      return {
+        ...state,
+        loading: true
       };
     default:
       return {

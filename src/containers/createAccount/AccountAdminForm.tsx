@@ -6,7 +6,13 @@ import { useSelector } from 'react-redux';
 
 import { IAccountFormValues } from './CreateAccount';
 import TextInput from '../../components/formFields/TextInput';
-import { composeValidators, convertToNumber, maxLength, required, validateEmail } from '../../utils/validation';
+import {
+  composeValidators,
+  convertToNumber,
+  required,
+  validateEmail,
+  convertToCaptilize
+} from '../../utils/validation';
 import BinIcon from '../../assets/images/bin.svg';
 import ResetIcon from '../../assets/images/reset.svg';
 import Radio from '../../components/formFields/Radio';
@@ -95,6 +101,7 @@ const AccountAdminForm = ({ form }: IAccountAdminFormProps): React.ReactElement 
                       name={`${name}.firstName`}
                       type='text'
                       validate={required}
+                      format={convertToCaptilize}
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
@@ -110,6 +117,7 @@ const AccountAdminForm = ({ form }: IAccountAdminFormProps): React.ReactElement 
                       name={`${name}.lastName`}
                       type='text'
                       validate={required}
+                      format={convertToCaptilize}
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
@@ -135,23 +143,6 @@ const AccountAdminForm = ({ form }: IAccountAdminFormProps): React.ReactElement 
                   </div>
                   <div className='col-sm-6 col-12'>
                     <Field
-                      name={`${name}.countryCode`}
-                      validate={composeValidators(required, maxLength(4))}
-                      parse={convertToNumber}
-                      render={({ meta, input }) => {
-                        return (
-                          <TextInput
-                            {...(input as any)}
-                            label='Country Code'
-                            error={(meta.touched && meta.error) || undefined}
-                            errorLabel='country code'
-                          />
-                        );
-                      }}
-                    />
-                  </div>
-                  <div className='col-sm-6 col-12'>
-                    <Field
                       name={`${name}.phoneNumber`}
                       type='text'
                       validate={required}
@@ -161,21 +152,6 @@ const AccountAdminForm = ({ form }: IAccountAdminFormProps): React.ReactElement 
                           {...input}
                           label='Phone Number'
                           errorLabel='phone number'
-                          error={(meta.touched && meta.error) || undefined}
-                        />
-                      )}
-                    />
-                  </div>
-                  <div className='col-12'>
-                    <Field
-                      name={`${name}.address`}
-                      type='text'
-                      render={({ input, meta }) => (
-                        <TextInput
-                          {...input}
-                          required={false}
-                          label='Address'
-                          errorLabel='address'
                           error={(meta.touched && meta.error) || undefined}
                         />
                       )}
@@ -195,6 +171,21 @@ const AccountAdminForm = ({ form }: IAccountAdminFormProps): React.ReactElement 
                           valueKey='_id'
                           options={timezoneList}
                           loadingOptions={isTmezoneListLoading}
+                          error={(meta.touched && meta.error) || undefined}
+                        />
+                      )}
+                    />
+                  </div>
+                  <div className='col-12'>
+                    <Field
+                      name={`${name}.address`}
+                      type='text'
+                      render={({ input, meta }) => (
+                        <TextInput
+                          {...input}
+                          required={false}
+                          label='Address'
+                          errorLabel='address'
                           error={(meta.touched && meta.error) || undefined}
                         />
                       )}

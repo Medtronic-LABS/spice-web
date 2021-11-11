@@ -24,9 +24,19 @@ export interface ISummaryCardProps {
   disableImg?: boolean;
   titleClassName?: string;
   formId?: string;
+  _id?: string;
 }
 
-const SummaryCard = ({ data, title = '', img, detailRoute, disableImg, titleClassName, formId }: ISummaryCardProps) => {
+const SummaryCard = ({
+  data,
+  title = '',
+  img,
+  detailRoute,
+  disableImg,
+  titleClassName,
+  _id,
+  formId
+}: ISummaryCardProps) => {
   const history = useHistory();
 
   // TODO: Need to implement animation
@@ -41,6 +51,7 @@ const SummaryCard = ({ data, title = '', img, detailRoute, disableImg, titleClas
   // }, []);
 
   const handleNavigation = () => {
+    sessionStorageServices.setItem(APPCONSTANTS.REGION_ID, _id);
     sessionStorageServices.setItem(APPCONSTANTS.FORM_ID, formId);
     history.push({ pathname: detailRoute });
   };

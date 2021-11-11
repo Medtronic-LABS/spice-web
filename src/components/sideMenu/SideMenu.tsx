@@ -40,13 +40,12 @@ const regionRoutes = [
     label: 'Account/s',
     route: PROTECTED_ROUTES.accountByRegion,
     collapsible: true,
-    disabled: true
+    disabled: false
   },
   {
     label: 'Account Admin/s',
     route: PROTECTED_ROUTES.accountAdminByRegion,
-    collapsible: true,
-    disabled: true
+    collapsible: true
   },
   {
     label: 'Operating Unit/s',
@@ -101,9 +100,9 @@ const accountRoutes = [
     route: PROTECTED_ROUTES.ouAdminByAccount,
     disabled: true
   },
-  { label: 'Site/s', route: PROTECTED_ROUTES.siteByAccount, disabled: true },
-  { label: 'User/s', route: PROTECTED_ROUTES.userByAccount, disabled: true },
-  { label: 'Group/s', route: PROTECTED_ROUTES.groupByAccount, disabled: true }
+  { label: 'Site/s', route: PROTECTED_ROUTES.siteByAccount, disabled: true, collapsible: true },
+  { label: 'User/s', route: PROTECTED_ROUTES.userByAccount, disabled: true, collapsible: true },
+  { label: 'Group/s', route: PROTECTED_ROUTES.groupByAccount, disabled: true, collapsible: true }
 ];
 
 const ouRoutes = [

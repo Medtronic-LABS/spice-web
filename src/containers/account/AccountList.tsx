@@ -15,9 +15,11 @@ import {
 } from '../../store/account/selectors';
 import Loader from '../../components/loader/Loader';
 import ERRORS from '../../constants/error';
+import { PROTECTED_ROUTES } from '../../constants/route';
 
 interface IMatchParams {
   regionId: string;
+  tenantId: string;
 }
 
 interface IMatchProps extends RouteComponentProps<IMatchParams> {}
@@ -32,13 +34,12 @@ const AccountList = (props: IMatchProps): React.ReactElement => {
   const dispatch = useDispatch();
   const loading = useSelector(getAccountsLoadingSelector);
   const accountList = useSelector(getAccountsSelector);
-
   const accountsCount = useSelector(getAccountsCountSelector);
 
   useEffect(() => {
     dispatch(
       fetchAccountsRequest({
-        tenantId: props.match.params.regionId,
+        tenantId: props.match.params.tenantId,
         skip: 0,
         limit: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
         failureCb: (e) => {
@@ -50,12 +51,12 @@ const AccountList = (props: IMatchProps): React.ReactElement => {
         }
       })
     );
-  }, [dispatch, props.match.params.regionId]);
+  }, [dispatch, props.match.params.tenantId]);
 
   const handleSearch = (search: string) => {
     dispatch(
       fetchAccountsRequest({
-        tenantId: props.match.params.regionId,
+        tenantId: props.match.params.tenantId,
         skip: 0,
         limit: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
         search,
@@ -67,7 +68,11 @@ const AccountList = (props: IMatchProps): React.ReactElement => {
   };
 
   const openAddModal = () => {
-    // To-Do need to add modal
+    props.history.push(
+      PROTECTED_ROUTES.createAccountByRegion
+        .replace(':regionId', props.match.params.regionId)
+        .replace(':tenantId', props.match.params.tenantId)
+    );
   };
 
   const handlePage = (pageNo: number, rowPerPage: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
@@ -75,7 +80,7 @@ const AccountList = (props: IMatchProps): React.ReactElement => {
     setrowsPerPage(rowPerPage);
     dispatch(
       fetchAccountsRequest({
-        tenantId: props.match.params.regionId,
+        tenantId: props.match.params.tenantId,
         skip: (pageNo - 1) * rowPerPage,
         limit: rowPerPage,
         failureCb: (e) => {
@@ -86,6 +91,12 @@ const AccountList = (props: IMatchProps): React.ReactElement => {
           }
         }
       })
+    );
+  };
+
+  const handleRowClick = (data: any) => {
+    props.history.push(
+      PROTECTED_ROUTES.accountSummary.replace(':accountId', data._id).replace(':tenantId', data.tenant_id)
     );
   };
 
@@ -112,17 +123,24 @@ const AccountList = (props: IMatchProps): React.ReactElement => {
               { id: 2, name: 'email', label: 'Email ID', width: '220px' },
               {
                 id: 3,
-                name: 'address',
-                label: 'Address',
-                width: '140px'
+                name: 'max_no_of_users',
+                label: 'NO. OF USERS',
+                width: '120px'
+              },
+              {
+                id: 4,
+                name: 'workflow',
+                label: 'CLINICAL WORKFLOW',
+                width: '220px'
               }
             ]}
             isEdit={true}
             isDelete={true}
-            page={page}
+            page={accountsCount > 10 ? page : 0}
             rowsPerPage={rowsPerPage}
             count={accountsCount}
             handlePageChange={handlePage}
+            handleRowClick={handleRowClick}
           />
         </DetailCard>
       </div>

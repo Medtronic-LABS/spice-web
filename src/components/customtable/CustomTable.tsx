@@ -30,6 +30,7 @@ interface ICustomTableProps {
   order?: number;
   rowsPerPage?: number;
   deleteTitle?: string;
+  handleRowClick?: (data: IAnyObject) => void;
 }
 
 export interface IColumns {
@@ -129,6 +130,12 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
     }
   };
 
+  navigateToDetail = (data: IAnyObject) => {
+    if (this.props.handleRowClick) {
+      this.props.handleRowClick(data);
+    }
+  };
+
   render() {
     const { columnsDef, rowData, isEdit, isDelete, loading, confirmationTitle, deleteTitle, page, rowsPerPage, count } =
       this.props;
@@ -158,7 +165,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
             {rowData.length && !loading ? (
               <>
                 {rowData.map((data: IAnyObject, idx: number) => (
-                  <tr key={idx}>
+                  <tr key={idx} onClick={() => this.navigateToDetail(data)}>
                     {columnsDef &&
                       columnsDef.map((column: IColumns) => (
                         <td key={column.id}>

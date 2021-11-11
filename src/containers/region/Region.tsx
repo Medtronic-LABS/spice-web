@@ -114,6 +114,7 @@ const Region = (): React.ReactElement => {
       regions.map(({ OUcount, sitecount, accountscount, name, _id, form_data_id }) => ({
         title: name,
         detailRoute: PROTECTED_ROUTES.regionSummary.replace(':regionId', form_data_id).replace(':tenantId', _id),
+        _id,
         formId: form_data_id,
         data: [
           {
