@@ -42,7 +42,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
           if (e.message === ERRORS.NETWORK_ERROR.message) {
             toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
           } else {
-            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.REGION_FETCH_ERROR);
+            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.SITE_FETCH_ERROR);
           }
         }
       })

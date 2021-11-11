@@ -11,46 +11,47 @@ export const PROTECTED_ROUTES = {
   account: '/account',
   ouLanding: '/ou',
   site: '/site',
-  createRegion: '/create-region',
-  createAccount: '/create-account',
-  createSuperAdmin: '/create-super-admin',
+  createRegion: '/region/create',
+  createAccountByRegion: '/region/:regionId/:tenantId/account/create',
+  createAccount: '/account/create',
+  createSuperAdmin: '/super-admin/create',
 
-  accountByRegion: '/region/:regionId/account',
+  accountByRegion: '/region/:regionId/:tenantId/account',
 
-  accountAdminByRegion: '/region/:regionId/account-admin',
+  accountAdminByRegion: '/region/:regionId/:tenantId/account-admin',
 
-  ouByRegion: '/region/:regionId/ou',
-  ouByAccount: '/account/:accountId/ou',
+  ouByRegion: '/region/:regionId/:tenantId/ou',
+  ouByAccount: '/account/:accountId/:tenantId/ou',
 
-  ouAdminByRegion: '/region/:regionId/ouAdmin',
-  ouAdminByAccount: '/account/:accountId/ou-admin',
+  ouAdminByRegion: '/region/:regionId/:tenantId/ouAdmin',
+  ouAdminByAccount: '/account/:accountId/:tenantId/ou-admin',
 
-  siteByRegion: '/region/:regionId/site',
-  siteByAccount: '/account/:accountId/site',
-  siteByOu: '/ou/:ouId/site',
+  siteByRegion: '/region/:regionId/:tenantId/site',
+  siteByAccount: '/account/:accountId/:tenantId/site',
+  siteByOu: '/ou/:ouId/:tenantId/site',
 
-  groupByRegion: '/region/:regionId/group',
-  groupByAccount: '/account/:accountId/group',
-  groupByOu: '/ou/:ouId/group',
-  groupBySite: '/site/:siteId/group',
+  groupByRegion: '/region/:regionId/:tenantId/group',
+  groupByAccount: '/account/:accountId/:tenantId/group',
+  groupByOu: '/ou/:ouId/:tenantId/group',
+  groupBySite: '/site/:siteId/:tenantId/group',
 
-  userByRegion: '/region/:regionId/user',
-  userByAccount: '/account/:accountId/user',
-  userByOu: '/ou/:ouId/user',
-  userBySite: '/site/:siteId/user',
+  userByRegion: '/region/:regionId/:tenantId/user',
+  userByAccount: '/account/:accountId/:tenantId/user',
+  userByOu: '/ou/:ouId/:tenantId/user',
+  userBySite: '/site/:siteId/:tenantId/user',
 
-  regionSummary: '/region/:regionId',
-  accountSummary: '/account/:accountId',
-  ouSummary: '/ou/:ouId',
-  siteSummary: '/site/:siteId',
+  regionSummary: '/region/:regionId/:tenantId',
+  accountSummary: '/account/:accountId/:tenantId',
+  ouSummary: '/ou/:ouId/:tenantId',
+  siteSummary: '/site/:siteId/:tenantId',
 
-  workflowByRegion: '/region/:regionId/workflow',
-  workflowByAccount: '/accout/:accountId/workflow',
+  workflowByRegion: '/region/:regionId/:tenantId/workflow',
+  workflowByAccount: '/accout/:accountId/:tenantId/workflow',
 
-  medicationByRegion: '/region/:regionId/medication',
-  createMedication: '/region/:regionId/medication/create',
+  medicationByRegion: '/region/:regionId/:tenantId/medication',
+  createMedication: '/region/:regionId/:tenantId/medication/create',
 
-  labTestByRegion: '/region/:regionId/lab-test',
+  labTestByRegion: '/region/:regionId/:tenantId/lab-test',
 
   superAdmin: '/super-admin'
 };

@@ -3,6 +3,7 @@ import * as ACTION_TYPES from './actionTypes';
 export interface ISite {
   name: string;
   _id: string;
+  tenant_id: string;
 }
 
 export interface ISiteState {

@@ -3,6 +3,7 @@ import * as ACTION_TYPES from './actionTypes';
 export interface IOperatingUnit {
   name: string;
   _id: string;
+  tenant_id: string;
 }
 
 export interface IOperatingUnitSummary {

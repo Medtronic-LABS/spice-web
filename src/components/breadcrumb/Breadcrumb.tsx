@@ -39,28 +39,32 @@ const Breadrumb = () => {
     if (region?.name && showRegion) {
       result.push({
         label: region.name,
-        route: PROTECTED_ROUTES.regionSummary.replace(':regionId', region._id),
+        route: PROTECTED_ROUTES.regionSummary.replace(':regionId', region._id).replace(':tenantId', region.tenant_id),
         active: activeRoute.includes(':regionId')
       });
     }
     if (account?.name && showAccount) {
       result.push({
         label: account.name,
-        route: PROTECTED_ROUTES.accountSummary.replace(':accountId', account._id),
+        route: PROTECTED_ROUTES.accountSummary
+          .replace(':accountId', account._id)
+          .replace(':tenantId', account.tenant_id),
         active: activeRoute.includes(':accountId')
       });
     }
     if (operatingUnit?.name && showOu) {
       result.push({
         label: operatingUnit.name,
-        route: PROTECTED_ROUTES.ouSummary.replace(':ouId', operatingUnit._id),
+        route: PROTECTED_ROUTES.ouSummary
+          .replace(':ouId', operatingUnit._id)
+          .replace(':tenantId', operatingUnit.tenant_id),
         active: activeRoute.includes(':operatingUnitId')
       });
     }
     if (site?.name && showSite) {
       result.push({
         label: site.name,
-        route: PROTECTED_ROUTES.siteSummary.replace(':siteId', site._id),
+        route: PROTECTED_ROUTES.siteSummary.replace(':siteId', site._id).replace(':tenantId', site.tenant_id),
         active: activeRoute.includes(':siteId')
       });
     }
@@ -78,14 +82,9 @@ const Breadrumb = () => {
       <div className='d-inline-flex align-items-center justify-content-center'>
         {sections.length ? (
           sections.map(({ label, route, active }, i) => (
-            <span key={label}>
+            <span key={label} className={active ? 'fs-1dot5 primary-title fw-bold no-pointer-events' : ''}>
               {i ? <span className='mx-dot25'>/</span> : null}
-              <Link
-                to={route}
-                className={`${styles.breadcrumbLink} ${
-                  active ? 'fs-1dot5 primary-title fw-bold no-pointer-events' : ''
-                }`}
-              >
+              <Link to={route} className={`${styles.breadcrumbLink}`}>
                 {label}
               </Link>
             </span>

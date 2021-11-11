@@ -140,32 +140,40 @@ const SideMenu = () => {
     sessionStorageServices.setItem(APPCONSTANTS.IS_SIDEMENU_COLLAPSED, isCollapsed);
   }, [isCollapsed]);
 
-  const regionIdPathParam = useMemo(() => {
+  const { regionId, regionTenantId } = useMemo(() => {
     const matchedRoute = regionRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }));
     if (matchedRoute) {
-      return (matchPath(pathname, { path: matchedRoute.route, exact: true })?.params as any)?.regionId;
+      const params = matchPath(pathname, { path: matchedRoute.route, exact: true })?.params as any;
+      return { regionId: params?.regionId, regionTenantId: params?.tenantId };
     }
+    return {};
   }, [pathname]);
 
-  const siteIdPathParam = useMemo(() => {
+  const { siteId, siteTenantId } = useMemo(() => {
     const matchedRoute = regionRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }));
     if (matchedRoute) {
-      return (matchPath(pathname, { path: matchedRoute.route, exact: true })?.params as any)?.siteId;
+      const params = matchPath(pathname, { path: matchedRoute.route, exact: true })?.params as any;
+      return { siteId: params?.siteId, siteTenantId: params?.tenantId };
     }
+    return {};
   }, [pathname]);
 
-  const accountIdPathParam = useMemo(() => {
+  const { accountId, accountTenantId } = useMemo(() => {
     const matchedRoute = regionRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }));
     if (matchedRoute) {
-      return (matchPath(pathname, { path: matchedRoute.route, exact: true })?.params as any)?.accountId;
+      const params = matchPath(pathname, { path: matchedRoute.route, exact: true })?.params as any;
+      return { accountId: params?.accountId, accountTenantId: params?.tenantId };
     }
+    return {};
   }, [pathname]);
 
-  const ouIdPathParam = useMemo(() => {
+  const { ouId, ouTenantId } = useMemo(() => {
     const matchedRoute = regionRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }));
     if (matchedRoute) {
-      return (matchPath(pathname, { path: matchedRoute.route, exact: true })?.params as any)?.ouId;
+      const params = matchPath(pathname, { path: matchedRoute.route, exact: true })?.params as any;
+      return { ouId: params?.ouId, ouTenantId: params?.tenantId };
     }
+    return {};
   }, [pathname]);
 
   const isSuperAdminDirectRoute = useMemo(
@@ -177,42 +185,49 @@ const SideMenu = () => {
     const collapsibleItems: ISideMenuItem[] = [];
     const nonCollapsibleItems: ISideMenuItem[] = [];
     let choosenRoutes: ISideMenuItem[] = [];
-    let pathParamName: string = '';
-    let pathParam: string = '';
-    if (regionIdPathParam) {
+    const pathParams: Array<[string, string]> = [];
+    if (regionId && regionTenantId) {
       choosenRoutes = [...regionRoutes];
-      pathParamName = ':regionId';
-      pathParam = regionIdPathParam;
+      pathParams.push([':regionId', regionId], [':tenantId', regionTenantId]);
     }
-    if (accountIdPathParam) {
+    if (accountId && accountTenantId) {
       choosenRoutes = [...accountRoutes];
-      pathParamName = ':accountId';
-      pathParam = accountIdPathParam;
+      pathParams.push([':accountId', accountId], [':tenantId', accountTenantId]);
     }
-    if (ouIdPathParam) {
+    if (ouId && ouTenantId) {
       choosenRoutes = [...ouRoutes];
-      pathParamName = ':ouId';
-      pathParam = ouIdPathParam;
+      pathParams.push([':ouId', ouId], [':tenantId', ouTenantId]);
     }
-    if (siteIdPathParam) {
+    if (siteId && siteTenantId) {
       choosenRoutes = [...siteRoutes];
-      pathParamName = ':siteId';
-      pathParam = siteIdPathParam;
+      pathParams.push([':siteId', siteId], [':tenantId', siteTenantId]);
     }
     if (isSuperAdminDirectRoute) {
       choosenRoutes = superAdminRoutes;
     }
     choosenRoutes.forEach((menu: ISideMenuItem) => {
       menu = { ...menu };
-      menu.route = menu.route.replace(pathParamName, pathParam);
+      pathParams.forEach(([paramName, paramValue]) => {
+        menu.route = menu.route.replace(paramName, paramValue);
+      });
       if (menu.collapsible) {
-        collapsibleItems.push({ ...menu });
+        collapsibleItems.push(menu);
       } else {
-        nonCollapsibleItems.push({ ...menu });
+        nonCollapsibleItems.push(menu);
       }
     });
     return [collapsibleItems, nonCollapsibleItems];
-  }, [regionIdPathParam, accountIdPathParam, ouIdPathParam, siteIdPathParam, isSuperAdminDirectRoute]);
+  }, [
+    regionId,
+    regionTenantId,
+    accountId,
+    accountTenantId,
+    siteId,
+    siteTenantId,
+    ouId,
+    ouTenantId,
+    isSuperAdminDirectRoute
+  ]);
 
   return (
     <div className={`${styles.sideMenu} py-dot25`}>

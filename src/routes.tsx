@@ -53,6 +53,12 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
     },
     {
+      path: PROTECTED_ROUTES.siteSummary,
+      exact: true,
+      component: RegionDetail,
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
+    },
+    {
       path: PROTECTED_ROUTES.medicationByRegion,
       exact: true,
       component: MedicationList,
@@ -78,6 +84,12 @@ const protectedRoutes: IProtectedRoute[] = (() => {
     },
     {
       path: PROTECTED_ROUTES.createAccount,
+      exact: true,
+      component: CreateAccount,
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
+    },
+    {
+      path: PROTECTED_ROUTES.createAccountByRegion,
       exact: true,
       component: CreateAccount,
       authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
