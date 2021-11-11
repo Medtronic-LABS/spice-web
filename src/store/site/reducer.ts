@@ -28,8 +28,8 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
       return {
         ...state,
         loading: false,
-        total: action.payload.total,
-        siteList: action.payload.sites
+        total: action.payload.total || 0,
+        siteList: action.payload.sites || []
       };
     case SITE_ACTION_TYPES.FETCH_SITE_LIST_REQUEST:
       return {

@@ -74,6 +74,13 @@ const APPCONSTANTS = {
   REGION_ADMIN_DELETE_TITLE: 'Delete Region Admin',
   SITE_LIST_DELETE_CONFIRMATION: 'Are you sure want to delete the site?',
   SITE_LIST_DELETE_TITLE: 'Delete The Site',
+  SITE_TYPE: [
+    { value: 'clinic', label: 'Clinic' },
+    { value: 'pharmacy', label: 'Pharmacy' },
+    { value: 'community', label: 'Community' },
+    { value: 'workplace', label: 'Workplace' },
+    { value: 'other', label: 'Other' }
+  ],
   OPERATING_UNIT_DELETE_CONFIRMATION: 'Are you sure want to delete the operating unit?',
   OPERATING_UNIT_DELETE_TITLE: 'Delete Operating Unit',
   GENDER_OPTIONS: [

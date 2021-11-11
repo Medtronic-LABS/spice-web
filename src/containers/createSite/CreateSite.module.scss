@@ -1,0 +1,11 @@
+@import '../../styles/variables';
+
+$divider-background-color: rgba(#b1b3b3, 0.5);
+
+.createSiteContainer {
+  background-color: $primary-background;
+  min-height: 100%;
+  .createSiteWrapper {
+    max-width: $main-content-max-width;
+  }
+}

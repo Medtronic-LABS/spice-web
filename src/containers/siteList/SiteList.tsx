@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
+import { useHistory } from 'react-router';
 
 import ERRORS from '../../constants/error';
 import APPCONSTANTS from '../../constants/appConstants';
@@ -11,9 +12,11 @@ import { ISiteList } from '../../store/site/types';
 import { fetchSiteListRequest } from '../../store/site/actions';
 import toastCenter from '../../utils/toastCenter';
 import Loader from '../../components/loader/Loader';
+import { PROTECTED_ROUTES } from '../../constants/route';
 
 interface IMatchParams {
   regionId: string;
+  tenantId: string;
 }
 
 const SiteList = (props: IMatchParams): React.ReactElement => {
@@ -24,17 +27,18 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
   });
 
   const dispatch = useDispatch();
+  const histroy = useHistory();
 
   const sites = useSelector(getSiteListSelector);
   const loading = useSelector(getSiteListLoadingSelector);
   const siteCount = useSelector(getSiteListTotalSelector);
 
-  const { regionId } = useParams<IMatchParams>();
+  const { regionId, tenantId } = useParams<IMatchParams>();
 
   useEffect(() => {
     dispatch(
       fetchSiteListRequest({
-        tenantId: regionId,
+        tenantId,
         skip: (listParams.page - 1) * listParams.rowsPerPage,
         limit: listParams.rowsPerPage,
         search: listParams.searchTerm,
@@ -47,7 +51,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
         }
       })
     );
-  }, [dispatch, regionId, listParams]);
+  }, [listParams, tenantId, dispatch]);
 
   const handleSearch = (searchString: string) => {
     setListReqParams((prevstate) => {
@@ -71,9 +75,13 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
     });
   };
 
-  const openAddModal = () => {
-    // To-Do edit site data
+  const openCreateSite = () => {
+    const url = PROTECTED_ROUTES.createSite;
+    let createSiteURL = url.replace(':tenantId', tenantId);
+    createSiteURL = createSiteURL.replace(':regionId', regionId);
+    histroy.push(createSiteURL);
   };
+
   const handleSiteDelete = () => {
     // To-Do delete site data
   };
@@ -90,7 +98,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
           header='Sites'
           isSearch={true}
           onSearch={handleSearch}
-          onButtonClick={openAddModal}
+          onButtonClick={openCreateSite}
         >
           <CustomTable
             rowData={sites}

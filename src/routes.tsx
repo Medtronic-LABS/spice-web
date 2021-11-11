@@ -16,6 +16,7 @@ import OperatingUnitDashboard from './containers/operatingUnit/OperatingUnitDash
 import AccountList from './containers/account/AccountList';
 import AddMedication from './containers/medication/AddMedication';
 import CreateAccount from './containers/createAccount/CreateAccount';
+import CreateSite from './containers/createSite/CreateSite';
 import SiteList from './containers/siteList/SiteList';
 import SuperAdmin from './containers/superAdmin/SuperAdmin';
 import OperatingUnitSummary from './containers/operatingUnit/OperatingUnitSummary';
@@ -101,6 +102,18 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       exact: true,
       component: CreateSuperAdmin,
       authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
+    },
+    {
+      path: PROTECTED_ROUTES.createSite,
+      exact: true,
+      component: CreateSite,
+      authorisedRoles: [
+        SUPER_USER.role,
+        SUPER_ADMIN.role,
+        REGION_ADMIN.role,
+        ACCOUNT_ADMIN.role,
+        OPERATING_UNIT_ADMIN.role
+      ]
     },
     {
       path: PROTECTED_ROUTES.siteByRegion,
