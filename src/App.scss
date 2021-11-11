@@ -121,6 +121,10 @@ a,
   min-width: 0;
 }
 
+.mw-33 {
+  min-width: 33.33%;
+}
+
 .pointer {
   cursor: pointer;
 }
@@ -156,6 +160,10 @@ a,
 
 .shake {
   animation: shake 0.5s;
+}
+
+.charcoal-grey-text {
+  color: $charcoal-grey;
 }
 
 @keyframes shake {

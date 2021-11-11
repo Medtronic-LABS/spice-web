@@ -12,6 +12,7 @@ interface IDetailCardProps {
   onSearch?: (searchStr: string) => void;
   isSearch?: boolean;
   onButtonClick: () => void;
+  className?: string;
 }
 
 /**
@@ -26,10 +27,11 @@ const DetailCard = ({
   children,
   onSearch,
   isSearch = false,
-  onButtonClick
+  onButtonClick,
+  className = ''
 }: IDetailCardProps): React.ReactElement => {
   return (
-    <div className={`card ${styles.detail}`}>
+    <div className={`card ${styles.detail} ${className}`}>
       <div className={`card-header bg-transparent ${styles.header}`}>
         <span className={styles.headerLabel}>{header}</span>
         <div className='d-flex'>

@@ -150,7 +150,7 @@ const SideMenu = () => {
   }, [pathname]);
 
   const { siteId, siteTenantId } = useMemo(() => {
-    const matchedRoute = regionRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }));
+    const matchedRoute = siteRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }));
     if (matchedRoute) {
       const params = matchPath(pathname, { path: matchedRoute.route, exact: true })?.params as any;
       return { siteId: params?.siteId, siteTenantId: params?.tenantId };
@@ -159,7 +159,7 @@ const SideMenu = () => {
   }, [pathname]);
 
   const { accountId, accountTenantId } = useMemo(() => {
-    const matchedRoute = regionRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }));
+    const matchedRoute = accountRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }));
     if (matchedRoute) {
       const params = matchPath(pathname, { path: matchedRoute.route, exact: true })?.params as any;
       return { accountId: params?.accountId, accountTenantId: params?.tenantId };
@@ -168,7 +168,7 @@ const SideMenu = () => {
   }, [pathname]);
 
   const { ouId, ouTenantId } = useMemo(() => {
-    const matchedRoute = regionRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }));
+    const matchedRoute = ouRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }));
     if (matchedRoute) {
       const params = matchPath(pathname, { path: matchedRoute.route, exact: true })?.params as any;
       return { ouId: params?.ouId, ouTenantId: params?.tenantId };

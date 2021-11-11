@@ -18,6 +18,7 @@ import AddMedication from './containers/medication/AddMedication';
 import CreateAccount from './containers/createAccount/CreateAccount';
 import SiteList from './containers/siteList/SiteList';
 import SuperAdmin from './containers/superAdmin/SuperAdmin';
+import OperatingUnitSummary from './containers/operatingUnit/OperatingUnitSummary';
 
 import APPCONSTANTS from './constants/appConstants';
 
@@ -117,6 +118,12 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       exact: true,
       component: SuperAdmin,
       authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
+    },
+    {
+      path: PROTECTED_ROUTES.ouSummary,
+      exact: true,
+      component: OperatingUnitSummary,
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role, ACCOUNT_ADMIN.role]
     }
   ];
 })();
