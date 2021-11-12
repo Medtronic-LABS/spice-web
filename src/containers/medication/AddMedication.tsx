@@ -38,6 +38,7 @@ interface IStateProps {
 
 interface IMatchParams {
   regionId: string;
+  tenantId: string;
 }
 
 interface IMatchProps extends RouteComponentProps<IMatchParams> {}
@@ -89,7 +90,7 @@ class AddMedication extends React.Component<Props> {
                         Cancel
                       </button>
                       <button type='submit' className='btn primary-btn px-1dot75'>
-                        Create
+                        Submit
                       </button>
                     </div>
                   </form>
@@ -129,8 +130,8 @@ class AddMedication extends React.Component<Props> {
 
   private goBackToMedication() {
     const url = PROTECTED_ROUTES.medicationByRegion;
-    const { regionId } = this.props.match.params;
-    const medicationURL = url.replace(':regionId', regionId);
+    const { regionId, tenantId } = this.props.match.params;
+    const medicationURL = url.replace(':regionId', regionId).replace(':tenantId', tenantId);
     this.props.history.push(medicationURL);
   }
 
@@ -139,16 +140,16 @@ class AddMedication extends React.Component<Props> {
    * @param values
    */
   private onSubmit = ({ medication }: IMedicationFormValues) => {
-    const { regionId } = this.props.match.params;
+    const { regionId, tenantId } = this.props.match.params;
     const data = medication.map((medicationData: any) => ({
-      country: medicationData.country,
+      country: regionId,
       classification: medicationData.classification.classification._id,
       brand: medicationData.brand.brand._id,
       medication: {
         name: medicationData.name
       },
       dosage_form: medicationData.dosage_form._id,
-      tenant_id: regionId
+      tenant_id: tenantId
     }));
 
     this.props.createMedicationRequest({

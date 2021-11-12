@@ -7,6 +7,7 @@ import DeleteIcon from '../../assets/images/bin.svg';
 import APPCONSTANTS from '../../constants/appConstants';
 import ModalForm from '../modal/ModalForm';
 import Pagination from '../Pagination';
+import CustomTooltip from '../tooltip';
 interface IAnyObject {
   [key: string]: any;
 }
@@ -177,12 +178,16 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
                         <div className='d-inline-flex'>
                           {isEdit && (
                             <div className={styles.editIcon} onClick={(e) => this.handleEdit(e, data, idx)}>
-                              <img src={EditIcon} alt='edit-icon' />
+                              <CustomTooltip title={'Edit'}>
+                                <img src={EditIcon} alt='edit-icon' />
+                              </CustomTooltip>
                             </div>
                           )}
                           {isDelete && (
                             <div className={styles.deleteIcon} onClick={(e) => this.handleDelete(e, data, idx)}>
-                              <img src={DeleteIcon} alt='delete-icon' />
+                              <CustomTooltip title={'Delete'}>
+                                <img src={DeleteIcon} alt='delete-icon' />
+                              </CustomTooltip>
                             </div>
                           )}
                         </div>

@@ -18,6 +18,7 @@ const medicationReducer = (state = initialState, action: MedicationActions): IMe
     case MEDICATION_TYPES.FETCH_MEDICATION_BRANDS:
     case MEDICATION_TYPES.FETCH_MEDICATION_DOSAGE_FORM:
     case MEDICATION_TYPES.CREATE_MEDICATION_REQUEST:
+    case MEDICATION_TYPES.UPDATE_MEDICATION_REQUEST:
       return {
         ...state,
         loading: true
@@ -31,6 +32,7 @@ const medicationReducer = (state = initialState, action: MedicationActions): IMe
       };
     case MEDICATION_TYPES.FETCH_MEDICATIONS_LIST_FAILURE:
     case MEDICATION_TYPES.CREATE_MEDICATION_FAILURE:
+    case MEDICATION_TYPES.UPDATE_MEDICATION_FAILURE:
       return {
         ...state,
         loading: false,
@@ -40,6 +42,7 @@ const medicationReducer = (state = initialState, action: MedicationActions): IMe
     case MEDICATION_TYPES.FETCH_MEDICATION_BRANDS_FAILURE:
     case MEDICATION_TYPES.FETCH_MEDICATION_DOSAGE_FORM_FAILURE:
     case MEDICATION_TYPES.CREATE_MEDICATION_SUCCESS:
+    case MEDICATION_TYPES.UPDATE_MEDICATION_SUCCESS:
       return {
         ...state,
         loading: false
@@ -54,6 +57,12 @@ const medicationReducer = (state = initialState, action: MedicationActions): IMe
       return {
         ...state,
         brands: action.payload.brands,
+        loading: false
+      };
+    case MEDICATION_TYPES.REMOVE_MEDICATION_BRANDS:
+      return {
+        ...state,
+        brands: [],
         loading: false
       };
     case MEDICATION_TYPES.FETCH_MEDICATION_DOSAGE_FORM_SUCCESS:

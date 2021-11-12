@@ -13,7 +13,7 @@ interface IModalProps {
   show: boolean;
   handleCancel: () => void;
   dangerText?: string;
-  handleFormSubmit: (values?: object) => void;
+  handleFormSubmit: (values?: any) => void;
   handleDeactivate?: () => void;
   render?: (form?: object) => React.ReactElement;
   mutators?: object;

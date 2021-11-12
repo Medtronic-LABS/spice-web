@@ -1,6 +1,12 @@
 import { SagaIterator } from 'redux-saga';
 import { all, call, put, takeLatest } from 'redux-saga/effects';
-import { ICreateMedicationRequest, IFetchBrandReq, IFetchClassificationsReq, IFetchMedicationListReq } from './types';
+import {
+  ICreateMedicationRequest,
+  IFetchBrandReq,
+  IFetchClassificationsReq,
+  IFetchMedicationListReq,
+  IUpdateMedicationReq
+} from './types';
 import * as medicationService from '../../services/medicationAPI';
 import {
   createMedicationFailure,
@@ -12,14 +18,17 @@ import {
   fetchMedicationBrandsFailure,
   fetchMedicationBrandsSuccess,
   fetchMedicationlistFail,
-  fetchMedicationListSuccess
+  fetchMedicationListSuccess,
+  updateMedicationFail,
+  updateMedicationSuccess
 } from './actions';
 import {
   CREATE_MEDICATION_REQUEST,
   FETCH_MEDICATIONS_LIST_REQUEST,
   FETCH_MEDICATION_BRANDS,
   FETCH_MEDICATION_CLASSIFICATIONS,
-  FETCH_MEDICATION_DOSAGE_FORM
+  FETCH_MEDICATION_DOSAGE_FORM,
+  UPDATE_MEDICATION_REQUEST
 } from './actionTypes';
 
 function* fetchMedicationList({
@@ -88,6 +97,27 @@ function* createMedication({ data, successCb, failureCb }: ICreateMedicationRequ
 }
 
 /*
+  Worker Saga: Fired on UPDATE_MEDICATION_REQUEST action
+*/
+function* updateMedication({ data, successCb, failureCb }: IUpdateMedicationReq): SagaIterator {
+  try {
+    const validationData = JSON.parse(JSON.stringify(data));
+    delete validationData._id;
+    const response = yield call(medicationService.validateMedication, validationData);
+    if (response?.data?.success) {
+      yield call(medicationService.updateMedication, data);
+      successCb?.();
+      yield put(updateMedicationSuccess());
+    }
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(updateMedicationFail(e));
+    }
+  }
+}
+
+/*
   Starts worker saga on latest dispatched specific action.
   Allows concurrent increments.
 */
@@ -97,6 +127,7 @@ function* medicationSaga() {
   yield all([takeLatest(FETCH_MEDICATION_BRANDS, fetchMedicationBrands)]);
   yield all([takeLatest(FETCH_MEDICATION_DOSAGE_FORM, fetchMedicationDosageForms)]);
   yield all([takeLatest(CREATE_MEDICATION_REQUEST, createMedication)]);
+  yield all([takeLatest(UPDATE_MEDICATION_REQUEST, updateMedication)]);
 }
 
 export default medicationSaga;

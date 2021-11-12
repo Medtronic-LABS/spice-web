@@ -12,7 +12,12 @@ import SelectInput from '../../components/formFields/SelectInput';
 
 import styles from './AddMedication.module.scss';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchClassifications, fetchDosageForms, fetchMedicationBrands } from '../../store/medication/actions';
+import {
+  fetchClassifications,
+  fetchDosageForms,
+  fetchMedicationBrands,
+  removeMedicationBrands
+} from '../../store/medication/actions';
 import {
   getMedicationBrandsSelector,
   getMedicationClassificationsSelector,
@@ -20,8 +25,8 @@ import {
   getMedicationLoadingSelector
 } from '../../store/medication/selectors';
 import { IList } from '../../store/medication/types';
-import sessionStorageServices from '../../global/sessionStorageServices';
-import APPCONSTANTS from '../../constants/appConstants';
+import { useParams } from 'react-router';
+import CustomTooltip from '../../components/tooltip';
 
 export interface IMedicationDataFormValues {
   name: string;
@@ -44,7 +49,7 @@ interface IMedicationFormProps {
  */
 const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps): React.ReactElement => {
   const formName = 'medication';
-  const countryId = sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
+  const { regionId: countryId }: { regionId: string } = useParams();
 
   const dispatch = useDispatch();
   const classificationOptions = useSelector(getMedicationClassificationsSelector);
@@ -62,6 +67,9 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
     [countryId]
   );
 
+  /**
+   * initial value for Medication edit
+   */
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const initialEditData = useMemo<Array<Partial<IMedicationDataFormValues>>>(() => [{ ...initialEditValue }], []);
 
@@ -84,6 +92,13 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
     if (classificationId && isAdd) {
       dispatch(fetchMedicationBrands({ countryId, classificationId }));
     }
+
+    /**
+     * to remove the existing brand options when the component unmounts.
+     */
+    return () => {
+      dispatch(removeMedicationBrands());
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, countryId]);
 
@@ -196,11 +211,15 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
                           className='theme-text lh-1dot25 pointer pb-lg-1'
                           onClick={() => fields.push({ ...initialValue[0] })}
                         >
-                          <div className='me-dot5 fs-1dot5 fw-bold pb-1px'>+</div>
+                          <CustomTooltip title={'Add'}>
+                            <div className='me-dot5 fs-1dot5 fw-bold pb-1px'>+</div>
+                          </CustomTooltip>
                         </div>
                       ) : (
                         <div className='danger-text lh-1dot25 pointer pb-lg-1' onClick={() => fields.remove(index)}>
-                          <img className='me-dot5' src={BinIcon} alt='' />
+                          <CustomTooltip title={'Delete'}>
+                            <img className='me-dot5' src={BinIcon} alt='' />
+                          </CustomTooltip>
                         </div>
                       )}
                     </div>

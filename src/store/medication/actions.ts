@@ -11,7 +11,11 @@ import {
   ICreateMedicationSuccess,
   ICreateMedicationFailure,
   ICreateMedicationRequestPayload,
-  IFetchDosageFormSuccessPayload
+  IFetchDosageFormSuccessPayload,
+  IMedicationPayload,
+  IUpdateMedicationReq,
+  IUpdateMedicationSuccess,
+  IUpdateMedicationFailure
 } from './types';
 
 export const fetchMedicationListReq = ({
@@ -82,6 +86,10 @@ export const fetchMedicationBrandsFailure = () => ({
   type: MEDICATION_TYPES.FETCH_MEDICATION_BRANDS_FAILURE
 });
 
+export const removeMedicationBrands = () => ({
+  type: MEDICATION_TYPES.REMOVE_MEDICATION_BRANDS
+});
+
 export const fetchDosageForms = () => ({
   type: MEDICATION_TYPES.FETCH_MEDICATION_DOSAGE_FORM
 });
@@ -112,5 +120,29 @@ export const createMedicationSuccess = (): ICreateMedicationSuccess => ({
 
 export const createMedicationFailure = (error: Error): ICreateMedicationFailure => ({
   type: MEDICATION_TYPES.CREATE_MEDICATION_FAILURE,
+  error
+});
+
+export const updateMedication = ({
+  data,
+  successCb,
+  failureCb
+}: {
+  data: IMedicationPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}): IUpdateMedicationReq => ({
+  type: MEDICATION_TYPES.UPDATE_MEDICATION_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const updateMedicationSuccess = (): IUpdateMedicationSuccess => ({
+  type: MEDICATION_TYPES.UPDATE_MEDICATION_SUCCESS
+});
+
+export const updateMedicationFail = (error: Error): IUpdateMedicationFailure => ({
+  type: MEDICATION_TYPES.UPDATE_MEDICATION_FAILURE,
   error
 });

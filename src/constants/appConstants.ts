@@ -61,6 +61,8 @@ const APPCONSTANTS = {
   CONFIRM_PASSWORD_SHOULD_MATCH: 'Confirm new password should be match with new password.',
   REGION_DETAIL_FETCH_ERROR: 'Unable to load region summary. Please try after sometime.',
   MEDICATION_LIST_FETCH_ERROR: 'Unable to load medications list. Please try after sometime.',
+  MEDICATION_UPDATE_SUCCESS: 'Medication updated successfully.',
+  MEDICATION_UPDATE_FAIL: 'Unable to update medication. Please try after sometime.',
   LOGIN_GENERAL_ERROR: 'Unable to login. Please try after sometime.',
   NO_RECORDS_FOUND: 'No records found',
   SEARCH_USER_ERROR: 'Unable to search the admin. Please try after sometime.',

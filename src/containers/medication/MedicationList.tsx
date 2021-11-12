@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchMedicationListReq } from '../../store/medication/actions';
+import { fetchMedicationListReq, updateMedication } from '../../store/medication/actions';
 import ERRORS from '../../constants/error';
 import APPCONSTANTS from '../../constants/appConstants';
 import toastCenter from '../../utils/toastCenter';
@@ -14,10 +14,9 @@ import {
 } from '../../store/medication/selectors';
 import { useHistory, useParams } from 'react-router';
 import { PROTECTED_ROUTES } from '../../constants/route';
-import sessionStorageServices from '../../global/sessionStorageServices';
 import Loader from '../../components/loader/Loader';
 import ModalForm from '../../components/modal/ModalForm';
-import MedicationForm from './MedicationForm';
+import MedicationForm, { IMedicationDataFormValues } from './MedicationForm';
 import arrayMutators from 'final-form-arrays';
 
 /**
@@ -39,12 +38,15 @@ const MedicationList = (): React.ReactElement => {
   const loading = useSelector(getMedicationLoadingSelector);
   const listCount = useSelector(getMedicationListCountSelector);
 
-  const { regionId }: { regionId: string } = useParams();
+  const { regionId, tenantId }: { regionId: string; tenantId: string } = useParams();
   const history = useHistory();
 
+  /**
+   * Handler for add medication button click.
+   */
   const handleAddMedication = () => {
     const url = PROTECTED_ROUTES.createMedication;
-    const createMedicationURL = url.replace(':regionId', regionId);
+    const createMedicationURL = url.replace(':regionId', regionId).replace(':tenantId', tenantId);
     history.push(createMedicationURL);
   };
 
@@ -63,36 +65,55 @@ const MedicationList = (): React.ReactElement => {
     setMedicationInitialValues(editValue);
   };
 
-  const handleCancelClick = () => {
+  /**
+   * Handler for edit medication form cancel.
+   */
+  const handleEditCancelClick = () => {
     setOpenMedicationModal(false);
     setMedicationInitialValues({});
   };
 
-  const handleMedicationSubmit = ({ medication }: any) => {
-    // TODO: api integration ticket
-  };
+  /**
+   * Handler for edit medication form submit.
+   * @param medication
+   */
+  const handleMedicationEditSubmit = ({ medication }: { medication: IMedicationDataFormValues[] }) => {
+    const data = JSON.parse(JSON.stringify(medication[0]));
+    const postData = {
+      country: data?.country._id,
+      classification: data?.classification.classification._id,
+      brand: data?.brand.brand._id,
+      dosage_form: data?.dosage_form._id,
+      medication: {
+        name: data?.name
+      },
+      _id: data?._id,
+      tenant_id: tenantId
+    };
 
-  useEffect(() => {
     dispatch(
-      fetchMedicationListReq({
-        skip: 0,
-        limit: APPCONSTANTS.MEDICATION_LIST_PER_PAGE,
-        search: '',
-        payload: {
-          tenantId: regionId,
-          countryId: sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+      updateMedication({
+        data: postData,
+        successCb: () => {
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.MEDICATION_UPDATE_SUCCESS);
+          fetchList(1, rowsPerPage, searchTerm);
+          handleEditCancelClick();
         },
         failureCb: (e) => {
           if (e.message === ERRORS.NETWORK_ERROR.message) {
             toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
           } else {
-            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.MEDICATION_LIST_FETCH_ERROR);
+            toastCenter.error(APPCONSTANTS.OOPS, e?.message || APPCONSTANTS.MEDICATION_UPDATE_FAIL);
           }
         }
       })
     );
-  }, [dispatch, regionId]);
+  };
 
+  /**
+   * to load medication data.
+   * @param medication
+   */
   const fetchList = useCallback(
     (pageNo: number, rowPerPage: number, searchString: string = searchTerm) => {
       dispatch(
@@ -101,7 +122,7 @@ const MedicationList = (): React.ReactElement => {
           limit: rowPerPage,
           search: searchString,
           payload: {
-            tenantId: regionId,
+            tenantId,
             countryId: regionId
           },
           failureCb: (e) => {
@@ -114,7 +135,7 @@ const MedicationList = (): React.ReactElement => {
         })
       );
     },
-    [dispatch, regionId, searchTerm]
+    [dispatch, tenantId, regionId, searchTerm]
   );
 
   const handleSearch = useCallback(
@@ -131,6 +152,10 @@ const MedicationList = (): React.ReactElement => {
     setRowsPerPage(rowPerPage);
     fetchList(pageNo, rowPerPage);
   };
+
+  useEffect(() => {
+    fetchList(1, rowsPerPage);
+  }, [dispatch, fetchList, regionId, rowsPerPage]);
 
   const formatName = (medication: IMedicationList) => {
     return medication.medication.name;
@@ -204,8 +229,8 @@ const MedicationList = (): React.ReactElement => {
         title={`Edit Medication Details`}
         cancelText='Cancel'
         submitText='Save Changes'
-        handleCancel={handleCancelClick}
-        handleFormSubmit={handleMedicationSubmit}
+        handleCancel={handleEditCancelClick}
+        handleFormSubmit={handleMedicationEditSubmit}
         initialValues={medicationInitialValues}
         mutators={arrayMutators}
         render={editModalRender}

@@ -90,6 +90,10 @@ export interface IFetchBrandFailure {
   type: typeof ACTION_TYPES.FETCH_MEDICATION_BRANDS_FAILURE;
 }
 
+export interface IRemoveBrands {
+  type: typeof ACTION_TYPES.REMOVE_MEDICATION_BRANDS;
+}
+
 export interface IFetchDosageFormSuccessPayload {
   dosageForms: IList[];
 }
@@ -116,7 +120,8 @@ export interface IMedicationPayload {
   classification: string;
   brand: string;
   dosage_form: string;
-  tenant_id: string;
+  tenant_id?: string;
+  _id?: string;
 }
 
 export interface ICreateMedicationRequestPayload {
@@ -141,6 +146,22 @@ export interface ICreateMedicationFailure {
   error: Error;
 }
 
+export interface IUpdateMedicationReq {
+  type: typeof ACTION_TYPES.UPDATE_MEDICATION_REQUEST;
+  data: IMedicationPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IUpdateMedicationSuccess {
+  type: typeof ACTION_TYPES.UPDATE_MEDICATION_SUCCESS;
+}
+
+export interface IUpdateMedicationFailure {
+  type: typeof ACTION_TYPES.UPDATE_MEDICATION_FAILURE;
+  error: Error;
+}
+
 export type MedicationActions =
   | IFetchMedicationListReq
   | IFetchMedicationListSuccess
@@ -151,9 +172,13 @@ export type MedicationActions =
   | IFetchBrandReq
   | IFetchBrandSuccess
   | IFetchBrandFailure
+  | IRemoveBrands
   | IFetchDosageFormReq
   | IFetchDosageFormSuccess
   | IFetchDosageFormFailure
   | ICreateMedicationRequest
   | ICreateMedicationSuccess
-  | ICreateMedicationFailure;
+  | ICreateMedicationFailure
+  | IUpdateMedicationReq
+  | IUpdateMedicationSuccess
+  | IUpdateMedicationFailure;
