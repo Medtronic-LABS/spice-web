@@ -34,6 +34,7 @@ const APPCONSTANTS = {
   MEDICATION_LIST_PER_PAGE: 10,
   OPERATING_UNIT_PER_PAGE: 15,
   SUPERADMINS_PER_PAGE: 10,
+  ACCOUNTS_PER_PAGE: 15,
   LINK_EXPIRED: 'Link has expired',
   ACCOUNT_ALREADY_ACTIVATED: 'Your account has been already activated.',
   ALERT: 'Alert',
@@ -115,7 +116,8 @@ const APPCONSTANTS = {
   ACCOUNT_ADMIN_DELETE_TITLE: 'Delete Account Admin',
   ACCOUNT_DETAIL_FETCH_ERROR: 'Unable to load account summary. Please try after sometime.',
   REGION_ADMIN_UPDATE_SUCCESS: 'Region admin updated successfully.',
-  REGION_ADMIN_UPDATE_FAIL: 'Unable to update region admin. Please try after sometime'
+  REGION_ADMIN_UPDATE_FAIL: 'Unable to update region admin. Please try after sometime',
+  ACCOUNT_DASHBOARD_FETCH_ERROR: 'Unable to load accounts. Please try after sometime.'
 };
 
 export default APPCONSTANTS;

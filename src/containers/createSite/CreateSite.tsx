@@ -45,7 +45,7 @@ const CreateSite = (props: IMatchParams): React.ReactElement => {
    * Handler for form cancel
    */
   const onCancel = () => {
-    history.push(PROTECTED_ROUTES.regionLanding);
+    history.push(PROTECTED_ROUTES.regionDashboard);
   };
 
   /**
@@ -90,7 +90,7 @@ const CreateSite = (props: IMatchParams): React.ReactElement => {
         <div className='page-title d-flex align-items-center'>
           <Link
             className={`home-icon d-flex align-items-center justify-content-center me-dot75 lh-0`}
-            to={PROTECTED_ROUTES.regionLanding}
+            to={PROTECTED_ROUTES.regionDashboard}
           >
             <img className='d-inline-block' src={HomeIcon} alt='Home' />
           </Link>

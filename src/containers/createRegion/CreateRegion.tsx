@@ -64,7 +64,7 @@ class CreateRegion extends React.Component<Props> {
           <div className='page-title d-flex align-items-center'>
             <Link
               className='home-icon d-flex align-items-center justify-content-center me-dot75 lh-0'
-              to={PROTECTED_ROUTES.regionLanding}
+              to={PROTECTED_ROUTES.regionDashboard}
             >
               <img className='d-inline-block' src={HomeIcon} alt='Home' />
             </Link>
@@ -137,7 +137,7 @@ class CreateRegion extends React.Component<Props> {
    * Handler for form cancel
    */
   private onCancel = () => {
-    this.props.history.push(PROTECTED_ROUTES.regionLanding);
+    this.props.history.push(PROTECTED_ROUTES.regionDashboard);
   };
 
   /**
@@ -161,7 +161,7 @@ class CreateRegion extends React.Component<Props> {
     this.props.createRegionRequest({
       data,
       successCb: () => {
-        this.props.history.push(PROTECTED_ROUTES.regionLanding);
+        this.props.history.push(PROTECTED_ROUTES.regionDashboard);
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_CREATION_SUCCESS);
       },
       failureCb: (e) => {

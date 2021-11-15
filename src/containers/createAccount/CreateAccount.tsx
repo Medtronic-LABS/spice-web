@@ -63,7 +63,7 @@ class CreateAccount extends React.PureComponent<Props> {
           <div className='page-title d-flex align-items-center'>
             <Link
               className={`${styles.homeIcon} d-flex align-items-center justify-content-center me-dot75 lh-0`}
-              to={PROTECTED_ROUTES.regionLanding}
+              to={PROTECTED_ROUTES.regionDashboard}
             >
               <img className='d-inline-block' src={HomeIcon} alt='Home' />
             </Link>

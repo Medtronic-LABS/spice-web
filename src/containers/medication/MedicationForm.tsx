@@ -218,7 +218,7 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
                       ) : (
                         <div className='danger-text lh-1dot25 pointer pb-lg-1' onClick={() => fields.remove(index)}>
                           <CustomTooltip title={'Delete'}>
-                            <img className='me-dot5' src={BinIcon} alt='' />
+                            <img className='me-dot5' src={BinIcon} alt='delete-icon' />
                           </CustomTooltip>
                         </div>
                       )}

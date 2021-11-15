@@ -4,9 +4,9 @@ import { useEffect, useRef } from 'react';
 const CustomTooltip = ({ children, title }: { children: any; title: string }) => {
   const tooltipNode = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    // tslint:disable-next-line: no-unused-expression
-    new Tooltip(tooltipNode.current as HTMLSpanElement);
-  }, []);
+    const tooltip = new Tooltip(tooltipNode.current as HTMLSpanElement);
+    return () => tooltip.dispose();
+  }, [title]);
 
   return (
     <span

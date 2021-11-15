@@ -444,7 +444,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
       data: { tenant_id },
       successCb: () => {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_DEACTIVATE_SUCCESS);
-        this.props.history.push(PROTECTED_ROUTES.regionLanding);
+        this.props.history.push(PROTECTED_ROUTES.regionDashboard);
       },
       failureCb: () => {
         toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_DEACTIVATE_FAIL);

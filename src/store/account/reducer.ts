@@ -17,7 +17,9 @@ const initialState: IAccountState = {
   accounts: [],
   total: 0,
   loading: false,
-  error: null
+  error: null,
+  dashboardList: [],
+  loadingMore: false
 };
 
 const accountReducer = (state = initialState, action: AccountActions): IAccountState => {
@@ -81,6 +83,28 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
       return {
         ...state,
         loading: true
+      };
+    case ACCOUNT_TYPES.FETCH_ACCOUNT_DASHBOARD_LIST_REQUEST:
+      return {
+        ...state,
+        [action.payload.isLoadMore ? 'loadingMore' : 'loading']: true
+      };
+    case ACCOUNT_TYPES.FETCH_ACCOUNT_DASHBOARD_LIST_SUCCESS:
+      return {
+        ...state,
+        dashboardList: action.payload.isLoadMore
+          ? [...state.dashboardList, ...action.payload.data]
+          : action.payload.data,
+        total: action.payload.isLoadMore ? state.total : action.payload.total,
+        loadingMore: false,
+        loading: false
+      };
+    case ACCOUNT_TYPES.FETCH_ACCOUNT_DASHBOARD_LIST_FAIL:
+      return {
+        ...state,
+        loadingMore: false,
+        loading: false,
+        dashboardList: []
       };
     default:
       return {

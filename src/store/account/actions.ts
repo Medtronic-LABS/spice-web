@@ -14,7 +14,12 @@ import {
   ISearchAccountAdminSuccess,
   IAccount,
   IFetchAccountDetailSuccess,
-  IFetchAccountDetailFail
+  IFetchAccountDetailFail,
+  IAccountDashboardReq,
+  IFetchDashboardAccFail,
+  IFetchDashboardAccount,
+  IFetchDashboardAccSuccess,
+  IFetchDashboardAccSuccessPayload
 } from './types';
 
 export const fetchAccountsRequest = ({
@@ -88,5 +93,20 @@ export const createAccountSuccess = (): ICreateAccountSuccess => ({
 
 export const createAccountFailure = (error: Error): ICreateAccountFailure => ({
   type: ACCOUNT_TYPES.CREATE_ACCOUNT_FAILURE,
+  error
+});
+
+export const fetchAccountsDashboardList = (payload: IAccountDashboardReq): IFetchDashboardAccount => ({
+  type: ACCOUNT_TYPES.FETCH_ACCOUNT_DASHBOARD_LIST_REQUEST,
+  payload
+});
+
+export const fetchDashboardAccSuccess = (payload: IFetchDashboardAccSuccessPayload): IFetchDashboardAccSuccess => ({
+  type: ACCOUNT_TYPES.FETCH_ACCOUNT_DASHBOARD_LIST_SUCCESS,
+  payload
+});
+
+export const fetchDashboardAccFail = (error: Error): IFetchDashboardAccFail => ({
+  type: ACCOUNT_TYPES.FETCH_ACCOUNT_DASHBOARD_LIST_FAIL,
   error
 });

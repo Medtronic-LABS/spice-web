@@ -29,6 +29,8 @@ export interface IAccountState {
   accounts: IAccount[];
   total: number;
   error: string | null | Error;
+  dashboardList: IDashboardAccounts[];
+  loadingMore: boolean;
 }
 
 export interface IFetchAccountsSuccessPayload {
@@ -134,6 +136,45 @@ export interface ISearchAccountAdminSuccess {
   payload: IAccountAdmin[];
 }
 
+export interface IAccountDashboardReq {
+  skip: number;
+  limit: number | null;
+  search?: string;
+  isLoadMore?: boolean;
+  tenantId?: string;
+  successCb?: () => void;
+  failureCb: (e: Error) => void;
+}
+
+export interface IFetchDashboardAccount {
+  type: typeof ACTION_TYPES.FETCH_ACCOUNT_DASHBOARD_LIST_REQUEST;
+  payload: IAccountDashboardReq;
+}
+
+export interface IDashboardAccounts {
+  _id: string;
+  name: string;
+  ou_count: number;
+  site_count: number;
+  form_data_id: string;
+}
+
+export interface IFetchDashboardAccSuccessPayload {
+  data: IDashboardAccounts[];
+  total: number;
+  isLoadMore?: boolean;
+}
+
+export interface IFetchDashboardAccSuccess {
+  type: typeof ACTION_TYPES.FETCH_ACCOUNT_DASHBOARD_LIST_SUCCESS;
+  payload: IFetchDashboardAccSuccessPayload;
+}
+
+export interface IFetchDashboardAccFail {
+  type: typeof ACTION_TYPES.FETCH_ACCOUNT_DASHBOARD_LIST_FAIL;
+  error: Error;
+}
+
 export type AccountActions =
   | IFetchAccountsRequest
   | IFetchAccountsSuccess
@@ -144,4 +185,7 @@ export type AccountActions =
   | IFetchAccountDetailReq
   | ISearchAccountAdminSuccess
   | IFetchAccountDetailSuccess
-  | IFetchAccountDetailFail;
+  | IFetchAccountDetailFail
+  | IFetchDashboardAccount
+  | IFetchDashboardAccSuccess
+  | IFetchDashboardAccFail;

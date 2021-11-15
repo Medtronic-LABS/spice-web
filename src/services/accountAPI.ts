@@ -31,3 +31,10 @@ export const fetchAccountDetails = (data: { tenant_id: string; _id: string }) =>
     url: '/account/details',
     data
   });
+
+export const fetchDashboardAccounts = (data: { skip: number; limit: number; tenantId: string; searchName: string }) =>
+  axios({
+    method: 'POST',
+    url: '/account/list',
+    data
+  });

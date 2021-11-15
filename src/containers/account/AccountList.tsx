@@ -8,11 +8,7 @@ import DetailCard from '../../components/detailCard/DetailCard';
 import { fetchAccountsRequest } from '../../store/account/actions';
 import toastCenter from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
-import {
-  getAccountsLoadingSelector,
-  getAccountsSelector,
-  getAccountsCountSelector
-} from '../../store/account/selectors';
+import { accountsLoadingSelector, getAccountsSelector, accountsCountSelector } from '../../store/account/selectors';
 import Loader from '../../components/loader/Loader';
 import ERRORS from '../../constants/error';
 import { PROTECTED_ROUTES } from '../../constants/route';
@@ -32,9 +28,9 @@ const AccountList = (props: IMatchProps): React.ReactElement => {
   const [page, setPage] = useState(1);
   const [rowsPerPage, setrowsPerPage] = useState(10);
   const dispatch = useDispatch();
-  const loading = useSelector(getAccountsLoadingSelector);
+  const loading = useSelector(accountsLoadingSelector);
   const accountList = useSelector(getAccountsSelector);
-  const accountsCount = useSelector(getAccountsCountSelector);
+  const accountsCount = useSelector(accountsCountSelector);
 
   useEffect(() => {
     dispatch(

@@ -7,9 +7,9 @@ export const PUBLIC_ROUTES = {
 };
 
 export const PROTECTED_ROUTES = {
-  regionLanding: '/region',
-  account: '/account',
-  ouLanding: '/ou',
+  regionDashboard: '/region',
+  accountDashboard: '/account',
+  ouDashboard: '/ou',
   site: '/site',
   createRegion: '/region/create',
   createAccountByRegion: '/region/:regionId/:tenantId/account/create',
@@ -59,9 +59,9 @@ export const PROTECTED_ROUTES = {
 };
 
 export const HOME_PAGE_BY_ROLE = {
-  [APPCONSTANTS.ROLES.SUPER_USER.role]: PROTECTED_ROUTES.regionLanding,
-  [APPCONSTANTS.ROLES.SUPER_ADMIN.role]: PROTECTED_ROUTES.regionLanding,
-  [APPCONSTANTS.ROLES.REGION_ADMIN.role]: PROTECTED_ROUTES.account,
-  [APPCONSTANTS.ROLES.ACCOUNT_ADMIN.role]: PROTECTED_ROUTES.ouLanding,
+  [APPCONSTANTS.ROLES.SUPER_USER.role]: PROTECTED_ROUTES.regionDashboard,
+  [APPCONSTANTS.ROLES.SUPER_ADMIN.role]: PROTECTED_ROUTES.regionDashboard,
+  [APPCONSTANTS.ROLES.REGION_ADMIN.role]: PROTECTED_ROUTES.accountDashboard,
+  [APPCONSTANTS.ROLES.ACCOUNT_ADMIN.role]: PROTECTED_ROUTES.ouDashboard,
   [APPCONSTANTS.ROLES.OPERATING_UNIT_ADMIN.role]: PROTECTED_ROUTES.site
 };

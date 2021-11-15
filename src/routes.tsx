@@ -24,6 +24,7 @@ import AccountSummary from './containers/account/AccountSummary';
 import CreateOperatingUnit from './containers/createOperatingUnit/CreateOperatingUnit';
 
 import APPCONSTANTS from './constants/appConstants';
+import AccountDashboard from './containers/account/AccountDashboard';
 
 interface IRoute {
   path: string;
@@ -39,7 +40,7 @@ const protectedRoutes: IProtectedRoute[] = (() => {
   const { SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN, OPERATING_UNIT_ADMIN } = APPCONSTANTS.ROLES;
   return [
     {
-      path: PROTECTED_ROUTES.regionLanding,
+      path: PROTECTED_ROUTES.regionDashboard,
       exact: true,
       component: Region,
       authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
@@ -69,7 +70,7 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
     },
     {
-      path: PROTECTED_ROUTES.ouLanding,
+      path: PROTECTED_ROUTES.ouDashboard,
       exact: true,
       component: OperatingUnitDashboard,
       authorisedRoles: [ACCOUNT_ADMIN.role]
@@ -151,6 +152,12 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       exact: true,
       component: CreateOperatingUnit,
       authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role, ACCOUNT_ADMIN.role]
+    },
+    {
+      path: PROTECTED_ROUTES.accountDashboard,
+      exact: true,
+      component: AccountDashboard,
+      authorisedRoles: [REGION_ADMIN.role]
     }
   ];
 })();
