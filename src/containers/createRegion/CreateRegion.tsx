@@ -8,7 +8,6 @@ import { Dispatch } from 'redux';
 import { connect } from 'react-redux';
 
 import RegionForm from './RegionForm';
-import RegionAdminForm, { IRegionAdminFormValues } from './RegionAdminForm';
 import FormContainer from '../../components/formContainer/FormContainer';
 import { ISelectOption } from '../../components/formFields/SelectInput';
 import APPCONSTANTS from '../../constants/appConstants';
@@ -21,9 +20,8 @@ import toastCenter from '../../utils/toastCenter';
 import HomeIcon from '../../assets/images/home.svg';
 import RegionFormIcon from '../../assets/images/info-grey.svg';
 import RegionAdminFormIcon from '../../assets/images/avatar-o.svg';
-
-import styles from './CreateRegion.module.scss';
 import Loader from '../../components/loader/Loader';
+import UserForm, { IUserFormValues } from '../../components/userForm/UserForm';
 
 export interface IRegionFormValues {
   region: {
@@ -35,7 +33,7 @@ export interface IRegionFormValues {
     unitMeasurements: ISelectOption;
     algorithms: ISelectOption;
   };
-  regionAdmins: IRegionAdminFormValues[];
+  users: IUserFormValues[];
 }
 
 interface IRouteProps {
@@ -60,12 +58,12 @@ class CreateRegion extends React.Component<Props> {
   public render() {
     const { loading } = this.props;
     return (
-      <div className={styles.createRegionContainer}>
+      <div className='mh-100'>
         {loading && <Loader />}
-        <div className={`${styles.createRegionWrapper} mx-auto px-1 pt-1dot875 pb-3dot125`}>
+        <div className='mx-auto px-1 pt-1dot875 pb-3dot125'>
           <div className='page-title d-flex align-items-center'>
             <Link
-              className={`${styles.homeIcon} d-flex align-items-center justify-content-center me-dot75 lh-0`}
+              className='home-icon d-flex align-items-center justify-content-center me-dot75 lh-0'
               to={PROTECTED_ROUTES.regionLanding}
             >
               <img className='d-inline-block' src={HomeIcon} alt='Home' />
@@ -91,7 +89,7 @@ class CreateRegion extends React.Component<Props> {
                       </div>
                       <div className='col-lg-6 col-12'>
                         <FormContainer label='Region Admin' icon={RegionAdminFormIcon}>
-                          <RegionAdminForm form={this.formInstance} />
+                          <UserForm form={this.formInstance} />
                         </FormContainer>
                       </div>
                     </div>
@@ -146,18 +144,18 @@ class CreateRegion extends React.Component<Props> {
    * Handler for form submition action
    * @param values
    */
-  private onSubmit = ({ region, regionAdmins }: IRegionFormValues) => {
+  private onSubmit = ({ region, users }: IRegionFormValues) => {
     const data = {
       ...region,
-      users: regionAdmins.map((regionAdmin) => ({
-        first_name: regionAdmin.firstName,
-        last_name: regionAdmin.lastName,
-        username: regionAdmin.email,
-        email: regionAdmin.email,
-        phone_number: regionAdmin.phoneNumber,
-        timezone: regionAdmin.timezone._id,
-        address: regionAdmin.address,
-        gender: regionAdmin.gender
+      users: users.map((user) => ({
+        first_name: user.firstName,
+        last_name: user.lastName,
+        username: user.email,
+        email: user.email,
+        phone_number: user.phoneNumber,
+        timezone: user.timezone._id,
+        address: user.address,
+        gender: user.gender
       }))
     };
     this.props.createRegionRequest({

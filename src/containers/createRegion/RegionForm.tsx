@@ -27,7 +27,13 @@ const RegionForm = (): React.ReactElement => {
           validate={composeValidators(required, validateText, minLength(2))}
           format={convertToCaptilize}
           render={({ input, meta }) => (
-            <TextInput {...input} label='Name' errorLabel='name' error={(meta.touched && meta.error) || undefined} />
+            <TextInput
+              {...input}
+              label='Name'
+              placeholder='Enter Name'
+              errorLabel='name'
+              error={(meta.touched && meta.error) || undefined}
+            />
           )}
         />
       </div>
@@ -40,6 +46,7 @@ const RegionForm = (): React.ReactElement => {
           render={({ input, meta }) => (
             <TextInput
               {...input}
+              placeholder='Enter Country code'
               label='Country code'
               errorLabel='country code'
               error={(meta.touched && meta.error) || undefined}
@@ -57,6 +64,7 @@ const RegionForm = (): React.ReactElement => {
             <TextInput
               {...input}
               label='Email ID'
+              placeholder='Enter Email ID'
               errorLabel='email ID'
               required={false}
               error={(meta.touched && meta.error) || undefined}
@@ -74,6 +82,7 @@ const RegionForm = (): React.ReactElement => {
               {...input}
               required={false}
               label='Phone Number'
+              placeholder='Enter Phone Number'
               errorLabel='phone number'
               error={(meta.touched && meta.error) || undefined}
             />

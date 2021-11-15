@@ -4,8 +4,7 @@ import { Field } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { IRegionFormValues } from './CreateRegion';
-import TextInput from '../../components/formFields/TextInput';
+import TextInput from '../formFields/TextInput';
 import {
   composeValidators,
   convertToCaptilize,
@@ -15,15 +14,15 @@ import {
 } from '../../utils/validation';
 import BinIcon from '../../assets/images/bin.svg';
 import ResetIcon from '../../assets/images/reset.svg';
-import Radio from '../../components/formFields/Radio';
-import SelectInput from '../../components/formFields/SelectInput';
+import Radio from '../formFields/Radio';
+import SelectInput from '../formFields/SelectInput';
 import { fetchTimezoneListRequest } from '../../store/user/actions';
 import { timezoneListSelector, loadingSelector } from '../../store/user/selectors';
 
-import styles from './CreateRegion.module.scss';
+import styles from './UserForm.module.scss';
 import APPCONSTANTS from '../../constants/appConstants';
 
-export interface IRegionAdminFormValues {
+export interface IUserFormValues {
   email: string;
   firstName: string;
   lastName: string;
@@ -33,8 +32,8 @@ export interface IRegionAdminFormValues {
   address: string;
 }
 
-interface IRegionAdminFormProps {
-  form: FormApi<IRegionFormValues>;
+interface IUserFormProps {
+  form: FormApi<any>;
 }
 
 /**
@@ -42,10 +41,10 @@ interface IRegionAdminFormProps {
  * @param param0
  * @returns {React.ReactElement}
  */
-const RegionAdminForm = ({ form }: IRegionAdminFormProps): React.ReactElement => {
-  const formName = 'regionAdmins';
+const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
+  const formName = 'users';
   const dispatch = useDispatch();
-  const initialValue = useMemo<Array<Partial<IRegionAdminFormValues>>>(
+  const initialValue = useMemo<Array<Partial<IUserFormValues>>>(
     // memoizing the initial value to prevent infinite render cycles
     () => [
       {
@@ -86,7 +85,7 @@ const RegionAdminForm = ({ form }: IRegionAdminFormProps): React.ReactElement =>
             const isFirstChild = !index;
             return (
               <span key={`form_${name}`}>
-                <div className={`row gx-1dot25 ${isLastChild ? '' : styles.borderBottom}`}>
+                <div className='row gx-1dot25'>
                   <div className={`col-12 ${isFirstChild ? '' : 'mt-1dot5'}`}>
                     <Field
                       name={`${name}.email`}
@@ -96,6 +95,7 @@ const RegionAdminForm = ({ form }: IRegionAdminFormProps): React.ReactElement =>
                         <TextInput
                           {...input}
                           label='Email ID'
+                          placeholder='Enter Email ID'
                           errorLabel='email ID'
                           error={(meta.touched && meta.error) || undefined}
                         />
@@ -112,6 +112,7 @@ const RegionAdminForm = ({ form }: IRegionAdminFormProps): React.ReactElement =>
                         <TextInput
                           {...input}
                           label='First Name'
+                          placeholder='Enter First Name'
                           errorLabel='first name'
                           error={(meta.touched && meta.error) || undefined}
                         />
@@ -128,6 +129,7 @@ const RegionAdminForm = ({ form }: IRegionAdminFormProps): React.ReactElement =>
                         <TextInput
                           {...input}
                           label='Last Name'
+                          placeholder='Enter Last Name'
                           errorLabel='last name'
                           error={(meta.touched && meta.error) || undefined}
                         />
@@ -137,11 +139,12 @@ const RegionAdminForm = ({ form }: IRegionAdminFormProps): React.ReactElement =>
                   <div className='col-12'>
                     <Field
                       name={`${name}.gender`}
+                      validate={required}
                       render={(props) => (
                         <Radio
                           {...props}
-                          errorLabel='gender'
                           fieldLabel='Gender'
+                          errorLabel='gender'
                           options={APPCONSTANTS.GENDER_OPTIONS}
                         />
                       )}
@@ -157,6 +160,7 @@ const RegionAdminForm = ({ form }: IRegionAdminFormProps): React.ReactElement =>
                         <TextInput
                           {...input}
                           label='Phone Number'
+                          placeholder='Enter Phone Number'
                           errorLabel='phone number'
                           error={(meta.touched && meta.error) || undefined}
                         />
@@ -172,6 +176,7 @@ const RegionAdminForm = ({ form }: IRegionAdminFormProps): React.ReactElement =>
                         <SelectInput
                           {...(input as any)}
                           label='Timezone'
+                          placeholder='Select Timezone'
                           errorLabel='timezone'
                           labelKey='description'
                           valueKey='_id'
@@ -186,12 +191,13 @@ const RegionAdminForm = ({ form }: IRegionAdminFormProps): React.ReactElement =>
                     <Field
                       name={`${name}.address`}
                       type='text'
+                      validate={required}
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
                           label='Address'
+                          placeholder='Enter Address'
                           errorLabel='address'
-                          required={false}
                           error={(meta.touched && meta.error) || undefined}
                         />
                       )}
@@ -206,12 +212,13 @@ const RegionAdminForm = ({ form }: IRegionAdminFormProps): React.ReactElement =>
                         <div className='me-dot5 fs-1dot5 fw-bold pb-1px'>+</div>
                         Add Another Admin
                       </div>
-                    ) : (
+                    ) : null}
+                    {(fields?.length || 0) > 1 ? (
                       <div className='danger-text lh-1dot25 pointer' onClick={() => fields.remove(index)}>
                         <img className='me-dot5' src={BinIcon} alt='' />
                         Remove Admin
                       </div>
-                    )}
+                    ) : null}
                     <div className='theme-text lh-1dot25 pointer' onClick={() => resetAdminForm(fields, index)}>
                       <img className='me-dot5' src={ResetIcon} alt='' />
                       Reset Fields
@@ -228,4 +235,4 @@ const RegionAdminForm = ({ form }: IRegionAdminFormProps): React.ReactElement =>
   );
 };
 
-export default RegionAdminForm;
+export default UserForm;

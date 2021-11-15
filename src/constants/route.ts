@@ -15,6 +15,7 @@ export const PROTECTED_ROUTES = {
   createAccountByRegion: '/region/:regionId/:tenantId/account/create',
   createAccount: '/account/create',
   createSuperAdmin: '/super-admin/create',
+  createOu: '/create-ou',
 
   accountByRegion: '/region/:regionId/:tenantId/account',
 
