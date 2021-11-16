@@ -8,8 +8,14 @@ import APPCONSTANTS from '../../constants/appConstants';
 import toastCenter from '../../utils/toastCenter';
 import { superAdminsLoadingSelector, superAdminsSelector } from '../../store/superAdmin/selectors';
 import { ISuperAdminUser } from '../../store/superAdmin/types';
+import { PROTECTED_ROUTES } from '../../constants/route';
+import { History } from 'history';
 
-const SuperAdmin = () => {
+interface IRouteProps {
+  history: History;
+}
+
+const SuperAdmin = (props: IRouteProps): React.ReactElement => {
   const dispatch = useDispatch();
   const superAdmins = useSelector(superAdminsSelector);
   const loading = useSelector(superAdminsLoadingSelector);
@@ -31,7 +37,7 @@ const SuperAdmin = () => {
   }, [dispatch]);
 
   const openSuperAdminAddModal = () => {
-    // super admin modla opener
+    props.history.push(PROTECTED_ROUTES.createSuperAdmin);
   };
 
   const searchText = useRef<string>('');
@@ -64,11 +70,16 @@ const SuperAdmin = () => {
         label: 'Name',
         cellFormatter: (user: ISuperAdminUser) => `${user.first_name} ${user.last_name}`
       },
-      { id: 2, name: 'email', label: 'Email ID' },
+      {
+        id: 2,
+        name: 'email',
+        label: 'Email ID'
+      },
       {
         id: 3,
         name: 'view_reports',
-        label: 'View Reports'
+        label: 'View Reports',
+        cellFormatter: (user: ISuperAdminUser) => (user.is_report_admin ? 'Yes' : 'No')
       }
     ],
     []

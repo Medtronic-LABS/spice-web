@@ -21,6 +21,7 @@ import SelectInput from '../../components/formFields/SelectInput';
 import { useSelector } from 'react-redux';
 import { timezoneListSelector } from '../../store/user/selectors';
 import { ISuperAdminFormValues } from '../../store/superAdmin/types';
+import CustomTooltip from '../../components/tooltip';
 
 interface ISuperAdminFormProps {
   form: FormApi<{ superAdmins: ISuperAdminFormValues[] }>;
@@ -42,7 +43,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
         last_name: '',
         phone_number: '',
         address: '',
-        view_reports: ''
+        is_report_admin: false
       }
     ],
     []
@@ -131,6 +132,39 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         )}
                       />
                     </div>
+                    <div className='col-12 col-lg-3 col-md-6 '>
+                      <Field
+                        name={`${name}.is_report_admin`}
+                        validate={required}
+                        required={true}
+                        render={(props) => (
+                          <Radio
+                            {...props}
+                            errorLabel='view reports'
+                            fieldLabel='Able to view reports?'
+                            options={APPCONSTANTS.VIEW_REPORTS}
+                          />
+                        )}
+                      />
+                    </div>
+                    <div className='col-lg-3 col-12 col-md-6'>
+                      <Field
+                        name={`${name}.timezone`}
+                        type='text'
+                        validate={required}
+                        render={({ input, meta }) => (
+                          <SelectInput
+                            {...(input as any)}
+                            label='Timezone'
+                            errorLabel='timezone'
+                            labelKey='description'
+                            valueKey='_id'
+                            options={timezoneList}
+                            error={(meta.touched && meta.error) || undefined}
+                          />
+                        )}
+                      />
+                    </div>
                     <div className='col-lg-3 col-12 col-md-6'>
                       <Field
                         name={`${name}.phone_number`}
@@ -157,39 +191,6 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         )}
                       />
                     </div>
-                    <div className='col-lg-3 col-12 col-md-6'>
-                      <Field
-                        name={`${name}.timezone`}
-                        type='text'
-                        validate={required}
-                        render={({ input, meta }) => (
-                          <SelectInput
-                            {...(input as any)}
-                            label='Timezone'
-                            errorLabel='timezone'
-                            labelKey='description'
-                            valueKey='_id'
-                            options={timezoneList}
-                            error={(meta.touched && meta.error) || undefined}
-                          />
-                        )}
-                      />
-                    </div>
-                    <div className='col-12 col-lg-3 col-md-6 '>
-                      <Field
-                        name={`${name}.view_reports`}
-                        validate={required}
-                        required={true}
-                        render={(props) => (
-                          <Radio
-                            {...props}
-                            errorLabel='viewReports'
-                            fieldLabel='Able to view reports?'
-                            options={APPCONSTANTS.VIEW_REPORTS}
-                          />
-                        )}
-                      />
-                    </div>
                     <div>
                       {isLastChild ? (
                         <div
@@ -199,19 +200,13 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                           +
                         </div>
                       ) : (
-                        <img
-                          className={styles.removeIcon}
-                          src={BinIcon}
-                          alt='removeForm'
-                          onClick={() => fields.remove(index)}
-                        />
+                        <div className={styles.removeIcon}>
+                          <img src={BinIcon} alt='removeForm' onClick={() => fields.remove(index)} />
+                        </div>
                       )}
-                      <img
-                        className={styles.resetIcon}
-                        src={ResetIcon}
-                        alt='resetForm'
-                        onClick={() => resetAdminForm(fields, index)}
-                      />
+                      <div className={styles.resetIcon}>
+                        <img src={ResetIcon} alt='resetForm' onClick={() => resetAdminForm(fields, index)} />
+                      </div>
                     </div>
                   </div>
                   {isLastChild ? null : <div className='divider' />}

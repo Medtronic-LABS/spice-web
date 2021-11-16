@@ -89,7 +89,7 @@ const APPCONSTANTS = {
   GENDER_OPTIONS: [
     { value: 'Male', label: 'M' },
     { value: 'Female', label: 'F' },
-    { value: 'Other', label: 'Other' }
+    { value: 'Non-Binary', label: 'Non-Binary' }
   ],
   REGION_DEACTIVATE_SUCCESS: 'Region deactivated successfully.',
   REGION_DEACTIVATE_FAIL: 'Unable to deactivate the region. Please try after sometime.',
@@ -104,8 +104,8 @@ const APPCONSTANTS = {
   ],
   ACCOUNT_CREATION_SUCCESS: 'Account created successfully.',
   VIEW_REPORTS: [
-    { value: 'Yes', label: 'Yes' },
-    { value: 'No', label: 'No' }
+    { value: true, label: 'Yes' },
+    { value: false, label: 'No' }
   ],
   FORM_ID: 'formId',
   SUPER_ADMIN_CREATE_SUCCESS: 'Super admin added successfully.',
@@ -117,7 +117,10 @@ const APPCONSTANTS = {
   ACCOUNT_DETAIL_FETCH_ERROR: 'Unable to load account summary. Please try after sometime.',
   REGION_ADMIN_UPDATE_SUCCESS: 'Region admin updated successfully.',
   REGION_ADMIN_UPDATE_FAIL: 'Unable to update region admin. Please try after sometime',
-  ACCOUNT_DASHBOARD_FETCH_ERROR: 'Unable to load accounts. Please try after sometime.'
+  ACCOUNT_DASHBOARD_FETCH_ERROR: 'Unable to load accounts. Please try after sometime.',
+  DELETE: 'Delete',
+  ADD: 'Add',
+  RESET: 'Reset'
 };
 
 export default APPCONSTANTS;

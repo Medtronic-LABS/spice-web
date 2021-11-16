@@ -132,7 +132,8 @@ class CreateSuperAdmin extends React.Component<Props> {
           username: superAdmin.email,
           roles: {
             default: [superAdminRole[0]._id]
-          }
+          },
+          is_super_admin: true
         } as ICreateSuperAdmin)
     );
     this.props.createSuperAdmin({

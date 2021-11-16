@@ -2,7 +2,7 @@ import styles from './Radio.module.scss';
 
 interface IRadioProps extends React.InputHTMLAttributes<HTMLInputElement> {
   errorLabel: string;
-  options: Array<{ value: string; label: string }>;
+  options: Array<{ value: string | boolean; label: string }>;
   input: { [key: string]: any };
   meta?: { [key: string]: any };
   required?: boolean;
