@@ -15,7 +15,11 @@ import {
   IMedicationPayload,
   IUpdateMedicationReq,
   IUpdateMedicationSuccess,
-  IUpdateMedicationFailure
+  IUpdateMedicationFailure,
+  IDeleteMedicationRequestPayload,
+  IDeleteMedicationRequest,
+  IDeleteMedicationSuccess,
+  IDeleteMedicationFailure
 } from './types';
 
 export const fetchMedicationListReq = ({
@@ -144,5 +148,29 @@ export const updateMedicationSuccess = (): IUpdateMedicationSuccess => ({
 
 export const updateMedicationFail = (error: Error): IUpdateMedicationFailure => ({
   type: MEDICATION_TYPES.UPDATE_MEDICATION_FAILURE,
+  error
+});
+
+export const deleteMedication = ({
+  data,
+  successCb,
+  failureCb
+}: {
+  data: IDeleteMedicationRequestPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}): IDeleteMedicationRequest => ({
+  type: MEDICATION_TYPES.DELETE_MEDICATION_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const deleteMedicationSuccess = (): IDeleteMedicationSuccess => ({
+  type: MEDICATION_TYPES.DELETE_MEDICATION_SUCCESS
+});
+
+export const deleteMedicationFail = (error: Error): IDeleteMedicationFailure => ({
+  type: MEDICATION_TYPES.DELETE_MEDICATION_FAILURE,
   error
 });

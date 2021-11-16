@@ -2,6 +2,7 @@ import { SagaIterator } from 'redux-saga';
 import { all, call, put, takeLatest } from 'redux-saga/effects';
 import {
   ICreateMedicationRequest,
+  IDeleteMedicationRequest,
   IFetchBrandReq,
   IFetchClassificationsReq,
   IFetchMedicationListReq,
@@ -11,6 +12,8 @@ import * as medicationService from '../../services/medicationAPI';
 import {
   createMedicationFailure,
   createMedicationSuccess,
+  deleteMedicationFail,
+  deleteMedicationSuccess,
   fetchClassificationsFailure,
   fetchClassificationsSuccess,
   fetchDosageFormsFailure,
@@ -24,6 +27,7 @@ import {
 } from './actions';
 import {
   CREATE_MEDICATION_REQUEST,
+  DELETE_MEDICATION_REQUEST,
   FETCH_MEDICATIONS_LIST_REQUEST,
   FETCH_MEDICATION_BRANDS,
   FETCH_MEDICATION_CLASSIFICATIONS,
@@ -118,6 +122,22 @@ function* updateMedication({ data, successCb, failureCb }: IUpdateMedicationReq)
 }
 
 /*
+  Worker Saga: Fired on DELETE_MEDICATION_REQUEST action
+*/
+function* deleteMedication({ data, successCb, failureCb }: IDeleteMedicationRequest): SagaIterator {
+  try {
+    yield call(medicationService.deleteMedication, data);
+    successCb?.();
+    yield put(deleteMedicationSuccess());
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(deleteMedicationFail(e));
+    }
+  }
+}
+
+/*
   Starts worker saga on latest dispatched specific action.
   Allows concurrent increments.
 */
@@ -128,6 +148,7 @@ function* medicationSaga() {
   yield all([takeLatest(FETCH_MEDICATION_DOSAGE_FORM, fetchMedicationDosageForms)]);
   yield all([takeLatest(CREATE_MEDICATION_REQUEST, createMedication)]);
   yield all([takeLatest(UPDATE_MEDICATION_REQUEST, updateMedication)]);
+  yield all([takeLatest(DELETE_MEDICATION_REQUEST, deleteMedication)]);
 }
 
 export default medicationSaga;

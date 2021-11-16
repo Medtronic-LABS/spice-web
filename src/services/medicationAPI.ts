@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IMedicationPayload } from '../store/medication/types';
+import { IDeleteMedicationRequestPayload, IMedicationPayload } from '../store/medication/types';
 import { constructUrl } from '../utils/constructURL';
 
 export const getMedicationList = (
@@ -78,5 +78,12 @@ export const validateMedication = (data: IMedicationPayload) =>
   axios({
     method: 'POST',
     url: '/medication/validation',
+    data
+  });
+
+export const deleteMedication = (data: IDeleteMedicationRequestPayload) =>
+  axios({
+    method: 'POST',
+    url: '/medication/remove',
     data
   });

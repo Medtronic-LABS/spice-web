@@ -1,13 +1,12 @@
 import { FormApi, Tools } from 'final-form';
 import React from 'react';
 import { History } from 'history';
-import { Link, RouteComponentProps } from 'react-router-dom';
+import { RouteComponentProps } from 'react-router-dom';
 import { Form, FormRenderProps } from 'react-final-form';
 import arrayMutators from 'final-form-arrays';
 import MedicationForm, { IMedicationDataFormValues } from './MedicationForm';
 import FormContainer from '../../components/formContainer/FormContainer';
 import { PROTECTED_ROUTES } from '../../constants/route';
-import HomeIcon from '../../assets/images/home.svg';
 import MedicationFormIcon from '../../assets/images/info-grey.svg';
 
 import styles from './AddMedication.module.scss';
@@ -50,54 +49,44 @@ type Props = IStateProps & IDispatchProps & IRouteProps & IMatchProps;
  */
 class AddMedication extends React.Component<Props> {
   private formInstance?: FormApi<IMedicationFormValues>;
+
   public render() {
     return (
       <div className={styles.addMedicationContainer}>
-        <div className={`${styles.addMedicationWrapper} mx-auto px-1 pt-1dot875 pb-3dot125`}>
-          <div className='page-title d-flex align-items-center'>
-            <Link
-              className={`${styles.homeIcon} d-flex align-items-center justify-content-center me-dot75 lh-0`}
-              to={PROTECTED_ROUTES.regionDashboard}
-            >
-              <img className='d-inline-block' src={HomeIcon} alt='Home' />
-            </Link>
-            Add Medication
-          </div>
-          <div className='px-sm-2dot25 px-0 py-1dot375'>
-            <Form
-              onSubmit={this.onSubmit}
-              mutators={{
-                ...arrayMutators,
-                resetFields: this.resetFields
-              }}
-              render={({ handleSubmit, form }: FormRenderProps<IMedicationFormValues>) => {
-                this.formInstance = form;
-                return (
-                  <form onSubmit={handleSubmit}>
-                    <div className='row g-1dot25'>
-                      <div className='col-12'>
-                        <FormContainer label='Basic Details' icon={MedicationFormIcon}>
-                          <MedicationForm form={this.formInstance} />
-                        </FormContainer>
-                      </div>
+        <div className={`${styles.addMedicationWrapper} mx-auto pb-3dot125`}>
+          <Form
+            onSubmit={this.onSubmit}
+            mutators={{
+              ...arrayMutators,
+              resetFields: this.resetFields
+            }}
+            render={({ handleSubmit, form }: FormRenderProps<IMedicationFormValues>) => {
+              this.formInstance = form;
+              return (
+                <form onSubmit={handleSubmit}>
+                  <div className='row g-1dot25'>
+                    <div className='col-12'>
+                      <FormContainer label='Basic Details' icon={MedicationFormIcon}>
+                        <MedicationForm form={this.formInstance} />
+                      </FormContainer>
                     </div>
-                    <div className='col-12 mt-1dot25 d-flex'>
-                      <button
-                        type='button'
-                        className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
-                        onClick={this.onCancel}
-                      >
-                        Cancel
-                      </button>
-                      <button type='submit' className='btn primary-btn px-1dot75'>
-                        Submit
-                      </button>
-                    </div>
-                  </form>
-                );
-              }}
-            />
-          </div>
+                  </div>
+                  <div className='col-12 mt-1dot25 d-flex'>
+                    <button
+                      type='button'
+                      className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
+                      onClick={this.onCancel}
+                    >
+                      Cancel
+                    </button>
+                    <button type='submit' className='btn primary-btn px-1dot75'>
+                      Submit
+                    </button>
+                  </div>
+                </form>
+              );
+            }}
+          />
         </div>
       </div>
     );

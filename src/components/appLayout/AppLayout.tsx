@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { matchPath, useLocation } from 'react-router-dom';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import { loadingSelector } from '../../store/user/selectors';
-import Breadrumb from '../breadcrumb/Breadcrumb';
+import Breadcrumb, { ICustomBreadcrumb } from '../breadcrumb/Breadcrumb';
 import SideMenu from '../sideMenu/SideMenu';
 import styles from './AppLayout.module.scss';
 
@@ -51,26 +51,51 @@ const routesWithSideMenu = [
   PROTECTED_ROUTES.superAdmin
 ];
 
+const routesWithoutSideMenu = [{ path: PROTECTED_ROUTES.createMedication, pageTitle: 'Add Medication' }];
+
 export const AppLayout = ({ children }: IAppLayout) => {
   const { pathname } = useLocation();
   const isSideMenuEnabled = useMemo(
     () => Boolean(routesWithSideMenu.find((route) => matchPath(pathname, { path: route, exact: true }))),
     [pathname]
   );
+
+  const foundCurrentRoute = useMemo(
+    () => routesWithoutSideMenu.find((route) => matchPath(pathname, { path: route.path, exact: true })),
+    [pathname]
+  );
+  const isOnlyBreadcrumb = useMemo(() => Boolean(foundCurrentRoute), [foundCurrentRoute]);
+
+  const customBreadcrumb: ICustomBreadcrumb[] = useMemo(
+    () =>
+      isOnlyBreadcrumb && foundCurrentRoute
+        ? [
+            {
+              label: foundCurrentRoute.pageTitle,
+              route: '',
+              active: true
+            }
+          ]
+        : [],
+    [foundCurrentRoute, isOnlyBreadcrumb]
+  );
+
   const loading = useSelector(loadingSelector);
   return (
     <div
-      className={`${styles.layout} ${isSideMenuEnabled ? 'py-1dot875 px-3dot125' : ''} d-flex justify-content-center`}
+      className={`${styles.layout} ${
+        isSideMenuEnabled || isOnlyBreadcrumb ? 'py-1dot875 px-3dot125' : ''
+      } d-flex justify-content-center`}
     >
       {loading ? null : (
         <div className={`px-md-3 px-1 ${styles.contentCenter}`}>
-          {isSideMenuEnabled ? (
+          {isSideMenuEnabled || isOnlyBreadcrumb ? (
             <header className={`${styles.header} mb-1dot375 d-flex align-items-center`}>
-              <Breadrumb />
+              <Breadcrumb custom={customBreadcrumb} />
             </header>
           ) : null}
           <div className='row gx-1dot25'>
-            {isSideMenuEnabled ? (
+            {isSideMenuEnabled && !isOnlyBreadcrumb ? (
               <div className={`col-auto ${styles.sidemenu}`}>
                 <SideMenu />
               </div>

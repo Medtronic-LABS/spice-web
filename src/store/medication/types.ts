@@ -15,11 +15,14 @@ export interface IMedicationList {
 
 export interface IMedicationState {
   loading: boolean;
+  classificationsLoading: boolean;
+  brandsLoading: boolean;
+  dosageFormsLoading: boolean;
   total: number;
   list: IMedicationList[];
   classifications: IList[];
   brands: IList[];
-  dosage_forms: IList[];
+  dosageForms: IList[];
   error: string | null | Error;
 }
 
@@ -162,6 +165,27 @@ export interface IUpdateMedicationFailure {
   error: Error;
 }
 
+export interface IDeleteMedicationRequestPayload {
+  _id: string;
+  tenant_id: string;
+}
+
+export interface IDeleteMedicationRequest {
+  type: typeof ACTION_TYPES.DELETE_MEDICATION_REQUEST;
+  data: IDeleteMedicationRequestPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IDeleteMedicationSuccess {
+  type: typeof ACTION_TYPES.DELETE_MEDICATION_SUCCESS;
+}
+
+export interface IDeleteMedicationFailure {
+  type: typeof ACTION_TYPES.DELETE_MEDICATION_FAILURE;
+  error: Error;
+}
+
 export type MedicationActions =
   | IFetchMedicationListReq
   | IFetchMedicationListSuccess
@@ -181,4 +205,7 @@ export type MedicationActions =
   | ICreateMedicationFailure
   | IUpdateMedicationReq
   | IUpdateMedicationSuccess
-  | IUpdateMedicationFailure;
+  | IUpdateMedicationFailure
+  | IDeleteMedicationRequest
+  | IDeleteMedicationSuccess
+  | IDeleteMedicationFailure;

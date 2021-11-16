@@ -19,6 +19,9 @@ import {
   removeMedicationBrands
 } from '../../store/medication/actions';
 import {
+  getBrandsLoadingSelector,
+  getClassificationsLoadingSelector,
+  getDosageFormsLoadingSelector,
   getMedicationBrandsSelector,
   getMedicationClassificationsSelector,
   getMedicationDosageFormsSelector,
@@ -27,6 +30,7 @@ import {
 import { IList } from '../../store/medication/types';
 import { useParams } from 'react-router';
 import CustomTooltip from '../../components/tooltip';
+import Loader from '../../components/loader/Loader';
 
 export interface IMedicationDataFormValues {
   name: string;
@@ -56,6 +60,9 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
   const brandOptions = useSelector(getMedicationBrandsSelector);
   const dosageFormOptions = useSelector(getMedicationDosageFormsSelector);
   const isLoading = useSelector(getMedicationLoadingSelector);
+  const isClassificationsLoading = useSelector(getClassificationsLoadingSelector);
+  const isBrandsLoading = useSelector(getBrandsLoadingSelector);
+  const isDosageFormsLoading = useSelector(getDosageFormsLoadingSelector);
 
   const initialValue = useMemo<Array<Partial<IMedicationDataFormValues>>>(
     () => [
@@ -104,6 +111,7 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
 
   return (
     <>
+      {isLoading && <Loader />}
       <FieldArray name={formName} initialValue={initialEditValue ? initialEditData : initialValue}>
         {({ fields }) =>
           fields.map((name, index) => {
@@ -148,7 +156,7 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
                             valueKey={['classification', '_id']}
                             nestedObject={true}
                             options={classificationOptions}
-                            loadingOptions={isLoading}
+                            loadingOptions={isClassificationsLoading}
                             error={(meta.touched && meta.error) || undefined}
                           />
                         )}
@@ -177,7 +185,7 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
                             valueKey={['brand', '_id']}
                             nestedObject={true}
                             options={brandOptions}
-                            loadingOptions={isLoading}
+                            loadingOptions={isBrandsLoading}
                             error={(meta.touched && meta.error) || undefined}
                           />
                         )}
@@ -197,7 +205,7 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
                             labelKey='name'
                             valueKey='_id'
                             options={dosageFormOptions}
-                            loadingOptions={isLoading}
+                            loadingOptions={isDosageFormsLoading}
                             error={(meta.touched && meta.error) || undefined}
                           />
                         )}

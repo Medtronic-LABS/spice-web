@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchMedicationListReq, updateMedication } from '../../store/medication/actions';
+import { deleteMedication, fetchMedicationListReq, updateMedication } from '../../store/medication/actions';
 import ERRORS from '../../constants/error';
 import APPCONSTANTS from '../../constants/appConstants';
 import toastCenter from '../../utils/toastCenter';
@@ -50,8 +50,23 @@ const MedicationList = (): React.ReactElement => {
     history.push(createMedicationURL);
   };
 
-  const handleMedicationDelete = () => {
-    // TODO: delete medication
+  const handleMedicationDelete = (values: { data: IMedicationList; index: number }) => {
+    dispatch(
+      deleteMedication({
+        data: { _id: values?.data?._id, tenant_id: tenantId },
+        successCb: () => {
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.MEDICATION_DELETE_SUCCESS);
+          fetchList(1, rowsPerPage, searchTerm);
+        },
+        failureCb: (e) => {
+          if (e.message === ERRORS.NETWORK_ERROR.message) {
+            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+          } else {
+            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.MEDICATION_DELETE_FAIL);
+          }
+        }
+      })
+    );
   };
 
   const openEditModal = (value: any) => {
@@ -220,6 +235,8 @@ const MedicationList = (): React.ReactElement => {
               count={listCount}
               onDeleteClick={handleMedicationDelete}
               handlePageChange={onPageChange}
+              confirmationTitle={APPCONSTANTS.MEDICATION_DELETE_CONFIRMATION}
+              deleteTitle={APPCONSTANTS.MEDICATION_DELETE_TITLE}
             />
           </DetailCard>
         </div>
@@ -228,7 +245,7 @@ const MedicationList = (): React.ReactElement => {
         show={isOpenMedicationModal}
         title={`Edit Medication Details`}
         cancelText='Cancel'
-        submitText='Save Changes'
+        submitText='Submit'
         handleCancel={handleEditCancelClick}
         handleFormSubmit={handleMedicationEditSubmit}
         initialValues={medicationInitialValues}
