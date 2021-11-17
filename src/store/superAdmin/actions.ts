@@ -7,7 +7,11 @@ import {
   ICreateSuperAdminFail,
   ICreateSuperAdminReq,
   ICreateSuperAdminSuccess,
-  ICreateSuperAdmin
+  ICreateSuperAdmin,
+  IDeleteSuperAdminReq,
+  IDeleteSuperAdminPayload,
+  IDeleteSuperAdminSuccess,
+  IDeleteSuperAdminFail
 } from './types';
 
 export const fetchSuperAdminsRequest = ({
@@ -63,4 +67,28 @@ export const createSuperAdminFail = (error: Error): ICreateSuperAdminFail => ({
 
 export const createSuperAdminSuccess = (): ICreateSuperAdminSuccess => ({
   type: SUPERADMIN_TYPES.CREATE_SUPER_ADMIN_SUCCESS
+});
+
+export const deleteSuperAdmin = ({
+  data,
+  successCb,
+  failureCb
+}: {
+  data: IDeleteSuperAdminPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}): IDeleteSuperAdminReq => ({
+  type: SUPERADMIN_TYPES.DELETE_SUPER_ADMIN_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const deleteSuperAdminSuccess = (): IDeleteSuperAdminSuccess => ({
+  type: SUPERADMIN_TYPES.DELETE_SUPER_ADMIN_SUCCESS
+});
+
+export const deleteSuperAdminFail = (error: Error): IDeleteSuperAdminFail => ({
+  type: SUPERADMIN_TYPES.DELETE_SUPER_ADMIN_FAIL,
+  error
 });

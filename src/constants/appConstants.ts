@@ -35,7 +35,7 @@ const APPCONSTANTS = {
   OPERATING_UNIT_PER_PAGE: 15,
   SUPERADMINS_PER_PAGE: 10,
   ACCOUNTS_PER_PAGE: 15,
-  LINK_EXPIRED: 'Link has expired',
+  LINK_EXPIRED: 'Link has expired.',
   ACCOUNT_ALREADY_ACTIVATED: 'Your account has been already activated.',
   ALERT: 'Alert',
   PASSWORD_SET_SUCCESS: 'Password has been set successfully.',
@@ -72,7 +72,7 @@ const APPCONSTANTS = {
   NO_RECORDS_FOUND: 'No records found',
   SEARCH_USER_ERROR: 'Unable to search the admin. Please try after sometime.',
   REGION_ADMIN_CREATE_SUCCESS: 'Region admin added successfully.',
-  REGION_ADMIN_CREATE_FAIL: 'Unable to add region admin. Please try after sometime',
+  REGION_ADMIN_CREATE_FAIL: 'Unable to add region admin. Please try after sometime.',
   REGION_UPDATE_SUCCESS: 'Region summary updated successfully.',
   REGION_UPDATE_FAIL: 'Unable to update region summary. Please try after sometime.',
   REGION_ADMIN_DELETE_SUCCESS: 'Region admin deleted successfully.',
@@ -108,12 +108,12 @@ const APPCONSTANTS = {
   ],
   ACCOUNT_CREATION_SUCCESS: 'Account created successfully.',
   VIEW_REPORTS: [
-    { value: true, label: 'Yes' },
-    { value: false, label: 'No' }
+    { value: 'Yes', label: 'Yes' },
+    { value: 'No', label: 'No' }
   ],
   FORM_ID: 'formId',
   SUPER_ADMIN_CREATE_SUCCESS: 'Super admin added successfully.',
-  SUPER_ADMIN_CREATE_FAIL: 'Unable to add super admin. Please try after sometime',
+  SUPER_ADMIN_CREATE_FAIL: 'Unable to add super admin. Please try after sometime.',
   REGION_ID: 'id',
   REGION_NAME: 'regionName',
   ACC_ID: 'accId',
@@ -121,13 +121,17 @@ const APPCONSTANTS = {
   ACCOUNT_ADMIN_DELETE_TITLE: 'Delete Account Admin',
   ACCOUNT_DETAIL_FETCH_ERROR: 'Unable to load account summary. Please try after sometime.',
   REGION_ADMIN_UPDATE_SUCCESS: 'Region admin updated successfully.',
-  REGION_ADMIN_UPDATE_FAIL: 'Unable to update region admin. Please try after sometime',
+  REGION_ADMIN_UPDATE_FAIL: 'Unable to update region admin. Please try after sometime.',
   ACCOUNT_DASHBOARD_FETCH_ERROR: 'Unable to load accounts. Please try after sometime.',
   DELETE: 'Delete',
   ADD: 'Add',
   RESET: 'Reset',
   YES: 'Yes',
-  NO: 'No'
+  NO: 'No',
+  SUPER_ADMIN_DELETE_CONFIRMATION: 'Are you sure want to delete super admin?',
+  SUPER_ADMIN_DELETE_TITLE: 'Delete Super Admin',
+  SUPER_ADMIN_DELETE_SUCCESS: 'Super admin deleted successfully.',
+  SUPER_ADMIN_DELETE_FAIL: 'Unable to delete super admin. Please try after sometime.'
 };
 
 export default APPCONSTANTS;

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
-import { fetchSuperAdminsRequest } from '../../store/superAdmin/actions';
+import { deleteSuperAdmin, fetchSuperAdminsRequest } from '../../store/superAdmin/actions';
 import ERRORS from '../../constants/error';
 import APPCONSTANTS from '../../constants/appConstants';
 import toastCenter from '../../utils/toastCenter';
@@ -20,7 +20,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
   const superAdmins = useSelector(superAdminsSelector);
   const loading = useSelector(superAdminsLoadingSelector);
 
-  useEffect(() => {
+  const getSuperAdminList = useCallback(() => {
     dispatch(
       fetchSuperAdminsRequest({
         skip: 0,
@@ -35,6 +35,28 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
       })
     );
   }, [dispatch]);
+
+  useEffect(() => {
+    getSuperAdminList();
+  }, [dispatch, getSuperAdminList]);
+
+  const handleAdminDeleteClick = useCallback(
+    (values: { data: ISuperAdminUser; index: number }) => {
+      dispatch(
+        deleteSuperAdmin({
+          data: { _id: values.data._id, is_deleted: true },
+          successCb: () => {
+            toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SUPER_ADMIN_DELETE_SUCCESS);
+            getSuperAdminList();
+          },
+          failureCb: () => {
+            toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.SUPER_ADMIN_DELETE_FAIL);
+          }
+        })
+      );
+    },
+    [dispatch, getSuperAdminList]
+  );
 
   const openSuperAdminAddModal = () => {
     props.history.push(PROTECTED_ROUTES.createSuperAdmin);
@@ -77,9 +99,8 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
       },
       {
         id: 3,
-        name: 'view_reports',
-        label: 'View Reports',
-        cellFormatter: (user: ISuperAdminUser) => (user.is_report_admin ? 'Yes' : 'No')
+        name: 'phone_number',
+        label: 'Phone Number'
       }
     ],
     []
@@ -95,7 +116,16 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
           onSearch={handleSearch}
           onButtonClick={openSuperAdminAddModal}
         >
-          <CustomTable loading={loading} rowData={superAdmins} columnsDef={columnDefs} isEdit={true} isDelete={true} />
+          <CustomTable
+            loading={loading}
+            rowData={superAdmins}
+            columnsDef={columnDefs}
+            isEdit={true}
+            isDelete={true}
+            onDeleteClick={handleAdminDeleteClick}
+            confirmationTitle={APPCONSTANTS.SUPER_ADMIN_DELETE_CONFIRMATION}
+            deleteTitle={APPCONSTANTS.SUPER_ADMIN_DELETE_TITLE}
+          />
         </DetailCard>
       </div>
     </div>

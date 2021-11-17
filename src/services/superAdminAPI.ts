@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { ICreateSuperAdmin, IDeleteSuperAdminPayload } from '../store/superAdmin/types';
 import { constructUrl } from '../utils/constructURL';
 
 export const fetchSuperAdmins = (limit: number = 10, skip: number, search?: string) =>
@@ -19,9 +20,16 @@ export const fetchSuperAdmins = (limit: number = 10, skip: number, search?: stri
     })
   });
 
-export const createSuperAdmin = (data: any) =>
+export const createSuperAdmin = (data: ICreateSuperAdmin[]) =>
   axios({
     method: 'POST',
     url: '/user/super-admin',
+    data
+  });
+
+export const deleteSuperAdmin = (data: IDeleteSuperAdminPayload, id: string) =>
+  axios({
+    url: `/user/super-admin/${id}`,
+    method: 'PUT',
     data
   });

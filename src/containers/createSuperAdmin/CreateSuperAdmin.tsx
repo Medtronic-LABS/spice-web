@@ -133,6 +133,7 @@ class CreateSuperAdmin extends React.Component<Props> {
           roles: {
             default: [superAdminRole[0]._id]
           },
+          is_report_admin: superAdmin.is_report_admin === APPCONSTANTS.YES,
           is_super_admin: true
         } as ICreateSuperAdmin)
     );
@@ -146,7 +147,7 @@ class CreateSuperAdmin extends React.Component<Props> {
         if (e.message === ERRORS.NETWORK_ERROR.message) {
           toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
         } else {
-          toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.SUPER_ADMIN_CREATE_FAIL);
+          toastCenter.error(APPCONSTANTS.ERROR, e.message || APPCONSTANTS.SUPER_ADMIN_CREATE_FAIL);
         }
       }
     });

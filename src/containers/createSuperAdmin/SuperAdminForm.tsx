@@ -43,7 +43,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
         last_name: '',
         phone_number: '',
         address: '',
-        is_report_admin: false
+        is_report_admin: APPCONSTANTS.NO
       }
     ],
     []

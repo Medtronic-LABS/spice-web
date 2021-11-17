@@ -50,7 +50,7 @@ export interface ISuperAdminUser {
   gender: string;
   country_code: string;
   country?: string;
-  is_report_admin: boolean;
+  is_report_admin: string;
 }
 
 export interface ICreateSuperAdminReq {
@@ -81,11 +81,33 @@ export interface ISuperAdminFormValues {
   country?: string;
   roles: { default: string[] };
   is_super_admin: boolean;
+  is_report_admin: string;
+}
+
+export interface ICreateSuperAdmin extends Omit<ISuperAdminFormValues, 'timezone' | 'is_report_admin'> {
+  timezone: string;
   is_report_admin: boolean;
 }
 
-export interface ICreateSuperAdmin extends Omit<ISuperAdminFormValues, 'timezone'> {
-  timezone: string;
+export interface IDeleteSuperAdminPayload {
+  _id: string;
+  is_deleted: boolean;
+}
+
+export interface IDeleteSuperAdminReq {
+  type: typeof ACTION_TYPES.DELETE_SUPER_ADMIN_REQUEST;
+  data: IDeleteSuperAdminPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IDeleteSuperAdminSuccess {
+  type: typeof ACTION_TYPES.DELETE_SUPER_ADMIN_SUCCESS;
+}
+
+export interface IDeleteSuperAdminFail {
+  type: typeof ACTION_TYPES.DELETE_SUPER_ADMIN_FAIL;
+  error: Error;
 }
 
 export type SuperAdminActions =
@@ -94,4 +116,7 @@ export type SuperAdminActions =
   | ICreateSuperAdminSuccess
   | IFetchSuperAdminsRequest
   | IFetchSuperAdminsSuccess
-  | IFetchSuperAdminsFailure;
+  | IFetchSuperAdminsFailure
+  | IDeleteSuperAdminReq
+  | IDeleteSuperAdminSuccess
+  | IDeleteSuperAdminFail;

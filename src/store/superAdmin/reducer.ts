@@ -30,11 +30,14 @@ const superAdminReducer = (state = initialState, action: SuperAdminActions): ISu
         loading: false,
         error: action.error
       };
+    case SUPERADMIN_TYPES.DELETE_SUPER_ADMIN_REQUEST:
     case SUPERADMIN_TYPES.CREATE_SUPER_ADMIN_REQUEST:
       return {
         ...state,
         loading: true
       };
+    case SUPERADMIN_TYPES.DELETE_SUPER_ADMIN_SUCCESS:
+    case SUPERADMIN_TYPES.DELETE_SUPER_ADMIN_FAIL:
     case SUPERADMIN_TYPES.CREATE_SUPER_ADMIN_SUCCESS:
     case SUPERADMIN_TYPES.CREATE_SUPER_ADMIN_FAILURE:
       return {
