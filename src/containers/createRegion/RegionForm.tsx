@@ -6,11 +6,11 @@ import {
   composeValidators,
   convertToCaptilize,
   convertToNumber,
-  maxLength,
   required,
   validateEmail,
   validateText,
-  minLength
+  minLength,
+  validateCountryCode
 } from '../../utils/validation';
 
 /**
@@ -41,7 +41,7 @@ const RegionForm = (): React.ReactElement => {
         <Field
           name='region.country_code'
           type='text'
-          validate={composeValidators(required, maxLength(4))}
+          validate={composeValidators(required, validateCountryCode)}
           parse={convertToNumber}
           render={({ input, meta }) => (
             <TextInput

@@ -8,10 +8,13 @@ import { IAccountFormValues } from './CreateAccount';
 import TextInput from '../../components/formFields/TextInput';
 import {
   composeValidators,
-  convertToNumber,
   required,
   validateEmail,
-  convertToCaptilize
+  convertToCaptilize,
+  validateName,
+  validateLastName,
+  normalizePhone,
+  validateMobile
 } from '../../utils/validation';
 import BinIcon from '../../assets/images/bin.svg';
 import ResetIcon from '../../assets/images/reset.svg';
@@ -100,7 +103,7 @@ const AccountAdminForm = ({ form }: IAccountAdminFormProps): React.ReactElement 
                     <Field
                       name={`${name}.firstName`}
                       type='text'
-                      validate={required}
+                      validate={composeValidators(required, validateName)}
                       format={convertToCaptilize}
                       render={({ input, meta }) => (
                         <TextInput
@@ -116,7 +119,7 @@ const AccountAdminForm = ({ form }: IAccountAdminFormProps): React.ReactElement 
                     <Field
                       name={`${name}.lastName`}
                       type='text'
-                      validate={required}
+                      validate={composeValidators(required, validateLastName)}
                       format={convertToCaptilize}
                       render={({ input, meta }) => (
                         <TextInput
@@ -145,8 +148,8 @@ const AccountAdminForm = ({ form }: IAccountAdminFormProps): React.ReactElement 
                     <Field
                       name={`${name}.phoneNumber`}
                       type='text'
-                      validate={required}
-                      parse={convertToNumber}
+                      validate={composeValidators(required, validateMobile)}
+                      parse={normalizePhone}
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}

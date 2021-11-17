@@ -97,3 +97,70 @@ export function minLength(min: number) {
     }
   };
 }
+
+/**
+ * Validates the name field with min and max length
+ * @param name Input text
+ */
+export function validateName(name: string) {
+  const regex = /^[a-zA-Z'.\-\s]{2,15}$/;
+  return regex.test(name) ? '' : 'Please enter a valid';
+}
+
+/**
+ * To verify lastname string with particular limit
+ * @param name Input text
+ */
+export function validateLastName(name: string) {
+  const regex = /^[a-zA-Z'.\-\s]{1,15}$/;
+  return regex.test(name) ? '' : 'Please enter a valid';
+}
+
+/**
+ * To check whether mobile number contains ten digit number
+ * @param mobileNo mobile number string
+ */
+export function validateMobile(mobileNo: string) {
+  const regex = /^[0-9]{9,10}$/;
+  return regex.test(mobileNo) ? '' : 'Please enter a valid ';
+}
+
+/**
+ * Validates the string should match specific regex
+ * @param {string} value
+ */
+export function validateEntityName(value: string) {
+  const regex = /^(?=.*[A-Za-z])[a-zA-Z0-9'./-\s]{2,64}$/;
+  return regex.test(value) ? '' : 'Please enter a valid ';
+}
+
+/**
+ * To verify minimum value to enter in form inputs
+ * @param min Input number
+ */
+export function validateMinValue(min: number) {
+  return (value: any) => {
+    if (value && value < min) {
+      return 'Please enter a valid';
+    }
+  };
+}
+
+export function validateCountryCode(code: string) {
+  const regex = /^\d{2,5}$/;
+  return regex.test(code) ? '' : 'Please enter a valid ';
+}
+
+/**
+ * To restrict phone to enter 10 characters
+ * @param value
+ */
+export function normalizePhone(value: any) {
+  // while using parse it returns empty string to an object when no value is entered in the input.
+  // Implemented to get undefined.
+  if (!value) {
+    return undefined;
+  }
+  const onlyNums = value.replace(/[^\d]/g, '');
+  return onlyNums.slice(0, 10);
+}

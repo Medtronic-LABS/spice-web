@@ -50,7 +50,6 @@ export interface IFetchAccountDetailFail {
 export interface IAccountPayload {
   name: string;
   phone_number: string;
-  country_code: string;
   email: string;
   is_users_restricted: boolean;
   max_no_of_users: number;
@@ -61,7 +60,6 @@ export interface IAccountPayload {
     last_name: string;
     username: string;
     email: string;
-    country_code: string;
     phone_number: string;
     gender: string;
     address: string;

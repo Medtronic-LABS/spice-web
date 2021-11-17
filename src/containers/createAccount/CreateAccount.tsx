@@ -22,12 +22,12 @@ import AccountFormIcon from '../../assets/images/info-grey.svg';
 import AccountAdminFormIcon from '../../assets/images/avatar-o.svg';
 
 import styles from './CreateAccount.module.scss';
+import Loader from '../../components/loader/Loader';
 
 export interface IAccountFormValues {
   account: {
     name: string;
     phoneNumber: string;
-    countryCode: string;
     email: string;
     isRestrict: string;
     max_number_of_users: number;
@@ -57,8 +57,10 @@ type Props = IStateProps & IDispatchProps & IRouteProps;
 class CreateAccount extends React.PureComponent<Props> {
   private formInstance?: FormApi<IAccountFormValues>;
   public render() {
+    const { loading } = this.props;
     return (
       <div className={styles.createAccountContainer}>
+        {loading && <Loader />}
         <div className={`${styles.createAccountWrapper} mx-auto px-1 pt-1dot875 pb-3dot125`}>
           <div className='page-title d-flex align-items-center'>
             <Link
@@ -153,19 +155,18 @@ class CreateAccount extends React.PureComponent<Props> {
     const data = {
       name: account.name,
       phone_number: account.phoneNumber,
-      country_code: account.countryCode,
       email: account.email,
       is_users_restricted: account.isRestrict === 'Yes' ? true : false,
       max_no_of_users: account.max_number_of_users ? Number(account.max_number_of_users) : 0,
       workfolws: account.workflow,
       country: regionId,
       parent_organization_id: tenantId,
+      tenant_id: tenantId,
       users: accountAdmins.map((accountAdmin) => ({
         first_name: accountAdmin.firstName,
         last_name: accountAdmin.lastName,
         username: accountAdmin.email,
         email: accountAdmin.email,
-        country_code: accountAdmin.countryCode,
         phone_number: accountAdmin.phoneNumber,
         timezone: accountAdmin.timezone._id,
         address: accountAdmin.address,

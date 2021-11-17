@@ -197,15 +197,19 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                           className={`theme-text ${styles.addIcon}`}
                           onClick={() => fields.push({ ...initialValue[0] })}
                         >
-                          +
+                          <CustomTooltip title='Add'>+</CustomTooltip>
                         </div>
                       ) : (
                         <div className={styles.removeIcon}>
-                          <img src={BinIcon} alt='removeForm' onClick={() => fields.remove(index)} />
+                          <CustomTooltip title='Delete'>
+                            <img src={BinIcon} alt='removeForm' onClick={() => fields.remove(index)} />
+                          </CustomTooltip>
                         </div>
                       )}
                       <div className={styles.resetIcon}>
-                        <img src={ResetIcon} alt='resetForm' onClick={() => resetAdminForm(fields, index)} />
+                        <CustomTooltip title='Reset'>
+                          <img src={ResetIcon} alt='resetForm' onClick={() => resetAdminForm(fields, index)} />
+                        </CustomTooltip>
                       </div>
                     </div>
                   </div>

@@ -125,7 +125,9 @@ const APPCONSTANTS = {
   ACCOUNT_DASHBOARD_FETCH_ERROR: 'Unable to load accounts. Please try after sometime.',
   DELETE: 'Delete',
   ADD: 'Add',
-  RESET: 'Reset'
+  RESET: 'Reset',
+  YES: 'Yes',
+  NO: 'No'
 };
 
 export default APPCONSTANTS;

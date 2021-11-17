@@ -5,13 +5,20 @@ import TextInput from '../../components/formFields/TextInput';
 import Radio from '../../components/formFields/Radio';
 import Checkbox from '../../components/formFields/Checkbox';
 import {
-  composeValidators,
   convertToNumber,
   required,
   validateEmail,
-  convertToCaptilize
+  convertToCaptilize,
+  composeValidators,
+  validateEntityName
 } from '../../utils/validation';
 import APPCONSTANTS from '../../constants/appConstants';
+
+const Condition = ({ when, is, children }: any) => (
+  <Field name={when} subscription={{ value: true }}>
+    {({ input: { value } }) => (value === is ? children : null)}
+  </Field>
+);
 
 /**
  * Renders the fields for account form
@@ -24,7 +31,7 @@ const AccountForm = (): React.ReactElement => {
         <Field
           name='account.name'
           type='text'
-          validate={required}
+          validate={composeValidators(required, validateEntityName)}
           format={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput {...input} label='Name' errorLabel='name' error={(meta.touched && meta.error) || undefined} />
@@ -35,10 +42,11 @@ const AccountForm = (): React.ReactElement => {
         <Field
           name='account.email'
           type='text'
-          validate={composeValidators(required, validateEmail)}
+          validate={validateEmail}
           render={({ input, meta }) => (
             <TextInput
               {...input}
+              required={false}
               label='Email ID'
               errorLabel='email ID'
               error={(meta.touched && meta.error) || undefined}
@@ -48,7 +56,7 @@ const AccountForm = (): React.ReactElement => {
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name={'account.isRestrict'}
+          name='account.isRestrict'
           validate={required}
           render={(props) => (
             <Radio
@@ -61,22 +69,24 @@ const AccountForm = (): React.ReactElement => {
           )}
         />
       </div>
-      <div className='col-sm-6 col-12'>
-        <Field
-          name='account.max_number_of_users'
-          type='text'
-          parse={convertToNumber}
-          render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              required={false}
-              label='Maximum No.of users'
-              errorLabel='Maximum No.of users'
-              error={(meta.touched && meta.error) || undefined}
-            />
-          )}
-        />
-      </div>
+      <Condition when='account.isRestrict' is={APPCONSTANTS.YES}>
+        <div className='col-sm-6 col-12'>
+          <Field
+            name='account.max_number_of_users'
+            type='text'
+            parse={convertToNumber}
+            render={({ input, meta }) => (
+              <TextInput
+                {...input}
+                required={false}
+                label='Maximum No.of users'
+                errorLabel='Maximum No.of users'
+                error={(meta.touched && meta.error) || undefined}
+              />
+            )}
+          />
+        </div>
+      </Condition>
       <div className='col-12'>
         <div className='mb-dot5 input-field-label'>Clinical Workflows involved</div>
         <div className='row'>

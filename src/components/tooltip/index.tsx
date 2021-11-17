@@ -2,14 +2,14 @@ import { Tooltip } from 'bootstrap';
 import { useEffect, useRef } from 'react';
 
 const CustomTooltip = ({ children, title }: { children: any; title: string }) => {
-  const tooltipNode = useRef<HTMLSpanElement>(null);
+  const tooltipNode = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const tooltip = new Tooltip(tooltipNode.current as HTMLSpanElement);
-    return () => tooltip.dispose();
+    const tooltip = new Tooltip(tooltipNode.current as HTMLDivElement, { container: 'body', trigger: 'hover' });
+    return () => tooltip.hide();
   }, [title]);
 
   return (
-    <span
+    <div
       ref={tooltipNode}
       data-bs-toggle='tooltip'
       data-bs-placement='top'
@@ -17,7 +17,7 @@ const CustomTooltip = ({ children, title }: { children: any; title: string }) =>
       title={title}
     >
       {children}
-    </span>
+    </div>
   );
 };
 

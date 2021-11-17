@@ -12,6 +12,7 @@ import { accountsLoadingSelector, getAccountsSelector, accountsCountSelector } f
 import Loader from '../../components/loader/Loader';
 import ERRORS from '../../constants/error';
 import { PROTECTED_ROUTES } from '../../constants/route';
+import { IAccount } from '../../store/account/types';
 
 interface IMatchParams {
   regionId: string;
@@ -114,20 +115,15 @@ const AccountList = (props: IMatchProps): React.ReactElement => {
                 id: 1,
                 name: 'name',
                 label: 'Name',
-                width: '125px'
+                width: '200px'
               },
               { id: 2, name: 'email', label: 'Email ID', width: '220px' },
               {
                 id: 3,
-                name: 'max_no_of_users',
-                label: 'NO. OF USERS',
-                width: '120px'
-              },
-              {
-                id: 4,
-                name: 'workflow',
-                label: 'CLINICAL WORKFLOW',
-                width: '220px'
+                name: 'is_users_restricted',
+                label: 'User Restricted',
+                width: '120px',
+                cellFormatter: (account: IAccount) => (account.is_users_restricted ? APPCONSTANTS.YES : APPCONSTANTS.NO)
               }
             ]}
             isEdit={true}
