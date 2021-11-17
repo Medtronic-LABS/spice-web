@@ -1,20 +1,80 @@
+import { FormApi } from 'final-form';
 import { Field } from 'react-final-form';
+import { useSelector, useDispatch } from 'react-redux';
+import { useEffect } from 'react';
+import { useParams } from 'react-router-dom';
+import { OnChange } from 'react-final-form-listeners';
 
 import TextInput from '../../components/formFields/TextInput';
-import { composeValidators, convertToNumber, required, validateEmail } from '../../utils/validation';
+import {
+  composeValidators,
+  convertToNumber,
+  required,
+  validateEmail,
+  validateText,
+  minLength,
+  convertToCaptilize
+} from '../../utils/validation';
 import SelectInput from '../../components/formFields/SelectInput';
 import APPCONSTANTS from '../../constants/appConstants';
 
-const CreateSiteBasicDetails = (): React.ReactElement => {
-  const typeList: any[] = [];
-  const isTypeLoading = false;
+import { ICreateSiteFormValues } from './CreateSite';
+import {
+  getSiteAccountDropdownSelector,
+  getSiteOperatingUnitDropdownSelector,
+  getSiteCountyDropdownSelector,
+  getSiteCountyDropdownLoadingSelector,
+  getAccountDropdownLoadingSelector,
+  getOperatingUnitDropdownLoadingSelector
+} from '../../store/site/selectors';
+import {
+  fetchSiteAccountDropdownRequest,
+  fetchSiteCountyDropdownRequest,
+  fetchSiteOperaingUnitDropdownRequest,
+  clearDropdownValues
+} from '../../store/site/actions';
+
+interface IMatchParams {
+  tenantId: string;
+}
+
+interface IAddUserFormProps {
+  form: FormApi<ICreateSiteFormValues>;
+}
+
+/**
+ * Form for Site Basic Details
+ * @param param0
+ * @returns {React.ReactElement}
+ */
+const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement => {
+  const dispatch = useDispatch();
+
+  const accountList = useSelector(getSiteAccountDropdownSelector);
+  const operatingUnitList = useSelector(getSiteOperatingUnitDropdownSelector);
+  const stateList = useSelector(getSiteCountyDropdownSelector);
+  const stateListLoading = useSelector(getSiteCountyDropdownLoadingSelector);
+  const accountListLoading = useSelector(getAccountDropdownLoadingSelector);
+  const operatingUnitListLoading = useSelector(getOperatingUnitDropdownLoadingSelector);
+
+  const { tenantId } = useParams<IMatchParams>();
+
+  useEffect(() => {
+    dispatch(fetchSiteAccountDropdownRequest({ tenantId }));
+    dispatch(fetchSiteCountyDropdownRequest());
+    return () => {
+      dispatch(clearDropdownValues());
+    };
+  }, [dispatch, tenantId]);
+
   return (
     <div className='row gx-1dot25'>
       <div className='col-sm-6 col-12'>
         <Field
           name='site.name'
           type='text'
-          validate={required}
+          validate={composeValidators(required, validateText, minLength(2))}
+          format={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput
               {...input}
@@ -28,7 +88,7 @@ const CreateSiteBasicDetails = (): React.ReactElement => {
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name={`site.type`}
+          name='site.site_type'
           type='text'
           validate={required}
           render={({ input, meta }) => (
@@ -71,15 +131,33 @@ const CreateSiteBasicDetails = (): React.ReactElement => {
               label='Account'
               placeholder='Select Account'
               errorLabel='account'
-              options={APPCONSTANTS.SITE_TYPE}
+              valueKey='tenant_id'
+              labelKey='name'
+              options={accountList}
+              loadingOptions={accountListLoading}
               error={(meta.touched && meta.error) || undefined}
             />
           )}
         />
+        <OnChange name='site.account'>
+          {(value: any) => {
+            try {
+              if (value?.tenant_id) {
+                dispatch(fetchSiteOperaingUnitDropdownRequest({ tenantId: value.tenant_id }));
+              }
+              form.change('site.operatingunit' as keyof ICreateSiteFormValues, undefined);
+            } catch (e) {
+              if (e instanceof Error) {
+                // tslint:disable-next-line: no-console
+                console.log(e);
+              }
+            }
+          }}
+        </OnChange>
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name={`site.operating_unit`}
+          name='site.operatingunit'
           type='text'
           validate={required}
           render={({ input, meta }) => (
@@ -88,7 +166,10 @@ const CreateSiteBasicDetails = (): React.ReactElement => {
               label='Operating Unit'
               placeholder='Select Operating Unit'
               errorLabel='operating unit'
-              options={APPCONSTANTS.SITE_TYPE}
+              valueKey='tenant_id'
+              labelKey='name'
+              options={operatingUnitList}
+              loadingOptions={operatingUnitListLoading}
               error={(meta.touched && meta.error) || undefined}
             />
           )}
@@ -124,7 +205,7 @@ const CreateSiteBasicDetails = (): React.ReactElement => {
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name={`site.state`}
+          name={`site.county`}
           type='text'
           validate={required}
           render={({ input, meta }) => (
@@ -132,10 +213,10 @@ const CreateSiteBasicDetails = (): React.ReactElement => {
               {...(input as any)}
               label='State'
               errorLabel='state'
-              labelKey='State'
+              labelKey='name'
               valueKey='_id'
-              options={typeList}
-              loadingOptions={isTypeLoading}
+              options={stateList}
+              loadingOptions={stateListLoading}
               error={(meta.touched && meta.error) || undefined}
             />
           )}
@@ -143,18 +224,15 @@ const CreateSiteBasicDetails = (): React.ReactElement => {
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name={`site.operatingcity`}
+          name='site.operatingcity'
           type='text'
           validate={required}
           render={({ input, meta }) => (
-            <SelectInput
-              {...(input as any)}
+            <TextInput
+              {...input}
               label='Operating City'
+              placeholder='Enter Operating City'
               errorLabel='operating city'
-              labelKey='operating city'
-              valueKey='_id'
-              options={typeList}
-              loadingOptions={isTypeLoading}
               error={(meta.touched && meta.error) || undefined}
             />
           )}

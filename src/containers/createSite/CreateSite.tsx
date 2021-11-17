@@ -1,51 +1,60 @@
 import { FormApi, Tools } from 'final-form';
 import React from 'react';
-import { useHistory } from 'react-router';
+import { useDispatch, useSelector } from 'react-redux';
+import { useHistory } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { Form, FormRenderProps } from 'react-final-form';
 import arrayMutators from 'final-form-arrays';
 
-import SiteUser from './SiteUser';
-import CreateSiteBasicDetails from './CreateSiteBasicDetails';
+import toastCenter from '../../utils/toastCenter';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import HomeIcon from '../../assets/images/home.svg';
 import FormContainer from '../../components/formContainer/FormContainer';
 import SiteBasicDetailsIcon from '../../assets/images/info-grey.svg';
 import SiteAddUserIcon from '../../assets/images/avatar-o.svg';
 import { ISelectOption } from '../../components/formFields/SelectInput';
-import { IAddUserFormValues } from './SiteUser';
+import APPCONSTANTS from '../../constants/appConstants';
+import Loader from '../../components/loader/Loader';
+
+import SiteUser, { IAddUserFormValues } from './SiteUser';
+import CreateSiteBasicDetails from './CreateSiteBasicDetails';
+import { ISiteCountyList, ISiteDropdownList, ICreateSitePayload } from '../../store/site/types';
+import { createSiteRequest } from '../../store/site/actions';
+import { getSiteListLoadingSelector } from '../../store/site/selectors';
 
 import styles from './CreateSite.module.scss';
 
 export interface ICreateSiteFormValues {
   site: {
     name: string;
-    type: ISelectOption;
-    country_code: string;
+    site_type: ISelectOption;
     email: string;
+    account: ISiteDropdownList;
+    operatingunit: ISiteDropdownList;
     address_1: string;
     address_2: string;
-    state: ISelectOption;
-    operating_city: ISelectOption;
-    pincode: number;
+    county: ISiteCountyList;
+    operating_city: string;
+    pincode: string;
     location: string;
   };
-  user: IAddUserFormValues[];
+  users: IAddUserFormValues[];
 }
 
-interface IMatchParams {
-  regionId: string;
-}
-
-const CreateSite = (props: IMatchParams): React.ReactElement => {
+/**
+ * Renders the form for create site
+ */
+const CreateSite = (): React.ReactElement => {
   let formInstance: FormApi<ICreateSiteFormValues>;
   const history = useHistory();
+  const dispatch = useDispatch();
 
+  const loading = useSelector(getSiteListLoadingSelector);
   /**
    * Handler for form cancel
    */
   const onCancel = () => {
-    history.push(PROTECTED_ROUTES.regionDashboard);
+    history.goBack();
   };
 
   /**
@@ -66,74 +75,93 @@ const CreateSite = (props: IMatchParams): React.ReactElement => {
     }
   };
 
+  const onCreateSuccess = () => {
+    toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_CREATION_SUCCESS);
+    history.goBack();
+  };
+
+  const onCreateFailure = (e: Error) => {
+    toastCenter.error(APPCONSTANTS.ERROR, e.message);
+  };
+
   /**
    * Handler for form submition action
    * @param values
    */
-  const onSubmit = ({ site, user: siteUser }: ICreateSiteFormValues) => {
-    const data = {
+  const onSubmit = ({ site, users }: ICreateSiteFormValues) => {
+    const data: ICreateSitePayload = {
       ...site,
-      users: siteUser.map((user: IAddUserFormValues) => ({
-        first_name: user.firstName,
-        last_name: user.lastName,
-        username: user.email,
-        email: user.email,
-        phone_number: user.phoneNumber
+      site_type: site.site_type.value,
+      account: site.account._id,
+      operatingunit: site.operatingunit._id,
+      parent_organization_id: site.operatingunit.tenant_id,
+      county: site.county._id,
+      users: users.map((user: IAddUserFormValues) => ({
+        ...user,
+        timezone: user.timezone._id,
+        role: user.role.value
       }))
     };
-    return data;
+    dispatch(createSiteRequest({ data, successCb: onCreateSuccess, failureCb: onCreateFailure }));
   };
 
   return (
-    <div className={styles.createSiteContainer}>
-      <div className={`${styles.createSiteWrapper} mx-auto px-1 pt-1dot875 pb-3dot125`}>
-        <div className='page-title d-flex align-items-center'>
-          <Link
-            className={`home-icon d-flex align-items-center justify-content-center me-dot75 lh-0`}
-            to={PROTECTED_ROUTES.regionDashboard}
-          >
-            <img className='d-inline-block' src={HomeIcon} alt='Home' />
-          </Link>
-          Create Site
-        </div>
-        <div className='px-sm-2dot25 px-0 py-1dot375'>
-          <Form
-            onSubmit={onSubmit}
-            mutators={{
-              ...arrayMutators,
-              resetFields
-            }}
-            render={({ handleSubmit, form }: FormRenderProps<ICreateSiteFormValues>) => {
-              formInstance = form;
-              return (
-                <form onSubmit={handleSubmit}>
-                  <div className='row g-1dot25'>
-                    <div className='col-lg-6 col-12'>
-                      <FormContainer label='Basic Details' icon={SiteBasicDetailsIcon}>
-                        <CreateSiteBasicDetails />
-                      </FormContainer>
+    <>
+      {loading && <Loader />}
+      <div className={styles.createSiteContainer}>
+        <div className={`${styles.createSiteWrapper} mx-auto px-1 pt-1dot875 pb-3dot125`}>
+          <div className='page-title d-flex align-items-center'>
+            <Link
+              className={`home-icon d-flex align-items-center justify-content-center me-dot75 lh-0`}
+              to={PROTECTED_ROUTES.regionDashboard}
+            >
+              <img className='d-inline-block' src={HomeIcon} alt='Home' />
+            </Link>
+            Create Site
+          </div>
+          <div className='px-sm-2dot25 px-0 py-1dot375'>
+            <Form
+              onSubmit={onSubmit}
+              mutators={{
+                ...arrayMutators,
+                resetFields
+              }}
+              render={({ handleSubmit, form }: FormRenderProps<ICreateSiteFormValues>) => {
+                formInstance = form;
+                return (
+                  <form onSubmit={handleSubmit}>
+                    <div className='row g-1dot25'>
+                      <div className='col-lg-6 col-12'>
+                        <FormContainer label='Basic Details' icon={SiteBasicDetailsIcon}>
+                          <CreateSiteBasicDetails form={formInstance} />
+                        </FormContainer>
+                      </div>
+                      <div className='col-lg-6 col-12'>
+                        <FormContainer label='Add User' icon={SiteAddUserIcon}>
+                          <SiteUser form={formInstance} />
+                        </FormContainer>
+                      </div>
                     </div>
-                    <div className='col-lg-6 col-12'>
-                      <FormContainer label='Add User' icon={SiteAddUserIcon}>
-                        <SiteUser form={formInstance} />
-                      </FormContainer>
+                    <div className='col-12 mt-1dot25 d-flex'>
+                      <button
+                        type='button'
+                        className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
+                        onClick={onCancel}
+                      >
+                        Cancel
+                      </button>
+                      <button type='submit' className='btn primary-btn px-1dot75'>
+                        Submit
+                      </button>
                     </div>
-                  </div>
-                  <div className='col-12 mt-1dot25 d-flex'>
-                    <button type='button' className='btn secondary-btn me-dot625 px-1dot125 ms-auto' onClick={onCancel}>
-                      Cancel
-                    </button>
-                    <button type='submit' className='btn primary-btn px-1dot75'>
-                      Submit
-                    </button>
-                  </div>
-                </form>
-              );
-            }}
-          />
+                  </form>
+                );
+              }}
+            />
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

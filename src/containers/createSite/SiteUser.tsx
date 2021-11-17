@@ -4,7 +4,8 @@ import { Field } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
 import { useSelector } from 'react-redux';
 
-import { ICreateSiteFormValues } from './CreateSite';
+import { ITimezone } from '../../store/user/types';
+import APPCONSTANTS from '../../constants/appConstants';
 import BinIcon from '../../assets/images/bin.svg';
 import ResetIcon from '../../assets/images/reset.svg';
 import {
@@ -16,17 +17,20 @@ import {
 } from '../../utils/validation';
 import TextInput from '../../components/formFields/TextInput';
 import Radio from '../../components/formFields/Radio';
-import SelectInput from '../../components/formFields/SelectInput';
+import SelectInput, { ISelectOption } from '../../components/formFields/SelectInput';
 import { timezoneListSelector } from '../../store/user/selectors';
 
-import APPCONSTANTS from '../../constants/appConstants';
+import { ICreateSiteFormValues } from './CreateSite';
 
 export interface IAddUserFormValues {
   email: string;
-  firstName: string;
-  lastName: string;
-  phoneNumber: string;
-  role: string;
+  first_name: string;
+  last_name: string;
+  gender: string;
+  phone_number: string;
+  timezone: ITimezone;
+  address: string;
+  role: ISelectOption;
 }
 
 interface IAddUserFormProps {
@@ -34,15 +38,17 @@ interface IAddUserFormProps {
 }
 
 const SiteUser = ({ form }: IAddUserFormProps): React.ReactElement => {
-  const formName = 'createSite';
+  const formName = 'users';
   const initialValue = useMemo<Array<Partial<IAddUserFormValues>>>(
     // memoizing the initial value to prevent infinite render cycles
     () => [
       {
         email: '',
-        firstName: '',
-        lastName: '',
-        phoneNumber: ''
+        first_name: '',
+        last_name: '',
+        phone_number: '',
+        gender: '',
+        address: ''
       }
     ],
     []
@@ -133,7 +139,7 @@ const SiteUser = ({ form }: IAddUserFormProps): React.ReactElement => {
                   </div>
                   <div className='col-sm-6 col-12'>
                     <Field
-                      name='region.phone_number'
+                      name={`${name}.phone_number`}
                       type='text'
                       parse={convertToNumber}
                       validate={required}
@@ -168,7 +174,7 @@ const SiteUser = ({ form }: IAddUserFormProps): React.ReactElement => {
                   </div>
                   <div className='col-12'>
                     <Field
-                      name='site.address'
+                      name={`${name}.address`}
                       type='text'
                       render={({ input, meta }) => (
                         <TextInput
@@ -188,11 +194,12 @@ const SiteUser = ({ form }: IAddUserFormProps): React.ReactElement => {
                       type='text'
                       validate={required}
                       render={({ input, meta }) => (
-                        <TextInput
-                          {...input}
+                        <SelectInput
+                          {...(input as any)}
                           label='Role'
-                          placeholder='Choose Role Type'
                           errorLabel='role'
+                          placeholder='Choose Role Type'
+                          options={APPCONSTANTS.SITE_ROLES}
                           error={(meta.touched && meta.error) || undefined}
                         />
                       )}

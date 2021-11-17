@@ -3,7 +3,24 @@ import {
   IFetchSiteListFailure,
   IFetchSiteListRequest,
   IFetchSiteListSuccess,
-  IFetchSiteListSuccessPayload
+  IFetchSiteListSuccessPayload,
+  IFetchAcccountDropdownRequest,
+  IFetchAcccountDropdownSuccess,
+  IFetchAcccountDropdownSuccessPayload,
+  IFetchAcccountDropdownFailure,
+  IFetchCountyDropdownRequest,
+  IFetchCountyDropdownSuccess,
+  IFetchCountyDropdownSuccessPayload,
+  IFetchCountyDropdownFailure,
+  IFetchOperatingUnitDropdownRequest,
+  IFetchOperatingUnitDropdownSuccess,
+  IFetchOperatingUnitDropdownSuccessPayload,
+  IFetchOperatingUnitDropdownFailure,
+  ICreateSiteRequest,
+  ICreateSiteSuccess,
+  ICreateSiteFailure,
+  ICreateSitePayload,
+  IClearDropdownValues
 } from '../site/types';
 
 export const fetchSiteListRequest = ({
@@ -11,14 +28,12 @@ export const fetchSiteListRequest = ({
   skip,
   limit,
   search,
-  successCb,
   failureCb
 }: {
   tenantId: string;
   skip: number;
   limit: number | null;
   search?: string;
-  successCb?: (payload: IFetchSiteListSuccessPayload) => void;
   failureCb?: (error: Error) => void;
 }): IFetchSiteListRequest => ({
   type: SITE_LIST_TYPES.FETCH_SITE_LIST_REQUEST,
@@ -26,7 +41,6 @@ export const fetchSiteListRequest = ({
   limit,
   tenantId,
   search,
-  successCb,
   failureCb
 });
 
@@ -38,4 +52,86 @@ export const fetchSiteListSuccess = (payload: IFetchSiteListSuccessPayload): IFe
 export const fetchSiteListFailure = (error: Error): IFetchSiteListFailure => ({
   type: SITE_LIST_TYPES.FETCH_SITE_LIST_FAILURE,
   error
+});
+
+export const fetchSiteAccountDropdownRequest = ({ tenantId }: { tenantId: string }): IFetchAcccountDropdownRequest => ({
+  type: SITE_LIST_TYPES.FETCH_ACCOUNT_DROPDOWN_REQUEST,
+  tenantId
+});
+
+export const fetchSiteAccountDropdownSuccess = (
+  payload: IFetchAcccountDropdownSuccessPayload
+): IFetchAcccountDropdownSuccess => ({
+  type: SITE_LIST_TYPES.FETCH_ACCOUNT_DROPDOWN_SUCCESS,
+  payload
+});
+
+export const fetchSiteAccountDropdownFailure = (error: Error): IFetchAcccountDropdownFailure => ({
+  type: SITE_LIST_TYPES.FETCH_ACCOUNT_DROPDOWN_FAILURE,
+  error
+});
+
+export const fetchSiteCountyDropdownRequest = (): IFetchCountyDropdownRequest => ({
+  type: SITE_LIST_TYPES.FETCH_COUNTY_DROPDOWN_REQUEST
+});
+
+export const fetchSiteCountyDropdownSuccess = (
+  payload: IFetchCountyDropdownSuccessPayload
+): IFetchCountyDropdownSuccess => ({
+  type: SITE_LIST_TYPES.FETCH_COUNTY_DROPDOWN_SUCCESS,
+  payload
+});
+
+export const fetchSiteCountyDropdownFailure = (error: Error): IFetchCountyDropdownFailure => ({
+  type: SITE_LIST_TYPES.FETCH_COUNTY_DROPDOWN_FAILURE,
+  error
+});
+
+export const fetchSiteOperaingUnitDropdownRequest = ({
+  tenantId
+}: {
+  tenantId: string;
+}): IFetchOperatingUnitDropdownRequest => ({
+  type: SITE_LIST_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_REQUEST,
+  tenantId
+});
+
+export const fetchSiteOperaingUnitDropdownSuccess = (
+  payload: IFetchOperatingUnitDropdownSuccessPayload
+): IFetchOperatingUnitDropdownSuccess => ({
+  type: SITE_LIST_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_SUCCESS,
+  payload
+});
+
+export const fetchSiteOperaingUnitDropdownFailure = (error: Error): IFetchOperatingUnitDropdownFailure => ({
+  type: SITE_LIST_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_FAILURE,
+  error
+});
+
+export const createSiteRequest = ({
+  data,
+  successCb,
+  failureCb
+}: {
+  data: ICreateSitePayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}): ICreateSiteRequest => ({
+  type: SITE_LIST_TYPES.CREATE_SITE_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const createSiteSuccess = (): ICreateSiteSuccess => ({
+  type: SITE_LIST_TYPES.CREATE_SITE_SUCCESS
+});
+
+export const createSiteFailure = (error: Error): ICreateSiteFailure => ({
+  type: SITE_LIST_TYPES.CREATE_SITE_FAILURE,
+  error
+});
+
+export const clearDropdownValues = (): IClearDropdownValues => ({
+  type: SITE_LIST_TYPES.CLEAR_DROPDOWN_VALUES
 });

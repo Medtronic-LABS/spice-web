@@ -48,9 +48,11 @@ const APPCONSTANTS = {
   REGION_CREATION_SUCCESS: 'Region created successfully.',
   REGION_FETCH_ERROR: 'Unable to load regions. Please try after sometime.',
   SITE_FETCH_ERROR: 'Unable to load sites. Please try after sometime.',
+  SITE_CREATION_SUCCESS: 'Site created successfully',
   MEDICATION_CREATION_SUCCESS: 'Medication created successfully.',
   MEDICATION_FETCH_ERROR: 'Unable to load medications. Please try after sometime.',
   OU_FETCH_ERROR: 'Unable to load operating units. Please try after sometime.',
+  OU_REST_ERROR: 'unable to reset operatingunit.',
   NETWORK_ERROR: 'Network Error',
   LOGIN_FAILED: 'Login failed',
   CONNECTION_LOST: 'There is an issue with the connection. Please try after sometime.',
@@ -87,6 +89,15 @@ const APPCONSTANTS = {
     { value: 'community', label: 'Community' },
     { value: 'workplace', label: 'Workplace' },
     { value: 'other', label: 'Other' }
+  ],
+  SITE_ROLES: [
+    { value: 'HEALTH_COACH', label: 'Health Coach' },
+    { value: 'HEALTH_SCREENER', label: 'Healt Screener' },
+    { value: 'HRIO', label: 'HRIO' },
+    { value: 'LAB_TECHNICIAN', label: 'Lab Technician' },
+    { value: 'NUTRITIONIST', label: 'Nutritionist' },
+    { value: 'PHARMACIST', label: 'Pharmacist' },
+    { value: 'PROVIDER', label: 'Provider' }
   ],
   OPERATING_UNIT_DELETE_CONFIRMATION: 'Are you sure want to delete the operating unit?',
   OPERATING_UNIT_DELETE_TITLE: 'Delete Operating Unit',
