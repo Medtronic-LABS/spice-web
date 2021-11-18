@@ -3,7 +3,20 @@ import * as ACTION_TYPES from './actionTypes';
 
 const initialState: IOperatingUnitState = {
   operatingUnitList: [],
+  operatingUnitDetail: {
+    _id: '',
+    users: [],
+    name: '',
+    email: '',
+    country: '',
+    address: '',
+    tenant_id: '',
+    pincode: '',
+    accounts: { _id: '', name: '' },
+    county: { _id: '', name: '' }
+  },
   operatingUnitDashboardList: [],
+  error: null,
   total: 0,
   loading: false,
   loadingMore: false
@@ -34,6 +47,30 @@ const operatingUnitReducer = (
         ...state,
         loading: false,
         loadingMore: false
+      };
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_REQUEST:
+      return {
+        ...state,
+        loading: true
+      };
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_SUCCESS:
+      return {
+        ...state,
+        operatingUnitDetail: action.payload,
+        loading: false
+      };
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_FAILURE:
+      return {
+        ...state,
+        loading: false,
+        error: action.error,
+        operatingUnitDetail: initialState.operatingUnitDetail
+      };
+    case ACTION_TYPES.SEACRH_OPERATING_UNIT_USER_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        operatingUnitDetail: { ...state.operatingUnitDetail, users: action.payload }
       };
     default:
       return state;

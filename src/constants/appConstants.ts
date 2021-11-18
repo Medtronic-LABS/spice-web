@@ -63,6 +63,7 @@ const APPCONSTANTS = {
   COMMON_PASSWORDS_ARE_NOT_ALLOWED: 'Common passwords are not allowed.',
   CONFIRM_PASSWORD_SHOULD_MATCH: 'Confirm new password should be match with new password.',
   REGION_DETAIL_FETCH_ERROR: 'Unable to load region summary. Please try after sometime.',
+  OPERATING_UNIT_DETAIL_FETCH_ERROR: 'Unable to load operating unit summary. Please try after sometime.',
   MEDICATION_LIST_FETCH_ERROR: 'Unable to load medications list. Please try after sometime.',
   MEDICATION_UPDATE_SUCCESS: 'Medication updated successfully.',
   MEDICATION_UPDATE_FAIL: 'Unable to update medication. Please try after sometime.',

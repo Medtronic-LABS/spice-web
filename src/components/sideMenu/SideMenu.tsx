@@ -50,8 +50,7 @@ const regionRoutes = [
   {
     label: 'Operating Unit/s',
     route: PROTECTED_ROUTES.ouByRegion,
-    collapsible: true,
-    disabled: true
+    collapsible: true
   },
   {
     label: 'OU Admin/s',

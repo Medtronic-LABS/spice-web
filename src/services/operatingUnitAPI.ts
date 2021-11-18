@@ -18,3 +18,10 @@ export const fetchOperatingUnitList = (
       searchTerm
     }
   });
+
+export const getOperatingUnitDetails = (data: { tenant_id: string; _id: string }) =>
+  axios({
+    url: '/operating-unit/details',
+    method: 'POST',
+    data
+  });

@@ -5,7 +5,7 @@ import { FieldArray } from 'react-final-form-arrays';
 
 import { IMedicationFormValues } from './AddMedication';
 import TextInput from '../../components/formFields/TextInput';
-import { required } from '../../utils/validation';
+import { composeValidators, required, validateEntityName } from '../../utils/validation';
 import BinIcon from '../../assets/images/bin.svg';
 import SelectInput from '../../components/formFields/SelectInput';
 
@@ -141,7 +141,7 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
                       <Field
                         name={`${name}.name`}
                         type='text'
-                        validate={required}
+                        validate={composeValidators(required, validateEntityName)}
                         render={({ input, meta }) => (
                           <TextInput
                             {...input}
