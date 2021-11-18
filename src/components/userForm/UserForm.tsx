@@ -139,7 +139,6 @@ const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
                   <div className='col-12'>
                     <Field
                       name={`${name}.gender`}
-                      validate={required}
                       render={(props) => (
                         <Radio
                           {...props}
@@ -191,11 +190,11 @@ const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
                     <Field
                       name={`${name}.address`}
                       type='text'
-                      validate={required}
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
                           label='Address'
+                          required={false}
                           placeholder='Enter Address'
                           errorLabel='address'
                           error={(meta.touched && meta.error) || undefined}

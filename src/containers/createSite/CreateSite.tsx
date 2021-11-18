@@ -1,7 +1,7 @@
 import { FormApi, Tools } from 'final-form';
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useHistory } from 'react-router-dom';
+import { RouteComponentProps, useHistory } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { Form, FormRenderProps } from 'react-final-form';
 import arrayMutators from 'final-form-arrays';
@@ -40,11 +40,12 @@ export interface ICreateSiteFormValues {
   };
   users: IAddUserFormValues[];
 }
+interface IRouteProps extends RouteComponentProps<{ regionId: string; tenantId: string }> {}
 
 /**
  * Renders the form for create site
  */
-const CreateSite = (): React.ReactElement => {
+const CreateSite = (props: IRouteProps): React.ReactElement => {
   let formInstance: FormApi<ICreateSiteFormValues>;
   const history = useHistory();
   const dispatch = useDispatch();
@@ -54,7 +55,8 @@ const CreateSite = (): React.ReactElement => {
    * Handler for form cancel
    */
   const onCancel = () => {
-    history.goBack();
+    const { regionId, tenantId } = props.match.params;
+    history.push(PROTECTED_ROUTES.siteByRegion.replace(':regionId', regionId).replace(':tenantId', tenantId));
   };
 
   /**
@@ -76,8 +78,9 @@ const CreateSite = (): React.ReactElement => {
   };
 
   const onCreateSuccess = () => {
+    const { regionId, tenantId } = props.match.params;
     toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_CREATION_SUCCESS);
-    history.goBack();
+    history.push(PROTECTED_ROUTES.siteByRegion.replace(':regionId', regionId).replace(':tenantId', tenantId));
   };
 
   const onCreateFailure = (e: Error) => {

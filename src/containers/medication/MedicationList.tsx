@@ -172,18 +172,21 @@ const MedicationList = (): React.ReactElement => {
     fetchList(1, rowsPerPage);
   }, [dispatch, fetchList, regionId, rowsPerPage]);
 
-  const formatName = (medication: IMedicationList) => {
+  const formatName = useCallback((medication: IMedicationList) => {
     return medication.medication.name;
-  };
-  const formatBrand = (medication: IMedicationList) => {
+  }, []);
+
+  const formatBrand = useCallback((medication: IMedicationList) => {
     return medication.brand.name;
-  };
-  const formatClassification = (medication: IMedicationList) => {
+  }, []);
+
+  const formatClassification = useCallback((medication: IMedicationList) => {
     return medication.classification.name;
-  };
-  const formatDosageForm = (medication: IMedicationList) => {
+  }, []);
+
+  const formatDosageForm = useCallback((medication: IMedicationList) => {
     return medication.dosage_form.name;
-  };
+  }, []);
 
   const editModalRender = (form: any) => {
     return <MedicationForm form={form} initialEditValue={medicationInitialValues} isAdd={true} />;
@@ -210,14 +213,14 @@ const MedicationList = (): React.ReactElement => {
                   name: 'classification.name',
                   label: 'Classification',
                   width: '150px',
-                  cellFormatter: formatBrand
+                  cellFormatter: formatClassification
                 },
                 {
                   id: 3,
                   name: 'brand.name',
                   label: 'Brand Name',
                   width: '150px',
-                  cellFormatter: formatClassification
+                  cellFormatter: formatBrand
                 },
                 {
                   id: 4,
@@ -228,7 +231,7 @@ const MedicationList = (): React.ReactElement => {
                 }
               ]}
               isEdit={true}
-              isDelete={true}
+              isDelete={false}
               onRowEdit={openEditModal}
               page={page}
               rowsPerPage={rowsPerPage}

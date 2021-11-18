@@ -59,6 +59,7 @@ const medicationReducer = (state = initialState, action: MedicationActions): IMe
     case MEDICATION_TYPES.FETCH_MEDICATION_BRANDS:
       return {
         ...state,
+        brands: [],
         brandsLoading: true
       };
     case MEDICATION_TYPES.FETCH_MEDICATION_DOSAGE_FORM:

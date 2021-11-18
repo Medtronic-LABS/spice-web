@@ -23,6 +23,7 @@ interface ISelectBoxProps {
   labelKey?: string | string[];
   valueKey?: string | string[];
   required?: boolean;
+  input: any;
 }
 
 /**
@@ -33,7 +34,6 @@ interface ISelectBoxProps {
  */
 const SelectInput = ({
   label,
-  value,
   onFocus,
   onBlur,
   onChange,
@@ -45,7 +45,9 @@ const SelectInput = ({
   valueKey,
   nestedObject,
   labelKey,
-  required = true
+  required = true,
+  input,
+  ...rest
 }: ISelectBoxProps): React.ReactElement => {
   const getOptionLabel = (option: any) => {
     if (labelKey && nestedObject) {
@@ -67,6 +69,15 @@ const SelectInput = ({
     }
   };
 
+  const handleChange = (value: any) => {
+    if (input) {
+      input.onChange(value);
+    }
+    if (onChange) {
+      onChange(value);
+    }
+  };
+
   return (
     <div className={`d-flex flex-column ${styles.selectInputContainer}`}>
       <label className='mb-dot5 fs-dot875 lh-1dot25'>
@@ -74,13 +85,14 @@ const SelectInput = ({
         {required && <span className='input-asterisk'>*</span>}
       </label>
       <Select
+        {...rest}
+        {...input}
         options={options}
         className={`select-field ${error ? 'danger' : ''}`}
         classNamePrefix='select-field'
         onFocus={onFocus}
         onBlur={onBlur}
-        onChange={(val) => onChange?.({ target: { value: val } })}
-        value={value}
+        onChange={handleChange}
         placeholder={placeholder}
         openMenuOnFocus={true}
         isLoading={loadingOptions}

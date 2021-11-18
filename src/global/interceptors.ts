@@ -4,7 +4,7 @@ import ApiError from './ApiError';
 import ERRORS from '../constants/error';
 import APPCONSTANTS from '../constants/appConstants';
 import sessionStorageServices from './sessionStorageServices';
-import { fetchLoggedInUser, sessionTimedout } from '../store/user/actions';
+import { fetchLoggedInUser, resetStore, sessionTimedout } from '../store/user/actions';
 import toastCenter from '../utils/toastCenter';
 
 export const setupInterceptors = (store: any) => {
@@ -36,6 +36,7 @@ export const setupInterceptors = (store: any) => {
               throw new ApiError(ERRORS.NOT_AUTHENTICATED);
             } else {
               store.dispatch(sessionTimedout(response.data.message || APPCONSTANTS.SESSION_EXPIRED));
+              store.dispatch(resetStore());
               toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.SESSION_EXPIRED, { animateIfActive: false });
               return response;
             }

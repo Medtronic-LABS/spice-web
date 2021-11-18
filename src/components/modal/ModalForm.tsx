@@ -22,77 +22,79 @@ interface IModalProps {
   isDeactivateModal?: boolean;
 }
 
-const ModalForm = ({
-  children,
-  show,
-  handleCancel,
-  title,
-  cancelText,
-  submitText,
-  dangerText,
-  handleFormSubmit,
-  handleDeactivate,
-  initialValues = {},
-  size = 'modal-lg',
-  isDeactivateModal = false,
-  render,
-  mutators
-}: IModalProps) => {
-  if (!show) {
-    return null;
-  }
-  return ReactDOM.createPortal(
-    <div className={`${styles.modal} modal modal-show`}>
-      <div className={`modal-dialog modal-dialog-centered ${size}`}>
-        <div className={`modal-content ${styles.modalContent}`}>
-          <div className='modal-header py-1 px-1dot25'>
-            <h5 className={`modal-title ${styles.modalTitle}`}>{title}</h5>
-            <div
-              className={`d-flex justify-content-center align-items-center ${styles.closeIcon}`}
-              onClick={handleCancel}
-            >
-              <img src={close} alt='close' />
+const ModalForm = React.memo(
+  ({
+    children,
+    show,
+    handleCancel,
+    title,
+    cancelText,
+    submitText,
+    dangerText,
+    handleFormSubmit,
+    handleDeactivate,
+    initialValues = {},
+    size = 'modal-lg',
+    isDeactivateModal = false,
+    render,
+    mutators
+  }: IModalProps) => {
+    if (!show) {
+      return null;
+    }
+    return ReactDOM.createPortal(
+      <div className={`${styles.modal} modal modal-show`}>
+        <div className={`modal-dialog modal-dialog-centered ${size}`}>
+          <div className={`modal-content ${styles.modalContent}`}>
+            <div className='modal-header py-1 px-1dot25'>
+              <h5 className={`modal-title ${styles.modalTitle}`}>{title}</h5>
+              <div
+                className={`d-flex justify-content-center align-items-center ${styles.closeIcon}`}
+                onClick={handleCancel}
+              >
+                <img src={close} alt='close' />
+              </div>
             </div>
-          </div>
-          <Form
-            onSubmit={handleFormSubmit}
-            initialValues={initialValues}
-            mutators={{ ...mutators }}
-            render={({ handleSubmit, form }) => {
-              return (
-                <form onSubmit={handleSubmit}>
-                  <div className='modal-body px-1dot25 py-1dot5'>{render ? render(form) : children}</div>
-                  <div className={`modal-footer py-dot75 px-1dot25`}>
-                    {dangerText ? (
+            <Form
+              onSubmit={handleFormSubmit}
+              initialValues={initialValues}
+              mutators={{ ...mutators }}
+              render={({ handleSubmit, form }) => {
+                return (
+                  <form onSubmit={handleSubmit}>
+                    <div className='modal-body px-1dot25 py-1dot5'>{render ? render(form) : children}</div>
+                    <div className={`modal-footer py-dot75 px-1dot25`}>
+                      {dangerText ? (
+                        <button
+                          type='button'
+                          className='btn danger-btn me-auto'
+                          data-dismiss='modal'
+                          onClick={handleDeactivate}
+                        >
+                          {dangerText}
+                        </button>
+                      ) : null}
                       <button
                         type='button'
-                        className='btn danger-btn me-auto'
+                        className='btn secondary-btn me-dot5'
                         data-dismiss='modal'
-                        onClick={handleDeactivate}
+                        onClick={handleCancel}
                       >
-                        {dangerText}
+                        {cancelText}
                       </button>
-                    ) : null}
-                    <button
-                      type='button'
-                      className='btn secondary-btn me-dot5'
-                      data-dismiss='modal'
-                      onClick={handleCancel}
-                    >
-                      {cancelText}
-                    </button>
-                    <button type='submit' className={`btn ${isDeactivateModal ? 'danger-btn' : 'primary-btn'}`}>
-                      {submitText}
-                    </button>
-                  </div>
-                </form>
-              );
-            }}
-          />
+                      <button type='submit' className={`btn ${isDeactivateModal ? 'danger-btn' : 'primary-btn'}`}>
+                        {submitText}
+                      </button>
+                    </div>
+                  </form>
+                );
+              }}
+            />
+          </div>
         </div>
-      </div>
-    </div>,
-    document.body
-  );
-};
+      </div>,
+      document.body
+    );
+  }
+);
 export default ModalForm;

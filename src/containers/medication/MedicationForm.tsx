@@ -2,7 +2,6 @@ import { FormApi } from 'final-form';
 import React, { useCallback, useEffect, useMemo } from 'react';
 import { Field } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
-import { OnChange } from 'react-final-form-listeners';
 
 import { IMedicationFormValues } from './AddMedication';
 import TextInput from '../../components/formFields/TextInput';
@@ -83,15 +82,13 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
   const resetBrandField = useCallback(
     (fields, index: number) => {
       form.mutators?.resetFields?.(`${formName}[${index}].brand`);
-      fields.update(index, { ...fields.value[index], brand: undefined });
+      fields.update(index, { ...form.getState().values.medication[index], brand: undefined });
     },
-    [form.mutators]
+    [form]
   );
 
   useEffect(() => {
-    if (!classificationOptions.length) {
-      dispatch(fetchClassifications({ countryId }));
-    }
+    dispatch(fetchClassifications({ countryId }));
     if (!dosageFormOptions.length) {
       dispatch(fetchDosageForms());
     }
@@ -108,6 +105,21 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, countryId]);
+
+  const loadBrands = useCallback(
+    (value: any, fields: any, index: number) => {
+      if (fields.value[index].brand) {
+        resetBrandField(fields, index);
+      }
+      dispatch(
+        fetchMedicationBrands({
+          countryId,
+          classificationId: value.classification._id
+        })
+      );
+    },
+    [countryId, dispatch, resetBrandField]
+  );
 
   return (
     <>
@@ -135,7 +147,6 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
                             {...input}
                             label='Name'
                             errorLabel='name'
-                            placeholder='Type Medication Name'
                             error={(meta.touched && meta.error) || undefined}
                           />
                         )}
@@ -146,29 +157,21 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
                         name={`${name}.classification`}
                         type='text'
                         validate={required}
-                        render={({ input, meta }) => (
+                        render={(props) => (
                           <SelectInput
-                            {...(input as any)}
+                            {...(props as any)}
                             label='Classification'
-                            placeholder='Select Classification'
                             errorLabel='classification'
                             labelKey={['classification', 'name']}
                             valueKey={['classification', '_id']}
                             nestedObject={true}
                             options={classificationOptions}
                             loadingOptions={isClassificationsLoading}
-                            error={(meta.touched && meta.error) || undefined}
+                            error={(props.meta.touched && props.meta.error) || undefined}
+                            onChange={(value) => loadBrands(value, fields, index)}
                           />
                         )}
                       />
-                      <OnChange name={`${name}.classification`}>
-                        {(value: any) => {
-                          if (value?.classification?._id) {
-                            dispatch(fetchMedicationBrands({ countryId, classificationId: value.classification._id }));
-                          }
-                          resetBrandField(fields, index);
-                        }}
-                      </OnChange>
                     </div>
                     <div className={`${isAdd ? 'col-6' : 'col-6 col-lg-3'}`}>
                       <Field
@@ -179,7 +182,6 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
                           <SelectInput
                             {...(input as any)}
                             label='Brand'
-                            placeholder='Select Brand'
                             errorLabel='brand'
                             labelKey={['brand', 'name']}
                             valueKey={['brand', '_id']}
@@ -200,7 +202,6 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
                           <SelectInput
                             {...(input as any)}
                             label='Dosage Form'
-                            placeholder='Select Dosage Form'
                             errorLabel='dosage form'
                             labelKey='name'
                             valueKey='_id'
@@ -216,11 +217,22 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
                     <div className={`d-flex justify-content-center flex-row flex-lg-column ${styles.actionIcons} `}>
                       {isLastChild ? (
                         <div
-                          className='theme-text lh-1dot25 pointer pb-lg-1'
-                          onClick={() => fields.push({ ...initialValue[0] })}
+                          className={`theme-text lh-1dot25 pb-lg-1 ${
+                            form.getState().invalid ? 'not-allowed' : 'pointer'
+                          }`}
                         >
                           <CustomTooltip title={'Add'}>
-                            <div className='me-dot5 fs-1dot5 fw-bold pb-1px'>+</div>
+                            <div
+                              className={`me-dot5 fs-1dot5 fw-bold pb-1px  ${
+                                form.getState().invalid ? 'no-pointer-events' : ''
+                              }`}
+                              onClick={() => {
+                                fields.push({ ...initialValue[0] });
+                                dispatch(removeMedicationBrands());
+                              }}
+                            >
+                              +
+                            </div>
                           </CustomTooltip>
                         </div>
                       ) : (
