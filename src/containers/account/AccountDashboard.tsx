@@ -43,7 +43,7 @@ const AccountDashboard = () => {
             if (e.message === ERRORS.NETWORK_ERROR.message) {
               toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
             } else {
-              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_DASHBOARD_FETCH_ERROR);
+              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_FETCH_ERROR);
             }
           }
         })
@@ -60,7 +60,7 @@ const AccountDashboard = () => {
           if (e.message === ERRORS.NETWORK_ERROR.message) {
             toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
           } else {
-            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_DASHBOARD_FETCH_ERROR);
+            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_FETCH_ERROR);
           }
         }
       })

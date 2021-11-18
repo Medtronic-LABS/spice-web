@@ -11,6 +11,7 @@ export interface IAccount {
   email: string;
   phone_number: string;
   tenant_id: string;
+  isRestrict?: string;
 }
 export interface IAccountDetail {
   _id: string;
@@ -22,6 +23,7 @@ export interface IAccountDetail {
   email: string;
   phone_number: string;
   tenant_id: string;
+  isRestrict?: string;
 }
 export interface IAccountState {
   account: IAccount;
@@ -31,6 +33,16 @@ export interface IAccountState {
   error: string | null | Error;
   dashboardList: IDashboardAccounts[];
   loadingMore: boolean;
+}
+
+export interface IAccountInfo {
+  _id: string;
+  name: string;
+  is_users_restricted: boolean;
+  max_no_of_users: string;
+  email: string;
+  phone_number: string;
+  tenant_id: string;
 }
 
 export interface IFetchAccountsSuccessPayload {
@@ -106,7 +118,7 @@ export interface ICreateAccountFailure {
   type: typeof ACTION_TYPES.CREATE_ACCOUNT_FAILURE;
   error: Error;
 }
-export interface IAccountAdmin {
+export interface IAdminEditFormValues {
   _id: string;
   first_name: string;
   last_name: string;
@@ -116,9 +128,15 @@ export interface IAccountAdmin {
   username: string;
   gender: string;
   country_code: string;
-  timezone: ITimezone | string;
-  country?: string;
+  timezone: ITimezone;
+  country: { country_code: string } | string;
+  tenant_id?: string;
 }
+
+export interface IAccountAdmin extends Omit<IAdminEditFormValues, 'timezone'> {
+  timezone: string;
+}
+
 export interface IFetchAccountDetailReqPayload {
   tenantId: string;
   _id: string;
@@ -172,6 +190,72 @@ export interface IFetchDashboardAccFail {
   type: typeof ACTION_TYPES.FETCH_ACCOUNT_DASHBOARD_LIST_FAIL;
   error: Error;
 }
+export interface IUpdateAccountReq {
+  type: typeof ACTION_TYPES.UPDATE_ACCOUNT_DETAIL_REQUEST;
+  data: IAccountInfo;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+export interface IUpdateAccountSuccess {
+  type: typeof ACTION_TYPES.UPDATE_ACCOUNT_DETAIL_SUCCESS;
+  data: IAccountInfo;
+}
+
+export interface IUpdateAccountFailure {
+  type: typeof ACTION_TYPES.UPDATE_ACCOUNT_DETAIL_FAIL;
+  error: Error;
+}
+
+export interface ICreateAccountAdminReq {
+  type: typeof ACTION_TYPES.CREATE_ACCOUNT_ADMIN_REQUEST;
+  data: IAccountAdmin;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface ICreateAccountAdminSuccess {
+  type: typeof ACTION_TYPES.CREATE_ACCOUNT_ADMIN_SUCCESS;
+}
+
+export interface ICreateAccountAdminFail {
+  type: typeof ACTION_TYPES.CREATE_ACCOUNT_ADMIN_FAIL;
+  error: Error;
+}
+
+export interface IUpdateAccountAdminReq {
+  type: typeof ACTION_TYPES.UPDATE_ACCOUNT_ADMIN_REQUEST;
+  data: IAccountAdmin;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IUpdateAccountAdminSuccess {
+  type: typeof ACTION_TYPES.UPDATE_ACCOUNT_ADMIN_SUCCESS;
+}
+
+export interface IUpdateAccountAdminFail {
+  type: typeof ACTION_TYPES.UPDATE_ACCOUNT_ADMIN_FAIL;
+  error: Error;
+}
+export interface IDeleteAccountAdminPayload {
+  _id: string;
+  tenant_id: string;
+}
+export interface IDeleteAccountAdminReq {
+  type: typeof ACTION_TYPES.DELETE_ACCOUNT_ADMIN_REQUEST;
+  data: IDeleteAccountAdminPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IDeleteAccountAdminSuccess {
+  type: typeof ACTION_TYPES.DELETE_ACCOUNT_ADMIN_SUCCESS;
+}
+
+export interface IDeleteAccountAdminFail {
+  type: typeof ACTION_TYPES.DELETE_ACCOUNT_ADMIN_FAIL;
+  error: Error;
+}
 
 export type AccountActions =
   | IFetchAccountsRequest
@@ -186,4 +270,16 @@ export type AccountActions =
   | IFetchAccountDetailFail
   | IFetchDashboardAccount
   | IFetchDashboardAccSuccess
-  | IFetchDashboardAccFail;
+  | IFetchDashboardAccFail
+  | IUpdateAccountReq
+  | IUpdateAccountSuccess
+  | IUpdateAccountFailure
+  | ICreateAccountAdminReq
+  | ICreateAccountAdminSuccess
+  | ICreateAccountAdminFail
+  | IUpdateAccountAdminReq
+  | IUpdateAccountAdminSuccess
+  | IUpdateAccountAdminFail
+  | IDeleteAccountAdminReq
+  | IDeleteAccountAdminSuccess
+  | IDeleteAccountAdminFail;

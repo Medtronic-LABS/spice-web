@@ -19,7 +19,21 @@ import {
   IFetchDashboardAccFail,
   IFetchDashboardAccount,
   IFetchDashboardAccSuccess,
-  IFetchDashboardAccSuccessPayload
+  IFetchDashboardAccSuccessPayload,
+  IAccountInfo,
+  IUpdateAccountReq,
+  IUpdateAccountSuccess,
+  IUpdateAccountFailure,
+  ICreateAccountAdminReq,
+  ICreateAccountAdminSuccess,
+  ICreateAccountAdminFail,
+  IUpdateAccountAdminReq,
+  IUpdateAccountAdminSuccess,
+  IUpdateAccountAdminFail,
+  IDeleteAccountAdminPayload,
+  IDeleteAccountAdminReq,
+  IDeleteAccountAdminSuccess,
+  IDeleteAccountAdminFail
 } from './types';
 
 export const fetchAccountsRequest = ({
@@ -108,5 +122,101 @@ export const fetchDashboardAccSuccess = (payload: IFetchDashboardAccSuccessPaylo
 
 export const fetchDashboardAccFail = (error: Error): IFetchDashboardAccFail => ({
   type: ACCOUNT_TYPES.FETCH_ACCOUNT_DASHBOARD_LIST_FAIL,
+  error
+});
+export const updateAccountDetail = ({
+  data,
+  successCb,
+  failureCb
+}: {
+  data: IAccountInfo;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}): IUpdateAccountReq => ({
+  type: ACCOUNT_TYPES.UPDATE_ACCOUNT_DETAIL_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const updateAccountDetailSuccess = (data: IAccountInfo): IUpdateAccountSuccess => ({
+  type: ACCOUNT_TYPES.UPDATE_ACCOUNT_DETAIL_SUCCESS,
+  data
+});
+
+export const updateAccountDetailFail = (error: Error): IUpdateAccountFailure => ({
+  type: ACCOUNT_TYPES.UPDATE_ACCOUNT_DETAIL_FAIL,
+  error
+});
+
+export const updateAccountAdmin = ({
+  data,
+  successCb,
+  failureCb
+}: {
+  data: IAccountAdmin;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}): IUpdateAccountAdminReq => ({
+  type: ACCOUNT_TYPES.UPDATE_ACCOUNT_ADMIN_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const updateAccountAdminSuccess = (): IUpdateAccountAdminSuccess => ({
+  type: ACCOUNT_TYPES.UPDATE_ACCOUNT_ADMIN_SUCCESS
+});
+
+export const updateAccountAdminFail = (error: Error): IUpdateAccountAdminFail => ({
+  type: ACCOUNT_TYPES.UPDATE_ACCOUNT_ADMIN_FAIL,
+  error
+});
+
+export const createAccountAdmin = ({
+  data,
+  successCb,
+  failureCb
+}: {
+  data: IAccountAdmin;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}): ICreateAccountAdminReq => ({
+  type: ACCOUNT_TYPES.CREATE_ACCOUNT_ADMIN_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const createAccountAdminSuccess = (): ICreateAccountAdminSuccess => ({
+  type: ACCOUNT_TYPES.CREATE_ACCOUNT_ADMIN_SUCCESS
+});
+
+export const createAccountAdminFail = (error: Error): ICreateAccountAdminFail => ({
+  type: ACCOUNT_TYPES.CREATE_ACCOUNT_ADMIN_FAIL,
+  error
+});
+
+export const deleteAccountAdmin = ({
+  data,
+  successCb,
+  failureCb
+}: {
+  data: IDeleteAccountAdminPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}): IDeleteAccountAdminReq => ({
+  type: ACCOUNT_TYPES.DELETE_ACCOUNT_ADMIN_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const deleteAccountAdminSuccess = (): IDeleteAccountAdminSuccess => ({
+  type: ACCOUNT_TYPES.DELETE_ACCOUNT_ADMIN_SUCCESS
+});
+
+export const deleteAccountAdminFail = (error: Error): IDeleteAccountAdminFail => ({
+  type: ACCOUNT_TYPES.DELETE_ACCOUNT_ADMIN_FAIL,
   error
 });

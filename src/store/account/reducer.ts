@@ -44,17 +44,26 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
         error: action.error
       };
     case ACCOUNT_TYPES.CREATE_ACCOUNT_REQUEST:
+    case ACCOUNT_TYPES.UPDATE_ACCOUNT_DETAIL_REQUEST:
+    case ACCOUNT_TYPES.DELETE_ACCOUNT_ADMIN_REQUEST:
       return {
         ...state,
         loading: true
       };
     case ACCOUNT_TYPES.CREATE_ACCOUNT_SUCCESS:
+    case ACCOUNT_TYPES.CREATE_ACCOUNT_ADMIN_SUCCESS:
+    case ACCOUNT_TYPES.UPDATE_ACCOUNT_ADMIN_SUCCESS:
+    case ACCOUNT_TYPES.CREATE_ACCOUNT_ADMIN_FAIL:
+    case ACCOUNT_TYPES.UPDATE_ACCOUNT_ADMIN_FAIL:
+    case ACCOUNT_TYPES.DELETE_ACCOUNT_ADMIN_SUCCESS:
+    case ACCOUNT_TYPES.DELETE_ACCOUNT_ADMIN_FAIL:
       return {
         ...state,
         loading: false,
         error: null
       };
     case ACCOUNT_TYPES.CREATE_ACCOUNT_FAILURE:
+    case ACCOUNT_TYPES.UPDATE_ACCOUNT_DETAIL_FAIL:
       return {
         ...state,
         loading: false,
@@ -80,6 +89,8 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
         account: { ...state.account, users: action.payload }
       };
     case ACCOUNT_TYPES.FETCH_ACCOUNT_DETAIL_REQUEST:
+    case ACCOUNT_TYPES.CREATE_ACCOUNT_ADMIN_REQUEST:
+    case ACCOUNT_TYPES.UPDATE_ACCOUNT_ADMIN_REQUEST:
       return {
         ...state,
         loading: true
@@ -105,6 +116,12 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
         loadingMore: false,
         loading: false,
         dashboardList: []
+      };
+    case ACCOUNT_TYPES.UPDATE_ACCOUNT_DETAIL_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        account: { ...state.account, ...action.data }
       };
     default:
       return {

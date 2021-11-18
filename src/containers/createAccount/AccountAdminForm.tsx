@@ -27,10 +27,10 @@ import APPCONSTANTS from '../../constants/appConstants';
 
 export interface IAccountAdminFormValues {
   email: string;
-  firstName: string;
-  lastName: string;
-  countryCode: string;
-  phoneNumber: string;
+  first_name: string;
+  last_name: string;
+  country_code: string;
+  phone_number: string;
   timezone: { _id: string; description: string };
   gender: string;
   address: string;
@@ -38,6 +38,9 @@ export interface IAccountAdminFormValues {
 
 interface IAccountAdminFormProps {
   form: FormApi<IAccountFormValues>;
+  initialEditValue?: any;
+  isAddMore?: boolean;
+  isEdit?: boolean;
 }
 
 /**
@@ -45,17 +48,22 @@ interface IAccountAdminFormProps {
  * @param param0
  * @returns {React.ReactElement}
  */
-const AccountAdminForm = ({ form }: IAccountAdminFormProps): React.ReactElement => {
+const AccountAdminForm = ({
+  form,
+  initialEditValue,
+  isAddMore,
+  isEdit
+}: IAccountAdminFormProps): React.ReactElement => {
   const formName = 'accountAdmins';
   const initialValue = useMemo<Array<Partial<IAccountAdminFormValues>>>(
     // memoizing the initial value to prevent infinite render cycles
     () => [
       {
         email: '',
-        firstName: '',
-        lastName: '',
-        phoneNumber: '',
-        countryCode: '',
+        first_name: '',
+        last_name: '',
+        phone_number: '',
+        country_code: '',
         address: '',
         gender: ''
       }
@@ -63,6 +71,10 @@ const AccountAdminForm = ({ form }: IAccountAdminFormProps): React.ReactElement 
     []
   );
 
+  const initialEditData = useMemo<Array<Partial<IAccountAdminFormValues>>>(
+    () => [{ ...initialEditValue }],
+    [initialEditValue]
+  );
   const resetAdminForm = useCallback(
     (fields, index: number) => {
       form.mutators?.resetFields?.(`${formName}[${index}]`);
@@ -76,7 +88,7 @@ const AccountAdminForm = ({ form }: IAccountAdminFormProps): React.ReactElement 
 
   return (
     <>
-      <FieldArray name={formName} initialValue={initialValue}>
+      <FieldArray name={formName} initialValue={isEdit ? initialEditData : initialValue}>
         {({ fields }) =>
           fields.map((name, index) => {
             const isLastChild = (fields?.length || 0) === index + 1;
@@ -94,6 +106,7 @@ const AccountAdminForm = ({ form }: IAccountAdminFormProps): React.ReactElement 
                           {...input}
                           label='Email ID'
                           errorLabel='email ID'
+                          disabled={isEdit || false}
                           error={(meta.touched && meta.error) || undefined}
                         />
                       )}
@@ -101,7 +114,7 @@ const AccountAdminForm = ({ form }: IAccountAdminFormProps): React.ReactElement 
                   </div>
                   <div className='col-sm-6 col-12'>
                     <Field
-                      name={`${name}.firstName`}
+                      name={`${name}.first_name`}
                       type='text'
                       validate={composeValidators(required, validateName)}
                       format={convertToCaptilize}
@@ -117,7 +130,7 @@ const AccountAdminForm = ({ form }: IAccountAdminFormProps): React.ReactElement 
                   </div>
                   <div className='col-sm-6 col-12'>
                     <Field
-                      name={`${name}.lastName`}
+                      name={`${name}.last_name`}
                       type='text'
                       validate={composeValidators(required, validateLastName)}
                       format={convertToCaptilize}
@@ -146,7 +159,7 @@ const AccountAdminForm = ({ form }: IAccountAdminFormProps): React.ReactElement 
                   </div>
                   <div className='col-sm-6 col-12'>
                     <Field
-                      name={`${name}.phoneNumber`}
+                      name={`${name}.phone_number`}
                       type='text'
                       validate={composeValidators(required, validateMobile)}
                       parse={normalizePhone}
@@ -194,26 +207,28 @@ const AccountAdminForm = ({ form }: IAccountAdminFormProps): React.ReactElement 
                       )}
                     />
                   </div>
-                  <div className={`col-12 d-flex justify-content-between mt-dot5 ${isLastChild ? '' : 'mb-2'}`}>
-                    {isLastChild ? (
-                      <div
-                        className='theme-text lh-1dot25 pointer d-flex align-items-center'
-                        onClick={() => fields.push({ ...initialValue[0] })}
-                      >
-                        <div className='me-dot5 fs-1dot5 fw-bold pb-1px'>+</div>
-                        Add Another Admin
+                  {isAddMore ? null : (
+                    <div className={`col-12 d-flex justify-content-between mt-dot5 ${isLastChild ? '' : 'mb-2'}`}>
+                      {isLastChild ? (
+                        <div
+                          className='theme-text lh-1dot25 pointer d-flex align-items-center'
+                          onClick={() => fields.push({ ...initialValue[0] })}
+                        >
+                          <div className='me-dot5 fs-1dot5 fw-bold pb-1px'>+</div>
+                          Add Another Admin
+                        </div>
+                      ) : (
+                        <div className='danger-text lh-1dot25 pointer' onClick={() => fields.remove(index)}>
+                          <img className='me-dot5' src={BinIcon} alt='' />
+                          Remove Admin
+                        </div>
+                      )}
+                      <div className='theme-text lh-1dot25 pointer' onClick={() => resetAdminForm(fields, index)}>
+                        <img className='me-dot5' src={ResetIcon} alt='' />
+                        Reset Fields
                       </div>
-                    ) : (
-                      <div className='danger-text lh-1dot25 pointer' onClick={() => fields.remove(index)}>
-                        <img className='me-dot5' src={BinIcon} alt='' />
-                        Remove Admin
-                      </div>
-                    )}
-                    <div className='theme-text lh-1dot25 pointer' onClick={() => resetAdminForm(fields, index)}>
-                      <img className='me-dot5' src={ResetIcon} alt='' />
-                      Reset Fields
                     </div>
-                  </div>
+                  )}
                 </div>
                 {isLastChild ? null : <div className={styles.divider} />}
               </span>

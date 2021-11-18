@@ -72,7 +72,7 @@ const AccountForm = (): React.ReactElement => {
       <Condition when='account.isRestrict' is={APPCONSTANTS.YES}>
         <div className='col-sm-6 col-12'>
           <Field
-            name='account.max_number_of_users'
+            name='account.max_no_of_users'
             type='text'
             parse={convertToNumber}
             render={({ input, meta }) => (

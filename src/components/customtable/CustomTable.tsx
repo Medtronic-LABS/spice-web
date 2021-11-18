@@ -20,6 +20,7 @@ interface ICustomTableProps {
   isDelete: boolean;
   page?: number;
   count?: number;
+  isRowEdit?: boolean;
   onRowEdit?: (data: any) => void;
   confirmationTitle?: string;
   loading?: boolean;
@@ -138,8 +139,19 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
   };
 
   render() {
-    const { columnsDef, rowData, isEdit, isDelete, loading, confirmationTitle, deleteTitle, page, rowsPerPage, count } =
-      this.props;
+    const {
+      columnsDef,
+      rowData,
+      isEdit,
+      isDelete,
+      loading,
+      confirmationTitle,
+      deleteTitle,
+      page,
+      rowsPerPage,
+      count,
+      isRowEdit
+    } = this.props;
     const { openDialog } = this.state;
     const actions = isEdit || isDelete;
     return (
@@ -162,7 +174,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
               </tr>
             </thead>
           }
-          <tbody>
+          <tbody className={isRowEdit ? styles.pointer : ''}>
             {rowData.length && !loading ? (
               <>
                 {rowData.map((data: IAnyObject, idx: number) => (

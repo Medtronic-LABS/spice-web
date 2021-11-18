@@ -134,7 +134,6 @@ const APPCONSTANTS = {
   ACCOUNT_DETAIL_FETCH_ERROR: 'Unable to load account summary. Please try after sometime.',
   REGION_ADMIN_UPDATE_SUCCESS: 'Region admin updated successfully.',
   REGION_ADMIN_UPDATE_FAIL: 'Unable to update region admin. Please try after sometime.',
-  ACCOUNT_DASHBOARD_FETCH_ERROR: 'Unable to load accounts. Please try after sometime.',
   DELETE: 'Delete',
   ADD: 'Add',
   RESET: 'Reset',
@@ -143,7 +142,15 @@ const APPCONSTANTS = {
   SUPER_ADMIN_DELETE_CONFIRMATION: 'Are you sure want to delete super admin?',
   SUPER_ADMIN_DELETE_TITLE: 'Delete Super Admin',
   SUPER_ADMIN_DELETE_SUCCESS: 'Super admin deleted successfully.',
-  SUPER_ADMIN_DELETE_FAIL: 'Unable to delete super admin. Please try after sometime.'
+  SUPER_ADMIN_DELETE_FAIL: 'Unable to delete super admin. Please try after sometime.',
+  ACCOUNT_UPDATE_SUCCESS: 'Account summary updated successfully.',
+  ACCOUNT_UPDATE_FAIL: 'Unable to update account summary. Please try after sometime.',
+  ACCOUNT_ADMIN_CREATE_SUCCESS: 'Account admin added successfully.',
+  ACCOUNT_ADMIN_CREATE_FAIL: 'Unable to add account admin. Please try after sometime',
+  ACCOUNT_ADMIN_UPDATE_SUCCESS: 'Account admin updated successfully.',
+  ACCOUNT_ADMIN_UPDATE_FAIL: 'Unable to update account admin. Please try after sometime',
+  ACCOUNT_ADMIN_DELETE_SUCCESS: 'Account admin deleted successfully.',
+  ACCOUNT_ADMIN_DELETE_FAIL: 'Unable to delete account admin. Please try after sometime.'
 };
 
 export default APPCONSTANTS;

@@ -38,6 +38,13 @@
       /* Firefox 18- */
       color: $field-placeholder-color;
     }
+    &:disabled {
+      cursor: not-allowed;
+      background-color: $field-deactivate-color;
+      &:hover {
+        border-color: $field-border-color;
+      }
+    }
   }
   input {
     @extend .input;

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IAccountPayload } from '../store/account/types';
+import { IAccountPayload, IAccountInfo, IAccountAdmin } from '../store/account/types';
 
 export const fetchAccounts = (tenantId: string, skip: number, limit: number | null, sort: string, search?: string) =>
   axios({
@@ -36,5 +36,37 @@ export const fetchDashboardAccounts = (data: { skip: number; limit: number; tena
   axios({
     method: 'POST',
     url: '/account/list',
+    data
+  });
+
+export const updateAccount = (data: IAccountInfo) => {
+  const bodyFormData = new FormData();
+  bodyFormData.append('data', JSON.stringify(data));
+  return axios({
+    method: 'POST',
+    url: '/account/update',
+    data: bodyFormData,
+    headers: { 'Content-Type': 'multipart/form-data' }
+  });
+};
+
+export const createAccountAdmin = (data: IAccountAdmin) =>
+  axios({
+    url: '/account/create-user',
+    method: 'POST',
+    data
+  });
+
+export const updateAccountAdmin = (data: IAccountAdmin) =>
+  axios({
+    url: '/account/update-user',
+    method: 'POST',
+    data
+  });
+
+export const deleteAccountAdmin = (data: { tenant_id: string; _id: string }) =>
+  axios({
+    url: '/account/delete-user',
+    method: 'POST',
     data
   });

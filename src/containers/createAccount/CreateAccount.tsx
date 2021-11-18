@@ -27,10 +27,10 @@ import Loader from '../../components/loader/Loader';
 export interface IAccountFormValues {
   account: {
     name: string;
-    phoneNumber: string;
+    phone_number: string;
     email: string;
     isRestrict: string;
-    max_number_of_users: number;
+    max_no_of_users: number;
     workflow: string[];
   };
   accountAdmins: IAccountAdminFormValues[];
@@ -154,20 +154,20 @@ class CreateAccount extends React.PureComponent<Props> {
 
     const data = {
       name: account.name,
-      phone_number: account.phoneNumber,
+      phone_number: account.phone_number,
       email: account.email,
-      is_users_restricted: account.isRestrict === 'Yes' ? true : false,
-      max_no_of_users: account.max_number_of_users ? Number(account.max_number_of_users) : 0,
+      is_users_restricted: account.isRestrict === APPCONSTANTS.YES ? true : false,
+      max_no_of_users: account.max_no_of_users ? Number(account.max_no_of_users) : 0,
       workfolws: account.workflow,
       country: regionId,
       parent_organization_id: tenantId,
       tenant_id: tenantId,
       users: accountAdmins.map((accountAdmin) => ({
-        first_name: accountAdmin.firstName,
-        last_name: accountAdmin.lastName,
+        first_name: accountAdmin.first_name,
+        last_name: accountAdmin.last_name,
         username: accountAdmin.email,
         email: accountAdmin.email,
-        phone_number: accountAdmin.phoneNumber,
+        phone_number: accountAdmin.phone_number,
         timezone: accountAdmin.timezone._id,
         address: accountAdmin.address,
         gender: accountAdmin.gender,

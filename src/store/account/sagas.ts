@@ -2,7 +2,16 @@ import { SagaIterator } from 'redux-saga';
 import { all, call, put, select, takeLatest } from 'redux-saga/effects';
 
 import * as accountService from '../../services/accountAPI';
-import { IFetchAccountsRequest, ICreateAccountRequest, IFetchAccountDetailReq, IFetchDashboardAccount } from './types';
+import {
+  IFetchAccountsRequest,
+  ICreateAccountRequest,
+  IFetchAccountDetailReq,
+  IFetchDashboardAccount,
+  IUpdateAccountReq,
+  IUpdateAccountAdminReq,
+  ICreateAccountAdminReq,
+  IDeleteAccountAdminReq
+} from './types';
 import {
   fetchAccountsFailure,
   fetchAccountsSuccess,
@@ -12,19 +21,31 @@ import {
   fetchAccountDetailSuccess,
   fetchAccountDetailFail,
   fetchDashboardAccFail,
-  fetchDashboardAccSuccess
+  fetchDashboardAccSuccess,
+  updateAccountDetailSuccess,
+  updateAccountDetailFail,
+  updateAccountAdminSuccess,
+  updateAccountAdminFail,
+  createAccountAdminSuccess,
+  createAccountAdminFail,
+  deleteAccountAdminSuccess,
+  deleteAccountAdminFail
 } from './actions';
 import {
   FETCH_ACCOUNTS_REQUEST,
   CREATE_ACCOUNT_REQUEST,
   FETCH_ACCOUNT_DETAIL_REQUEST,
-  FETCH_ACCOUNT_DASHBOARD_LIST_REQUEST
+  FETCH_ACCOUNT_DASHBOARD_LIST_REQUEST,
+  UPDATE_ACCOUNT_DETAIL_REQUEST,
+  CREATE_ACCOUNT_ADMIN_REQUEST,
+  UPDATE_ACCOUNT_ADMIN_REQUEST,
+  DELETE_ACCOUNT_ADMIN_REQUEST
 } from './actionTypes';
 import { searchUser } from '../../services/userAPI';
 import { AppState } from '../rootReducer';
 
 /*
-  Worker Saga: Fired on FETCH_REGIONS_REQUEST action
+  Worker Saga: Fired on FETCH_AccountS_REQUEST action
 */
 function* fetchAccounts({ tenantId, skip, limit, search, successCb, failureCb }: IFetchAccountsRequest): SagaIterator {
   try {
@@ -43,7 +64,7 @@ function* fetchAccounts({ tenantId, skip, limit, search, successCb, failureCb }:
 }
 
 /*
-  Worker Saga: Fired on CREATE_REGION_REQUEST action
+  Worker Saga: Fired on CREATE_Account_REQUEST action
 */
 function* createAccount({ data, successCb, failureCb }: ICreateAccountRequest): SagaIterator {
   try {
@@ -105,14 +126,70 @@ function* getDashboardAccounts(action: IFetchDashboardAccount): SagaIterator {
   }
 }
 
+function* updateAccountDetail({ data, successCb, failureCb }: IUpdateAccountReq) {
+  try {
+    yield call(accountService.updateAccount, data);
+    successCb?.();
+    yield put(updateAccountDetailSuccess(data));
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(updateAccountDetailFail(e));
+    }
+  }
+}
+
+function* updateAccountAdminInfo({ data, successCb, failureCb }: IUpdateAccountAdminReq): SagaIterator {
+  try {
+    yield call(accountService.updateAccountAdmin, data);
+    yield put(updateAccountAdminSuccess());
+    successCb?.();
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(updateAccountAdminFail(e));
+    }
+  }
+}
+
+function* createAccountAdminInfo({ data, successCb, failureCb }: ICreateAccountAdminReq): SagaIterator {
+  try {
+    yield call(accountService.createAccountAdmin, data);
+    yield put(createAccountAdminSuccess());
+    successCb?.();
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(createAccountAdminFail(e));
+    }
+  }
+}
+
+function* removeAccountAdmin({ data, successCb, failureCb }: IDeleteAccountAdminReq) {
+  try {
+    yield call(accountService.deleteAccountAdmin, data);
+    yield put(deleteAccountAdminSuccess());
+    successCb?.();
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(deleteAccountAdminFail(e));
+    }
+  }
+}
+
 /*
   Starts worker saga on latest dispatched specific action.
 */
-function* regionSaga() {
+function* accountSaga() {
   yield all([takeLatest(FETCH_ACCOUNTS_REQUEST, fetchAccounts)]);
   yield all([takeLatest(CREATE_ACCOUNT_REQUEST, createAccount)]);
   yield all([takeLatest(FETCH_ACCOUNT_DETAIL_REQUEST, fetchAccountDetail)]);
   yield all([takeLatest(FETCH_ACCOUNT_DASHBOARD_LIST_REQUEST, getDashboardAccounts)]);
+  yield all([takeLatest(UPDATE_ACCOUNT_DETAIL_REQUEST, updateAccountDetail)]);
+  yield all([takeLatest(UPDATE_ACCOUNT_ADMIN_REQUEST, updateAccountAdminInfo)]);
+  yield all([takeLatest(CREATE_ACCOUNT_ADMIN_REQUEST, createAccountAdminInfo)]);
+  yield all([takeLatest(DELETE_ACCOUNT_ADMIN_REQUEST, removeAccountAdmin)]);
 }
 
-export default regionSaga;
+export default accountSaga;

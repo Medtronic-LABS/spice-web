@@ -6,13 +6,33 @@ import { Dispatch } from 'redux';
 import styles from './Account.module.scss';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
-import { fetchAccountDetailReq } from '../../store/account/actions';
+import {
+  fetchAccountDetailReq,
+  updateAccountDetail,
+  updateAccountAdmin,
+  createAccountAdmin,
+  deleteAccountAdmin
+} from '../../store/account/actions';
 import toastCenter from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
 import Loader from '../../components/loader/Loader';
-import { IFetchAccountDetailReqPayload, IAccountAdmin, IAccount } from '../../store/account/types';
+import {
+  IFetchAccountDetailReqPayload,
+  IAccountAdmin,
+  IAccount,
+  IAccountInfo,
+  IDeleteAccountAdminPayload,
+  IAccountDetail,
+  IAdminEditFormValues
+} from '../../store/account/types';
 import { AppState } from '../../store/rootReducer';
 import { ITimezone } from '../../store/user/types';
+import Modal from '../../components/modal/ModalForm';
+import AccountForm from '../createAccount/AccountForm';
+import ERRORS from '../../constants/error';
+import AccountAdminForm from '../createAccount/AccountAdminForm';
+import arrayMutators from 'final-form-arrays';
+import sessionStorageServices from '../../global/sessionStorageServices';
 
 interface IMatchParams {
   accountId: string;
@@ -23,6 +43,42 @@ interface IMatchProps extends RouteComponentProps<IMatchParams> {}
 
 interface IDispatchProps {
   fetchAccountDetailReq: (data: IFetchAccountDetailReqPayload) => void;
+  updateAccountDetail: ({
+    data,
+    successCb,
+    failureCb
+  }: {
+    data: IAccountInfo;
+    successCb?: () => void;
+    failureCb?: (error: Error) => void;
+  }) => void;
+  updateAccountAdmin: ({
+    data,
+    successCb,
+    failureCb
+  }: {
+    data: IAccountAdmin;
+    successCb?: () => void;
+    failureCb?: (error: Error) => void;
+  }) => void;
+  createAccountAdmin: ({
+    data,
+    successCb,
+    failureCb
+  }: {
+    data: IAccountAdmin;
+    successCb?: () => void;
+    failureCb?: (error: Error) => void;
+  }) => void;
+  deleteAccountAdmin: ({
+    data,
+    successCb,
+    failureCb
+  }: {
+    data: IDeleteAccountAdminPayload;
+    successCb: () => void;
+    failureCb: () => void;
+  }) => void;
 }
 
 interface IStateProps {
@@ -63,6 +119,8 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
 
   public render() {
     const { loading, account } = this.props;
+    account.isRestrict = account.is_users_restricted ? APPCONSTANTS.YES : APPCONSTANTS.NO;
+    const { isOpenAdminModal, adminInitialValues, isOpenAccountModal, isAdd } = this.state;
     return (
       <div className='row g-dot625'>
         {loading && <Loader />}
@@ -84,7 +142,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
               </div>
               <div className='col-lg-4 col-sm-6'>
                 <div className={styles.title}>Restricted the no. of users?</div>
-                <div className={styles.value}>{account.is_users_restricted ? 'Yes' : 'No'}</div>
+                <div className={styles.value}>{account.is_users_restricted ? APPCONSTANTS.YES : APPCONSTANTS.NO}</div>
               </div>
               <div className='col-lg-4 col-sm-6'>
                 <div className={styles.title}>Maximum No. of Users</div>
@@ -133,11 +191,34 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
               isEdit={true}
               isDelete={true}
               onRowEdit={this.openEditModal}
+              onDeleteClick={this.handleAdminDeleteClick}
               confirmationTitle={APPCONSTANTS.ACCOUNT_ADMIN_DELETE_CONFIRMATION}
               deleteTitle={APPCONSTANTS.ACCOUNT_ADMIN_DELETE_TITLE}
             />
           </DetailCard>
         </div>
+        <Modal
+          show={isOpenAdminModal}
+          title={`${isAdd ? 'Add' : 'Edit'} Account Admin Details`}
+          cancelText='Cancel'
+          submitText='Submit'
+          handleCancel={this.handleCancelClick}
+          handleFormSubmit={this.handleAdminSubmit}
+          initialValues={{ accountAdmins: adminInitialValues }}
+          mutators={arrayMutators}
+          render={this.editModalRender}
+        />
+        <Modal
+          show={isOpenAccountModal}
+          title='Edit Account Details'
+          cancelText='Cancel'
+          submitText='Submit'
+          handleCancel={this.handleCancelClick}
+          handleFormSubmit={this.handleAccountFormSubmit}
+          initialValues={{ account }}
+        >
+          {<AccountForm />}
+        </Modal>
       </div>
     );
   }
@@ -181,7 +262,8 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    * @returns
    */
   private formatPhone = (user: IAccountAdmin) => {
-    return `+${user.country_code} ${user.phone_number}`;
+    const { country_code } = typeof user.country === 'string' ? user : user.country;
+    return `+${country_code} ${user.phone_number}`;
   };
 
   /**
@@ -189,7 +271,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    * @param values
    */
   private openEditModal = (values: IAccountAdmin) => {
-    this.setState({ isOpenAdminModal: true, adminInitialValues: values });
+    this.setState({ isOpenAdminModal: true, adminInitialValues: values, isAdd: false });
   };
 
   /**
@@ -197,6 +279,81 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    */
   private openAccountEditModal = () => {
     this.setState({ isOpenAccountModal: true });
+  };
+
+  /**
+   * Handler for account edit form submit.
+   * @param values
+   */
+  private handleAccountFormSubmit = (values?: IAccountDetail) => {
+    const { tenantId } = this.props.match.params;
+    const data = JSON.parse(JSON.stringify(values));
+    data.account.is_users_restricted = data.account.isRestrict === APPCONSTANTS.YES;
+    data.account.max_no_of_users = data.account.is_users_restricted ? Number(data.account.max_no_of_users) : 0;
+    data.account.tenant_id = tenantId;
+    delete data.account.users;
+    this.props.updateAccountDetail({
+      data: data.account,
+      successCb: () => {
+        toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_UPDATE_SUCCESS);
+        this.handleCancelClick();
+      },
+      failureCb: (e) => {
+        if (e.message === ERRORS.NETWORK_ERROR.message) {
+          toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+        } else {
+          toastCenter.error(APPCONSTANTS.OOPS, e?.message || APPCONSTANTS.ACCOUNT_UPDATE_FAIL);
+        }
+      }
+    });
+  };
+
+  /**
+   * Handler for add/edit admin form submit.
+   * @param values
+   */
+  private handleAdminSubmit = ({ accountAdmins }: { accountAdmins: IAdminEditFormValues[] }) => {
+    const { isAdd } = this.state;
+
+    const { tenant_id } = this.props.account;
+    const admin: any = accountAdmins[0];
+    const toasterCb = (status: string, message: string) => {
+      if (status === APPCONSTANTS.SUCCESS) {
+        toastCenter.success(status, message);
+        this.handleCancelClick();
+        this.getAccountDetail();
+      } else {
+        toastCenter.error(status, message);
+      }
+    };
+    if (isAdd) {
+      this.props.createAccountAdmin({
+        data: {
+          ...admin,
+          username: admin.email,
+          tenant_id,
+          timezone: admin.timezone._id,
+          country: sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+        } as IAccountAdmin,
+        successCb: () => {
+          toasterCb(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_CREATE_SUCCESS);
+        },
+        failureCb: () => {
+          toasterCb(APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ADMIN_CREATE_FAIL);
+        }
+      });
+    } else {
+      admin.tenant_id = tenant_id;
+      this.props.updateAccountAdmin({
+        data: admin as IAccountAdmin,
+        successCb: () => {
+          toasterCb(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_SUCCESS);
+        },
+        failureCb: () => {
+          toasterCb(APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_FAIL);
+        }
+      });
+    }
   };
 
   /**
@@ -221,6 +378,28 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
       adminInitialValues: {} as IAccountAdmin
     });
   };
+  private editModalRender = (form: any) => {
+    const { adminInitialValues, isAdd } = this.state;
+    return <AccountAdminForm form={form} initialEditValue={adminInitialValues} isAddMore={true} isEdit={!isAdd} />;
+  };
+
+  /**
+   * Handler for admin delete action
+   * @param values
+   */
+  private handleAdminDeleteClick = (values: { data: IAccountInfo; index: number }) => {
+    const { tenant_id } = this.props.account;
+    this.props.deleteAccountAdmin({
+      data: { _id: values.data._id, tenant_id },
+      successCb: () => {
+        toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_SUCCESS);
+        this.getAccountDetail();
+      },
+      failureCb: () => {
+        toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_FAIL);
+      }
+    });
+  };
 }
 
 const mapStateToProps = (state: AppState) => ({
@@ -230,7 +409,43 @@ const mapStateToProps = (state: AppState) => ({
 });
 
 const mapDispatchToProps = (dispatch: Dispatch) => ({
-  fetchAccountDetailReq: (data: IFetchAccountDetailReqPayload) => dispatch(fetchAccountDetailReq(data))
+  fetchAccountDetailReq: (data: IFetchAccountDetailReqPayload) => dispatch(fetchAccountDetailReq(data)),
+  updateAccountDetail: ({
+    data,
+    successCb,
+    failureCb
+  }: {
+    data: IAccountInfo;
+    successCb?: () => void;
+    failureCb?: (error: Error) => void;
+  }) => dispatch(updateAccountDetail({ data, successCb, failureCb })),
+  updateAccountAdmin: ({
+    data,
+    successCb,
+    failureCb
+  }: {
+    data: IAccountAdmin;
+    successCb?: () => void;
+    failureCb?: (error: Error) => void;
+  }) => dispatch(updateAccountAdmin({ data, successCb, failureCb })),
+  createAccountAdmin: ({
+    data,
+    successCb,
+    failureCb
+  }: {
+    data: IAccountAdmin;
+    successCb?: () => void;
+    failureCb?: (error: Error) => void;
+  }) => dispatch(createAccountAdmin({ data, successCb, failureCb })),
+  deleteAccountAdmin: ({
+    data,
+    successCb,
+    failureCb
+  }: {
+    data: IDeleteAccountAdminPayload;
+    successCb?: () => void;
+    failureCb?: (error: Error) => void;
+  }) => dispatch(deleteAccountAdmin({ data, successCb, failureCb }))
 });
 
 export default connect(mapStateToProps, mapDispatchToProps)(AccountSummary);
