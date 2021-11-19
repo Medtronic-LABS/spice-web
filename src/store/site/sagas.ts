@@ -1,5 +1,6 @@
 import { SagaIterator } from 'redux-saga';
 import { all, call, put, takeLatest } from 'redux-saga/effects';
+import { fetchOperatingUnitList } from '../../services/operatingUnitAPI';
 
 import * as siteListService from '../../services/siteAPI';
 import {
@@ -70,7 +71,7 @@ function* fetchSiteOperatingUnitList({ tenantId }: IFetchOperatingUnitDropdownRe
   try {
     const {
       data: { data: operatingUnitList, total, limit }
-    } = yield call(siteListService.fetchSiteOperatingUnit as any, { tenantId });
+    } = yield call(fetchOperatingUnitList as any, tenantId);
     const payload = { operatingUnitList, total, limit };
     yield put(fetchSiteOperaingUnitDropdownSuccess(payload));
   } catch (e) {

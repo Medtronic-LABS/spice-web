@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-export const fetchOperatingUnitList = (
+export const fetchOperatingUnitDashboardList = (
   tenantId: string,
   limit: number | null,
   skip: number,
@@ -24,4 +24,16 @@ export const getOperatingUnitDetails = (data: { tenant_id: string; _id: string }
     url: '/operating-unit/details',
     method: 'POST',
     data
+  });
+
+export const fetchOperatingUnitList = (tenantId: string, limit?: number | null, skip?: number, searchName?: string) =>
+  axios({
+    method: 'POST',
+    url: '/operating-unit-list',
+    data: {
+      tenant_id: tenantId,
+      limit,
+      skip,
+      searchName
+    }
   });

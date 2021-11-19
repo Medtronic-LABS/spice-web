@@ -1,19 +1,23 @@
 import {
   IFetchOperaingUnitDetailFail,
   IFetchOperaingUnitDetailSuccess,
-  IFetchOperaingUnitsFailure,
-  IFetchOperaingUnitsRequest,
-  IFetchOperaingUnitsSuccess,
-  IFetchOperaingUnitsSuccessPayload,
+  IFetchOUDashboardListFailure,
+  IFetchOUDashboardListRequest,
+  IFetchOUDashboardListSuccess,
+  IFetchOUDashboardListSuccessPayload,
   IFetchOperatingUnitDetailReq,
   IFetchOperatingUnitDetailReqPayload,
   IOperatingUnitAdmin,
   IOperatingUnitDetail,
-  ISearchOperatingUnitAdminSuccess
+  ISearchOperatingUnitAdminSuccess,
+  IFetchOperatingUnitListRequest,
+  IFetchOperatingUnitListSuccess,
+  IFetchOperatingUnitListFailure,
+  IFetchOperatingUnitListSuccessPayload
 } from './types';
 import * as ACTION_TYPES from './actionTypes';
 
-export const fetchOperatingUnitsRequest = ({
+export const fetchOUDashboardListRequest = ({
   skip,
   limit,
   isLoadMore,
@@ -25,10 +29,10 @@ export const fetchOperatingUnitsRequest = ({
   limit: number | null;
   isLoadMore?: boolean;
   search?: string;
-  successCb?: (payload: IFetchOperaingUnitsSuccessPayload) => void;
+  successCb?: (payload: IFetchOUDashboardListSuccessPayload) => void;
   failureCb?: (error: Error) => void;
-}): IFetchOperaingUnitsRequest => ({
-  type: ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_REQUEST,
+}): IFetchOUDashboardListRequest => ({
+  type: ACTION_TYPES.FETCH_OPERATING_UNIT_DASHBOARD_LIST_REQUEST,
   skip,
   limit,
   isLoadMore,
@@ -37,13 +41,15 @@ export const fetchOperatingUnitsRequest = ({
   failureCb
 });
 
-export const fetchOperatingUnitsSuccess = (payload: IFetchOperaingUnitsSuccessPayload): IFetchOperaingUnitsSuccess => ({
-  type: ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_SUCCESS,
+export const fetchOUDashboardListSuccess = (
+  payload: IFetchOUDashboardListSuccessPayload
+): IFetchOUDashboardListSuccess => ({
+  type: ACTION_TYPES.FETCH_OPERATING_UNIT_DASHBOARD_LIST_SUCCESS,
   payload
 });
 
-export const fetchOperatingUnitsFailure = (error: Error): IFetchOperaingUnitsFailure => ({
-  type: ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_FAILURE,
+export const fetchOUDashboardListFailure = (error: Error): IFetchOUDashboardListFailure => ({
+  type: ACTION_TYPES.FETCH_OPERATING_UNIT_DASHBOARD_LIST_FAILURE,
   error
 });
 
@@ -67,4 +73,37 @@ export const fetchOperatingUnitDetailFail = (error: Error): IFetchOperaingUnitDe
 export const searchUserSuccess = (payload: IOperatingUnitAdmin[]): ISearchOperatingUnitAdminSuccess => ({
   type: ACTION_TYPES.SEACRH_OPERATING_UNIT_USER_SUCCESS,
   payload
+});
+
+export const fetchOperatingUnitListRequest = ({
+  tenantId,
+  skip,
+  limit,
+  search,
+  failureCb
+}: {
+  tenantId: string;
+  skip: number;
+  limit: number | null;
+  search?: string;
+  failureCb?: (error: Error) => void;
+}): IFetchOperatingUnitListRequest => ({
+  type: ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_REQUEST,
+  tenantId,
+  skip,
+  limit,
+  search,
+  failureCb
+});
+
+export const fetchOperatingUnitListSuccess = (
+  payload: IFetchOperatingUnitListSuccessPayload
+): IFetchOperatingUnitListSuccess => ({
+  type: ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_SUCCESS,
+  payload
+});
+
+export const fetchOperatingUnitListFailure = (error: Error): IFetchOperatingUnitListFailure => ({
+  type: ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_FAILURE,
+  error
 });

@@ -3,6 +3,7 @@ import * as ACTION_TYPES from './actionTypes';
 
 const initialState: IOperatingUnitState = {
   operatingUnitList: [],
+  listTotal: 0,
   operatingUnitDetail: {
     _id: '',
     users: [],
@@ -27,12 +28,12 @@ const operatingUnitReducer = (
   action: OperatingUnitActions
 ): IOperatingUnitState => {
   switch (action.type) {
-    case ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_REQUEST:
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_DASHBOARD_LIST_REQUEST:
       return {
         ...state,
         [action.isLoadMore ? 'loadingMore' : 'loading']: true
       };
-    case ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_SUCCESS:
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_DASHBOARD_LIST_SUCCESS:
       return {
         ...state,
         loading: false,
@@ -42,12 +43,13 @@ const operatingUnitReducer = (
           : action.payload.operatingUnitDashboardList,
         total: action.payload.isLoadMore ? state.total : action.payload.total
       };
-    case ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_FAILURE:
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_DASHBOARD_LIST_FAILURE:
       return {
         ...state,
         loading: false,
         loadingMore: false
       };
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_REQUEST:
     case ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_REQUEST:
       return {
         ...state,
@@ -71,6 +73,19 @@ const operatingUnitReducer = (
         ...state,
         loading: false,
         operatingUnitDetail: { ...state.operatingUnitDetail, users: action.payload }
+      };
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_SUCCESS:
+      return {
+        ...state,
+        operatingUnitList: action.payload.operatingUnitList,
+        listTotal: action.payload.total,
+        loading: false
+      };
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_FAILURE:
+      return {
+        ...state,
+        loading: false,
+        error: action.error
       };
     default:
       return state;

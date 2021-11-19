@@ -15,7 +15,7 @@ import {
   operatingUnitLoadingSelector
 } from '../../store/operatingUnit/selectors';
 import { IOperatingUnitSummary } from '../../store/operatingUnit/types';
-import { fetchOperatingUnitsRequest } from '../../store/operatingUnit/actions';
+import { fetchOUDashboardListRequest } from '../../store/operatingUnit/actions';
 import ERRORS from '../../constants/error';
 import toastCenter from '../../utils/toastCenter';
 
@@ -23,7 +23,7 @@ import styles from './OperatingUnit.module.scss';
 
 const OperatingUnitDashboard = () => {
   const dispatch = useDispatch();
-  const operatingUnitList = useSelector(operatingUnitDashboardListSelector);
+  const operatingUnitDashboardList = useSelector(operatingUnitDashboardListSelector);
   const operatingUnitCount = useSelector(operatingUnitCountSelector);
   const loading = useSelector(operatingUnitLoadingSelector);
   const loadingMore = useSelector(operatingUnitLoadingMoreSelector);
@@ -32,7 +32,7 @@ const OperatingUnitDashboard = () => {
     itemsPerPage: APPCONSTANTS.OPERATING_UNIT_PER_PAGE,
     onLoadMore: ({ skip, limit, onFail }) => {
       dispatch(
-        fetchOperatingUnitsRequest({
+        fetchOUDashboardListRequest({
           skip,
           limit,
           isLoadMore: true,
@@ -51,7 +51,7 @@ const OperatingUnitDashboard = () => {
 
   useEffect(() => {
     dispatch(
-      fetchOperatingUnitsRequest({
+      fetchOUDashboardListRequest({
         skip: 0,
         limit: APPCONSTANTS.OPERATING_UNIT_PER_PAGE,
         failureCb: (e) => {
@@ -70,7 +70,7 @@ const OperatingUnitDashboard = () => {
     (search: string) => {
       searchText.current = search;
       dispatch(
-        fetchOperatingUnitsRequest({
+        fetchOUDashboardListRequest({
           skip: 0,
           limit: APPCONSTANTS.OPERATING_UNIT_PER_PAGE,
           search,
@@ -89,7 +89,7 @@ const OperatingUnitDashboard = () => {
   );
   const parsedData: ISummaryCardProps[] = useMemo(
     () =>
-      operatingUnitList.map(({ siteCount, groupCount, name, id, formDataId }: IOperatingUnitSummary) => ({
+      operatingUnitDashboardList.map(({ siteCount, groupCount, name, id, formDataId }: IOperatingUnitSummary) => ({
         title: name,
         detailRoute: PROTECTED_ROUTES.ouSummary.replace(':ouId', id).replace(':tenantId', formDataId),
         data: [
@@ -108,7 +108,7 @@ const OperatingUnitDashboard = () => {
           }
         ]
       })),
-    [operatingUnitList]
+    [operatingUnitDashboardList]
   );
 
   const noOperatingUnitsAvailable = !(searchText.current || parsedData.length);

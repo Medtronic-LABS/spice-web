@@ -5,6 +5,7 @@ const getOperatingUnit = (state: AppState) => state.operatingUnit.operatingUnit;
 const getOperatingUnitDashboardList = (state: AppState) => state.operatingUnit.operatingUnitDashboardList;
 const getOperatingUnitList = (state: AppState) => state.operatingUnit.operatingUnitList;
 const getOperatingUnitCount = (state: AppState) => state.operatingUnit.total;
+const getOperatingUnitListCount = (state: AppState) => state.operatingUnit.listTotal;
 const getOperatingUnitLoading = (state: AppState) => state.operatingUnit.loading;
 const getOperatingUnitLoadingMore = (state: AppState) => state.operatingUnit.loadingMore;
 const getOperatingUnitDetail = (state: AppState) => state.operatingUnit.operatingUnitDetail;
@@ -21,6 +22,10 @@ export const operatingUnitListSelector = createSelector(getOperatingUnitList, (o
 export const operatingUnitCountSelector = createSelector(
   getOperatingUnitCount,
   (operatingUnitCount) => operatingUnitCount
+);
+export const operatingUnitListCountSelector = createSelector(
+  getOperatingUnitListCount,
+  (operatingUnitListCount) => operatingUnitListCount
 );
 
 export const operatingUnitLoadingSelector = createSelector(

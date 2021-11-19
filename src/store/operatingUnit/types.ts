@@ -20,12 +20,13 @@ export interface IOperatingUnitList {
   email: string;
   address: string;
   county: string;
-  accounts: string;
+  accounts: { name: string };
 }
 
 export interface IOperatingUnitState {
   operatingUnit?: IOperatingUnit;
   operatingUnitList: IOperatingUnitList[];
+  listTotal: number;
   operatingUnitDetail: IOperatingUnitDetail;
   operatingUnitDashboardList: IOperatingUnitSummary[];
   total: number;
@@ -60,29 +61,29 @@ export interface IOperatingUnitDetail {
   county: { _id: string; name: string };
 }
 
-export interface IFetchOperaingUnitsSuccessPayload {
+export interface IFetchOUDashboardListSuccessPayload {
   operatingUnitDashboardList: IOperatingUnitSummary[];
   total: number;
   isLoadMore?: boolean;
 }
 
-export interface IFetchOperaingUnitsRequest {
-  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_REQUEST;
+export interface IFetchOUDashboardListRequest {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_DASHBOARD_LIST_REQUEST;
   isLoadMore?: boolean;
   skip: number;
   limit: number | null;
   search?: string;
-  successCb?: (payload: IFetchOperaingUnitsSuccessPayload) => void;
+  successCb?: (payload: IFetchOUDashboardListSuccessPayload) => void;
   failureCb?: (error: Error) => void;
 }
 
-export interface IFetchOperaingUnitsSuccess {
-  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_SUCCESS;
-  payload: IFetchOperaingUnitsSuccessPayload;
+export interface IFetchOUDashboardListSuccess {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_DASHBOARD_LIST_SUCCESS;
+  payload: IFetchOUDashboardListSuccessPayload;
 }
 
-export interface IFetchOperaingUnitsFailure {
-  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_FAILURE;
+export interface IFetchOUDashboardListFailure {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_DASHBOARD_LIST_FAILURE;
   error: Error;
 }
 
@@ -112,11 +113,38 @@ export interface ISearchOperatingUnitAdminSuccess {
   payload: IOperatingUnitAdmin[];
 }
 
+export interface IFetchOperatingUnitListSuccessPayload {
+  operatingUnitList: IOperatingUnitList[];
+  total: number;
+}
+
+export interface IFetchOperatingUnitListRequest {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_REQUEST;
+  tenantId: string;
+  skip: number;
+  limit: number | null;
+  search?: string;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchOperatingUnitListSuccess {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_SUCCESS;
+  payload: IFetchOperatingUnitListSuccessPayload;
+}
+
+export interface IFetchOperatingUnitListFailure {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_FAILURE;
+  error: Error;
+}
+
 export type OperatingUnitActions =
-  | IFetchOperaingUnitsRequest
-  | IFetchOperaingUnitsSuccess
-  | IFetchOperaingUnitsFailure
+  | IFetchOUDashboardListRequest
+  | IFetchOUDashboardListSuccess
+  | IFetchOUDashboardListFailure
   | IFetchOperatingUnitDetailReq
   | IFetchOperaingUnitDetailSuccess
   | IFetchOperaingUnitDetailFail
-  | ISearchOperatingUnitAdminSuccess;
+  | ISearchOperatingUnitAdminSuccess
+  | IFetchOperatingUnitListRequest
+  | IFetchOperatingUnitListSuccess
+  | IFetchOperatingUnitListFailure;

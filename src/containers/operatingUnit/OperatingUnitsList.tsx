@@ -1,10 +1,20 @@
-import React, { useCallback } from 'react';
-import { useSelector } from 'react-redux';
+import React, { useCallback, useState, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 
 import APPCONSTANTS from '../../constants/appConstants';
-import { operatingUnitListSelector } from '../../store/operatingUnit/selectors';
+import {
+  operatingUnitListCountSelector,
+  operatingUnitListSelector,
+  operatingUnitLoadingSelector
+} from '../../store/operatingUnit/selectors';
 import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
+import Loader from '../../components/loader/Loader';
+import { fetchOperatingUnitListRequest } from '../../store/operatingUnit/actions';
+import { useParams } from 'react-router';
+import ERRORS from '../../constants/error';
+import toastCenter from '../../utils/toastCenter';
+import { IOperatingUnitList } from '../../store/operatingUnit/types';
 
 /**
  * Lists all the operating units
@@ -12,68 +22,103 @@ import CustomTable from '../../components/customtable/CustomTable';
  * @returns {React.ReactElement}
  */
 const OperatingUnitsList = (): React.ReactElement => {
-  const operatingUnitsList = useSelector(operatingUnitListSelector);
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE);
+  const [searchTerm, setSearchTerm] = useState('');
 
-  const onSearch = useCallback((search: string) => {
-    // To-Do onsearch
-  }, []);
+  const dispatch = useDispatch();
+  const operatingUnitsList = useSelector(operatingUnitListSelector);
+  const loading = useSelector(operatingUnitLoadingSelector);
+  const listCount = useSelector(operatingUnitListCountSelector);
+  const { tenantId }: { tenantId: string } = useParams();
+
+  /**
+   * to load Operating Unit List data.
+   * @param Operating Unit List
+   */
+  const fetchList = useCallback(
+    (pageNo: number, rowPerPage: number, searchString: string = searchTerm) => {
+      dispatch(
+        fetchOperatingUnitListRequest({
+          tenantId,
+          skip: (pageNo - 1) * rowPerPage,
+          limit: rowPerPage,
+          search: searchString,
+          failureCb: (e) => {
+            if (e.message === ERRORS.NETWORK_ERROR.message) {
+              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+            } else {
+              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_LIST_FETCH_ERROR);
+            }
+          }
+        })
+      );
+    },
+    [dispatch, tenantId, searchTerm]
+  );
+
+  const handleSearch = useCallback(
+    (search: string) => {
+      setPage(1);
+      setSearchTerm(search);
+      fetchList(1, rowsPerPage, search);
+    },
+    [fetchList, rowsPerPage]
+  );
 
   const openAddOperatingUnit = () => {
     // To-Do: open dialogue
   };
 
+  const onPageChange = (pageNo: number, rowPerPage: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
+    setPage(pageNo);
+    setRowsPerPage(rowPerPage);
+    fetchList(pageNo, rowPerPage);
+  };
+
+  useEffect(() => {
+    setPage(1);
+    fetchList(1, rowsPerPage);
+  }, [dispatch, fetchList, rowsPerPage]);
+
   return (
-    <div className={`row g-dot625`}>
-      <div className='col-12'>
-        <DetailCard
-          buttonLabel='Add Operating Units'
-          header='Operating Units'
-          isSearch={true}
-          onSearch={onSearch}
-          onButtonClick={openAddOperatingUnit}
-        >
-          <CustomTable
-            rowData={operatingUnitsList}
-            columnsDef={[
-              {
-                id: 1,
-                name: 'name',
-                label: 'name',
-                width: '125px'
-              },
-              {
-                id: 2,
-                name: 'email',
-                label: 'EMAIL',
-                width: '110px'
-              },
-              {
-                id: 3,
-                name: 'address',
-                label: 'ADDRESS',
-                width: '200px'
-              },
-              {
-                id: 5,
-                name: 'county',
-                label: 'COUNTRY',
-                width: '140px'
-              },
-              {
-                id: 5,
-                name: 'accounts',
-                label: 'ACCOUNTS',
-                width: '140px'
-              }
-            ]}
-            isEdit={true}
-            isDelete={true}
-            confirmationTitle={APPCONSTANTS.OPERATING_UNIT_DELETE_CONFIRMATION}
-            deleteTitle={APPCONSTANTS.OPERATING_UNIT_DELETE_TITLE}
-          />
-        </DetailCard>
+    <>
+      {loading && <Loader />}
+      <div className={`row g-dot625`}>
+        <div className='col-12'>
+          <DetailCard
+            buttonLabel='Add Operating Units'
+            header='Operating Units'
+            isSearch={true}
+            onSearch={handleSearch}
+            onButtonClick={openAddOperatingUnit}
+          >
+            <CustomTable
+              rowData={operatingUnitsList}
+              columnsDef={[
+                { id: 1, name: 'name', label: 'NAME', width: '260px' },
+                {
+                  id: 2,
+                  name: 'accounts',
+                  label: 'ACCOUNT',
+                  width: '200px',
+                  cellFormatter: (ouList: IOperatingUnitList) => ouList.accounts?.name
+                },
+                { id: 3, name: 'email', label: 'EMAIL', width: '270px' }
+              ]}
+              isEdit={true}
+              isDelete={false}
+              page={page}
+              rowsPerPage={rowsPerPage}
+              count={listCount}
+              handlePageChange={onPageChange}
+              confirmationTitle={APPCONSTANTS.OPERATING_UNIT_DELETE_CONFIRMATION}
+              deleteTitle={APPCONSTANTS.OPERATING_UNIT_DELETE_TITLE}
+            />
+          </DetailCard>
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 
