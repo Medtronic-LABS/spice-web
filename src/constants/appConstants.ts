@@ -109,7 +109,13 @@ const APPCONSTANTS = {
   ],
   REGION_DEACTIVATE_SUCCESS: 'Region deactivated successfully.',
   REGION_DEACTIVATE_FAIL: 'Unable to deactivate the region. Please try after sometime.',
-  DEACTIVATE_REASON: [{ label: 'Other', value: 'Other' }],
+  DEACTIVATE_REASON: [
+    { label: 'Unable to pay', value: 'Unable to pay' },
+    { label: 'Contract expired', value: 'Contract expired' },
+    { label: 'Site closure', value: 'Site closure' },
+    { label: 'Inactive site', value: 'Inactive site' },
+    { label: 'Other', value: 'Other' }
+  ],
   SESSION_EXPIRED: 'Session got expired. Please login again.',
   SEARCH_ACCOUNT_ERROR: 'Unable to search the account. Please try after sometime.',
   ACCOUNT_FETCH_ERROR: 'Unable to load accounts. Please try after sometime.',

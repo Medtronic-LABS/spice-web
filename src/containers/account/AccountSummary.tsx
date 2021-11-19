@@ -11,7 +11,8 @@ import {
   updateAccountDetail,
   updateAccountAdmin,
   createAccountAdmin,
-  deleteAccountAdmin
+  deleteAccountAdmin,
+  decactivateAccountReq
 } from '../../store/account/actions';
 import toastCenter from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
@@ -23,7 +24,9 @@ import {
   IAccountInfo,
   IDeleteAccountAdminPayload,
   IAccountDetail,
-  IAdminEditFormValues
+  IAdminEditFormValues,
+  IDeactivateReqPayload,
+  IAccountDeactivateFormValues
 } from '../../store/account/types';
 import { AppState } from '../../store/rootReducer';
 import { ITimezone } from '../../store/user/types';
@@ -33,6 +36,8 @@ import ERRORS from '../../constants/error';
 import AccountAdminForm from '../createAccount/AccountAdminForm';
 import arrayMutators from 'final-form-arrays';
 import sessionStorageServices from '../../global/sessionStorageServices';
+import Deactivation from '../../components/deactivate/Deactivate';
+import { PROTECTED_ROUTES } from '../../constants/route';
 
 interface IMatchParams {
   accountId: string;
@@ -79,6 +84,7 @@ interface IDispatchProps {
     successCb: () => void;
     failureCb: () => void;
   }) => void;
+  decactivateAccountReq: (payload: IDeactivateReqPayload) => void;
 }
 
 interface IStateProps {
@@ -92,7 +98,7 @@ interface IAccountDetailState {
   isOpenAccountModal: boolean;
   adminInitialValues: IAccountAdmin;
   isAdd: boolean;
-  isOpenDeactivaModal: boolean;
+  isOpenDeactivateModal: boolean;
 }
 
 type Props = IMatchProps & IDispatchProps & IStateProps;
@@ -109,7 +115,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
       isOpenAccountModal: false,
       adminInitialValues: {} as IAccountAdmin,
       isAdd: false,
-      isOpenDeactivaModal: false
+      isOpenDeactivateModal: false
     };
   }
 
@@ -120,7 +126,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
   public render() {
     const { loading, account } = this.props;
     account.isRestrict = account.is_users_restricted ? APPCONSTANTS.YES : APPCONSTANTS.NO;
-    const { isOpenAdminModal, adminInitialValues, isOpenAccountModal, isAdd } = this.state;
+    const { isOpenAdminModal, adminInitialValues, isOpenAccountModal, isAdd, isOpenDeactivateModal } = this.state;
     return (
       <div className='row g-dot625'>
         {loading && <Loader />}
@@ -210,14 +216,17 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
         />
         <Modal
           show={isOpenAccountModal}
-          title='Edit Account Details'
+          title={isOpenDeactivateModal ? 'Deactivate Account' : 'Edit Account Details'}
           cancelText='Cancel'
           submitText='Submit'
           handleCancel={this.handleCancelClick}
-          handleFormSubmit={this.handleAccountFormSubmit}
-          initialValues={{ account }}
+          handleFormSubmit={!isOpenDeactivateModal ? this.handleAccountFormSubmit : this.handleDeactivate}
+          initialValues={!isOpenDeactivateModal ? { account } : {}}
+          deactivateLabel={!isOpenDeactivateModal ? 'Deactivate Account' : ''}
+          handleDeactivate={this.showDeactivateModal}
+          isDeactivateModal={isOpenDeactivateModal}
         >
-          {<AccountForm />}
+          {isOpenDeactivateModal ? <Deactivation formName='account' /> : <AccountForm />}
         </Modal>
       </div>
     );
@@ -364,7 +373,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
       isOpenAdminModal: false,
       isOpenAccountModal: false,
       adminInitialValues: {} as IAccountAdmin,
-      isOpenDeactivaModal: false
+      isOpenDeactivateModal: false
     });
   };
 
@@ -397,6 +406,31 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
       },
       failureCb: () => {
         toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_FAIL);
+      }
+    });
+  };
+
+  private showDeactivateModal = () => {
+    this.setState({ isOpenDeactivateModal: true });
+  };
+
+  private handleDeactivate = (values: IAccountDeactivateFormValues) => {
+    const { tenant_id } = this.props.account;
+    const reason = values.reason.value;
+    const { reason_details } = values;
+    this.props.decactivateAccountReq({
+      data: { tenant_id, reason, reason_details },
+      successCb: () => {
+        toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_DEACTIVATE_SUCCESS);
+        // this.props.history.push(PROTECTED_ROUTES.regionDashboard);
+        this.props.history.push(
+          PROTECTED_ROUTES.accountByRegion
+            .replace(':regionId', sessionStorageServices.getItem(APPCONSTANTS.FORM_ID))
+            .replace(':tenantId', sessionStorageServices.getItem(APPCONSTANTS.REGION_ID))
+        );
+      },
+      failureCb: () => {
+        toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_DEACTIVATE_FAIL);
       }
     });
   };
@@ -445,7 +479,8 @@ const mapDispatchToProps = (dispatch: Dispatch) => ({
     data: IDeleteAccountAdminPayload;
     successCb?: () => void;
     failureCb?: (error: Error) => void;
-  }) => dispatch(deleteAccountAdmin({ data, successCb, failureCb }))
+  }) => dispatch(deleteAccountAdmin({ data, successCb, failureCb })),
+  decactivateAccountReq: (payload: IDeactivateReqPayload) => dispatch(decactivateAccountReq(payload))
 });
 
 export default connect(mapStateToProps, mapDispatchToProps)(AccountSummary);

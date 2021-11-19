@@ -45,6 +45,16 @@ export interface IAccountInfo {
   tenant_id: string;
 }
 
+export interface IAccountDeactivate {
+  tenant_id: string;
+  reason: string;
+  reason_details: string;
+}
+
+export interface IAccountDeactivateFormValues extends Omit<IAccountDeactivate, 'reason'> {
+  reason: { value: string };
+}
+
 export interface IFetchAccountsSuccessPayload {
   accounts: IAccount[];
   total: number;
@@ -83,6 +93,7 @@ export interface IAccountPayload {
 export interface IFetchAccountsRequest {
   type: typeof ACTION_TYPES.FETCH_ACCOUNTS_REQUEST;
   tenantId: string;
+  isActive: boolean;
   skip: number;
   limit: number | null;
   search?: string;
@@ -257,6 +268,27 @@ export interface IDeleteAccountAdminFail {
   error: Error;
 }
 
+export interface IDeactivateReqPayload {
+  data: IAccountDeactivate;
+  successCb: () => void;
+  failureCb: () => void;
+}
+export interface IDeactivateAccountReq {
+  type: typeof ACTION_TYPES.DEACTIVATE_ACCOUNT_REQUEST;
+  data: IAccountDeactivate;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IDeactivateAccountSuccess {
+  type: typeof ACTION_TYPES.DEACTIVATE_ACCOUNT_SUCCESS;
+}
+
+export interface IDeactivateAccountFail {
+  type: typeof ACTION_TYPES.DEACTIVATE_ACCOUNT_FAIL;
+  error: Error;
+}
+
 export type AccountActions =
   | IFetchAccountsRequest
   | IFetchAccountsSuccess
@@ -282,4 +314,7 @@ export type AccountActions =
   | IUpdateAccountAdminFail
   | IDeleteAccountAdminReq
   | IDeleteAccountAdminSuccess
-  | IDeleteAccountAdminFail;
+  | IDeleteAccountAdminFail
+  | IDeactivateAccountReq
+  | IDeactivateAccountSuccess
+  | IDeactivateAccountFail;

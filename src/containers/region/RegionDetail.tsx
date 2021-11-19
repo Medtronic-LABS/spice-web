@@ -221,7 +221,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
           handleFormSubmit={!isOpenDeactivateModal ? this.handleRegionFormSubmit : this.handleDeactivate}
           initialValues={!isOpenDeactivateModal ? { region: detail } : {}}
           /* Need to enable for region deactivate option */
-          // dangerText={!isOpenDeactivateModal ? 'Deactivate Region' : ''}
+          // deactivateLabel={!isOpenDeactivateModal ? 'Deactivate Region' : ''}
           // handleDeactivate={this.showDeactivateModal}
           // isDeactivateModal={isOpenDeactivateModal}
         >
@@ -376,6 +376,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
         }
       });
     } else {
+      values.tenant_id = tenant_id;
       this.props.updateRegionAdmin({
         data: values,
         successCb: () => {

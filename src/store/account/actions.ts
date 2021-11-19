@@ -33,11 +33,16 @@ import {
   IDeleteAccountAdminPayload,
   IDeleteAccountAdminReq,
   IDeleteAccountAdminSuccess,
-  IDeleteAccountAdminFail
+  IDeleteAccountAdminFail,
+  IDeactivateAccountReq,
+  IDeactivateAccountSuccess,
+  IDeactivateAccountFail,
+  IAccountDeactivate
 } from './types';
 
 export const fetchAccountsRequest = ({
   tenantId,
+  isActive,
   skip,
   limit,
   search,
@@ -45,6 +50,7 @@ export const fetchAccountsRequest = ({
   failureCb
 }: {
   tenantId: string;
+  isActive: boolean;
   skip: number;
   limit: number | null;
   search?: string;
@@ -53,6 +59,7 @@ export const fetchAccountsRequest = ({
 }): IFetchAccountsRequest => ({
   type: ACCOUNT_TYPES.FETCH_ACCOUNTS_REQUEST,
   tenantId,
+  isActive,
   skip,
   limit,
   search,
@@ -218,5 +225,29 @@ export const deleteAccountAdminSuccess = (): IDeleteAccountAdminSuccess => ({
 
 export const deleteAccountAdminFail = (error: Error): IDeleteAccountAdminFail => ({
   type: ACCOUNT_TYPES.DELETE_ACCOUNT_ADMIN_FAIL,
+  error
+});
+
+export const decactivateAccountReq = ({
+  data,
+  successCb,
+  failureCb
+}: {
+  data: IAccountDeactivate;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}): IDeactivateAccountReq => ({
+  type: ACCOUNT_TYPES.DEACTIVATE_ACCOUNT_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const deactivateAccountSuccess = (): IDeactivateAccountSuccess => ({
+  type: ACCOUNT_TYPES.DEACTIVATE_ACCOUNT_SUCCESS
+});
+
+export const deactivateAccountFail = (error: Error): IDeactivateAccountFail => ({
+  type: ACCOUNT_TYPES.DEACTIVATE_ACCOUNT_FAIL,
   error
 });

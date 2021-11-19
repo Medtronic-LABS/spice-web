@@ -1,7 +1,14 @@
 import axios from 'axios';
-import { IAccountPayload, IAccountInfo, IAccountAdmin } from '../store/account/types';
+import { IAccountPayload, IAccountInfo, IAccountAdmin, IAccountDeactivate } from '../store/account/types';
 
-export const fetchAccounts = (tenantId: string, skip: number, limit: number | null, sort: string, search?: string) =>
+export const fetchAccounts = (
+  tenantId: string,
+  isActive: boolean,
+  skip: number,
+  limit: number | null,
+  sort: string,
+  search?: string
+) =>
   axios({
     method: 'POST',
     url: '/account-list',
@@ -9,6 +16,7 @@ export const fetchAccounts = (tenantId: string, skip: number, limit: number | nu
       tenant_id: tenantId,
       skip,
       limit,
+      is_active: isActive,
       sort,
       ...(search ? { searchName: search } : {})
     }
@@ -70,3 +78,11 @@ export const deleteAccountAdmin = (data: { tenant_id: string; _id: string }) =>
     method: 'POST',
     data
   });
+
+export const deactivateAccount = (data: IAccountDeactivate) => {
+  axios({
+    url: 'account/deactivate',
+    method: 'POST',
+    data
+  });
+};

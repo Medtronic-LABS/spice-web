@@ -46,6 +46,7 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
     case ACCOUNT_TYPES.CREATE_ACCOUNT_REQUEST:
     case ACCOUNT_TYPES.UPDATE_ACCOUNT_DETAIL_REQUEST:
     case ACCOUNT_TYPES.DELETE_ACCOUNT_ADMIN_REQUEST:
+    case ACCOUNT_TYPES.DEACTIVATE_ACCOUNT_REQUEST:
       return {
         ...state,
         loading: true
@@ -57,6 +58,8 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
     case ACCOUNT_TYPES.UPDATE_ACCOUNT_ADMIN_FAIL:
     case ACCOUNT_TYPES.DELETE_ACCOUNT_ADMIN_SUCCESS:
     case ACCOUNT_TYPES.DELETE_ACCOUNT_ADMIN_FAIL:
+    case ACCOUNT_TYPES.DEACTIVATE_ACCOUNT_SUCCESS:
+    case ACCOUNT_TYPES.DEACTIVATE_ACCOUNT_FAIL:
       return {
         ...state,
         loading: false,

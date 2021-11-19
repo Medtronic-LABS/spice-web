@@ -5,20 +5,31 @@ import { useDispatch, useSelector } from 'react-redux';
 import styles from './Account.module.scss';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
-import { fetchAccountsRequest, updateAccountDetail } from '../../store/account/actions';
+import { decactivateAccountReq, fetchAccountsRequest, updateAccountDetail } from '../../store/account/actions';
 import toastCenter from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
 import { accountsLoadingSelector, getAccountsSelector, accountsCountSelector } from '../../store/account/selectors';
 import Loader from '../../components/loader/Loader';
 import ERRORS from '../../constants/error';
 import { PROTECTED_ROUTES } from '../../constants/route';
-import { IAccount, IAccountDetail } from '../../store/account/types';
+import {
+  IAccount,
+  IAccountDeactivateFormValues,
+  IAccountDetail,
+  IDeactivateReqPayload
+} from '../../store/account/types';
 import Modal from '../../components/modal/ModalForm';
 import AccountForm from '../createAccount/AccountForm';
+import sessionStorageServices from '../../global/sessionStorageServices';
+import Deactivation from '../../components/deactivate/Deactivate';
 
 interface IMatchParams {
   regionId: string;
   tenantId: string;
+}
+
+interface IDispatchProps {
+  decactivateAccountReq: (payload: IDeactivateReqPayload) => void;
 }
 
 interface IMatchProps extends RouteComponentProps<IMatchParams> {}
@@ -27,7 +38,7 @@ interface IMatchProps extends RouteComponentProps<IMatchParams> {}
  * Shows the account list
  * @returns {React.ReactElement}
  */
-const AccountList = (props: IMatchProps): React.ReactElement => {
+const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement => {
   const [page, setPage] = useState(1);
   const [rowsPerPage, setrowsPerPage] = useState(10);
   const dispatch = useDispatch();
@@ -35,7 +46,8 @@ const AccountList = (props: IMatchProps): React.ReactElement => {
   const accountList = useSelector(getAccountsSelector);
   const accountsCount = useSelector(accountsCountSelector);
   const [isOpenAccountModal, setOpenAccountModal] = useState(false);
-  const [accountInitialValues, setAccountInitialValues] = useState({});
+  const [isOpenDeactivateModal, setOpenDeactivateModal] = useState(false);
+  const [accountInitialValues, setAccountInitialValues] = useState({} as IAccountDetail);
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
@@ -44,6 +56,7 @@ const AccountList = (props: IMatchProps): React.ReactElement => {
         tenantId: props.match.params.tenantId,
         skip: 0,
         limit: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
+        isActive: true,
         failureCb: (e) => {
           if (e.message === ERRORS.NETWORK_ERROR.message) {
             toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
@@ -63,6 +76,7 @@ const AccountList = (props: IMatchProps): React.ReactElement => {
         skip: 0,
         limit: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
         search,
+        isActive: true,
         failureCb: (e) => {
           toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.SEARCH_ACCOUNT_ERROR);
         }
@@ -86,6 +100,7 @@ const AccountList = (props: IMatchProps): React.ReactElement => {
         tenantId: props.match.params.tenantId,
         skip: (pageNo - 1) * rowPerPage,
         limit: rowPerPage,
+        isActive: true,
         failureCb: (e) => {
           if (e.message === ERRORS.NETWORK_ERROR.message) {
             toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
@@ -108,6 +123,7 @@ const AccountList = (props: IMatchProps): React.ReactElement => {
    */
   const handleCancelClick = () => {
     setOpenAccountModal(false);
+    setOpenDeactivateModal(false);
   };
 
   const openAccountEditModal = (value: IAccountDetail) => {
@@ -123,6 +139,7 @@ const AccountList = (props: IMatchProps): React.ReactElement => {
           tenantId: props.match.params.tenantId,
           skip: (pageNo - 1) * rowPerPage,
           limit: rowPerPage,
+          isActive: true,
           search: searchString,
           failureCb: (e) => {
             if (e.message === ERRORS.NETWORK_ERROR.message) {
@@ -162,6 +179,31 @@ const AccountList = (props: IMatchProps): React.ReactElement => {
           } else {
             toastCenter.error(APPCONSTANTS.OOPS, e?.message || APPCONSTANTS.ACCOUNT_UPDATE_FAIL);
           }
+        }
+      })
+    );
+  };
+
+  const showDeactivateModal = () => {
+    setOpenDeactivateModal(true);
+  };
+
+  const handleDeactivate = (values: IAccountDeactivateFormValues) => {
+    const reason = values.reason.value;
+    const { reason_details } = values;
+    dispatch(
+      decactivateAccountReq({
+        data: { tenant_id: accountInitialValues.tenant_id, reason, reason_details },
+        successCb: () => {
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_DEACTIVATE_SUCCESS);
+          props.history.push(
+            PROTECTED_ROUTES.accountByRegion
+              .replace(':regionId', sessionStorageServices.getItem(APPCONSTANTS.FORM_ID))
+              .replace(':tenantId', sessionStorageServices.getItem(APPCONSTANTS.REGION_ID))
+          );
+        },
+        failureCb: () => {
+          toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_DEACTIVATE_FAIL);
         }
       })
     );
@@ -210,15 +252,18 @@ const AccountList = (props: IMatchProps): React.ReactElement => {
       </div>
       <Modal
         show={isOpenAccountModal}
-        title='Edit Account Details'
+        title={isOpenDeactivateModal ? 'Deactivate Account' : 'Edit Account Details'}
         cancelText='Cancel'
         submitText='Submit'
         handleCancel={handleCancelClick}
-        handleFormSubmit={handleAccountFormSubmit}
-        initialValues={{ account: accountInitialValues }}
-        render={AccountForm}
-        dangerText='Deactivate Account'
-      />
+        handleFormSubmit={!isOpenDeactivateModal ? handleAccountFormSubmit : handleDeactivate}
+        initialValues={!isOpenDeactivateModal ? { account: accountInitialValues } : {}}
+        deactivateLabel={!isOpenDeactivateModal ? 'Deactivate Account' : ''}
+        handleDeactivate={showDeactivateModal}
+        isDeactivateModal={isOpenDeactivateModal}
+      >
+        {isOpenDeactivateModal ? <Deactivation formName='account' /> : <AccountForm />}
+      </Modal>
     </div>
   );
 };

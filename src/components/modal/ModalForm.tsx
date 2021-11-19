@@ -12,7 +12,7 @@ interface IModalProps {
   children?: React.ReactElement;
   show: boolean;
   handleCancel: () => void;
-  dangerText?: string;
+  deactivateLabel?: string;
   handleFormSubmit: (values?: any) => void;
   handleDeactivate?: () => void;
   render?: (form?: object) => React.ReactElement;
@@ -30,7 +30,7 @@ const ModalForm = React.memo(
     title,
     cancelText,
     submitText,
-    dangerText,
+    deactivateLabel,
     handleFormSubmit,
     handleDeactivate,
     initialValues = {},
@@ -64,14 +64,14 @@ const ModalForm = React.memo(
                   <form onSubmit={handleSubmit}>
                     <div className='modal-body px-1dot25 py-1dot5'>{render ? render(form) : children}</div>
                     <div className={`modal-footer py-dot75 px-1dot25`}>
-                      {dangerText ? (
+                      {deactivateLabel ? (
                         <button
                           type='button'
                           className='btn danger-btn me-auto'
                           data-dismiss='modal'
                           onClick={handleDeactivate}
                         >
-                          {dangerText}
+                          {deactivateLabel}
                         </button>
                       ) : null}
                       <button

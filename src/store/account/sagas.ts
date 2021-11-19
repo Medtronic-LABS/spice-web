@@ -1,5 +1,5 @@
 import { SagaIterator } from 'redux-saga';
-import { all, call, put, select, takeLatest } from 'redux-saga/effects';
+import { all, call, put, select, takeLatest, delay } from 'redux-saga/effects';
 
 import * as accountService from '../../services/accountAPI';
 import {
@@ -10,7 +10,8 @@ import {
   IUpdateAccountReq,
   IUpdateAccountAdminReq,
   ICreateAccountAdminReq,
-  IDeleteAccountAdminReq
+  IDeleteAccountAdminReq,
+  IDeactivateAccountReq
 } from './types';
 import {
   fetchAccountsFailure,
@@ -29,7 +30,9 @@ import {
   createAccountAdminSuccess,
   createAccountAdminFail,
   deleteAccountAdminSuccess,
-  deleteAccountAdminFail
+  deleteAccountAdminFail,
+  deactivateAccountSuccess,
+  deactivateAccountFail
 } from './actions';
 import {
   FETCH_ACCOUNTS_REQUEST,
@@ -39,7 +42,8 @@ import {
   UPDATE_ACCOUNT_DETAIL_REQUEST,
   CREATE_ACCOUNT_ADMIN_REQUEST,
   UPDATE_ACCOUNT_ADMIN_REQUEST,
-  DELETE_ACCOUNT_ADMIN_REQUEST
+  DELETE_ACCOUNT_ADMIN_REQUEST,
+  DEACTIVATE_ACCOUNT_REQUEST
 } from './actionTypes';
 import { searchUser } from '../../services/userAPI';
 import { AppState } from '../rootReducer';
@@ -47,11 +51,19 @@ import { AppState } from '../rootReducer';
 /*
   Worker Saga: Fired on FETCH_AccountS_REQUEST action
 */
-function* fetchAccounts({ tenantId, skip, limit, search, successCb, failureCb }: IFetchAccountsRequest): SagaIterator {
+function* fetchAccounts({
+  tenantId,
+  isActive,
+  skip,
+  limit,
+  search,
+  successCb,
+  failureCb
+}: IFetchAccountsRequest): SagaIterator {
   try {
     const {
       data: { data: accounts, total }
-    } = yield call(accountService.fetchAccounts as any, tenantId, skip, limit, undefined, search);
+    } = yield call(accountService.fetchAccounts as any, tenantId, isActive, skip, limit, undefined, search);
     const payload = { accounts, total };
     successCb?.(payload);
     yield put(fetchAccountsSuccess(payload));
@@ -69,6 +81,7 @@ function* fetchAccounts({ tenantId, skip, limit, search, successCb, failureCb }:
 function* createAccount({ data, successCb, failureCb }: ICreateAccountRequest): SagaIterator {
   try {
     yield call(accountService.createAccount, data);
+    yield delay(Number(process.env.REACT_APP_ORG_SUCCESS_DELAY_TIME));
     successCb?.();
     yield put(createAccountSuccess());
   } catch (e) {
@@ -178,6 +191,20 @@ function* removeAccountAdmin({ data, successCb, failureCb }: IDeleteAccountAdmin
   }
 }
 
+function* deactivateAccount({ data, successCb, failureCb }: IDeactivateAccountReq) {
+  try {
+    yield call(accountService.deactivateAccount, data);
+    yield delay(1000);
+    yield put(deactivateAccountSuccess());
+    successCb?.();
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(deactivateAccountFail(e));
+    }
+  }
+}
+
 /*
   Starts worker saga on latest dispatched specific action.
 */
@@ -190,6 +217,7 @@ function* accountSaga() {
   yield all([takeLatest(UPDATE_ACCOUNT_ADMIN_REQUEST, updateAccountAdminInfo)]);
   yield all([takeLatest(CREATE_ACCOUNT_ADMIN_REQUEST, createAccountAdminInfo)]);
   yield all([takeLatest(DELETE_ACCOUNT_ADMIN_REQUEST, removeAccountAdmin)]);
+  yield all([takeLatest(DEACTIVATE_ACCOUNT_REQUEST, deactivateAccount)]);
 }
 
 export default accountSaga;
