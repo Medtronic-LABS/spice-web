@@ -2,16 +2,32 @@ import { SagaIterator } from 'redux-saga';
 import { all, call, put, takeLatest } from 'redux-saga/effects';
 
 import * as superAdminService from '../../services/superAdminAPI';
-import { IFetchSuperAdminsRequest, ICreateSuperAdminReq, IDeleteSuperAdminReq } from './types';
+import {
+  IFetchSuperAdminsRequest,
+  ICreateSuperAdminReq,
+  IDeleteSuperAdminReq,
+  IUpdateSuperAdminReq,
+  IFetchSuperAdminReq
+} from './types';
 import {
   fetchSuperAdminsFailure,
   fetchSuperAdminsSuccess,
   createSuperAdminFail,
   createSuperAdminSuccess,
   deleteSuperAdminSuccess,
-  deleteSuperAdminFail
+  deleteSuperAdminFail,
+  updateSuperAdminSuccess,
+  updateSuperAdminFail,
+  fetchSuperAdminSuccess,
+  fetchSuperAdminFail
 } from './actions';
-import { FETCH_SUPERADMINS_REQUEST, CREATE_SUPER_ADMIN_REQUEST, DELETE_SUPER_ADMIN_REQUEST } from './actionTypes';
+import {
+  FETCH_SUPERADMINS_REQUEST,
+  CREATE_SUPER_ADMIN_REQUEST,
+  DELETE_SUPER_ADMIN_REQUEST,
+  UPDATE_SUPER_ADMIN_REQUEST,
+  FETCH_SUPER_ADMIN_REQUEST
+} from './actionTypes';
 /*
   Worker Saga: Fired on FETCH_SUPERADMINS_REQUEST action
 */
@@ -57,6 +73,32 @@ function* deleteSuperAdmin({ data, successCb, failureCb }: IDeleteSuperAdminReq)
   }
 }
 
+function* updateSuperAdmin({ data, successCb, failureCb }: IUpdateSuperAdminReq): SagaIterator {
+  try {
+    yield call(superAdminService.updateSuperAdmin, data, data._id);
+    yield put(updateSuperAdminSuccess());
+    successCb?.();
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(updateSuperAdminFail(e));
+    }
+  }
+}
+
+function* fetchSuperAdmin({ id, successCb, failureCb }: IFetchSuperAdminReq): SagaIterator {
+  try {
+    const response = yield call(superAdminService.fetchSuperAdmin, id);
+    yield put(fetchSuperAdminSuccess(response.data));
+    successCb?.(response.data);
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(fetchSuperAdminFail(e));
+    }
+  }
+}
+
 /*
   Starts worker saga on latest dispatched specific action.
   Allows concurrent increments.
@@ -65,6 +107,8 @@ function* superAdminSaga() {
   yield all([takeLatest(FETCH_SUPERADMINS_REQUEST, fetchSuperAdmins)]);
   yield all([takeLatest(CREATE_SUPER_ADMIN_REQUEST, createSuperAdminInfo)]);
   yield all([takeLatest(DELETE_SUPER_ADMIN_REQUEST, deleteSuperAdmin)]);
+  yield all([takeLatest(UPDATE_SUPER_ADMIN_REQUEST, updateSuperAdmin)]);
+  yield all([takeLatest(FETCH_SUPER_ADMIN_REQUEST, fetchSuperAdmin)]);
 }
 
 export default superAdminSaga;

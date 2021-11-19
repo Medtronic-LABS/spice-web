@@ -70,6 +70,7 @@ export interface ICreateSuperAdminSuccess {
 }
 
 export interface ISuperAdminFormValues {
+  _id: string;
   first_name: string;
   last_name: string;
   email: string;
@@ -81,7 +82,7 @@ export interface ISuperAdminFormValues {
   country?: string;
   roles: { default: string[] };
   is_super_admin: boolean;
-  is_report_admin: string;
+  is_report_admin: string | boolean;
 }
 
 export interface ICreateSuperAdmin extends Omit<ISuperAdminFormValues, 'timezone' | 'is_report_admin'> {
@@ -110,6 +111,39 @@ export interface IDeleteSuperAdminFail {
   error: Error;
 }
 
+export interface IUpdateSuperAdminReq {
+  type: typeof ACTION_TYPES.UPDATE_SUPER_ADMIN_REQUEST;
+  data: ISuperAdminFormValues;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IUpdateSuperAdminSuccess {
+  type: typeof ACTION_TYPES.UPDATE_SUPER_ADMIN_SUCCESS;
+}
+
+export interface IUpdateSuperAdminFail {
+  type: typeof ACTION_TYPES.UPDATE_SUPER_ADMIN_FAIL;
+  error: Error;
+}
+
+export interface IFetchSuperAdminReq {
+  type: typeof ACTION_TYPES.FETCH_SUPER_ADMIN_REQUEST;
+  id: string;
+  successCb?: (data: ISuperAdminFormValues) => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchSuperAdminSuccess {
+  type: typeof ACTION_TYPES.FETCH_SUPER_ADMIN_SUCCESS;
+  payload: ISuperAdminFormValues;
+}
+
+export interface IFetchSuperAdminFail {
+  type: typeof ACTION_TYPES.FETCH_SUPER_ADMIN_FAIL;
+  error: Error;
+}
+
 export type SuperAdminActions =
   | ICreateSuperAdminReq
   | ICreateSuperAdminFail
@@ -119,4 +153,10 @@ export type SuperAdminActions =
   | IFetchSuperAdminsFailure
   | IDeleteSuperAdminReq
   | IDeleteSuperAdminSuccess
-  | IDeleteSuperAdminFail;
+  | IDeleteSuperAdminFail
+  | IUpdateSuperAdminReq
+  | IUpdateSuperAdminSuccess
+  | IUpdateSuperAdminFail
+  | IFetchSuperAdminReq
+  | IFetchSuperAdminSuccess
+  | IFetchSuperAdminFail;

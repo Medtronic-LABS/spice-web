@@ -150,7 +150,11 @@ const APPCONSTANTS = {
   ACCOUNT_ADMIN_UPDATE_SUCCESS: 'Account admin updated successfully.',
   ACCOUNT_ADMIN_UPDATE_FAIL: 'Unable to update account admin. Please try after sometime',
   ACCOUNT_ADMIN_DELETE_SUCCESS: 'Account admin deleted successfully.',
-  ACCOUNT_ADMIN_DELETE_FAIL: 'Unable to delete account admin. Please try after sometime.'
+  ACCOUNT_ADMIN_DELETE_FAIL: 'Unable to delete account admin. Please try after sometime.',
+  SUPER_ADMIN_UPDATE_TITLE: 'Update Super Admin',
+  SUPER_ADMIN_UPDATE_SUCCESS: 'Super admin updated successfully.',
+  SUPER_ADMIN_UPDATE_FAIL: 'Unable to update super admin. Please try after sometime.',
+  SUPER_ADMIN_FETCH_FAIL: 'Unable to fetch super admin. Please try after sometime.'
 };
 
 export default APPCONSTANTS;
