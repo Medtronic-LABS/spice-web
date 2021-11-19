@@ -57,7 +57,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
     },
     [initialValue, form.mutators]
   );
-
+  const formInvalid = form.getState().invalid;
   return (
     <>
       <FieldArray name={formName} initialValue={initialValue}>
@@ -77,7 +77,6 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         render={({ input, meta }) => (
                           <TextInput
                             {...input}
-                            placeholder='Enter Email ID'
                             label='Email ID'
                             errorLabel='email ID'
                             error={(meta.touched && meta.error) || undefined}
@@ -94,7 +93,6 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         render={({ input, meta }) => (
                           <TextInput
                             {...input}
-                            placeholder='Enter First name'
                             label='First Name'
                             errorLabel='first name'
                             error={(meta.touched && meta.error) || undefined}
@@ -111,7 +109,6 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         render={({ input, meta }) => (
                           <TextInput
                             {...input}
-                            placeholder='Enter Last name'
                             label='Last Name'
                             errorLabel='last name'
                             error={(meta.touched && meta.error) || undefined}
@@ -174,7 +171,6 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         render={({ input, meta }) => (
                           <TextInput
                             {...input}
-                            placeholder='Enter Phone number'
                             label='Phone Number'
                             errorLabel='phone number'
                             error={(meta.touched && meta.error) || undefined}
@@ -186,18 +182,18 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                       <Field
                         name={`${name}.address`}
                         type='text'
-                        render={({ input }) => (
-                          <TextInput {...input} label='Address' required={false} placeholder='Enter Address' />
-                        )}
+                        render={({ input }) => <TextInput {...input} label='Address' required={false} />}
                       />
                     </div>
                     <div>
                       {isLastChild ? (
-                        <div
-                          className={`theme-text ${styles.addIcon}`}
-                          onClick={() => fields.push({ ...initialValue[0] })}
-                        >
-                          <CustomTooltip title='Add'>+</CustomTooltip>
+                        <div className={`theme-text ${styles.addIcon} ${formInvalid ? 'not-allowed' : 'pointer'}`}>
+                          <div
+                            className={formInvalid ? 'no-pointer-events' : ''}
+                            onClick={() => fields.push({ ...initialValue[0] })}
+                          >
+                            <CustomTooltip title='Add'>+</CustomTooltip>
+                          </div>
                         </div>
                       ) : (
                         <div className={styles.removeIcon}>

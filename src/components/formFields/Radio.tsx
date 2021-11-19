@@ -22,6 +22,7 @@ const Radio = ({ options, meta, input, errorLabel, required = false, fieldLabel 
             <input
               {...input}
               type='radio'
+              className='d-flex'
               value={option.value}
               checked={option.value === input.value}
               onChange={(event) => input.onChange(event.target.value)}
