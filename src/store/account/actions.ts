@@ -37,7 +37,11 @@ import {
   IDeactivateAccountReq,
   IDeactivateAccountSuccess,
   IDeactivateAccountFail,
-  IAccountDeactivate
+  IAccountDeactivate,
+  IFetchAccountOptionsRequest,
+  IFetchAccountOptionsSuccess,
+  IFetchAccountOptionsFailure,
+  IAccountOption
 } from './types';
 
 export const fetchAccountsRequest = ({
@@ -250,4 +254,18 @@ export const deactivateAccountSuccess = (): IDeactivateAccountSuccess => ({
 export const deactivateAccountFail = (error: Error): IDeactivateAccountFail => ({
   type: ACCOUNT_TYPES.DEACTIVATE_ACCOUNT_FAIL,
   error
+});
+
+export const fetchAccountOptionsRequest = (regionTenantId: string): IFetchAccountOptionsRequest => ({
+  type: ACCOUNT_TYPES.FETCH_ACCOUNT_OPTIONS_REQUEST,
+  regionTenantId
+});
+
+export const fetchAccountOptionsSuccess = (payload: IAccountOption[]): IFetchAccountOptionsSuccess => ({
+  type: ACCOUNT_TYPES.FETCH_ACCOUNT_OPTIONS_SUCCESS,
+  payload
+});
+
+export const fetchAccountOptionsFailure = (): IFetchAccountOptionsFailure => ({
+  type: ACCOUNT_TYPES.FETCH_ACCOUNT_OPTIONS_FAILURE
 });

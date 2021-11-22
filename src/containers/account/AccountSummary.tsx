@@ -271,8 +271,8 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    * @returns
    */
   private formatPhone = (user: IAccountAdmin) => {
-    const { country_code } = typeof user.country === 'string' ? user : user.country;
-    return `+${country_code} ${user.phone_number}`;
+    const { country_code = '' } = (typeof user.country === 'string' ? user : user.country) || {};
+    return `${country_code && `+ ${country_code}`} ${user.phone_number}`;
   };
 
   /**

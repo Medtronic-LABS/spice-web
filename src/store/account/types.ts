@@ -25,10 +25,18 @@ export interface IAccountDetail {
   tenant_id: string;
   isRestrict?: string;
 }
+
+export interface IAccountOption {
+  name: string;
+  _id: string;
+  tenant_id: string;
+}
 export interface IAccountState {
   account: IAccount;
   loading: boolean;
+  loadingOptions: boolean;
   accounts: IAccount[];
+  accountOptions: IAccountOption[];
   total: number;
   error: string | null | Error;
   dashboardList: IDashboardAccounts[];
@@ -289,6 +297,20 @@ export interface IDeactivateAccountFail {
   error: Error;
 }
 
+export interface IFetchAccountOptionsRequest {
+  type: typeof ACTION_TYPES.FETCH_ACCOUNT_OPTIONS_REQUEST;
+  regionTenantId: string;
+}
+
+export interface IFetchAccountOptionsSuccess {
+  type: typeof ACTION_TYPES.FETCH_ACCOUNT_OPTIONS_SUCCESS;
+  payload: IAccountOption[];
+}
+
+export interface IFetchAccountOptionsFailure {
+  type: typeof ACTION_TYPES.FETCH_ACCOUNT_OPTIONS_FAILURE;
+}
+
 export type AccountActions =
   | IFetchAccountsRequest
   | IFetchAccountsSuccess
@@ -317,4 +339,7 @@ export type AccountActions =
   | IDeleteAccountAdminFail
   | IDeactivateAccountReq
   | IDeactivateAccountSuccess
-  | IDeactivateAccountFail;
+  | IDeactivateAccountFail
+  | IFetchAccountOptionsRequest
+  | IFetchAccountOptionsSuccess
+  | IFetchAccountOptionsFailure;

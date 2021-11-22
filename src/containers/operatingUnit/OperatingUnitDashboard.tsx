@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -16,6 +17,7 @@ import {
 } from '../../store/operatingUnit/selectors';
 import { IOperatingUnitSummary } from '../../store/operatingUnit/types';
 import { fetchOUDashboardListRequest } from '../../store/operatingUnit/actions';
+import { formDataIdSelector, tenantIdSelector } from '../../store/user/selectors';
 import ERRORS from '../../constants/error';
 import toastCenter from '../../utils/toastCenter';
 
@@ -113,6 +115,12 @@ const OperatingUnitDashboard = () => {
 
   const noOperatingUnitsAvailable = !(searchText.current || parsedData.length);
   const noSearchResultAvailable = Boolean(searchText.current && !parsedData.length);
+
+  const accountId = useSelector(formDataIdSelector);
+  const accountTentantId = useSelector(tenantIdSelector);
+  const createOuRoute = PROTECTED_ROUTES.createOuByAccount
+    .replace(':accountId', accountId)
+    .replace(':tenantId', accountTentantId);
   return (
     <div className={`position-relative ${styles.ouContainer}`}>
       <div className={styles.ouList}>
@@ -126,9 +134,9 @@ const OperatingUnitDashboard = () => {
                 <span className='ms-sm-auto mb-sm-0 mb-1'>
                   <Searchbar placeholder='Search Operating Unit' onSearch={onSearch} isOutlined={false} />
                 </span>
-                <button className='ms-sm-1dot5 btn primary-btn' disabled={true}>
-                  Create Operating Unit
-                </button>
+                <Link to={createOuRoute} className='ms-sm-1dot5' tabIndex={-1}>
+                  <button className='btn primary-btn'>Create Operating Unit</button>
+                </Link>
               </>
             )}
           </div>
@@ -145,7 +153,9 @@ const OperatingUnitDashboard = () => {
             <div className={`col-12 text-center mt-1 py-3dot75 ${styles.noData}`}>
               <div className='fw-bold highlight-text'>Let’s Get Started!</div>
               <div className='subtle-color fs-dot875 lh-1dot25 mb-1'>Create an operating unit</div>
-              <button className='btn primary-btn mx-auto'>Create Operating Unit</button>
+              <Link to={createOuRoute} className='mx-auto' tabIndex={-1}>
+                <button className='btn primary-btn'>Create Operating Unit</button>
+              </Link>
             </div>
           )}
           {noSearchResultAvailable && (

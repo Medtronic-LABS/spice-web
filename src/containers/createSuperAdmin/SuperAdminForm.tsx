@@ -1,6 +1,7 @@
 import { FormApi } from 'final-form';
 import React, { useCallback, useMemo } from 'react';
 import { Field } from 'react-final-form';
+import { useSelector } from 'react-redux';
 import { FieldArray } from 'react-final-form-arrays';
 
 import TextInput from '../../components/formFields/TextInput';
@@ -14,14 +15,13 @@ import {
 import BinIcon from '../../assets/images/bin.svg';
 import ResetIcon from '../../assets/images/reset.svg';
 import Radio from '../../components/formFields/Radio';
-
-import styles from './CreateSuperAdmin.module.scss';
 import APPCONSTANTS from '../../constants/appConstants';
 import SelectInput from '../../components/formFields/SelectInput';
-import { useSelector } from 'react-redux';
 import { timezoneListSelector } from '../../store/user/selectors';
 import { ISuperAdminFormValues } from '../../store/superAdmin/types';
 import CustomTooltip from '../../components/tooltip';
+
+import styles from './CreateSuperAdmin.module.scss';
 
 interface ISuperAdminFormProps {
   form: FormApi<{ superAdmins: ISuperAdminFormValues[] }>;

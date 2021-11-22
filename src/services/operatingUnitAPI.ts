@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { IOperatingUnitFormData } from '../store/operatingUnit/types';
 
 export const fetchOperatingUnitDashboardList = (
   tenantId: string,
@@ -37,3 +38,14 @@ export const fetchOperatingUnitList = (tenantId: string, limit?: number | null, 
       searchName
     }
   });
+
+export const createOperatingUnit = (data: IOperatingUnitFormData) => {
+  const bodyFormData = new FormData();
+  bodyFormData.append('data', JSON.stringify(data));
+  return axios({
+    method: 'POST',
+    url: '/operating-unit/create',
+    data: bodyFormData,
+    headers: { 'Content-Type': 'multipart/form-data' }
+  });
+};

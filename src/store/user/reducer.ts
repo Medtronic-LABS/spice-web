@@ -10,7 +10,9 @@ const userInitialStateGetter = (): IUser => ({
   lastName: '',
   userId: '',
   role: APPCONSTANTS.ROLES.SUPER_ADMIN,
-  tenantId: sessionStorageServices.getItem(APPCONSTANTS.TENANT_ID) || ''
+  tenantId: '',
+  formDataId: '',
+  countryId: ''
 });
 
 // This should be function instead of object,

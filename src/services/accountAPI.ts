@@ -86,3 +86,13 @@ export const deactivateAccount = (data: IAccountDeactivate) => {
     data
   });
 };
+
+export const fetchAccountOptions = (regionTenantId: string) =>
+  axios({
+    method: 'POST',
+    url: '/account-list',
+    data: {
+      tenant_id: regionTenantId,
+      is_paginated: false
+    }
+  });

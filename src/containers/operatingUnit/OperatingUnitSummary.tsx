@@ -56,7 +56,9 @@ const OperatingUnitSummary = () => {
       { label: 'Account', value: ouDetail.accounts?.name },
       { label: 'Address', value: ouDetail.address, colClassName: 'col-lg-8 col-sm-6' },
       { label: 'State', value: ouDetail.county?.name },
-      { label: 'Pincode', value: ouDetail.pincode }
+      { label: 'Pincode', value: ouDetail.pincode },
+      { label: 'Manager Name', value: ouDetail.manager_name },
+      { label: 'Manager Phone Number', value: ouDetail.manager_phone_number }
     ],
     [ouDetail]
   );

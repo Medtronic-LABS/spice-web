@@ -7,7 +7,6 @@ import { ITimezone } from '../../store/user/types';
 import {
   composeValidators,
   convertToCaptilize,
-  convertToNumber,
   normalizePhone,
   required,
   validateEmail,

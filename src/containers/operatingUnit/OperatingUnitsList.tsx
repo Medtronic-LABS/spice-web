@@ -1,5 +1,6 @@
 import React, { useCallback, useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useHistory, useParams } from 'react-router';
 
 import APPCONSTANTS from '../../constants/appConstants';
 import {
@@ -11,10 +12,10 @@ import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
 import Loader from '../../components/loader/Loader';
 import { fetchOperatingUnitListRequest } from '../../store/operatingUnit/actions';
-import { useParams } from 'react-router';
 import ERRORS from '../../constants/error';
 import toastCenter from '../../utils/toastCenter';
 import { IOperatingUnitList } from '../../store/operatingUnit/types';
+import { PROTECTED_ROUTES } from '../../constants/route';
 
 /**
  * Lists all the operating units
@@ -27,10 +28,17 @@ const OperatingUnitsList = (): React.ReactElement => {
   const [searchTerm, setSearchTerm] = useState('');
 
   const dispatch = useDispatch();
+  const history = useHistory();
   const operatingUnitsList = useSelector(operatingUnitListSelector);
   const loading = useSelector(operatingUnitLoadingSelector);
   const listCount = useSelector(operatingUnitListCountSelector);
-  const { tenantId }: { tenantId: string } = useParams();
+  // Considering this component can be rendered under ouByRegion and ouByAccount routes
+  // taking all the possible params(ie: accountId & regionId) to determine current route
+  const {
+    regionId = '',
+    accountId = '',
+    tenantId = ''
+  } = useParams<{ regionId?: string; accountId?: string; tenantId?: string }>();
 
   /**
    * to load Operating Unit List data.
@@ -66,9 +74,14 @@ const OperatingUnitsList = (): React.ReactElement => {
     [fetchList, rowsPerPage]
   );
 
-  const openAddOperatingUnit = () => {
-    // To-Do: open dialogue
-  };
+  const openAddOperatingUnit = useCallback(() => {
+    history.push(
+      PROTECTED_ROUTES.createOuByRegion
+        .replace(':regionId', regionId)
+        .replace(':accountId', accountId)
+        .replace(':tenantId', tenantId)
+    );
+  }, [history, regionId, accountId, tenantId]);
 
   const onPageChange = (pageNo: number, rowPerPage: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
     setPage(pageNo);

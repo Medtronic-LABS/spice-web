@@ -4,6 +4,8 @@ import { AppState } from '../rootReducer';
 const getLoading = (state: AppState) => state.account.loading;
 const getAccounts = (state: AppState) => state.account.accounts;
 const getAccount = (state: AppState) => state.account.account;
+const getAccountOptions = (state: AppState) => state.account.accountOptions;
+const getAccountOptionsLoading = (state: AppState) => state.account.loadingOptions;
 
 const getAccountsCount = (state: AppState) => state.account.total;
 const getAccountDashboardList = (state: AppState) => state.account.dashboardList;
@@ -20,3 +22,10 @@ export const accountSelector = createSelector(getAccount, (account) => account);
 export const accDashboardListSelector = createSelector(getAccountDashboardList, (dashboardList) => dashboardList);
 
 export const accDashboardLoadingMoreSelector = createSelector(getLoadMore, (loadingMore) => loadingMore);
+
+export const accountOptionsSelector = createSelector(getAccountOptions, (accountOptions) => accountOptions);
+
+export const accountOptionsLoadingSelector = createSelector(
+  getAccountOptionsLoading,
+  (accountOptionsLoading) => accountOptionsLoading
+);

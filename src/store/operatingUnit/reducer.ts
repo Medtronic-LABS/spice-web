@@ -13,6 +13,8 @@ const initialState: IOperatingUnitState = {
     address: '',
     tenant_id: '',
     pincode: '',
+    manager_name: '',
+    manager_phone_number: '',
     accounts: { _id: '', name: '' },
     county: { _id: '', name: '' }
   },
@@ -51,6 +53,7 @@ const operatingUnitReducer = (
       };
     case ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_REQUEST:
     case ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_REQUEST:
+    case ACTION_TYPES.CREATE_OPERATING_UNIT_REQUEST:
       return {
         ...state,
         loading: true
@@ -86,6 +89,12 @@ const operatingUnitReducer = (
         ...state,
         loading: false,
         error: action.error
+      };
+    case ACTION_TYPES.CREATE_OPERATING_UNIT_SUCCESS:
+    case ACTION_TYPES.CREATE_OPERATING_UNIT_FAILURE:
+      return {
+        ...state,
+        loading: false
       };
     default:
       return state;

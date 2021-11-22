@@ -51,6 +51,7 @@ const APPCONSTANTS = {
   SITE_CREATION_SUCCESS: 'Site created successfully',
   MEDICATION_CREATION_SUCCESS: 'Medication created successfully.',
   MEDICATION_FETCH_ERROR: 'Unable to load medications. Please try after sometime.',
+  OU_CREATION_SUCCESS: 'Operating unit created successfully.',
   OU_FETCH_ERROR: 'Unable to load operating units. Please try after sometime.',
   OU_REST_ERROR: 'unable to reset operatingunit.',
   NETWORK_ERROR: 'Network Error',

@@ -55,6 +55,8 @@ export interface IOperatingUnitDetail {
   email: string;
   country: string;
   tenant_id: string;
+  manager_phone_number?: string;
+  manager_name?: string;
   address: string;
   pincode: string;
   accounts: { _id: string; name: string };
@@ -65,6 +67,34 @@ export interface IFetchOUDashboardListSuccessPayload {
   operatingUnitDashboardList: IOperatingUnitSummary[];
   total: number;
   isLoadMore?: boolean;
+}
+
+export interface IOperatingUnitFormData {
+  name: string;
+  email: string;
+  address: string;
+  manager_name: string;
+  manager_phone_number: string;
+  accounts: string;
+  parent_organization_id: string;
+  tenant_id: string;
+  county: string;
+  users: Array<{
+    email: string;
+    username: string;
+    first_name: string;
+    last_name: string;
+    phone_number: string;
+    timezone: string;
+    address: string;
+    gender: string;
+  }>;
+}
+
+export interface ICreateOperatingUnitRequestPayload {
+  payload: IOperatingUnitFormData;
+  successCb?: () => void;
+  failureCb?: (e: Error) => void;
 }
 
 export interface IFetchOUDashboardListRequest {
@@ -137,6 +167,21 @@ export interface IFetchOperatingUnitListFailure {
   error: Error;
 }
 
+export interface ICreateOperatingUnitRequest {
+  type: typeof ACTION_TYPES.CREATE_OPERATING_UNIT_REQUEST;
+  payload: IOperatingUnitFormData;
+  successCb?: () => void;
+  failureCb?: (e: Error) => void;
+}
+
+export interface ICreateOperatingUnitSuccess {
+  type: typeof ACTION_TYPES.CREATE_OPERATING_UNIT_SUCCESS;
+}
+
+export interface ICreateOperatingUnitFailure {
+  type: typeof ACTION_TYPES.CREATE_OPERATING_UNIT_FAILURE;
+}
+
 export type OperatingUnitActions =
   | IFetchOUDashboardListRequest
   | IFetchOUDashboardListSuccess
@@ -147,4 +192,7 @@ export type OperatingUnitActions =
   | ISearchOperatingUnitAdminSuccess
   | IFetchOperatingUnitListRequest
   | IFetchOperatingUnitListSuccess
-  | IFetchOperatingUnitListFailure;
+  | IFetchOperatingUnitListFailure
+  | ICreateOperatingUnitRequest
+  | ICreateOperatingUnitSuccess
+  | ICreateOperatingUnitFailure;

@@ -11,29 +11,10 @@ import {
   IUpdateAccountAdminReq,
   ICreateAccountAdminReq,
   IDeleteAccountAdminReq,
-  IDeactivateAccountReq
+  IDeactivateAccountReq,
+  IFetchAccountOptionsRequest
 } from './types';
-import {
-  fetchAccountsFailure,
-  fetchAccountsSuccess,
-  createAccountSuccess,
-  createAccountFailure,
-  searchUserSuccess,
-  fetchAccountDetailSuccess,
-  fetchAccountDetailFail,
-  fetchDashboardAccFail,
-  fetchDashboardAccSuccess,
-  updateAccountDetailSuccess,
-  updateAccountDetailFail,
-  updateAccountAdminSuccess,
-  updateAccountAdminFail,
-  createAccountAdminSuccess,
-  createAccountAdminFail,
-  deleteAccountAdminSuccess,
-  deleteAccountAdminFail,
-  deactivateAccountSuccess,
-  deactivateAccountFail
-} from './actions';
+import * as accountActions from './actions';
 import {
   FETCH_ACCOUNTS_REQUEST,
   CREATE_ACCOUNT_REQUEST,
@@ -43,7 +24,8 @@ import {
   CREATE_ACCOUNT_ADMIN_REQUEST,
   UPDATE_ACCOUNT_ADMIN_REQUEST,
   DELETE_ACCOUNT_ADMIN_REQUEST,
-  DEACTIVATE_ACCOUNT_REQUEST
+  DEACTIVATE_ACCOUNT_REQUEST,
+  FETCH_ACCOUNT_OPTIONS_REQUEST
 } from './actionTypes';
 import { searchUser } from '../../services/userAPI';
 import { AppState } from '../rootReducer';
@@ -66,11 +48,11 @@ function* fetchAccounts({
     } = yield call(accountService.fetchAccounts as any, tenantId, isActive, skip, limit, undefined, search);
     const payload = { accounts, total };
     successCb?.(payload);
-    yield put(fetchAccountsSuccess(payload));
+    yield put(accountActions.fetchAccountsSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
-      yield put(fetchAccountsFailure(e));
+      yield put(accountActions.fetchAccountsFailure(e));
     }
   }
 }
@@ -83,11 +65,11 @@ function* createAccount({ data, successCb, failureCb }: ICreateAccountRequest): 
     yield call(accountService.createAccount, data);
     yield delay(Number(process.env.REACT_APP_ORG_SUCCESS_DELAY_TIME));
     successCb?.();
-    yield put(createAccountSuccess());
+    yield put(accountActions.createAccountSuccess());
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
-      yield put(createAccountFailure(e));
+      yield put(accountActions.createAccountFailure(e));
     }
   }
 }
@@ -100,18 +82,18 @@ function* fetchAccountDetail(action: IFetchAccountDetailReq): SagaIterator {
         tenant_id: tenantId,
         searchParams
       });
-      yield put(searchUserSuccess(users.data.data));
+      yield put(accountActions.searchUserSuccess(users.data.data));
     } else {
       const response = yield call(accountService.fetchAccountDetails, {
         tenant_id: tenantId,
         _id
       });
-      yield put(fetchAccountDetailSuccess(response.data));
+      yield put(accountActions.fetchAccountDetailSuccess(response.data));
     }
   } catch (e: any) {
     if (e instanceof Error) {
       failureCb?.(e);
-      yield put(fetchAccountDetailFail(e));
+      yield put(accountActions.fetchAccountDetailFail(e));
     }
   }
 }
@@ -130,11 +112,11 @@ function* getDashboardAccounts(action: IFetchDashboardAccount): SagaIterator {
     });
     successCb?.();
     const payload = { data, total, isLoadMore };
-    yield put(fetchDashboardAccSuccess(payload));
+    yield put(accountActions.fetchDashboardAccSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {
       action.payload.failureCb?.(e);
-      yield put(fetchDashboardAccFail(e));
+      yield put(accountActions.fetchDashboardAccFail(e));
     }
   }
 }
@@ -143,11 +125,11 @@ function* updateAccountDetail({ data, successCb, failureCb }: IUpdateAccountReq)
   try {
     yield call(accountService.updateAccount, data);
     successCb?.();
-    yield put(updateAccountDetailSuccess(data));
+    yield put(accountActions.updateAccountDetailSuccess(data));
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
-      yield put(updateAccountDetailFail(e));
+      yield put(accountActions.updateAccountDetailFail(e));
     }
   }
 }
@@ -155,12 +137,12 @@ function* updateAccountDetail({ data, successCb, failureCb }: IUpdateAccountReq)
 function* updateAccountAdminInfo({ data, successCb, failureCb }: IUpdateAccountAdminReq): SagaIterator {
   try {
     yield call(accountService.updateAccountAdmin, data);
-    yield put(updateAccountAdminSuccess());
+    yield put(accountActions.updateAccountAdminSuccess());
     successCb?.();
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
-      yield put(updateAccountAdminFail(e));
+      yield put(accountActions.updateAccountAdminFail(e));
     }
   }
 }
@@ -168,12 +150,12 @@ function* updateAccountAdminInfo({ data, successCb, failureCb }: IUpdateAccountA
 function* createAccountAdminInfo({ data, successCb, failureCb }: ICreateAccountAdminReq): SagaIterator {
   try {
     yield call(accountService.createAccountAdmin, data);
-    yield put(createAccountAdminSuccess());
+    yield put(accountActions.createAccountAdminSuccess());
     successCb?.();
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
-      yield put(createAccountAdminFail(e));
+      yield put(accountActions.createAccountAdminFail(e));
     }
   }
 }
@@ -181,12 +163,12 @@ function* createAccountAdminInfo({ data, successCb, failureCb }: ICreateAccountA
 function* removeAccountAdmin({ data, successCb, failureCb }: IDeleteAccountAdminReq) {
   try {
     yield call(accountService.deleteAccountAdmin, data);
-    yield put(deleteAccountAdminSuccess());
+    yield put(accountActions.deleteAccountAdminSuccess());
     successCb?.();
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
-      yield put(deleteAccountAdminFail(e));
+      yield put(accountActions.deleteAccountAdminFail(e));
     }
   }
 }
@@ -195,13 +177,24 @@ function* deactivateAccount({ data, successCb, failureCb }: IDeactivateAccountRe
   try {
     yield call(accountService.deactivateAccount, data);
     yield delay(1000);
-    yield put(deactivateAccountSuccess());
+    yield put(accountActions.deactivateAccountSuccess());
     successCb?.();
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
-      yield put(deactivateAccountFail(e));
+      yield put(accountActions.deactivateAccountFail(e));
     }
+  }
+}
+
+function* fetchAccountOptions(action: IFetchAccountOptionsRequest) {
+  try {
+    const {
+      data: { data }
+    } = yield call(accountService.fetchAccountOptions, action.regionTenantId);
+    yield put(accountActions.fetchAccountOptionsSuccess(data));
+  } catch (e) {
+    yield put(accountActions.fetchAccountOptionsFailure());
   }
 }
 
@@ -218,6 +211,7 @@ function* accountSaga() {
   yield all([takeLatest(CREATE_ACCOUNT_ADMIN_REQUEST, createAccountAdminInfo)]);
   yield all([takeLatest(DELETE_ACCOUNT_ADMIN_REQUEST, removeAccountAdmin)]);
   yield all([takeLatest(DEACTIVATE_ACCOUNT_REQUEST, deactivateAccount)]);
+  yield all([takeLatest(FETCH_ACCOUNT_OPTIONS_REQUEST, fetchAccountOptions)]);
 }
 
 export default accountSaga;

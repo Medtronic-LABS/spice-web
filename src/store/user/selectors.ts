@@ -7,6 +7,8 @@ const getIsLoggingIn = (state: AppState) => state.user.loggingIn;
 const getIsLoggingOut = (state: AppState) => state.user.loggingOut;
 const getFirstName = (state: AppState) => state.user.user.firstName;
 const getLastName = (state: AppState) => state.user.user.lastName;
+const getFormDataId = (state: AppState) => state.user.user.formDataId;
+const getTenantId = (state: AppState) => state.user.user.tenantId;
 const getRole = (state: AppState) => state.user.user.role;
 const getTimezoneList = (state: AppState) => state.user.timezoneList;
 const getLoading = (state: AppState) => state.user.loading;
@@ -20,6 +22,10 @@ export const getIsLoggingOutSelector = createSelector(getIsLoggingOut, (loggingO
 export const firstNameSelector = createSelector(getFirstName, (firstName) => firstName);
 
 export const lastNameSelector = createSelector(getLastName, (lastName) => lastName);
+
+export const formDataIdSelector = createSelector(getFormDataId, (formDataId) => formDataId);
+
+export const tenantIdSelector = createSelector(getTenantId, (tenantId) => tenantId);
 
 export const timezoneListSelector = createSelector(getTimezoneList, (timezoneList) => timezoneList);
 

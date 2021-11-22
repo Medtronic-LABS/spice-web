@@ -5,28 +5,23 @@ import { FieldArray } from 'react-final-form-arrays';
 import { useDispatch, useSelector } from 'react-redux';
 
 import TextInput from '../formFields/TextInput';
-import {
-  composeValidators,
-  convertToCaptilize,
-  convertToNumber,
-  required,
-  validateEmail
-} from '../../utils/validation';
+import { composeValidators, convertToCaptilize, normalizePhone, required, validateEmail } from '../../utils/validation';
 import BinIcon from '../../assets/images/bin.svg';
 import ResetIcon from '../../assets/images/reset.svg';
 import Radio from '../formFields/Radio';
 import SelectInput from '../formFields/SelectInput';
 import { fetchTimezoneListRequest } from '../../store/user/actions';
 import { timezoneListSelector, loadingSelector } from '../../store/user/selectors';
+import APPCONSTANTS from '../../constants/appConstants';
+import PlusIcon from '../../assets/images/plus_blue.svg';
 
 import styles from './UserForm.module.scss';
-import APPCONSTANTS from '../../constants/appConstants';
 
 export interface IUserFormValues {
   email: string;
-  firstName: string;
-  lastName: string;
-  phoneNumber: string;
+  first_name: string;
+  last_name: string;
+  phone_number: string;
   timezone: { _id: string; description: string };
   gender: string;
   address: string;
@@ -95,7 +90,6 @@ const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
                         <TextInput
                           {...input}
                           label='Email ID'
-                          placeholder='Enter Email ID'
                           errorLabel='email ID'
                           error={(meta.touched && meta.error) || undefined}
                         />
@@ -104,7 +98,7 @@ const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
                   </div>
                   <div className='col-sm-6 col-12'>
                     <Field
-                      name={`${name}.firstName`}
+                      name={`${name}.first_name`}
                       type='text'
                       validate={required}
                       parse={convertToCaptilize}
@@ -112,7 +106,6 @@ const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
                         <TextInput
                           {...input}
                           label='First Name'
-                          placeholder='Enter First Name'
                           errorLabel='first name'
                           error={(meta.touched && meta.error) || undefined}
                         />
@@ -121,7 +114,7 @@ const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
                   </div>
                   <div className='col-sm-6 col-12'>
                     <Field
-                      name={`${name}.lastName`}
+                      name={`${name}.last_name`}
                       type='text'
                       validate={required}
                       parse={convertToCaptilize}
@@ -129,7 +122,6 @@ const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
                         <TextInput
                           {...input}
                           label='Last Name'
-                          placeholder='Enter Last Name'
                           errorLabel='last name'
                           error={(meta.touched && meta.error) || undefined}
                         />
@@ -151,15 +143,14 @@ const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
                   </div>
                   <div className='col-sm-6 col-12'>
                     <Field
-                      name={`${name}.phoneNumber`}
+                      name={`${name}.phone_number`}
                       type='text'
                       validate={required}
-                      parse={convertToNumber}
+                      parse={normalizePhone}
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
                           label='Phone Number'
-                          placeholder='Enter Phone Number'
                           errorLabel='phone number'
                           error={(meta.touched && meta.error) || undefined}
                         />
@@ -175,7 +166,6 @@ const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
                         <SelectInput
                           {...(input as any)}
                           label='Timezone'
-                          placeholder='Select Timezone'
                           errorLabel='timezone'
                           labelKey='description'
                           valueKey='_id'
@@ -195,7 +185,6 @@ const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
                           {...input}
                           label='Address'
                           required={false}
-                          placeholder='Enter Address'
                           errorLabel='address'
                           error={(meta.touched && meta.error) || undefined}
                         />
@@ -208,17 +197,23 @@ const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
                         className='theme-text lh-1dot25 pointer d-flex align-items-center'
                         onClick={() => fields.push({ ...initialValue[0] })}
                       >
-                        <div className='me-dot5 fs-1dot5 fw-bold pb-1px'>+</div>
+                        <img className='me-dot5' src={PlusIcon} alt='' />
                         Add Another Admin
                       </div>
                     ) : null}
                     {(fields?.length || 0) > 1 ? (
-                      <div className='danger-text lh-1dot25 pointer' onClick={() => fields.remove(index)}>
+                      <div
+                        className='danger-text lh-1dot25 pointer d-flex align-items-center'
+                        onClick={() => fields.remove(index)}
+                      >
                         <img className='me-dot5' src={BinIcon} alt='' />
                         Remove Admin
                       </div>
                     ) : null}
-                    <div className='theme-text lh-1dot25 pointer' onClick={() => resetAdminForm(fields, index)}>
+                    <div
+                      className='theme-text lh-1dot25 pointer d-flex align-items-center'
+                      onClick={() => resetAdminForm(fields, index)}
+                    >
                       <img className='me-dot5' src={ResetIcon} alt='' />
                       Reset Fields
                     </div>

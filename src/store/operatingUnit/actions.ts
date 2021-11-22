@@ -5,6 +5,8 @@ import {
   IFetchOUDashboardListRequest,
   IFetchOUDashboardListSuccess,
   IFetchOUDashboardListSuccessPayload,
+  ICreateOperatingUnitRequest,
+  ICreateOperatingUnitRequestPayload,
   IFetchOperatingUnitDetailReq,
   IFetchOperatingUnitDetailReqPayload,
   IOperatingUnitAdmin,
@@ -106,4 +108,23 @@ export const fetchOperatingUnitListSuccess = (
 export const fetchOperatingUnitListFailure = (error: Error): IFetchOperatingUnitListFailure => ({
   type: ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_FAILURE,
   error
+});
+
+export const createOperatingUnitRequest = ({
+  payload,
+  successCb,
+  failureCb
+}: ICreateOperatingUnitRequestPayload): ICreateOperatingUnitRequest => ({
+  type: ACTION_TYPES.CREATE_OPERATING_UNIT_REQUEST,
+  payload,
+  successCb,
+  failureCb
+});
+
+export const createOperatingUnitSuccess = () => ({
+  type: ACTION_TYPES.CREATE_OPERATING_UNIT_SUCCESS
+});
+
+export const createOperatingUnitFailure = () => ({
+  type: ACTION_TYPES.CREATE_OPERATING_UNIT_FAILURE
 });

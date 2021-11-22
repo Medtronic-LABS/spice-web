@@ -23,9 +23,20 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
     hmac.update(password);
     const hashedPassword = hmac.digest('hex');
     const {
-      data: { email, first_name: firstName, last_name: lastName, _id: userId, token, tenant_id: tenantId }
+      data: { token }
     } = yield call(userService.login, username, hashedPassword);
     sessionStorageServices.setItem(APPCONSTANTS.AUTHTOKEN, token);
+    const {
+      data: {
+        email,
+        first_name: firstName,
+        last_name: lastName,
+        _id: userId,
+        tenant_id: tenantId,
+        organizations,
+        country: countryId
+      }
+    } = yield call(userService.fetchLoggedInUser);
     const { data: roles } = yield call(userService.fetchUserRoles, userId);
     const filteredRoles: roleType[] | undefined =
       roles?.length && Object.values(APPCONSTANTS.ROLES).filter(({ role }) => role === roles[0]);
@@ -41,7 +52,9 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
       lastName,
       userId,
       role: filteredRoles[0],
-      tenantId
+      tenantId,
+      formDataId: organizations?.form_data_id,
+      countryId
     };
     successCb?.(payload);
     yield put(userActions.loginSuccess(payload));
@@ -145,7 +158,15 @@ export function* fetchTimezoneList() {
 export function* fetchLoggedInUser(action: IFetchLoggedInUserRequest): GeneratorFunction {
   try {
     const {
-      data: { email, first_name: firstName, last_name: lastName, _id: userId, tenant_id: tenantId }
+      data: {
+        email,
+        first_name: firstName,
+        last_name: lastName,
+        _id: userId,
+        tenant_id: tenantId,
+        organizations,
+        country: countryId
+      }
     } = yield call(userService.fetchLoggedInUser);
     const { data: roles } = yield call(userService.fetchUserRoles, userId);
     const filteredRoles: roleType[] | undefined =
@@ -160,7 +181,9 @@ export function* fetchLoggedInUser(action: IFetchLoggedInUserRequest): Generator
       lastName,
       userId,
       role: filteredRoles[0],
-      tenantId
+      tenantId,
+      formDataId: organizations?.form_data_id,
+      countryId
     };
     yield put(userActions.fetchLoggedInUserSuccess(payload));
   } catch (e) {

@@ -9,6 +9,8 @@ export interface IUser {
   lastName: string;
   role: roleType;
   tenantId: string;
+  formDataId: string;
+  countryId: string;
 }
 
 export interface IRole {

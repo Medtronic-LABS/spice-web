@@ -27,16 +27,10 @@ interface IPagintaionState {
 }
 
 class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
-  static getDerivedStateFromProps(
-    nextProps: IPaginationProps,
-    prevState: IPagintaionState
-  ) {
+  static getDerivedStateFromProps(nextProps: IPaginationProps, prevState: IPagintaionState) {
     const { currentPage, total, length } = nextProps;
     const totalPages = Math.ceil((total || 0) / length);
-    if (
-      prevState.totalPages !== totalPages ||
-      prevState.currentPage !== currentPage
-    ) {
+    if (prevState.totalPages !== totalPages || prevState.currentPage !== currentPage) {
       const pager = Pagination.getPager(total, currentPage, length);
       return {
         pages: pager.pages,
@@ -53,11 +47,7 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
    * @param currentPage
    * @param pageSize
    */
-  static getPager(
-    totalItems: number,
-    currentPage: number = 1,
-    pageSize: number
-  ) {
+  static getPager(totalItems: number, currentPage: number = 1, pageSize: number) {
     const paginationRange = APPCONSTANTS.PAGINATION_RANGE;
     const pages = [];
     const totalPages = Math.ceil(totalItems / pageSize);
@@ -74,17 +64,9 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
     const ellipsesNeeded = paginationRange < totalPages;
     let i = 1;
     while (i <= totalPages && i <= paginationRange) {
-      const pageNumber = this.calculatePageNumber(
-        i,
-        currentPage,
-        paginationRange,
-        totalPages
-      );
-      const openingEllipsesNeeded =
-        i === 2 && (position === 'middle' || position === 'end');
-      const closingEllipsesNeeded =
-        i === paginationRange - 1 &&
-        (position === 'middle' || position === 'start');
+      const pageNumber = this.calculatePageNumber(i, currentPage, paginationRange, totalPages);
+      const openingEllipsesNeeded = i === 2 && (position === 'middle' || position === 'end');
+      const closingEllipsesNeeded = i === paginationRange - 1 && (position === 'middle' || position === 'start');
       if (ellipsesNeeded && (openingEllipsesNeeded || closingEllipsesNeeded)) {
         pages.push('...');
       } else {
@@ -95,12 +77,7 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
     return { pages };
   }
 
-  static calculatePageNumber = (
-    i: number,
-    currentPage: number,
-    paginationRange: number,
-    totalPages: number
-  ) => {
+  static calculatePageNumber = (i: number, currentPage: number, paginationRange: number, totalPages: number) => {
     const halfWay = Math.ceil(APPCONSTANTS.PAGINATION_RANGE / 2);
     if (i === paginationRange) {
       return totalPages;
@@ -135,16 +112,11 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
    * @param page
    * @param reloadParent
    */
-  setPage = (
-    length: number,
-    total: number,
-    page: number,
-    reloadParent: boolean
-  ) => {
+  setPage = (length: number, total: number, page: number, reloadParent: boolean) => {
     // get new pager object for specified onChangePage
 
     const pager = Pagination.getPager(total, page, length);
-    if (page < 1 || page > pager.pages[pager.pages.length - 1]) {
+    if (page < 1 || page > pager.pages[pager.pages.length - 1] || page === this.state.currentPage) {
       return;
     }
 
@@ -183,9 +155,7 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
       <Anchor
         key={index}
         content={`${page}`}
-        onClick={() =>
-          this.setPage(this.props.length, this.props.total, page, true)
-        }
+        onClick={() => this.setPage(this.props.length, this.props.total, page, true)}
         className={currentPage === page ? styles.active : ''}
       />
     );
@@ -211,15 +181,13 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
       { label: '20', value: '20' },
       { label: '50', value: '50' }
     ];
-    const currentOption = paginationLengthOptions.find(
-      ({ value }) => Number(value) === length
-    );
+    const currentOption = paginationLengthOptions.find(({ value }) => Number(value) === length);
     return (
       <div className={styles.pagination}>
         <div className={`d-flex align-items-center ${styles.totalPage}`}>
           <span className='pr-4 me-1'>Rows per page</span>
           <Select
-            menuPlacement='auto'
+            menuPlacement='top'
             className='pagination-select'
             classNamePrefix='select-field'
             value={currentOption}
@@ -245,9 +213,7 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
           <ul className='m-0'>
             <li>
               <div
-                className={`${styles.paginationButton} ${
-                  isFirstPage ? styles.disabled : ''
-                }`}
+                className={`${styles.paginationButton} ${isFirstPage ? styles.disabled : ''}`}
                 onClick={() => {
                   if (!isFirstPage) {
                     this.setPage(length, total, 1, true);
@@ -259,9 +225,7 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
             </li>
             <li>
               <div
-                className={`${styles.paginationButton} ${
-                  isFirstPage ? styles.disabled : ''
-                }`}
+                className={`${styles.paginationButton} ${isFirstPage ? styles.disabled : ''}`}
                 onClick={() => {
                   if (!isFirstPage) {
                     this.setPage(length, total, currentPage - 1, true);
@@ -274,9 +238,7 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
             {this.renderAnchors()}
             <li>
               <div
-                className={`${styles.paginationButton} ${
-                  isEndPage ? styles.disabled : ''
-                }`}
+                className={`${styles.paginationButton} ${isEndPage ? styles.disabled : ''}`}
                 onClick={() => {
                   if (!isEndPage) {
                     this.setPage(length, total, currentPage + 1, true);
@@ -288,17 +250,10 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
             </li>
             <li>
               <div
-                className={`${styles.paginationButton} ${
-                  isEndPage ? styles.disabled : ''
-                }`}
+                className={`${styles.paginationButton} ${isEndPage ? styles.disabled : ''}`}
                 onClick={() => {
                   if (!isEndPage) {
-                    this.setPage(
-                      length,
-                      total,
-                      Math.max(0, Math.ceil(total / length)),
-                      true
-                    );
+                    this.setPage(length, total, Math.max(0, Math.ceil(total / length)), true);
                   }
                 }}
               >

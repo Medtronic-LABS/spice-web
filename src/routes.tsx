@@ -149,7 +149,13 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
     },
     {
-      path: PROTECTED_ROUTES.createOu,
+      path: PROTECTED_ROUTES.createOuByRegion,
+      exact: true,
+      component: CreateOperatingUnit,
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
+    },
+    {
+      path: PROTECTED_ROUTES.createOuByAccount,
       exact: true,
       component: CreateOperatingUnit,
       authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role, ACCOUNT_ADMIN.role]
@@ -164,7 +170,7 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.ouByRegion,
       exact: true,
       component: OperatingUnitsList,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role, ACCOUNT_ADMIN.role]
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
     }
   ];
 })();

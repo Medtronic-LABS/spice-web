@@ -1,9 +1,14 @@
 import { SagaIterator } from 'redux-saga';
-import { all, call, put, takeLatest, select } from 'redux-saga/effects';
+import { all, call, delay, put, takeLatest, select } from 'redux-saga/effects';
 
 import * as operatingUnitAPI from '../../services/operatingUnitAPI';
 import * as operatinUnitActions from './actions';
-import { IFetchOUDashboardListRequest, IFetchOperatingUnitDetailReq, IFetchOperatingUnitListRequest } from './types';
+import {
+  IFetchOUDashboardListRequest,
+  IFetchOperatingUnitDetailReq,
+  IFetchOperatingUnitListRequest,
+  ICreateOperatingUnitRequest
+} from './types';
 import * as ACTION_TYPES from './actionTypes';
 import { AppState } from '../rootReducer';
 import { searchUser } from '../../services/userAPI';
@@ -78,6 +83,20 @@ function* fetchOperatingUnitList({
   }
 }
 
+function* createOperatingUnit(action: ICreateOperatingUnitRequest) {
+  try {
+    yield call(operatingUnitAPI.createOperatingUnit, action.payload);
+    yield delay(Number(process.env.REACT_APP_ORG_SUCCESS_DELAY_TIME) || 0);
+    action.successCb?.();
+    yield put(operatinUnitActions.createOperatingUnitSuccess());
+  } catch (e) {
+    if (e instanceof Error) {
+      action.failureCb?.(e);
+    }
+    yield put(operatinUnitActions.createOperatingUnitFailure());
+  }
+}
+
 /*
   Starts worker saga on latest dispatched specific action.
   Allows concurrent increments.
@@ -86,6 +105,7 @@ function* regionSaga() {
   yield all([takeLatest(ACTION_TYPES.FETCH_OPERATING_UNIT_DASHBOARD_LIST_REQUEST, fetchOperatingUnitDashboardList)]);
   yield all([takeLatest(ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_REQUEST, fetchOperatingUnitDetail)]);
   yield all([takeLatest(ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_REQUEST, fetchOperatingUnitList)]);
+  yield all([takeLatest(ACTION_TYPES.CREATE_OPERATING_UNIT_REQUEST, createOperatingUnit)]);
 }
 
 export default regionSaga;

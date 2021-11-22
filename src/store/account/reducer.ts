@@ -15,11 +15,13 @@ const initialState: IAccountState = {
     users: []
   },
   accounts: [],
+  accountOptions: [],
   total: 0,
   loading: false,
-  error: null,
   dashboardList: [],
-  loadingMore: false
+  loadingMore: false,
+  loadingOptions: false,
+  error: null
 };
 
 const accountReducer = (state = initialState, action: AccountActions): IAccountState => {
@@ -125,6 +127,22 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
         ...state,
         loading: false,
         account: { ...state.account, ...action.data }
+      };
+    case ACCOUNT_TYPES.FETCH_ACCOUNT_OPTIONS_REQUEST:
+      return {
+        ...state,
+        loadingOptions: true
+      };
+    case ACCOUNT_TYPES.FETCH_ACCOUNT_OPTIONS_SUCCESS:
+      return {
+        ...state,
+        accountOptions: action.payload,
+        loadingOptions: false
+      };
+    case ACCOUNT_TYPES.FETCH_ACCOUNT_OPTIONS_FAILURE:
+      return {
+        ...state,
+        loadingOptions: false
       };
     default:
       return {

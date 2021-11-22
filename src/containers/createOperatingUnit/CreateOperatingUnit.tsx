@@ -1,10 +1,11 @@
 import { FormApi, Tools } from 'final-form';
 import React from 'react';
 import { History } from 'history';
-import { Link } from 'react-router-dom';
+import { Link, RouteComponentProps } from 'react-router-dom';
 import { Form, FormRenderProps } from 'react-final-form';
 import arrayMutators from 'final-form-arrays';
 import { connect } from 'react-redux';
+import { Dispatch } from 'redux';
 
 import OperatingUnitForm from './OperatingUnitForm';
 import FormContainer from '../../components/formContainer/FormContainer';
@@ -15,6 +16,13 @@ import OuFormIcon from '../../assets/images/info-grey.svg';
 import OuAdminFormIcon from '../../assets/images/avatar-o.svg';
 import Loader from '../../components/loader/Loader';
 import UserForm, { IUserFormValues } from '../../components/userForm/UserForm';
+import { createOperatingUnitRequest } from '../../store/operatingUnit/actions';
+import { ICreateOperatingUnitRequestPayload } from '../../store/operatingUnit/types';
+import toastCenter from '../../utils/toastCenter';
+import APPCONSTANTS from '../../constants/appConstants';
+import ERRORS from '../../constants/error';
+import { IAccountOption } from '../../store/account/types';
+import { roleType } from '../../store/user/types';
 
 export interface IOuFormValues {
   operatingUnit: {
@@ -22,6 +30,9 @@ export interface IOuFormValues {
     email: string;
     address: string;
     county: string;
+    manager_name: string;
+    manager_phone_number: string;
+    account?: IAccountOption;
   };
   users: IUserFormValues[];
 }
@@ -32,9 +43,15 @@ interface IRouteProps {
 
 interface IStateProps {
   loading: boolean;
+  countryId: string;
+  role: roleType;
 }
 
-type Props = IStateProps & IRouteProps;
+interface IDispatchProps {
+  createOperatingUnit: (data: ICreateOperatingUnitRequestPayload) => void;
+}
+
+type Props = IStateProps & IDispatchProps & IRouteProps & RouteComponentProps<any, any>;
 
 /**
  * Renders the form for region creation
@@ -83,7 +100,7 @@ class CreateOperatingUnit extends React.Component<Props> {
                       <button
                         type='button'
                         className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
-                        onClick={this.onCancel}
+                        onClick={this.navigateBack}
                       >
                         Cancel
                       </button>
@@ -120,23 +137,77 @@ class CreateOperatingUnit extends React.Component<Props> {
   };
 
   /**
-   * Handler for form cancel
+   * Handler for navigating back
    */
-  private onCancel = () => {
-    this.props.history.push(PROTECTED_ROUTES.regionDashboard);
+  private navigateBack = () => {
+    const {
+      role,
+      match: { params = {} }
+    } = this.props;
+    const { accountId, tenantId, regionId } = params;
+    let redirectTo: string = '/';
+    if (regionId && tenantId) {
+      redirectTo = PROTECTED_ROUTES.ouByRegion.replace(':regionId', regionId).replace(':tenantId', tenantId);
+    } else if (
+      accountId &&
+      tenantId &&
+      role.role === APPCONSTANTS.ROLES.REGION_ADMIN.role &&
+      role.role === APPCONSTANTS.ROLES.SUPER_ADMIN.role &&
+      role.role === APPCONSTANTS.ROLES.SUPER_USER.role
+    ) {
+      redirectTo = PROTECTED_ROUTES.ouByAccount.replace(':accountId', accountId).replace(':tenantId', tenantId);
+    } else {
+      redirectTo = PROTECTED_ROUTES.ouDashboard;
+    }
+    this.props.history.push(redirectTo);
   };
 
   /**
    * Handler for form submition action
    * @param values
    */
-  private onSubmit = ({ operatingUnit, users }: IOuFormValues) => {
-    // Handler for form submit
+  private onSubmit = ({ operatingUnit: { account, ...operatingUnit }, users }: IOuFormValues) => {
+    const {
+      countryId,
+      match: { params = {} }
+    } = this.props;
+    const { accountId, tenantId } = params;
+    this.props.createOperatingUnit({
+      payload: {
+        ...operatingUnit,
+        users: users.map((user) => ({
+          ...user,
+          username: user.email,
+          timezone: user.timezone?._id
+        })),
+        county: countryId,
+        accounts: account?._id || accountId,
+        parent_organization_id: accountId ? tenantId : account?.tenant_id,
+        tenant_id: accountId ? tenantId : account?.tenant_id
+      },
+      successCb: () => {
+        this.navigateBack();
+        toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OU_CREATION_SUCCESS);
+      },
+      failureCb: (e) => {
+        if (e.message === ERRORS.NETWORK_ERROR.message) {
+          toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+        } else {
+          toastCenter.error(APPCONSTANTS.OOPS, e.message);
+        }
+      }
+    });
   };
 }
 
-const mapStateToProps = (state: AppState) => ({
-  loading: state.region.loading
+const mapStateToProps = (state: AppState): IStateProps => ({
+  loading: state.region.loading,
+  countryId: state.user.user.countryId,
+  role: state.user.user.role
 });
 
-export default connect(mapStateToProps)(CreateOperatingUnit);
+const mapDispatchToProps = (dispatch: Dispatch): IDispatchProps => ({
+  createOperatingUnit: (data: ICreateOperatingUnitRequestPayload) => dispatch(createOperatingUnitRequest(data))
+});
+
+export default connect(mapStateToProps, mapDispatchToProps)(CreateOperatingUnit);

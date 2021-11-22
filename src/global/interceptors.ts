@@ -43,7 +43,7 @@ export const setupInterceptors = (store: any) => {
           case 409:
             throw new ApiError(response.data);
           case 406:
-            throw response.data;
+            throw new ApiError(response.data);
           case 400:
             throw new ApiError(response.data);
           case 432:
