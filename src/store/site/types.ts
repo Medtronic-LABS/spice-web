@@ -7,7 +7,7 @@ export interface ISite {
 }
 
 export interface ISiteState {
-  site?: ISite;
+  site?: ISiteSummaryPayload;
   loading: boolean;
   siteList: ISiteList[];
   total: number;
@@ -153,32 +153,57 @@ export interface IFetchCountyDropdownFailure {
 export interface ISiteUser {
   first_name: string;
   last_name: string;
+  username?: string;
   email: string;
   gender: string;
   phone_number: string;
   timezone: string;
   address: string;
-  role: string;
+  is_added?: boolean;
+  company_name?: string;
 }
-export interface ICreateSitePayload {
+
+export interface ISiteUserRequest extends ISiteUser {
+  role_name: string;
+}
+
+export interface ISiteUserFetch extends ISiteUser {
+  role_name: string[];
+}
+export interface INameId {
+  name: string;
+  _id: string;
+}
+export interface ISiteSkeleton {
   name: string;
   site_type: string;
   email: string;
-  account: string;
-  county: string;
-  operatingunit: string;
   address_1: string;
   address_2: string;
-  operating_city: string;
-  pincode: string;
+  city: string;
+  postal_code: number;
   location: string;
   parent_organization_id: string;
-  users: ISiteUser[];
+}
+export interface ISitePayload extends ISiteSkeleton {
+  county: string;
+  accounts: string;
+  operatingunit: string;
+  users: ISiteUserRequest[];
+}
+
+export interface ISiteSummaryPayload extends ISiteSkeleton {
+  _id: string;
+  tenant_id: string;
+  county: INameId;
+  accounts: INameId;
+  operatingunit: INameId;
+  users: string[];
 }
 
 export interface ICreateSiteRequest {
   type: typeof ACTION_TYPES.CREATE_SITE_REQUEST;
-  data: ICreateSitePayload;
+  data: ISitePayload;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
@@ -194,6 +219,43 @@ export interface ICreateSiteFailure {
 
 export interface IClearDropdownValues {
   type: typeof ACTION_TYPES.CLEAR_DROPDOWN_VALUES;
+}
+
+export interface IFetchSiteSummaryRequest {
+  type: typeof ACTION_TYPES.FETCH_SITE_SUMMARY_REQUEST;
+  tenantId: string;
+  id: string;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchSiteSummarySuccess {
+  type: typeof ACTION_TYPES.FETCH_SITE_SUMMARY_SUCCESS;
+  payload: ISiteSummaryPayload;
+}
+
+export interface IFetchSiteSummaryFailure {
+  type: typeof ACTION_TYPES.FETCH_SITE_SUMMARY_FAILURE;
+  error: Error;
+}
+
+export interface IFetchSiteSummaryUsersRequest {
+  type: typeof ACTION_TYPES.FETCH_SITE_USERS_REQUEST;
+  tenantId: string;
+  searchParams?: string;
+  limit?: number | null;
+  skip?: number;
+  successCb?: (data: ISiteUserFetch[], total: number) => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchSiteSummaryUsersSuccess {
+  type: typeof ACTION_TYPES.FETCH_SITE_USERS_SUCCESS;
+  payload: ISiteUserFetch[];
+}
+
+export interface IFetchSiteSummaryUsersFailure {
+  type: typeof ACTION_TYPES.FETCH_SITE_USERS_FAILURE;
+  error: Error;
 }
 
 export type SiteActions =
@@ -212,4 +274,10 @@ export type SiteActions =
   | ICreateSiteRequest
   | ICreateSiteSuccess
   | ICreateSiteFailure
-  | IClearDropdownValues;
+  | IClearDropdownValues
+  | IFetchSiteSummaryRequest
+  | IFetchSiteSummarySuccess
+  | IFetchSiteSummaryFailure
+  | IFetchSiteSummaryUsersRequest
+  | IFetchSiteSummaryUsersSuccess
+  | IFetchSiteSummaryUsersFailure;

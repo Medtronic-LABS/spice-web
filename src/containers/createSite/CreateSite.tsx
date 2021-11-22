@@ -18,9 +18,9 @@ import Loader from '../../components/loader/Loader';
 
 import SiteUser, { IAddUserFormValues } from './SiteUser';
 import CreateSiteBasicDetails from './CreateSiteBasicDetails';
-import { ISiteCountyList, ISiteDropdownList, ICreateSitePayload } from '../../store/site/types';
+import { ISiteCountyList, ISiteDropdownList, ISitePayload } from '../../store/site/types';
 import { createSiteRequest } from '../../store/site/actions';
-import { getSiteListLoadingSelector } from '../../store/site/selectors';
+import { getSiteLoadingSelector } from '../../store/site/selectors';
 
 import styles from './CreateSite.module.scss';
 
@@ -29,13 +29,13 @@ export interface ICreateSiteFormValues {
     name: string;
     site_type: ISelectOption;
     email: string;
-    account: ISiteDropdownList;
+    accounts: ISiteDropdownList;
     operatingunit: ISiteDropdownList;
     address_1: string;
     address_2: string;
     county: ISiteCountyList;
-    operating_city: string;
-    pincode: string;
+    city: string;
+    postal_code: string;
     location: string;
   };
   users: IAddUserFormValues[];
@@ -50,7 +50,7 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
   const history = useHistory();
   const dispatch = useDispatch();
 
-  const loading = useSelector(getSiteListLoadingSelector);
+  const loading = useSelector(getSiteLoadingSelector);
   /**
    * Handler for form cancel
    */
@@ -92,17 +92,21 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
    * @param values
    */
   const onSubmit = ({ site, users }: ICreateSiteFormValues) => {
-    const data: ICreateSitePayload = {
+    const data: ISitePayload = {
       ...site,
       site_type: site.site_type.value,
-      account: site.account._id,
+      accounts: site.accounts._id,
       operatingunit: site.operatingunit._id,
       parent_organization_id: site.operatingunit.tenant_id,
       county: site.county._id,
+      postal_code: Number(site.postal_code),
       users: users.map((user: IAddUserFormValues) => ({
         ...user,
+        username: user.email,
         timezone: user.timezone._id,
-        role: user.role.value
+        role_name: user.role_name.value,
+        is_added: true,
+        company_name: ''
       }))
     };
     dispatch(createSiteRequest({ data, successCb: onCreateSuccess, failureCb: onCreateFailure }));

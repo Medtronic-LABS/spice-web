@@ -60,8 +60,15 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
         ...state,
         loading: false
       };
+    case SITE_ACTION_TYPES.FETCH_SITE_SUMMARY_SUCCESS:
+      return {
+        ...state,
+        site: action.payload,
+        loading: false
+      };
     case SITE_ACTION_TYPES.FETCH_SITE_LIST_REQUEST:
     case SITE_ACTION_TYPES.CREATE_SITE_REQUEST:
+    case SITE_ACTION_TYPES.FETCH_SITE_SUMMARY_REQUEST:
       return {
         ...state,
         loading: true
@@ -86,9 +93,15 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
       };
     case SITE_ACTION_TYPES.FETCH_SITE_LIST_FAILURE:
     case SITE_ACTION_TYPES.CREATE_SITE_FAILURE:
+    case SITE_ACTION_TYPES.FETCH_SITE_SUMMARY_FAILURE:
       return {
         ...state,
         loading: false,
+        error: action.error
+      };
+    case SITE_ACTION_TYPES.FETCH_SITE_USERS_FAILURE:
+      return {
+        ...state,
         error: action.error
       };
     case SITE_ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_FAILURE:

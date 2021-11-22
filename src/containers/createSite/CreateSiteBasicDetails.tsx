@@ -33,6 +33,7 @@ import {
   fetchSiteOperaingUnitDropdownRequest,
   clearDropdownValues
 } from '../../store/site/actions';
+import { ISiteDropdownList } from '../../store/site/types';
 
 interface IMatchParams {
   tenantId: string;
@@ -112,7 +113,6 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
             <TextInput
               {...input}
               label='Email ID'
-              required={false}
               placeholder='Enter Email ID'
               errorLabel='email ID'
               error={(meta.touched && meta.error) || undefined}
@@ -122,7 +122,7 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name='site.account'
+          name='site.accounts'
           type='text'
           validate={required}
           render={({ input, meta }) => (
@@ -139,8 +139,8 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
             />
           )}
         />
-        <OnChange name='site.account'>
-          {(value: any) => {
+        <OnChange name='site.accounts'>
+          {(value: ISiteDropdownList) => {
             try {
               if (value?.tenant_id) {
                 dispatch(fetchSiteOperaingUnitDropdownRequest({ tenantId: value.tenant_id }));
@@ -179,10 +179,11 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
         <Field
           name='site.address_1'
           type='text'
+          validate={required}
           render={({ input, meta }) => (
             <TextInput
               {...input}
-              required={false}
+              required={true}
               placeholder='Enter Address 1'
               label='Address'
               error={(meta.touched && meta.error) || undefined}
@@ -224,7 +225,7 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name='site.operatingcity'
+          name='site.city'
           type='text'
           validate={required}
           render={({ input, meta }) => (
@@ -240,7 +241,7 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name='site.pin_code'
+          name='site.postal_code'
           type='text'
           validate={required}
           parse={convertToNumber}

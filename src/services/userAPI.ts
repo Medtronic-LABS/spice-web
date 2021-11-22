@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { constructUrl } from '../utils/constructURL';
+import { ISearch } from '../typings/global';
 
 export const login = (username: string, password: string) =>
   axios({
@@ -51,22 +52,28 @@ export const fetchTimezoneList = () =>
     url: '/forms/timezone?$limit=null'
   });
 
-export const searchUser = ({ searchParams, tenant_id }: { [key: string]: any }) =>
-  axios({
+export const fetchUser = ({ searchParams, tenant_id, limit = 'all', skip = 0 }: { [key: string]: any }) => {
+  let searchArray: ISearch[] = [];
+  if (searchParams) {
+    searchArray = [
+      { field: 'email', value: searchParams },
+      { field: 'first_name', value: searchParams },
+      { field: 'last_name', value: searchParams }
+    ];
+  }
+  return axios({
     method: 'get',
     url: constructUrl({
       resource: '/forms/users',
       query: {
-        search: [
-          { field: 'email', value: searchParams },
-          { field: 'first_name', value: searchParams },
-          { field: 'last_name', value: searchParams }
-        ],
-        limit: 'all',
+        search: searchArray,
+        limit,
+        skip,
         filters: `tenant_id=${tenant_id}`
       }
     })
   });
+};
 
 export const fetchUserRoles = (userId: string) =>
   axios({

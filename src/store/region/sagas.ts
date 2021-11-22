@@ -41,7 +41,7 @@ import {
   UPDATE_REGION_ADMIN_REQUEST,
   UPDATE_REGION_DETAIL_REQUEST
 } from './actionTypes';
-import { searchUser } from '../../services/userAPI';
+import { fetchUser } from '../../services/userAPI';
 /*
   Worker Saga: Fired on FETCH_REGIONS_REQUEST action
 */
@@ -65,7 +65,7 @@ function* fetchRegionDetail(action: IFetchRegionDetailReq): SagaIterator {
   const { tenantId, _id, failureCb, searchParams } = action.payload;
   try {
     if (searchParams) {
-      const users = yield call(searchUser, {
+      const users = yield call(fetchUser, {
         tenant_id: tenantId,
         searchParams
       });

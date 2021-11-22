@@ -30,7 +30,7 @@ export interface IAddUserFormValues {
   phone_number: string;
   timezone: ITimezone;
   address: string;
-  role: ISelectOption;
+  role_name: ISelectOption;
 }
 
 interface IAddUserFormProps {
@@ -190,7 +190,7 @@ const SiteUser = ({ form }: IAddUserFormProps): React.ReactElement => {
                   </div>
                   <div className='col-12'>
                     <Field
-                      name={`${name}.role`}
+                      name={`${name}.role_name`}
                       type='text'
                       validate={required}
                       render={({ input, meta }) => (

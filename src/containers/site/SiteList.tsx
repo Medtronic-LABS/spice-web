@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useParams } from 'react-router-dom';
-import { useHistory } from 'react-router';
+import { useParams, useHistory } from 'react-router-dom';
 
 import ERRORS from '../../constants/error';
 import APPCONSTANTS from '../../constants/appConstants';
 import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
-import { getSiteListSelector, getSiteListLoadingSelector, getSiteListTotalSelector } from '../../store/site/selectors';
+import { getSiteListSelector, getSiteLoadingSelector, getSiteListTotalSelector } from '../../store/site/selectors';
 import { ISiteList } from '../../store/site/types';
 import { fetchSiteListRequest } from '../../store/site/actions';
 import toastCenter from '../../utils/toastCenter';
@@ -30,7 +29,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
   const histroy = useHistory();
 
   const sites = useSelector(getSiteListSelector);
-  const loading = useSelector(getSiteListLoadingSelector);
+  const loading = useSelector(getSiteLoadingSelector);
   const siteCount = useSelector(getSiteListTotalSelector);
 
   const { regionId, tenantId } = useParams<IMatchParams>();
@@ -82,13 +81,14 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
     histroy.push(createSiteURL);
   };
 
-  const handleSiteDelete = () => {
-    // To-Do delete site data
+  const formatOperatingUnit = (site: ISiteList) => {
+    return site?.operatingunit?.name;
   };
 
-  const formatOperatingUnit = (site: ISiteList) => {
-    return `${site?.operatingunit?.name}`;
+  const handleRowClick = (data: any) => {
+    histroy.push(PROTECTED_ROUTES.siteSummary.replace(':siteId', data._id).replace(':tenantId', data.tenant_id));
   };
+
   return (
     <>
       {loading && <Loader />}
@@ -129,15 +129,13 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
                 width: '140px'
               }
             ]}
-            isDelete={true}
+            isDelete={false}
             isEdit={true}
             page={listParams.page}
             rowsPerPage={listParams.rowsPerPage}
             count={siteCount}
-            onDeleteClick={handleSiteDelete}
             handlePageChange={handlePage}
-            confirmationTitle={APPCONSTANTS.SITE_LIST_DELETE_CONFIRMATION}
-            deleteTitle={APPCONSTANTS.SITE_LIST_DELETE_TITLE}
+            handleRowClick={handleRowClick}
           />
         </DetailCard>
       </div>

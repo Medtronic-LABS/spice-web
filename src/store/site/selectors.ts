@@ -13,7 +13,7 @@ const getOperatingUnitDropdownLoading = (state: AppState) => state.site.operatin
 const getSiteCountyDropdownLoading = (state: AppState) => state.site.countyDropdownLoading;
 
 export const siteSelector = createSelector(getSite, (site) => site);
-export const getSiteListLoadingSelector = createSelector(getLoading, (loading) => loading);
+export const getSiteLoadingSelector = createSelector(getLoading, (loading) => loading);
 export const getSiteListTotalSelector = createSelector(getTotal, (total) => total);
 export const getSiteListSelector = createSelector(getSiteListDetails, (siteList) => siteList);
 export const getSiteAccountDropdownSelector = createSelector(getSiteAccountDropdown, (accountList) => accountList);

@@ -1,5 +1,10 @@
 import axios from 'axios';
-import { IFetchSiteListRequest, IFetchAcccountDropdownRequest, ICreateSitePayload } from '../store/site/types';
+import {
+  IFetchSiteListRequest,
+  IFetchAcccountDropdownRequest,
+  IFetchOperatingUnitDropdownRequest,
+  ISitePayload
+} from '../store/site/types';
 
 export const fetchSiteList = (parms: IFetchSiteListRequest) =>
   axios({
@@ -28,9 +33,41 @@ export const fetchSiteCounty = () =>
     url: '/forms/county'
   });
 
-export const createSite = (data: ICreateSitePayload) =>
+export const fetchSiteOperatingUnit = (parms: IFetchOperatingUnitDropdownRequest) =>
+  axios({
+    method: 'POST',
+    url: '/operating-unit-list',
+    data: {
+      tenant_id: parms.tenantId
+    }
+  });
+
+export const createSite = (data: ISitePayload) =>
   axios({
     method: 'POST',
     url: '/site/create',
     data
   });
+
+export const fetchSiteSummary = (tenantId: string, id: string) =>
+  axios({
+    method: 'POST',
+    url: '/site/details',
+    data: {
+      tenant_id: tenantId,
+      _id: id
+    }
+  });
+
+export const fetchSiteUsers = ({ searchParams, tenant_id, limit = 'all', skip = 0 }: { [key: string]: any }) => {
+  return axios({
+    method: 'POST',
+    url: '/site/users',
+    data: {
+      tenant_id,
+      limit,
+      skip,
+      ...(searchParams ? { searchName: searchParams } : {})
+    }
+  });
+};

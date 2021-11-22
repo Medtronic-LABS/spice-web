@@ -11,7 +11,7 @@ import {
 } from './types';
 import * as ACTION_TYPES from './actionTypes';
 import { AppState } from '../rootReducer';
-import { searchUser } from '../../services/userAPI';
+import { fetchUser } from '../../services/userAPI';
 /*
   Worker Saga: Fired on FETCH_REGIONS_REQUEST action
 */
@@ -45,7 +45,7 @@ function* fetchOperatingUnitDetail(action: IFetchOperatingUnitDetailReq): SagaIt
     if (searchParams) {
       const {
         data: { data: userResponse }
-      } = yield call(searchUser, {
+      } = yield call(fetchUser, {
         tenant_id: tenantId,
         searchParams
       });

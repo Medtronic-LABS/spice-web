@@ -27,7 +27,7 @@ import {
   DEACTIVATE_ACCOUNT_REQUEST,
   FETCH_ACCOUNT_OPTIONS_REQUEST
 } from './actionTypes';
-import { searchUser } from '../../services/userAPI';
+import { fetchUser } from '../../services/userAPI';
 import { AppState } from '../rootReducer';
 
 /*
@@ -78,7 +78,7 @@ function* fetchAccountDetail(action: IFetchAccountDetailReq): SagaIterator {
   const { tenantId, _id, failureCb, searchParams } = action.payload;
   try {
     if (searchParams) {
-      const users = yield call(searchUser, {
+      const users = yield call(fetchUser, {
         tenant_id: tenantId,
         searchParams
       });

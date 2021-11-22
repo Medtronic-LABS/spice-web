@@ -19,7 +19,7 @@ export type GeneratorFunction = Generator<
   IActionProps
 >;
 
-interface ISearch {
+export interface ISearch {
   field: string;
   value: string;
 }

@@ -1,5 +1,5 @@
 import { SagaIterator } from 'redux-saga';
-import { all, call, put, takeLatest } from 'redux-saga/effects';
+import { all, call, delay, put, takeLatest } from 'redux-saga/effects';
 import { fetchOperatingUnitList } from '../../services/operatingUnitAPI';
 
 import * as siteListService from '../../services/siteAPI';
@@ -7,7 +7,9 @@ import {
   IFetchSiteListRequest,
   IFetchAcccountDropdownRequest,
   IFetchOperatingUnitDropdownRequest,
-  ICreateSiteRequest
+  ICreateSiteRequest,
+  IFetchSiteSummaryRequest,
+  IFetchSiteSummaryUsersRequest
 } from '../site/types';
 import {
   fetchSiteListSuccess,
@@ -19,14 +21,20 @@ import {
   fetchSiteCountyDropdownSuccess,
   fetchSiteCountyDropdownFailure,
   createSiteSuccess,
-  createSiteFailure
+  createSiteFailure,
+  fetchSiteSummarySuccess,
+  fetchSiteSummaryFailure,
+  fetchSiteSummaryUsersSuccess,
+  fetchSiteSummaryUsersFailure
 } from './actions';
 import {
   FETCH_SITE_LIST_REQUEST,
   FETCH_ACCOUNT_DROPDOWN_REQUEST,
   FETCH_OPERATING_UNIT_DROPDOWN_REQUEST,
   FETCH_COUNTY_DROPDOWN_REQUEST,
-  CREATE_SITE_REQUEST
+  CREATE_SITE_REQUEST,
+  FETCH_SITE_SUMMARY_REQUEST,
+  FETCH_SITE_USERS_REQUEST
 } from './actionTypes';
 
 /*
@@ -104,12 +112,56 @@ function* fetchSiteCountyList(): SagaIterator {
 function* createSiteRequest({ data, successCb, failureCb }: ICreateSiteRequest): SagaIterator {
   try {
     yield call(siteListService.createSite as any, data);
+    yield delay(Number(process.env.REACT_APP_ORG_SUCCESS_DELAY_TIME));
     successCb?.();
     yield put(createSiteSuccess());
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
       yield put(createSiteFailure(e));
+    }
+  }
+}
+
+/*
+  Worker Saga: Fired on FETCH_SITE_SUMMARY_REQUEST action
+*/
+function* fetchSiteSummaryRequest({ tenantId, id, failureCb }: IFetchSiteSummaryRequest): SagaIterator {
+  try {
+    const { data: siteSummary } = yield call(siteListService.fetchSiteSummary as any, tenantId, id);
+    yield put(fetchSiteSummarySuccess(siteSummary));
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(fetchSiteSummaryFailure(e));
+    }
+  }
+}
+
+/*
+  Worker Saga: Fired on FETCH_SITE_USERS_REQUEST action
+*/
+function* fetchSiteSummaryusersRequest({
+  tenantId,
+  searchParams,
+  limit,
+  skip,
+  successCb,
+  failureCb
+}: IFetchSiteSummaryUsersRequest): SagaIterator {
+  try {
+    const users = yield call(siteListService.fetchSiteUsers as any, {
+      tenant_id: tenantId,
+      searchParams,
+      limit,
+      skip
+    });
+    successCb?.(users.data.data, users.data.total);
+    yield put(fetchSiteSummaryUsersSuccess(users.data.data));
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(fetchSiteSummaryUsersFailure(e));
     }
   }
 }
@@ -124,6 +176,8 @@ function* siteSaga() {
   yield all([takeLatest(FETCH_OPERATING_UNIT_DROPDOWN_REQUEST, fetchSiteOperatingUnitList)]);
   yield all([takeLatest(FETCH_COUNTY_DROPDOWN_REQUEST, fetchSiteCountyList)]);
   yield all([takeLatest(CREATE_SITE_REQUEST, createSiteRequest)]);
+  yield all([takeLatest(FETCH_SITE_SUMMARY_REQUEST, fetchSiteSummaryRequest)]);
+  yield all([takeLatest(FETCH_SITE_USERS_REQUEST, fetchSiteSummaryusersRequest)]);
 }
 
 export default siteSaga;

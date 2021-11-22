@@ -19,8 +19,16 @@ import {
   ICreateSiteRequest,
   ICreateSiteSuccess,
   ICreateSiteFailure,
-  ICreateSitePayload,
-  IClearDropdownValues
+  ISitePayload,
+  IClearDropdownValues,
+  IFetchSiteSummaryRequest,
+  IFetchSiteSummarySuccess,
+  IFetchSiteSummaryFailure,
+  IFetchSiteSummaryUsersRequest,
+  IFetchSiteSummaryUsersSuccess,
+  IFetchSiteSummaryUsersFailure,
+  ISiteSummaryPayload,
+  ISiteUserFetch
 } from '../site/types';
 
 export const fetchSiteListRequest = ({
@@ -113,7 +121,7 @@ export const createSiteRequest = ({
   successCb,
   failureCb
 }: {
-  data: ICreateSitePayload;
+  data: ISitePayload;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }): ICreateSiteRequest => ({
@@ -134,4 +142,63 @@ export const createSiteFailure = (error: Error): ICreateSiteFailure => ({
 
 export const clearDropdownValues = (): IClearDropdownValues => ({
   type: SITE_LIST_TYPES.CLEAR_DROPDOWN_VALUES
+});
+
+export const fetchSiteSummaryRequest = ({
+  tenantId,
+  id,
+  failureCb
+}: {
+  tenantId: string;
+  id: string;
+  failureCb?: (error: Error) => void;
+}): IFetchSiteSummaryRequest => ({
+  type: SITE_LIST_TYPES.FETCH_SITE_SUMMARY_REQUEST,
+  tenantId,
+  id,
+  failureCb
+});
+
+export const fetchSiteSummarySuccess = (payload: ISiteSummaryPayload): IFetchSiteSummarySuccess => ({
+  type: SITE_LIST_TYPES.FETCH_SITE_SUMMARY_SUCCESS,
+  payload
+});
+
+export const fetchSiteSummaryFailure = (error: Error): IFetchSiteSummaryFailure => ({
+  type: SITE_LIST_TYPES.FETCH_SITE_SUMMARY_FAILURE,
+  error
+});
+
+export const fetchSiteSummaryUsersRequest = ({
+  tenantId,
+  searchParams,
+  limit,
+  skip,
+  successCb,
+  failureCb
+}: {
+  tenantId: string;
+  searchParams: string;
+  limit: number | null;
+  skip: number;
+  successCb?: (data: ISiteUserFetch[]) => void;
+  failureCb?: (error: Error) => void;
+}): IFetchSiteSummaryUsersRequest => ({
+  type: SITE_LIST_TYPES.FETCH_SITE_USERS_REQUEST,
+  tenantId,
+  searchParams,
+  limit,
+  skip,
+  successCb,
+  failureCb
+});
+
+export const fetchSiteSummaryUsersSuccess = (payload: ISiteUserFetch[]): IFetchSiteSummaryUsersSuccess => ({
+  type: SITE_LIST_TYPES.FETCH_SITE_USERS_SUCCESS,
+  payload
+});
+
+export const fetchSiteSummaryUsersFailure = (error: Error): IFetchSiteSummaryUsersFailure => ({
+  type: SITE_LIST_TYPES.FETCH_SITE_USERS_FAILURE,
+  error
 });
