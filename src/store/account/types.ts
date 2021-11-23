@@ -31,12 +31,21 @@ export interface IAccountOption {
   _id: string;
   tenant_id: string;
 }
+
+export interface IFetchAccounts {
+  tenantId: string;
+  isActive: boolean;
+  skip: number;
+  limit: number | null;
+  search?: string;
+}
 export interface IAccountState {
   account: IAccount;
   loading: boolean;
   loadingOptions: boolean;
   accounts: IAccount[];
   accountOptions: IAccountOption[];
+  admins: IAdminEditFormValues[];
   total: number;
   error: string | null | Error;
   dashboardList: IDashboardAccounts[];
@@ -65,6 +74,11 @@ export interface IAccountDeactivateFormValues extends Omit<IAccountDeactivate, '
 
 export interface IFetchAccountsSuccessPayload {
   accounts: IAccount[];
+  total: number;
+}
+
+export interface IFetchAccountAdminSuccessPayload {
+  admins: IAdminEditFormValues[];
   total: number;
 }
 export interface IFetchAccountDetailSuccess {
@@ -116,6 +130,23 @@ export interface IFetchAccountsSuccess {
 
 export interface IFetchAccountsFailure {
   type: typeof ACTION_TYPES.FETCH_ACCOUNTS_FAILURE;
+  error: Error;
+}
+
+export interface IFetchAccountAdminRequest {
+  type: typeof ACTION_TYPES.FETCH_ACCOUNT_ADMIN_REQUEST;
+  data: IFetchAccounts;
+  successCb?: (payload: IFetchAccountAdminSuccessPayload) => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchAccountAdminSuccess {
+  type: typeof ACTION_TYPES.FETCH_ACCOUNT_ADMIN_SUCCESS;
+  payload: IFetchAccountAdminSuccessPayload;
+}
+
+export interface IFetchAccountAdminFailure {
+  type: typeof ACTION_TYPES.FETCH_ACCOUNT_ADMIN_FAILURE;
   error: Error;
 }
 export interface ICreateAccountRequest {
@@ -342,4 +373,7 @@ export type AccountActions =
   | IDeactivateAccountFail
   | IFetchAccountOptionsRequest
   | IFetchAccountOptionsSuccess
-  | IFetchAccountOptionsFailure;
+  | IFetchAccountOptionsFailure
+  | IFetchAccountAdminRequest
+  | IFetchAccountAdminSuccess
+  | IFetchAccountAdminFailure;

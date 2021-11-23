@@ -41,7 +41,12 @@ import {
   IFetchAccountOptionsRequest,
   IFetchAccountOptionsSuccess,
   IFetchAccountOptionsFailure,
-  IAccountOption
+  IAccountOption,
+  IFetchAccountAdminSuccessPayload,
+  IFetchAccountAdminRequest,
+  IFetchAccountAdminSuccess,
+  IFetchAccountAdminFailure,
+  IFetchAccounts
 } from './types';
 
 export const fetchAccountsRequest = ({
@@ -268,4 +273,29 @@ export const fetchAccountOptionsSuccess = (payload: IAccountOption[]): IFetchAcc
 
 export const fetchAccountOptionsFailure = (): IFetchAccountOptionsFailure => ({
   type: ACCOUNT_TYPES.FETCH_ACCOUNT_OPTIONS_FAILURE
+});
+
+export const fetchAccountAdminsRequest = ({
+  data,
+  successCb,
+  failureCb
+}: {
+  data: IFetchAccounts;
+  successCb?: (payload: IFetchAccountAdminSuccessPayload) => void;
+  failureCb?: (error: Error) => void;
+}): IFetchAccountAdminRequest => ({
+  type: ACCOUNT_TYPES.FETCH_ACCOUNT_ADMIN_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const fetchAccountAdminsSuccess = (payload: IFetchAccountAdminSuccessPayload): IFetchAccountAdminSuccess => ({
+  type: ACCOUNT_TYPES.FETCH_ACCOUNT_ADMIN_SUCCESS,
+  payload
+});
+
+export const fetchAccountAdminsFailure = (error: Error): IFetchAccountAdminFailure => ({
+  type: ACCOUNT_TYPES.FETCH_ACCOUNT_ADMIN_FAILURE,
+  error
 });

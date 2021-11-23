@@ -37,6 +37,7 @@ export interface IUserFormValues {
   email: string;
   first_name: string;
   last_name: string;
+  country_code: string;
   phone_number: string;
   timezone: { _id: string; description: string };
   gender: string;

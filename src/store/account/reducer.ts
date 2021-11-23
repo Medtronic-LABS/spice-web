@@ -16,6 +16,7 @@ const initialState: IAccountState = {
   },
   accounts: [],
   accountOptions: [],
+  admins: [],
   total: 0,
   loading: false,
   dashboardList: [],
@@ -27,6 +28,7 @@ const initialState: IAccountState = {
 const accountReducer = (state = initialState, action: AccountActions): IAccountState => {
   switch (action.type) {
     case ACCOUNT_TYPES.FETCH_ACCOUNTS_REQUEST:
+    case ACCOUNT_TYPES.FETCH_ACCOUNT_ADMIN_REQUEST:
       return {
         ...state,
         loading: true
@@ -40,6 +42,7 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
         error: null
       };
     case ACCOUNT_TYPES.FETCH_ACCOUNTS_FAILURE:
+    case ACCOUNT_TYPES.FETCH_ACCOUNT_ADMIN_FAILURE:
       return {
         ...state,
         loading: false,
@@ -143,6 +146,14 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
       return {
         ...state,
         loadingOptions: false
+      };
+    case ACCOUNT_TYPES.FETCH_ACCOUNT_ADMIN_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        admins: action.payload.admins,
+        total: action.payload.total,
+        error: null
       };
     default:
       return {

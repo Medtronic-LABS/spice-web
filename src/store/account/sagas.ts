@@ -12,7 +12,8 @@ import {
   ICreateAccountAdminReq,
   IDeleteAccountAdminReq,
   IDeactivateAccountReq,
-  IFetchAccountOptionsRequest
+  IFetchAccountOptionsRequest,
+  IFetchAccountAdminRequest
 } from './types';
 import * as accountActions from './actions';
 import {
@@ -25,7 +26,8 @@ import {
   UPDATE_ACCOUNT_ADMIN_REQUEST,
   DELETE_ACCOUNT_ADMIN_REQUEST,
   DEACTIVATE_ACCOUNT_REQUEST,
-  FETCH_ACCOUNT_OPTIONS_REQUEST
+  FETCH_ACCOUNT_OPTIONS_REQUEST,
+  FETCH_ACCOUNT_ADMIN_REQUEST
 } from './actionTypes';
 import { fetchUser } from '../../services/userAPI';
 import { AppState } from '../rootReducer';
@@ -198,6 +200,22 @@ function* fetchAccountOptions(action: IFetchAccountOptionsRequest) {
   }
 }
 
+function* fetchAccountAdmins({ data, successCb, failureCb }: IFetchAccountAdminRequest): SagaIterator {
+  try {
+    const {
+      data: { data: admins, total }
+    } = yield call(accountService.fetchAccountAdmins, data);
+    const payload = { admins, total };
+    successCb?.(payload);
+    yield put(accountActions.fetchAccountAdminsSuccess(payload));
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(accountActions.fetchAccountAdminsFailure(e));
+    }
+  }
+}
+
 /*
   Starts worker saga on latest dispatched specific action.
 */
@@ -212,6 +230,7 @@ function* accountSaga() {
   yield all([takeLatest(DELETE_ACCOUNT_ADMIN_REQUEST, removeAccountAdmin)]);
   yield all([takeLatest(DEACTIVATE_ACCOUNT_REQUEST, deactivateAccount)]);
   yield all([takeLatest(FETCH_ACCOUNT_OPTIONS_REQUEST, fetchAccountOptions)]);
+  yield all([takeLatest(FETCH_ACCOUNT_ADMIN_REQUEST, fetchAccountAdmins)]);
 }
 
 export default accountSaga;

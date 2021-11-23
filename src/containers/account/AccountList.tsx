@@ -164,6 +164,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
     data.account.is_users_restricted = data.account.isRestrict === APPCONSTANTS.YES;
     data.account.max_no_of_users = data.account.is_users_restricted ? Number(data.account.max_no_of_users) : 0;
     data.account.tenant_id = tenantId;
+    data.account.country = sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
     delete data.account.users;
     dispatch(
       updateAccountDetail({
@@ -195,7 +196,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
       decactivateAccountReq({
         data: { tenant_id: accountInitialValues.tenant_id, reason, reason_details },
         successCb: () => {
-          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_DEACTIVATE_SUCCESS);
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_DEACTIVATE_SUCCESS);
           props.history.push(
             PROTECTED_ROUTES.accountByRegion
               .replace(':regionId', sessionStorageServices.getItem(APPCONSTANTS.FORM_ID))
@@ -203,7 +204,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
           );
         },
         failureCb: () => {
-          toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_DEACTIVATE_FAIL);
+          toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_DEACTIVATE_FAIL);
         }
       })
     );

@@ -10,6 +10,7 @@ const getAccountOptionsLoading = (state: AppState) => state.account.loadingOptio
 const getAccountsCount = (state: AppState) => state.account.total;
 const getAccountDashboardList = (state: AppState) => state.account.dashboardList;
 const getLoadMore = (state: AppState) => state.account.loadingMore;
+const getAccountAdmins = (state: AppState) => state.account.admins;
 
 export const accountsLoadingSelector = createSelector(getLoading, (loading) => loading);
 
@@ -29,3 +30,4 @@ export const accountOptionsLoadingSelector = createSelector(
   getAccountOptionsLoading,
   (accountOptionsLoading) => accountOptionsLoading
 );
+export const getAccountAdminSelector = createSelector(getAccountAdmins, (admins) => admins);

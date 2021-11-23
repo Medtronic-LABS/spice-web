@@ -1,5 +1,11 @@
 import axios from 'axios';
-import { IAccountPayload, IAccountInfo, IAccountAdmin, IAccountDeactivate } from '../store/account/types';
+import {
+  IAccountPayload,
+  IAccountInfo,
+  IAccountAdmin,
+  IAccountDeactivate,
+  IFetchAccounts
+} from '../store/account/types';
 
 export const fetchAccounts = (
   tenantId: string,
@@ -94,5 +100,17 @@ export const fetchAccountOptions = (regionTenantId: string) =>
     data: {
       tenant_id: regionTenantId,
       is_paginated: false
+    }
+  });
+
+export const fetchAccountAdmins = (data: IFetchAccounts) =>
+  axios({
+    method: 'POST',
+    url: '/accounts/admin-users',
+    data: {
+      ...data,
+      tenant_id: data.tenantId,
+      is_active: data.isActive,
+      ...(data.search ? { searchName: data.search } : {})
     }
   });

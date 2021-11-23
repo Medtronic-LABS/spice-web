@@ -82,7 +82,7 @@ const ModalForm = React.memo(
                       >
                         {cancelText}
                       </button>
-                      <button type='submit' className={`btn ${isDeactivateModal ? 'danger-btn' : 'primary-btn'}`}>
+                      <button type='submit' className='btn primary-btn'>
                         {submitText}
                       </button>
                     </div>

@@ -8,7 +8,6 @@ import { Dispatch } from 'redux';
 import { connect } from 'react-redux';
 
 import AccountForm from './AccountForm';
-import { IAccountAdminFormValues } from './AccountAdminForm';
 import FormContainer from '../../components/formContainer/FormContainer';
 import APPCONSTANTS from '../../constants/appConstants';
 import ERRORS from '../../constants/error';
@@ -23,7 +22,7 @@ import AccountAdminFormIcon from '../../assets/images/avatar-o.svg';
 
 import styles from './CreateAccount.module.scss';
 import Loader from '../../components/loader/Loader';
-import UserForm from '../../components/userForm/UserForm';
+import UserForm, { IUserFormValues } from '../../components/userForm/UserForm';
 
 export interface IAccountFormValues {
   account: {
@@ -34,7 +33,7 @@ export interface IAccountFormValues {
     max_no_of_users: number;
     workflow: string[];
   };
-  accountAdmins: IAccountAdminFormValues[];
+  users: IUserFormValues[];
 }
 
 interface IRouteProps {
@@ -150,7 +149,7 @@ class CreateAccount extends React.PureComponent<Props> {
    * Handler for form submition action
    * @param values
    */
-  private onSubmit = ({ account, accountAdmins }: IAccountFormValues) => {
+  private onSubmit = ({ account, users }: IAccountFormValues) => {
     const { regionId, tenantId } = this.props.match.params;
 
     const data = {
@@ -163,15 +162,15 @@ class CreateAccount extends React.PureComponent<Props> {
       country: regionId,
       parent_organization_id: tenantId,
       tenant_id: tenantId,
-      users: accountAdmins.map((accountAdmin) => ({
-        first_name: accountAdmin.first_name,
-        last_name: accountAdmin.last_name,
-        username: accountAdmin.email,
-        email: accountAdmin.email,
-        phone_number: accountAdmin.phone_number,
-        timezone: accountAdmin.timezone._id,
-        address: accountAdmin.address,
-        gender: accountAdmin.gender,
+      users: users.map((user) => ({
+        first_name: user.first_name,
+        last_name: user.last_name,
+        username: user.email,
+        email: user.email,
+        phone_number: user.phone_number,
+        timezone: user.timezone._id,
+        address: user.address,
+        gender: user.gender,
         country: regionId
       }))
     };

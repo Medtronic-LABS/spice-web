@@ -6,12 +6,12 @@ import styles from './DetailCard.module.scss';
 
 interface IDetailCardProps {
   header: string;
-  buttonLabel: string;
+  buttonLabel?: string;
   isEdit?: boolean;
   children: React.ReactElement;
   onSearch?: (searchStr: string) => void;
   isSearch?: boolean;
-  onButtonClick: () => void;
+  onButtonClick?: () => void;
   className?: string;
 }
 
@@ -36,11 +36,13 @@ const DetailCard = ({
         <span className={styles.headerLabel}>{header}</span>
         <div className='d-flex'>
           {isSearch && onSearch && (
-            <div className='me-1'>
+            <div className={`${buttonLabel && onButtonClick ? 'me-1' : ''}`}>
               <Searchbar onSearch={onSearch} />
             </div>
           )}
-          <IconButton label={buttonLabel} isEdit={isEdit} handleClick={onButtonClick} />
+          {buttonLabel && onButtonClick ? (
+            <IconButton label={buttonLabel} isEdit={isEdit} handleClick={onButtonClick} />
+          ) : null}
         </div>
       </div>
       <div className='card-body p-0'>{children}</div>

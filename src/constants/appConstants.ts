@@ -160,7 +160,9 @@ const APPCONSTANTS = {
   SUPER_ADMIN_UPDATE_TITLE: 'Update Super Admin',
   SUPER_ADMIN_UPDATE_SUCCESS: 'Super admin updated successfully.',
   SUPER_ADMIN_UPDATE_FAIL: 'Unable to update super admin. Please try after sometime.',
-  SUPER_ADMIN_FETCH_FAIL: 'Unable to fetch super admin. Please try after sometime.'
+  SUPER_ADMIN_FETCH_FAIL: 'Unable to fetch super admin. Please try after sometime.',
+  ACCOUNT_DEACTIVATE_SUCCESS: 'Account deactivated successfully.',
+  ACCOUNT_DEACTIVATE_FAIL: 'Unable to deactivate the account. Please try after sometime.'
 };
 
 export default APPCONSTANTS;
