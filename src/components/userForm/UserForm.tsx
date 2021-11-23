@@ -47,7 +47,7 @@ export interface IUserFormValues {
 interface IUserFormProps {
   form: FormApi<any>;
   initialEditValue?: any;
-  isAddMore?: boolean;
+  disableOptions?: boolean;
   isEdit?: boolean;
 }
 
@@ -56,7 +56,7 @@ interface IUserFormProps {
  * @param param0
  * @returns {React.ReactElement}
  */
-const UserForm = ({ form, initialEditValue, isAddMore, isEdit }: IUserFormProps): React.ReactElement => {
+const UserForm = ({ form, initialEditValue, disableOptions = false, isEdit }: IUserFormProps): React.ReactElement => {
   const formName = 'users';
   const dispatch = useDispatch();
   const initialValue = useMemo<Array<Partial<IAdminsFormValues>>>(
@@ -229,9 +229,9 @@ const UserForm = ({ form, initialEditValue, isAddMore, isEdit }: IUserFormProps)
                       )}
                     />
                   </div>
-                  {isAddMore ? null : (
+                  {!disableOptions && (
                     <div className={`col-12 d-flex justify-content-between mt-dot5 ${isLastChild ? '' : 'mb-2'}`}>
-                      {isLastChild ? (
+                      {isLastChild && (
                         <div
                           className='theme-text lh-1dot25 pointer d-flex align-items-center'
                           onClick={() => fields.push({ ...initialValue[0] })}
@@ -239,13 +239,13 @@ const UserForm = ({ form, initialEditValue, isAddMore, isEdit }: IUserFormProps)
                           <img className='me-dot5' src={PlusIcon} alt='' />
                           Add Another Admin
                         </div>
-                      ) : null}
-                      {(fields?.length || 0) > 1 ? (
+                      )}
+                      {Number(fields?.length) > 1 && (
                         <div className='danger-text lh-1dot25 pointer' onClick={() => fields.remove(index)}>
                           <img className='me-dot5' src={BinIcon} alt='' />
                           Remove Admin
                         </div>
-                      ) : null}
+                      )}
                       <div className='theme-text lh-1dot25 pointer' onClick={() => resetAdminForm(fields, index)}>
                         <img className='me-dot5' src={ResetIcon} alt='' />
                         Reset Fields
@@ -253,7 +253,7 @@ const UserForm = ({ form, initialEditValue, isAddMore, isEdit }: IUserFormProps)
                     </div>
                   )}
                 </div>
-                {isLastChild ? null : <div className={styles.divider} />}
+                {!isLastChild && <div className={styles.divider} />}
               </span>
             );
           })

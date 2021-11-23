@@ -166,7 +166,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
   };
 
   const editModalRender = (form: any) => {
-    return <UserForm form={form} initialEditValue={accountAdminInitialValues} isAddMore={true} isEdit={true} />;
+    return <UserForm form={form} initialEditValue={accountAdminInitialValues} disableOptions={true} isEdit={true} />;
   };
 
   return (

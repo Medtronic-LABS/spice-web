@@ -7,7 +7,7 @@ import arrayMutators from 'final-form-arrays';
 import { connect } from 'react-redux';
 import { Dispatch } from 'redux';
 
-import OperatingUnitForm from './OperatingUnitForm';
+import OperatingUnitForm from '../../components/operatingUnitForm/OperatingUnitForm';
 import FormContainer from '../../components/formContainer/FormContainer';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import { AppState } from '../../store/rootReducer';
@@ -17,7 +17,7 @@ import OuAdminFormIcon from '../../assets/images/avatar-o.svg';
 import Loader from '../../components/loader/Loader';
 import UserForm, { IUserFormValues } from '../../components/userForm/UserForm';
 import { createOperatingUnitRequest } from '../../store/operatingUnit/actions';
-import { ICreateOperatingUnitRequestPayload } from '../../store/operatingUnit/types';
+import { ICreateOperatingUnitRequest } from '../../store/operatingUnit/types';
 import toastCenter from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
 import ERRORS from '../../constants/error';
@@ -48,7 +48,7 @@ interface IStateProps {
 }
 
 interface IDispatchProps {
-  createOperatingUnit: (data: ICreateOperatingUnitRequestPayload) => void;
+  createOperatingUnit: (data: Omit<ICreateOperatingUnitRequest, 'type'>) => void;
 }
 
 type Props = IStateProps & IDispatchProps & IRouteProps & RouteComponentProps<any, any>;
@@ -87,7 +87,7 @@ class CreateOperatingUnit extends React.Component<Props> {
                     <div className='row g-1dot25'>
                       <div className='col-lg-6 col-12'>
                         <FormContainer label='Basic Details' icon={OuFormIcon}>
-                          <OperatingUnitForm />
+                          <OperatingUnitForm nestingKey='operatingUnit' />
                         </FormContainer>
                       </div>
                       <div className='col-lg-6 col-12'>
@@ -177,8 +177,7 @@ class CreateOperatingUnit extends React.Component<Props> {
         ...operatingUnit,
         users: users.map((user) => ({
           ...user,
-          username: user.email,
-          timezone: user.timezone?._id
+          username: user.email
         })),
         county: countryId,
         accounts: account?._id || accountId,
@@ -189,7 +188,7 @@ class CreateOperatingUnit extends React.Component<Props> {
         this.navigateBack();
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OU_CREATION_SUCCESS);
       },
-      failureCb: (e) => {
+      failureCb: (e: Error) => {
         if (e.message === ERRORS.NETWORK_ERROR.message) {
           toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
         } else {
@@ -207,7 +206,7 @@ const mapStateToProps = (state: AppState): IStateProps => ({
 });
 
 const mapDispatchToProps = (dispatch: Dispatch): IDispatchProps => ({
-  createOperatingUnit: (data: ICreateOperatingUnitRequestPayload) => dispatch(createOperatingUnitRequest(data))
+  createOperatingUnit: (data: Omit<ICreateOperatingUnitRequest, 'type'>) => dispatch(createOperatingUnitRequest(data))
 });
 
 export default connect(mapStateToProps, mapDispatchToProps)(CreateOperatingUnit);

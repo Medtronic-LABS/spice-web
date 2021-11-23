@@ -1,9 +1,11 @@
 import ReactDOM from 'react-dom';
 import { Form } from 'react-final-form';
 import React from 'react';
+import { FormApi } from 'final-form';
+
+import close from '../../assets/images/close.svg';
 
 import styles from './ModalForm.module.scss';
-import close from '../../assets/images/close.svg';
 
 interface IModalProps {
   title: string;
@@ -15,7 +17,7 @@ interface IModalProps {
   deactivateLabel?: string;
   handleFormSubmit: (values?: any) => void;
   handleDeactivate?: () => void;
-  render?: (form?: object) => React.ReactElement;
+  render?: (form?: FormApi<any>) => React.ReactElement;
   mutators?: object;
   initialValues?: object;
   size?: 'modal-md' | 'modal-lg';

@@ -26,6 +26,7 @@ export interface IUserState {
   user: IUser;
   error: string | null;
   loading: boolean;
+  initializing: boolean;
   isPasswordSet: boolean;
   email: string;
   timezoneList: ITimezone[];
@@ -214,6 +215,21 @@ export interface IGetUserByEmailFail {
   type: typeof USER_TYPES.FETCH_USER_BY_EMAIL_FAIL;
 }
 
+export interface IFetchUserByIdRequest {
+  type: typeof USER_TYPES.FETCH_USER_BY_ID_REQUEST;
+  payload: { tenant_id: string; _id: string };
+  successCb?: (payload: IUser) => void;
+  failureCb?: (e: Error) => void;
+}
+
+export interface IFetchUserByIdSuccess {
+  type: typeof USER_TYPES.FETCH_USER_BY_ID_SUCCESS;
+}
+
+export interface IFetchUserByIdFailure {
+  type: typeof USER_TYPES.FETCH_USER_BY_ID_FAILURE;
+}
+
 export type UserActions =
   | ILoginRequest
   | ILoginSuccess
@@ -247,4 +263,7 @@ export type UserActions =
   | IFetchDefaultRole
   | IGetUserByEmail
   | IGetUserByEmailSuccess
-  | IGetUserByEmailFail;
+  | IGetUserByEmailFail
+  | IFetchUserByIdRequest
+  | IFetchUserByIdSuccess
+  | IFetchUserByIdFailure;

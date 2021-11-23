@@ -7,7 +7,12 @@ import {
   IFetchOUDashboardListRequest,
   IFetchOperatingUnitDetailReq,
   IFetchOperatingUnitListRequest,
-  ICreateOperatingUnitRequest
+  ICreateOperatingUnitRequest,
+  IUpdateOperatingUnitRequest,
+  IUpdateOperatingUnitAdminRequest,
+  IOperatingUnitAdmin,
+  IDeleteOperatingUnitAdminRequest,
+  IFetchOperatingUnitByIdRequest
 } from './types';
 import * as ACTION_TYPES from './actionTypes';
 import { AppState } from '../rootReducer';
@@ -51,8 +56,25 @@ function* fetchOperatingUnitDetail(action: IFetchOperatingUnitDetailReq): SagaIt
       });
       yield put(operatinUnitActions.searchUserSuccess(userResponse));
     } else {
-      const { data } = yield call(operatingUnitAPI.getOperatingUnitDetails, { tenant_id: tenantId, _id });
-      yield put(operatinUnitActions.fetchOperatingUnitDetailSuccess(data));
+      const {
+        data: { users: operatingUnitAdmins, ...operatingUnitDetail }
+      } = yield call(operatingUnitAPI.getOperatingUnitDetails, { tenant_id: tenantId, _id });
+      yield put(
+        operatinUnitActions.fetchOperatingUnitDetailSuccess({
+          operatingUnitDetail: {
+            ...operatingUnitDetail,
+            county: {
+              _id: operatingUnitDetail.county?._id || operatingUnitDetail.county,
+              name: operatingUnitDetail.county?.name
+            },
+            accounts: {
+              _id: operatingUnitDetail.accounts?._id || operatingUnitDetail.accounts,
+              name: operatingUnitDetail.accounts?.name
+            }
+          },
+          operatingUnitAdmins
+        })
+      );
     }
   } catch (e) {
     if (e instanceof Error) {
@@ -97,15 +119,115 @@ function* createOperatingUnit(action: ICreateOperatingUnitRequest) {
   }
 }
 
+function* updateOperatingUnit(action: IUpdateOperatingUnitRequest) {
+  try {
+    const { payload } = action;
+    yield call(operatingUnitAPI.updateOperatingUnit, payload);
+    yield delay(Number(process.env.REACT_APP_ORG_SUCCESS_DELAY_TIME) || 0);
+    action.successCb?.();
+    let newOuDetail;
+    if (action.isSuccessPayloadNeeded) {
+      newOuDetail = {
+        name: payload.name,
+        email: payload.email,
+        address: payload.address,
+        manager_name: payload.manager_name,
+        manager_phone_number: payload.manager_phone_number
+      };
+    }
+    yield put(operatinUnitActions.updateOperatingUnitSuccess(newOuDetail));
+  } catch (e) {
+    if (e instanceof Error) {
+      action.failureCb?.(e);
+    }
+    yield put(operatinUnitActions.updateOperatingUnitFailure());
+  }
+}
+
+function* updateOperatingUnitAdmin(action: IUpdateOperatingUnitAdminRequest) {
+  try {
+    yield call(operatingUnitAPI.updateOperatingUnitAdmin, {
+      ...action.payload,
+      timezone: action.payload.timezone?._id
+    });
+    action.successCb?.();
+    const ouAdmins: IOperatingUnitAdmin[] = yield select((state: AppState) => state.operatingUnit.admins);
+    yield put(
+      operatinUnitActions.updateOperatingUnitAdminSuccess(
+        ouAdmins.map((ouAdmin) =>
+          ouAdmin._id === action.payload._id
+            ? {
+                ...ouAdmin,
+                ...action.payload
+              }
+            : ouAdmin
+        )
+      )
+    );
+  } catch (e) {
+    if (e instanceof Error) {
+      action.failureCb?.(e);
+    }
+    yield put(operatinUnitActions.updateOperatingUnitAdminFailure());
+  }
+}
+
+function* createOperatingUnitAdmin(action: IUpdateOperatingUnitAdminRequest) {
+  try {
+    yield call(operatingUnitAPI.createOperatingUnitAdmin, {
+      ...action.payload,
+      timezone: action.payload.timezone?._id
+    });
+    action.successCb?.();
+    yield put(operatinUnitActions.createOperatingUnitAdminSuccess());
+  } catch (e) {
+    if (e instanceof Error) {
+      action.failureCb?.(e);
+    }
+    yield put(operatinUnitActions.createOperatingUnitAdminFailure());
+  }
+}
+
+function* deleteOperatingUnitAdmin(action: IDeleteOperatingUnitAdminRequest) {
+  try {
+    yield call(operatingUnitAPI.deleteOperatingUnitAdmin, action.payload);
+    action.successCb?.();
+    yield put(operatinUnitActions.deleteOperatingUnitAdminSuccess());
+  } catch (e) {
+    if (e instanceof Error) {
+      action.failureCb?.(e);
+    }
+    yield put(operatinUnitActions.deleteOperatingUnitAdminFailure());
+  }
+}
+
+function* fetchOperatingUnitById(action: IFetchOperatingUnitByIdRequest) {
+  try {
+    const { data } = yield call(operatingUnitAPI.fetchOperatingUnitById, action.payload);
+    action.successCb?.({ ...data, county: { _id: data.county?._id || data.county } });
+    yield put(operatinUnitActions.fetchOperatingUnitByIdSuccess());
+  } catch (e) {
+    if (e instanceof Error) {
+      action.failureCb?.(e);
+    }
+    yield put(operatinUnitActions.fetchOperatingUnitByIdFailure());
+  }
+}
+
 /*
   Starts worker saga on latest dispatched specific action.
   Allows concurrent increments.
 */
-function* regionSaga() {
+function* operatingUnitSaga() {
   yield all([takeLatest(ACTION_TYPES.FETCH_OPERATING_UNIT_DASHBOARD_LIST_REQUEST, fetchOperatingUnitDashboardList)]);
   yield all([takeLatest(ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_REQUEST, fetchOperatingUnitDetail)]);
   yield all([takeLatest(ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_REQUEST, fetchOperatingUnitList)]);
   yield all([takeLatest(ACTION_TYPES.CREATE_OPERATING_UNIT_REQUEST, createOperatingUnit)]);
+  yield all([takeLatest(ACTION_TYPES.UPDATE_OPERATING_UNIT_REQUEST, updateOperatingUnit)]);
+  yield all([takeLatest(ACTION_TYPES.UPDATE_OPERATING_UNIT_ADMIN_REQUEST, updateOperatingUnitAdmin)]);
+  yield all([takeLatest(ACTION_TYPES.CREATE_OPERATING_UNIT_ADMIN_REQUEST, createOperatingUnitAdmin)]);
+  yield all([takeLatest(ACTION_TYPES.DELETE_OPERATING_UNIT_ADMIN_REQUEST, deleteOperatingUnitAdmin)]);
+  yield all([takeLatest(ACTION_TYPES.FETCH_OPERATING_UNIT_BY_ID_REQUEST, fetchOperatingUnitById)]);
 }
 
-export default regionSaga;
+export default operatingUnitSaga;

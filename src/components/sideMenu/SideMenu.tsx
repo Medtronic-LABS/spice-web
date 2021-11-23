@@ -92,8 +92,7 @@ const accountRoutes = [
   },
   {
     label: 'Operating Unit/s',
-    route: PROTECTED_ROUTES.ouByAccount,
-    disabled: true
+    route: PROTECTED_ROUTES.ouByAccount
   },
   {
     label: 'OU Admin/s',

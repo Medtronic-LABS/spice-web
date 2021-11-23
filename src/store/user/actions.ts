@@ -23,7 +23,10 @@ import {
   ILoginRequestPayload,
   IFetchTimezoneListSuccessPayload,
   IUser,
-  IRole
+  IRole,
+  IFetchUserByIdRequest,
+  IFetchUserByIdSuccess,
+  IFetchUserByIdFailure
 } from './types';
 
 export const loginRequest = ({
@@ -203,4 +206,23 @@ export const fetchUserByEmailSuccess = (user: IUser) => ({
 
 export const fetchUserByEmailFail = () => ({
   type: USER_TYPES.FETCH_USER_BY_EMAIL_FAIL
+});
+
+export const fetchUserByIdReq = ({
+  payload,
+  successCb,
+  failureCb
+}: Omit<IFetchUserByIdRequest, 'type'>): IFetchUserByIdRequest => ({
+  type: USER_TYPES.FETCH_USER_BY_ID_REQUEST,
+  payload,
+  successCb,
+  failureCb
+});
+
+export const fetchUserByIdSuccess = (): IFetchUserByIdSuccess => ({
+  type: USER_TYPES.FETCH_USER_BY_ID_SUCCESS
+});
+
+export const fetchUserByIdFailure = (): IFetchUserByIdFailure => ({
+  type: USER_TYPES.FETCH_USER_BY_ID_FAILURE
 });

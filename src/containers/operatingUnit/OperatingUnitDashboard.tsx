@@ -93,7 +93,7 @@ const OperatingUnitDashboard = () => {
     () =>
       operatingUnitDashboardList.map(({ siteCount, groupCount, name, id, formDataId }: IOperatingUnitSummary) => ({
         title: name,
-        detailRoute: PROTECTED_ROUTES.ouSummary.replace(':ouId', id).replace(':tenantId', formDataId),
+        detailRoute: PROTECTED_ROUTES.ouSummary.replace(':ouId', formDataId).replace(':tenantId', id),
         data: [
           {
             type: 'number',

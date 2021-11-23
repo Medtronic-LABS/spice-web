@@ -16,6 +16,8 @@ export interface IOperatingUnitSummary {
 }
 
 export interface IOperatingUnitList {
+  _id: string;
+  tenant_id: string;
   name: string;
   email: string;
   address: string;
@@ -28,6 +30,7 @@ export interface IOperatingUnitState {
   operatingUnitList: IOperatingUnitList[];
   listTotal: number;
   operatingUnitDetail: IOperatingUnitDetail;
+  admins: IOperatingUnitAdmin[];
   operatingUnitDashboardList: IOperatingUnitSummary[];
   total: number;
   error?: string | null | Error;
@@ -37,28 +40,27 @@ export interface IOperatingUnitState {
 
 export interface IOperatingUnitAdmin {
   _id: string;
+  tenant_id: string;
   first_name: string;
   last_name: string;
   email: string;
   gender: string;
   country_code: string;
-  phone_number: number;
+  phone_number: string;
   username: string;
-  timezone: ITimezone | string;
+  timezone: ITimezone;
   country?: string;
+  address?: string;
 }
 
 export interface IOperatingUnitDetail {
   _id: string;
-  users: IOperatingUnitAdmin[];
   name: string;
   email: string;
-  country: string;
   tenant_id: string;
   manager_phone_number?: string;
   manager_name?: string;
   address: string;
-  pincode: string;
   accounts: { _id: string; name: string };
   county: { _id: string; name: string };
 }
@@ -69,32 +71,33 @@ export interface IFetchOUDashboardListSuccessPayload {
   isLoadMore?: boolean;
 }
 
+export interface IOpeatingUnitAdminFormvalue {
+  _id?: string;
+  email: string;
+  username: string;
+  first_name: string;
+  last_name: string;
+  phone_number: string;
+  timezone: ITimezone;
+  address?: string;
+  gender: string;
+  tenant_id?: string;
+}
+
+export type IOuAdminApiData = Omit<IOpeatingUnitAdminFormvalue, 'timezone'> & { timezone: string };
+
 export interface IOperatingUnitFormData {
+  _id?: string;
   name: string;
   email: string;
   address: string;
-  manager_name: string;
-  manager_phone_number: string;
+  manager_name?: string;
+  manager_phone_number?: string;
   accounts: string;
   parent_organization_id: string;
   tenant_id: string;
   county: string;
-  users: Array<{
-    email: string;
-    username: string;
-    first_name: string;
-    last_name: string;
-    phone_number: string;
-    timezone: string;
-    address: string;
-    gender: string;
-  }>;
-}
-
-export interface ICreateOperatingUnitRequestPayload {
-  payload: IOperatingUnitFormData;
-  successCb?: () => void;
-  failureCb?: (e: Error) => void;
+  users: IOpeatingUnitAdminFormvalue[];
 }
 
 export interface IFetchOUDashboardListRequest {
@@ -129,17 +132,22 @@ export interface IFetchOperatingUnitDetailReq {
   payload: IFetchOperatingUnitDetailReqPayload;
 }
 
-export interface IFetchOperaingUnitDetailSuccess {
-  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_SUCCESS;
-  payload: IOperatingUnitDetail;
+export interface IFetchOperatingUnitDetailSuccessPayload {
+  operatingUnitDetail: IOperatingUnitDetail;
+  operatingUnitAdmins: IOperatingUnitAdmin[];
 }
-export interface IFetchOperaingUnitDetailFail {
+
+export interface IFetchOperatingUnitDetailSuccess {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_SUCCESS;
+  payload: IFetchOperatingUnitDetailSuccessPayload;
+}
+export interface IFetchOperatingUnitDetailFail {
   type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_FAILURE;
   error: Error;
 }
 
 export interface ISearchOperatingUnitAdminSuccess {
-  type: typeof ACTION_TYPES.SEACRH_OPERATING_UNIT_USER_SUCCESS;
+  type: typeof ACTION_TYPES.SEARCH_OPERATING_UNIT_USER_SUCCESS;
   payload: IOperatingUnitAdmin[];
 }
 
@@ -182,17 +190,110 @@ export interface ICreateOperatingUnitFailure {
   type: typeof ACTION_TYPES.CREATE_OPERATING_UNIT_FAILURE;
 }
 
+export interface IUpdateOperatingUnitRequest {
+  type: typeof ACTION_TYPES.UPDATE_OPERATING_UNIT_REQUEST;
+  payload: Omit<IOperatingUnitFormData, 'users'>;
+  isSuccessPayloadNeeded?: boolean;
+  successCb?: () => void;
+  failureCb?: (e: Error) => void;
+}
+
+export interface IUpdateOperatingUnitSuccess {
+  type: typeof ACTION_TYPES.UPDATE_OPERATING_UNIT_SUCCESS;
+  payload?: Partial<IOperatingUnitDetail>;
+}
+
+export interface IUpdateOperatingUnitFailure {
+  type: typeof ACTION_TYPES.UPDATE_OPERATING_UNIT_FAILURE;
+}
+
+export interface ICreateOperatingUnitAdminRequest {
+  type: typeof ACTION_TYPES.CREATE_OPERATING_UNIT_ADMIN_REQUEST;
+  payload: IOpeatingUnitAdminFormvalue;
+  successCb?: () => void;
+  failureCb?: (e: Error) => void;
+}
+
+export interface ICreateOperatingUnitAdminSuccess {
+  type: typeof ACTION_TYPES.CREATE_OPERATING_UNIT_ADMIN_SUCCESS;
+}
+
+export interface ICreateOperatingUnitAdminFailure {
+  type: typeof ACTION_TYPES.CREATE_OPERATING_UNIT_ADMIN_FAILURE;
+}
+
+export interface IUpdateOperatingUnitAdminRequest {
+  type: typeof ACTION_TYPES.UPDATE_OPERATING_UNIT_ADMIN_REQUEST;
+  payload: IOpeatingUnitAdminFormvalue;
+  successCb?: () => void;
+  failureCb?: (e: Error) => void;
+}
+
+export interface IUpdateOperatingUnitAdminSuccess {
+  type: typeof ACTION_TYPES.UPDATE_OPERATING_UNIT_ADMIN_SUCCESS;
+  payload: IOperatingUnitAdmin[];
+}
+
+export interface IUpdateOperatingUnitAdminFailure {
+  type: typeof ACTION_TYPES.UPDATE_OPERATING_UNIT_ADMIN_FAILURE;
+}
+
+export interface IDeleteOperatingUnitAdminRequest {
+  type: typeof ACTION_TYPES.DELETE_OPERATING_UNIT_ADMIN_REQUEST;
+  payload: { tenant_id: string; _id: string };
+  successCb?: () => void;
+  failureCb?: (e: Error) => void;
+}
+
+export interface IDeleteOperatingUnitAdminSuccess {
+  type: typeof ACTION_TYPES.DELETE_OPERATING_UNIT_ADMIN_SUCCESS;
+}
+
+export interface IDeleteOperatingUnitAdminFailure {
+  type: typeof ACTION_TYPES.DELETE_OPERATING_UNIT_ADMIN_FAILURE;
+}
+
+export interface IFetchOperatingUnitByIdRequest {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_BY_ID_REQUEST;
+  payload: { tenant_id: string; _id: string };
+  successCb?: (payload: IOperatingUnitDetail) => void;
+  failureCb?: (e: Error) => void;
+}
+
+export interface IFetchOperatingUnitByIdSuccess {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_BY_ID_SUCCESS;
+}
+
+export interface IFetchOperatingUnitByIdFailure {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_BY_ID_FAILURE;
+}
+
 export type OperatingUnitActions =
   | IFetchOUDashboardListRequest
   | IFetchOUDashboardListSuccess
   | IFetchOUDashboardListFailure
   | IFetchOperatingUnitDetailReq
-  | IFetchOperaingUnitDetailSuccess
-  | IFetchOperaingUnitDetailFail
+  | IFetchOperatingUnitDetailSuccess
+  | IFetchOperatingUnitDetailFail
   | ISearchOperatingUnitAdminSuccess
   | IFetchOperatingUnitListRequest
   | IFetchOperatingUnitListSuccess
   | IFetchOperatingUnitListFailure
   | ICreateOperatingUnitRequest
   | ICreateOperatingUnitSuccess
-  | ICreateOperatingUnitFailure;
+  | ICreateOperatingUnitFailure
+  | IUpdateOperatingUnitRequest
+  | IUpdateOperatingUnitSuccess
+  | IUpdateOperatingUnitFailure
+  | ICreateOperatingUnitAdminRequest
+  | ICreateOperatingUnitAdminSuccess
+  | ICreateOperatingUnitAdminFailure
+  | IUpdateOperatingUnitAdminRequest
+  | IUpdateOperatingUnitAdminSuccess
+  | IUpdateOperatingUnitAdminFailure
+  | IDeleteOperatingUnitAdminRequest
+  | IDeleteOperatingUnitAdminSuccess
+  | IDeleteOperatingUnitAdminFailure
+  | IFetchOperatingUnitByIdRequest
+  | IFetchOperatingUnitByIdSuccess
+  | IFetchOperatingUnitByIdFailure;

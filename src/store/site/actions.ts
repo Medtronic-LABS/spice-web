@@ -95,7 +95,7 @@ export const fetchSiteCountyDropdownFailure = (error: Error): IFetchCountyDropdo
   error
 });
 
-export const fetchSiteOperaingUnitDropdownRequest = ({
+export const fetchSiteOperatingUnitDropdownRequest = ({
   tenantId
 }: {
   tenantId: string;
@@ -104,14 +104,14 @@ export const fetchSiteOperaingUnitDropdownRequest = ({
   tenantId
 });
 
-export const fetchSiteOperaingUnitDropdownSuccess = (
+export const fetchSiteOperatingUnitDropdownSuccess = (
   payload: IFetchOperatingUnitDropdownSuccessPayload
 ): IFetchOperatingUnitDropdownSuccess => ({
   type: SITE_LIST_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_SUCCESS,
   payload
 });
 
-export const fetchSiteOperaingUnitDropdownFailure = (error: Error): IFetchOperatingUnitDropdownFailure => ({
+export const fetchSiteOperatingUnitDropdownFailure = (error: Error): IFetchOperatingUnitDropdownFailure => ({
   type: SITE_LIST_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_FAILURE,
   error
 });

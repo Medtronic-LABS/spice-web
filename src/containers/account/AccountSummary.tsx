@@ -390,7 +390,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
   };
   private editModalRender = (form: any) => {
     const { adminInitialValues, isAdd } = this.state;
-    return <UserForm form={form} initialEditValue={adminInitialValues} isAddMore={true} isEdit={!isAdd} />;
+    return <UserForm form={form} initialEditValue={adminInitialValues} disableOptions={true} isEdit={!isAdd} />;
   };
 
   /**

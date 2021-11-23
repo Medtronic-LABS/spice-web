@@ -19,10 +19,10 @@ import toastCenter from '../../utils/toastCenter';
 import HomeIcon from '../../assets/images/home.svg';
 import AccountFormIcon from '../../assets/images/info-grey.svg';
 import AccountAdminFormIcon from '../../assets/images/avatar-o.svg';
-
-import styles from './CreateAccount.module.scss';
 import Loader from '../../components/loader/Loader';
 import UserForm, { IUserFormValues } from '../../components/userForm/UserForm';
+
+import styles from './CreateAccount.module.scss';
 
 export interface IAccountFormValues {
   account: {
@@ -163,14 +163,9 @@ class CreateAccount extends React.PureComponent<Props> {
       parent_organization_id: tenantId,
       tenant_id: tenantId,
       users: users.map((user) => ({
-        first_name: user.first_name,
-        last_name: user.last_name,
+        ...user,
         username: user.email,
-        email: user.email,
-        phone_number: user.phone_number,
         timezone: user.timezone._id,
-        address: user.address,
-        gender: user.gender,
         country: regionId
       }))
     };

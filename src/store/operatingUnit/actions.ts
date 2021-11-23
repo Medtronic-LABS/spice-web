@@ -1,21 +1,36 @@
 import {
-  IFetchOperaingUnitDetailFail,
-  IFetchOperaingUnitDetailSuccess,
+  IFetchOperatingUnitDetailFail,
+  IFetchOperatingUnitDetailSuccess,
   IFetchOUDashboardListFailure,
   IFetchOUDashboardListRequest,
   IFetchOUDashboardListSuccess,
   IFetchOUDashboardListSuccessPayload,
   ICreateOperatingUnitRequest,
-  ICreateOperatingUnitRequestPayload,
   IFetchOperatingUnitDetailReq,
   IFetchOperatingUnitDetailReqPayload,
   IOperatingUnitAdmin,
-  IOperatingUnitDetail,
   ISearchOperatingUnitAdminSuccess,
   IFetchOperatingUnitListRequest,
   IFetchOperatingUnitListSuccess,
   IFetchOperatingUnitListFailure,
-  IFetchOperatingUnitListSuccessPayload
+  IFetchOperatingUnitListSuccessPayload,
+  IUpdateOperatingUnitSuccess,
+  IUpdateOperatingUnitFailure,
+  IUpdateOperatingUnitRequest,
+  IUpdateOperatingUnitAdminRequest,
+  IUpdateOperatingUnitAdminSuccess,
+  IUpdateOperatingUnitAdminFailure,
+  IFetchOperatingUnitDetailSuccessPayload,
+  IOperatingUnitDetail,
+  ICreateOperatingUnitAdminRequest,
+  ICreateOperatingUnitAdminSuccess,
+  ICreateOperatingUnitAdminFailure,
+  IDeleteOperatingUnitAdminRequest,
+  IDeleteOperatingUnitAdminSuccess,
+  IDeleteOperatingUnitAdminFailure,
+  IFetchOperatingUnitByIdFailure,
+  IFetchOperatingUnitByIdSuccess,
+  IFetchOperatingUnitByIdRequest
 } from './types';
 import * as ACTION_TYPES from './actionTypes';
 
@@ -26,14 +41,7 @@ export const fetchOUDashboardListRequest = ({
   search,
   successCb,
   failureCb
-}: {
-  skip: number;
-  limit: number | null;
-  isLoadMore?: boolean;
-  search?: string;
-  successCb?: (payload: IFetchOUDashboardListSuccessPayload) => void;
-  failureCb?: (error: Error) => void;
-}): IFetchOUDashboardListRequest => ({
+}: Omit<IFetchOUDashboardListRequest, 'type'>): IFetchOUDashboardListRequest => ({
   type: ACTION_TYPES.FETCH_OPERATING_UNIT_DASHBOARD_LIST_REQUEST,
   skip,
   limit,
@@ -62,18 +70,20 @@ export const fetchOperatingUnitDetail = (
   payload
 });
 
-export const fetchOperatingUnitDetailSuccess = (payload: IOperatingUnitDetail): IFetchOperaingUnitDetailSuccess => ({
+export const fetchOperatingUnitDetailSuccess = (
+  payload: IFetchOperatingUnitDetailSuccessPayload
+): IFetchOperatingUnitDetailSuccess => ({
   type: ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_SUCCESS,
   payload
 });
 
-export const fetchOperatingUnitDetailFail = (error: Error): IFetchOperaingUnitDetailFail => ({
+export const fetchOperatingUnitDetailFail = (error: Error): IFetchOperatingUnitDetailFail => ({
   type: ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_FAILURE,
   error
 });
 
 export const searchUserSuccess = (payload: IOperatingUnitAdmin[]): ISearchOperatingUnitAdminSuccess => ({
-  type: ACTION_TYPES.SEACRH_OPERATING_UNIT_USER_SUCCESS,
+  type: ACTION_TYPES.SEARCH_OPERATING_UNIT_USER_SUCCESS,
   payload
 });
 
@@ -114,7 +124,7 @@ export const createOperatingUnitRequest = ({
   payload,
   successCb,
   failureCb
-}: ICreateOperatingUnitRequestPayload): ICreateOperatingUnitRequest => ({
+}: Omit<ICreateOperatingUnitRequest, 'type'>): ICreateOperatingUnitRequest => ({
   type: ACTION_TYPES.CREATE_OPERATING_UNIT_REQUEST,
   payload,
   successCb,
@@ -127,4 +137,103 @@ export const createOperatingUnitSuccess = () => ({
 
 export const createOperatingUnitFailure = () => ({
   type: ACTION_TYPES.CREATE_OPERATING_UNIT_FAILURE
+});
+
+export const updateOperatingUnitReq = ({
+  payload,
+  isSuccessPayloadNeeded,
+  successCb,
+  failureCb
+}: Omit<IUpdateOperatingUnitRequest, 'type'>): IUpdateOperatingUnitRequest => ({
+  type: ACTION_TYPES.UPDATE_OPERATING_UNIT_REQUEST,
+  payload,
+  isSuccessPayloadNeeded,
+  successCb,
+  failureCb
+});
+
+export const updateOperatingUnitSuccess = (payload?: Partial<IOperatingUnitDetail>): IUpdateOperatingUnitSuccess => ({
+  type: ACTION_TYPES.UPDATE_OPERATING_UNIT_SUCCESS,
+  payload
+});
+
+export const updateOperatingUnitFailure = (): IUpdateOperatingUnitFailure => ({
+  type: ACTION_TYPES.UPDATE_OPERATING_UNIT_FAILURE
+});
+
+export const updateOperatingUnitAdminReq = ({
+  payload,
+  successCb,
+  failureCb
+}: Omit<IUpdateOperatingUnitAdminRequest, 'type'>): IUpdateOperatingUnitAdminRequest => ({
+  type: ACTION_TYPES.UPDATE_OPERATING_UNIT_ADMIN_REQUEST,
+  payload,
+  successCb,
+  failureCb
+});
+
+export const updateOperatingUnitAdminSuccess = (payload: IOperatingUnitAdmin[]): IUpdateOperatingUnitAdminSuccess => ({
+  type: ACTION_TYPES.UPDATE_OPERATING_UNIT_ADMIN_SUCCESS,
+  payload
+});
+
+export const updateOperatingUnitAdminFailure = (): IUpdateOperatingUnitAdminFailure => ({
+  type: ACTION_TYPES.UPDATE_OPERATING_UNIT_ADMIN_FAILURE
+});
+
+export const createOperatingUnitAdminReq = ({
+  payload,
+  successCb,
+  failureCb
+}: Omit<ICreateOperatingUnitAdminRequest, 'type'>): ICreateOperatingUnitAdminRequest => ({
+  type: ACTION_TYPES.CREATE_OPERATING_UNIT_ADMIN_REQUEST,
+  payload,
+  successCb,
+  failureCb
+});
+
+export const createOperatingUnitAdminSuccess = (): ICreateOperatingUnitAdminSuccess => ({
+  type: ACTION_TYPES.CREATE_OPERATING_UNIT_ADMIN_SUCCESS
+});
+
+export const createOperatingUnitAdminFailure = (): ICreateOperatingUnitAdminFailure => ({
+  type: ACTION_TYPES.CREATE_OPERATING_UNIT_ADMIN_FAILURE
+});
+
+export const deleteOperatingUnitAdminReq = ({
+  payload,
+  successCb,
+  failureCb
+}: Omit<IDeleteOperatingUnitAdminRequest, 'type'>): IDeleteOperatingUnitAdminRequest => ({
+  type: ACTION_TYPES.DELETE_OPERATING_UNIT_ADMIN_REQUEST,
+  payload,
+  successCb,
+  failureCb
+});
+
+export const deleteOperatingUnitAdminSuccess = (): IDeleteOperatingUnitAdminSuccess => ({
+  type: ACTION_TYPES.DELETE_OPERATING_UNIT_ADMIN_SUCCESS
+});
+
+export const deleteOperatingUnitAdminFailure = (): IDeleteOperatingUnitAdminFailure => ({
+  type: ACTION_TYPES.DELETE_OPERATING_UNIT_ADMIN_FAILURE
+});
+
+export const fetchOperatingUnitByIdReq = ({
+  payload,
+  successCb,
+  failureCb
+}: Omit<IFetchOperatingUnitByIdRequest, 'type'>): IFetchOperatingUnitByIdRequest => ({
+  type: ACTION_TYPES.FETCH_OPERATING_UNIT_BY_ID_REQUEST,
+  payload,
+  successCb,
+  failureCb
+});
+
+export const fetchOperatingUnitByIdSuccess = (): IFetchOperatingUnitByIdSuccess => ({
+  type: ACTION_TYPES.FETCH_OPERATING_UNIT_BY_ID_SUCCESS
+});
+
+export const fetchOperatingUnitByIdFailure = (): IFetchOperatingUnitByIdFailure => ({
+  type: ACTION_TYPES.FETCH_OPERATING_UNIT_BY_ID_FAILURE
 });

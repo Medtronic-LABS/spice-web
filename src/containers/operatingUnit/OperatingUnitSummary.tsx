@@ -1,13 +1,30 @@
-import { useCallback, useEffect, useState, useMemo } from 'react';
+import { useCallback, useEffect, useState, useMemo, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router';
+import { FormApi } from 'final-form';
+import arrayMutators from 'final-form-arrays';
+
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import Loader from '../../components/loader/Loader';
+import ModalForm from '../../components/modal/ModalForm';
+import {
+  createOperatingUnitAdminReq,
+  deleteOperatingUnitAdminReq,
+  fetchOperatingUnitDetail,
+  updateOperatingUnitAdminReq,
+  updateOperatingUnitReq
+} from '../../store/operatingUnit/actions';
+import {
+  getOperatingUnitDetailSelector,
+  getOuAdminsSelector,
+  operatingUnitLoadingSelector
+} from '../../store/operatingUnit/selectors';
+import { IOperatingUnitAdmin, IOperatingUnitDetail } from '../../store/operatingUnit/types';
+import OperatingUnitForm from '../../components/operatingUnitForm/OperatingUnitForm';
+import UserForm from '../../components/userForm/UserForm';
+import ERRORS from '../../constants/error';
 import APPCONSTANTS from '../../constants/appConstants';
-import { fetchOperatingUnitDetail } from '../../store/operatingUnit/actions';
-import { getOperatingUnitDetailSelector, operatingUnitLoadingSelector } from '../../store/operatingUnit/selectors';
-import { IOperatingUnitAdmin } from '../../store/operatingUnit/types';
 import toastCenter from '../../utils/toastCenter';
 
 import styles from './OperatingUnit.module.scss';
@@ -17,7 +34,153 @@ const OperatingUnitSummary = () => {
 
   const dispatch = useDispatch();
   const ouDetail = useSelector(getOperatingUnitDetailSelector);
+  const ouAdmins = useSelector(getOuAdminsSelector);
   const loading = useSelector(operatingUnitLoadingSelector);
+
+  // Edit Ou
+  const [showOuEditModal, setShowOuEditModal] = useState(false);
+  const openOuEditModal = useCallback(() => {
+    setShowOuEditModal(true);
+  }, []);
+  const handleOuEdit = ({
+    name,
+    address,
+    county,
+    accounts,
+    tenant_id,
+    _id,
+    email,
+    manager_name,
+    manager_phone_number
+  }: IOperatingUnitDetail) => {
+    dispatch(
+      updateOperatingUnitReq({
+        payload: {
+          name,
+          email,
+          address,
+          county: county?._id,
+          accounts: accounts?._id,
+          manager_name,
+          manager_phone_number,
+          parent_organization_id: tenant_id,
+          _id,
+          tenant_id
+        },
+        isSuccessPayloadNeeded: true,
+        successCb: () => {
+          setShowOuEditModal(false);
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_UPDATE_SUCCESS);
+        },
+        failureCb: (e: Error) => {
+          if (e.message === ERRORS.NETWORK_ERROR.message) {
+            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+          } else {
+            toastCenter.error(APPCONSTANTS.OOPS, e.message || APPCONSTANTS.OPERATING_UNIT_UPDATE_FAIL);
+          }
+        }
+      })
+    );
+  };
+
+  // Ou Admin Form
+  const [showOuAdminModal, setShowOuAdminModal] = useState(false);
+  const [isOuAdminEdit, setIsOuAdminEdit] = useState(false);
+  const ouAdminForEdit = useRef<{ users: IOperatingUnitAdmin[] }>({ users: [] });
+  const handleEditOuAdminClick = useCallback(
+    (ouAdmin: IOperatingUnitAdmin) => {
+      setIsOuAdminEdit(true);
+      ouAdminForEdit.current = { users: [ouAdmin] };
+      setShowOuAdminModal(true);
+    },
+    [ouAdminForEdit]
+  );
+  const handleAddOuAdminClick = useCallback(() => {
+    setIsOuAdminEdit(false);
+    ouAdminForEdit.current = { users: [] };
+    setShowOuAdminModal(true);
+  }, [ouAdminForEdit]);
+  const handleOuAdminEdit = ({
+    users: [{ first_name, last_name, phone_number, address, timezone, gender, email, tenant_id, _id }]
+  }: typeof ouAdminForEdit.current) => {
+    dispatch(
+      updateOperatingUnitAdminReq({
+        payload: {
+          first_name,
+          last_name,
+          timezone,
+          gender,
+          email,
+          username: email,
+          phone_number,
+          address,
+          tenant_id,
+          _id
+        },
+        successCb: () => {
+          setShowOuAdminModal(false);
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_UPDATE_SUCCESS);
+        },
+        failureCb: (e: Error) => {
+          if (e.message === ERRORS.NETWORK_ERROR.message) {
+            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+          } else {
+            toastCenter.error(APPCONSTANTS.OOPS, e.message || APPCONSTANTS.OPERATING_UNIT_ADMIN_UPDATE_FAIL);
+          }
+        }
+      })
+    );
+  };
+  const handleOuAdminCreate = ({
+    users: [{ first_name, last_name, phone_number, address, timezone, gender, email }]
+  }: typeof ouAdminForEdit.current) => {
+    dispatch(
+      createOperatingUnitAdminReq({
+        payload: {
+          first_name,
+          last_name,
+          timezone,
+          gender,
+          email,
+          username: email,
+          phone_number,
+          address,
+          tenant_id: ouDetail.tenant_id
+        },
+        successCb: () => {
+          setShowOuAdminModal(false);
+          getOperatingUnitDetails(searchTerm);
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_CREATE_SUCCESS);
+        },
+        failureCb: (e: Error) => {
+          if (e.message === ERRORS.NETWORK_ERROR.message) {
+            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+          } else {
+            toastCenter.error(APPCONSTANTS.OOPS, e.message || APPCONSTANTS.OPERATING_UNIT_ADMIN_CREATE_FAIL);
+          }
+        }
+      })
+    );
+  };
+
+  const handleOuAdminDelete = ({ data: { _id, tenant_id } }: { data: IOperatingUnitAdmin }) => {
+    dispatch(
+      deleteOperatingUnitAdminReq({
+        payload: { _id, tenant_id },
+        successCb: () => {
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_SUCCESS);
+          getOperatingUnitDetails(searchTerm);
+        },
+        failureCb: (e: Error) => {
+          if (e.message === ERRORS.NETWORK_ERROR.message) {
+            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+          } else {
+            toastCenter.error(APPCONSTANTS.OOPS, e.message || APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_FAIL);
+          }
+        }
+      })
+    );
+  };
 
   const { ouId, tenantId }: { ouId: string; tenantId: string } = useParams();
 
@@ -55,7 +218,6 @@ const OperatingUnitSummary = () => {
       { label: 'Email ID', value: ouDetail.email },
       { label: 'Account', value: ouDetail.accounts?.name },
       { label: 'State', value: ouDetail.county?.name },
-      { label: 'Pincode', value: ouDetail.pincode },
       { label: 'Manager Name', value: ouDetail.manager_name },
       { label: 'Manager Phone Number', value: ouDetail.manager_phone_number },
       { label: 'Address', value: ouDetail.address, colClassName: 'col-lg-6' }
@@ -65,7 +227,7 @@ const OperatingUnitSummary = () => {
 
   const formatName = (user: IOperatingUnitAdmin) => `${user.first_name} ${user.last_name}`;
   const formatPhone = (user: IOperatingUnitAdmin) => {
-    return `+${user?.country_code ? user.country_code : ''} ${user.phone_number}`;
+    return `${user?.country_code ? `+${user.country_code}` : ''} ${user.phone_number}`;
   };
 
   const columnsDef = [
@@ -74,6 +236,18 @@ const OperatingUnitSummary = () => {
     { id: 3, name: 'gender', label: 'GENDER' },
     { id: 5, name: 'phone_number', label: 'CONTACT NUMBER', cellFormatter: formatPhone }
   ];
+
+  const renderOuForm = useCallback(
+    (form) => (
+      <UserForm
+        form={form as FormApi<any>}
+        initialEditValue={ouAdminForEdit.current.users[0]}
+        disableOptions={true}
+        isEdit={isOuAdminEdit}
+      />
+    ),
+    [isOuAdminEdit]
+  );
 
   return (
     <>
@@ -84,18 +258,18 @@ const OperatingUnitSummary = () => {
             buttonLabel='Edit Operating Unit Details'
             isEdit={true}
             header='Operating Unit Summary'
-            onButtonClick={() => {
-              /*button click handler*/
-            }}
+            onButtonClick={openOuEditModal}
             className={styles.detailCard}
           >
-            <div className='row gy-2 p-1dot25'>
-              {data.map(({ label, value, colClassName }) => (
-                <div key={label} className={colClassName || 'col-lg-4 col-sm-6'}>
-                  <div className='charcoal-grey-text'>{label}</div>
-                  <div className='primary-title text-ellipsis'>{value || '--'}</div>
-                </div>
-              ))}
+            <div className='p-1dot25'>
+              <div className='row gy-2'>
+                {data.map(({ label, value, colClassName }) => (
+                  <div key={label} className={colClassName || 'col-lg-4 col-sm-6'}>
+                    <div className='charcoal-grey-text'>{label}</div>
+                    <div className='primary-title text-ellipsis'>{value || '--'}</div>
+                  </div>
+                ))}
+              </div>
             </div>
           </DetailCard>
         </div>
@@ -105,15 +279,44 @@ const OperatingUnitSummary = () => {
             header='Operating Unit Admins'
             isSearch={true}
             onSearch={handleSearch}
-            onButtonClick={() => {
-              /*button click handler*/
-            }}
+            onButtonClick={handleAddOuAdminClick}
             className={styles.detailCard}
           >
-            <CustomTable columnsDef={columnsDef} rowData={ouDetail.users || []} isEdit={true} isDelete={true} />
+            <CustomTable
+              columnsDef={columnsDef}
+              rowData={ouAdmins || []}
+              isEdit={true}
+              isDelete={true}
+              onRowEdit={handleEditOuAdminClick}
+              onDeleteClick={handleOuAdminDelete}
+              deleteTitle={APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_TITLE}
+              confirmationTitle={APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_CONFIRMATION}
+            />
           </DetailCard>
         </div>
       </div>
+      <ModalForm
+        title='Edit Operating Unit Details'
+        cancelText='Cancel'
+        submitText='Submit'
+        show={showOuEditModal}
+        handleCancel={() => setShowOuEditModal(false)}
+        handleFormSubmit={handleOuEdit}
+        initialValues={ouDetail}
+      >
+        <OperatingUnitForm />
+      </ModalForm>
+      <ModalForm
+        title='Operating Unit Admin Details'
+        cancelText='Cancel'
+        submitText='Submit'
+        show={showOuAdminModal}
+        handleCancel={() => setShowOuAdminModal(false)}
+        handleFormSubmit={isOuAdminEdit ? handleOuAdminEdit : handleOuAdminCreate}
+        initialValues={ouAdminForEdit.current}
+        mutators={arrayMutators}
+        render={renderOuForm}
+      />
     </>
   );
 };

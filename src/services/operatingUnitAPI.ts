@@ -1,5 +1,10 @@
 import axios from 'axios';
-import { IOperatingUnitFormData } from '../store/operatingUnit/types';
+import {
+  IDeleteOperatingUnitAdminRequest,
+  IFetchOperatingUnitByIdRequest,
+  IOperatingUnitFormData,
+  IOuAdminApiData
+} from '../store/operatingUnit/types';
 
 export const fetchOperatingUnitDashboardList = (
   tenantId: string,
@@ -49,3 +54,42 @@ export const createOperatingUnit = (data: IOperatingUnitFormData) => {
     headers: { 'Content-Type': 'multipart/form-data' }
   });
 };
+
+export const updateOperatingUnit = (data: Omit<IOperatingUnitFormData, 'users'>) => {
+  const bodyFormData = new FormData();
+  bodyFormData.append('data', JSON.stringify(data));
+  return axios({
+    method: 'POST',
+    url: '/operating-unit/update',
+    data: bodyFormData,
+    headers: { 'Content-Type': 'multipart/form-data' }
+  });
+};
+
+export const createOperatingUnitAdmin = (data: IOuAdminApiData) =>
+  axios({
+    method: 'POST',
+    url: '/operating-unit/create-user',
+    data
+  });
+
+export const updateOperatingUnitAdmin = (data: IOuAdminApiData) =>
+  axios({
+    method: 'POST',
+    url: '/operating-unit/update-user',
+    data
+  });
+
+export const deleteOperatingUnitAdmin = (data: IDeleteOperatingUnitAdminRequest['payload']) =>
+  axios({
+    method: 'POST',
+    url: '/operating-unit/delete-user',
+    data
+  });
+
+export const fetchOperatingUnitById = (data: IFetchOperatingUnitByIdRequest['payload']) =>
+  axios({
+    method: 'POST',
+    url: '/operating-unit/details',
+    data: { ...data, is_user_not_required: true }
+  });

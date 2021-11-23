@@ -25,6 +25,7 @@ const initialStateGetter: () => IUserState = () => ({
   user: userInitialStateGetter(),
   error: null,
   loading: false,
+  initializing: false,
   isPasswordSet: false,
   email: '',
   timezoneList: [],
@@ -79,21 +80,38 @@ const userReducer = (state = initialStateGetter(), action: UserActions): IUserSt
         timezoneList: action.payload
       };
     case USERTYPES.FETCH_LOGGED_IN_USER_REQUEST:
+      return {
+        ...state,
+        initializing: true
+      };
+    case USERTYPES.FETCH_LOGGED_IN_USER_SUCCESS:
+      return {
+        ...state,
+        initializing: false,
+        user: action.payload
+      };
+    case USERTYPES.FETCH_LOGGED_IN_USER_FAILURE:
+      return {
+        ...state,
+        initializing: false
+      };
     case USERTYPES.USER_FORGOT_PASSWORD_REQUEST:
     case USERTYPES.RESET_PASSWORD_REQUEST:
     case USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET:
     case USERTYPES.CREATE_PASSWORD_REQUEST:
+    case USERTYPES.FETCH_USER_BY_ID_REQUEST:
       return {
         ...state,
         loading: true
       };
-    case USERTYPES.FETCH_LOGGED_IN_USER_FAILURE:
     case USERTYPES.USER_FORGOT_PASSWORD_SUCCESS:
     case USERTYPES.USER_FORGOT_PASSWORD_FAIL:
     case USERTYPES.RESET_PASSWORD_FAIL:
     case USERTYPES.RESET_PASSWORD_SUCCESS:
     case USERTYPES.CREATE_PASSWORD_SUCCESS:
     case USERTYPES.CREATE_PASSWORD_FAIL:
+    case USERTYPES.FETCH_USER_BY_ID_SUCCESS:
+    case USERTYPES.FETCH_USER_BY_ID_FAILURE:
     case USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET_FAIL:
       return {
         ...state,
@@ -105,12 +123,6 @@ const userReducer = (state = initialStateGetter(), action: UserActions): IUserSt
         loading: false,
         email: action.response.email,
         isPasswordSet: action.response.is_password_set
-      };
-    case USERTYPES.FETCH_LOGGED_IN_USER_SUCCESS:
-      return {
-        ...state,
-        loading: false,
-        user: action.payload
       };
     case USERTYPES.SESSION_TIMEDOUT:
       sessionStorageServices.clearAllItem();

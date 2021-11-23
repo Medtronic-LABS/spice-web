@@ -6,7 +6,7 @@ import { HOME_PAGE_BY_ROLE, PROTECTED_ROUTES } from '../../constants/route';
 import { useSelector } from 'react-redux';
 import { getRegionDetailSelector } from '../../store/region/selectors';
 import { accountSelector } from '../../store/account/selectors';
-import { operatingUnitSelector } from '../../store/operatingUnit/selectors';
+import { getOperatingUnitDetailSelector } from '../../store/operatingUnit/selectors';
 import { siteSelector } from '../../store/site/selectors';
 import { roleSelector } from '../../store/user/selectors';
 
@@ -26,7 +26,7 @@ const Breadcrumb = ({ custom }: { custom?: ICustomBreadcrumb[] }): React.ReactEl
   const { pathname } = useLocation();
   const region = useSelector(getRegionDetailSelector);
   const account = useSelector(accountSelector);
-  const operatingUnit = useSelector(operatingUnitSelector);
+  const operatingUnit = useSelector(getOperatingUnitDetailSelector);
   const site = useSelector(siteSelector);
   const { role } = useSelector(roleSelector);
   // eslint-disable-next-line react-hooks/exhaustive-deps

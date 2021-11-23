@@ -8,7 +8,7 @@ import APPCONSTANTS from '../../constants/appConstants';
 import ModalForm from '../modal/ModalForm';
 import Pagination from '../Pagination';
 import CustomTooltip from '../tooltip';
-interface IAnyObject {
+export interface IAnyObject {
   [key: string]: any;
 }
 
@@ -150,7 +150,8 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
       page,
       rowsPerPage,
       count,
-      isRowEdit
+      isRowEdit,
+      handleRowClick
     } = this.props;
     const { openDialog } = this.state;
     const actions = isEdit || isDelete;
@@ -174,7 +175,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
               </tr>
             </thead>
           }
-          <tbody className={isRowEdit ? styles.pointer : ''}>
+          <tbody className={handleRowClick || isRowEdit ? 'pointer' : ''}>
             {rowData.length && !loading ? (
               <>
                 {rowData.map((data: IAnyObject, idx: number) => (

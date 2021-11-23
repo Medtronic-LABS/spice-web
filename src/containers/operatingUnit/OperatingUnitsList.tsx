@@ -1,4 +1,4 @@
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useParams } from 'react-router';
 
@@ -11,11 +11,28 @@ import {
 import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
 import Loader from '../../components/loader/Loader';
-import { fetchOperatingUnitListRequest } from '../../store/operatingUnit/actions';
+import {
+  fetchOperatingUnitByIdReq,
+  fetchOperatingUnitListRequest,
+  updateOperatingUnitReq
+} from '../../store/operatingUnit/actions';
 import ERRORS from '../../constants/error';
 import toastCenter from '../../utils/toastCenter';
-import { IOperatingUnitList } from '../../store/operatingUnit/types';
+import { IOperatingUnitDetail, IOperatingUnitList } from '../../store/operatingUnit/types';
 import { PROTECTED_ROUTES } from '../../constants/route';
+import OperatingUnitForm from '../../components/operatingUnitForm/OperatingUnitForm';
+import ModalForm from '../../components/modal/ModalForm';
+import { IAccountOption } from '../../store/account/types';
+
+interface IOperatingUnitFormValue {
+  name: string;
+  email: string;
+  address: string;
+  county: string;
+  manager_name: string;
+  manager_phone_number: string;
+  account?: IAccountOption;
+}
 
 /**
  * Lists all the operating units
@@ -80,11 +97,9 @@ const OperatingUnitsList = (): React.ReactElement => {
   );
 
   const openAddOperatingUnit = useCallback(() => {
+    const pathname = regionId ? PROTECTED_ROUTES.createOuByRegion : PROTECTED_ROUTES.createOuByAccount;
     history.push(
-      PROTECTED_ROUTES.createOuByRegion
-        .replace(':regionId', regionId)
-        .replace(':accountId', accountId)
-        .replace(':tenantId', tenantId)
+      pathname.replace(':regionId', regionId).replace(':accountId', accountId).replace(':tenantId', tenantId)
     );
   }, [history, regionId, accountId, tenantId]);
 
@@ -94,10 +109,69 @@ const OperatingUnitsList = (): React.ReactElement => {
     fetchList(pageNo, rowPerPage);
   };
 
-  const handleRowClick = (data: any) => {
-    history.push(PROTECTED_ROUTES.ouSummary.replace(':ouId', data._id).replace(':tenantId', data.tenant_id));
+  const [showOuEditModal, setShowOuEditModal] = useState(false);
+  const ouToBeEdited = useRef<IOperatingUnitFormValue | {}>({});
+  const openOuEditModal = useCallback(
+    ({ _id, tenant_id }: IOperatingUnitDetail) => {
+      dispatch(
+        fetchOperatingUnitByIdReq({
+          payload: { _id, tenant_id },
+          successCb: (payload: IOperatingUnitDetail) => {
+            ouToBeEdited.current = payload;
+            setShowOuEditModal(true);
+          },
+          failureCb: () => {
+            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_UPDATE_FAIL);
+          }
+        })
+      );
+    },
+    [dispatch]
+  );
+  const handleOuEdit = ({
+    name,
+    address,
+    accounts,
+    county,
+    tenant_id,
+    _id,
+    email,
+    manager_name,
+    manager_phone_number
+  }: IOperatingUnitDetail) => {
+    dispatch(
+      updateOperatingUnitReq({
+        payload: {
+          name,
+          email,
+          address,
+          county: county?._id,
+          accounts: accounts?._id,
+          manager_name,
+          manager_phone_number,
+          parent_organization_id: tenant_id,
+          _id,
+          tenant_id
+        },
+        successCb: () => {
+          setShowOuEditModal(false);
+          fetchList(page, rowsPerPage, searchTerm);
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_UPDATE_SUCCESS);
+        },
+        failureCb: (e: Error) => {
+          if (e.message === ERRORS.NETWORK_ERROR.message) {
+            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+          } else {
+            toastCenter.error(APPCONSTANTS.OOPS, e.message || APPCONSTANTS.OPERATING_UNIT_UPDATE_FAIL);
+          }
+        }
+      })
+    );
   };
 
+  const handleRowClick = ({ _id, tenant_id }: IOperatingUnitList) => {
+    history.push(PROTECTED_ROUTES.ouSummary.replace(':ouId', _id).replace(':tenantId', tenant_id));
+  };
   return (
     <>
       {loading && <Loader />}
@@ -130,13 +204,25 @@ const OperatingUnitsList = (): React.ReactElement => {
               count={listCount}
               handlePageChange={onPageChange}
               isRowEdit={true}
-              handleRowClick={handleRowClick}
+              onRowEdit={openOuEditModal}
+              handleRowClick={handleRowClick as any}
               confirmationTitle={APPCONSTANTS.OPERATING_UNIT_DELETE_CONFIRMATION}
               deleteTitle={APPCONSTANTS.OPERATING_UNIT_DELETE_TITLE}
             />
           </DetailCard>
         </div>
       </div>
+      <ModalForm
+        title='Edit Operating Unit Details'
+        cancelText='Cancel'
+        submitText='Submit'
+        show={showOuEditModal}
+        handleCancel={() => setShowOuEditModal(false)}
+        handleFormSubmit={handleOuEdit}
+        initialValues={ouToBeEdited.current}
+      >
+        <OperatingUnitForm isEdit={true} />
+      </ModalForm>
     </>
   );
 };

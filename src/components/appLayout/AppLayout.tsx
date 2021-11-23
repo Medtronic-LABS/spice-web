@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { matchPath, useLocation } from 'react-router-dom';
 import { PROTECTED_ROUTES } from '../../constants/route';
-import { loadingSelector } from '../../store/user/selectors';
+import { initializingSelector } from '../../store/user/selectors';
 import Breadcrumb, { ICustomBreadcrumb } from '../breadcrumb/Breadcrumb';
 import SideMenu from '../sideMenu/SideMenu';
 import styles from './AppLayout.module.scss';
@@ -80,14 +80,14 @@ export const AppLayout = ({ children }: IAppLayout) => {
     [foundCurrentRoute, isOnlyBreadcrumb]
   );
 
-  const loading = useSelector(loadingSelector);
+  const initializingApp = useSelector(initializingSelector);
   return (
     <div
       className={`${styles.layout} ${
         isSideMenuEnabled || isOnlyBreadcrumb ? 'py-1dot875 px-3dot125' : ''
       } d-flex justify-content-center`}
     >
-      {loading ? null : (
+      {initializingApp ? null : (
         <div className={`px-md-3 px-1 ${styles.contentCenter}`}>
           {isSideMenuEnabled || isOnlyBreadcrumb ? (
             <header className={`${styles.header} mb-1dot375 d-flex align-items-center`}>

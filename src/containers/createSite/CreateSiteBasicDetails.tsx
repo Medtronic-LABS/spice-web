@@ -30,7 +30,7 @@ import {
 import {
   fetchSiteAccountDropdownRequest,
   fetchSiteCountyDropdownRequest,
-  fetchSiteOperaingUnitDropdownRequest,
+  fetchSiteOperatingUnitDropdownRequest,
   clearDropdownValues
 } from '../../store/site/actions';
 import { ISiteDropdownList } from '../../store/site/types';
@@ -134,7 +134,7 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
           {(value: ISiteDropdownList) => {
             try {
               if (value?.tenant_id) {
-                dispatch(fetchSiteOperaingUnitDropdownRequest({ tenantId: value.tenant_id }));
+                dispatch(fetchSiteOperatingUnitDropdownRequest({ tenantId: value.tenant_id }));
               }
               form.change('site.operatingunit' as keyof ICreateSiteFormValues, undefined);
             } catch (e) {

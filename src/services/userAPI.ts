@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { constructUrl } from '../utils/constructURL';
 import { ISearch } from '../typings/global';
+import { IFetchUserByIdRequest } from '../store/user/types';
 
 export const login = (username: string, password: string) =>
   axios({
@@ -100,4 +101,15 @@ export const fetchUserByEmail = (email: string) =>
     data: {
       email
     }
+  });
+
+export const fetchUserById = ({ tenant_id, _id }: IFetchUserByIdRequest['payload']) =>
+  axios({
+    method: 'get',
+    url: constructUrl({
+      resource: '/forms/users',
+      query: {
+        filters: `_id=${_id}`
+      }
+    })
   });

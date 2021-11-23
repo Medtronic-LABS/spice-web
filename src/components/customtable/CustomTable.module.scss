@@ -72,6 +72,7 @@ $arrow-border-color: #178acb;
     margin-right: 0.5rem;
     min-width: 1.5rem;
     width: 1.5rem;
+    cursor: pointer;
     &:hover,
     &:active {
       @extend .iconHover;
@@ -87,8 +88,5 @@ $arrow-border-color: #178acb;
 
   .paginationWrapper {
     padding: 1.25rem 1.25rem 0;
-  }
-  .pointer {
-    cursor: pointer;
   }
 }

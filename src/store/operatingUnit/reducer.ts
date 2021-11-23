@@ -6,18 +6,22 @@ const initialState: IOperatingUnitState = {
   listTotal: 0,
   operatingUnitDetail: {
     _id: '',
-    users: [],
     name: '',
     email: '',
-    country: '',
     address: '',
     tenant_id: '',
-    pincode: '',
     manager_name: '',
     manager_phone_number: '',
-    accounts: { _id: '', name: '' },
-    county: { _id: '', name: '' }
+    accounts: {
+      _id: '',
+      name: ''
+    },
+    county: {
+      _id: '',
+      name: ''
+    }
   },
+  admins: [],
   operatingUnitDashboardList: [],
   error: null,
   total: 0,
@@ -54,6 +58,11 @@ const operatingUnitReducer = (
     case ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_REQUEST:
     case ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_REQUEST:
     case ACTION_TYPES.CREATE_OPERATING_UNIT_REQUEST:
+    case ACTION_TYPES.UPDATE_OPERATING_UNIT_REQUEST:
+    case ACTION_TYPES.UPDATE_OPERATING_UNIT_ADMIN_REQUEST:
+    case ACTION_TYPES.CREATE_OPERATING_UNIT_ADMIN_REQUEST:
+    case ACTION_TYPES.DELETE_OPERATING_UNIT_ADMIN_REQUEST:
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_BY_ID_REQUEST:
       return {
         ...state,
         loading: true
@@ -61,8 +70,8 @@ const operatingUnitReducer = (
     case ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_SUCCESS:
       return {
         ...state,
-        operatingUnitDetail: action.payload,
-        operatingUnit: action.payload,
+        operatingUnitDetail: action.payload.operatingUnitDetail,
+        admins: action.payload.operatingUnitAdmins,
         loading: false
       };
     case ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_FAILURE:
@@ -72,11 +81,11 @@ const operatingUnitReducer = (
         error: action.error,
         operatingUnitDetail: initialState.operatingUnitDetail
       };
-    case ACTION_TYPES.SEACRH_OPERATING_UNIT_USER_SUCCESS:
+    case ACTION_TYPES.SEARCH_OPERATING_UNIT_USER_SUCCESS:
       return {
         ...state,
         loading: false,
-        operatingUnitDetail: { ...state.operatingUnitDetail, users: action.payload }
+        admins: action.payload
       };
     case ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_SUCCESS:
       return {
@@ -85,14 +94,34 @@ const operatingUnitReducer = (
         listTotal: action.payload.total,
         loading: false
       };
-    case ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_FAILURE:
+    case ACTION_TYPES.UPDATE_OPERATING_UNIT_SUCCESS:
       return {
         ...state,
         loading: false,
-        error: action.error
+        operatingUnitDetail: action.payload
+          ? {
+              ...state.operatingUnitDetail,
+              ...action.payload
+            }
+          : state.operatingUnitDetail
       };
+    case ACTION_TYPES.UPDATE_OPERATING_UNIT_ADMIN_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        admins: action.payload
+      };
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_FAILURE:
     case ACTION_TYPES.CREATE_OPERATING_UNIT_SUCCESS:
     case ACTION_TYPES.CREATE_OPERATING_UNIT_FAILURE:
+    case ACTION_TYPES.UPDATE_OPERATING_UNIT_FAILURE:
+    case ACTION_TYPES.UPDATE_OPERATING_UNIT_ADMIN_FAILURE:
+    case ACTION_TYPES.CREATE_OPERATING_UNIT_ADMIN_SUCCESS:
+    case ACTION_TYPES.CREATE_OPERATING_UNIT_ADMIN_FAILURE:
+    case ACTION_TYPES.DELETE_OPERATING_UNIT_ADMIN_SUCCESS:
+    case ACTION_TYPES.DELETE_OPERATING_UNIT_ADMIN_FAILURE:
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_BY_ID_SUCCESS:
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_BY_ID_FAILURE:
       return {
         ...state,
         loading: false

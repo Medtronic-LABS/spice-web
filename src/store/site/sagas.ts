@@ -16,8 +16,8 @@ import {
   fetchSiteListFailure,
   fetchSiteAccountDropdownSuccess,
   fetchSiteAccountDropdownFailure,
-  fetchSiteOperaingUnitDropdownSuccess,
-  fetchSiteOperaingUnitDropdownFailure,
+  fetchSiteOperatingUnitDropdownSuccess,
+  fetchSiteOperatingUnitDropdownFailure,
   fetchSiteCountyDropdownSuccess,
   fetchSiteCountyDropdownFailure,
   createSiteSuccess,
@@ -81,10 +81,10 @@ function* fetchSiteOperatingUnitList({ tenantId }: IFetchOperatingUnitDropdownRe
       data: { data: operatingUnitList, total, limit }
     } = yield call(fetchOperatingUnitList as any, tenantId);
     const payload = { operatingUnitList, total, limit };
-    yield put(fetchSiteOperaingUnitDropdownSuccess(payload));
+    yield put(fetchSiteOperatingUnitDropdownSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {
-      yield put(fetchSiteOperaingUnitDropdownFailure(e));
+      yield put(fetchSiteOperatingUnitDropdownFailure(e));
     }
   }
 }

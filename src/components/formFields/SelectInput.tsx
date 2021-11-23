@@ -23,6 +23,7 @@ interface ISelectBoxProps {
   labelKey?: string | string[];
   valueKey?: string | string[];
   required?: boolean;
+  disabled?: boolean;
   input: any;
 }
 
@@ -47,6 +48,7 @@ const SelectInput = ({
   labelKey,
   required = true,
   input,
+  disabled = false,
   ...rest
 }: ISelectBoxProps): React.ReactElement => {
   const getOptionLabel = (option: any) => {
@@ -99,6 +101,7 @@ const SelectInput = ({
         menuPlacement='auto'
         getOptionLabel={getOptionLabel}
         getOptionValue={getOptionValue}
+        isDisabled={disabled}
       />
       <div className={styles.error}>
         {error} {error && errorLabel}

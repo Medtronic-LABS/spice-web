@@ -5,7 +5,7 @@ import crypto from 'crypto';
 import * as userActions from './actions';
 import { IActionProps, GeneratorFunction } from '../../typings/global';
 import * as USERTYPES from './actionTypes';
-import { IFetchLoggedInUserRequest, IGetUserByEmail, ILoginRequest, IUser } from './types';
+import { IFetchLoggedInUserRequest, IFetchUserByIdRequest, IGetUserByEmail, ILoginRequest, IUser } from './types';
 import * as userService from '../../services/userAPI';
 import APPCONSTANTS from '../../constants/appConstants';
 import sessionStorageServices from '../../global/sessionStorageServices';
@@ -13,6 +13,7 @@ import localStorageServices from '../../global/localStorageServices';
 import { encryptData } from '../../utils/commonUtils';
 import { success, error } from '../../utils/toastCenter';
 import { roleType } from './types';
+import ApiError from '../../global/ApiError';
 
 /*
   Worker Saga: Fired on LOGIN_REQUEST action
@@ -209,6 +210,24 @@ export function* getUserByEmail({ email }: IGetUserByEmail): SagaIterator {
   }
 }
 
+function* fetchUserById(action: IFetchUserByIdRequest) {
+  try {
+    const {
+      data: { data }
+    } = yield call(userService.fetchUserById, action.payload);
+    if (!data.length) {
+      throw new ApiError('No data found');
+    }
+    action.successCb?.(data[0]);
+    yield put(userActions.fetchUserByIdSuccess());
+  } catch (e) {
+    if (e instanceof Error) {
+      action.failureCb?.(e);
+    }
+    yield put(userActions.fetchUserByIdFailure());
+  }
+}
+
 /*
   Starts worker saga on latest dispatched `LOGIN_REQUEST` action.
   Allows concurrent increments.
@@ -224,6 +243,7 @@ function* userSaga() {
   yield takeLatest(USERTYPES.FETCH_LOGGED_IN_USER_REQUEST, fetchLoggedInUser);
   yield all([takeLatest(USERTYPES.FETCH_DEFAULT_ROLE, fetchDefaultRoles)]);
   yield all([takeLatest(USERTYPES.FETCH_USER_BY_EMAIL, getUserByEmail)]);
+  yield all([takeLatest(USERTYPES.FETCH_USER_BY_ID_REQUEST, fetchUserById)]);
 }
 
 export default userSaga;
