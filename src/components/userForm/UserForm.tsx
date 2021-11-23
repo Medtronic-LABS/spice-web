@@ -5,15 +5,31 @@ import { FieldArray } from 'react-final-form-arrays';
 import { useDispatch, useSelector } from 'react-redux';
 
 import TextInput from '../formFields/TextInput';
-import { composeValidators, convertToCaptilize, normalizePhone, required, validateEmail } from '../../utils/validation';
+import {
+  composeValidators,
+  convertToCaptilize,
+  required,
+  validateEmail,
+  validateName,
+  validateLastName,
+  normalizePhone,
+  validateMobile
+} from '../../utils/validation';
 import BinIcon from '../../assets/images/bin.svg';
 import ResetIcon from '../../assets/images/reset.svg';
 import Radio from '../formFields/Radio';
 import SelectInput from '../formFields/SelectInput';
-import { fetchTimezoneListRequest } from '../../store/user/actions';
-import { timezoneListSelector, loadingSelector } from '../../store/user/selectors';
+import { fetchTimezoneListRequest, fetchUserByEmail } from '../../store/user/actions';
+import {
+  timezoneListSelector,
+  loadingSelector,
+  existingUserSelector,
+  showLoaderSelector
+} from '../../store/user/selectors';
+
 import APPCONSTANTS from '../../constants/appConstants';
 import PlusIcon from '../../assets/images/plus_blue.svg';
+import { IAdminsFormValues } from '../../typings/global';
 
 import styles from './UserForm.module.scss';
 
@@ -29,6 +45,9 @@ export interface IUserFormValues {
 
 interface IUserFormProps {
   form: FormApi<any>;
+  initialEditValue?: any;
+  isAddMore?: boolean;
+  isEdit?: boolean;
 }
 
 /**
@@ -36,23 +55,26 @@ interface IUserFormProps {
  * @param param0
  * @returns {React.ReactElement}
  */
-const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
+const UserForm = ({ form, initialEditValue, isAddMore, isEdit }: IUserFormProps): React.ReactElement => {
   const formName = 'users';
   const dispatch = useDispatch();
-  const initialValue = useMemo<Array<Partial<IUserFormValues>>>(
+  const initialValue = useMemo<Array<Partial<IAdminsFormValues>>>(
     // memoizing the initial value to prevent infinite render cycles
     () => [
       {
         email: '',
-        firstName: '',
-        lastName: '',
-        phoneNumber: '',
+        first_name: '',
+        last_name: '',
+        phone_number: '',
         address: '',
         gender: ''
       }
     ],
     []
   );
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const initialEditData = useMemo<Array<Partial<any>>>(() => [initialEditValue], []);
 
   const resetAdminForm = useCallback(
     (fields, index: number) => {
@@ -64,6 +86,8 @@ const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
 
   const timezoneList = useSelector(timezoneListSelector);
   const isTmezoneListLoading = useSelector(loadingSelector);
+  const exisitngUser = useSelector(existingUserSelector);
+  const showLoader = useSelector(showLoaderSelector);
   useEffect(() => {
     if (!timezoneList.length) {
       dispatch(fetchTimezoneListRequest());
@@ -71,9 +95,16 @@ const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const validateUser = useCallback(
+    (event: React.FocusEvent<HTMLInputElement>) => {
+      dispatch(fetchUserByEmail(event.target.value));
+    },
+    [dispatch]
+  );
+
   return (
     <>
-      <FieldArray name={formName} initialValue={initialValue}>
+      <FieldArray name={formName} initialValue={isEdit ? initialEditData : initialValue}>
         {({ fields }) =>
           fields.map((name, index) => {
             const isLastChild = (fields?.length || 0) === index + 1;
@@ -89,18 +120,23 @@ const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
+                          onBlur={validateUser}
+                          showLoader={showLoader}
                           label='Email ID'
+                          disabled={isEdit || false}
                           errorLabel='email ID'
                           error={(meta.touched && meta.error) || undefined}
                         />
                       )}
                     />
+                    {'_id' in exisitngUser && <div className={styles.emailError}>Email already exists</div>}
                   </div>
                   <div className='col-sm-6 col-12'>
                     <Field
                       name={`${name}.first_name`}
                       type='text'
-                      validate={required}
+                      validate={composeValidators(required, validateName)}
+                      format={convertToCaptilize}
                       parse={convertToCaptilize}
                       render={({ input, meta }) => (
                         <TextInput
@@ -116,7 +152,8 @@ const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
                     <Field
                       name={`${name}.last_name`}
                       type='text'
-                      validate={required}
+                      validate={composeValidators(required, validateLastName)}
+                      format={convertToCaptilize}
                       parse={convertToCaptilize}
                       render={({ input, meta }) => (
                         <TextInput
@@ -145,7 +182,7 @@ const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
                     <Field
                       name={`${name}.phone_number`}
                       type='text'
-                      validate={required}
+                      validate={composeValidators(required, validateMobile)}
                       parse={normalizePhone}
                       render={({ input, meta }) => (
                         <TextInput
@@ -191,33 +228,29 @@ const UserForm = ({ form }: IUserFormProps): React.ReactElement => {
                       )}
                     />
                   </div>
-                  <div className={`col-12 d-flex justify-content-between mt-dot5 ${isLastChild ? '' : 'mb-2'}`}>
-                    {isLastChild ? (
-                      <div
-                        className='theme-text lh-1dot25 pointer d-flex align-items-center'
-                        onClick={() => fields.push({ ...initialValue[0] })}
-                      >
-                        <img className='me-dot5' src={PlusIcon} alt='' />
-                        Add Another Admin
+                  {isAddMore ? null : (
+                    <div className={`col-12 d-flex justify-content-between mt-dot5 ${isLastChild ? '' : 'mb-2'}`}>
+                      {isLastChild ? (
+                        <div
+                          className='theme-text lh-1dot25 pointer d-flex align-items-center'
+                          onClick={() => fields.push({ ...initialValue[0] })}
+                        >
+                          <img className='me-dot5' src={PlusIcon} alt='' />
+                          Add Another Admin
+                        </div>
+                      ) : null}
+                      {(fields?.length || 0) > 1 ? (
+                        <div className='danger-text lh-1dot25 pointer' onClick={() => fields.remove(index)}>
+                          <img className='me-dot5' src={BinIcon} alt='' />
+                          Remove Admin
+                        </div>
+                      ) : null}
+                      <div className='theme-text lh-1dot25 pointer' onClick={() => resetAdminForm(fields, index)}>
+                        <img className='me-dot5' src={ResetIcon} alt='' />
+                        Reset Fields
                       </div>
-                    ) : null}
-                    {(fields?.length || 0) > 1 ? (
-                      <div
-                        className='danger-text lh-1dot25 pointer d-flex align-items-center'
-                        onClick={() => fields.remove(index)}
-                      >
-                        <img className='me-dot5' src={BinIcon} alt='' />
-                        Remove Admin
-                      </div>
-                    ) : null}
-                    <div
-                      className='theme-text lh-1dot25 pointer d-flex align-items-center'
-                      onClick={() => resetAdminForm(fields, index)}
-                    >
-                      <img className='me-dot5' src={ResetIcon} alt='' />
-                      Reset Fields
                     </div>
-                  </div>
+                  )}
                 </div>
                 {isLastChild ? null : <div className={styles.divider} />}
               </span>

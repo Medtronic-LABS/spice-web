@@ -12,6 +12,8 @@ const getTenantId = (state: AppState) => state.user.user.tenantId;
 const getRole = (state: AppState) => state.user.user.role;
 const getTimezoneList = (state: AppState) => state.user.timezoneList;
 const getLoading = (state: AppState) => state.user.loading;
+const getExistingUser = (state: AppState) => state.user.existingUser;
+const getShowLoader = (state: AppState) => state.user.showLoader;
 
 export const getIsLoggedInSelector = createSelector(getIsLoggedIn, (isLoggedIn) => isLoggedIn);
 
@@ -32,3 +34,7 @@ export const timezoneListSelector = createSelector(getTimezoneList, (timezoneLis
 export const loadingSelector = createSelector(getLoading, (loading) => loading);
 
 export const roleSelector = createSelector(getRole, (role) => role);
+
+export const existingUserSelector = createSelector(getExistingUser, (user) => user);
+
+export const showLoaderSelector = createSelector(getShowLoader, (loading) => loading);

@@ -190,3 +190,17 @@ export const fetchDefaultRoleSuccess = (data: IRole) => ({
 export const fetchDefaultRoleFailure = () => ({
   type: USER_TYPES.FETCH_DEFAULT_ROLE_FAILURE
 });
+
+export const fetchUserByEmail = (email: string) => ({
+  type: USER_TYPES.FETCH_USER_BY_EMAIL,
+  email
+});
+
+export const fetchUserByEmailSuccess = (user: IUser) => ({
+  type: USER_TYPES.FETCH_USER_BY_EMAIL_SUCCESS,
+  user
+});
+
+export const fetchUserByEmailFail = () => ({
+  type: USER_TYPES.FETCH_USER_BY_EMAIL_FAIL
+});

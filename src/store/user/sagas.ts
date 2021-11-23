@@ -5,7 +5,7 @@ import crypto from 'crypto';
 import * as userActions from './actions';
 import { IActionProps, GeneratorFunction } from '../../typings/global';
 import * as USERTYPES from './actionTypes';
-import { IFetchLoggedInUserRequest, ILoginRequest, IUser } from './types';
+import { IFetchLoggedInUserRequest, IGetUserByEmail, ILoginRequest, IUser } from './types';
 import * as userService from '../../services/userAPI';
 import APPCONSTANTS from '../../constants/appConstants';
 import sessionStorageServices from '../../global/sessionStorageServices';
@@ -200,6 +200,15 @@ export function* fetchDefaultRoles() {
   }
 }
 
+export function* getUserByEmail({ email }: IGetUserByEmail): SagaIterator {
+  try {
+    const response = yield call(userService.fetchUserByEmail as any, email);
+    yield put(userActions.fetchUserByEmailSuccess(response.data));
+  } catch (error) {
+    yield put(userActions.fetchUserByEmailFail());
+  }
+}
+
 /*
   Starts worker saga on latest dispatched `LOGIN_REQUEST` action.
   Allows concurrent increments.
@@ -214,6 +223,7 @@ function* userSaga() {
   yield all([takeLatest(USERTYPES.FETCH_TIMEZONE_LIST_REQUEST, fetchTimezoneList)]);
   yield takeLatest(USERTYPES.FETCH_LOGGED_IN_USER_REQUEST, fetchLoggedInUser);
   yield all([takeLatest(USERTYPES.FETCH_DEFAULT_ROLE, fetchDefaultRoles)]);
+  yield all([takeLatest(USERTYPES.FETCH_USER_BY_EMAIL, getUserByEmail)]);
 }
 
 export default userSaga;

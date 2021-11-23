@@ -30,6 +30,8 @@ export interface IUserState {
   email: string;
   timezoneList: ITimezone[];
   errorMessage: string;
+  showLoader: boolean;
+  existingUser: IUser;
 }
 
 export type ILoginSuccessPayload = IUser;
@@ -198,6 +200,20 @@ export interface IFetchDefaultRoleFailure {
   type: typeof USER_TYPES.FETCH_DEFAULT_ROLE_FAILURE;
 }
 
+export interface IGetUserByEmail {
+  type: typeof USER_TYPES.FETCH_USER_BY_EMAIL;
+  email: string;
+}
+
+export interface IGetUserByEmailSuccess {
+  type: typeof USER_TYPES.FETCH_USER_BY_EMAIL_SUCCESS;
+  user: IUser;
+}
+
+export interface IGetUserByEmailFail {
+  type: typeof USER_TYPES.FETCH_USER_BY_EMAIL_FAIL;
+}
+
 export type UserActions =
   | ILoginRequest
   | ILoginSuccess
@@ -228,4 +244,7 @@ export type UserActions =
   | IResetStore
   | IFetchDefaultRoleSuccess
   | IFetchDefaultRoleFailure
-  | IFetchDefaultRole;
+  | IFetchDefaultRole
+  | IGetUserByEmail
+  | IGetUserByEmailSuccess
+  | IGetUserByEmailFail;

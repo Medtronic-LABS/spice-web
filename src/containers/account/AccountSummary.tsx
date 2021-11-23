@@ -33,11 +33,11 @@ import { ITimezone } from '../../store/user/types';
 import Modal from '../../components/modal/ModalForm';
 import AccountForm from '../createAccount/AccountForm';
 import ERRORS from '../../constants/error';
-import AccountAdminForm from '../createAccount/AccountAdminForm';
 import arrayMutators from 'final-form-arrays';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import Deactivation from '../../components/deactivate/Deactivate';
 import { PROTECTED_ROUTES } from '../../constants/route';
+import UserForm from '../../components/userForm/UserForm';
 
 interface IMatchParams {
   accountId: string;
@@ -321,11 +321,11 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    * Handler for add/edit admin form submit.
    * @param values
    */
-  private handleAdminSubmit = ({ accountAdmins }: { accountAdmins: IAdminEditFormValues[] }) => {
+  private handleAdminSubmit = ({ users }: { users: IAdminEditFormValues[] }) => {
     const { isAdd } = this.state;
 
     const { tenant_id } = this.props.account;
-    const admin: any = accountAdmins[0];
+    const admin: any = users[0];
     const toasterCb = (status: string, message: string) => {
       if (status === APPCONSTANTS.SUCCESS) {
         toastCenter.success(status, message);
@@ -389,7 +389,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
   };
   private editModalRender = (form: any) => {
     const { adminInitialValues, isAdd } = this.state;
-    return <AccountAdminForm form={form} initialEditValue={adminInitialValues} isAddMore={true} isEdit={!isAdd} />;
+    return <UserForm form={form} initialEditValue={adminInitialValues} isAddMore={true} isEdit={!isAdd} />;
   };
 
   /**

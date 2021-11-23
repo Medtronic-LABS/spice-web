@@ -8,7 +8,7 @@ import { Dispatch } from 'redux';
 import { connect } from 'react-redux';
 
 import AccountForm from './AccountForm';
-import AccountAdminForm, { IAccountAdminFormValues } from './AccountAdminForm';
+import { IAccountAdminFormValues } from './AccountAdminForm';
 import FormContainer from '../../components/formContainer/FormContainer';
 import APPCONSTANTS from '../../constants/appConstants';
 import ERRORS from '../../constants/error';
@@ -23,6 +23,7 @@ import AccountAdminFormIcon from '../../assets/images/avatar-o.svg';
 
 import styles from './CreateAccount.module.scss';
 import Loader from '../../components/loader/Loader';
+import UserForm from '../../components/userForm/UserForm';
 
 export interface IAccountFormValues {
   account: {
@@ -90,7 +91,7 @@ class CreateAccount extends React.PureComponent<Props> {
                       </div>
                       <div className='col-lg-6 col-12'>
                         <FormContainer label='Account Admin' icon={AccountAdminFormIcon}>
-                          <AccountAdminForm form={this.formInstance} />
+                          <UserForm form={this.formInstance} />
                         </FormContainer>
                       </div>
                     </div>

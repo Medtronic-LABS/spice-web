@@ -28,7 +28,9 @@ const initialStateGetter: () => IUserState = () => ({
   isPasswordSet: false,
   email: '',
   timezoneList: [],
-  errorMessage: ''
+  errorMessage: '',
+  showLoader: false,
+  existingUser: {} as IUser
 });
 
 const userReducer = (state = initialStateGetter(), action: UserActions): IUserState => {
@@ -130,6 +132,22 @@ const userReducer = (state = initialStateGetter(), action: UserActions): IUserSt
         ...state,
         defaultRole: action.data,
         loading: false
+      };
+    case USERTYPES.FETCH_USER_BY_EMAIL:
+      return {
+        ...state,
+        showLoader: true
+      };
+    case USERTYPES.FETCH_USER_BY_EMAIL_SUCCESS:
+      return {
+        ...state,
+        showLoader: false,
+        existingUser: action.user
+      };
+    case USERTYPES.FETCH_USER_BY_EMAIL_FAIL:
+      return {
+        ...state,
+        showLoader: false
       };
     default:
       return {
