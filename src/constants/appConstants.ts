@@ -27,7 +27,8 @@ const APPCONSTANTS = {
     LAB_TECHNICIAN: { role: 'LAB_TECHNICIAN', label: 'lab Technician' },
     NUTRITIONIST: { role: 'NUTRITIONIST', label: 'Nutritionist' },
     PHARMACIST: { role: 'PHARMACIST', label: 'Pharmacist' },
-    PROVIDER: { role: 'PROVIDER', label: 'Provider' }
+    PROVIDER: { role: 'PROVIDER', label: 'Provider' },
+    REPORT_ADMIN: { role: 'REPORT_ADMIN', label: 'Report Admin' }
   },
   IS_SIDEMENU_COLLAPSED: 'isSmCollapsed',
   REGIONS_PER_PAGE: 10,

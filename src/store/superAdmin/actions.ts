@@ -22,20 +22,20 @@ import {
 } from './types';
 
 export const fetchSuperAdminsRequest = ({
-  skip,
+  pageNo,
   limit,
   search,
   successCb,
   failureCb
 }: {
-  skip: number;
+  pageNo: number;
   limit: number | null;
   search?: string;
   successCb?: (payload: IFetchSuperAdminsSuccessPayload) => void;
   failureCb?: (error: Error) => void;
 }): IFetchSuperAdminsRequest => ({
   type: SUPERADMIN_TYPES.FETCH_SUPERADMINS_REQUEST,
-  skip,
+  pageNo,
   limit,
   search,
   successCb,

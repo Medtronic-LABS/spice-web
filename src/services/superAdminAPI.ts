@@ -2,14 +2,14 @@ import axios from 'axios';
 import { ICreateSuperAdmin, IDeleteSuperAdminPayload, ISuperAdminFormValues } from '../store/superAdmin/types';
 import { constructUrl } from '../utils/constructURL';
 
-export const fetchSuperAdmins = (limit: number = 10, skip: number, search?: string) =>
+export const fetchSuperAdmins = (limit: number = 10, pageNo: number, search?: string) =>
   axios({
     method: 'GET',
     url: constructUrl({
       resource: '/user/super-admin',
       query: {
         limit,
-        skip,
+        pageNo,
         search: search
           ? [
               { field: 'first_name', value: search },

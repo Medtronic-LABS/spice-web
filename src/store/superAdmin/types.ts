@@ -22,7 +22,7 @@ export interface IFetchSuperAdminsSuccessPayload {
 
 export interface IFetchSuperAdminsRequest {
   type: typeof ACTION_TYPES.FETCH_SUPERADMINS_REQUEST;
-  skip: number;
+  pageNo: number;
   limit: number | null;
   search?: string;
   successCb?: (payload: IFetchSuperAdminsSuccessPayload) => void;

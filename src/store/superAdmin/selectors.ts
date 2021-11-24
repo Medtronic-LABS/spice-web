@@ -10,4 +10,7 @@ export const superAdminsLoadingSelector = createSelector(getLoading, (loading) =
 
 export const superAdminsSelector = createSelector(getSuperAdmins, (superAdmins) => superAdmins);
 
-export const superAdminsCountSelector = createSelector(getSuperAdminsCount, (regiosCount) => regiosCount);
+export const superAdminsCountSelector = createSelector(
+  getSuperAdminsCount,
+  (superAdminListCount) => superAdminListCount
+);

@@ -31,11 +31,11 @@ import {
 /*
   Worker Saga: Fired on FETCH_SUPERADMINS_REQUEST action
 */
-function* fetchSuperAdmins({ skip, limit, search, successCb, failureCb }: IFetchSuperAdminsRequest): SagaIterator {
+function* fetchSuperAdmins({ pageNo, limit, search, successCb, failureCb }: IFetchSuperAdminsRequest): SagaIterator {
   try {
     const {
-      data: { data: superAdmins, totalCount: total }
-    } = yield call(superAdminService.fetchSuperAdmins as any, limit, skip, search);
+      data: { data: superAdmins, total }
+    } = yield call(superAdminService.fetchSuperAdmins as any, limit, pageNo, search);
     const payload = { superAdmins, total };
     successCb?.(payload);
     yield put(fetchSuperAdminsSuccess(payload));
