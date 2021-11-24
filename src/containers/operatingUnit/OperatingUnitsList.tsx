@@ -65,6 +65,11 @@ const OperatingUnitsList = (): React.ReactElement => {
     [dispatch, tenantId, searchTerm]
   );
 
+  useEffect(() => {
+    setPage(1);
+    fetchList(1, rowsPerPage);
+  }, [dispatch, fetchList, rowsPerPage]);
+
   const handleSearch = useCallback(
     (search: string) => {
       setPage(1);
@@ -89,10 +94,9 @@ const OperatingUnitsList = (): React.ReactElement => {
     fetchList(pageNo, rowPerPage);
   };
 
-  useEffect(() => {
-    setPage(1);
-    fetchList(1, rowsPerPage);
-  }, [dispatch, fetchList, rowsPerPage]);
+  const handleRowClick = (data: any) => {
+    history.push(PROTECTED_ROUTES.ouSummary.replace(':ouId', data._id).replace(':tenantId', data.tenant_id));
+  };
 
   return (
     <>
@@ -100,8 +104,8 @@ const OperatingUnitsList = (): React.ReactElement => {
       <div className={`row g-dot625`}>
         <div className='col-12'>
           <DetailCard
-            buttonLabel='Add Operating Units'
-            header='Operating Units'
+            buttonLabel='Add Operating Unit'
+            header='Operating Unit/s'
             isSearch={true}
             onSearch={handleSearch}
             onButtonClick={openAddOperatingUnit}
@@ -125,6 +129,8 @@ const OperatingUnitsList = (): React.ReactElement => {
               rowsPerPage={rowsPerPage}
               count={listCount}
               handlePageChange={onPageChange}
+              isRowEdit={true}
+              handleRowClick={handleRowClick}
               confirmationTitle={APPCONSTANTS.OPERATING_UNIT_DELETE_CONFIRMATION}
               deleteTitle={APPCONSTANTS.OPERATING_UNIT_DELETE_TITLE}
             />

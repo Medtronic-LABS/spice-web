@@ -67,7 +67,7 @@ const Breadcrumb = ({ custom }: { custom?: ICustomBreadcrumb[] }): React.ReactEl
           route: PROTECTED_ROUTES.ouSummary
             .replace(':ouId', operatingUnit._id)
             .replace(':tenantId', operatingUnit.tenant_id),
-          active: activeRoute.includes(':operatingUnitId')
+          active: activeRoute.includes(':ouId')
         });
       }
       if (site?.name && showSite) {

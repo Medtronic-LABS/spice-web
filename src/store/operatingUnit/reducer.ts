@@ -62,6 +62,7 @@ const operatingUnitReducer = (
       return {
         ...state,
         operatingUnitDetail: action.payload,
+        operatingUnit: action.payload,
         loading: false
       };
     case ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_FAILURE:

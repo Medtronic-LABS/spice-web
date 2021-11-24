@@ -54,7 +54,7 @@ interface IDispatchProps {
 type Props = IStateProps & IDispatchProps & IRouteProps & RouteComponentProps<any, any>;
 
 /**
- * Renders the form for region creation
+ * Renders the form for Operating Unit creation
  */
 class CreateOperatingUnit extends React.Component<Props> {
   private formInstance?: FormApi<IOuFormValues>;
@@ -201,7 +201,7 @@ class CreateOperatingUnit extends React.Component<Props> {
 }
 
 const mapStateToProps = (state: AppState): IStateProps => ({
-  loading: state.region.loading,
+  loading: state.operatingUnit.loading,
   countryId: state.user.user.countryId,
   role: state.user.user.role
 });
