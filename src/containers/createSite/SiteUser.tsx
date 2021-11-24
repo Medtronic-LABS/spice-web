@@ -11,9 +11,10 @@ import ResetIcon from '../../assets/images/reset.svg';
 import {
   composeValidators,
   convertToCaptilize,
-  convertToNumber,
+  validateMobile,
   required,
-  validateEmail
+  validateEmail,
+  normalizePhone
 } from '../../utils/validation';
 import TextInput from '../../components/formFields/TextInput';
 import Radio from '../../components/formFields/Radio';
@@ -83,7 +84,6 @@ const SiteUser = ({ form }: IAddUserFormProps): React.ReactElement => {
                         <TextInput
                           {...input}
                           label='Email ID'
-                          placeholder='Enter Email ID'
                           errorLabel='email ID'
                           error={(meta.touched && meta.error) || undefined}
                         />
@@ -100,7 +100,6 @@ const SiteUser = ({ form }: IAddUserFormProps): React.ReactElement => {
                         <TextInput
                           {...input}
                           label='First Name'
-                          placeholder='Enter First name'
                           errorLabel='first name'
                           error={(meta.touched && meta.error) || undefined}
                         />
@@ -117,14 +116,13 @@ const SiteUser = ({ form }: IAddUserFormProps): React.ReactElement => {
                         <TextInput
                           {...input}
                           label='Last Name'
-                          placeholder='Enter Last name'
                           errorLabel='last name'
                           error={(meta.touched && meta.error) || undefined}
                         />
                       )}
                     />
                   </div>
-                  <div className='col-sm-6 col-12'>
+                  <div className='col-12'>
                     <Field
                       name={`${name}.gender`}
                       render={(props) => (
@@ -141,13 +139,12 @@ const SiteUser = ({ form }: IAddUserFormProps): React.ReactElement => {
                     <Field
                       name={`${name}.phone_number`}
                       type='text'
-                      parse={convertToNumber}
-                      validate={required}
+                      validate={composeValidators(required, validateMobile)}
+                      parse={normalizePhone}
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
                           label='Phone Number'
-                          placeholder='Enter Phone number'
                           errorLabel='phone number'
                           error={(meta.touched && meta.error) || undefined}
                         />
@@ -180,7 +177,6 @@ const SiteUser = ({ form }: IAddUserFormProps): React.ReactElement => {
                         <TextInput
                           {...input}
                           required={false}
-                          placeholder='Enter Address'
                           label='Address'
                           errorLabel='address'
                           error={(meta.touched && meta.error) || undefined}
@@ -198,7 +194,6 @@ const SiteUser = ({ form }: IAddUserFormProps): React.ReactElement => {
                           {...(input as any)}
                           label='Role'
                           errorLabel='role'
-                          placeholder='Choose Role Type'
                           options={APPCONSTANTS.SITE_ROLES}
                           error={(meta.touched && meta.error) || undefined}
                         />

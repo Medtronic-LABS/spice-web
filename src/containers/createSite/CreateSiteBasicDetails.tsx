@@ -77,13 +77,7 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
           validate={composeValidators(required, validateText, minLength(2))}
           format={convertToCaptilize}
           render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              label='Name'
-              placeholder='Enter Name'
-              errorLabel='name'
-              error={(meta.touched && meta.error) || undefined}
-            />
+            <TextInput {...input} label='Name' errorLabel='name' error={(meta.touched && meta.error) || undefined} />
           )}
         />
       </div>
@@ -96,7 +90,6 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
             <SelectInput
               {...(input as any)}
               label='Type'
-              placeholder='Select Type'
               errorLabel='type'
               options={APPCONSTANTS.SITE_TYPE}
               error={(meta.touched && meta.error) || undefined}
@@ -113,7 +106,6 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
             <TextInput
               {...input}
               label='Email ID'
-              placeholder='Enter Email ID'
               errorLabel='email ID'
               error={(meta.touched && meta.error) || undefined}
             />
@@ -129,7 +121,6 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
             <SelectInput
               {...(input as any)}
               label='Account'
-              placeholder='Select Account'
               errorLabel='account'
               valueKey='tenant_id'
               labelKey='name'
@@ -164,7 +155,6 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
             <SelectInput
               {...(input as any)}
               label='Operating Unit'
-              placeholder='Select Operating Unit'
               errorLabel='operating unit'
               valueKey='tenant_id'
               labelKey='name'
@@ -181,26 +171,14 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
           type='text'
           validate={required}
           render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              required={true}
-              placeholder='Enter Address 1'
-              label='Address'
-              error={(meta.touched && meta.error) || undefined}
-            />
+            <TextInput {...input} required={true} label='Address' error={(meta.touched && meta.error) || undefined} />
           )}
         />
         <Field
           name='site.address_2'
           type='text'
           render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              label=''
-              required={false}
-              placeholder='Enter Address 2'
-              error={(meta.touched && meta.error) || undefined}
-            />
+            <TextInput {...input} label='' required={false} error={(meta.touched && meta.error) || undefined} />
           )}
         />
       </div>
@@ -232,7 +210,6 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
             <TextInput
               {...input}
               label='Operating City'
-              placeholder='Enter Operating City'
               errorLabel='operating city'
               error={(meta.touched && meta.error) || undefined}
             />
@@ -249,7 +226,6 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
             <TextInput
               {...input}
               label='Pincode'
-              placeholder='Enter Pin code'
               errorLabel='pin code'
               error={(meta.touched && meta.error) || undefined}
             />
@@ -265,7 +241,6 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
             <TextInput
               {...input}
               label='Location'
-              placeholder='Enter Location'
               errorLabel='location'
               error={(meta.touched && meta.error) || undefined}
             />

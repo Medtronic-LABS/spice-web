@@ -62,7 +62,7 @@ const SiteSummary = (): React.ReactElement => {
         successCb: turnOffUsersTableLoading,
         failureCb: (e) => {
           turnOffUsersTableLoading();
-          fetchFailure(e);
+          fetchFailure(e, APPCONSTANTS.SITE_USERS_FETCH_ERROR);
         }
       })
     );
@@ -77,17 +77,17 @@ const SiteSummary = (): React.ReactElement => {
         tenantId,
         id: siteId,
         failureCb: (e) => {
-          fetchFailure(e);
+          fetchFailure(e, APPCONSTANTS.SITE_SUMMARY_FETCH_ERROR);
         }
       })
     );
   }, [tenantId, siteId, dispatch]);
 
-  const fetchFailure = (e: Error) => {
+  const fetchFailure = (e: Error, errorMessage: string) => {
     if (e.message === ERRORS.NETWORK_ERROR.message) {
       toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
     } else {
-      toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.SITE_FETCH_ERROR);
+      toastCenter.error(APPCONSTANTS.OOPS, errorMessage);
     }
   };
 
@@ -196,11 +196,11 @@ const SiteSummary = (): React.ReactElement => {
             </div>
             <div className='col-lg-4 col-sm-6'>
               <div className={styles.title}>Account</div>
-              <div className={styles.value}>{formatToDisplay(summaryDetails?.accounts.name)}</div>
+              <div className={styles.value}>{formatToDisplay(summaryDetails?.accounts?.name)}</div>
             </div>
             <div className='col-lg-4 col-sm-6'>
               <div className={styles.title}>Operating Unit</div>
-              <div className={styles.value}>{formatToDisplay(summaryDetails?.operatingunit.name)}</div>
+              <div className={styles.value}>{formatToDisplay(summaryDetails?.operatingunit?.name)}</div>
             </div>
             <div className='col-lg-4 col-sm-6'>
               <div className={styles.title}>County</div>
