@@ -3,6 +3,7 @@
 
 .breadcrumb {
   @extend .subtle-color;
+  min-height: 2.25rem;
   .homeIcon {
     width: 1.5rem;
     height: 1.5rem;
@@ -22,13 +23,13 @@
       }
     }
   }
-  .slash {
-    font-size: 1rem;
-    font-weight: normal;
-  }
   .breadcrumbLink {
+    transition: font-size 0.1s, color 0.1s;
     &:hover {
       @extend .primary-title;
+    }
+    &.active {
+      color: var(--primary-title-text-color);
     }
   }
 }

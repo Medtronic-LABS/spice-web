@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { matchPath, useLocation } from 'react-router';
 import HomeIcon from '../../assets/images/home.svg';
@@ -99,15 +99,20 @@ const Breadcrumb = ({ custom }: { custom?: ICustomBreadcrumb[] }): React.ReactEl
       >
         <img className='d-inline-block' src={HomeIcon} alt='Home' />
       </Link>
-      <div className='d-inline-flex align-items-center justify-content-center'>
+      <div>
         {sections.length ? (
           sections.map(({ label, route, active }, i) => (
-            <span key={label} className={active ? 'fs-1dot5 primary-title fw-bold no-pointer-events' : ''}>
-              {i ? <span className={`${styles.slash} subtle-color mx-dot25`}>/</span> : null}
-              <Link to={route} className={`${styles.breadcrumbLink}`}>
+            <React.Fragment key={label}>
+              {!!i && <span className='subtle-color mx-dot25 align-baseline'>/</span>}
+              <Link
+                to={route}
+                className={`align-baseline ${styles.breadcrumbLink} ${
+                  active ? `fs-1dot5 fw-bold no-pointer-events ${styles.active}` : ''
+                }`}
+              >
                 {label}
               </Link>
-            </span>
+            </React.Fragment>
           ))
         ) : (
           <span className='fs-1dot5 primary-title fw-bold'>Home</span>

@@ -217,7 +217,6 @@ const OperatingUnitSummary = () => {
       { label: 'Name', value: ouDetail.name },
       { label: 'Email ID', value: ouDetail.email },
       { label: 'Account', value: ouDetail.accounts?.name },
-      { label: 'State', value: ouDetail.county?.name },
       { label: 'Manager Name', value: ouDetail.manager_name },
       { label: 'Manager Phone Number', value: ouDetail.manager_phone_number },
       { label: 'Address', value: ouDetail.address, colClassName: 'col-lg-6' }
@@ -304,10 +303,10 @@ const OperatingUnitSummary = () => {
         handleFormSubmit={handleOuEdit}
         initialValues={ouDetail}
       >
-        <OperatingUnitForm />
+        <OperatingUnitForm isEdit={true} />
       </ModalForm>
       <ModalForm
-        title='Operating Unit Admin Details'
+        title={`${isOuAdminEdit ? 'Edit' : 'Add'} Operating Unit Admin Details`}
         cancelText='Cancel'
         submitText='Submit'
         show={showOuAdminModal}

@@ -7,7 +7,14 @@ import SelectInput from '../formFields/SelectInput';
 import TextInput from '../formFields/TextInput';
 import { fetchAccountOptionsRequest } from '../../store/account/actions';
 import { accountOptionsLoadingSelector, accountOptionsSelector } from '../../store/account/selectors';
-import { composeValidators, normalizePhone, required, validateEmail } from '../../utils/validation';
+import {
+  composeValidators,
+  convertToCaptilize,
+  normalizePhone,
+  required,
+  validateEmail,
+  validateEntityName
+} from '../../utils/validation';
 
 interface IOperatingUnitFormProps {
   nestingKey?: string;
@@ -35,12 +42,35 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false }: IOperatingUnitFormPro
         <Field
           name={`${nestingKey ? `${nestingKey}.` : ''}name`}
           type='text'
-          validate={composeValidators(required)}
+          validate={composeValidators(required, validateEntityName)}
+          parse={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput {...input} label='Name' errorLabel='name' error={(meta.touched && meta.error) || undefined} />
           )}
         />
       </div>
+      {Boolean(regionId || isEdit) && (
+        <div className='col-12'>
+          <Field
+            name={`${nestingKey ? `${nestingKey}.` : ''}accounts`}
+            type='text'
+            validate={required}
+            render={({ input, meta }) => (
+              <SelectInput
+                {...(input as any)}
+                disabled={isEdit}
+                options={isEdit ? [] : accountOptions}
+                loadingOptions={accountOptionsLoading}
+                labelKey='name'
+                valueKey='_id'
+                label='Account'
+                errorLabel='account'
+                error={(meta.touched && meta.error) || undefined}
+              />
+            )}
+          />
+        </div>
+      )}
       <div className='col-12'>
         <Field
           name={`${nestingKey ? `${nestingKey}.` : ''}email`}
@@ -72,28 +102,6 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false }: IOperatingUnitFormPro
           )}
         />
       </div>
-      {regionId ? (
-        <div className='col-12'>
-          <Field
-            name={`${nestingKey ? `${nestingKey}.` : ''}accounts`}
-            type='text'
-            validate={required}
-            render={({ input, meta }) => (
-              <SelectInput
-                {...(input as any)}
-                disabled={isEdit}
-                options={isEdit ? [] : accountOptions}
-                loadingOptions={accountOptionsLoading}
-                labelKey='name'
-                valueKey='_id'
-                label='Account'
-                errorLabel='account'
-                error={(meta.touched && meta.error) || undefined}
-              />
-            )}
-          />
-        </div>
-      ) : null}
       <div className='col-sm-6 col-12'>
         <Field
           name={`${nestingKey ? `${nestingKey}.` : ''}manager_name`}

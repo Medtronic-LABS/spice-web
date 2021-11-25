@@ -66,7 +66,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
   useEffect(() => {
     setPage(1);
     getSuperAdminList(1, rowsPerPage, searchTerm);
-  }, [dispatch, getSuperAdminList, searchTerm]);
+  }, [dispatch, getSuperAdminList, searchTerm, rowsPerPage]);
 
   const onPageChange = (pageNo: number, limit: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
     setPage(pageNo);
@@ -92,7 +92,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
         })
       );
     },
-    [dispatch, getSuperAdminList, searchTerm]
+    [dispatch, getSuperAdminList, searchTerm, rowsPerPage]
   );
 
   /**
@@ -167,7 +167,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
         })
       );
     },
-    [dispatch, getSuperAdminList, searchTerm]
+    [dispatch, getSuperAdminList, searchTerm, rowsPerPage]
   );
 
   const handleSearch = useCallback(

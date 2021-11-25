@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { matchPath, useLocation } from 'react-router-dom';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import { initializingSelector } from '../../store/user/selectors';
+import { stopPropogation } from '../../utils/commonUtils';
 import Breadcrumb, { ICustomBreadcrumb } from '../breadcrumb/Breadcrumb';
 import SideMenu from '../sideMenu/SideMenu';
 import styles from './AppLayout.module.scss';
@@ -81,9 +82,36 @@ export const AppLayout = ({ children }: IAppLayout) => {
   );
 
   const initializingApp = useSelector(initializingSelector);
+
+  // menu toggling in low resolution device
+  const menuEnabledResolution = 1100;
+  const [isMenuVisible, setIsMenuVisible] = useState(false);
+  const [isMenuTogglable, setIsMenuTogglable] = useState(window.innerWidth <= menuEnabledResolution);
+
+  useEffect(() => {
+    function onResize() {
+      const nxtIsMenuTogglable = window.innerWidth <= 1100;
+      if (isMenuTogglable !== nxtIsMenuTogglable) {
+        setIsMenuTogglable(nxtIsMenuTogglable);
+        setIsMenuVisible(false);
+      }
+    }
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [isMenuTogglable]);
+  useEffect(() => {
+    function closeMenuOnBlur() {
+      setIsMenuVisible(false);
+    }
+    if (isMenuTogglable && isMenuVisible) {
+      window.addEventListener('click', closeMenuOnBlur);
+      return () => window.removeEventListener('click', closeMenuOnBlur);
+    }
+  }, [isMenuTogglable, isMenuVisible]);
+
   return (
     <div
-      className={`${styles.layout} ${
+      className={`position-relative ${styles.layout} ${
         isSideMenuEnabled || isOnlyBreadcrumb ? 'py-1dot875 px-3dot125' : ''
       } d-flex justify-content-center`}
     >
@@ -91,13 +119,28 @@ export const AppLayout = ({ children }: IAppLayout) => {
         <div className={`px-md-3 px-1 ${styles.contentCenter}`}>
           {isSideMenuEnabled || isOnlyBreadcrumb ? (
             <header className={`${styles.header} mb-1dot375 d-flex align-items-center`}>
+              {isMenuTogglable && (
+                <div
+                  className={`me-dot5 ${styles.menuIcon} ${isMenuVisible ? styles.visible : ''}`}
+                  onClick={() => setIsMenuVisible(!isMenuVisible)}
+                >
+                  <div />
+                  <div />
+                  <div />
+                </div>
+              )}
               <Breadcrumb custom={customBreadcrumb} />
             </header>
           ) : null}
-          <div className='row gx-1dot25'>
+          <div className={`row gx-1dot25 ${styles.body}`}>
             {isSideMenuEnabled && !isOnlyBreadcrumb ? (
-              <div className={`col-auto ${styles.sidemenu}`}>
-                <SideMenu />
+              <div
+                className={`col-auto ${styles.sidemenu} ${isMenuTogglable && styles.togglable} ${
+                  isMenuVisible ? styles.visible : ''
+                }`}
+                onClick={stopPropogation}
+              >
+                <SideMenu className={styles.customSidemenuClass} />
               </div>
             ) : null}
             <div className={`col ${isSideMenuEnabled ? '' : 'w-100'}`}>{children}</div>

@@ -12,6 +12,10 @@ interface ISideMenuItem {
   collapsible?: boolean;
 }
 
+interface ISideMenuProps {
+  className?: string;
+}
+
 const regionRoutes = [
   {
     label: 'Summary & Admin/s',
@@ -127,7 +131,7 @@ const superAdminRoutes = [
   { label: 'Group/s', route: '', disabled: true }
 ];
 
-const SideMenu = () => {
+const SideMenu = ({ className }: ISideMenuProps) => {
   const { pathname } = useLocation();
 
   // sidemenu collapse state handling
@@ -228,7 +232,7 @@ const SideMenu = () => {
   ]);
 
   return (
-    <div className={`${styles.sideMenu} py-dot25`}>
+    <div className={`${styles.sideMenu} py-dot25 ${className}`}>
       {nonCollapsibleMenus.map(({ label, route, disabled }: any, i: number) => {
         const isActive = matchPath(pathname, { exact: true, path: route });
         return (

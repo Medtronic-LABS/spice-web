@@ -123,7 +123,6 @@ function* updateOperatingUnit(action: IUpdateOperatingUnitRequest) {
   try {
     const { payload } = action;
     yield call(operatingUnitAPI.updateOperatingUnit, payload);
-    yield delay(Number(process.env.REACT_APP_ORG_SUCCESS_DELAY_TIME) || 0);
     action.successCb?.();
     let newOuDetail;
     if (action.isSuccessPayloadNeeded) {

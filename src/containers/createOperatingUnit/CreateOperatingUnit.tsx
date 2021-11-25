@@ -32,7 +32,7 @@ export interface IOuFormValues {
     county: string;
     manager_name: string;
     manager_phone_number: string;
-    account?: IAccountOption;
+    accounts?: IAccountOption;
   };
   users: IUserFormValues[];
 }
@@ -166,7 +166,7 @@ class CreateOperatingUnit extends React.Component<Props> {
    * Handler for form submition action
    * @param values
    */
-  private onSubmit = ({ operatingUnit: { account, ...operatingUnit }, users }: IOuFormValues) => {
+  private onSubmit = ({ operatingUnit: { accounts, ...operatingUnit }, users }: IOuFormValues) => {
     const {
       countryId,
       match: { params = {} }
@@ -180,9 +180,9 @@ class CreateOperatingUnit extends React.Component<Props> {
           username: user.email
         })),
         county: countryId,
-        accounts: account?._id || accountId,
-        parent_organization_id: accountId ? tenantId : account?.tenant_id,
-        tenant_id: accountId ? tenantId : account?.tenant_id
+        accounts: accounts?._id || accountId,
+        parent_organization_id: accountId ? tenantId : accounts?.tenant_id,
+        tenant_id: accountId ? tenantId : accounts?.tenant_id
       },
       successCb: () => {
         this.navigateBack();

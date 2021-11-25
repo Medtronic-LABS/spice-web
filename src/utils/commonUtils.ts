@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import React from 'react';
 
 import APPCONSTANTS from '../constants/appConstants';
 
@@ -51,5 +52,17 @@ export const resetFields = ([subStrOfKey]: [string], state: any, utils: any) => 
     });
   } catch (e) {
     console.error('Error removing form', e);
+  }
+};
+
+/**
+ * A utility function to stop the event from propogating up on DOM
+ * @param e
+ */
+export const stopPropogation = (e: React.BaseSyntheticEvent) => {
+  try {
+    e.stopPropagation();
+  } catch (e) {
+    console.error(e);
   }
 };
