@@ -25,7 +25,9 @@ const initialState: ISiteState = {
   countyList: [],
   countyDropdownLoading: true,
   operatingUnitList: [],
-  operatingUnitDropdownLoading: false
+  operatingUnitDropdownLoading: false,
+  cultureList: [],
+  cultureListLoading: false
 };
 
 const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
@@ -55,7 +57,15 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
         countyDropdownLoading: false,
         countyList: action.payload.countyList || []
       };
+    case SITE_ACTION_TYPES.FETCH_CULTURE_DROPDOWN_SUCCESS:
+      return {
+        ...state,
+        cultureListLoading: false,
+        cultureList: action.payload.cultureList || []
+      };
     case SITE_ACTION_TYPES.CREATE_SITE_SUCCESS:
+    case SITE_ACTION_TYPES.UPDATE_SITE_DETAILS_SUCCESS:
+    case SITE_ACTION_TYPES.CREATE_SITE_USER_SUCCESS:
       return {
         ...state,
         loading: false
@@ -69,6 +79,8 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
     case SITE_ACTION_TYPES.FETCH_SITE_LIST_REQUEST:
     case SITE_ACTION_TYPES.CREATE_SITE_REQUEST:
     case SITE_ACTION_TYPES.FETCH_SITE_SUMMARY_REQUEST:
+    case SITE_ACTION_TYPES.UPDATE_SITE_DETAILS_REQUEST:
+    case SITE_ACTION_TYPES.CREATE_SITE_USER_REQUEST:
       return {
         ...state,
         loading: true
@@ -91,9 +103,17 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
         countyList: [],
         countyDropdownLoading: true
       };
+    case SITE_ACTION_TYPES.FETCH_CULTURE_DROPDOWN_REQUEST:
+      return {
+        ...state,
+        cultureList: [],
+        cultureListLoading: true
+      };
     case SITE_ACTION_TYPES.FETCH_SITE_LIST_FAILURE:
     case SITE_ACTION_TYPES.CREATE_SITE_FAILURE:
     case SITE_ACTION_TYPES.FETCH_SITE_SUMMARY_FAILURE:
+    case SITE_ACTION_TYPES.UPDATE_SITE_DETAILS_FAILURE:
+    case SITE_ACTION_TYPES.CREATE_SITE_USER_FAILURE:
       return {
         ...state,
         loading: false,
@@ -122,12 +142,19 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
         countyDropdownLoading: false,
         error: action.error
       };
+    case SITE_ACTION_TYPES.FETCH_CULTURE_DROPDOWN_FAILURE:
+      return {
+        ...state,
+        cultureListLoading: false,
+        error: action.error
+      };
     case SITE_ACTION_TYPES.CLEAR_DROPDOWN_VALUES:
       return {
         ...state,
         operatingUnitList: [],
         accountList: [],
-        countyList: []
+        countyList: [],
+        cultureList: []
       };
     default:
       return state;

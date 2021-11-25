@@ -1,9 +1,13 @@
 import axios from 'axios';
+
+import { constructUrl } from '../utils/constructURL';
 import {
   IFetchSiteListRequest,
   IFetchAcccountDropdownRequest,
   IFetchOperatingUnitDropdownRequest,
-  ISitePayload
+  ISitePayload,
+  ISiteUserPayLoad,
+  IFetchCultureDropdownRequest
 } from '../store/site/types';
 
 export const fetchSiteList = (parms: IFetchSiteListRequest) =>
@@ -42,6 +46,17 @@ export const fetchSiteOperatingUnit = (parms: IFetchOperatingUnitDropdownRequest
     }
   });
 
+export const fetchSiteCulture = (parms: IFetchCultureDropdownRequest) =>
+  axios({
+    method: 'GET',
+    url: constructUrl({
+      resource: '/forms/culture',
+      query: {
+        limit: 'all'
+      }
+    })
+  });
+
 export const createSite = (data: ISitePayload) =>
   axios({
     method: 'POST',
@@ -71,3 +86,23 @@ export const fetchSiteUsers = ({ searchParams, tenant_id, limit = 'all', skip = 
     }
   });
 };
+export const updateSiteBasicDetails = (data: ISitePayload) =>
+  axios({
+    method: 'POST',
+    url: '/site/update',
+    data
+  });
+
+export const addSiteUser = (data: ISiteUserPayLoad) =>
+  axios({
+    method: 'POST',
+    url: 'site/add-user',
+    data
+  });
+
+export const updateSiteUser = (data: ISiteUserPayLoad) =>
+  axios({
+    method: 'POST',
+    url: '/site/update-user',
+    data
+  });

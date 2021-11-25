@@ -29,9 +29,11 @@ export const PROTECTED_ROUTES = {
   ouAdminByAccount: '/account/:accountId/:tenantId/ou-admin',
 
   siteByRegion: '/region/:regionId/:tenantId/site',
-  createSite: '/region/:regionId/:tenantId/site/create',
   siteByAccount: '/account/:accountId/:tenantId/site',
   siteByOu: '/ou/:ouId/:tenantId/site',
+  createSiteByRegion: '/region/:regionId/:tenantId/site/create',
+  createSiteByOU: '/ou/:ouId/:tenantId/site/create',
+  createSiteByAccount: '/account/:accountId/:tenantId/site/create',
 
   groupByRegion: '/region/:regionId/:tenantId/group',
   groupByAccount: '/account/:accountId/:tenantId/group',

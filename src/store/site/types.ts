@@ -1,3 +1,4 @@
+import { ISelectOption } from '../../components/formFields/SelectInput';
 import * as ACTION_TYPES from './actionTypes';
 
 export interface ISite {
@@ -18,6 +19,8 @@ export interface ISiteState {
   countyDropdownLoading?: boolean;
   operatingUnitList?: ISiteDropdownList[];
   operatingUnitDropdownLoading?: boolean;
+  cultureList?: ISiteCultureList[];
+  cultureListLoading?: boolean;
 }
 
 export interface ISiteList {
@@ -150,6 +153,33 @@ export interface IFetchCountyDropdownFailure {
   error: Error;
 }
 
+export interface ISiteCultureList {
+  _id: string;
+  name: string;
+  is_deleted: boolean;
+  code: string;
+}
+
+export interface IFetchCultureDropdownSuccessPayload {
+  total: number;
+  cultureList: ISiteCultureList[];
+  limit: number | null;
+  skip: number;
+}
+export interface IFetchCultureDropdownRequest {
+  type: typeof ACTION_TYPES.FETCH_CULTURE_DROPDOWN_REQUEST;
+}
+
+export interface IFetchCultureDropdownSuccess {
+  type: typeof ACTION_TYPES.FETCH_CULTURE_DROPDOWN_SUCCESS;
+  payload: IFetchCultureDropdownSuccessPayload;
+}
+
+export interface IFetchCultureDropdownFailure {
+  type: typeof ACTION_TYPES.FETCH_CULTURE_DROPDOWN_FAILURE;
+  error: Error;
+}
+
 export interface ISiteUser {
   first_name: string;
   last_name: string;
@@ -160,23 +190,18 @@ export interface ISiteUser {
   timezone: string;
   address: string;
   is_added?: boolean;
+  is_updated?: boolean;
   company_name?: string;
+  role_name: string | ISelectOption;
 }
 
-export interface ISiteUserRequest extends ISiteUser {
-  role_name: string;
-}
-
-export interface ISiteUserFetch extends ISiteUser {
-  role_name: string[];
-}
-export interface INameId {
+export interface IOptionsResponse {
   name: string;
   _id: string;
 }
 export interface ISiteSkeleton {
   name: string;
-  site_type: string;
+  site_type: string | ISelectOption;
   email: string;
   address_1: string;
   address_2: string;
@@ -185,19 +210,23 @@ export interface ISiteSkeleton {
   location: string;
   parent_organization_id: string;
 }
-export interface ISitePayload extends ISiteSkeleton {
+
+export interface ISiteDetailsPayload extends ISiteSkeleton {
   county: string;
   accounts: string;
   operatingunit: string;
-  users: ISiteUserRequest[];
+}
+export interface ISitePayload extends ISiteDetailsPayload {
+  culture: string;
+  users: ISiteUser[];
 }
 
 export interface ISiteSummaryPayload extends ISiteSkeleton {
   _id: string;
   tenant_id: string;
-  county: INameId;
-  accounts: INameId;
-  operatingunit: INameId;
+  county: IOptionsResponse;
+  accounts: IOptionsResponse;
+  operatingunit: IOptionsResponse;
   users: string[];
 }
 
@@ -238,19 +267,71 @@ export interface IFetchSiteSummaryFailure {
   error: Error;
 }
 
+export interface ISiteUserPayLoad {
+  _id: string;
+  user: ISiteUser;
+}
+export interface ICreateSiteUserRequest {
+  type: typeof ACTION_TYPES.CREATE_SITE_USER_REQUEST;
+  data: ISiteUserPayLoad;
+  successCb?: (successMessage: string) => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface ICreateSiteUserSuccess {
+  type: typeof ACTION_TYPES.CREATE_SITE_USER_SUCCESS;
+}
+
+export interface ICreateSiteUserFailure {
+  type: typeof ACTION_TYPES.CREATE_SITE_USER_FAILURE;
+  error: Error;
+}
+
+export interface IUpdateSiteDetailsRequest {
+  type: typeof ACTION_TYPES.UPDATE_SITE_DETAILS_REQUEST;
+  data: ISiteDetailsPayload;
+  successCb?: (successMessage: string) => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IUpdateSiteDetailsSuccess {
+  type: typeof ACTION_TYPES.UPDATE_SITE_DETAILS_SUCCESS;
+}
+
+export interface IUpdateSiteDetailsFailure {
+  type: typeof ACTION_TYPES.UPDATE_SITE_DETAILS_FAILURE;
+  error: Error;
+}
+
+export interface IUpdateSiteUserRequest {
+  type: typeof ACTION_TYPES.UPDATE_SITE_USER_REQUEST;
+  data: ISiteUserPayLoad;
+  successCb?: (successMessage: string) => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IUpdateSiteUserSuccess {
+  type: typeof ACTION_TYPES.UPDATE_SITE_USER_SUCCESS;
+}
+
+export interface IUpdateSiteUserFailure {
+  type: typeof ACTION_TYPES.UPDATE_SITE_USER_FAILURE;
+  error: Error;
+}
+
 export interface IFetchSiteSummaryUsersRequest {
   type: typeof ACTION_TYPES.FETCH_SITE_USERS_REQUEST;
   tenantId: string;
   searchParams?: string;
   limit?: number | null;
   skip?: number;
-  successCb?: (data: ISiteUserFetch[], total: number) => void;
+  successCb?: (data: ISiteUser[], total: number) => void;
   failureCb?: (error: Error) => void;
 }
 
 export interface IFetchSiteSummaryUsersSuccess {
   type: typeof ACTION_TYPES.FETCH_SITE_USERS_SUCCESS;
-  payload: ISiteUserFetch[];
+  payload: ISiteUser[];
 }
 
 export interface IFetchSiteSummaryUsersFailure {
@@ -280,4 +361,16 @@ export type SiteActions =
   | IFetchSiteSummaryFailure
   | IFetchSiteSummaryUsersRequest
   | IFetchSiteSummaryUsersSuccess
-  | IFetchSiteSummaryUsersFailure;
+  | IFetchSiteSummaryUsersFailure
+  | ICreateSiteUserRequest
+  | ICreateSiteUserSuccess
+  | ICreateSiteUserFailure
+  | IUpdateSiteDetailsRequest
+  | IUpdateSiteDetailsSuccess
+  | IUpdateSiteDetailsFailure
+  | IUpdateSiteUserRequest
+  | IUpdateSiteUserSuccess
+  | IUpdateSiteUserFailure
+  | IFetchCultureDropdownRequest
+  | IFetchCultureDropdownSuccess
+  | IFetchCultureDropdownFailure;

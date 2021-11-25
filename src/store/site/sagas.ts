@@ -9,7 +9,10 @@ import {
   IFetchOperatingUnitDropdownRequest,
   ICreateSiteRequest,
   IFetchSiteSummaryRequest,
-  IFetchSiteSummaryUsersRequest
+  IFetchSiteSummaryUsersRequest,
+  IUpdateSiteDetailsRequest,
+  ICreateSiteUserRequest,
+  IUpdateSiteUserRequest
 } from '../site/types';
 import {
   fetchSiteListSuccess,
@@ -25,7 +28,15 @@ import {
   fetchSiteSummarySuccess,
   fetchSiteSummaryFailure,
   fetchSiteSummaryUsersSuccess,
-  fetchSiteSummaryUsersFailure
+  fetchSiteSummaryUsersFailure,
+  updateSiteDetailsSuccess,
+  updateSiteDetailsFailure,
+  createSiteUserSuccess,
+  createSiteUserFailure,
+  updateSiteUserSuccess,
+  updateSiteUserFailure,
+  fetchCultureDropdownSuccess,
+  fetchCultureDropdownFailure
 } from './actions';
 import {
   FETCH_SITE_LIST_REQUEST,
@@ -34,7 +45,11 @@ import {
   FETCH_COUNTY_DROPDOWN_REQUEST,
   CREATE_SITE_REQUEST,
   FETCH_SITE_SUMMARY_REQUEST,
-  FETCH_SITE_USERS_REQUEST
+  FETCH_SITE_USERS_REQUEST,
+  CREATE_SITE_USER_REQUEST,
+  UPDATE_SITE_DETAILS_REQUEST,
+  UPDATE_SITE_USER_REQUEST,
+  FETCH_CULTURE_DROPDOWN_REQUEST
 } from './actionTypes';
 
 /*
@@ -107,6 +122,23 @@ function* fetchSiteCountyList(): SagaIterator {
 }
 
 /*
+  Worker Saga: Fired on FETCH_CULTURE_DROPDOWN_REQUEST action
+*/
+function* fetchSiteCultureList(): SagaIterator {
+  try {
+    const {
+      data: { data: cultureList, total, limit, skip }
+    } = yield call(siteListService.fetchSiteCulture as any);
+    const payload = { cultureList, total, limit, skip };
+    yield put(fetchCultureDropdownSuccess(payload));
+  } catch (e) {
+    if (e instanceof Error) {
+      yield put(fetchCultureDropdownFailure(e));
+    }
+  }
+}
+
+/*
   Worker Saga: Fired on CREATE_SITE_REQUEST action
 */
 function* createSiteRequest({ data, successCb, failureCb }: ICreateSiteRequest): SagaIterator {
@@ -134,6 +166,54 @@ function* fetchSiteSummaryRequest({ tenantId, id, failureCb }: IFetchSiteSummary
     if (e instanceof Error) {
       failureCb?.(e);
       yield put(fetchSiteSummaryFailure(e));
+    }
+  }
+}
+
+/*
+  Worker Saga: Fired on UPDATE_SITE_BASIC_DETAILS_REQUEST action
+*/
+function* updateSiteBasicDetailsRequest({ data, successCb, failureCb }: IUpdateSiteDetailsRequest): SagaIterator {
+  try {
+    const updateMessage = yield call(siteListService.updateSiteBasicDetails as any, data);
+    successCb?.(updateMessage.data.message);
+    yield put(updateSiteDetailsSuccess());
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(updateSiteDetailsFailure(e));
+    }
+  }
+}
+
+/*
+  Worker Saga: Fired on CREATE_SITE_USER_REQUEST action
+*/
+function* createSiteUserRequest({ data, successCb, failureCb }: ICreateSiteUserRequest): SagaIterator {
+  try {
+    const response = yield call(siteListService.addSiteUser as any, data);
+    successCb?.(response.data.message);
+    yield put(createSiteUserSuccess());
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(createSiteUserFailure(e));
+    }
+  }
+}
+
+/*
+  Worker Saga: Fired on UPDATE_SITE_USER_REQUEST action
+*/
+function* updateSiteUserRequest({ data, successCb, failureCb }: IUpdateSiteUserRequest): SagaIterator {
+  try {
+    const response = yield call(siteListService.updateSiteUser as any, data);
+    successCb?.(response.data.message);
+    yield put(updateSiteUserSuccess());
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(updateSiteUserFailure(e));
     }
   }
 }
@@ -178,6 +258,10 @@ function* siteSaga() {
   yield all([takeLatest(CREATE_SITE_REQUEST, createSiteRequest)]);
   yield all([takeLatest(FETCH_SITE_SUMMARY_REQUEST, fetchSiteSummaryRequest)]);
   yield all([takeLatest(FETCH_SITE_USERS_REQUEST, fetchSiteSummaryusersRequest)]);
+  yield all([takeLatest(UPDATE_SITE_DETAILS_REQUEST, updateSiteBasicDetailsRequest)]);
+  yield all([takeLatest(UPDATE_SITE_USER_REQUEST, updateSiteUserRequest)]);
+  yield all([takeLatest(CREATE_SITE_USER_REQUEST, createSiteUserRequest)]);
+  yield all([takeLatest(FETCH_CULTURE_DROPDOWN_REQUEST, fetchSiteCultureList)]);
 }
 
 export default siteSaga;

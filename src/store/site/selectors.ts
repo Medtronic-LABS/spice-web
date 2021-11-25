@@ -8,23 +8,27 @@ const getSiteListDetails = (state: AppState) => state.site.siteList;
 const getSiteAccountDropdown = (state: AppState) => state.site.accountList;
 const getSiteOperatingUnitDropdown = (state: AppState) => state.site.operatingUnitList;
 const getSiteCountyDropdown = (state: AppState) => state.site.countyList;
+const getCultureDropdown = (state: AppState) => state.site.cultureList;
 const getAccountDropdownLoading = (state: AppState) => state.site.accountDropdownLoading;
 const getOperatingUnitDropdownLoading = (state: AppState) => state.site.operatingUnitDropdownLoading;
 const getSiteCountyDropdownLoading = (state: AppState) => state.site.countyDropdownLoading;
+const getCultureDropdownLoading = (state: AppState) => state.site.cultureListLoading;
 
 export const siteSelector = createSelector(getSite, (site) => site);
 export const getSiteLoadingSelector = createSelector(getLoading, (loading) => loading);
 export const getSiteListTotalSelector = createSelector(getTotal, (total) => total);
 export const getSiteListSelector = createSelector(getSiteListDetails, (siteList) => siteList);
-export const getSiteAccountDropdownSelector = createSelector(getSiteAccountDropdown, (accountList) => accountList);
-export const getSiteOperatingUnitDropdownSelector = createSelector(
+export const siteAccountDropdownSelector = createSelector(getSiteAccountDropdown, (accountList) => accountList);
+export const siteOperatingUnitDropdownSelector = createSelector(
   getSiteOperatingUnitDropdown,
   (operatingUnitList) => operatingUnitList
 );
-export const getSiteCountyDropdownSelector = createSelector(getSiteCountyDropdown, (countyList) => countyList);
-export const getAccountDropdownLoadingSelector = createSelector(getAccountDropdownLoading, (loading) => loading);
-export const getOperatingUnitDropdownLoadingSelector = createSelector(
+export const siteCountyDropdownSelector = createSelector(getSiteCountyDropdown, (countyList) => countyList);
+export const cultureDropdownSelector = createSelector(getCultureDropdown, (cultureList) => cultureList);
+export const accountDropdownLoadingSelector = createSelector(getAccountDropdownLoading, (loading) => loading);
+export const operatingUnitDropdownLoadingSelector = createSelector(
   getOperatingUnitDropdownLoading,
   (loading) => loading
 );
-export const getSiteCountyDropdownLoadingSelector = createSelector(getSiteCountyDropdownLoading, (loading) => loading);
+export const siteCountyDropdownLoadingSelector = createSelector(getSiteCountyDropdownLoading, (loading) => loading);
+export const cultureDropdownLoadingSelector = createSelector(getCultureDropdownLoading, (loading) => loading);

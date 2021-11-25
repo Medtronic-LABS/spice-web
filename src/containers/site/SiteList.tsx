@@ -14,8 +14,10 @@ import Loader from '../../components/loader/Loader';
 import { PROTECTED_ROUTES } from '../../constants/route';
 
 interface IMatchParams {
-  regionId: string;
+  regionId?: string;
   tenantId: string;
+  ouId?: string;
+  accountId?: string;
 }
 
 const SiteList = (props: IMatchParams): React.ReactElement => {
@@ -26,13 +28,13 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
   });
 
   const dispatch = useDispatch();
-  const histroy = useHistory();
+  const history = useHistory();
 
   const sites = useSelector(getSiteListSelector);
   const loading = useSelector(getSiteLoadingSelector);
   const siteCount = useSelector(getSiteListTotalSelector);
 
-  const { regionId, tenantId } = useParams<IMatchParams>();
+  const { regionId, tenantId, accountId, ouId } = useParams<IMatchParams>();
 
   useEffect(() => {
     dispatch(
@@ -75,10 +77,14 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
   };
 
   const openCreateSite = () => {
-    const url = PROTECTED_ROUTES.createSite;
-    let createSiteURL = url.replace(':tenantId', tenantId);
-    createSiteURL = createSiteURL.replace(':regionId', regionId);
-    histroy.push(createSiteURL);
+    const url = ((regionId && PROTECTED_ROUTES.createSiteByRegion) ||
+      (accountId && PROTECTED_ROUTES.createSiteByAccount) ||
+      (ouId && PROTECTED_ROUTES.createSiteByOU)) as string;
+    history.push(
+      url
+        .replace(':tenantId', tenantId)
+        .replace(/(:regionId)|(:accountId)|(:ouId)/, (regionId || ouId || accountId) as string)
+    );
   };
 
   const formatOperatingUnit = (site: ISiteList) => {
@@ -86,7 +92,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
   };
 
   const handleRowClick = (data: any) => {
-    histroy.push(PROTECTED_ROUTES.siteSummary.replace(':siteId', data._id).replace(':tenantId', data.tenant_id));
+    history.push(PROTECTED_ROUTES.siteSummary.replace(':siteId', data._id).replace(':tenantId', data.tenant_id));
   };
 
   return (

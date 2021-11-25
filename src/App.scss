@@ -57,6 +57,16 @@
   margin-right: -2.75rem;
 }
 
+.title {
+  color: $field-label-color;
+  font-size: 0.875rem;
+}
+
+.value {
+  color: var(--primary-title-text-color);
+  font-size: 1rem;
+}
+
 // SCSS
 
 .link-text {

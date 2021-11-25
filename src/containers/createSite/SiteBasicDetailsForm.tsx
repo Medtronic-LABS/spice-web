@@ -1,8 +1,7 @@
 import { FormApi } from 'final-form';
 import { Field } from 'react-final-form';
 import { useSelector, useDispatch } from 'react-redux';
-import { useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useCallback, useEffect } from 'react';
 import { OnChange } from 'react-final-form-listeners';
 
 import TextInput from '../../components/formFields/TextInput';
@@ -20,27 +19,36 @@ import APPCONSTANTS from '../../constants/appConstants';
 
 import { ICreateSiteFormValues } from './CreateSite';
 import {
-  getSiteAccountDropdownSelector,
-  getSiteOperatingUnitDropdownSelector,
-  getSiteCountyDropdownSelector,
-  getSiteCountyDropdownLoadingSelector,
-  getAccountDropdownLoadingSelector,
-  getOperatingUnitDropdownLoadingSelector
+  siteAccountDropdownSelector,
+  siteOperatingUnitDropdownSelector,
+  siteCountyDropdownSelector,
+  siteCountyDropdownLoadingSelector,
+  accountDropdownLoadingSelector,
+  operatingUnitDropdownLoadingSelector,
+  cultureDropdownSelector,
+  cultureDropdownLoadingSelector
 } from '../../store/site/selectors';
 import {
   fetchSiteAccountDropdownRequest,
   fetchSiteCountyDropdownRequest,
   fetchSiteOperatingUnitDropdownRequest,
-  clearDropdownValues
+  clearDropdownValues,
+  fetchCultureDropdownRequest
 } from '../../store/site/actions';
 import { ISiteDropdownList } from '../../store/site/types';
-
-interface IMatchParams {
-  tenantId: string;
-}
+import { fetchUserByEmail } from '../../store/user/actions';
+import { useParams } from 'react-router-dom';
 
 interface IAddUserFormProps {
   form: FormApi<ICreateSiteFormValues>;
+  tenantId: string;
+  isEdit?: boolean;
+}
+
+interface IMatchParams {
+  regionId?: string;
+  ouId?: string;
+  accountId?: string;
 }
 
 /**
@@ -48,25 +56,42 @@ interface IAddUserFormProps {
  * @param param0
  * @returns {React.ReactElement}
  */
-const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement => {
+const SiteBasicDetailsForm = ({
+  form,
+  tenantId,
+  isEdit = false
+}: IAddUserFormProps & IMatchParams): React.ReactElement => {
   const dispatch = useDispatch();
 
-  const accountList = useSelector(getSiteAccountDropdownSelector);
-  const operatingUnitList = useSelector(getSiteOperatingUnitDropdownSelector);
-  const stateList = useSelector(getSiteCountyDropdownSelector);
-  const stateListLoading = useSelector(getSiteCountyDropdownLoadingSelector);
-  const accountListLoading = useSelector(getAccountDropdownLoadingSelector);
-  const operatingUnitListLoading = useSelector(getOperatingUnitDropdownLoadingSelector);
+  const { accountId, ouId } = useParams<IMatchParams>();
 
-  const { tenantId } = useParams<IMatchParams>();
+  const accountList = useSelector(siteAccountDropdownSelector);
+  const operatingUnitList = useSelector(siteOperatingUnitDropdownSelector);
+  const stateList = useSelector(siteCountyDropdownSelector);
+  const cultureList = useSelector(cultureDropdownSelector);
+  const stateListLoading = useSelector(siteCountyDropdownLoadingSelector);
+  const accountListLoading = useSelector(accountDropdownLoadingSelector);
+  const operatingUnitListLoading = useSelector(operatingUnitDropdownLoadingSelector);
+  const cultureListLoading = useSelector(cultureDropdownLoadingSelector);
 
   useEffect(() => {
     dispatch(fetchSiteAccountDropdownRequest({ tenantId }));
     dispatch(fetchSiteCountyDropdownRequest());
+    dispatch(fetchCultureDropdownRequest());
+    if (accountId) {
+      dispatch(fetchSiteOperatingUnitDropdownRequest({ tenantId }));
+    }
     return () => {
       dispatch(clearDropdownValues());
     };
-  }, [dispatch, tenantId]);
+  }, [dispatch, tenantId, accountId]);
+
+  const validateUser = useCallback(
+    (event: React.FocusEvent<HTMLInputElement>) => {
+      dispatch(fetchUserByEmail(event.target.value));
+    },
+    [dispatch]
+  );
 
   return (
     <div className='row gx-1dot25'>
@@ -105,8 +130,10 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
           render={({ input, meta }) => (
             <TextInput
               {...input}
+              onBlur={validateUser}
               label='Email ID'
               errorLabel='email ID'
+              disabled={isEdit}
               error={(meta.touched && meta.error) || undefined}
             />
           )}
@@ -122,8 +149,9 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
               {...(input as any)}
               label='Account'
               errorLabel='account'
-              valueKey='tenant_id'
+              valueKey={isEdit ? '_id' : 'tenant_id'}
               labelKey='name'
+              disabled={isEdit}
               options={accountList}
               loadingOptions={accountListLoading}
               error={(meta.touched && meta.error) || undefined}
@@ -156,8 +184,9 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
               {...(input as any)}
               label='Operating Unit'
               errorLabel='operating unit'
-              valueKey='tenant_id'
+              valueKey={isEdit ? '_id' : 'tenant_id'}
               labelKey='name'
+              disabled={isEdit}
               options={operatingUnitList}
               loadingOptions={operatingUnitListLoading}
               error={(meta.touched && meta.error) || undefined}
@@ -232,6 +261,25 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
           )}
         />
       </div>
+      <div className='col-sm-6 col-12'>
+        <Field
+          name='site.culture'
+          type='text'
+          validate={required}
+          render={({ input, meta }) => (
+            <SelectInput
+              {...(input as any)}
+              label='Culture'
+              errorLabel='culture'
+              valueKey='_id'
+              labelKey='name'
+              options={cultureList}
+              loadingOptions={cultureListLoading}
+              error={(meta.touched && meta.error) || undefined}
+            />
+          )}
+        />
+      </div>
       <div className='col-12'>
         <Field
           name='site.location'
@@ -251,4 +299,4 @@ const CreateSiteBasicDetails = ({ form }: IAddUserFormProps): React.ReactElement
   );
 };
 
-export default CreateSiteBasicDetails;
+export default SiteBasicDetailsForm;

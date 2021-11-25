@@ -116,7 +116,13 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
     },
     {
-      path: PROTECTED_ROUTES.createSite,
+      path: PROTECTED_ROUTES.createSiteByRegion,
+      exact: true,
+      component: CreateSite,
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
+    },
+    {
+      path: PROTECTED_ROUTES.createSiteByOU,
       exact: true,
       component: CreateSite,
       authorisedRoles: [
@@ -128,7 +134,25 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       ]
     },
     {
+      path: PROTECTED_ROUTES.createSiteByAccount,
+      exact: true,
+      component: CreateSite,
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role, ACCOUNT_ADMIN.role]
+    },
+    {
       path: PROTECTED_ROUTES.siteByRegion,
+      exact: true,
+      component: SiteList,
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
+    },
+    {
+      path: PROTECTED_ROUTES.siteByAccount,
+      exact: true,
+      component: SiteList,
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role, ACCOUNT_ADMIN.role]
+    },
+    {
+      path: PROTECTED_ROUTES.siteByOu,
       exact: true,
       component: SiteList,
       authorisedRoles: [

@@ -16,9 +16,9 @@ import { ISelectOption } from '../../components/formFields/SelectInput';
 import APPCONSTANTS from '../../constants/appConstants';
 import Loader from '../../components/loader/Loader';
 
-import SiteUser, { IAddUserFormValues } from './SiteUser';
-import CreateSiteBasicDetails from './CreateSiteBasicDetails';
-import { ISiteCountyList, ISiteDropdownList, ISitePayload } from '../../store/site/types';
+import CreateSiteUser, { IAddUserFormValues } from './CreateSiteUser';
+import SiteBasicDetailsForm from './SiteBasicDetailsForm';
+import { ISiteCountyList, ISiteCultureList, ISiteDropdownList, ISitePayload } from '../../store/site/types';
 import { createSiteRequest } from '../../store/site/actions';
 import { getSiteLoadingSelector } from '../../store/site/selectors';
 
@@ -37,10 +37,19 @@ export interface ICreateSiteFormValues {
     city: string;
     postal_code: string;
     location: string;
+    culture: ISiteCultureList;
   };
   users: IAddUserFormValues[];
 }
-interface IRouteProps extends RouteComponentProps<{ regionId: string; tenantId: string }> {}
+
+interface IMatchParams {
+  regionId?: string;
+  tenantId: string;
+  ouId?: string;
+  accountId?: string;
+}
+
+interface IRouteProps extends RouteComponentProps<IMatchParams> {}
 
 /**
  * Renders the form for create site
@@ -51,12 +60,20 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
   const dispatch = useDispatch();
 
   const loading = useSelector(getSiteLoadingSelector);
+  const { regionId, tenantId, accountId, ouId } = props.match.params;
+
   /**
    * Handler for form cancel
    */
   const onCancel = () => {
-    const { regionId, tenantId } = props.match.params;
-    history.push(PROTECTED_ROUTES.siteByRegion.replace(':regionId', regionId).replace(':tenantId', tenantId));
+    const url = ((regionId && PROTECTED_ROUTES.siteByRegion) ||
+      (accountId && PROTECTED_ROUTES.siteByAccount) ||
+      (ouId && PROTECTED_ROUTES.siteByOu)) as string;
+    history.push(
+      url
+        .replace(':tenantId', tenantId)
+        .replace(/(:regionId)|(:accountId)|(:ouId)/, (regionId || ouId || accountId) as string)
+    );
   };
 
   /**
@@ -78,9 +95,8 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
   };
 
   const onCreateSuccess = () => {
-    const { regionId, tenantId } = props.match.params;
     toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_CREATION_SUCCESS);
-    history.push(PROTECTED_ROUTES.siteByRegion.replace(':regionId', regionId).replace(':tenantId', tenantId));
+    onCancel();
   };
 
   const onCreateFailure = (e: Error) => {
@@ -95,11 +111,12 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
     const data: ISitePayload = {
       ...site,
       site_type: site.site_type.value,
-      accounts: site.accounts._id,
-      operatingunit: site.operatingunit._id,
-      parent_organization_id: site.operatingunit.tenant_id,
+      accounts: accountId ? accountId : site.accounts._id,
+      operatingunit: ouId ? ouId : site.operatingunit._id,
+      parent_organization_id: ouId ? tenantId : site.operatingunit.tenant_id,
       county: site.county._id,
       postal_code: Number(site.postal_code),
+      culture: site.culture._id,
       users: users.map((user: IAddUserFormValues) => ({
         ...user,
         username: user.email,
@@ -140,12 +157,12 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
                     <div className='row g-1dot25'>
                       <div className='col-lg-6 col-12'>
                         <FormContainer label='Basic Details' icon={SiteBasicDetailsIcon}>
-                          <CreateSiteBasicDetails form={formInstance} />
+                          <SiteBasicDetailsForm tenantId={tenantId} form={formInstance} />
                         </FormContainer>
                       </div>
                       <div className='col-lg-6 col-12'>
                         <FormContainer label='Add User' icon={SiteAddUserIcon}>
-                          <SiteUser form={formInstance} />
+                          <CreateSiteUser form={formInstance} />
                         </FormContainer>
                       </div>
                     </div>

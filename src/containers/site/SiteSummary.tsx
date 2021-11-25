@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 
@@ -8,12 +8,22 @@ import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
 import APPCONSTANTS from '../../constants/appConstants';
 import toastCenter from '../../utils/toastCenter';
+import ModalForm from '../../components/modal/ModalForm';
 
-import { ISiteUserFetch } from '../../store/site/types';
-import { fetchSiteSummaryRequest, fetchSiteSummaryUsersRequest } from '../../store/site/actions';
-
-import styles from './Site.module.scss';
+import { ISiteUser, ISiteSummaryPayload, ISitePayload, ISiteUserPayLoad } from '../../store/site/types';
+import {
+  fetchSiteSummaryRequest,
+  fetchSiteSummaryUsersRequest,
+  updateSiteUserRequest,
+  updateSiteDetailsRequest,
+  createSiteUserRequest
+} from '../../store/site/actions';
 import { getSiteLoadingSelector, siteSelector } from '../../store/site/selectors';
+
+import SiteUserForm from '../createSite/SiteUserForm';
+import SiteBasicDetailsForm from '../createSite/SiteBasicDetailsForm';
+import { ICreateSiteFormValues } from '../createSite/CreateSite';
+import { IAddUserFormValues } from '../createSite/CreateSiteUser';
 
 interface IMatchParams {
   siteId: string;
@@ -21,9 +31,14 @@ interface IMatchParams {
 }
 
 interface ISummaryUsersState {
-  data?: ISiteUserFetch[];
+  data?: ISiteUser[];
   total?: number;
   loading: boolean;
+}
+
+interface IModalState {
+  data?: ISiteUser | ISiteSummaryPayload;
+  isOpen: boolean;
 }
 
 interface IListParamsState {
@@ -38,15 +53,34 @@ const SiteSummary = (): React.ReactElement => {
 
   const summaryDetails = useSelector(siteSelector);
   const loading = useSelector(getSiteLoadingSelector);
+
+  const [editSiteDetailsModal, setEditSiteDetailsModal] = useState<IModalState>({
+    isOpen: false
+  });
+
   const [summaryUsers, setSummaryUsers] = useState<ISummaryUsersState>({
     loading: true
   });
-
   const [listParams, setListReqParams] = useState<IListParamsState>({
     page: 1,
     rowsPerPage: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
     searchTerm: ''
   });
+
+  const lableData = useMemo(
+    () => [
+      { label: 'Site Name', value: summaryDetails?.name },
+      { label: 'Email ID', value: summaryDetails?.email },
+      { label: 'Type', value: summaryDetails?.site_type },
+      { label: 'Account', value: summaryDetails?.accounts?.name },
+      { label: 'Operating Unit', value: summaryDetails?.operatingunit?.name },
+      { label: 'County', value: summaryDetails?.county?.name },
+      { label: 'Operating city', value: summaryDetails?.city },
+      { label: 'Pin code', value: summaryDetails?.postal_code },
+      { label: 'Location', value: summaryDetails?.location }
+    ],
+    [summaryDetails]
+  );
 
   /*
    * To Handle initial data loading, pagination and search
@@ -96,79 +130,181 @@ const SiteSummary = (): React.ReactElement => {
       const newObj = {
         ...prevstate,
         page: 1,
-        searchTerm: searchString,
-        loading: true
+        searchTerm: searchString
       };
       return newObj;
     });
   };
 
-  const handlePage = (pageNo: number, rowsPerPage: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
+  const handlePage = (pageNo: number, rowsPerPage: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
     setListReqParams((prevstate) => {
       const newObj = {
         ...prevstate,
         page: pageNo,
-        rowsPerPage,
-        loading: true
+        rowsPerPage
       };
       return newObj;
     });
   };
 
-  const turnOffUsersTableLoading = (data: ISiteUserFetch[] | any[] = [], total = 0) => {
-    setSummaryUsers({ data, total, loading: false });
+  const refreshPage = () => {
+    dispatch(
+      fetchSiteSummaryUsersRequest({
+        tenantId,
+        skip: (listParams.page - 1) * listParams.rowsPerPage,
+        limit: listParams.rowsPerPage,
+        searchParams: listParams.searchTerm,
+        successCb: turnOffUsersTableLoading,
+        failureCb: (e) => {
+          turnOffUsersTableLoading();
+          fetchFailure(e, APPCONSTANTS.SITE_USERS_FETCH_ERROR);
+        }
+      })
+    );
+  };
+
+  const turnOffUsersTableLoading = (data: ISiteUser[] | any[] = [], total = 0) => {
+    setSummaryUsers((prevState) => {
+      const newObj = {
+        ...prevState,
+        data,
+        total,
+        loading: false
+      };
+      return newObj;
+    });
   };
 
   const openSiteEditModal = () => {
-    // To-Do: open edit Modal Dialogue
+    if (summaryDetails) {
+      const [typeObj] = APPCONSTANTS.SITE_TYPE.filter((data) => summaryDetails.site_type === data.value);
+      setEditSiteDetailsModal({
+        isOpen: true,
+        data: { ...summaryDetails, site_type: typeObj }
+      });
+    } else {
+      toastCenter.info(APPCONSTANTS.SITE_SUMMARY_FETCH_ERROR);
+    }
   };
 
-  /**
-   * Handler for site user delete action
-   */
-  const handleSiteUserDeleteClick = () => {
-    // To-Do: delete user
+  const closeSiteEditModal = () => {
+    setEditSiteDetailsModal({
+      isOpen: false
+    });
   };
 
-  /*
-   * Add a user
-   */
-  const openAddModal = () => {
-    // To-Do: Add user
+  const editSiteDetailsModalRender = (form: any) => {
+    const regionTenantId = summaryDetails ? summaryDetails.tenant_id : '';
+    return <SiteBasicDetailsForm form={form} tenantId={regionTenantId} isEdit={true} />;
   };
 
-  /*
-   * Edit a user
-   */
-  const openEditModal = () => {
-    // To-Do: Edit user
+  const handleSiteDetailsSubmit = ({ site }: ICreateSiteFormValues) => {
+    const data: ISitePayload = {
+      ...site,
+      site_type: site.site_type.value,
+      accounts: site.accounts._id,
+      operatingunit: site.operatingunit._id,
+      parent_organization_id: site.operatingunit.tenant_id,
+      county: site.county._id,
+      postal_code: Number(site.postal_code),
+      culture: site.culture._id,
+      users: []
+    };
+    dispatch(
+      updateSiteDetailsRequest({
+        data,
+        successCb: siteUpdateSuccess,
+        failureCb: (e) => {
+          closeSiteEditModal();
+          fetchFailure(e, APPCONSTANTS.SITE_DETAILS_EDIT_ERROR);
+        }
+      })
+    );
   };
 
-  /**
-   * Generates the full name using first name and last name
-   * @param user
-   * @returns
-   */
-  const formatName = (user: any) => {
+  const siteUpdateSuccess = (successMessage: string) => {
+    toastCenter.success(APPCONSTANTS.SUCCESS, successMessage);
+    dispatch(
+      fetchSiteSummaryRequest({
+        tenantId,
+        id: siteId,
+        failureCb: (e) => {
+          fetchFailure(e, APPCONSTANTS.SITE_SUMMARY_FETCH_ERROR);
+        }
+      })
+    );
+    closeSiteEditModal();
+  };
+
+  const [showSiteUserModal, setSiteUserModal] = useState(false);
+  const [isSiteUserEdit, setIsSiteUserEdit] = useState(false);
+  const siteUserForEdit = useRef<{ editUser: ISiteUser | undefined }>();
+  const handleEditSiteUserClick = useCallback(
+    (user: ISiteUser) => {
+      setIsSiteUserEdit(true);
+      const [roleObj] = APPCONSTANTS.SITE_ROLES.filter((data) => user.role_name === data.value);
+      siteUserForEdit.current = { editUser: { ...user, role_name: roleObj } };
+      setSiteUserModal(true);
+    },
+    [siteUserForEdit]
+  );
+
+  const handleEditUserSubmit = ({ editUser }: { editUser: IAddUserFormValues }) => {
+    const userObj = formatSiteUserData(editUser);
+    userObj.is_updated = true;
+    const data: ISiteUserPayLoad = { _id: siteId, user: userObj };
+    dispatch(
+      updateSiteUserRequest({
+        data,
+        successCb: siteUserSuccess,
+        failureCb: (e) => {
+          setSiteUserModal(false);
+          fetchFailure(e, APPCONSTANTS.SITE_USER_EDIT_ERROR);
+        }
+      })
+    );
+  };
+
+  const handleAddSiteUserClick = useCallback(() => {
+    setIsSiteUserEdit(false);
+    siteUserForEdit.current = { editUser: undefined };
+    setSiteUserModal(true);
+  }, [siteUserForEdit]);
+
+  const handleAddSiteUserSubmit = ({ addUser }: { addUser: IAddUserFormValues }) => {
+    const userObj = formatSiteUserData(addUser);
+    userObj.is_added = true;
+    const data: ISiteUserPayLoad = { _id: siteId, user: userObj };
+    dispatch(
+      createSiteUserRequest({
+        data,
+        successCb: siteUserSuccess,
+        failureCb: (e) => {
+          setSiteUserModal(false);
+          fetchFailure(e, APPCONSTANTS.SITE_USER_ADD_ERROR);
+        }
+      })
+    );
+  };
+
+  const siteUserSuccess = (successMessage: string) => {
+    toastCenter.success(APPCONSTANTS.SUCCESS, successMessage);
+    isSiteUserEdit ? refreshPage() : handleSearch('');
+    setSiteUserModal(false);
+  };
+
+  const formatSiteUserData = (user: IAddUserFormValues): ISiteUser => {
+    return {
+      ...user,
+      username: user.email,
+      timezone: user.timezone._id,
+      role_name: user.role_name.value,
+      company_name: ''
+    };
+  };
+
+  const formatName = (user: ISiteUser) => {
     return `${user.first_name} ${user.last_name}`;
-  };
-
-  /**
-   * Formates the display string
-   * @param rawString
-   * @returns string or '--'
-   */
-  const formatToDisplay = (rawString: string | number | undefined) => {
-    return rawString ? rawString : '--';
-  };
-
-  /**
-   * Formates the display string
-   * @param user
-   * @returns user role
-   */
-  const formatRole = (user: ISiteUserFetch) => {
-    return user.role_name.join(',');
   };
 
   return (
@@ -182,42 +318,12 @@ const SiteSummary = (): React.ReactElement => {
         >
           <div className='row gy-1 p-1dot25'>
             {loading && <Loader />}
-            <div className='col-lg-4 col-sm-6'>
-              <div className={styles.title}>Site Name</div>
-              <div className={styles.value}>{formatToDisplay(summaryDetails?.name)}</div>
-            </div>
-            <div className='col-lg-4 col-sm-6'>
-              <div className={styles.title}>Site Email ID</div>
-              <div className={styles.value}>{formatToDisplay(summaryDetails?.email)}</div>
-            </div>
-            <div className='col-lg-4 col-sm-6'>
-              <div className={styles.title}>Site</div>
-              <div className={styles.value}>{formatToDisplay(summaryDetails?.site_type)}</div>
-            </div>
-            <div className='col-lg-4 col-sm-6'>
-              <div className={styles.title}>Account</div>
-              <div className={styles.value}>{formatToDisplay(summaryDetails?.accounts?.name)}</div>
-            </div>
-            <div className='col-lg-4 col-sm-6'>
-              <div className={styles.title}>Operating Unit</div>
-              <div className={styles.value}>{formatToDisplay(summaryDetails?.operatingunit?.name)}</div>
-            </div>
-            <div className='col-lg-4 col-sm-6'>
-              <div className={styles.title}>County</div>
-              <div className={styles.value}>{formatToDisplay(summaryDetails?.county?.name)}</div>
-            </div>
-            <div className='col-lg-4 col-sm-6'>
-              <div className={styles.title}>Operating city</div>
-              <div className={styles.value}>{formatToDisplay(summaryDetails?.city)}</div>
-            </div>
-            <div className='col-lg-4 col-sm-6'>
-              <div className={styles.title}>Pin code</div>
-              <div className={styles.value}>{formatToDisplay(summaryDetails?.postal_code)}</div>
-            </div>
-            <div className='col-lg-4 col-sm-6'>
-              <div className={styles.title}>Location</div>
-              <div className={styles.value}>{formatToDisplay(summaryDetails?.location)}</div>
-            </div>
+            {lableData.map(({ label, value }) => (
+              <div key={label} className={'col-lg-4 col-sm-6'}>
+                <div className='title'>{label}</div>
+                <div className='value'>{value || '--'}</div>
+              </div>
+            ))}
           </div>
         </DetailCard>
       </div>
@@ -227,7 +333,7 @@ const SiteSummary = (): React.ReactElement => {
           header='Site Users'
           isSearch={true}
           onSearch={handleSearch}
-          onButtonClick={openAddModal}
+          onButtonClick={handleAddSiteUserClick}
         >
           <CustomTable
             rowData={summaryUsers.data || []}
@@ -240,32 +346,46 @@ const SiteSummary = (): React.ReactElement => {
                 width: '125px',
                 cellFormatter: formatName
               },
-              { id: 2, name: 'role', label: 'ROLE', width: '100px', cellFormatter: formatRole },
+              { id: 2, name: 'role_name', label: 'ROLE', width: '100px' },
               { id: 3, name: 'email', label: 'Email ID', width: '220px' },
               {
                 id: 4,
-                name: 'gender',
-                label: 'Gender',
-                width: '110px'
-              },
-              {
-                id: 5,
                 name: 'phone_number',
                 label: 'Contact Number',
                 width: '140px'
               }
             ]}
-            isEdit={false}
+            isEdit={true}
             isDelete={false}
             page={listParams.page}
             rowsPerPage={listParams.rowsPerPage}
             count={summaryUsers.total}
-            onRowEdit={openEditModal}
-            onDeleteClick={handleSiteUserDeleteClick}
+            onRowEdit={handleEditSiteUserClick}
             handlePageChange={handlePage}
           />
         </DetailCard>
       </div>
+      <ModalForm
+        show={editSiteDetailsModal.isOpen}
+        title={`Edit Site Details`}
+        cancelText='Cancel'
+        submitText='Submit'
+        handleCancel={closeSiteEditModal}
+        handleFormSubmit={handleSiteDetailsSubmit}
+        initialValues={{ site: editSiteDetailsModal.data }}
+        render={editSiteDetailsModalRender}
+      />
+      <ModalForm
+        show={showSiteUserModal}
+        title={`${isSiteUserEdit ? 'Edit' : 'Add'} User`}
+        cancelText='Cancel'
+        submitText='Submit'
+        handleCancel={() => setSiteUserModal(false)}
+        handleFormSubmit={isSiteUserEdit ? handleEditUserSubmit : handleAddSiteUserSubmit}
+        initialValues={siteUserForEdit.current}
+      >
+        <SiteUserForm isFirstChild={true} isEdit={isSiteUserEdit} name={isSiteUserEdit ? 'editUser' : 'addUser'} />
+      </ModalForm>
     </div>
   );
 };
