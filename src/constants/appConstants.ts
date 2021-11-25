@@ -177,7 +177,8 @@ const APPCONSTANTS = {
   ACCOUNT_DEACTIVATE_SUCCESS: 'Account deactivated successfully.',
   ACCOUNT_DEACTIVATE_FAIL: 'Unable to deactivate the account. Please try after sometime.',
   ACCOUNT_ADMIN_FETCH_ERROR: 'Unable to load account admins. Please try after sometime.',
-  ACCOUNT_ADMIN_DETAIL_FETCH_ERROR: 'Unable to load account admin details. Please try after sometime.'
+  ACCOUNT_ADMIN_DETAIL_FETCH_ERROR: 'Unable to load account admin details. Please try after sometime.',
+  OPERATING_UNIT_ADMIN_FETCH_ERROR: 'Unable to load operating unit admins. Please try after sometime.'
 };
 
 export default APPCONSTANTS;

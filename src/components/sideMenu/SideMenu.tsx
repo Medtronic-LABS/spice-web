@@ -61,7 +61,7 @@ const regionRoutes = [
     label: 'OU Admin/s',
     route: PROTECTED_ROUTES.ouAdminByRegion,
     collapsible: true,
-    disabled: true
+    disabled: false
   },
   {
     label: 'Site/s',

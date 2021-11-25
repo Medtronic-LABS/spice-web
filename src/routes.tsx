@@ -28,6 +28,7 @@ import APPCONSTANTS from './constants/appConstants';
 import AccountDashboard from './containers/account/AccountDashboard';
 import OperatingUnitsList from './containers/operatingUnit/OperatingUnitsList';
 import AccountAdminList from './containers/account/AccountAdminList';
+import OperatingUnitAdmin from './containers/operatingUnitAdmin/OperatingUnitAdmin';
 
 interface IRoute {
   path: string;
@@ -148,6 +149,12 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.ouSummary,
       exact: true,
       component: OperatingUnitSummary,
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role, ACCOUNT_ADMIN.role]
+    },
+    {
+      path: PROTECTED_ROUTES.ouAdminByRegion,
+      exact: true,
+      component: OperatingUnitAdmin,
       authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role, ACCOUNT_ADMIN.role]
     },
     {

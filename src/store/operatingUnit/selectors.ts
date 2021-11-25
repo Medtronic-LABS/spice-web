@@ -9,6 +9,7 @@ const getOperatingUnitLoading = (state: AppState) => state.operatingUnit.loading
 const getOperatingUnitLoadingMore = (state: AppState) => state.operatingUnit.loadingMore;
 const getOperatingUnitDetail = (state: AppState) => state.operatingUnit.operatingUnitDetail;
 const getOuAdmins = (state: AppState) => state.operatingUnit.admins;
+const getOperatingUnitAdminList = (state: AppState) => state.operatingUnit.operatingUnitAdmins;
 
 export const operatingUnitDashboardListSelector = createSelector(
   getOperatingUnitDashboardList,
@@ -39,3 +40,7 @@ export const operatingUnitLoadingMoreSelector = createSelector(
 export const getOperatingUnitDetailSelector = createSelector(getOperatingUnitDetail, (detail) => detail);
 
 export const getOuAdminsSelector = createSelector(getOuAdmins, (ouAdmins) => ouAdmins);
+export const operatingUnitAdminListSelector = createSelector(
+  getOperatingUnitAdminList,
+  (operatingUnitAdminList) => operatingUnitAdminList
+);

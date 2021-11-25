@@ -1,11 +1,14 @@
 import {
   IFetchOperatingUnitDetailFail,
   IFetchOperatingUnitDetailSuccess,
+  IFetchOperaingUnitAdminsSuccess,
   IFetchOUDashboardListFailure,
   IFetchOUDashboardListRequest,
   IFetchOUDashboardListSuccess,
   IFetchOUDashboardListSuccessPayload,
   ICreateOperatingUnitRequest,
+  IFetchOperatingUnitAdminsRequest,
+  IFetchOperatingUnitAdminsSuccessPayload,
   IFetchOperatingUnitDetailReq,
   IFetchOperatingUnitDetailReqPayload,
   IOperatingUnitAdmin,
@@ -30,7 +33,8 @@ import {
   IDeleteOperatingUnitAdminFailure,
   IFetchOperatingUnitByIdFailure,
   IFetchOperatingUnitByIdSuccess,
-  IFetchOperatingUnitByIdRequest
+  IFetchOperatingUnitByIdRequest,
+  IFetchOperaingUnitAdminsFailure
 } from './types';
 import * as ACTION_TYPES from './actionTypes';
 
@@ -236,4 +240,31 @@ export const fetchOperatingUnitByIdSuccess = (): IFetchOperatingUnitByIdSuccess 
 
 export const fetchOperatingUnitByIdFailure = (): IFetchOperatingUnitByIdFailure => ({
   type: ACTION_TYPES.FETCH_OPERATING_UNIT_BY_ID_FAILURE
+});
+
+export const fetchOperatingUnitAdminRequest = ({
+  payload,
+  successCb,
+  failureCb
+}: {
+  payload: { skip: number; limit: number | null; search?: string; tenantId: string };
+  successCb?: (payload: IFetchOperatingUnitAdminsSuccessPayload) => void;
+  failureCb?: (error: Error) => void;
+}): IFetchOperatingUnitAdminsRequest => ({
+  type: ACTION_TYPES.FETCH_OPERATING_UNIT_ADMIN_LIST_REQUEST,
+  payload,
+  successCb,
+  failureCb
+});
+
+export const fetchOperatingUnitAdminsSuccess = (
+  payload: IFetchOperatingUnitAdminsSuccessPayload
+): IFetchOperaingUnitAdminsSuccess => ({
+  type: ACTION_TYPES.FETCH_OPERATING_UNIT_ADMIN_LIST_SUCCESS,
+  payload
+});
+
+export const fetchOperatingUnitAdminsFailure = (error: Error): IFetchOperaingUnitAdminsFailure => ({
+  type: ACTION_TYPES.FETCH_OPERATING_UNIT_ADMIN_LIST_FAILURE,
+  error
 });

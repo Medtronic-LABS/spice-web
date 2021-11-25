@@ -12,11 +12,13 @@ import {
   IUpdateOperatingUnitAdminRequest,
   IOperatingUnitAdmin,
   IDeleteOperatingUnitAdminRequest,
-  IFetchOperatingUnitByIdRequest
+  IFetchOperatingUnitByIdRequest,
+  IFetchOperatingUnitAdminsRequest
 } from './types';
 import * as ACTION_TYPES from './actionTypes';
 import { AppState } from '../rootReducer';
 import { fetchUser } from '../../services/userAPI';
+import { fetchOperatingUnitAdminsFailure, fetchOperatingUnitAdminsSuccess } from './actions';
 /*
   Worker Saga: Fired on FETCH_REGIONS_REQUEST action
 */
@@ -213,6 +215,26 @@ function* fetchOperatingUnitById(action: IFetchOperatingUnitByIdRequest) {
   }
 }
 
+function* fetchOperatingUnitAdminList({
+  payload,
+  successCb,
+  failureCb
+}: IFetchOperatingUnitAdminsRequest): SagaIterator {
+  try {
+    const {
+      data: { data: operatingUnitAdmins, total }
+    } = yield call(operatingUnitAPI.fetchOperatingUnitAdmins as any, payload);
+    const successPayload = { operatingUnitAdmins, total };
+    successCb?.(successPayload);
+    yield put(fetchOperatingUnitAdminsSuccess(successPayload));
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(fetchOperatingUnitAdminsFailure(e));
+    }
+  }
+}
+
 /*
   Starts worker saga on latest dispatched specific action.
   Allows concurrent increments.
@@ -227,6 +249,7 @@ function* operatingUnitSaga() {
   yield all([takeLatest(ACTION_TYPES.CREATE_OPERATING_UNIT_ADMIN_REQUEST, createOperatingUnitAdmin)]);
   yield all([takeLatest(ACTION_TYPES.DELETE_OPERATING_UNIT_ADMIN_REQUEST, deleteOperatingUnitAdmin)]);
   yield all([takeLatest(ACTION_TYPES.FETCH_OPERATING_UNIT_BY_ID_REQUEST, fetchOperatingUnitById)]);
+  yield all([takeLatest(ACTION_TYPES.FETCH_OPERATING_UNIT_ADMIN_LIST_REQUEST, fetchOperatingUnitAdminList)]);
 }
 
 export default operatingUnitSaga;

@@ -26,7 +26,8 @@ const initialState: IOperatingUnitState = {
   error: null,
   total: 0,
   loading: false,
-  loadingMore: false
+  loadingMore: false,
+  operatingUnitAdmins: []
 };
 
 const operatingUnitReducer = (
@@ -63,6 +64,7 @@ const operatingUnitReducer = (
     case ACTION_TYPES.CREATE_OPERATING_UNIT_ADMIN_REQUEST:
     case ACTION_TYPES.DELETE_OPERATING_UNIT_ADMIN_REQUEST:
     case ACTION_TYPES.FETCH_OPERATING_UNIT_BY_ID_REQUEST:
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_ADMIN_LIST_REQUEST:
       return {
         ...state,
         loading: true
@@ -125,6 +127,20 @@ const operatingUnitReducer = (
       return {
         ...state,
         loading: false
+      };
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_ADMIN_LIST_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        operatingUnitAdmins: action.payload.operatingUnitAdmins,
+        total: action.payload.total,
+        error: null
+      };
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_ADMIN_LIST_FAILURE:
+      return {
+        ...state,
+        loading: false,
+        error: action.error
       };
     default:
       return state;

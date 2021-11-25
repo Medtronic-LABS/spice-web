@@ -36,6 +36,7 @@ export interface IOperatingUnitState {
   error?: string | null | Error;
   loading: boolean;
   loadingMore: boolean;
+  operatingUnitAdmins: IOperatingUnitAdmin[];
 }
 
 export interface IOperatingUnitAdmin {
@@ -51,6 +52,7 @@ export interface IOperatingUnitAdmin {
   timezone: ITimezone;
   country?: string;
   address?: string;
+  model_org_Name: string;
 }
 
 export interface IOperatingUnitDetail {
@@ -268,6 +270,40 @@ export interface IFetchOperatingUnitByIdFailure {
   type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_BY_ID_FAILURE;
 }
 
+export interface IFetchRegReqPayload {
+  tenantId: string;
+  _id: string;
+  searchParams?: string;
+  failureCb: (error: Error) => void;
+}
+
+export interface IFetchOperatingUnitAdminsSuccessPayload {
+  operatingUnitAdmins: IOperatingUnitAdmin[];
+  total: number;
+}
+
+export interface IFetchOperatingUnitAdminsRequest {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_ADMIN_LIST_REQUEST;
+  payload: {
+    skip: number;
+    limit: number | null;
+    search?: string;
+    tenantId: string;
+  };
+  successCb?: (payload: IFetchOperatingUnitAdminsSuccessPayload) => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchOperaingUnitAdminsSuccess {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_ADMIN_LIST_SUCCESS;
+  payload: IFetchOperatingUnitAdminsSuccessPayload;
+}
+
+export interface IFetchOperaingUnitAdminsFailure {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_ADMIN_LIST_FAILURE;
+  error: Error;
+}
+
 export type OperatingUnitActions =
   | IFetchOUDashboardListRequest
   | IFetchOUDashboardListSuccess
@@ -296,4 +332,7 @@ export type OperatingUnitActions =
   | IDeleteOperatingUnitAdminFailure
   | IFetchOperatingUnitByIdRequest
   | IFetchOperatingUnitByIdSuccess
-  | IFetchOperatingUnitByIdFailure;
+  | IFetchOperatingUnitByIdFailure
+  | IFetchOperatingUnitAdminsRequest
+  | IFetchOperaingUnitAdminsSuccess
+  | IFetchOperaingUnitAdminsFailure;

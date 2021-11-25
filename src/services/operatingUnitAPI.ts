@@ -1,6 +1,7 @@
 import axios from 'axios';
 import {
   IDeleteOperatingUnitAdminRequest,
+  IFetchOperatingUnitAdminsRequest,
   IFetchOperatingUnitByIdRequest,
   IOperatingUnitFormData,
   IOuAdminApiData
@@ -92,4 +93,11 @@ export const fetchOperatingUnitById = (data: IFetchOperatingUnitByIdRequest['pay
     method: 'POST',
     url: '/operating-unit/details',
     data: { ...data, is_user_not_required: true }
+  });
+
+export const fetchOperatingUnitAdmins = (data: IFetchOperatingUnitAdminsRequest['payload']) =>
+  axios({
+    method: 'POST',
+    url: '/operating-unit/admin-users',
+    data: { ...data, tenant_id: data.tenantId, searchName: data.search }
   });

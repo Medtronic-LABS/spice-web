@@ -1,0 +1,227 @@
+import Modal from '../../components/modal/ModalForm';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
+import CustomTable from '../../components/customtable/CustomTable';
+import DetailCard from '../../components/detailCard/DetailCard';
+import APPCONSTANTS from '../../constants/appConstants';
+import ERRORS from '../../constants/error';
+import {
+  deleteOperatingUnitAdminReq,
+  fetchOperatingUnitAdminRequest,
+  updateOperatingUnitAdminReq
+} from '../../store/operatingUnit/actions';
+import {
+  operatingUnitAdminListSelector,
+  operatingUnitCountSelector,
+  operatingUnitLoadingSelector
+} from '../../store/operatingUnit/selectors';
+import { IOpeatingUnitAdminFormvalue, IOperatingUnitAdmin } from '../../store/operatingUnit/types';
+import toastCenter from '../../utils/toastCenter';
+import UserForm from '../../components/userForm/UserForm';
+import arrayMutators from 'final-form-arrays';
+import { fetchUserByIdReq } from '../../store/user/actions';
+
+const OperatingUnitAdmin = (): React.ReactElement => {
+  const dispatch = useDispatch();
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE);
+  const listCount = useSelector(operatingUnitCountSelector);
+  const loading = useSelector(operatingUnitLoadingSelector);
+  const operatingUnitAdmins = useSelector(operatingUnitAdminListSelector);
+  const [isOpenAdminModal, setIsOpenAdminModal] = useState(false);
+  const { tenantId }: { regionId: string; tenantId: string } = useParams();
+  const [searchTerm, setSearchTerm] = useState('');
+  const operatingUnitAdminToBeEdited = useRef<IOperatingUnitAdmin | {}>({});
+
+  /**
+   * To get list of operating unit admins for provided limit
+   */
+  const getOperatingUnitAdminList = useCallback(
+    (pageNo: number, limit: number, searchString: string = searchTerm) => {
+      dispatch(
+        fetchOperatingUnitAdminRequest({
+          payload: {
+            skip: (pageNo - 1) * limit,
+            limit,
+            tenantId,
+            search: searchString
+          },
+          failureCb: (e) => {
+            if (e.message === ERRORS.NETWORK_ERROR.message) {
+              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+            } else {
+              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_ADMIN_FETCH_ERROR);
+            }
+          }
+        })
+      );
+    },
+    [dispatch, searchTerm, tenantId]
+  );
+
+  useEffect(() => {
+    setPage(1);
+    getOperatingUnitAdminList(1, rowsPerPage, searchTerm);
+  }, [dispatch, getOperatingUnitAdminList, searchTerm, rowsPerPage]);
+
+  /**
+   * To delete operating unit admin on submit
+   */
+  const handleAdminDeleteClick = useCallback(
+    (values: { data: IOperatingUnitAdmin }) => {
+      dispatch(
+        deleteOperatingUnitAdminReq({
+          payload: { tenant_id: values.data.tenant_id, _id: values.data._id },
+          successCb: () => {
+            toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_SUCCESS);
+            getOperatingUnitAdminList(1, rowsPerPage, searchTerm);
+          },
+          failureCb: (e) => {
+            if (e.message === ERRORS.NETWORK_ERROR.message) {
+              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+            } else {
+              toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_FAIL);
+            }
+          }
+        })
+      );
+    },
+    [dispatch, getOperatingUnitAdminList, searchTerm, rowsPerPage]
+  );
+
+  const openEditModal = useCallback(
+    ({ _id, tenant_id }: IOperatingUnitAdmin) => {
+      dispatch(
+        fetchUserByIdReq({
+          payload: { _id, tenant_id },
+          successCb: (payload) => {
+            operatingUnitAdminToBeEdited.current = payload;
+            setIsOpenAdminModal(true);
+          },
+          failureCb: () => {
+            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_ADMIN_UPDATE_FAIL);
+          }
+        })
+      );
+    },
+    [dispatch]
+  );
+
+  const handleSearch = useCallback(
+    (search: string = searchTerm) => {
+      setSearchTerm(search);
+      getOperatingUnitAdminList(1, rowsPerPage, search);
+    },
+    [getOperatingUnitAdminList, rowsPerPage, searchTerm]
+  );
+
+  const onPageChange = (pageNo: number, limit: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
+    setPage(pageNo);
+    setRowsPerPage(limit);
+    getOperatingUnitAdminList(pageNo, limit, searchTerm);
+  };
+
+  const editModalRender = (form: any) => {
+    return (
+      <UserForm
+        form={form}
+        initialEditValue={operatingUnitAdminToBeEdited.current}
+        disableOptions={true}
+        isEdit={true}
+      />
+    );
+  };
+
+  /**
+   * Handler for edit admin form submit.
+   * @param data
+   */
+  const handleAdminSubmit = useCallback(
+    ({ users }: { users: IOpeatingUnitAdminFormvalue[] }) => {
+      const admin: any = users[0];
+      dispatch(
+        updateOperatingUnitAdminReq({
+          payload: admin as IOpeatingUnitAdminFormvalue,
+          successCb: () => {
+            setIsOpenAdminModal(false);
+            getOperatingUnitAdminList(1, rowsPerPage, searchTerm);
+            toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_UPDATE_SUCCESS);
+          },
+          failureCb: (e) => {
+            if (e.message === ERRORS.NETWORK_ERROR.message) {
+              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+            } else {
+              toastCenter.error(APPCONSTANTS.ERROR, e.message || APPCONSTANTS.OPERATING_UNIT_ADMIN_UPDATE_FAIL);
+            }
+          }
+        })
+      );
+    },
+    [dispatch, getOperatingUnitAdminList, searchTerm, rowsPerPage]
+  );
+
+  const columnDefs = useMemo(
+    () => [
+      {
+        id: 1,
+        name: 'name',
+        label: 'Name',
+        cellFormatter: (user: IOperatingUnitAdmin) => `${user.first_name} ${user.last_name}`
+      },
+      {
+        id: 2,
+        name: 'email',
+        label: 'Email ID'
+      },
+      {
+        id: 3,
+        name: 'model_org_Name',
+        label: 'Operating Unit'
+      },
+      {
+        id: 4,
+        name: 'phone_number',
+        label: 'Phone Number'
+      }
+    ],
+    []
+  );
+
+  return (
+    <div className='row g-dot625'>
+      <div className='col-12'>
+        <DetailCard header='Operating Unit Admins' isSearch={true} onSearch={handleSearch}>
+          <CustomTable
+            loading={loading}
+            rowData={operatingUnitAdmins}
+            columnsDef={columnDefs}
+            isEdit={true}
+            isDelete={true}
+            page={page}
+            rowsPerPage={rowsPerPage}
+            count={listCount}
+            handlePageChange={onPageChange}
+            onRowEdit={openEditModal}
+            onDeleteClick={handleAdminDeleteClick}
+            confirmationTitle={APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_CONFIRMATION}
+            deleteTitle={APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_TITLE}
+          />
+        </DetailCard>
+        <Modal
+          show={isOpenAdminModal}
+          title={'Edit Operating Unit Admin Details'}
+          cancelText='Cancel'
+          submitText='Submit'
+          handleCancel={() => setIsOpenAdminModal(false)}
+          handleFormSubmit={handleAdminSubmit}
+          mutators={arrayMutators}
+          initialValues={{ users: operatingUnitAdminToBeEdited.current }}
+          render={editModalRender}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default OperatingUnitAdmin;
