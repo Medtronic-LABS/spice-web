@@ -1,4 +1,4 @@
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect, useRef } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -6,6 +6,7 @@ import styles from './Account.module.scss';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import { fetchAccountAdminsRequest, deleteAccountAdmin, updateAccountAdmin } from '../../store/account/actions';
+import { fetchUserByIdReq } from '../../store/user/actions';
 import toastCenter from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
 import { accountsLoadingSelector, accountsCountSelector, getAccountAdminSelector } from '../../store/account/selectors';
@@ -39,7 +40,8 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
   const accountAdminList = useSelector(getAccountAdminSelector);
   const accountadminsCount = useSelector(accountsCountSelector);
   const [isOpenEditModal, setOpenEditModal] = useState(false);
-  const [accountAdminInitialValues, setAccountAdminInitialValues] = useState({});
+  const accountAdminToBeEdited = useRef<IAccountAdmin | {}>({});
+
   const [searchTerm, setSearchTerm] = useState('');
 
   const fetchList = useCallback(
@@ -57,7 +59,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
             if (e.message === ERRORS.NETWORK_ERROR.message) {
               toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
             } else {
-              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_FETCH_ERROR);
+              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_ADMIN_FETCH_ERROR);
             }
           }
         })
@@ -93,8 +95,18 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
    * @param values
    */
   const openEditModal = (values: IAccountAdmin) => {
-    setAccountAdminInitialValues(values);
-    setOpenEditModal(true);
+    dispatch(
+      fetchUserByIdReq({
+        payload: { tenant_id: props.match.params.tenantId, _id: values._id },
+        successCb: (payload) => {
+          accountAdminToBeEdited.current = payload;
+          setOpenEditModal(true);
+        },
+        failureCb: () => {
+          toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_FAIL);
+        }
+      })
+    );
   };
 
   /**
@@ -166,7 +178,9 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
   };
 
   const editModalRender = (form: any) => {
-    return <UserForm form={form} initialEditValue={accountAdminInitialValues} disableOptions={true} isEdit={true} />;
+    return (
+      <UserForm form={form} initialEditValue={accountAdminToBeEdited.current} disableOptions={true} isEdit={true} />
+    );
   };
 
   return (
@@ -219,7 +233,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
         submitText='Submit'
         handleCancel={handleCancelClick}
         handleFormSubmit={handleAdminSubmit}
-        initialValues={{ users: accountAdminInitialValues }}
+        initialValues={{ users: accountAdminToBeEdited.current }}
         mutators={arrayMutators}
         render={editModalRender}
       />

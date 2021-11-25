@@ -29,6 +29,7 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
   switch (action.type) {
     case ACCOUNT_TYPES.FETCH_ACCOUNTS_REQUEST:
     case ACCOUNT_TYPES.FETCH_ACCOUNT_ADMIN_REQUEST:
+    case ACCOUNT_TYPES.FETCH_ACCOUNT_DETAIL_REQUEST:
       return {
         ...state,
         loading: true
@@ -96,7 +97,6 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
         loading: false,
         account: { ...state.account, users: action.payload }
       };
-    case ACCOUNT_TYPES.FETCH_ACCOUNT_DETAIL_REQUEST:
     case ACCOUNT_TYPES.CREATE_ACCOUNT_ADMIN_REQUEST:
     case ACCOUNT_TYPES.UPDATE_ACCOUNT_ADMIN_REQUEST:
       return {

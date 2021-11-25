@@ -1,11 +1,16 @@
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect, useRef } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
 import styles from './Account.module.scss';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
-import { decactivateAccountReq, fetchAccountsRequest, updateAccountDetail } from '../../store/account/actions';
+import {
+  decactivateAccountReq,
+  fetchAccountDetailReq,
+  fetchAccountsRequest,
+  updateAccountDetail
+} from '../../store/account/actions';
 import toastCenter from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
 import { accountsLoadingSelector, getAccountsSelector, accountsCountSelector } from '../../store/account/selectors';
@@ -47,92 +52,10 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
   const accountsCount = useSelector(accountsCountSelector);
   const [isOpenAccountModal, setOpenAccountModal] = useState(false);
   const [isOpenDeactivateModal, setOpenDeactivateModal] = useState(false);
-  const [accountInitialValues, setAccountInitialValues] = useState({} as IAccountDetail);
+  const accountToBeEdited = useRef<IAccountDetail>({} as IAccountDetail);
   const [searchTerm, setSearchTerm] = useState('');
 
-  useEffect(() => {
-    dispatch(
-      fetchAccountsRequest({
-        tenantId: props.match.params.tenantId,
-        skip: 0,
-        limit: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
-        isActive: true,
-        failureCb: (e) => {
-          if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-          } else {
-            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_FETCH_ERROR);
-          }
-        }
-      })
-    );
-  }, [dispatch, props.match.params.tenantId]);
-
-  const handleSearch = (search: string) => {
-    setSearchTerm(search);
-    dispatch(
-      fetchAccountsRequest({
-        tenantId: props.match.params.tenantId,
-        skip: 0,
-        limit: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
-        search,
-        isActive: true,
-        failureCb: (e) => {
-          toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.SEARCH_ACCOUNT_ERROR);
-        }
-      })
-    );
-  };
-
-  const openAddModal = () => {
-    props.history.push(
-      PROTECTED_ROUTES.createAccountByRegion
-        .replace(':regionId', props.match.params.regionId)
-        .replace(':tenantId', props.match.params.tenantId)
-    );
-  };
-
-  const handlePage = (pageNo: number, rowPerPage: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setPage(pageNo);
-    setrowsPerPage(rowPerPage);
-    dispatch(
-      fetchAccountsRequest({
-        tenantId: props.match.params.tenantId,
-        skip: (pageNo - 1) * rowPerPage,
-        limit: rowPerPage,
-        isActive: true,
-        failureCb: (e) => {
-          if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-          } else {
-            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_FETCH_ERROR);
-          }
-        }
-      })
-    );
-  };
-
-  const handleRowClick = (data: any) => {
-    props.history.push(
-      PROTECTED_ROUTES.accountSummary.replace(':accountId', data._id).replace(':tenantId', data.tenant_id)
-    );
-  };
-
-  /**
-   * Handle for modal cancel
-   */
-  const handleCancelClick = () => {
-    setOpenAccountModal(false);
-    setOpenDeactivateModal(false);
-  };
-
-  const openAccountEditModal = (value: IAccountDetail) => {
-    value.isRestrict = value.is_users_restricted ? APPCONSTANTS.YES : APPCONSTANTS.NO;
-    setAccountInitialValues(value);
-    setOpenAccountModal(true);
-  };
-
-  const fetchList = useCallback(
+  const fetchDetails = useCallback(
     (pageNo: number, rowPerPage: number, searchString: string = searchTerm) => {
       dispatch(
         fetchAccountsRequest({
@@ -154,6 +77,62 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
     [dispatch, props.match.params.tenantId, searchTerm]
   );
 
+  useEffect(() => {
+    fetchDetails(1, rowsPerPage, searchTerm);
+  }, [dispatch, fetchDetails, props.match.params.tenantId, rowsPerPage, searchTerm]);
+
+  const handleSearch = (search: string) => {
+    setPage(1);
+    setSearchTerm(search);
+    fetchDetails(1, rowsPerPage, search);
+  };
+
+  const openAddModal = () => {
+    props.history.push(
+      PROTECTED_ROUTES.createAccountByRegion
+        .replace(':regionId', props.match.params.regionId)
+        .replace(':tenantId', props.match.params.tenantId)
+    );
+  };
+
+  const handlePage = (pageNo: number, rowPerPage: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
+    setPage(pageNo);
+    setrowsPerPage(rowPerPage);
+    fetchDetails(pageNo, rowsPerPage, searchTerm);
+  };
+
+  const handleRowClick = (data: any) => {
+    props.history.push(
+      PROTECTED_ROUTES.accountSummary.replace(':accountId', data._id).replace(':tenantId', data.tenant_id)
+    );
+  };
+
+  /**
+   * Handle for modal cancel
+   */
+  const handleCancelClick = () => {
+    setOpenAccountModal(false);
+    setOpenDeactivateModal(false);
+  };
+
+  const openAccountEditModal = (value: IAccountDetail) => {
+    dispatch(
+      fetchAccountDetailReq({
+        tenantId: value.tenant_id,
+        _id: value._id,
+        is_user_not_required: true,
+        successCb: (accountData) => {
+          accountData.isRestrict = accountData.is_users_restricted ? APPCONSTANTS.YES : APPCONSTANTS.NO;
+          accountToBeEdited.current = accountData;
+          setOpenAccountModal(true);
+        },
+        failureCb: (e) => {
+          toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_UPDATE_FAIL);
+        }
+      })
+    );
+  };
+
   /**
    * Handler for account edit form submit.
    * @param values
@@ -171,7 +150,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
         data: data.account,
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_UPDATE_SUCCESS);
-          fetchList(1, rowsPerPage, searchTerm);
+          fetchDetails(1, rowsPerPage, searchTerm);
           handleCancelClick();
         },
         failureCb: (e) => {
@@ -194,7 +173,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
     const { reason_details } = values;
     dispatch(
       decactivateAccountReq({
-        data: { tenant_id: accountInitialValues.tenant_id, reason, reason_details },
+        data: { tenant_id: accountToBeEdited.current.tenant_id, reason, reason_details },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_DEACTIVATE_SUCCESS);
           props.history.push(
@@ -230,7 +209,13 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
                 label: 'Name',
                 width: '200px'
               },
-              { id: 2, name: 'email', label: 'Email ID', width: '220px' },
+              {
+                id: 2,
+                name: 'email',
+                label: 'Email ID',
+                width: '220px',
+                cellFormatter: (account: IAccount) => account.email || '--'
+              },
               {
                 id: 3,
                 name: 'is_users_restricted',
@@ -258,7 +243,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
         submitText='Submit'
         handleCancel={handleCancelClick}
         handleFormSubmit={!isOpenDeactivateModal ? handleAccountFormSubmit : handleDeactivate}
-        initialValues={!isOpenDeactivateModal ? { account: accountInitialValues } : {}}
+        initialValues={!isOpenDeactivateModal ? { account: accountToBeEdited.current } : {}}
         deactivateLabel={!isOpenDeactivateModal ? 'Deactivate Account' : ''}
         handleDeactivate={showDeactivateModal}
         isDeactivateModal={isOpenDeactivateModal}

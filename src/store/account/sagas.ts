@@ -77,7 +77,7 @@ function* createAccount({ data, successCb, failureCb }: ICreateAccountRequest): 
 }
 
 function* fetchAccountDetail(action: IFetchAccountDetailReq): SagaIterator {
-  const { tenantId, _id, failureCb, searchParams } = action.payload;
+  const { tenantId, _id, successCb, failureCb, searchParams, is_user_not_required } = action.payload;
   try {
     if (searchParams) {
       const users = yield call(fetchUser, {
@@ -88,9 +88,11 @@ function* fetchAccountDetail(action: IFetchAccountDetailReq): SagaIterator {
     } else {
       const response = yield call(accountService.fetchAccountDetails, {
         tenant_id: tenantId,
-        _id
+        _id,
+        is_user_not_required
       });
       yield put(accountActions.fetchAccountDetailSuccess(response.data));
+      successCb?.(response.data);
     }
   } catch (e: any) {
     if (e instanceof Error) {

@@ -3,7 +3,7 @@ import { Field } from 'react-final-form';
 
 import TextInput from '../../components/formFields/TextInput';
 import Radio from '../../components/formFields/Radio';
-import Checkbox from '../../components/formFields/Checkbox';
+// import Checkbox from '../../components/formFields/Checkbox';
 import {
   convertToNumber,
   required,
@@ -87,7 +87,7 @@ const AccountForm = (): React.ReactElement => {
           />
         </div>
       </Condition>
-      <div className='col-12'>
+      {/* <div className='col-12'>
         <div className='mb-dot5 input-field-label'>Clinical Workflows involved</div>
         <div className='row'>
           <div className='col-sm-6 col-12'>
@@ -123,7 +123,7 @@ const AccountForm = (): React.ReactElement => {
             />
           </div>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };

@@ -144,20 +144,20 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
               </div>
               <div className='col-lg-4 col-sm-6'>
                 <div className={styles.title}>Account Email ID</div>
-                <div className={styles.value}>{account.email}</div>
+                <div className={styles.value}>{account.email || '--'}</div>
               </div>
               <div className='col-lg-4 col-sm-6'>
-                <div className={styles.title}>Restricted the no. of users?</div>
+                <div className={styles.title}>Restrict the no. of users?</div>
                 <div className={styles.value}>{account.is_users_restricted ? APPCONSTANTS.YES : APPCONSTANTS.NO}</div>
               </div>
               <div className='col-lg-4 col-sm-6'>
                 <div className={styles.title}>Maximum No. of Users</div>
                 <div className={styles.value}>{account.max_no_of_users}</div>
               </div>
-              <div className='col-lg-4 col-sm-6'>
+              {/* <div className='col-lg-4 col-sm-6'>
                 <div className={styles.title}>Clinical Workflows</div>
                 <div className={styles.value}>{'--'}</div>
-              </div>
+              </div> */}
             </div>
           </DetailCard>
         </div>
