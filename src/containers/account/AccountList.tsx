@@ -44,7 +44,7 @@ interface IMatchProps extends RouteComponentProps<IMatchParams> {}
  * @returns {React.ReactElement}
  */
 const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement => {
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(APPCONSTANTS.INITIAL_PAGE);
   const [rowsPerPage, setrowsPerPage] = useState(10);
   const dispatch = useDispatch();
   const loading = useSelector(accountsLoadingSelector);
@@ -60,7 +60,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
       dispatch(
         fetchAccountsRequest({
           tenantId: props.match.params.tenantId,
-          skip: (pageNo - 1) * rowPerPage,
+          skip: (pageNo - APPCONSTANTS.INITIAL_PAGE) * rowPerPage,
           limit: rowPerPage,
           isActive: true,
           search: searchString,
@@ -78,13 +78,12 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
   );
 
   useEffect(() => {
-    fetchDetails(1, rowsPerPage, searchTerm);
-  }, [dispatch, fetchDetails, props.match.params.tenantId, rowsPerPage, searchTerm]);
+    fetchDetails(page, rowsPerPage, searchTerm);
+  }, [dispatch, fetchDetails, props.match.params.tenantId, page, rowsPerPage, searchTerm]);
 
   const handleSearch = (search: string) => {
-    setPage(1);
+    setPage(APPCONSTANTS.INITIAL_PAGE);
     setSearchTerm(search);
-    fetchDetails(1, rowsPerPage, search);
   };
 
   const openAddModal = () => {
@@ -95,10 +94,9 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
     );
   };
 
-  const handlePage = (pageNo: number, rowPerPage: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
+  const handlePageChange = (pageNo: number, rowPerPage: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
     setPage(pageNo);
     setrowsPerPage(rowPerPage);
-    fetchDetails(pageNo, rowsPerPage, searchTerm);
   };
 
   const handleRowClick = (data: any) => {
@@ -150,7 +148,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
         data: data.account,
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_UPDATE_SUCCESS);
-          fetchDetails(1, rowsPerPage, searchTerm);
+          fetchDetails(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
           handleCancelClick();
         },
         failureCb: (e) => {
@@ -230,7 +228,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
             rowsPerPage={rowsPerPage}
             count={accountsCount}
             onRowEdit={openAccountEditModal}
-            handlePageChange={handlePage}
+            handlePageChange={handlePageChange}
             isRowEdit={true}
             handleRowClick={handleRowClick}
           />

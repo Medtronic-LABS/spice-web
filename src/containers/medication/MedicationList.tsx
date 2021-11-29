@@ -26,7 +26,7 @@ import arrayMutators from 'final-form-arrays';
  * @returns {React.ReactElement}
  */
 const MedicationList = (): React.ReactElement => {
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(APPCONSTANTS.INITIAL_PAGE);
   const [rowsPerPage, setRowsPerPage] = useState(APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -56,7 +56,7 @@ const MedicationList = (): React.ReactElement => {
         data: { _id: values?.data?._id, tenant_id: tenantId },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.MEDICATION_DELETE_SUCCESS);
-          fetchList(1, rowsPerPage, searchTerm);
+          fetchList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
         },
         failureCb: (e) => {
           if (e.message === ERRORS.NETWORK_ERROR.message) {
@@ -99,9 +99,7 @@ const MedicationList = (): React.ReactElement => {
       classification: data?.classification.classification._id,
       brand: data?.brand.brand._id,
       dosage_form: data?.dosage_form._id,
-      medication: {
-        name: data?.name
-      },
+      name: data?.name,
       _id: data?._id,
       tenant_id: tenantId
     };
@@ -111,7 +109,7 @@ const MedicationList = (): React.ReactElement => {
         data: postData,
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.MEDICATION_UPDATE_SUCCESS);
-          fetchList(1, rowsPerPage, searchTerm);
+          fetchList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
           handleEditCancelClick();
         },
         failureCb: (e) => {
@@ -133,7 +131,7 @@ const MedicationList = (): React.ReactElement => {
     (pageNo: number, rowPerPage: number, searchString: string = searchTerm) => {
       dispatch(
         fetchMedicationListReq({
-          skip: (pageNo - 1) * rowPerPage,
+          skip: (pageNo - APPCONSTANTS.INITIAL_PAGE) * rowPerPage,
           limit: rowPerPage,
           search: searchString,
           payload: {
@@ -155,22 +153,20 @@ const MedicationList = (): React.ReactElement => {
 
   const handleSearch = useCallback(
     (search: string) => {
-      setPage(1);
+      setPage(APPCONSTANTS.INITIAL_PAGE);
       setSearchTerm(search);
-      fetchList(1, rowsPerPage, search);
     },
-    [fetchList, rowsPerPage]
+    [searchTerm]
   );
 
-  const onPageChange = (pageNo: number, rowPerPage: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
+  const handlePageChange = (pageNo: number, rowPerPage: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
     setPage(pageNo);
     setRowsPerPage(rowPerPage);
-    fetchList(pageNo, rowPerPage);
   };
 
   useEffect(() => {
-    fetchList(1, rowsPerPage);
-  }, [dispatch, fetchList, regionId, rowsPerPage]);
+    fetchList(page, rowsPerPage);
+  }, [dispatch, fetchList, page, regionId, rowsPerPage]);
 
   const formatName = useCallback((medication: IMedicationList) => {
     return medication.medication.name;
@@ -189,7 +185,7 @@ const MedicationList = (): React.ReactElement => {
   }, []);
 
   const editModalRender = (form: any) => {
-    return <MedicationForm form={form} initialEditValue={medicationInitialValues} isAdd={true} />;
+    return <MedicationForm form={form} initialEditValue={medicationInitialValues} disableOptions={true} />;
   };
 
   return (
@@ -231,13 +227,13 @@ const MedicationList = (): React.ReactElement => {
                 }
               ]}
               isEdit={true}
-              isDelete={false}
+              isDelete={true}
               onRowEdit={openEditModal}
               page={page}
               rowsPerPage={rowsPerPage}
               count={listCount}
               onDeleteClick={handleMedicationDelete}
-              handlePageChange={onPageChange}
+              handlePageChange={handlePageChange}
               confirmationTitle={APPCONSTANTS.MEDICATION_DELETE_CONFIRMATION}
               deleteTitle={APPCONSTANTS.MEDICATION_DELETE_TITLE}
             />

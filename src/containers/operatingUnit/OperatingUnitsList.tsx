@@ -40,7 +40,7 @@ interface IOperatingUnitFormValue {
  * @returns {React.ReactElement}
  */
 const OperatingUnitsList = (): React.ReactElement => {
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(APPCONSTANTS.INITIAL_PAGE);
   const [rowsPerPage, setRowsPerPage] = useState(APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -66,7 +66,7 @@ const OperatingUnitsList = (): React.ReactElement => {
       dispatch(
         fetchOperatingUnitListRequest({
           tenantId,
-          skip: (pageNo - 1) * rowPerPage,
+          skip: (pageNo - APPCONSTANTS.INITIAL_PAGE) * rowPerPage,
           limit: rowPerPage,
           search: searchString,
           failureCb: (e) => {
@@ -83,17 +83,15 @@ const OperatingUnitsList = (): React.ReactElement => {
   );
 
   useEffect(() => {
-    setPage(1);
-    fetchList(1, rowsPerPage);
-  }, [dispatch, fetchList, rowsPerPage]);
+    fetchList(page, rowsPerPage);
+  }, [dispatch, fetchList, page, rowsPerPage]);
 
   const handleSearch = useCallback(
     (search: string) => {
-      setPage(1);
+      setPage(APPCONSTANTS.INITIAL_PAGE);
       setSearchTerm(search);
-      fetchList(1, rowsPerPage, search);
     },
-    [fetchList, rowsPerPage]
+    [searchTerm]
   );
 
   const openAddOperatingUnit = useCallback(() => {
@@ -103,10 +101,9 @@ const OperatingUnitsList = (): React.ReactElement => {
     );
   }, [history, regionId, accountId, tenantId]);
 
-  const onPageChange = (pageNo: number, rowPerPage: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
+  const handlePageChange = (pageNo: number, rowPerPage: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
     setPage(pageNo);
     setRowsPerPage(rowPerPage);
-    fetchList(pageNo, rowPerPage);
   };
 
   const [showOuEditModal, setShowOuEditModal] = useState(false);
@@ -202,7 +199,7 @@ const OperatingUnitsList = (): React.ReactElement => {
               page={page}
               rowsPerPage={rowsPerPage}
               count={listCount}
-              handlePageChange={onPageChange}
+              handlePageChange={handlePageChange}
               isRowEdit={true}
               onRowEdit={openOuEditModal}
               handleRowClick={handleRowClick as any}

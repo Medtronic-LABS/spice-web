@@ -33,7 +33,7 @@ interface IMatchProps extends RouteComponentProps<IMatchParams> {}
  * @returns {React.ReactElement}
  */
 const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactElement => {
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(APPCONSTANTS.INITIAL_PAGE);
   const [rowsPerPage, setrowsPerPage] = useState(10);
   const dispatch = useDispatch();
   const loading = useSelector(accountsLoadingSelector);
@@ -50,7 +50,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
         fetchAccountAdminsRequest({
           data: {
             tenantId: props.match.params.tenantId,
-            skip: (pageNo - 1) * rowPerPage,
+            skip: (pageNo - APPCONSTANTS.INITIAL_PAGE) * rowPerPage,
             limit: rowPerPage,
             isActive: true,
             search: searchString
@@ -68,19 +68,17 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
     [dispatch, props.match.params.tenantId, searchTerm]
   );
   useEffect(() => {
-    fetchList(1, rowsPerPage, searchTerm);
-  }, [dispatch, fetchList, props.match.params.tenantId, rowsPerPage, searchTerm]);
+    fetchList(page, rowsPerPage, searchTerm);
+  }, [dispatch, fetchList, props.match.params.tenantId, page, rowsPerPage, searchTerm]);
 
   const handleSearch = (search: string) => {
-    setPage(1);
+    setPage(APPCONSTANTS.INITIAL_PAGE);
     setSearchTerm(search);
-    fetchList(1, rowsPerPage, search);
   };
 
-  const handlePage = (pageNo: number, rowPerPage: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
+  const handlePageChange = (pageNo: number, rowPerPage: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
     setPage(pageNo);
     setrowsPerPage(rowPerPage);
-    fetchList(pageNo, rowsPerPage, searchTerm);
   };
 
   /**
@@ -119,7 +117,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
         data: { _id: values.data._id, tenant_id: props.match.params.tenantId },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_SUCCESS);
-          fetchList(1, rowsPerPage, searchTerm);
+          fetchList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
         },
         failureCb: () => {
           toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_FAIL);
@@ -148,7 +146,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
       updateAccountAdmin({
         data: admin as IAccountAdmin,
         successCb: () => {
-          fetchList(1, rowsPerPage, searchTerm);
+          fetchList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
           toasterCb(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_SUCCESS);
         },
         failureCb: () => {
@@ -220,7 +218,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
             count={accountadminsCount}
             onDeleteClick={handleAdminDeleteClick}
             onRowEdit={openEditModal}
-            handlePageChange={handlePage}
+            handlePageChange={handlePageChange}
             confirmationTitle={APPCONSTANTS.ACCOUNT_ADMIN_DELETE_CONFIRMATION}
             deleteTitle={APPCONSTANTS.ACCOUNT_ADMIN_DELETE_TITLE}
           />

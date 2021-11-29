@@ -134,9 +134,7 @@ class AddMedication extends React.Component<Props> {
       country: regionId,
       classification: medicationData.classification.classification._id,
       brand: medicationData.brand.brand._id,
-      medication: {
-        name: medicationData.name
-      },
+      name: medicationData.name,
       dosage_form: medicationData.dosage_form._id,
       tenant_id: tenantId
     }));

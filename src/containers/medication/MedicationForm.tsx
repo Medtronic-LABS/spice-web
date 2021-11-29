@@ -42,7 +42,7 @@ export interface IMedicationDataFormValues {
 interface IMedicationFormProps {
   form: FormApi<IMedicationFormValues>;
   initialEditValue?: any;
-  isAdd?: any;
+  disableOptions?: any;
 }
 
 /**
@@ -50,7 +50,7 @@ interface IMedicationFormProps {
  * @param param0
  * @returns {React.ReactElement}
  */
-const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps): React.ReactElement => {
+const MedicationForm = ({ form, initialEditValue, disableOptions }: IMedicationFormProps): React.ReactElement => {
   const formName = 'medication';
   const { regionId: countryId }: { regionId: string } = useParams();
 
@@ -93,7 +93,7 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
       dispatch(fetchDosageForms());
     }
     const classificationId = initialEditData[0]?.classification?.classification?._id;
-    if (classificationId && isAdd) {
+    if (classificationId && disableOptions) {
       dispatch(fetchMedicationBrands({ countryId, classificationId }));
     }
 
@@ -133,11 +133,11 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
               <span key={`form_${name}`}>
                 <div className={`position-relative w-100  ${isLastChild ? '' : styles.borderBottom}`}>
                   <div
-                    className={`row gx-1dot25 ${isAdd ? 'pe-0 pb-0' : 'pe-lg-3 pb-3 pb-lg-0'} ${
+                    className={`row gx-1dot25 ${disableOptions ? 'pe-0 pb-0' : 'pe-lg-3 pb-3 pb-lg-0'} ${
                       isFirstChild ? '' : 'mt-1dot5'
                     }`}
                   >
-                    <div className={`${isAdd ? 'col-6' : 'col-6 col-lg-3'}`}>
+                    <div className={`${disableOptions ? 'col-6' : 'col-6 col-lg-3'}`}>
                       <Field
                         name={`${name}.name`}
                         type='text'
@@ -147,12 +147,13 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
                             {...input}
                             label='Name'
                             errorLabel='name'
+                            disabled={disableOptions}
                             error={(meta.touched && meta.error) || undefined}
                           />
                         )}
                       />
                     </div>
-                    <div className={`${isAdd ? 'col-6' : 'col-6 col-lg-3'}`}>
+                    <div className={`${disableOptions ? 'col-6' : 'col-6 col-lg-3'}`}>
                       <Field
                         name={`${name}.classification`}
                         type='text'
@@ -173,7 +174,7 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
                         )}
                       />
                     </div>
-                    <div className={`${isAdd ? 'col-6' : 'col-6 col-lg-3'}`}>
+                    <div className={`${disableOptions ? 'col-6' : 'col-6 col-lg-3'}`}>
                       <Field
                         name={`${name}.brand`}
                         type='text'
@@ -193,7 +194,7 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
                         )}
                       />
                     </div>
-                    <div className={`${isAdd ? 'col-6' : 'col-6 col-lg-3'}`}>
+                    <div className={`${disableOptions ? 'col-6' : 'col-6 col-lg-3'}`}>
                       <Field
                         name={`${name}.dosage_form`}
                         type='text'
@@ -213,7 +214,7 @@ const MedicationForm = ({ form, initialEditValue, isAdd }: IMedicationFormProps)
                       />
                     </div>
                   </div>
-                  {!isAdd && (
+                  {!disableOptions && (
                     <div className={`d-flex justify-content-center flex-row flex-lg-column ${styles.actionIcons} `}>
                       {isLastChild ? (
                         <div

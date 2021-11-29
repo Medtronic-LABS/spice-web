@@ -232,7 +232,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
             <>{confirmationTitle}</>
           </ModalForm>
         )}
-        {page && rowsPerPage && count ? (
+        {page && rowsPerPage && count && count > APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE ? (
           <div className={styles.paginationWrapper}>
             <Pagination
               initialPage={page}

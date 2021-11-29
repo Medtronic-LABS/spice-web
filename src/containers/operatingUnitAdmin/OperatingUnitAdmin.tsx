@@ -24,7 +24,7 @@ import { fetchUserByIdReq } from '../../store/user/actions';
 
 const OperatingUnitAdmin = (): React.ReactElement => {
   const dispatch = useDispatch();
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(APPCONSTANTS.INITIAL_PAGE);
   const [rowsPerPage, setRowsPerPage] = useState(APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE);
   const listCount = useSelector(operatingUnitCountSelector);
   const loading = useSelector(operatingUnitLoadingSelector);
@@ -42,7 +42,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
       dispatch(
         fetchOperatingUnitAdminRequest({
           payload: {
-            skip: (pageNo - 1) * limit,
+            skip: (pageNo - APPCONSTANTS.INITIAL_PAGE) * limit,
             limit,
             tenantId,
             search: searchString
@@ -61,9 +61,21 @@ const OperatingUnitAdmin = (): React.ReactElement => {
   );
 
   useEffect(() => {
-    setPage(1);
-    getOperatingUnitAdminList(1, rowsPerPage, searchTerm);
-  }, [dispatch, getOperatingUnitAdminList, searchTerm, rowsPerPage]);
+    getOperatingUnitAdminList(page, rowsPerPage, searchTerm);
+  }, [dispatch, getOperatingUnitAdminList, page, searchTerm, rowsPerPage]);
+
+  const handleSearch = useCallback(
+    (search: string = searchTerm) => {
+      setPage(APPCONSTANTS.INITIAL_PAGE);
+      setSearchTerm(search);
+    },
+    [searchTerm]
+  );
+
+  const handlePageChange = (pageNo: number, limit: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
+    setPage(pageNo);
+    setRowsPerPage(limit);
+  };
 
   /**
    * To delete operating unit admin on submit
@@ -75,7 +87,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
           payload: { tenant_id: values.data.tenant_id, _id: values.data._id },
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_SUCCESS);
-            getOperatingUnitAdminList(1, rowsPerPage, searchTerm);
+            getOperatingUnitAdminList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
           },
           failureCb: (e) => {
             if (e.message === ERRORS.NETWORK_ERROR.message) {
@@ -108,20 +120,6 @@ const OperatingUnitAdmin = (): React.ReactElement => {
     [dispatch]
   );
 
-  const handleSearch = useCallback(
-    (search: string = searchTerm) => {
-      setSearchTerm(search);
-      getOperatingUnitAdminList(1, rowsPerPage, search);
-    },
-    [getOperatingUnitAdminList, rowsPerPage, searchTerm]
-  );
-
-  const onPageChange = (pageNo: number, limit: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setPage(pageNo);
-    setRowsPerPage(limit);
-    getOperatingUnitAdminList(pageNo, limit, searchTerm);
-  };
-
   const editModalRender = (form: any) => {
     return (
       <UserForm
@@ -145,7 +143,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
           payload: admin as IOpeatingUnitAdminFormvalue,
           successCb: () => {
             setIsOpenAdminModal(false);
-            getOperatingUnitAdminList(1, rowsPerPage, searchTerm);
+            getOperatingUnitAdminList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_UPDATE_SUCCESS);
           },
           failureCb: (e) => {
@@ -201,7 +199,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
             page={page}
             rowsPerPage={rowsPerPage}
             count={listCount}
-            handlePageChange={onPageChange}
+            handlePageChange={handlePageChange}
             onRowEdit={openEditModal}
             onDeleteClick={handleAdminDeleteClick}
             confirmationTitle={APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_CONFIRMATION}

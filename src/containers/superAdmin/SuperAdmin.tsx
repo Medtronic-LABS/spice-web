@@ -30,7 +30,7 @@ interface IRouteProps {
 
 const SuperAdmin = (props: IRouteProps): React.ReactElement => {
   const dispatch = useDispatch();
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(APPCONSTANTS.INITIAL_PAGE);
   const [rowsPerPage, setRowsPerPage] = useState(APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE);
   const listCount = useSelector(superAdminsCountSelector);
   const superAdmins = useSelector(superAdminsSelector);
@@ -47,7 +47,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
     (pageNo: number, limit: number, searchString: string = searchTerm) => {
       dispatch(
         fetchSuperAdminsRequest({
-          pageNo: pageNo - 1,
+          pageNo: pageNo - APPCONSTANTS.INITIAL_PAGE,
           limit,
           search: searchString,
           failureCb: (e) => {
@@ -64,14 +64,12 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
   );
 
   useEffect(() => {
-    setPage(1);
-    getSuperAdminList(1, rowsPerPage, searchTerm);
-  }, [dispatch, getSuperAdminList, searchTerm, rowsPerPage]);
+    getSuperAdminList(page, rowsPerPage, searchTerm);
+  }, [dispatch, getSuperAdminList, searchTerm, rowsPerPage, page]);
 
-  const onPageChange = (pageNo: number, limit: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
+  const handlePageChange = (pageNo: number, limit: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
     setPage(pageNo);
     setRowsPerPage(limit);
-    getSuperAdminList(pageNo, limit, searchTerm);
   };
 
   /**
@@ -84,7 +82,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
           data: { _id: values.data._id, is_deleted: true },
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SUPER_ADMIN_DELETE_SUCCESS);
-            getSuperAdminList(1, rowsPerPage, searchTerm);
+            getSuperAdminList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
           },
           failureCb: () => {
             toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.SUPER_ADMIN_DELETE_FAIL);
@@ -154,7 +152,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
           data: values,
           successCb: () => {
             setIsOpenAdminModal(false);
-            getSuperAdminList(1, rowsPerPage, searchTerm);
+            getSuperAdminList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SUPER_ADMIN_UPDATE_SUCCESS);
           },
           failureCb: (e) => {
@@ -172,11 +170,10 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
 
   const handleSearch = useCallback(
     (search: string = searchTerm) => {
-      setPage(1);
+      setPage(APPCONSTANTS.INITIAL_PAGE);
       setSearchTerm(search);
-      getSuperAdminList(1, rowsPerPage, search);
     },
-    [getSuperAdminList, rowsPerPage, searchTerm]
+    [searchTerm]
   );
 
   const columnDefs = useMemo(
@@ -220,7 +217,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
             page={page}
             rowsPerPage={rowsPerPage}
             count={listCount}
-            handlePageChange={onPageChange}
+            handlePageChange={handlePageChange}
             onRowEdit={openEditModal}
             onDeleteClick={handleAdminDeleteClick}
             confirmationTitle={APPCONSTANTS.SUPER_ADMIN_DELETE_CONFIRMATION}
