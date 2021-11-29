@@ -1,4 +1,5 @@
 import { useSelector } from 'react-redux';
+import { RouteComponentProps } from 'react-router';
 import { Route, Switch, Redirect } from 'react-router-dom';
 
 import { HOME_PAGE_BY_ROLE, PROTECTED_ROUTES, PUBLIC_ROUTES } from './constants/route';
@@ -98,12 +99,6 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.createMedication,
       exact: true,
       component: AddMedication,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
-    },
-    {
-      path: PROTECTED_ROUTES.createAccount,
-      exact: true,
-      component: CreateAccount,
       authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
     },
     {
@@ -277,7 +272,9 @@ export const AppRoutes = () => {
               path={route.path}
               exact={route.exact}
               key={index}
-              render={(routeProps: any) => <route.component key={routeProps.location.key} {...routeProps} />}
+              render={(routeProps: RouteComponentProps<any>) => (
+                <route.component key={routeProps.location.key} {...routeProps} />
+              )}
             />
           ) : null
         )}
@@ -291,7 +288,9 @@ export const AppRoutes = () => {
           path={route.path}
           exact={route.exact}
           key={index}
-          render={(routeProps: any) => <route.component key={routeProps.location.key} {...routeProps} />}
+          render={(routeProps: RouteComponentProps<any>) => (
+            <route.component key={routeProps.location.key} {...routeProps} />
+          )}
         />
       ))}
       <Redirect exact={true} to={PUBLIC_ROUTES.login} />

@@ -22,7 +22,7 @@ const initialState: ISiteState = {
   loading: false,
   error: null,
   accountList: [],
-  accountDropdownLoading: true,
+  accountDropdownLoading: false,
   countyList: [],
   countyDropdownLoading: true,
   operatingUnitList: [],

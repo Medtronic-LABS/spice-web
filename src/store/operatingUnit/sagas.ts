@@ -10,10 +10,10 @@ import {
   ICreateOperatingUnitRequest,
   IUpdateOperatingUnitRequest,
   IUpdateOperatingUnitAdminRequest,
-  IOperatingUnitAdmin,
   IDeleteOperatingUnitAdminRequest,
   IFetchOperatingUnitByIdRequest,
-  IFetchOperatingUnitAdminsRequest
+  IFetchOperatingUnitAdminsRequest,
+  ICreateOperatingUnitAdminRequest
 } from './types';
 import * as ACTION_TYPES from './actionTypes';
 import { AppState } from '../rootReducer';
@@ -147,24 +147,9 @@ function* updateOperatingUnit(action: IUpdateOperatingUnitRequest) {
 
 function* updateOperatingUnitAdmin(action: IUpdateOperatingUnitAdminRequest) {
   try {
-    yield call(operatingUnitAPI.updateOperatingUnitAdmin, {
-      ...action.payload,
-      timezone: action.payload.timezone?._id
-    });
+    yield call(operatingUnitAPI.updateOperatingUnitAdmin, action.payload);
     action.successCb?.();
-    const ouAdmins: IOperatingUnitAdmin[] = yield select((state: AppState) => state.operatingUnit.admins);
-    yield put(
-      operatinUnitActions.updateOperatingUnitAdminSuccess(
-        ouAdmins.map((ouAdmin) =>
-          ouAdmin._id === action.payload._id
-            ? {
-                ...ouAdmin,
-                ...action.payload
-              }
-            : ouAdmin
-        )
-      )
-    );
+    yield put(operatinUnitActions.updateOperatingUnitAdminSuccess());
   } catch (e) {
     if (e instanceof Error) {
       action.failureCb?.(e);
@@ -173,12 +158,9 @@ function* updateOperatingUnitAdmin(action: IUpdateOperatingUnitAdminRequest) {
   }
 }
 
-function* createOperatingUnitAdmin(action: IUpdateOperatingUnitAdminRequest) {
+function* createOperatingUnitAdmin(action: ICreateOperatingUnitAdminRequest) {
   try {
-    yield call(operatingUnitAPI.createOperatingUnitAdmin, {
-      ...action.payload,
-      timezone: action.payload.timezone?._id
-    });
+    yield call(operatingUnitAPI.createOperatingUnitAdmin, action.payload);
     action.successCb?.();
     yield put(operatinUnitActions.createOperatingUnitAdminSuccess());
   } catch (e) {

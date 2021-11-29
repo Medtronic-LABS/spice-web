@@ -193,7 +193,7 @@ export interface IFetchAccountDetailReqPayload {
   is_user_not_required?: boolean;
   searchParams?: string;
   successCb?: (data: IAccountDetail) => void;
-  failureCb: (error: Error) => void;
+  failureCb?: (error: Error) => void;
 }
 export interface IFetchAccountDetailReq {
   type: typeof ACTION_TYPES.FETCH_ACCOUNT_DETAIL_REQUEST;

@@ -1,7 +1,7 @@
 import { FormApi, Tools } from 'final-form';
 import React from 'react';
-import { History } from 'history';
-import { Link, RouteComponentProps } from 'react-router-dom';
+import { RouteComponentProps } from 'react-router';
+import { Link } from 'react-router-dom';
 import { Form, FormRenderProps } from 'react-final-form';
 import arrayMutators from 'final-form-arrays';
 import { connect } from 'react-redux';
@@ -23,6 +23,7 @@ import APPCONSTANTS from '../../constants/appConstants';
 import ERRORS from '../../constants/error';
 import { IAccountOption } from '../../store/account/types';
 import { roleType } from '../../store/user/types';
+import sessionStorageServices from '../../global/sessionStorageServices';
 
 export interface IOuFormValues {
   operatingUnit: {
@@ -36,11 +37,6 @@ export interface IOuFormValues {
   };
   users: IUserFormValues[];
 }
-
-interface IRouteProps {
-  history: History;
-}
-
 interface IStateProps {
   loading: boolean;
   countryId: string;
@@ -51,7 +47,9 @@ interface IDispatchProps {
   createOperatingUnit: (data: Omit<ICreateOperatingUnitRequest, 'type'>) => void;
 }
 
-type Props = IStateProps & IDispatchProps & IRouteProps & RouteComponentProps<any, any>;
+type Props = IStateProps &
+  IDispatchProps &
+  RouteComponentProps<{ regionId: string; tenantId: string; accountId: string }>;
 
 /**
  * Renders the form for Operating Unit creation
@@ -87,7 +85,7 @@ class CreateOperatingUnit extends React.Component<Props> {
                     <div className='row g-1dot25'>
                       <div className='col-lg-6 col-12'>
                         <FormContainer label='Basic Details' icon={OuFormIcon}>
-                          <OperatingUnitForm nestingKey='operatingUnit' />
+                          <OperatingUnitForm form={this.formInstance} nestingKey='operatingUnit' />
                         </FormContainer>
                       </div>
                       <div className='col-lg-6 col-12'>
@@ -140,20 +138,17 @@ class CreateOperatingUnit extends React.Component<Props> {
    * Handler for navigating back
    */
   private navigateBack = () => {
-    const {
-      role,
-      match: { params = {} }
-    } = this.props;
-    const { accountId, tenantId, regionId } = params;
+    const { role } = this.props;
+    const { accountId, tenantId, regionId } = this.props.match.params;
     let redirectTo: string = '/';
     if (regionId && tenantId) {
       redirectTo = PROTECTED_ROUTES.ouByRegion.replace(':regionId', regionId).replace(':tenantId', tenantId);
     } else if (
       accountId &&
       tenantId &&
-      role.role === APPCONSTANTS.ROLES.REGION_ADMIN.role &&
-      role.role === APPCONSTANTS.ROLES.SUPER_ADMIN.role &&
-      role.role === APPCONSTANTS.ROLES.SUPER_USER.role
+      (role.role === APPCONSTANTS.ROLES.REGION_ADMIN.role ||
+        role.role === APPCONSTANTS.ROLES.SUPER_ADMIN.role ||
+        role.role === APPCONSTANTS.ROLES.SUPER_USER.role)
     ) {
       redirectTo = PROTECTED_ROUTES.ouByAccount.replace(':accountId', accountId).replace(':tenantId', tenantId);
     } else {
@@ -167,22 +162,24 @@ class CreateOperatingUnit extends React.Component<Props> {
    * @param values
    */
   private onSubmit = ({ operatingUnit: { accounts, ...operatingUnit }, users }: IOuFormValues) => {
-    const {
-      countryId,
-      match: { params = {} }
-    } = this.props;
-    const { accountId, tenantId } = params;
+    const { countryId } = this.props;
+    const { accountId, tenantId } = this.props.match.params;
     this.props.createOperatingUnit({
       payload: {
         ...operatingUnit,
         users: users.map((user) => ({
           ...user,
-          username: user.email
+          timezone: user.timezone?._id,
+          username: user.email,
+          tenant_id: (accountId ? tenantId : accounts?.tenant_id) as string
         })),
-        county: countryId,
+        // countryId is usually there in user reducer
+        // But for super admin we set it in session storage with the key FORM_ID
+        // when we navigating to region summary, so getting it from there
+        county: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
         accounts: accounts?._id || accountId,
-        parent_organization_id: accountId ? tenantId : accounts?.tenant_id,
-        tenant_id: accountId ? tenantId : accounts?.tenant_id
+        parent_organization_id: (accountId ? tenantId : accounts?.tenant_id) as string,
+        tenant_id: (accountId ? tenantId : accounts?.tenant_id) as string
       },
       successCb: () => {
         this.navigateBack();

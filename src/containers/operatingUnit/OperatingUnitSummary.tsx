@@ -26,11 +26,14 @@ import UserForm from '../../components/userForm/UserForm';
 import ERRORS from '../../constants/error';
 import APPCONSTANTS from '../../constants/appConstants';
 import toastCenter from '../../utils/toastCenter';
+import { countryIdSelector } from '../../store/user/selectors';
+import sessionStorageServices from '../../global/sessionStorageServices';
 
 import styles from './OperatingUnit.module.scss';
 
 const OperatingUnitSummary = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  const countryId = useSelector(countryIdSelector);
 
   const dispatch = useDispatch();
   const ouDetail = useSelector(getOperatingUnitDetailSelector);
@@ -59,7 +62,10 @@ const OperatingUnitSummary = () => {
           name,
           email,
           address,
-          county: county?._id,
+          // countryId is usually there in user reducer
+          // But for super admin we set it in session storage with the key FORM_ID
+          // when we navigating to region summary, so getting it from there
+          county: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
           accounts: accounts?._id,
           manager_name,
           manager_phone_number,
@@ -108,7 +114,7 @@ const OperatingUnitSummary = () => {
         payload: {
           first_name,
           last_name,
-          timezone,
+          timezone: timezone?._id,
           gender,
           email,
           username: email,
@@ -118,6 +124,7 @@ const OperatingUnitSummary = () => {
           _id
         },
         successCb: () => {
+          getOperatingUnitDetails(searchTerm);
           setShowOuAdminModal(false);
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_UPDATE_SUCCESS);
         },
@@ -139,7 +146,7 @@ const OperatingUnitSummary = () => {
         payload: {
           first_name,
           last_name,
-          timezone,
+          timezone: timezone?._id,
           gender,
           email,
           username: email,

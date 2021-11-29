@@ -59,8 +59,7 @@ const regionRoutes = [
   {
     label: 'OU Admin/s',
     route: PROTECTED_ROUTES.ouAdminByRegion,
-    collapsible: true,
-    disabled: false
+    collapsible: true
   },
   {
     label: 'Site/s',
@@ -84,8 +83,7 @@ const regionRoutes = [
 const accountRoutes = [
   {
     label: 'Summary & Admin/s',
-    route: PROTECTED_ROUTES.accountSummary,
-    disabled: true
+    route: PROTECTED_ROUTES.accountSummary
   },
   {
     label: 'Manage Workflow',
@@ -101,7 +99,7 @@ const accountRoutes = [
     route: PROTECTED_ROUTES.ouAdminByAccount,
     disabled: true
   },
-  { label: 'Site/s', route: PROTECTED_ROUTES.siteByAccount, disabled: true, collapsible: true },
+  { label: 'Site/s', route: PROTECTED_ROUTES.siteByAccount, collapsible: true },
   { label: 'User/s', route: PROTECTED_ROUTES.userByAccount, disabled: true, collapsible: true },
   { label: 'Group/s', route: PROTECTED_ROUTES.groupByAccount, disabled: true, collapsible: true }
 ];
@@ -109,10 +107,9 @@ const accountRoutes = [
 const ouRoutes = [
   {
     label: 'Summary & Admin/s',
-    route: PROTECTED_ROUTES.ouSummary,
-    disabled: true
+    route: PROTECTED_ROUTES.ouSummary
   },
-  { label: 'Site/s', route: PROTECTED_ROUTES.siteByOu, disabled: true },
+  { label: 'Site/s', route: PROTECTED_ROUTES.siteByOu },
   { label: 'User/s', route: PROTECTED_ROUTES.userByOu, disabled: true },
   { label: 'Group/s', route: PROTECTED_ROUTES.groupByOu, disabled: true }
 ];

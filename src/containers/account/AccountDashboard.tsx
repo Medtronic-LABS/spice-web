@@ -19,11 +19,14 @@ import { IDashboardAccounts } from '../../store/account/types';
 import { fetchAccountsDashboardList } from '../../store/account/actions';
 import ERRORS from '../../constants/error';
 import toastCenter from '../../utils/toastCenter';
+import { formDataIdSelector, tenantIdSelector } from '../../store/user/selectors';
 
 import styles from './Account.module.scss';
 
 const AccountDashboard = () => {
   const dispatch = useDispatch();
+  const regionId = useSelector(formDataIdSelector);
+  const tenantId = useSelector(tenantIdSelector);
   const accountList = useSelector(accDashboardListSelector);
   const count = useSelector(accountsCountSelector);
   const loading = useSelector(accountsLoadingSelector);
@@ -119,7 +122,7 @@ const AccountDashboard = () => {
   const noSearchRecordsAvailable = Boolean(searchText.current && !parsedData.length);
 
   const navigateToCreateAcc = () => {
-    push(PROTECTED_ROUTES.createAccount);
+    push(PROTECTED_ROUTES.createAccountByRegion.replace(':regionId', regionId).replace(':tenantId', tenantId));
   };
 
   return (

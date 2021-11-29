@@ -38,6 +38,11 @@ import {
 import { ISiteDropdownList } from '../../store/site/types';
 import { fetchUserByEmail } from '../../store/user/actions';
 import { useParams } from 'react-router-dom';
+import { accountSelector } from '../../store/account/selectors';
+import { fetchAccountDetailReq } from '../../store/account/actions';
+import { fetchOperatingUnitDetail } from '../../store/operatingUnit/actions';
+import { getOperatingUnitDetailSelector, operatingUnitLoadingSelector } from '../../store/operatingUnit/selectors';
+import { roleSelector } from '../../store/user/selectors';
 
 interface IAddUserFormProps {
   form: FormApi<ICreateSiteFormValues>;
@@ -63,7 +68,7 @@ const SiteBasicDetailsForm = ({
 }: IAddUserFormProps & IMatchParams): React.ReactElement => {
   const dispatch = useDispatch();
 
-  const { accountId } = useParams<IMatchParams>();
+  const { accountId, ouId } = useParams<IMatchParams>();
 
   const accountList = useSelector(siteAccountDropdownSelector);
   const operatingUnitList = useSelector(siteOperatingUnitDropdownSelector);
@@ -75,16 +80,18 @@ const SiteBasicDetailsForm = ({
   const cultureListLoading = useSelector(cultureDropdownLoadingSelector);
 
   useEffect(() => {
-    dispatch(fetchSiteAccountDropdownRequest({ tenantId }));
+    if (!(accountId || ouId)) {
+      dispatch(fetchSiteAccountDropdownRequest({ tenantId }));
+    }
     dispatch(fetchSiteCountyDropdownRequest());
     dispatch(fetchCultureDropdownRequest());
-    if (accountId) {
+    if (accountId && !ouId) {
       dispatch(fetchSiteOperatingUnitDropdownRequest({ tenantId }));
     }
     return () => {
       dispatch(clearDropdownValues());
     };
-  }, [dispatch, tenantId, accountId]);
+  }, [dispatch, tenantId, accountId, ouId]);
 
   const validateUser = useCallback(
     (event: React.FocusEvent<HTMLInputElement>) => {
@@ -92,6 +99,60 @@ const SiteBasicDetailsForm = ({
     },
     [dispatch]
   );
+
+  // Logic for ou and account autoselecting when the route is createSiteByOu
+  // route is createSiteByOu, if isEdit = false and the route contains ouId param
+  const role = useSelector(roleSelector);
+  const { ROLES } = APPCONSTANTS;
+  const showAccountField =
+    ROLES.SUPER_ADMIN.role === role.role ||
+    ROLES.SUPER_USER.role === role.role ||
+    ROLES.REGION_ADMIN.role === role.role;
+  const showOuField = showAccountField || ROLES.ACCOUNT_ADMIN.role === role.role;
+  const operatingUnit = useSelector(getOperatingUnitDetailSelector);
+  const operatingUnitLoading = useSelector(operatingUnitLoadingSelector);
+  useEffect(() => {
+    if (!isEdit && ouId && operatingUnit?._id !== ouId) {
+      dispatch(
+        fetchOperatingUnitDetail({
+          tenantId,
+          _id: ouId
+        })
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  if (!isEdit && ouId) {
+    const { values: formValues = {} } = form?.getState?.() || {};
+    const accountsFormValue = (formValues as any)?.site?.operatingunit;
+    if (!accountsFormValue && operatingUnit?._id === ouId) {
+      form?.change('site.accounts' as any, operatingUnit.accounts);
+      form?.change('site.operatingunit' as any, operatingUnit);
+    }
+  }
+
+  // Logic for account autoselecting when the route is createSiteByAccount
+  // route is createSiteByAccount, if isEdit = false and the route contains accountId param
+  const account = useSelector(accountSelector);
+  useEffect(() => {
+    if (!isEdit && accountId && account?._id !== accountId) {
+      dispatch(
+        fetchAccountDetailReq({
+          tenantId,
+          _id: accountId,
+          is_user_not_required: true
+        })
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  if (!isEdit && accountId) {
+    const { values: formValues = {} } = form?.getState?.() || {};
+    const accountsFormValue = (formValues as any)?.site?.accounts;
+    if (!accountsFormValue && account?._id === accountId) {
+      form?.change('site.accounts' as any, account);
+    }
+  }
 
   return (
     <div className='row gx-1dot25'>
@@ -139,61 +200,64 @@ const SiteBasicDetailsForm = ({
           )}
         />
       </div>
-      <div className='col-sm-6 col-12'>
-        <Field
-          name='site.accounts'
-          type='text'
-          validate={required}
-          render={({ input, meta }) => (
-            <SelectInput
-              {...(input as any)}
-              label='Account'
-              errorLabel='account'
-              valueKey={isEdit ? '_id' : 'tenant_id'}
-              labelKey='name'
-              disabled={isEdit}
-              options={accountList}
-              loadingOptions={accountListLoading}
-              error={(meta.touched && meta.error) || undefined}
-            />
-          )}
-        />
-        <OnChange name='site.accounts'>
-          {(value: ISiteDropdownList) => {
-            try {
-              if (value?.tenant_id) {
-                dispatch(fetchSiteOperatingUnitDropdownRequest({ tenantId: value.tenant_id }));
+      {showAccountField && (
+        <div className='col-sm-6 col-12'>
+          <Field
+            name='site.accounts'
+            type='text'
+            validate={required}
+            render={({ input, meta }) => (
+              <SelectInput
+                {...(input as any)}
+                label='Account'
+                errorLabel='account'
+                valueKey={isEdit ? '_id' : 'tenant_id'}
+                labelKey='name'
+                disabled={isEdit || accountId || ouId}
+                options={accountList}
+                loadingOptions={accountListLoading}
+                error={(meta.touched && meta.error) || undefined}
+              />
+            )}
+          />
+          <OnChange name='site.accounts'>
+            {(value: ISiteDropdownList) => {
+              try {
+                if (value?.tenant_id) {
+                  dispatch(fetchSiteOperatingUnitDropdownRequest({ tenantId: value.tenant_id }));
+                }
+                form.change('site.operatingunit' as keyof ICreateSiteFormValues, undefined);
+              } catch (e) {
+                if (e instanceof Error) {
+                  console.error(e);
+                }
               }
-              form.change('site.operatingunit' as keyof ICreateSiteFormValues, undefined);
-            } catch (e) {
-              if (e instanceof Error) {
-                // tslint:disable-next-line: no-console
-                console.log(e);
-              }
-            }
-          }}
-        </OnChange>
-      </div>
-      <div className='col-sm-6 col-12'>
-        <Field
-          name='site.operatingunit'
-          type='text'
-          validate={required}
-          render={({ input, meta }) => (
-            <SelectInput
-              {...(input as any)}
-              label='Operating Unit'
-              errorLabel='operating unit'
-              valueKey={isEdit ? '_id' : 'tenant_id'}
-              labelKey='name'
-              disabled={isEdit}
-              options={operatingUnitList}
-              loadingOptions={operatingUnitListLoading}
-              error={(meta.touched && meta.error) || undefined}
-            />
-          )}
-        />
-      </div>
+            }}
+          </OnChange>
+        </div>
+      )}
+      {showOuField && (
+        <div className={`${showAccountField ? 'col-sm-6' : ''} col-12`}>
+          <Field
+            name='site.operatingunit'
+            type='text'
+            validate={required}
+            render={({ input, meta }) => (
+              <SelectInput
+                {...(input as any)}
+                label='Operating Unit'
+                errorLabel='operating unit'
+                valueKey={isEdit ? '_id' : 'tenant_id'}
+                labelKey='name'
+                disabled={isEdit || ouId}
+                options={operatingUnitList}
+                loadingOptions={operatingUnitListLoading || operatingUnitLoading}
+                error={(meta.touched && meta.error) || undefined}
+              />
+            )}
+          />
+        </div>
+      )}
       <div className='col-12'>
         <Field
           name='site.address_1'

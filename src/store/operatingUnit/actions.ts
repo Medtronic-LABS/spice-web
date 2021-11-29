@@ -176,9 +176,8 @@ export const updateOperatingUnitAdminReq = ({
   failureCb
 });
 
-export const updateOperatingUnitAdminSuccess = (payload: IOperatingUnitAdmin[]): IUpdateOperatingUnitAdminSuccess => ({
-  type: ACTION_TYPES.UPDATE_OPERATING_UNIT_ADMIN_SUCCESS,
-  payload
+export const updateOperatingUnitAdminSuccess = (): IUpdateOperatingUnitAdminSuccess => ({
+  type: ACTION_TYPES.UPDATE_OPERATING_UNIT_ADMIN_SUCCESS
 });
 
 export const updateOperatingUnitAdminFailure = (): IUpdateOperatingUnitAdminFailure => ({

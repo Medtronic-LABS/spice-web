@@ -80,7 +80,7 @@ export interface IOpeatingUnitAdminFormvalue {
   first_name: string;
   last_name: string;
   phone_number: string;
-  timezone: ITimezone;
+  timezone: string;
   address?: string;
   gender: string;
   tenant_id?: string;
@@ -126,7 +126,7 @@ export interface IFetchOperatingUnitDetailReqPayload {
   tenantId: string;
   _id: string;
   searchParams?: string;
-  failureCb: (error: Error) => void;
+  failureCb?: (error: Error) => void;
 }
 
 export interface IFetchOperatingUnitDetailReq {
@@ -233,7 +233,6 @@ export interface IUpdateOperatingUnitAdminRequest {
 
 export interface IUpdateOperatingUnitAdminSuccess {
   type: typeof ACTION_TYPES.UPDATE_OPERATING_UNIT_ADMIN_SUCCESS;
-  payload: IOperatingUnitAdmin[];
 }
 
 export interface IUpdateOperatingUnitAdminFailure {

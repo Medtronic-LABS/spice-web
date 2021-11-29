@@ -110,8 +110,7 @@ const operatingUnitReducer = (
     case ACTION_TYPES.UPDATE_OPERATING_UNIT_ADMIN_SUCCESS:
       return {
         ...state,
-        loading: false,
-        admins: action.payload
+        loading: false
       };
     case ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_FAILURE:
     case ACTION_TYPES.CREATE_OPERATING_UNIT_SUCCESS:
