@@ -1,0 +1,49 @@
+import * as ACTION_TYPES from './actionTypes';
+
+import { LabtestActions, ILabtestState } from './types';
+
+const initialState: ILabtestState = {
+  lab_tests: [
+    {
+      _id: '',
+      name: '',
+      unit: '',
+      gender: '',
+      minimum_value: '',
+      maximum_value: '',
+      tenant_id: ''
+    }
+  ],
+  total: 0,
+  loading: true,
+  error: null
+};
+
+const labtestReducer = (state = initialState, action: LabtestActions): ILabtestState => {
+  switch (action.type) {
+    case ACTION_TYPES.FETCH_LABTEST_REQUEST:
+      return {
+        ...state,
+        loading: true
+      };
+    case ACTION_TYPES.FETCH_LABTEST_SUCCESS:
+      return {
+        ...state,
+        lab_tests: action.payload.labtests,
+        total: action.payload.total,
+        loading: false
+      };
+    case ACTION_TYPES.FETCH_LABTEST_FAILURE:
+      return {
+        ...state,
+        loading: false,
+        error: action.error
+      };
+    default:
+      return {
+        ...state
+      };
+  }
+};
+
+export default labtestReducer;

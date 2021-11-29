@@ -37,8 +37,7 @@ const regionRoutes = [
   {
     label: 'Lab Test Database',
     route: PROTECTED_ROUTES.labTestByRegion,
-    collapsible: false,
-    disabled: true
+    collapsible: false
   },
   {
     label: 'Account/s',

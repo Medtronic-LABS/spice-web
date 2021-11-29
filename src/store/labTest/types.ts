@@ -1,0 +1,65 @@
+import * as ACTION_TYPES from './actionTypes';
+
+export interface ILabTest {
+  _id: string;
+  name: string;
+  unit: string;
+  gender: string;
+  minimum_value: string;
+  maximum_value: string;
+  tenant_id: string;
+}
+
+export interface ILabTestForm extends Omit<ILabTest, '_id'> {}
+export interface ILabTestFormValues extends Omit<ILabTest, '_id' | 'gender'> {
+  gender: { value: string; label: string };
+}
+
+export interface ILabtestState {
+  lab_tests: ILabTest[];
+  loading: boolean;
+  total: number;
+  error: string | null | Error;
+}
+
+export interface ILabTestPayload {
+  lab_test: ILabTestForm[];
+}
+
+export interface IFetchLabtest {
+  tenant_id: string;
+  skip: number;
+  limit: number | null;
+  searchName?: string;
+}
+
+export interface IFetchLabtestsSuccessPayload {
+  labtests: ILabTest[];
+  total: number;
+}
+
+export interface IFetchLabtestsRequest {
+  type: typeof ACTION_TYPES.FETCH_LABTEST_REQUEST;
+  data: IFetchLabtest;
+  successCb?: (payload: IFetchLabtestsSuccessPayload) => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchLabtestsSuccess {
+  type: typeof ACTION_TYPES.FETCH_LABTEST_SUCCESS;
+  payload: IFetchLabtestsSuccessPayload;
+}
+
+export interface IFetchLabtestsFailure {
+  type: typeof ACTION_TYPES.FETCH_LABTEST_FAILURE;
+  error: Error;
+}
+
+export interface IFetchLabtestDetailReqPayload {
+  tenant_id: string;
+  _id: string;
+  successCb?: (data: ILabTest) => void;
+  failureCb: (error: Error) => void;
+}
+
+export type LabtestActions = IFetchLabtestsRequest | IFetchLabtestsSuccess | IFetchLabtestsFailure;

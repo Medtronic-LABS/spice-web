@@ -7,6 +7,7 @@ import accountSaga from './account/sagas';
 import siteSaga from './site/sagas';
 import superAdminSaga from './superAdmin/sagas';
 import operatingUnitSaga from './operatingUnit/sagas';
+import labtestSaga from './labTest/sagas';
 
 export function* rootSaga() {
   yield all([fork(userSaga)]);
@@ -16,4 +17,5 @@ export function* rootSaga() {
   yield all([fork(siteSaga)]);
   yield all([fork(superAdminSaga)]);
   yield all([fork(operatingUnitSaga)]);
+  yield all([fork(labtestSaga)]);
 }

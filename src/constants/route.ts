@@ -57,6 +57,7 @@ export const PROTECTED_ROUTES = {
   createMedication: '/region/:regionId/:tenantId/medication/create',
 
   labTestByRegion: '/region/:regionId/:tenantId/lab-test',
+  addLabTest: '/region/:regionId/:tenantId/lab-test/create',
 
   superAdmin: '/super-admin'
 };

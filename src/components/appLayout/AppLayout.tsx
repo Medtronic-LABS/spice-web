@@ -52,7 +52,10 @@ const routesWithSideMenu = [
   PROTECTED_ROUTES.superAdmin
 ];
 
-const routesWithoutSideMenu = [{ path: PROTECTED_ROUTES.createMedication, pageTitle: 'Add Medication' }];
+const routesWithoutSideMenu = [
+  { path: PROTECTED_ROUTES.createMedication, pageTitle: 'Add Medication' },
+  { path: PROTECTED_ROUTES.addLabTest, pageTitle: 'Add Lab Test' }
+];
 
 export const AppLayout = ({ children }: IAppLayout) => {
   const { pathname } = useLocation();

@@ -10,6 +10,7 @@ import Region from './containers/region/Region';
 import CreateRegion from './containers/createRegion/CreateRegion';
 import CreateSuperAdmin from './containers/createSuperAdmin/CreateSuperAdmin';
 import RegionDetail from './containers/region/RegionDetail';
+import LabTestList from './containers/labTest/LabTestList';
 import { AppLayout } from './components/appLayout/AppLayout';
 import MedicationList from './containers/medication/MedicationList';
 import OperatingUnitDashboard from './containers/operatingUnit/OperatingUnitDashboard';
@@ -221,6 +222,12 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.accountAdminByRegion,
       exact: true,
       component: AccountAdminList,
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
+    },
+    {
+      path: PROTECTED_ROUTES.labTestByRegion,
+      exact: true,
+      component: LabTestList,
       authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
     }
   ];

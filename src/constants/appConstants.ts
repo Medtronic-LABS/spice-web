@@ -14,6 +14,7 @@ const APPCONSTANTS = {
     DIGEST: 'sha512'
   },
   PAGINATION_RANGE: 5,
+  INITIAL_PAGE: 1,
   ROWS_PER_PAGE_OF_TABLE: 10,
   ROLES: {
     SUPER_USER: { role: 'superuser', label: 'Super User' },
@@ -181,7 +182,16 @@ const APPCONSTANTS = {
   ACCOUNT_DEACTIVATE_FAIL: 'Unable to deactivate the account. Please try after sometime.',
   ACCOUNT_ADMIN_FETCH_ERROR: 'Unable to load account admins. Please try after sometime.',
   ACCOUNT_ADMIN_DETAIL_FETCH_ERROR: 'Unable to load account admin details. Please try after sometime.',
-  OPERATING_UNIT_ADMIN_FETCH_ERROR: 'Unable to load operating unit admins. Please try after sometime.'
+  OPERATING_UNIT_ADMIN_FETCH_ERROR: 'Unable to load operating unit admins. Please try after sometime.',
+  LABTEST_CREATION_SUCCESS: 'Lab test created successfully.',
+  LABTEST_FETCH_ERROR: 'Unable to load lab tests. Please try after sometime.',
+  LABTEST_LIST_FETCH_ERROR: 'Unable to load lab tests list. Please try after sometime.',
+  LABTEST_UPDATE_SUCCESS: 'Lab test updated successfully.',
+  LABTEST_UPDATE_FAIL: 'Unable to update lab test. Please try after sometime.',
+  LABTEST_DELETE_SUCCESS: 'Lab test deleted successfully.',
+  LABTEST_DELETE_FAIL: 'Unable to delete the lab test. Please try after sometime.',
+  LABTEST_DELETE_TITLE: 'Delete Lab test',
+  LABTEST_DELETE_CONFIRMATION: 'Are you sure want to delete the lab test?'
 };
 
 export default APPCONSTANTS;
