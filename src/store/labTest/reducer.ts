@@ -21,10 +21,17 @@ const initialState: ILabtestState = {
 
 const labtestReducer = (state = initialState, action: LabtestActions): ILabtestState => {
   switch (action.type) {
+    case ACTION_TYPES.CREATE_LABTEST_REQUEST:
     case ACTION_TYPES.FETCH_LABTEST_REQUEST:
       return {
         ...state,
         loading: true
+      };
+    case ACTION_TYPES.CREATE_LABTEST_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        error: null
       };
     case ACTION_TYPES.FETCH_LABTEST_SUCCESS:
       return {
@@ -38,6 +45,11 @@ const labtestReducer = (state = initialState, action: LabtestActions): ILabtestS
         ...state,
         loading: false,
         error: action.error
+      };
+    case ACTION_TYPES.CREATE_LABTEST_FAILURE:
+      return {
+        ...state,
+        loading: false
       };
     default:
       return {

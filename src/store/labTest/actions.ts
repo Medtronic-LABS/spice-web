@@ -1,11 +1,34 @@
 import * as ACTION_TYPES from './actionTypes';
 import {
+  ICreateLabtestFailure,
+  ICreateLabtestRequest,
+  ICreateLabtestRequestPayload,
+  ICreateLabtestSuccess,
   IFetchLabtestsSuccessPayload,
   IFetchLabtestsRequest,
   IFetchLabtestsSuccess,
   IFetchLabtestsFailure,
   IFetchLabtest
 } from './types';
+
+export const createLabtestRequest = ({
+  data,
+  successCb,
+  failureCb
+}: ICreateLabtestRequestPayload): ICreateLabtestRequest => ({
+  type: ACTION_TYPES.CREATE_LABTEST_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const createLabtestSuccess = (): ICreateLabtestSuccess => ({
+  type: ACTION_TYPES.CREATE_LABTEST_SUCCESS
+});
+
+export const createLabtestFailure = (): ICreateLabtestFailure => ({
+  type: ACTION_TYPES.CREATE_LABTEST_FAILURE
+});
 
 export const fetchLabtestsRequest = ({
   data,

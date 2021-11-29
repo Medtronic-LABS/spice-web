@@ -1,0 +1,25 @@
+@import '../../styles/variables';
+
+.addLabtestContainer {
+  background-color: $primary-background;
+  min-height: 100%;
+  .addLabtestWrapper {
+    max-width: $main-content-max-width;
+    .actionIcons {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: auto;
+      position: absolute;
+      @media (max-width: 991.98px) {
+        bottom: 1rem;
+        width: 100%;
+        justify-content: space-between !important;
+      }
+      @media (min-width: 992px) {
+        top: 2.3rem;
+        right: 0.5rem;
+      }
+    }
+  }
+}

@@ -3,6 +3,7 @@ import styles from './TextInput.module.scss';
 
 interface ITextInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string;
+  isShowLabel?: boolean;
   error?: string;
   errorLabel?: string;
   showLoader?: boolean;
@@ -10,6 +11,7 @@ interface ITextInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 
 const TextInput = ({
   label,
+  isShowLabel = true,
   error = '',
   errorLabel = '',
   required = true,
@@ -18,11 +20,15 @@ const TextInput = ({
 }: ITextInputProps) => {
   return (
     <div className={`${styles.textInput} ${error ? styles.danger : ''}`}>
-      <label htmlFor={props.name}>
-        {label}
-        {required && <span className='input-asterisk'>*</span>}
-      </label>
-      <br />
+      {isShowLabel && (
+        <>
+          <label htmlFor={props.name}>
+            {label}
+            {required && <span className='input-asterisk'>*</span>}
+          </label>
+          <br />
+        </>
+      )}
       <input {...props} />
       {showLoader && (
         <div className={styles.iconContainer}>

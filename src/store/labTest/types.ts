@@ -26,6 +26,31 @@ export interface ILabTestPayload {
   lab_test: ILabTestForm[];
 }
 
+export interface IAddLabTestRequestPayload {
+  data: ILabTestForm[];
+  successCb: () => void;
+  failureCb: (error: Error) => void;
+}
+
+export interface ICreateLabtestRequest {
+  type: typeof ACTION_TYPES.CREATE_LABTEST_REQUEST;
+  data: ILabTestForm[];
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface ICreateLabtestRequestPayload {
+  data: ILabTestForm[];
+  successCb: () => void;
+  failureCb: (error: Error) => void;
+}
+export interface ICreateLabtestSuccess {
+  type: typeof ACTION_TYPES.CREATE_LABTEST_SUCCESS;
+}
+export interface ICreateLabtestFailure {
+  type: typeof ACTION_TYPES.CREATE_LABTEST_FAILURE;
+}
+
 export interface IFetchLabtest {
   tenant_id: string;
   skip: number;
@@ -62,4 +87,10 @@ export interface IFetchLabtestDetailReqPayload {
   failureCb: (error: Error) => void;
 }
 
-export type LabtestActions = IFetchLabtestsRequest | IFetchLabtestsSuccess | IFetchLabtestsFailure;
+export type LabtestActions =
+  | ICreateLabtestRequest
+  | ICreateLabtestSuccess
+  | ICreateLabtestFailure
+  | IFetchLabtestsRequest
+  | IFetchLabtestsSuccess
+  | IFetchLabtestsFailure;
