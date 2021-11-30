@@ -9,8 +9,11 @@ import {
   composeValidators,
   required,
   validateEmail,
-  convertToNumber,
-  convertToCaptilize
+  convertToCaptilize,
+  validateName,
+  validateLastName,
+  validateMobile,
+  normalizePhone
 } from '../../utils/validation';
 
 const EditRegionAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => {
@@ -35,7 +38,8 @@ const EditRegionAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) =>
         <Field
           name='first_name'
           type='text'
-          validate={required}
+          validate={composeValidators(required, validateName)}
+          format={convertToCaptilize}
           parse={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput
@@ -51,7 +55,8 @@ const EditRegionAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) =>
         <Field
           name='last_name'
           type='text'
-          validate={required}
+          validate={composeValidators(required, validateLastName)}
+          format={convertToCaptilize}
           parse={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput
@@ -93,8 +98,8 @@ const EditRegionAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) =>
         <Field
           name='phone_number'
           type='text'
-          validate={required}
-          parse={convertToNumber}
+          validate={composeValidators(required, validateMobile)}
+          parse={normalizePhone}
           render={({ input, meta }) => (
             <TextInput
               {...input}

@@ -56,7 +56,7 @@ const MedicationList = (): React.ReactElement => {
         data: { _id: values?.data?._id, tenant_id: tenantId },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.MEDICATION_DELETE_SUCCESS);
-          fetchList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
+          fetchList(page, rowsPerPage, searchTerm);
         },
         failureCb: (e) => {
           if (e.message === ERRORS.NETWORK_ERROR.message) {
@@ -99,7 +99,7 @@ const MedicationList = (): React.ReactElement => {
       classification: data?.classification.classification._id,
       brand: data?.brand.brand._id,
       dosage_form: data?.dosage_form._id,
-      name: data?.name,
+      medication: data?.name,
       _id: data?._id,
       tenant_id: tenantId
     };

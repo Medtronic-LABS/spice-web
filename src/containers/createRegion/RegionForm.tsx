@@ -10,7 +10,8 @@ import {
   validateEmail,
   validateText,
   minLength,
-  validateCountryCode
+  validateCountryCode,
+  normalizePhone
 } from '../../utils/validation';
 
 /**
@@ -76,7 +77,7 @@ const RegionForm = (): React.ReactElement => {
         <Field
           name='region.phone_number'
           type='text'
-          parse={convertToNumber}
+          parse={normalizePhone}
           render={({ input, meta }) => (
             <TextInput
               {...input}

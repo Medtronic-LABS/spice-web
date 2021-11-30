@@ -116,7 +116,7 @@ export interface IFetchDosageFormFailure {
 }
 
 export interface IMedicationPayload {
-  name: string;
+  medication: string;
   country: string;
   classification: string;
   brand: string;
