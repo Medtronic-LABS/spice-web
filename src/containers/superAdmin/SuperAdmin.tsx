@@ -64,12 +64,13 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
   );
 
   useEffect(() => {
-    getSuperAdminList(page, rowsPerPage, searchTerm);
-  }, [dispatch, getSuperAdminList, searchTerm, rowsPerPage, page]);
+    getSuperAdminList(APPCONSTANTS.INITIAL_PAGE, APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE);
+  }, [dispatch, getSuperAdminList]);
 
   const handlePageChange = (pageNo: number, limit: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
     setPage(pageNo);
     setRowsPerPage(limit);
+    getSuperAdminList(pageNo, limit);
   };
 
   /**
@@ -82,7 +83,8 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
           data: { _id: values.data._id, is_deleted: true },
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SUPER_ADMIN_DELETE_SUCCESS);
-            getSuperAdminList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
+            getSuperAdminList(page, rowsPerPage);
+            setPage(page);
           },
           failureCb: () => {
             toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.SUPER_ADMIN_DELETE_FAIL);
@@ -90,7 +92,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
         })
       );
     },
-    [dispatch, getSuperAdminList, searchTerm, rowsPerPage]
+    [dispatch, getSuperAdminList, page, rowsPerPage]
   );
 
   /**
@@ -152,8 +154,8 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
           data: values,
           successCb: () => {
             setIsOpenAdminModal(false);
-            setPage(APPCONSTANTS.INITIAL_PAGE);
-            getSuperAdminList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
+            getSuperAdminList(page, rowsPerPage);
+            setPage(page);
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SUPER_ADMIN_UPDATE_SUCCESS);
           },
           failureCb: (e) => {
@@ -166,16 +168,13 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
         })
       );
     },
-    [dispatch, getSuperAdminList, searchTerm, rowsPerPage]
+    [dispatch, getSuperAdminList, page, rowsPerPage]
   );
 
-  const handleSearch = useCallback(
-    (search: string = searchTerm) => {
-      setPage(APPCONSTANTS.INITIAL_PAGE);
-      setSearchTerm(search);
-    },
-    [searchTerm]
-  );
+  const handleSearch = useCallback((search: string) => {
+    setPage(APPCONSTANTS.INITIAL_PAGE);
+    setSearchTerm(search);
+  }, []);
 
   const columnDefs = useMemo(
     () => [

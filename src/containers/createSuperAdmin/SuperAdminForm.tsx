@@ -8,9 +8,12 @@ import TextInput from '../../components/formFields/TextInput';
 import {
   composeValidators,
   convertToCaptilize,
-  convertToNumber,
+  normalizePhone,
   required,
-  validateEmail
+  validateEmail,
+  validateLastName,
+  validateMobile,
+  validateName
 } from '../../utils/validation';
 import BinIcon from '../../assets/images/bin.svg';
 import ResetIcon from '../../assets/images/reset.svg';
@@ -88,7 +91,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                       <Field
                         name={`${name}.first_name`}
                         type='text'
-                        validate={required}
+                        validate={composeValidators(required, validateName)}
                         parse={convertToCaptilize}
                         render={({ input, meta }) => (
                           <TextInput
@@ -104,7 +107,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                       <Field
                         name={`${name}.last_name`}
                         type='text'
-                        validate={required}
+                        validate={composeValidators(required, validateLastName)}
                         parse={convertToCaptilize}
                         render={({ input, meta }) => (
                           <TextInput
@@ -166,8 +169,8 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                       <Field
                         name={`${name}.phone_number`}
                         type='text'
-                        validate={required}
-                        parse={convertToNumber}
+                        validate={composeValidators(required, validateMobile)}
+                        parse={normalizePhone}
                         render={({ input, meta }) => (
                           <TextInput
                             {...input}
