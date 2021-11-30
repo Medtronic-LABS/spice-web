@@ -17,6 +17,7 @@ export const genderDropdownMenuItems = [...APPCONSTANTS.GENDER_OPTIONS, { label:
 function LabTestForm(props: {
   editLabTestForm: boolean;
   name: string;
+  isEdit?: boolean;
   children?: React.ReactElement;
 }): React.ReactElement {
   return (
@@ -28,7 +29,13 @@ function LabTestForm(props: {
             type='text'
             validate={required}
             render={({ input, meta }) => (
-              <TextInput {...input} label='Name' errorLabel='name' error={(meta.touched && meta.error) || undefined} />
+              <TextInput
+                {...input}
+                label='Name'
+                errorLabel='name'
+                disabled={props.isEdit}
+                error={(meta.touched && meta.error) || undefined}
+              />
             )}
           />
         </div>

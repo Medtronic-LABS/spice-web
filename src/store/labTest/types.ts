@@ -14,7 +14,9 @@ export interface ILabTestForm extends Omit<ILabTest, '_id'> {}
 export interface ILabTestFormValues extends Omit<ILabTest, '_id' | 'gender'> {
   gender: { value: string; label: string };
 }
-
+export interface ILabTestEditFormValue extends Omit<ILabTest, 'gender'> {
+  gender: { value: string; label: string };
+}
 export interface ILabtestState {
   lab_tests: ILabTest[];
   loading: boolean;
@@ -87,10 +89,33 @@ export interface IFetchLabtestDetailReqPayload {
   failureCb: (error: Error) => void;
 }
 
+export interface IUpdateLabtestRequest {
+  type: typeof ACTION_TYPES.UPDATE_LABTEST_REQUEST;
+  data: ILabTest;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IUpdateLabtestRequestPayload {
+  data: ILabTest;
+  successCb: () => void;
+  failureCb: (error: Error) => void;
+}
+export interface IUpdateLabtestSuccess {
+  type: typeof ACTION_TYPES.UPDATE_LABTEST_SUCCESS;
+}
+export interface IUpdateLabtestFailure {
+  type: typeof ACTION_TYPES.UPDATE_LABTEST_FAILURE;
+  error: Error;
+}
+
 export type LabtestActions =
   | ICreateLabtestRequest
   | ICreateLabtestSuccess
   | ICreateLabtestFailure
   | IFetchLabtestsRequest
   | IFetchLabtestsSuccess
-  | IFetchLabtestsFailure;
+  | IFetchLabtestsFailure
+  | IUpdateLabtestRequest
+  | IUpdateLabtestSuccess
+  | IUpdateLabtestFailure;

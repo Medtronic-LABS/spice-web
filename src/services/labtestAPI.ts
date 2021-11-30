@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IFetchLabtest, ILabTestForm } from '../store/labTest/types';
+import { IFetchLabtest, ILabTest, ILabTestForm } from '../store/labTest/types';
 
 export const fetchLabTest = (data: IFetchLabtest) =>
   axios({
@@ -12,5 +12,12 @@ export const addLabTest = (data: ILabTestForm[]) =>
   axios({
     method: 'POST',
     url: '/labtest/create',
+    data
+  });
+
+export const updateLabTest = (data: ILabTest) =>
+  axios({
+    method: 'POST',
+    url: '/labtest/update',
     data
   });

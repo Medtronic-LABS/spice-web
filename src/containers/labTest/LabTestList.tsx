@@ -1,22 +1,29 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+
 import { PROTECTED_ROUTES } from '../../constants/route';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import Loader from '../../components/loader/Loader';
+import Modal from '../../components/modal/ModalForm';
+import LabTestForm from './LabTestForm';
 import APPCONSTANTS from '../../constants/appConstants';
-import { fetchLabtestsRequest } from '../../store/labTest/actions';
+import { fetchLabtestsRequest, updateLabtestRequest } from '../../store/labTest/actions';
 import ERRORS from '../../constants/error';
 import toastCenter from '../../utils/toastCenter';
 import { labtestLoadingSelector, labtestsSelector, labtestCountSelector } from '../../store/labTest/selectors';
-import { ILabTest } from '../../store/labTest/types';
+import { ILabTest, ILabTestEditFormValue } from '../../store/labTest/types';
+import { genderDropdownMenuItems } from './LabTestForm';
 
 interface IMatchParams {
   regionId: string;
   tenantId: string;
 }
 
+export interface ILabTestsEditFormValues {
+  labTest: ILabTestEditFormValue;
+}
 interface IMatchProps extends RouteComponentProps<IMatchParams> {}
 
 /**
@@ -31,6 +38,8 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
   const labTestList = useSelector(labtestsSelector);
   const labTestCount = useSelector(labtestCountSelector);
   const [searchTerm, setSearchTerm] = useState('');
+  const labtestToBeEdited = useRef<ILabTestEditFormValue>({} as ILabTestEditFormValue);
+  const [isOpenEditModal, setOpenEditModal] = useState(false);
 
   const fetchDetails = useCallback(
     (pageNo: number, rowPerPage: number, searchString: string = searchTerm) => {
@@ -77,12 +86,51 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
     setrowsPerPage(rowPerPage);
   };
 
-  const openDeleteLabTest = (editData: {}) => {
-    // TO-DO: Implement Lab test Delete
+  const handleLabTestDelete = (values: { data: ILabTest }) => {
+    // TO-DO delete labtest details
   };
 
   const openEditModal = (editData: ILabTest) => {
-    // TO-DO: Implement Lab test edit modal
+    const data: ILabTestEditFormValue = {
+      ...editData,
+      gender: genderDropdownMenuItems.find((gender) => {
+        return gender.value === editData.gender;
+      }) || { value: '', label: '' }
+    };
+    labtestToBeEdited.current = data;
+    setOpenEditModal(true);
+  };
+
+  const handleCancelClick = () => {
+    setOpenEditModal(false);
+  };
+
+  const handleLabTestEditFormSubmit = ({ labTest }: ILabTestsEditFormValues) => {
+    const data = {
+      ...labTest,
+      gender: labTest.gender.value,
+      country: props.match.params.regionId
+    };
+    dispatch(
+      updateLabtestRequest({
+        data,
+        successCb: () => {
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.LABTEST_UPDATE_SUCCESS);
+          props.history.push(
+            PROTECTED_ROUTES.labTestByRegion
+              .replace(':regionId', props.match.params.regionId)
+              .replace(':tenantId', props.match.params.tenantId)
+          );
+        },
+        failureCb: (e) => {
+          if (e.message === ERRORS.NETWORK_ERROR.message) {
+            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+          } else {
+            toastCenter.error(APPCONSTANTS.OOPS, e.message);
+          }
+        }
+      })
+    );
   };
 
   return (
@@ -131,13 +179,24 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
             rowsPerPage={rowsPerPage}
             count={labTestCount}
             onRowEdit={openEditModal}
-            onDeleteClick={openDeleteLabTest}
+            onDeleteClick={handleLabTestDelete}
             confirmationTitle={APPCONSTANTS.LABTEST_DELETE_CONFIRMATION}
             deleteTitle={APPCONSTANTS.LABTEST_DELETE_TITLE}
             handlePageChange={handlePage}
           />
         </DetailCard>
       </div>
+      <Modal
+        show={isOpenEditModal}
+        title='Edit Lab Test'
+        cancelText='Cancel'
+        submitText='Submit'
+        handleCancel={handleCancelClick}
+        initialValues={{ labTest: labtestToBeEdited.current }}
+        handleFormSubmit={handleLabTestEditFormSubmit}
+      >
+        <LabTestForm name='labTest' editLabTestForm={true} isEdit={true} />
+      </Modal>
     </div>
   );
 };

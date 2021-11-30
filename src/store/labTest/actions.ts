@@ -8,7 +8,11 @@ import {
   IFetchLabtestsRequest,
   IFetchLabtestsSuccess,
   IFetchLabtestsFailure,
-  IFetchLabtest
+  IFetchLabtest,
+  IUpdateLabtestRequestPayload,
+  IUpdateLabtestRequest,
+  IUpdateLabtestSuccess,
+  IUpdateLabtestFailure
 } from './types';
 
 export const createLabtestRequest = ({
@@ -52,5 +56,25 @@ export const fetchLabtestsSuccess = (payload: IFetchLabtestsSuccessPayload): IFe
 
 export const fetchLabtestsFailure = (error: Error): IFetchLabtestsFailure => ({
   type: ACTION_TYPES.FETCH_LABTEST_FAILURE,
+  error
+});
+
+export const updateLabtestRequest = ({
+  data,
+  successCb,
+  failureCb
+}: IUpdateLabtestRequestPayload): IUpdateLabtestRequest => ({
+  type: ACTION_TYPES.UPDATE_LABTEST_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const updateLabtestSuccess = (): IUpdateLabtestSuccess => ({
+  type: ACTION_TYPES.UPDATE_LABTEST_SUCCESS
+});
+
+export const updateLabtestFailure = (error: Error): IUpdateLabtestFailure => ({
+  type: ACTION_TYPES.UPDATE_LABTEST_FAILURE,
   error
 });
