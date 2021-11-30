@@ -264,7 +264,13 @@ const SiteBasicDetailsForm = ({
           type='text'
           validate={required}
           render={({ input, meta }) => (
-            <TextInput {...input} required={true} label='Address' error={(meta.touched && meta.error) || undefined} />
+            <TextInput
+              {...input}
+              required={true}
+              label='Address'
+              errorLabel='address'
+              error={(meta.touched && meta.error) || undefined}
+            />
           )}
         />
         <Field

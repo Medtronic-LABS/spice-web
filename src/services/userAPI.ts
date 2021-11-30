@@ -105,7 +105,7 @@ export const fetchUserByEmail = (email: string) =>
 
 export const fetchUserById = ({ tenant_id, _id, is_role_required }: IFetchUserByIdRequest['payload']) =>
   axios({
-    url: '/user-detail',
+    url: '/user-details',
     method: 'POST',
     data: {
       _id,

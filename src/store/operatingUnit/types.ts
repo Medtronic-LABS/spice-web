@@ -60,8 +60,8 @@ export interface IOperatingUnitDetail {
   name: string;
   email: string;
   tenant_id: string;
-  manager_phone_number?: string;
-  manager_name?: string;
+  contact_mobile_number?: string;
+  contact_manager_name?: string;
   address: string;
   accounts: { _id: string; name: string };
   county: { _id: string; name: string };
@@ -93,8 +93,8 @@ export interface IOperatingUnitFormData {
   name: string;
   email: string;
   address: string;
-  manager_name?: string;
-  manager_phone_number?: string;
+  contact_manager_name?: string;
+  contact_mobile_number?: string;
   accounts: string;
   parent_organization_id: string;
   tenant_id: string;

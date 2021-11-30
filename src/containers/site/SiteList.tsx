@@ -161,7 +161,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
 
   const siteUpdateSuccess = () => {
     toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_UPDATE_SUCCESS);
-    fetchList();
+    handleSearch('');
     closeSiteEditModal();
   };
 
@@ -207,7 +207,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
               {
                 id: 2,
                 name: 'site_type',
-                label: 'Site',
+                label: 'Type',
                 width: '110px'
               },
               {

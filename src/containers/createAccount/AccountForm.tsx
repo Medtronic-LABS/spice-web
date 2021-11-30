@@ -10,7 +10,8 @@ import {
   validateEmail,
   convertToCaptilize,
   composeValidators,
-  validateEntityName
+  validateEntityName,
+  normalizePhone
 } from '../../utils/validation';
 import APPCONSTANTS from '../../constants/appConstants';
 
@@ -87,6 +88,37 @@ const AccountForm = (): React.ReactElement => {
           />
         </div>
       </Condition>
+      <div className='col-sm-6 col-12'>
+        <Field
+          name='account.contact_manager_name'
+          type='text'
+          render={({ input, meta }) => (
+            <TextInput
+              {...input}
+              required={false}
+              label='Manager Name'
+              errorLabel='manager name'
+              error={(meta.touched && meta.error) || undefined}
+            />
+          )}
+        />
+      </div>
+      <div className='col-sm-6 col-12'>
+        <Field
+          name='account.contact_mobile_number'
+          type='text'
+          parse={normalizePhone}
+          render={({ input, meta }) => (
+            <TextInput
+              {...input}
+              required={false}
+              label='Manager Phone Number'
+              errorLabel='manager phone number'
+              error={(meta.touched && meta.error) || undefined}
+            />
+          )}
+        />
+      </div>
       {/* <div className='col-12'>
         <div className='mb-dot5 input-field-label'>Clinical Workflows involved</div>
         <div className='row'>

@@ -154,6 +154,14 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
                 <div className={styles.title}>Maximum No. of Users</div>
                 <div className={styles.value}>{account.max_no_of_users}</div>
               </div>
+              <div className='col-lg-4 col-sm-6'>
+                <div className={styles.title}>Manager Name</div>
+                <div className={styles.value}>{account.contact_manager_name || '--'}</div>
+              </div>
+              <div className='col-lg-4 col-sm-6'>
+                <div className={styles.title}>Manager Phone Number</div>
+                <div className={styles.value}>{account.contact_mobile_number || '--'}</div>
+              </div>
               {/* <div className='col-lg-4 col-sm-6'>
                 <div className={styles.title}>Clinical Workflows</div>
                 <div className={styles.value}>{'--'}</div>

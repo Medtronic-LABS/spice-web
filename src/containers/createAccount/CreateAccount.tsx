@@ -32,6 +32,8 @@ export interface IAccountFormValues {
     isRestrict: string;
     max_no_of_users: number;
     workflow: string[];
+    contact_manager_name: string;
+    contact_mobile_number: string;
   };
   users: IUserFormValues[];
 }
@@ -162,6 +164,8 @@ class CreateAccount extends React.PureComponent<Props> {
       country: regionId,
       parent_organization_id: tenantId,
       tenant_id: tenantId,
+      contact_manager_name: account.contact_manager_name,
+      contact_mobile_number: account.contact_mobile_number,
       users: users.map((user) => ({
         ...user,
         username: user.email,

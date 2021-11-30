@@ -132,8 +132,8 @@ function* updateOperatingUnit(action: IUpdateOperatingUnitRequest) {
         name: payload.name,
         email: payload.email,
         address: payload.address,
-        manager_name: payload.manager_name,
-        manager_phone_number: payload.manager_phone_number
+        contact_manager_name: payload.contact_manager_name,
+        contact_mobile_number: payload.contact_mobile_number
       };
     }
     yield put(operatinUnitActions.updateOperatingUnitSuccess(newOuDetail));

@@ -148,7 +148,7 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name={`${nestingKey ? `${nestingKey}.` : ''}manager_name`}
+          name={`${nestingKey ? `${nestingKey}.` : ''}contact_manager_name`}
           type='text'
           render={({ input, meta }) => (
             <TextInput
@@ -163,7 +163,7 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name={`${nestingKey ? `${nestingKey}.` : ''}manager_phone_number`}
+          name={`${nestingKey ? `${nestingKey}.` : ''}contact_mobile_number`}
           type='text'
           parse={normalizePhone}
           render={({ input, meta }) => (

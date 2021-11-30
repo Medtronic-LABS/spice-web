@@ -31,8 +31,8 @@ export interface IOuFormValues {
     email: string;
     address: string;
     county: string;
-    manager_name: string;
-    manager_phone_number: string;
+    contact_manager_name: string;
+    contact_mobile_number: string;
     accounts?: IAccountOption;
   };
   users: IUserFormValues[];

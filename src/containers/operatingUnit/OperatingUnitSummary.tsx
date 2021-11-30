@@ -52,8 +52,8 @@ const OperatingUnitSummary = () => {
     tenant_id,
     _id,
     email,
-    manager_name,
-    manager_phone_number
+    contact_manager_name,
+    contact_mobile_number
   }: IOperatingUnitDetail) => {
     dispatch(
       updateOperatingUnitReq({
@@ -66,8 +66,8 @@ const OperatingUnitSummary = () => {
           // when we navigating to region summary, so getting it from there
           county: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
           accounts: accounts?._id,
-          manager_name,
-          manager_phone_number,
+          contact_manager_name,
+          contact_mobile_number,
           parent_organization_id: tenant_id,
           _id,
           tenant_id
@@ -223,8 +223,8 @@ const OperatingUnitSummary = () => {
       { label: 'Name', value: ouDetail.name },
       { label: 'Email ID', value: ouDetail.email },
       { label: 'Account', value: ouDetail.accounts?.name },
-      { label: 'Manager Name', value: ouDetail.manager_name },
-      { label: 'Manager Phone Number', value: ouDetail.manager_phone_number },
+      { label: 'Manager Name', value: ouDetail.contact_manager_name },
+      { label: 'Manager Phone Number', value: ouDetail.contact_mobile_number },
       { label: 'Address', value: ouDetail.address, colClassName: 'col-lg-6' }
     ],
     [ouDetail]

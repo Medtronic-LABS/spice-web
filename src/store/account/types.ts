@@ -12,6 +12,8 @@ export interface IAccount {
   phone_number: string;
   tenant_id: string;
   isRestrict?: string;
+  contact_mobile_number: string;
+  contact_manager_name: string;
 }
 export interface IAccountDetail {
   _id: string;

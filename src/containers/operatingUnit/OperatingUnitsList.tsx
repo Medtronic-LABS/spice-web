@@ -131,8 +131,8 @@ const OperatingUnitsList = (): React.ReactElement => {
     tenant_id,
     _id,
     email,
-    manager_name,
-    manager_phone_number
+    contact_manager_name,
+    contact_mobile_number
   }: IOperatingUnitDetail) => {
     dispatch(
       updateOperatingUnitReq({
@@ -142,8 +142,8 @@ const OperatingUnitsList = (): React.ReactElement => {
           address,
           county: county?._id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
           accounts: accounts?._id,
-          manager_name,
-          manager_phone_number,
+          contact_manager_name,
+          contact_mobile_number,
           parent_organization_id: tenant_id,
           _id,
           tenant_id

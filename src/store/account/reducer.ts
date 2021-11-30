@@ -12,6 +12,8 @@ const initialState: IAccountState = {
     max_no_of_users: '',
     phone_number: '',
     email: '',
+    contact_mobile_number: '',
+    contact_manager_name: '',
     users: []
   },
   accounts: [],
