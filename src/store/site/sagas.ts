@@ -166,9 +166,10 @@ function* createSiteRequest({ data, successCb, failureCb }: ICreateSiteRequest):
 /*
   Worker Saga: Fired on FETCH_SITE_SUMMARY_REQUEST action
 */
-function* fetchSiteSummaryRequest({ tenantId, id, failureCb }: IFetchSiteSummaryRequest): SagaIterator {
+function* fetchSiteSummaryRequest({ tenantId, id, successCb, failureCb }: IFetchSiteSummaryRequest): SagaIterator {
   try {
     const { data: siteSummary } = yield call(siteListService.fetchSiteSummary as any, tenantId, id);
+    successCb?.(siteSummary);
     yield put(fetchSiteSummarySuccess(siteSummary));
   } catch (e) {
     if (e instanceof Error) {
@@ -183,8 +184,8 @@ function* fetchSiteSummaryRequest({ tenantId, id, failureCb }: IFetchSiteSummary
 */
 function* updateSiteBasicDetailsRequest({ data, successCb, failureCb }: IUpdateSiteDetailsRequest): SagaIterator {
   try {
-    const updateMessage = yield call(siteListService.updateSiteBasicDetails as any, data);
-    successCb?.(updateMessage.data.message);
+    yield call(siteListService.updateSiteBasicDetails as any, data);
+    successCb?.();
     yield put(updateSiteDetailsSuccess());
   } catch (e) {
     if (e instanceof Error) {
@@ -234,8 +235,8 @@ function* deleteSiteUserRequest({ data, successCb, failureCb }: IDeleteSiteUserR
 */
 function* createSiteUserRequest({ data, successCb, failureCb }: ICreateSiteUserRequest): SagaIterator {
   try {
-    const response = yield call(siteListService.addSiteUser as any, data);
-    successCb?.(response.data.message);
+    yield call(siteListService.addSiteUser as any, data);
+    successCb?.();
     yield put(createSiteUserSuccess());
   } catch (e) {
     if (e instanceof Error) {
@@ -250,8 +251,8 @@ function* createSiteUserRequest({ data, successCb, failureCb }: ICreateSiteUserR
 */
 function* updateSiteUserRequest({ data, successCb, failureCb }: IUpdateSiteUserRequest): SagaIterator {
   try {
-    const response = yield call(siteListService.updateSiteUser as any, data);
-    successCb?.(response.data.message);
+    yield call(siteListService.updateSiteUser as any, data);
+    successCb?.();
     yield put(updateSiteUserSuccess());
   } catch (e) {
     if (e instanceof Error) {

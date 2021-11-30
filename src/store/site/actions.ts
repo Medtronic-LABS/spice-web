@@ -185,16 +185,19 @@ export const clearDropdownValues = (): IClearDropdownValues => ({
 export const fetchSiteSummaryRequest = ({
   tenantId,
   id,
-  failureCb
+  failureCb,
+  successCb
 }: {
   tenantId: string;
   id: string;
+  successCb?: (data: ISiteSummaryPayload) => void;
   failureCb?: (error: Error) => void;
 }): IFetchSiteSummaryRequest => ({
   type: SITE_LIST_TYPES.FETCH_SITE_SUMMARY_REQUEST,
   tenantId,
   id,
-  failureCb
+  failureCb,
+  successCb
 });
 
 export const fetchSiteSummarySuccess = (payload: ISiteSummaryPayload): IFetchSiteSummarySuccess => ({
@@ -213,7 +216,7 @@ export const createSiteUserRequest = ({
   failureCb
 }: {
   data: ISiteUserPayLoad;
-  successCb?: (successMessage: string) => void;
+  successCb?: () => void;
   failureCb?: (error: Error) => void;
 }): ICreateSiteUserRequest => ({
   type: SITE_LIST_TYPES.CREATE_SITE_USER_REQUEST,
@@ -237,7 +240,7 @@ export const updateSiteDetailsRequest = ({
   failureCb
 }: {
   data: ISiteDetailsPayload;
-  successCb?: (successMessage: string) => void;
+  successCb?: () => void;
   failureCb?: (error: Error) => void;
 }): IUpdateSiteDetailsRequest => ({
   type: SITE_LIST_TYPES.UPDATE_SITE_DETAILS_REQUEST,
@@ -261,7 +264,7 @@ export const updateSiteUserRequest = ({
   failureCb
 }: {
   data: ISiteUserPayLoad;
-  successCb?: (successMessage: string) => void;
+  successCb?: () => void;
   failureCb?: (error: Error) => void;
 }): IUpdateSiteUserRequest => ({
   type: SITE_LIST_TYPES.UPDATE_SITE_USER_REQUEST,

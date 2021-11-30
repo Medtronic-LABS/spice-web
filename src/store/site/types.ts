@@ -183,6 +183,7 @@ export interface IFetchCultureDropdownFailure {
 }
 
 export interface ISiteUser {
+  _id?: string;
   first_name: string;
   last_name: string;
   username?: string;
@@ -260,6 +261,7 @@ export interface IFetchSiteSummaryRequest {
   type: typeof ACTION_TYPES.FETCH_SITE_SUMMARY_REQUEST;
   tenantId: string;
   id: string;
+  successCb?: (data: ISiteSummaryPayload) => void;
   failureCb?: (error: Error) => void;
 }
 
@@ -280,7 +282,7 @@ export interface ISiteUserPayLoad {
 export interface ICreateSiteUserRequest {
   type: typeof ACTION_TYPES.CREATE_SITE_USER_REQUEST;
   data: ISiteUserPayLoad;
-  successCb?: (successMessage: string) => void;
+  successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
 
@@ -296,7 +298,7 @@ export interface ICreateSiteUserFailure {
 export interface IUpdateSiteDetailsRequest {
   type: typeof ACTION_TYPES.UPDATE_SITE_DETAILS_REQUEST;
   data: ISiteDetailsPayload;
-  successCb?: (successMessage: string) => void;
+  successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
 
@@ -312,7 +314,7 @@ export interface IUpdateSiteDetailsFailure {
 export interface IUpdateSiteUserRequest {
   type: typeof ACTION_TYPES.UPDATE_SITE_USER_REQUEST;
   data: ISiteUserPayLoad;
-  successCb?: (successMessage: string) => void;
+  successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
 

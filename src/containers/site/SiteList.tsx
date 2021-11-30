@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams, useHistory } from 'react-router-dom';
 
@@ -6,12 +6,22 @@ import ERRORS from '../../constants/error';
 import APPCONSTANTS from '../../constants/appConstants';
 import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
-import { siteListSelector, siteLoadingSelector, siteListTotalSelector } from '../../store/site/selectors';
-import { ISiteList } from '../../store/site/types';
-import { fetchSiteListRequest } from '../../store/site/actions';
 import toastCenter from '../../utils/toastCenter';
 import Loader from '../../components/loader/Loader';
 import { PROTECTED_ROUTES } from '../../constants/route';
+import ModalForm from '../../components/modal/ModalForm';
+
+import { siteListSelector, siteLoadingSelector, siteListTotalSelector } from '../../store/site/selectors';
+import { ISiteList, ISitePayload, ISiteSummaryPayload } from '../../store/site/types';
+import { fetchSiteListRequest, fetchSiteSummaryRequest, updateSiteDetailsRequest } from '../../store/site/actions';
+import SiteBasicDetailsForm from '../createSite/SiteBasicDetailsForm';
+import { ICreateSiteFormValues } from '../createSite/CreateSite';
+import { FormApi } from 'final-form';
+
+interface IModalState {
+  data?: ISiteSummaryPayload;
+  isOpen: boolean;
+}
 
 interface IMatchParams {
   regionId?: string;
@@ -26,6 +36,9 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
     rowsPerPage: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
     searchTerm: ''
   });
+  const [editSiteDetailsModal, setEditSiteDetailsModal] = useState<IModalState>({
+    isOpen: false
+  });
 
   const dispatch = useDispatch();
   const history = useHistory();
@@ -36,23 +49,25 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
 
   const { regionId, tenantId, accountId, ouId } = useParams<IMatchParams>();
 
-  useEffect(() => {
+  /**
+   * to load Site List data.
+   * @param site List
+   */
+  const fetchList = useCallback(() => {
     dispatch(
       fetchSiteListRequest({
         tenantId,
         skip: (listParams.page - 1) * listParams.rowsPerPage,
         limit: listParams.rowsPerPage,
         search: listParams.searchTerm,
-        failureCb: (e) => {
-          if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-          } else {
-            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.SITE_FETCH_ERROR);
-          }
-        }
+        failureCb: requestFailure
       })
     );
-  }, [listParams, tenantId, dispatch]);
+  }, [dispatch, tenantId, listParams]);
+
+  useEffect(() => {
+    fetchList();
+  }, [listParams, tenantId, dispatch, fetchList]);
 
   const handleSearch = (searchString: string) => {
     setListReqParams((prevstate) => {
@@ -74,6 +89,80 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
       };
       return newObj;
     });
+  };
+
+  const requestFailure = (e: Error, errorMessage?: string) => {
+    if (e.message === ERRORS.NETWORK_ERROR.message) {
+      toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+    } else {
+      toastCenter.error(APPCONSTANTS.ERROR, errorMessage);
+    }
+  };
+
+  const openEditDialogue = (data: ISiteList) => {
+    dispatch(
+      fetchSiteSummaryRequest({
+        tenantId: data.tenant_id,
+        id: data._id,
+        successCb: openSiteEditModal,
+        failureCb: (e) => {
+          requestFailure(e, APPCONSTANTS.SITE_SUMMARY_FETCH_ERROR);
+        }
+      })
+    );
+  };
+
+  const openSiteEditModal = (siteDetails: ISiteSummaryPayload) => {
+    if (siteDetails) {
+      const [typeObj] = APPCONSTANTS.SITE_TYPE.filter((data) => siteDetails.site_type === data.value);
+      setEditSiteDetailsModal({
+        isOpen: true,
+        data: { ...siteDetails, site_type: typeObj }
+      });
+    } else {
+      toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.SITE_SUMMARY_UPDATE_ERROR);
+    }
+  };
+
+  const closeSiteEditModal = () => {
+    setEditSiteDetailsModal({
+      isOpen: false
+    });
+  };
+
+  const editSiteDetailsModalRender = (form: any) => {
+    const regionTenantId = editSiteDetailsModal.data?.tenant_id || '';
+    return <SiteBasicDetailsForm form={form as FormApi<any>} tenantId={regionTenantId} isEdit={true} />;
+  };
+
+  const handleSiteDetailsSubmit = ({ site }: ICreateSiteFormValues) => {
+    const data: ISitePayload = {
+      ...site,
+      site_type: site.site_type.value,
+      accounts: site.accounts._id,
+      operatingunit: site.operatingunit._id,
+      parent_organization_id: site.operatingunit.tenant_id,
+      county: site.county._id,
+      postal_code: Number(site.postal_code),
+      culture: site.culture._id,
+      users: []
+    };
+    dispatch(
+      updateSiteDetailsRequest({
+        data,
+        successCb: siteUpdateSuccess,
+        failureCb: (e) => {
+          closeSiteEditModal();
+          requestFailure(e, APPCONSTANTS.SITE_DETAILS_UPDATE_ERROR);
+        }
+      })
+    );
+  };
+
+  const siteUpdateSuccess = () => {
+    toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_UPDATE_SUCCESS);
+    fetchList();
+    closeSiteEditModal();
   };
 
   const openCreateSite = () => {
@@ -140,11 +229,22 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
             page={listParams.page}
             rowsPerPage={listParams.rowsPerPage}
             count={siteCount}
+            onRowEdit={openEditDialogue}
             handlePageChange={handlePage}
             handleRowClick={handleRowClick}
           />
         </DetailCard>
       </div>
+      <ModalForm
+        show={editSiteDetailsModal.isOpen}
+        title={`Edit Site Details`}
+        cancelText='Cancel'
+        submitText='Submit'
+        handleCancel={closeSiteEditModal}
+        handleFormSubmit={handleSiteDetailsSubmit}
+        initialValues={{ site: editSiteDetailsModal.data }}
+        render={editSiteDetailsModalRender}
+      />
     </>
   );
 };

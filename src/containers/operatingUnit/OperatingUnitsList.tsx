@@ -86,13 +86,10 @@ const OperatingUnitsList = (): React.ReactElement => {
     fetchList(page, rowsPerPage);
   }, [dispatch, fetchList, page, rowsPerPage]);
 
-  const handleSearch = useCallback(
-    (search: string) => {
-      setPage(APPCONSTANTS.INITIAL_PAGE);
-      setSearchTerm(search);
-    },
-    [searchTerm]
-  );
+  const handleSearch = useCallback((search: string) => {
+    setPage(APPCONSTANTS.INITIAL_PAGE);
+    setSearchTerm(search);
+  }, []);
 
   const openAddOperatingUnit = useCallback(() => {
     const pathname = regionId ? PROTECTED_ROUTES.createOuByRegion : PROTECTED_ROUTES.createOuByAccount;

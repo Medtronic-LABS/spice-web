@@ -151,13 +151,10 @@ const MedicationList = (): React.ReactElement => {
     [dispatch, tenantId, regionId, searchTerm]
   );
 
-  const handleSearch = useCallback(
-    (search: string) => {
-      setPage(APPCONSTANTS.INITIAL_PAGE);
-      setSearchTerm(search);
-    },
-    [searchTerm]
-  );
+  const handleSearch = useCallback((search: string) => {
+    setPage(APPCONSTANTS.INITIAL_PAGE);
+    setSearchTerm(search);
+  }, []);
 
   const handlePageChange = (pageNo: number, rowPerPage: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
     setPage(pageNo);

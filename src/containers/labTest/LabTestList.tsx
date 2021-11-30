@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { PROTECTED_ROUTES } from '../../constants/route';
@@ -10,7 +10,7 @@ import { fetchLabtestsRequest } from '../../store/labTest/actions';
 import ERRORS from '../../constants/error';
 import toastCenter from '../../utils/toastCenter';
 import { labtestLoadingSelector, labtestsSelector, labtestCountSelector } from '../../store/labTest/selectors';
-import { ILabTest, ILabTestForm, ILabTestFormValues } from '../../store/labTest/types';
+import { ILabTest } from '../../store/labTest/types';
 
 interface IMatchParams {
   regionId: string;
@@ -30,8 +30,6 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
   const loading = useSelector(labtestLoadingSelector);
   const labTestList = useSelector(labtestsSelector);
   const labTestCount = useSelector(labtestCountSelector);
-  const labtestToBeEdited = useRef<ILabTestFormValues>({} as ILabTestFormValues);
-  const [isOpenEditModal, setOpenEditModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
   const fetchDetails = useCallback(
@@ -83,19 +81,8 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
     // TO-DO: Implement Lab test Delete
   };
 
-  /**
-   * Handle for modal cancel
-   */
-  const handleCancelClick = () => {
-    setOpenEditModal(false);
-  };
-
   const openEditModal = (editData: ILabTest) => {
     // TO-DO: Implement Lab test edit modal
-  };
-
-  const handleLabTestEditFormSubmit = (values: ILabTestForm) => {
-    // TO-DO: Implement Lab test form submit API integration
   };
 
   return (

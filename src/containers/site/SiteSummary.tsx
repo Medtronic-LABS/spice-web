@@ -16,7 +16,8 @@ import {
   fetchSiteSummaryUsersRequest,
   updateSiteUserRequest,
   updateSiteDetailsRequest,
-  createSiteUserRequest
+  createSiteUserRequest,
+  deleteSiteUserRequest
 } from '../../store/site/actions';
 import { siteLoadingSelector, siteSelector } from '../../store/site/selectors';
 
@@ -216,14 +217,14 @@ const SiteSummary = (): React.ReactElement => {
         successCb: siteUpdateSuccess,
         failureCb: (e) => {
           closeSiteEditModal();
-          fetchFailure(e, APPCONSTANTS.SITE_DETAILS_EDIT_ERROR);
+          fetchFailure(e, APPCONSTANTS.SITE_DETAILS_UPDATE_ERROR);
         }
       })
     );
   };
 
-  const siteUpdateSuccess = (successMessage: string) => {
-    toastCenter.success(APPCONSTANTS.SUCCESS, successMessage);
+  const siteUpdateSuccess = () => {
+    toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_DETAILS_UPDATE_SUCCESS);
     dispatch(
       fetchSiteSummaryRequest({
         tenantId,
@@ -239,6 +240,7 @@ const SiteSummary = (): React.ReactElement => {
   const [showSiteUserModal, setSiteUserModal] = useState(false);
   const [isSiteUserEdit, setIsSiteUserEdit] = useState(false);
   const siteUserForEdit = useRef<{ editUser: ISiteUser | undefined }>();
+
   const handleEditSiteUserClick = useCallback(
     (user: ISiteUser) => {
       setIsSiteUserEdit(true);
@@ -259,7 +261,7 @@ const SiteSummary = (): React.ReactElement => {
         successCb: siteUserSuccess,
         failureCb: (e) => {
           setSiteUserModal(false);
-          fetchFailure(e, APPCONSTANTS.SITE_USER_EDIT_ERROR);
+          fetchFailure(e, APPCONSTANTS.SITE_USER_UPDATE_ERROR);
         }
       })
     );
@@ -281,13 +283,40 @@ const SiteSummary = (): React.ReactElement => {
         successCb: siteUserSuccess,
         failureCb: (e) => {
           setSiteUserModal(false);
-          fetchFailure(e, APPCONSTANTS.SITE_USER_ADD_ERROR);
+          fetchFailure(e, APPCONSTANTS.SITE_USER_CREATE_ERROR);
         }
       })
     );
   };
 
-  const siteUserSuccess = (successMessage: string) => {
+  const handleSiteUserDelete = ({ data: user }: { data: any; index: number; pageNo: number }) => {
+    dispatch(
+      deleteSiteUserRequest({
+        data: {
+          _id: siteId,
+          user: {
+            _id: user._id ? user._id : '',
+            first_name: user.first_name,
+            last_name: user.last_name,
+            username: user.email,
+            is_removed: true
+          }
+        },
+        successCb: () => {
+          refreshPage();
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_USER_DELETE_SUCCESS);
+        },
+        failureCb: (e) => {
+          fetchFailure(e, APPCONSTANTS.SITE_USER_DELETE_FAIL);
+        }
+      })
+    );
+  };
+
+  const siteUserSuccess = () => {
+    const successMessage = isSiteUserEdit
+      ? APPCONSTANTS.SITE_USER_UPDATE_SUCCESS
+      : APPCONSTANTS.SITE_USER_CREATE_SUCCESS;
     toastCenter.success(APPCONSTANTS.SUCCESS, successMessage);
     isSiteUserEdit ? refreshPage() : handleSearch('');
     setSiteUserModal(false);
@@ -305,6 +334,13 @@ const SiteSummary = (): React.ReactElement => {
 
   const formatName = (user: ISiteUser) => {
     return `${user.first_name} ${user.last_name}`;
+  };
+
+  const formatRole = (user: ISiteUser) => {
+    if (user.role_name) {
+      const role = user.role_name as keyof typeof APPCONSTANTS.ROLES;
+      return APPCONSTANTS.ROLES[role]?.label || user.role_name;
+    }
   };
 
   return (
@@ -346,7 +382,7 @@ const SiteSummary = (): React.ReactElement => {
                 width: '125px',
                 cellFormatter: formatName
               },
-              { id: 2, name: 'role_name', label: 'ROLE', width: '100px' },
+              { id: 2, name: 'role_name', label: 'ROLE', width: '130px', cellFormatter: formatRole },
               { id: 3, name: 'email', label: 'Email ID', width: '220px' },
               {
                 id: 4,
@@ -356,12 +392,15 @@ const SiteSummary = (): React.ReactElement => {
               }
             ]}
             isEdit={true}
-            isDelete={false}
+            isDelete={true}
             page={listParams.page}
             rowsPerPage={listParams.rowsPerPage}
             count={summaryUsers.total}
             onRowEdit={handleEditSiteUserClick}
+            onDeleteClick={handleSiteUserDelete}
             handlePageChange={handlePage}
+            confirmationTitle={APPCONSTANTS.SITE_USER_DELETE_CONFIRMATION}
+            deleteTitle={APPCONSTANTS.SITE_USER_DELETE_TITLE}
           />
         </DetailCard>
       </div>
