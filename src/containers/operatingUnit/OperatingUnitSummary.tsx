@@ -48,7 +48,6 @@ const OperatingUnitSummary = () => {
   const handleOuEdit = ({
     name,
     address,
-    county,
     accounts,
     tenant_id,
     _id,

@@ -23,6 +23,7 @@ import { PROTECTED_ROUTES } from '../../constants/route';
 import OperatingUnitForm from '../../components/operatingUnitForm/OperatingUnitForm';
 import ModalForm from '../../components/modal/ModalForm';
 import { IAccountOption } from '../../store/account/types';
+import sessionStorageServices from '../../global/sessionStorageServices';
 
 interface IOperatingUnitFormValue {
   name: string;
@@ -139,7 +140,7 @@ const OperatingUnitsList = (): React.ReactElement => {
           name,
           email,
           address,
-          county: county?._id,
+          county: county?._id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
           accounts: accounts?._id,
           manager_name,
           manager_phone_number,
@@ -149,7 +150,8 @@ const OperatingUnitsList = (): React.ReactElement => {
         },
         successCb: () => {
           setShowOuEditModal(false);
-          fetchList(page, rowsPerPage, searchTerm);
+          setPage(APPCONSTANTS.INITIAL_PAGE);
+          fetchList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_UPDATE_SUCCESS);
         },
         failureCb: (e: Error) => {

@@ -143,6 +143,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
           payload: admin as IOpeatingUnitAdminFormvalue,
           successCb: () => {
             setIsOpenAdminModal(false);
+            setPage(APPCONSTANTS.INITIAL_PAGE);
             getOperatingUnitAdminList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_UPDATE_SUCCESS);
           },

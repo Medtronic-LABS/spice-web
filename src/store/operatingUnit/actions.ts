@@ -267,3 +267,7 @@ export const fetchOperatingUnitAdminsFailure = (error: Error): IFetchOperaingUni
   type: ACTION_TYPES.FETCH_OPERATING_UNIT_ADMIN_LIST_FAILURE,
   error
 });
+
+export const clearOperatingUnitDetail = () => ({
+  type: ACTION_TYPES.CLEAR_OPERATING_UNIT_DETAIL
+});

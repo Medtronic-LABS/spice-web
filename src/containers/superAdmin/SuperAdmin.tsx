@@ -152,6 +152,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
           data: values,
           successCb: () => {
             setIsOpenAdminModal(false);
+            setPage(APPCONSTANTS.INITIAL_PAGE);
             getSuperAdminList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SUPER_ADMIN_UPDATE_SUCCESS);
           },

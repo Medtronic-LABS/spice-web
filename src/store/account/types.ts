@@ -344,6 +344,10 @@ export interface IFetchAccountOptionsFailure {
   type: typeof ACTION_TYPES.FETCH_ACCOUNT_OPTIONS_FAILURE;
 }
 
+export interface IClearAccountDetail {
+  type: typeof ACTION_TYPES.CLEAR_ACCOUNT_DETAILS;
+}
+
 export type AccountActions =
   | IFetchAccountsRequest
   | IFetchAccountsSuccess
@@ -378,4 +382,5 @@ export type AccountActions =
   | IFetchAccountOptionsFailure
   | IFetchAccountAdminRequest
   | IFetchAccountAdminSuccess
-  | IFetchAccountAdminFailure;
+  | IFetchAccountAdminFailure
+  | IClearAccountDetail;

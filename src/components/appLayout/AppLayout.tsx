@@ -125,7 +125,10 @@ export const AppLayout = ({ children }: IAppLayout) => {
               {isMenuTogglable && (
                 <div
                   className={`me-dot5 ${styles.menuIcon} ${isMenuVisible ? styles.visible : ''}`}
-                  onClick={() => setIsMenuVisible(!isMenuVisible)}
+                  onClick={(e) => {
+                    stopPropogation(e);
+                    setIsMenuVisible((prevState) => !prevState);
+                  }}
                 >
                   <div />
                   <div />

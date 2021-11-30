@@ -96,11 +96,10 @@ const accountRoutes = [
   },
   {
     label: 'OU Admin/s',
-    route: PROTECTED_ROUTES.ouAdminByAccount,
-    disabled: true
+    route: PROTECTED_ROUTES.ouAdminByAccount
   },
   { label: 'Site/s', route: PROTECTED_ROUTES.siteByAccount, collapsible: true },
-  { label: 'User/s', route: PROTECTED_ROUTES.userByAccount, disabled: true, collapsible: true },
+  { label: 'User/s', route: PROTECTED_ROUTES.userByAccount, collapsible: true },
   { label: 'Group/s', route: PROTECTED_ROUTES.groupByAccount, disabled: true, collapsible: true }
 ];
 
@@ -110,7 +109,7 @@ const ouRoutes = [
     route: PROTECTED_ROUTES.ouSummary
   },
   { label: 'Site/s', route: PROTECTED_ROUTES.siteByOu },
-  { label: 'User/s', route: PROTECTED_ROUTES.userByOu, disabled: true },
+  { label: 'User/s', route: PROTECTED_ROUTES.userByOu },
   { label: 'Group/s', route: PROTECTED_ROUTES.groupByOu, disabled: true }
 ];
 

@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom';
 import { matchPath, useLocation } from 'react-router';
 import HomeIcon from '../../assets/images/home.svg';
 import { HOME_PAGE_BY_ROLE, PROTECTED_ROUTES } from '../../constants/route';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { getRegionDetailSelector } from '../../store/region/selectors';
 import { accountSelector } from '../../store/account/selectors';
 import { getOperatingUnitDetailSelector } from '../../store/operatingUnit/selectors';
 import { siteSelector } from '../../store/site/selectors';
 import { roleSelector } from '../../store/user/selectors';
+import { clearAccountDetails } from '../../store/account/actions';
+import { clearOperatingUnitDetail } from '../../store/operatingUnit/actions';
 
 import styles from './Breadcrumb.module.scss';
 
@@ -24,6 +26,7 @@ export interface ICustomBreadcrumb {
  */
 const Breadcrumb = ({ custom }: { custom?: ICustomBreadcrumb[] }): React.ReactElement => {
   const { pathname } = useLocation();
+  const dispatch = useDispatch();
   const region = useSelector(getRegionDetailSelector);
   const account = useSelector(accountSelector);
   const operatingUnit = useSelector(getOperatingUnitDetailSelector);
@@ -49,7 +52,11 @@ const Breadcrumb = ({ custom }: { custom?: ICustomBreadcrumb[] }): React.ReactEl
         result.push({
           label: region.name,
           route: PROTECTED_ROUTES.regionSummary.replace(':regionId', region._id).replace(':tenantId', region.tenant_id),
-          active: activeRoute.includes(':regionId') && !customSections.length
+          active: activeRoute.includes(':regionId') && !customSections.length,
+          onClick: () => {
+            dispatch(clearAccountDetails());
+            dispatch(clearOperatingUnitDetail());
+          }
         });
       }
       if (account?.name && showAccount) {
@@ -58,7 +65,10 @@ const Breadcrumb = ({ custom }: { custom?: ICustomBreadcrumb[] }): React.ReactEl
           route: PROTECTED_ROUTES.accountSummary
             .replace(':accountId', account._id)
             .replace(':tenantId', account.tenant_id),
-          active: activeRoute.includes(':accountId')
+          active: activeRoute.includes(':accountId'),
+          onClick: () => {
+            dispatch(clearOperatingUnitDetail());
+          }
         });
       }
       if (operatingUnit?.name && showOu) {
@@ -88,7 +98,7 @@ const Breadcrumb = ({ custom }: { custom?: ICustomBreadcrumb[] }): React.ReactEl
       }
       return result;
     },
-    [region, account, operatingUnit, site, activeRoute, customBreadcrumb]
+    [dispatch, region, account, operatingUnit, site, activeRoute, customBreadcrumb]
   );
 
   return (
@@ -96,12 +106,16 @@ const Breadcrumb = ({ custom }: { custom?: ICustomBreadcrumb[] }): React.ReactEl
       <Link
         className={`${styles.homeIcon} d-inline-flex align-items-center justify-content-center me-dot75 lh-0`}
         to={HOME_PAGE_BY_ROLE[role]}
+        onClick={() => {
+          dispatch(clearAccountDetails());
+          dispatch(clearOperatingUnitDetail());
+        }}
       >
         <img className='d-inline-block' src={HomeIcon} alt='Home' />
       </Link>
       <div>
         {sections.length ? (
-          sections.map(({ label, route, active }, i) => (
+          sections.map(({ label, route, active, onClick }, i) => (
             <React.Fragment key={label}>
               {!!i && <span className='subtle-color mx-dot25 align-baseline'>/</span>}
               <Link
@@ -109,6 +123,7 @@ const Breadcrumb = ({ custom }: { custom?: ICustomBreadcrumb[] }): React.ReactEl
                 className={`align-baseline ${styles.breadcrumbLink} ${
                   active ? `fs-1dot5 fw-bold no-pointer-events ${styles.active}` : ''
                 }`}
+                onClick={onClick}
               >
                 {label}
               </Link>

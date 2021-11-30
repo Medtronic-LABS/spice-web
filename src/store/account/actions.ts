@@ -299,3 +299,7 @@ export const fetchAccountAdminsFailure = (error: Error): IFetchAccountAdminFailu
   type: ACCOUNT_TYPES.FETCH_ACCOUNT_ADMIN_FAILURE,
   error
 });
+
+export const clearAccountDetails = () => ({
+  type: ACCOUNT_TYPES.CLEAR_ACCOUNT_DETAILS
+});

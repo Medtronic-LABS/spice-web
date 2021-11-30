@@ -155,6 +155,11 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
         total: action.payload.total,
         error: null
       };
+    case ACCOUNT_TYPES.CLEAR_ACCOUNT_DETAILS:
+      return {
+        ...state,
+        account: initialState.account
+      };
     default:
       return {
         ...state

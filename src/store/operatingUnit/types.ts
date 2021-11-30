@@ -303,6 +303,10 @@ export interface IFetchOperaingUnitAdminsFailure {
   error: Error;
 }
 
+export interface IClearOperatingUnitDetail {
+  type: typeof ACTION_TYPES.CLEAR_OPERATING_UNIT_DETAIL;
+}
+
 export type OperatingUnitActions =
   | IFetchOUDashboardListRequest
   | IFetchOUDashboardListSuccess
@@ -334,4 +338,5 @@ export type OperatingUnitActions =
   | IFetchOperatingUnitByIdFailure
   | IFetchOperatingUnitAdminsRequest
   | IFetchOperaingUnitAdminsSuccess
-  | IFetchOperaingUnitAdminsFailure;
+  | IFetchOperaingUnitAdminsFailure
+  | IClearOperatingUnitDetail;

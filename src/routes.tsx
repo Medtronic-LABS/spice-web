@@ -177,7 +177,13 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.ouAdminByRegion,
       exact: true,
       component: OperatingUnitAdmin,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role, ACCOUNT_ADMIN.role]
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
+    },
+    {
+      path: PROTECTED_ROUTES.ouAdminByAccount,
+      exact: true,
+      component: OperatingUnitAdmin,
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
     },
     {
       path: PROTECTED_ROUTES.accountSummary,
@@ -232,6 +238,18 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       exact: true,
       component: SiteUserList,
       authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
+    },
+    {
+      path: PROTECTED_ROUTES.userByAccount,
+      exact: true,
+      component: SiteUserList,
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
+    },
+    {
+      path: PROTECTED_ROUTES.userByOu,
+      exact: true,
+      component: SiteUserList,
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role, ACCOUNT_ADMIN.role]
     },
     {
       path: PROTECTED_ROUTES.addLabTest,
