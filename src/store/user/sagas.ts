@@ -13,7 +13,6 @@ import localStorageServices from '../../global/localStorageServices';
 import { encryptData } from '../../utils/commonUtils';
 import { success, error } from '../../utils/toastCenter';
 import { roleType } from './types';
-import ApiError from '../../global/ApiError';
 
 /*
   Worker Saga: Fired on LOGIN_REQUEST action
@@ -210,15 +209,10 @@ export function* getUserByEmail({ email }: IGetUserByEmail): SagaIterator {
   }
 }
 
-function* fetchUserById(action: IFetchUserByIdRequest) {
+function* fetchUserById(action: IFetchUserByIdRequest): SagaIterator {
   try {
-    const {
-      data: { data }
-    } = yield call(userService.fetchUserById, action.payload);
-    if (!data.length) {
-      throw new ApiError('No data found');
-    }
-    action.successCb?.(data[0]);
+    const { data } = yield call(userService.fetchUserById as any, action.payload);
+    action.successCb?.(data);
     yield put(userActions.fetchUserByIdSuccess());
   } catch (e) {
     if (e instanceof Error) {

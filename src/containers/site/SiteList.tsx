@@ -6,7 +6,7 @@ import ERRORS from '../../constants/error';
 import APPCONSTANTS from '../../constants/appConstants';
 import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
-import { getSiteListSelector, getSiteLoadingSelector, getSiteListTotalSelector } from '../../store/site/selectors';
+import { siteListSelector, siteLoadingSelector, siteListTotalSelector } from '../../store/site/selectors';
 import { ISiteList } from '../../store/site/types';
 import { fetchSiteListRequest } from '../../store/site/actions';
 import toastCenter from '../../utils/toastCenter';
@@ -30,9 +30,9 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
   const dispatch = useDispatch();
   const history = useHistory();
 
-  const sites = useSelector(getSiteListSelector);
-  const loading = useSelector(getSiteLoadingSelector);
-  const siteCount = useSelector(getSiteListTotalSelector);
+  const sites = useSelector(siteListSelector);
+  const loading = useSelector(siteLoadingSelector);
+  const siteCount = useSelector(siteListTotalSelector);
 
   const { regionId, tenantId, accountId, ouId } = useParams<IMatchParams>();
 

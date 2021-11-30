@@ -63,7 +63,7 @@ const SiteBasicDetailsForm = ({
 }: IAddUserFormProps & IMatchParams): React.ReactElement => {
   const dispatch = useDispatch();
 
-  const { accountId, ouId } = useParams<IMatchParams>();
+  const { accountId } = useParams<IMatchParams>();
 
   const accountList = useSelector(siteAccountDropdownSelector);
   const operatingUnitList = useSelector(siteOperatingUnitDropdownSelector);

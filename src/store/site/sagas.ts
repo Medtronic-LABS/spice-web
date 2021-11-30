@@ -12,7 +12,9 @@ import {
   IFetchSiteSummaryUsersRequest,
   IUpdateSiteDetailsRequest,
   ICreateSiteUserRequest,
-  IUpdateSiteUserRequest
+  IUpdateSiteUserRequest,
+  IDeleteSiteUserRequest,
+  IFetchSiteUserListRequest
 } from '../site/types';
 import {
   fetchSiteListSuccess,
@@ -36,7 +38,11 @@ import {
   updateSiteUserSuccess,
   updateSiteUserFailure,
   fetchCultureDropdownSuccess,
-  fetchCultureDropdownFailure
+  fetchCultureDropdownFailure,
+  deleteSiteUserSuccess,
+  deleteSiteUserFailure,
+  fetchSiteUserListSuccess,
+  fetchSiteUserListFailure
 } from './actions';
 import {
   FETCH_SITE_LIST_REQUEST,
@@ -49,7 +55,9 @@ import {
   CREATE_SITE_USER_REQUEST,
   UPDATE_SITE_DETAILS_REQUEST,
   UPDATE_SITE_USER_REQUEST,
-  FETCH_CULTURE_DROPDOWN_REQUEST
+  FETCH_CULTURE_DROPDOWN_REQUEST,
+  FETCH_SITE_USER_LIST_REQUEST,
+  DELETE_SITE_USER_REQUEST
 } from './actionTypes';
 
 /*
@@ -187,6 +195,41 @@ function* updateSiteBasicDetailsRequest({ data, successCb, failureCb }: IUpdateS
 }
 
 /*
+  Worker Saga: Fired on FETCH_SITE_USER_LIST_REQUEST action
+*/
+function* fetchSiteUserList({ tenantId, skip, limit, search, failureCb }: IFetchSiteUserListRequest): SagaIterator {
+  try {
+    const {
+      data: { data: siteUsers, total }
+    } = yield call(siteListService.fetchSiteUserList as any, { tenantId, limit, skip, search });
+    const payload = { siteUsers, total, limit };
+    yield put(fetchSiteUserListSuccess(payload));
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(fetchSiteUserListFailure(e));
+    }
+  }
+}
+
+/*
+  Worker Saga: Fired on DELETE_SITE_USER_REQUEST action
+*/
+
+function* deleteSiteUserRequest({ data, successCb, failureCb }: IDeleteSiteUserRequest): SagaIterator {
+  try {
+    yield call(siteListService.deleteSiteUser as any, data);
+    yield put(deleteSiteUserSuccess());
+    successCb?.();
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(deleteSiteUserFailure(e));
+    }
+  }
+}
+
+/*
   Worker Saga: Fired on CREATE_SITE_USER_REQUEST action
 */
 function* createSiteUserRequest({ data, successCb, failureCb }: ICreateSiteUserRequest): SagaIterator {
@@ -259,6 +302,8 @@ function* siteSaga() {
   yield all([takeLatest(FETCH_SITE_SUMMARY_REQUEST, fetchSiteSummaryRequest)]);
   yield all([takeLatest(FETCH_SITE_USERS_REQUEST, fetchSiteSummaryusersRequest)]);
   yield all([takeLatest(UPDATE_SITE_DETAILS_REQUEST, updateSiteBasicDetailsRequest)]);
+  yield all([takeLatest(FETCH_SITE_USER_LIST_REQUEST, fetchSiteUserList)]);
+  yield all([takeLatest(DELETE_SITE_USER_REQUEST, deleteSiteUserRequest)]);
   yield all([takeLatest(UPDATE_SITE_USER_REQUEST, updateSiteUserRequest)]);
   yield all([takeLatest(CREATE_SITE_USER_REQUEST, createSiteUserRequest)]);
   yield all([takeLatest(FETCH_CULTURE_DROPDOWN_REQUEST, fetchSiteCultureList)]);

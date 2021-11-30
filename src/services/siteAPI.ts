@@ -7,7 +7,9 @@ import {
   IFetchOperatingUnitDropdownRequest,
   ISitePayload,
   ISiteUserPayLoad,
-  IFetchCultureDropdownRequest
+  IFetchCultureDropdownRequest,
+  IFetchSiteUserListRequest,
+  IDeleteUserSuccessPayload
 } from '../store/site/types';
 
 export const fetchSiteList = (parms: IFetchSiteListRequest) =>
@@ -104,5 +106,24 @@ export const updateSiteUser = (data: ISiteUserPayLoad) =>
   axios({
     method: 'POST',
     url: '/site/update-user',
+    data
+  });
+
+export const fetchSiteUserList = (parms: IFetchSiteUserListRequest) =>
+  axios({
+    method: 'POST',
+    url: '/site/admin-users',
+    data: {
+      limit: parms.limit,
+      skip: parms.skip,
+      tenant_id: parms.tenantId,
+      ...(parms.search ? { searchName: parms.search } : {})
+    }
+  });
+
+export const deleteSiteUser = (data: IDeleteUserSuccessPayload) =>
+  axios({
+    url: '/site/remove-user',
+    method: 'POST',
     data
   });

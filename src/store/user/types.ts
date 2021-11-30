@@ -1,3 +1,4 @@
+import { ISelectOption } from '../../components/formFields/SelectInput';
 import APPCONSTANTS from '../../constants/appConstants';
 import * as USER_TYPES from './actionTypes';
 
@@ -11,6 +12,21 @@ export interface IUser {
   tenantId: string;
   formDataId: string;
   countryId: string;
+}
+
+export interface IUserDetail {
+  first_name: string;
+  last_name: string;
+  username?: string;
+  email: string;
+  gender: string;
+  phone_number: string;
+  timezone: string;
+  address: string;
+  is_added?: boolean;
+  is_updated?: boolean;
+  company_name?: string;
+  role_name?: string | ISelectOption;
 }
 
 export interface IRole {
@@ -217,8 +233,8 @@ export interface IGetUserByEmailFail {
 
 export interface IFetchUserByIdRequest {
   type: typeof USER_TYPES.FETCH_USER_BY_ID_REQUEST;
-  payload: { tenant_id: string; _id: string };
-  successCb?: (payload: IUser) => void;
+  payload: { tenant_id: string; _id: string; is_role_required?: boolean };
+  successCb?: (payload: IUserDetail) => void;
   failureCb?: (e: Error) => void;
 }
 

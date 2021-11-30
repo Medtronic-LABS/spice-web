@@ -1,4 +1,5 @@
 import { ISelectOption } from '../../components/formFields/SelectInput';
+import { IAddUserFormValues } from '../../containers/createSite/CreateSiteUser';
 import * as ACTION_TYPES from './actionTypes';
 
 export interface ISite {
@@ -11,6 +12,7 @@ export interface ISiteState {
   site?: ISiteSummaryPayload;
   loading: boolean;
   siteList: ISiteList[];
+  siteUserList: ISiteUserList[];
   total: number;
   error: string | null | Error;
   accountList?: ISiteDropdownList[];
@@ -192,7 +194,11 @@ export interface ISiteUser {
   is_added?: boolean;
   is_updated?: boolean;
   company_name?: string;
-  role_name: string | ISelectOption;
+  role_name?: string | ISelectOption;
+}
+
+export interface ISiteEditUser extends ISiteUser {
+  site_id: string;
 }
 
 export interface IOptionsResponse {
@@ -339,6 +345,70 @@ export interface IFetchSiteSummaryUsersFailure {
   error: Error;
 }
 
+export interface ISiteUserList {
+  _id: string;
+  first_name: string;
+  last_name: string;
+  tenant_id: string;
+  email: string;
+  username: string;
+  gender: string;
+  phone_number: string;
+  model_org_Name: string;
+  model_org_id: string;
+  address: string;
+}
+
+export interface IEditUserFormValues extends IAddUserFormValues {
+  site_id: string;
+}
+
+export interface IFetchSiteUserListSuccessPayload {
+  total: number;
+  siteUsers: ISiteUserList[];
+  limit: number | null;
+}
+
+export interface IFetchSiteUserListRequest {
+  type: typeof ACTION_TYPES.FETCH_SITE_USER_LIST_REQUEST;
+  tenantId: string;
+  skip: number;
+  limit: number | null;
+  search?: string;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchSiteUserListSuccess {
+  type: typeof ACTION_TYPES.FETCH_SITE_USER_LIST_SUCCESS;
+  payload: IFetchSiteUserListSuccessPayload;
+}
+
+export interface IFetchSiteUserListFailure {
+  type: typeof ACTION_TYPES.FETCH_SITE_USER_LIST_FAILURE;
+  error: Error;
+}
+
+export interface IDeleteUserSuccessPayload {
+  _id: string;
+  user: { _id: string; first_name: string; last_name: string; username: string; is_removed: boolean };
+}
+
+export interface IDeleteSiteUserRequest {
+  type: typeof ACTION_TYPES.DELETE_SITE_USER_REQUEST;
+  data: IDeleteUserSuccessPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IDeleteSiteUserSuccess {
+  type: typeof ACTION_TYPES.DELETE_SITE_USER_SUCCESS;
+}
+
+export interface IDeleteSiteUserFailure {
+  type: typeof ACTION_TYPES.DELETE_SITE_USER_FAILURE;
+  error: Error;
+}
+
 export type SiteActions =
   | IFetchSiteListRequest
   | IFetchSiteListSuccess
@@ -373,4 +443,10 @@ export type SiteActions =
   | IUpdateSiteUserFailure
   | IFetchCultureDropdownRequest
   | IFetchCultureDropdownSuccess
-  | IFetchCultureDropdownFailure;
+  | IFetchCultureDropdownFailure
+  | IFetchSiteUserListRequest
+  | IFetchSiteUserListSuccess
+  | IFetchSiteUserListFailure
+  | IDeleteSiteUserRequest
+  | IDeleteSiteUserSuccess
+  | IDeleteSiteUserFailure;

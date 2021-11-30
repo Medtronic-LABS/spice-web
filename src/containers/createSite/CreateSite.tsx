@@ -20,7 +20,7 @@ import CreateSiteUser, { IAddUserFormValues } from './CreateSiteUser';
 import SiteBasicDetailsForm from './SiteBasicDetailsForm';
 import { ISiteCountyList, ISiteCultureList, ISiteDropdownList, ISitePayload } from '../../store/site/types';
 import { createSiteRequest } from '../../store/site/actions';
-import { getSiteLoadingSelector } from '../../store/site/selectors';
+import { siteLoadingSelector } from '../../store/site/selectors';
 
 import styles from './CreateSite.module.scss';
 
@@ -59,7 +59,7 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
   const history = useHistory();
   const dispatch = useDispatch();
 
-  const loading = useSelector(getSiteLoadingSelector);
+  const loading = useSelector(siteLoadingSelector);
   const { regionId, tenantId, accountId, ouId } = props.match.params;
 
   /**

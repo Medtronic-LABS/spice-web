@@ -18,6 +18,7 @@ const initialState: ISiteState = {
       }
     }
   ],
+  siteUserList: [],
   loading: false,
   error: null,
   accountList: [],
@@ -38,6 +39,13 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
         loading: false,
         total: action.payload.total || 0,
         siteList: action.payload.sites || []
+      };
+    case SITE_ACTION_TYPES.FETCH_SITE_USER_LIST_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        total: action.payload.total || 0,
+        siteUserList: action.payload.siteUsers || []
       };
     case SITE_ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_SUCCESS:
       return {
@@ -66,6 +74,8 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
     case SITE_ACTION_TYPES.CREATE_SITE_SUCCESS:
     case SITE_ACTION_TYPES.UPDATE_SITE_DETAILS_SUCCESS:
     case SITE_ACTION_TYPES.CREATE_SITE_USER_SUCCESS:
+    case SITE_ACTION_TYPES.UPDATE_SITE_USER_SUCCESS:
+    case SITE_ACTION_TYPES.DELETE_SITE_USER_SUCCESS:
       return {
         ...state,
         loading: false
@@ -81,6 +91,9 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
     case SITE_ACTION_TYPES.FETCH_SITE_SUMMARY_REQUEST:
     case SITE_ACTION_TYPES.UPDATE_SITE_DETAILS_REQUEST:
     case SITE_ACTION_TYPES.CREATE_SITE_USER_REQUEST:
+    case SITE_ACTION_TYPES.UPDATE_SITE_USER_REQUEST:
+    case SITE_ACTION_TYPES.FETCH_SITE_USER_LIST_REQUEST:
+    case SITE_ACTION_TYPES.DELETE_SITE_USER_REQUEST:
       return {
         ...state,
         loading: true
@@ -114,6 +127,9 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
     case SITE_ACTION_TYPES.FETCH_SITE_SUMMARY_FAILURE:
     case SITE_ACTION_TYPES.UPDATE_SITE_DETAILS_FAILURE:
     case SITE_ACTION_TYPES.CREATE_SITE_USER_FAILURE:
+    case SITE_ACTION_TYPES.UPDATE_SITE_USER_FAILURE:
+    case SITE_ACTION_TYPES.FETCH_SITE_USER_LIST_FAILURE:
+    case SITE_ACTION_TYPES.DELETE_SITE_USER_FAILURE:
       return {
         ...state,
         loading: false,

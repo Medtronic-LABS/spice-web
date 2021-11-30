@@ -42,7 +42,15 @@ import {
   ISiteUserPayLoad,
   IFetchCultureDropdownRequest,
   IFetchCultureDropdownSuccess,
-  IFetchCultureDropdownSuccessPayload
+  IFetchCultureDropdownSuccessPayload,
+  IFetchSiteUserListRequest,
+  IFetchSiteUserListSuccessPayload,
+  IFetchSiteUserListSuccess,
+  IFetchSiteUserListFailure,
+  IDeleteUserSuccessPayload,
+  IDeleteSiteUserRequest,
+  IDeleteSiteUserSuccess,
+  IDeleteSiteUserFailure
 } from '../site/types';
 
 export const fetchSiteListRequest = ({
@@ -302,5 +310,60 @@ export const fetchSiteSummaryUsersSuccess = (payload: ISiteUser[]): IFetchSiteSu
 
 export const fetchSiteSummaryUsersFailure = (error: Error): IFetchSiteSummaryUsersFailure => ({
   type: SITE_LIST_TYPES.FETCH_SITE_USERS_FAILURE,
+  error
+});
+
+export const fetchSiteUserListRequest = ({
+  tenantId,
+  skip,
+  limit,
+  search,
+  failureCb
+}: {
+  tenantId: string;
+  skip: number;
+  limit: number | null;
+  search?: string;
+  failureCb?: (error: Error) => void;
+}): IFetchSiteUserListRequest => ({
+  type: SITE_LIST_TYPES.FETCH_SITE_USER_LIST_REQUEST,
+  skip,
+  limit,
+  tenantId,
+  search,
+  failureCb
+});
+
+export const fetchSiteUserListSuccess = (payload: IFetchSiteUserListSuccessPayload): IFetchSiteUserListSuccess => ({
+  type: SITE_LIST_TYPES.FETCH_SITE_USER_LIST_SUCCESS,
+  payload
+});
+
+export const fetchSiteUserListFailure = (error: Error): IFetchSiteUserListFailure => ({
+  type: SITE_LIST_TYPES.FETCH_SITE_USER_LIST_FAILURE,
+  error
+});
+
+export const deleteSiteUserRequest = ({
+  data,
+  successCb,
+  failureCb
+}: {
+  data: IDeleteUserSuccessPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}): IDeleteSiteUserRequest => ({
+  type: SITE_LIST_TYPES.DELETE_SITE_USER_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const deleteSiteUserSuccess = (): IDeleteSiteUserSuccess => ({
+  type: SITE_LIST_TYPES.DELETE_SITE_USER_SUCCESS
+});
+
+export const deleteSiteUserFailure = (error: Error): IDeleteSiteUserFailure => ({
+  type: SITE_LIST_TYPES.DELETE_SITE_USER_FAILURE,
   error
 });

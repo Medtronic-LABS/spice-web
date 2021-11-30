@@ -18,7 +18,7 @@ import {
   updateSiteDetailsRequest,
   createSiteUserRequest
 } from '../../store/site/actions';
-import { getSiteLoadingSelector, siteSelector } from '../../store/site/selectors';
+import { siteLoadingSelector, siteSelector } from '../../store/site/selectors';
 
 import SiteUserForm from '../createSite/SiteUserForm';
 import SiteBasicDetailsForm from '../createSite/SiteBasicDetailsForm';
@@ -52,7 +52,7 @@ const SiteSummary = (): React.ReactElement => {
   const { siteId, tenantId } = useParams<IMatchParams>();
 
   const summaryDetails = useSelector(siteSelector);
-  const loading = useSelector(getSiteLoadingSelector);
+  const loading = useSelector(siteLoadingSelector);
 
   const [editSiteDetailsModal, setEditSiteDetailsModal] = useState<IModalState>({
     isOpen: false

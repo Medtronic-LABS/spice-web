@@ -71,8 +71,7 @@ const regionRoutes = [
   {
     label: 'User/s',
     route: PROTECTED_ROUTES.userByRegion,
-    collapsible: true,
-    disabled: true
+    collapsible: true
   },
   {
     label: 'Group/s',

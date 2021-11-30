@@ -30,6 +30,7 @@ import AccountDashboard from './containers/account/AccountDashboard';
 import OperatingUnitsList from './containers/operatingUnit/OperatingUnitsList';
 import AccountAdminList from './containers/account/AccountAdminList';
 import OperatingUnitAdmin from './containers/operatingUnitAdmin/OperatingUnitAdmin';
+import SiteUserList from './containers/siteUserList/SiteUserList';
 
 interface IRoute {
   path: string;
@@ -229,6 +230,12 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       exact: true,
       component: LabTestList,
       authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
+    },
+    {
+      path: PROTECTED_ROUTES.userByRegion,
+      exact: true,
+      component: SiteUserList,
+      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
     }
   ];
 })();

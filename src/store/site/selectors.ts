@@ -5,6 +5,7 @@ const getSite = (state: AppState) => state.site.site;
 const getLoading = (state: AppState) => state.site.loading;
 const getTotal = (state: AppState) => state.site.total;
 const getSiteListDetails = (state: AppState) => state.site.siteList;
+const getSiteUserList = (state: AppState) => state.site.siteUserList;
 const getSiteAccountDropdown = (state: AppState) => state.site.accountList;
 const getSiteOperatingUnitDropdown = (state: AppState) => state.site.operatingUnitList;
 const getSiteCountyDropdown = (state: AppState) => state.site.countyList;
@@ -15,9 +16,10 @@ const getSiteCountyDropdownLoading = (state: AppState) => state.site.countyDropd
 const getCultureDropdownLoading = (state: AppState) => state.site.cultureListLoading;
 
 export const siteSelector = createSelector(getSite, (site) => site);
-export const getSiteLoadingSelector = createSelector(getLoading, (loading) => loading);
-export const getSiteListTotalSelector = createSelector(getTotal, (total) => total);
-export const getSiteListSelector = createSelector(getSiteListDetails, (siteList) => siteList);
+export const siteLoadingSelector = createSelector(getLoading, (loading) => loading);
+export const siteListTotalSelector = createSelector(getTotal, (total) => total);
+export const siteListSelector = createSelector(getSiteListDetails, (siteList) => siteList);
+export const siteUserListSelector = createSelector(getSiteUserList, (siteUserList) => siteUserList);
 export const siteAccountDropdownSelector = createSelector(getSiteAccountDropdown, (accountList) => accountList);
 export const siteOperatingUnitDropdownSelector = createSelector(
   getSiteOperatingUnitDropdown,

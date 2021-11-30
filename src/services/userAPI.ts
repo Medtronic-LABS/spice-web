@@ -103,13 +103,13 @@ export const fetchUserByEmail = (email: string) =>
     }
   });
 
-export const fetchUserById = ({ tenant_id, _id }: IFetchUserByIdRequest['payload']) =>
+export const fetchUserById = ({ tenant_id, _id, is_role_required }: IFetchUserByIdRequest['payload']) =>
   axios({
-    method: 'get',
-    url: constructUrl({
-      resource: '/forms/users',
-      query: {
-        filters: `_id=${_id}`
-      }
-    })
+    url: '/user-detail',
+    method: 'POST',
+    data: {
+      _id,
+      tenant_id,
+      is_role_required
+    }
   });
