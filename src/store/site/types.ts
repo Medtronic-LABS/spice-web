@@ -224,6 +224,7 @@ export interface ISiteDetailsPayload extends ISiteSkeleton {
   operatingunit: string;
 }
 export interface ISitePayload extends ISiteDetailsPayload {
+  tenant_id: string;
   culture: string;
   users: ISiteUser[];
 }

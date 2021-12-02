@@ -7,7 +7,6 @@ import {
   IFetchOperatingUnitDropdownRequest,
   ISitePayload,
   ISiteUserPayLoad,
-  IFetchCultureDropdownRequest,
   IFetchSiteUserListRequest,
   IDeleteUserSuccessPayload
 } from '../store/site/types';
@@ -36,7 +35,10 @@ export const fetchSiteAccount = (parms: IFetchAcccountDropdownRequest) =>
 export const fetchSiteCounty = () =>
   axios({
     method: 'GET',
-    url: '/forms/county'
+    url: constructUrl({
+      resource: '/forms/county',
+      query: { limit: 'all' }
+    })
   });
 
 export const fetchSiteOperatingUnit = (parms: IFetchOperatingUnitDropdownRequest) =>
@@ -48,14 +50,12 @@ export const fetchSiteOperatingUnit = (parms: IFetchOperatingUnitDropdownRequest
     }
   });
 
-export const fetchSiteCulture = (parms: IFetchCultureDropdownRequest) =>
+export const fetchSiteCulture = () =>
   axios({
     method: 'GET',
     url: constructUrl({
       resource: '/forms/culture',
-      query: {
-        limit: 'all'
-      }
+      query: { limit: 'all' }
     })
   });
 

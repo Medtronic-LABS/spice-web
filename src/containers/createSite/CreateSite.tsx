@@ -111,9 +111,10 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
     const data: ISitePayload = {
       ...site,
       site_type: site.site_type.value,
-      accounts: accountId ? accountId : site.accounts._id,
-      operatingunit: ouId ? ouId : site.operatingunit._id,
+      accounts: accountId || site.accounts._id,
+      operatingunit: ouId || site.operatingunit._id,
       parent_organization_id: ouId ? tenantId : site.operatingunit.tenant_id,
+      tenant_id: ouId ? tenantId : site.operatingunit.tenant_id,
       county: site.county._id,
       postal_code: Number(site.postal_code),
       culture: site.culture._id,

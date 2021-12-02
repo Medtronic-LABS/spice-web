@@ -142,6 +142,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
       accounts: site.accounts._id,
       operatingunit: site.operatingunit._id,
       parent_organization_id: site.operatingunit.tenant_id,
+      tenant_id: site.operatingunit.tenant_id,
       county: site.county._id,
       postal_code: Number(site.postal_code),
       culture: site.culture._id,
