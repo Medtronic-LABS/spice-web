@@ -2,49 +2,15 @@
 
 $load-more-btn-height: 2.678rem;
 $no-data-message-background-color: $white;
-$no-data-message-border-color: #b1b3b3;
+$no-data-message-border-color: rgba(#b1b3b3, 0.5);
 
-.accountContainer {
-  min-height: 100%;
-  .accountsList {
-    padding: 1.5rem 0 1.5rem;
-    .accountHeader {
-      margin-bottom: 0.5625rem;
-      .accountTitle {
-        margin-top: 1.6875rem;
-        margin-bottom: 0.531rem;
-        padding: 0 0.781rem;
-      }
-      .createNewButton {
-        border: none;
-        border-radius: 0.25rem;
-        font-size: 0.875rem;
-        padding: 0.625rem 0.75rem;
-        &::after {
-          display: none;
-        }
-      }
-      .createNewButton :matches(.show) {
-        img {
-          transform: rotate(180deg);
-        }
-      }
-    }
-    .accountWrapper {
-      max-width: 700px;
-    }
-    .noData {
-      background-color: $no-data-message-background-color;
-      border-radius: 0.75rem;
-      border: 0.5px solid $no-data-message-border-color;
-    }
-  }
+.loaderWrapper {
+  // height of loader and load more button should be same to prevent UI flickering
+  // since these the elements are shown and hidden at same time
+  height: $load-more-btn-height;
 }
-.title {
-  color: $field-label-color;
-  font-size: 0.875rem;
-}
-.value {
-  color: var(--primary-title-text-color);
-  font-size: 1rem;
+.noData {
+  background-color: $no-data-message-background-color;
+  border-radius: 0.75rem;
+  border: 0.5px solid $no-data-message-border-color;
 }

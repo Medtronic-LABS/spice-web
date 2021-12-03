@@ -3,7 +3,6 @@ import { RouteComponentProps } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { Dispatch } from 'redux';
 
-import styles from './Account.module.scss';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import {
@@ -138,34 +137,12 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
             onButtonClick={this.openAccountEditModal}
           >
             <div className='row gy-1 p-1dot25'>
-              <div className='col-lg-4 col-sm-6'>
-                <div className={styles.title}>Name</div>
-                <div className={styles.value}>{account.name}</div>
-              </div>
-              <div className='col-lg-4 col-sm-6'>
-                <div className={styles.title}>Account Email ID</div>
-                <div className={styles.value}>{account.email || '--'}</div>
-              </div>
-              <div className='col-lg-4 col-sm-6'>
-                <div className={styles.title}>Restrict the no. of users?</div>
-                <div className={styles.value}>{account.is_users_restricted ? APPCONSTANTS.YES : APPCONSTANTS.NO}</div>
-              </div>
-              <div className='col-lg-4 col-sm-6'>
-                <div className={styles.title}>Maximum No. of Users</div>
-                <div className={styles.value}>{account.max_no_of_users}</div>
-              </div>
-              <div className='col-lg-4 col-sm-6'>
-                <div className={styles.title}>Manager Name</div>
-                <div className={styles.value}>{account.contact_manager_name || '--'}</div>
-              </div>
-              <div className='col-lg-4 col-sm-6'>
-                <div className={styles.title}>Manager Phone Number</div>
-                <div className={styles.value}>{account.contact_mobile_number || '--'}</div>
-              </div>
-              {/* <div className='col-lg-4 col-sm-6'>
-                <div className={styles.title}>Clinical Workflows</div>
-                <div className={styles.value}>{'--'}</div>
-              </div> */}
+              {this.getSummaryDetails().map(({ label, value }) => (
+                <div key={label} className='col-lg-4 col-sm-6'>
+                  <div className='charcoal-grey-text'>{label}</div>
+                  <div className='primary-title text-ellipsis'>{value || '--'}</div>
+                </div>
+              ))}
             </div>
           </DetailCard>
         </div>
@@ -254,6 +231,24 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
         toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_DETAIL_FETCH_ERROR);
       }
     });
+  };
+
+  /**
+   * Getter for the formatted summary details
+   * @param search
+   */
+  private getSummaryDetails = () => {
+    const {
+      account: { name, email, max_no_of_users, is_users_restricted, contact_manager_name, contact_mobile_number }
+    } = this.props;
+    return [
+      { label: 'Name', value: name },
+      { label: 'Account Email ID', value: email },
+      { label: 'Restrict the no. of users?', value: is_users_restricted ? APPCONSTANTS.YES : APPCONSTANTS.NO },
+      { label: 'Maximum No. of Users', value: max_no_of_users },
+      { label: 'Manager Name', value: contact_manager_name },
+      { label: 'Manager Phone Number', value: contact_mobile_number }
+    ];
   };
 
   /**

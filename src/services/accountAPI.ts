@@ -80,7 +80,7 @@ export const updateAccountAdmin = (data: IAccountAdmin) =>
 
 export const deleteAccountAdmin = (data: { tenant_id: string; _id: string }) =>
   axios({
-    url: '/account/delete-user',
+    url: '/account/remove-user',
     method: 'POST',
     data
   });

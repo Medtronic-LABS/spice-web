@@ -23,5 +23,11 @@
       border-inline-start: 0.25rem solid $menu-item-active-color !important;
       color: $menu-item-active-color;
     }
+    &.showMore {
+      color: $menu-item-active-color;
+      &:active {
+        color: $white;
+      }
+    }
   }
 }

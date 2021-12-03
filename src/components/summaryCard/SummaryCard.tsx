@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Link, useHistory } from 'react-router-dom';
 
 import ArrowRight from '../../assets/images/arrow-right-small.svg';
@@ -39,16 +39,15 @@ const SummaryCard = ({
 }: ISummaryCardProps) => {
   const history = useHistory();
 
-  // TODO: Need to implement animation
-  // const handleLinkHover = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
-  //   // this classname is added only after mouse enters the element
-  //   // this is to prevent the animation to be shown during component mount
-  //   try {
-  //     (e.target as HTMLAnchorElement)?.classList?.add(styles.animationEnabled);
-  //   } catch (e) {
-  //     console.error(e);
-  //   }
-  // }, []);
+  const handleLinkHover = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    // this classname is added only after mouse enters the element
+    // this is to prevent the animation to be shown during component mount
+    try {
+      (e.target as HTMLAnchorElement)?.classList?.add(styles.animationEnabled);
+    } catch (e) {
+      console.error(e);
+    }
+  }, []);
 
   const handleNavigation = () => {
     sessionStorageServices.setItem(APPCONSTANTS.REGION_ID, _id);
@@ -76,7 +75,7 @@ const SummaryCard = ({
             </div>
           ) : null}
           <div className='d-flex flex-column mw-0'>
-            <div className={`highlight-text fw-bold text-ellipsis ${styles.title} ${titleClassName}`} title={title}>
+            <div className={`primary-title fw-bold text-ellipsis ${styles.title} ${titleClassName}`} title={title}>
               {title}
             </div>
           </div>
@@ -88,11 +87,15 @@ const SummaryCard = ({
           key={`${label}_${i}`}
           to={route}
         >
-          <div className='highlight-text'>{value}</div>
+          <div className='primary-title lh-1dot375'>{value}</div>
           <div className={`subtle-small-text ${disableEllipsis ? '' : 'text-ellipsis'}`}>{label}</div>
         </Link>
       ))}
-      <div className={`align-self-center ${styles.moveForward} my-dot5`} onClick={handleNavigation}>
+      <div
+        className={`align-self-center ${styles.moveForward} my-dot5`}
+        onMouseLeave={handleLinkHover}
+        onClick={handleNavigation}
+      >
         <img src={ArrowRight} alt='' />
       </div>
     </div>

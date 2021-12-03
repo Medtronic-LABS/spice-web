@@ -31,6 +31,15 @@
   --secondary-btn-border-color: #0085ca;
   --secondary-btn-active-border-color: #004b87;
 
+  // load-more-btn
+  --load-more-btn-background: transparent;
+  --load-more-btn-hover-background: #f2f9fc;
+  --load-more-btn-active-background: #0085ca;
+  --load-more-btn-text-color: #0085ca;
+  --load-more-btn-active-text-color: #fff;
+  --load-more-btn-border-color: #fff;
+  --load-more-btn-active-border-color: #0085ca;
+
   // danger-btn
   --danger-btn-background: #fff;
   --danger-btn-hover-background: #fef6f2;
@@ -85,6 +94,20 @@
     background-color: var(--secondary-btn-active-background);
     color: var(--secondary-btn-active-text-color);
     border-color: var(--secondary-btn-active-border-color);
+  }
+  &:disabled {
+    border-color: var(--disabled-btn-color);
+    color: var(--disabled-btn-color);
+  }
+}
+
+.load-more-btn {
+  background-color: var(--load-more-btn-background);
+  color: var(--load-more-btn-text-color);
+  border: 1px solid transparent;
+  &:hover {
+    background-color: var(--load-more-btn-hover-background);
+    color: var(--load-more-btn-text-color);
   }
   &:disabled {
     border-color: var(--disabled-btn-color);

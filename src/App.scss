@@ -189,6 +189,14 @@ a,
   color: $charcoal-grey;
 }
 
+.translate-x-minus50 {
+  transform: translate(-50%);
+}
+
+.ls-2px {
+  letter-spacing: 2px;
+}
+
 @keyframes shake {
   0% {
     transform: translateX(5px);

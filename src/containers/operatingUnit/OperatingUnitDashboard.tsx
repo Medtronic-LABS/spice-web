@@ -122,61 +122,63 @@ const OperatingUnitDashboard = () => {
     .replace(':accountId', accountId)
     .replace(':tenantId', accountTentantId);
   return (
-    <div className={`position-relative ${styles.ouContainer}`}>
-      <div className={styles.ouList}>
-        <div className='row'>
-          <div
-            className={`col-12 mb-1dot25 d-flex align-items-sm-center align-items-start flex-sm-row flex-column ${styles.header}`}
-          >
-            <h4 className='page-title mb-sm-0 mb-dot5'>Operating Units</h4>
-            {!noOperatingUnitsAvailable && (
-              <>
-                <span className='ms-sm-auto mb-sm-0 mb-1'>
-                  <Searchbar placeholder='Search Operating Unit' onSearch={onSearch} isOutlined={false} />
-                </span>
-                <Link to={createOuRoute} className='ms-sm-1dot5' tabIndex={-1}>
-                  <button className='btn primary-btn'>Create Operating Unit</button>
-                </Link>
-              </>
-            )}
-          </div>
-          <div className='col-12'>
-            <div className='row gx-1dot25 gy-1dot25'>
-              {parsedData.map((summaryProps: ISummaryCardProps, i: number) => (
-                <div key={`ou${i}`} className={`col-lg-4 col-md-6 col-12 mx-md-0 mx-auto ${styles.ouWrapper}`}>
-                  <SummaryCard disableImg={true} titleClassName={styles.ouSummaryTitle} {...summaryProps} />
-                </div>
-              ))}
-            </div>
-          </div>
-          {noOperatingUnitsAvailable && !loading && (
-            <div className={`col-12 text-center mt-1 py-3dot75 ${styles.noData}`}>
-              <div className='fw-bold highlight-text'>Let’s Get Started!</div>
-              <div className='subtle-color fs-dot875 lh-1dot25 mb-1'>Create an operating unit</div>
-              <Link to={createOuRoute} className='mx-auto' tabIndex={-1}>
+    <div className='py-1dot5'>
+      <div className='row'>
+        <div
+          className={`col-12 mb-1dot25 d-flex align-items-sm-center align-items-start flex-sm-row flex-column ${styles.header}`}
+        >
+          <h4 className='page-title mb-sm-0 mb-dot5'>Operating Units</h4>
+          {!noOperatingUnitsAvailable && (
+            <>
+              <span className='ms-sm-auto mb-sm-0 mb-1'>
+                <Searchbar placeholder='Search Operating Unit' onSearch={onSearch} isOutlined={false} />
+              </span>
+              <Link to={createOuRoute} className='ms-sm-1dot5' tabIndex={-1}>
                 <button className='btn primary-btn'>Create Operating Unit</button>
               </Link>
-            </div>
+            </>
           )}
-          {noSearchResultAvailable && (
-            <div className={`col-12 text-center mt-1 py-3dot75 ${styles.noData}`}>
-              <div className='fw-bold highlight-text'>No operating units available</div>
-              <div className='subtle-color fs-dot875 lh-1dot25 mb-1'>Try changing the search keyword</div>
-            </div>
-          )}
-          {!isLastPage && !loadingMore && (
-            <div className='col-12 text-center mt-3dot75'>
-              <button className={`btn primary-btn ${styles.loadMoreBtn}`} onClick={loadMore}>
-                Load More<b className={styles.ellipsis}>...</b>
-              </button>
-            </div>
-          )}
-          {loadingMore || loading ? (
-            <div className={loadingMore ? `${styles.loaderWrapper} mt-3dot75` : ''}>
-              <Loader isFulllScreen={!loadingMore} />
-            </div>
-          ) : null}
         </div>
+        <div className='col-12'>
+          <div className='row gx-1dot25 gy-1dot25'>
+            {parsedData.map((summaryProps: ISummaryCardProps, i: number) => (
+              <div key={`ou${i}`} className='col-lg-4 col-md-6 col-12 mx-md-0 mx-auto'>
+                <SummaryCard disableImg={true} titleClassName={styles.ouSummaryTitle} {...summaryProps} />
+              </div>
+            ))}
+          </div>
+        </div>
+        {noOperatingUnitsAvailable && !loading && (
+          <div className={`col-12 text-center mt-1 py-3dot75 ${styles.noData}`}>
+            <div className='fw-bold highlight-text'>Let’s Get Started!</div>
+            <div className='subtle-color fs-dot875 lh-1dot25 mb-1'>Create an operating unit</div>
+            <Link to={createOuRoute} className='mx-auto' tabIndex={-1}>
+              <button className='btn primary-btn'>Create Operating Unit</button>
+            </Link>
+          </div>
+        )}
+        {noSearchResultAvailable && (
+          <div className={`col-12 text-center mt-1 py-3dot75 ${styles.noData}`}>
+            <div className='fw-bold highlight-text'>No operating units available</div>
+            <div className='subtle-color fs-dot875 lh-1dot25 mb-1'>Try changing the search keyword</div>
+          </div>
+        )}
+        {!isLastPage && !loadingMore && (
+          <div className='col-12 text-center mt-2dot5'>
+            <button className='btn load-more-btn pointer' onClick={loadMore}>
+              Load More<b className='ls-2px ms-dot125'>...</b>
+            </button>
+          </div>
+        )}
+        {loadingMore || loading ? (
+          <div
+            className={
+              loadingMore ? `${styles.loaderWrapper} d-flex align-items-center justify-content-center mt-2dot5` : ''
+            }
+          >
+            <Loader isFulllScreen={!loadingMore} className='translate-x-minus50' />
+          </div>
+        ) : null}
       </div>
     </div>
   );

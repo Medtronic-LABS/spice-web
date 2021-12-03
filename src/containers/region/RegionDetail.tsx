@@ -3,7 +3,6 @@ import { RouteComponentProps } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { Dispatch } from 'redux';
 
-import styles from './Region.module.scss';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import {
@@ -136,26 +135,12 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
             onButtonClick={this.openRegionEditModal}
           >
             <div className='row gy-1 p-1dot25'>
-              <div className='col-lg-4 col-sm-6'>
-                <div className={styles.title}>Name</div>
-                <div className={styles.value}>{detail.name}</div>
-              </div>
-              <div className='col-lg-4 col-sm-6'>
-                <div className={styles.title}>Country Code</div>
-                <div className={styles.value}>+{detail.country_code}</div>
-              </div>
-              {detail.email && (
-                <div className='col-lg-4 col-sm-6'>
-                  <div className={styles.title}>Region Email ID</div>
-                  <div className={styles.value}>{detail.email}</div>
+              {this.getSummaryDetails().map(({ label, value }) => (
+                <div key={label} className='col-lg-4 col-sm-6'>
+                  <div className='charcoal-grey-text'>{label}</div>
+                  <div className='primary-title text-ellipsis'>{value || '--'}</div>
                 </div>
-              )}
-              {detail.phone_number && (
-                <div className='col-lg-4 col-sm-6'>
-                  <div className={styles.title}>Region Phone Number</div>
-                  <div className={styles.value}>{detail.phone_number}</div>
-                </div>
-              )}
+              ))}
             </div>
           </DetailCard>
         </div>
@@ -274,6 +259,22 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
       </div>
     );
   }
+
+  /**
+   * Getter for the formatted summary details
+   * @param search
+   */
+  private getSummaryDetails = () => {
+    const {
+      detail: { name, country_code, email, phone_number }
+    } = this.props;
+    return [
+      { label: 'Name', value: name },
+      { label: 'Country Code', value: `+${country_code}` },
+      { label: 'Region Email ID', value: email },
+      { label: 'Region Phone Number', value: phone_number }
+    ];
+  };
 
   /**
    * Loads the region detail

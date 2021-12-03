@@ -7,13 +7,14 @@ $searchbar-color: #b1b3b3;
   position: relative;
   width: 12.5rem;
   .searchbar {
-    padding: 0.5625rem 1.75rem;
+    padding: 0.5625rem 1.75rem 0.5625rem 2rem;
     border: none;
     border-bottom: 1px solid $searchbar-color;
     background: transparent;
     outline: none;
     width: 100%;
     font-size: 0.875rem;
+    line-height: 1.25rem;
     &:focus {
       border-color: $field-focus-border-color;
       & + img {
@@ -36,15 +37,16 @@ $searchbar-color: #b1b3b3;
   }
   .searchbarOutlined {
     background: $white;
-    border: .5px solid $searchbar-color;
+    border: 1px solid rgba($searchbar-color, 0.5);
     border-radius: 4px;
     box-sizing: border-box;
-    font-size: .875rem;
+    font-size: 0.875rem;
     outline: none;
-    padding: .5625rem 1.75rem;
+    padding: 0.4rem 1.75rem 0.4rem 2rem !important;
     width: 100%;
+    line-height: 1.25rem;
     &:focus {
-      border-color: $field-focus-border-color;
+      border-color: rgba($field-focus-border-color, 0.5);
       box-shadow: inset 0 4px 8px $field-focus-box-shadow-color;
       & + img {
         filter: none;
@@ -53,11 +55,11 @@ $searchbar-color: #b1b3b3;
   }
   img {
     filter: brightness(1.99);
-    height: .75rem;
-    left: .5rem;
+    height: 0.75rem;
+    left: 0.75rem;
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: .75rem;
+    width: 0.75rem;
   }
 }
