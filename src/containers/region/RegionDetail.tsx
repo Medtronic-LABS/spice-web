@@ -195,7 +195,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
           handleFormSubmit={this.handleAdminSubmit}
           initialValues={adminInitialValues}
         >
-          <EditRegionAdminForm timezoneList={timezoneList} />
+          <EditRegionAdminForm timezoneList={timezoneList} isEdit={!isAdd} />
         </Modal>
         <Modal
           show={isOpenRegionModal}

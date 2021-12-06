@@ -45,8 +45,8 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
         first_name: '',
         last_name: '',
         phone_number: '',
-        address: '',
-        is_report_admin: APPCONSTANTS.NO
+        address: ''
+        // is_report_admin: APPCONSTANTS.NO
       }
     ],
     []
@@ -119,7 +119,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         )}
                       />
                     </div>
-                    <div className='col-12 col-lg-3 col-md-6'>
+                    <div className='col-12 col-md-6'>
                       <Field
                         name={`${name}.gender`}
                         render={(props) => (
@@ -132,7 +132,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         )}
                       />
                     </div>
-                    <div className='col-12 col-lg-3 col-md-6 '>
+                    {/* <div className='col-12 col-lg-3 col-md-6 '>
                       <Field
                         name={`${name}.is_report_admin`}
                         validate={required}
@@ -146,7 +146,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                           />
                         )}
                       />
-                    </div>
+                    </div> */}
                     <div className='col-lg-3 col-12 col-md-6'>
                       <Field
                         name={`${name}.timezone`}

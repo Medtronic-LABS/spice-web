@@ -70,8 +70,8 @@ const AccountForm = (): React.ReactElement => {
           )}
         />
       </div>
-      <Condition when='account.isRestrict' is={APPCONSTANTS.YES}>
-        <div className='col-sm-6 col-12'>
+      <div className='col-sm-6 col-12'>
+        <Condition when='account.isRestrict' is={APPCONSTANTS.YES}>
           <Field
             name='account.max_no_of_users'
             type='text'
@@ -86,8 +86,8 @@ const AccountForm = (): React.ReactElement => {
               />
             )}
           />
-        </div>
-      </Condition>
+        </Condition>
+      </div>
       <div className='col-sm-6 col-12'>
         <Field
           name='account.contact_manager_name'
@@ -96,8 +96,8 @@ const AccountForm = (): React.ReactElement => {
             <TextInput
               {...input}
               required={false}
-              label='Manager Name'
-              errorLabel='manager name'
+              label='Contact Name'
+              errorLabel='contact name'
               error={(meta.touched && meta.error) || undefined}
             />
           )}
@@ -112,8 +112,8 @@ const AccountForm = (): React.ReactElement => {
             <TextInput
               {...input}
               required={false}
-              label='Manager Phone Number'
-              errorLabel='manager phone number'
+              label='Contact Number'
+              errorLabel='contact number'
               error={(meta.touched && meta.error) || undefined}
             />
           )}

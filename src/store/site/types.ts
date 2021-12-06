@@ -278,6 +278,7 @@ export interface IFetchSiteSummaryFailure {
 
 export interface ISiteUserPayLoad {
   _id: string;
+  tenant_id: string;
   user: ISiteUser;
 }
 export interface ICreateSiteUserRequest {

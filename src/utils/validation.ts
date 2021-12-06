@@ -40,7 +40,7 @@ export function validatePassword(password: string) {
 export function maxLength(max: number) {
   return (value: string) => {
     if (value && value.length > max) {
-      return 'Please enter a valid';
+      return 'Please enter a valid ';
     }
   };
 }
@@ -83,7 +83,7 @@ export function convertToCaptilize(value: string) {
  */
 export function validateText(value: string) {
   const regex = /^[a-zA-Z ]+$/;
-  return regex.test(value) ? '' : 'Please enter a valid ';
+  return regex.test(value) ? '' : 'Please enter text in ';
 }
 
 /**
@@ -93,7 +93,7 @@ export function validateText(value: string) {
 export function minLength(min: number) {
   return (value: any) => {
     if (value && value.length < min) {
-      return 'Please enter a valid';
+      return 'Please enter a valid ';
     }
   };
 }
@@ -117,12 +117,21 @@ export function validateLastName(name: string) {
 }
 
 /**
+ * Validates the name field with min and max length
+ * @param name Input text
+ */
+export function validateFullName(name: string) {
+  const regex = /^[a-zA-Z'.\-\s]{2,30}$/;
+  return regex.test(name) ? '' : 'Please enter a valid ';
+}
+
+/**
  * To check whether mobile number contains ten digit number
  * @param mobileNo mobile number string
  */
 export function validateMobile(mobileNo: string) {
   const regex = /^[0-9]{9,10}$/;
-  return regex.test(mobileNo) ? '' : 'Please enter a valid ';
+  return !mobileNo || regex.test(mobileNo) ? '' : 'Please enter a valid ';
 }
 
 /**
@@ -141,7 +150,7 @@ export function validateEntityName(value: string) {
 export function validateMinValue(min: number) {
   return (value: any) => {
     if (value && value < min) {
-      return 'Please enter a valid';
+      return 'Please enter a valid ';
     }
   };
 }

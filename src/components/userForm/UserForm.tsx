@@ -19,7 +19,7 @@ import BinIcon from '../../assets/images/bin.svg';
 import ResetIcon from '../../assets/images/reset.svg';
 import Radio from '../formFields/Radio';
 import SelectInput from '../formFields/SelectInput';
-import { fetchTimezoneListRequest, fetchUserByEmail } from '../../store/user/actions';
+import { fetchTimezoneListRequest } from '../../store/user/actions';
 import {
   timezoneListSelector,
   loadingSelector,
@@ -96,12 +96,12 @@ const UserForm = ({ form, initialEditValue, disableOptions = false, isEdit }: IU
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const validateUser = useCallback(
-    (event: React.FocusEvent<HTMLInputElement>) => {
-      dispatch(fetchUserByEmail(event.target.value));
-    },
-    [dispatch]
-  );
+  // const validateUser = useCallback(
+  //   (event: React.FocusEvent<HTMLInputElement>) => {
+  //     dispatch(fetchUserByEmail(event.target.value));
+  //   },
+  //   [dispatch]
+  // );
 
   return (
     <>
@@ -121,7 +121,7 @@ const UserForm = ({ form, initialEditValue, disableOptions = false, isEdit }: IU
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
-                          onBlur={validateUser}
+                          // onBlur={validateUser}
                           showLoader={showLoader}
                           label='Email ID'
                           disabled={isEdit || false}

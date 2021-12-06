@@ -136,7 +136,7 @@ class CreateSuperAdmin extends React.Component<Props> {
           roles: {
             default: [superAdminRole[0]._id, reportAdminRole[0]._id]
           },
-          is_report_admin: superAdmin.is_report_admin === APPCONSTANTS.YES,
+          // is_report_admin: superAdmin.is_report_admin === APPCONSTANTS.YES,
           is_super_admin: true
         } as ICreateSuperAdmin)
     );

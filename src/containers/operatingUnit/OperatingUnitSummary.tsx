@@ -26,16 +26,16 @@ import UserForm from '../../components/userForm/UserForm';
 import ERRORS from '../../constants/error';
 import APPCONSTANTS from '../../constants/appConstants';
 import toastCenter from '../../utils/toastCenter';
-import { countryIdSelector } from '../../store/user/selectors';
 import sessionStorageServices from '../../global/sessionStorageServices';
+import { countryIdSelector } from '../../store/user/selectors';
 
 import styles from './OperatingUnit.module.scss';
 
 const OperatingUnitSummary = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const countryId = useSelector(countryIdSelector);
 
   const dispatch = useDispatch();
+  const countryId = useSelector(countryIdSelector);
   const ouDetail = useSelector(getOperatingUnitDetailSelector);
   const ouAdmins = useSelector(getOuAdminsSelector);
   const loading = useSelector(operatingUnitLoadingSelector);
@@ -61,10 +61,7 @@ const OperatingUnitSummary = () => {
           name,
           email,
           address,
-          // countryId is usually there in user reducer
-          // But for super admin we set it in session storage with the key FORM_ID
-          // when we navigating to region summary, so getting it from there
-          county: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
+          country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
           accounts: accounts?._id,
           contact_manager_name,
           contact_mobile_number,
@@ -223,8 +220,8 @@ const OperatingUnitSummary = () => {
       { label: 'Name', value: ouDetail.name },
       { label: 'Email ID', value: ouDetail.email },
       { label: 'Account', value: ouDetail.accounts?.name },
-      { label: 'Manager Name', value: ouDetail.contact_manager_name },
-      { label: 'Manager Phone Number', value: ouDetail.contact_mobile_number },
+      { label: 'Contact Name', value: ouDetail.contact_manager_name },
+      { label: 'Contact Number', value: ouDetail.contact_mobile_number },
       { label: 'Address', value: ouDetail.address, colClassName: 'col-lg-6' }
     ],
     [ouDetail]

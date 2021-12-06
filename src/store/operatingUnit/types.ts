@@ -96,9 +96,9 @@ export interface IOperatingUnitFormData {
   contact_manager_name?: string;
   contact_mobile_number?: string;
   accounts: string;
+  country: string;
   parent_organization_id: string;
   tenant_id: string;
-  county: string;
   users: IOpeatingUnitAdminFormvalue[];
 }
 

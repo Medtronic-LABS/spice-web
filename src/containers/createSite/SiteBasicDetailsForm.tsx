@@ -10,7 +10,6 @@ import {
   convertToNumber,
   required,
   validateEmail,
-  validateText,
   minLength,
   convertToCaptilize
 } from '../../utils/validation';
@@ -160,7 +159,7 @@ const SiteBasicDetailsForm = ({
         <Field
           name='site.name'
           type='text'
-          validate={composeValidators(required, validateText, minLength(2))}
+          validate={composeValidators(required, minLength(2))}
           format={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput {...input} label='Name' errorLabel='name' error={(meta.touched && meta.error) || undefined} />
@@ -267,8 +266,8 @@ const SiteBasicDetailsForm = ({
             <TextInput
               {...input}
               required={true}
-              label='Address'
-              errorLabel='address'
+              label='Address 1'
+              errorLabel='address 1'
               error={(meta.touched && meta.error) || undefined}
             />
           )}
@@ -277,7 +276,12 @@ const SiteBasicDetailsForm = ({
           name='site.address_2'
           type='text'
           render={({ input, meta }) => (
-            <TextInput {...input} label='' required={false} error={(meta.touched && meta.error) || undefined} />
+            <TextInput
+              {...input}
+              label='Address 2'
+              required={false}
+              error={(meta.touched && meta.error) || undefined}
+            />
           )}
         />
       </div>
@@ -306,12 +310,7 @@ const SiteBasicDetailsForm = ({
           type='text'
           validate={required}
           render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              label='Operating City'
-              errorLabel='operating city'
-              error={(meta.touched && meta.error) || undefined}
-            />
+            <TextInput {...input} label='City' errorLabel='city' error={(meta.touched && meta.error) || undefined} />
           )}
         />
       </div>
@@ -350,7 +349,7 @@ const SiteBasicDetailsForm = ({
           )}
         />
       </div>
-      <div className='col-12'>
+      {/* <div className='col-12'>
         <Field
           name='site.location'
           type='text'
@@ -364,7 +363,7 @@ const SiteBasicDetailsForm = ({
             />
           )}
         />
-      </div>
+      </div> */}
     </div>
   );
 };

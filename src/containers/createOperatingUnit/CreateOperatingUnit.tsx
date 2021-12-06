@@ -30,7 +30,6 @@ export interface IOuFormValues {
     name: string;
     email: string;
     address: string;
-    county: string;
     contact_manager_name: string;
     contact_mobile_number: string;
     accounts?: IAccountOption;
@@ -39,8 +38,8 @@ export interface IOuFormValues {
 }
 interface IStateProps {
   loading: boolean;
-  countryId: string;
   role: roleType;
+  countryId?: string;
 }
 
 interface IDispatchProps {
@@ -162,8 +161,8 @@ class CreateOperatingUnit extends React.Component<Props> {
    * @param values
    */
   private onSubmit = ({ operatingUnit: { accounts, ...operatingUnit }, users }: IOuFormValues) => {
-    const { countryId } = this.props;
     const { accountId, tenantId } = this.props.match.params;
+    const { countryId } = this.props;
     this.props.createOperatingUnit({
       payload: {
         ...operatingUnit,
@@ -173,10 +172,7 @@ class CreateOperatingUnit extends React.Component<Props> {
           username: user.email,
           tenant_id: (accountId ? tenantId : accounts?.tenant_id) as string
         })),
-        // countryId is usually there in user reducer
-        // But for super admin we set it in session storage with the key FORM_ID
-        // when we navigating to region summary, so getting it from there
-        county: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
+        country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
         accounts: accounts?._id || accountId,
         parent_organization_id: (accountId ? tenantId : accounts?.tenant_id) as string,
         tenant_id: (accountId ? tenantId : accounts?.tenant_id) as string
@@ -198,8 +194,8 @@ class CreateOperatingUnit extends React.Component<Props> {
 
 const mapStateToProps = (state: AppState): IStateProps => ({
   loading: state.operatingUnit.loading,
-  countryId: state.user.user.countryId,
-  role: state.user.user.role
+  role: state.user.user.role,
+  countryId: state.user.user.countryId
 });
 
 const mapDispatchToProps = (dispatch: Dispatch): IDispatchProps => ({

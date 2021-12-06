@@ -16,7 +16,7 @@ import {
   normalizePhone
 } from '../../utils/validation';
 
-const EditRegionAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => {
+const EditRegionAdminForm = ({ timezoneList, isEdit }: { timezoneList: ITimezone[]; isEdit: boolean }) => {
   return (
     <div className='row'>
       <div className='col-12'>
@@ -28,6 +28,7 @@ const EditRegionAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) =>
             <TextInput
               {...input}
               label='Email ID'
+              disabled={isEdit}
               errorLabel='email ID'
               error={(meta.touched && meta.error) || undefined}
             />

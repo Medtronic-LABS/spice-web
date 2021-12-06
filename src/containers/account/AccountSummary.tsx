@@ -246,8 +246,8 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
       { label: 'Account Email ID', value: email },
       { label: 'Restrict the no. of users?', value: is_users_restricted ? APPCONSTANTS.YES : APPCONSTANTS.NO },
       { label: 'Maximum No. of Users', value: max_no_of_users },
-      { label: 'Manager Name', value: contact_manager_name },
-      { label: 'Manager Phone Number', value: contact_mobile_number }
+      { label: 'Contact Name', value: contact_manager_name },
+      { label: 'Contact Number', value: contact_mobile_number }
     ];
   };
 
@@ -330,6 +330,8 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
 
     const { tenant_id } = this.props.account;
     const admin: any = users[0];
+    delete admin.index;
+    delete admin.country_code;
     const toasterCb = (status: string, message: string) => {
       if (status === APPCONSTANTS.SUCCESS) {
         toastCenter.success(status, message);

@@ -19,7 +19,9 @@ import {
   normalizePhone,
   required,
   validateEmail,
-  validateEntityName
+  validateEntityName,
+  validateFullName,
+  validateMobile
 } from '../../utils/validation';
 import { roleSelector } from '../../store/user/selectors';
 import APPCONSTANTS from '../../constants/appConstants';
@@ -150,12 +152,13 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
         <Field
           name={`${nestingKey ? `${nestingKey}.` : ''}contact_manager_name`}
           type='text'
+          validate={validateFullName}
           render={({ input, meta }) => (
             <TextInput
               {...input}
               required={false}
-              label='Manager Name'
-              errorLabel='manager name'
+              label='Contact Name'
+              errorLabel='contact name'
               error={(meta.touched && meta.error) || undefined}
             />
           )}
@@ -165,13 +168,14 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
         <Field
           name={`${nestingKey ? `${nestingKey}.` : ''}contact_mobile_number`}
           type='text'
+          validate={validateMobile}
           parse={normalizePhone}
           render={({ input, meta }) => (
             <TextInput
               {...input}
               required={false}
-              label='Manager Phone Number'
-              errorLabel='manager phone number'
+              label='Contact Number'
+              errorLabel='contact number'
               error={(meta.touched && meta.error) || undefined}
             />
           )}

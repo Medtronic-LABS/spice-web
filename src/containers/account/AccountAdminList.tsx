@@ -16,6 +16,8 @@ import { IDeactivateReqPayload, IAccountAdmin, IAdminEditFormValues } from '../.
 import Modal from '../../components/modal/ModalForm';
 import arrayMutators from 'final-form-arrays';
 import UserForm from '../../components/userForm/UserForm';
+import sessionStorageServices from '../../global/sessionStorageServices';
+import { countryIdSelector } from '../../store/user/selectors';
 
 interface IMatchParams {
   regionId: string;
@@ -41,6 +43,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
   const accountadminsCount = useSelector(accountsCountSelector);
   const [isOpenEditModal, setOpenEditModal] = useState(false);
   const accountAdminToBeEdited = useRef<IAccountAdmin | {}>({});
+  const countryId = useSelector(countryIdSelector);
 
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -95,7 +98,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
   const openEditModal = (values: IAccountAdmin) => {
     dispatch(
       fetchUserByIdReq({
-        payload: { tenant_id: props.match.params.tenantId, _id: values._id },
+        payload: { _id: values._id, tenant_id: values.tenant_id as string },
         successCb: (payload) => {
           accountAdminToBeEdited.current = payload;
           setOpenEditModal(true);
@@ -114,7 +117,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
   const handleAdminDeleteClick = (values: { data: IAdminEditFormValues; index: number }) => {
     dispatch(
       deleteAccountAdmin({
-        data: { _id: values.data._id, tenant_id: props.match.params.tenantId },
+        data: { _id: values.data._id, tenant_id: values.data.tenant_id as string },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_SUCCESS);
           fetchList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
@@ -132,7 +135,8 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
    */
   const handleAdminSubmit = ({ users }: { users: IAdminEditFormValues[] }) => {
     const admin: any = users[0];
-
+    admin.username = admin.email;
+    admin.country = countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
     const toasterCb = (status: string, message: string) => {
       if (status === APPCONSTANTS.SUCCESS) {
         toastCenter.success(status, message);
@@ -141,7 +145,6 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
         toastCenter.error(status, message);
       }
     };
-    admin.tenant_id = props.match.params.tenantId;
     dispatch(
       updateAccountAdmin({
         data: admin as IAccountAdmin,

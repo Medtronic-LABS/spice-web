@@ -115,7 +115,6 @@ const ouRoutes = [
 
 const siteRoutes = [
   { label: 'Summary & Admin/s', route: PROTECTED_ROUTES.siteSummary },
-  { label: 'User/s', route: PROTECTED_ROUTES.userBySite },
   { label: 'Group/s', route: PROTECTED_ROUTES.groupBySite, disabled: true }
 ];
 

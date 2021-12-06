@@ -155,7 +155,7 @@ const UserList = (props: IMatchProps): React.ReactElement => {
     ({ user }: { user: IEditUserFormValues }) => {
       const userObj = formatSiteUserData(user);
       userObj.is_updated = true;
-      const data: ISiteUserPayLoad = { _id: user.site_id, user: userObj };
+      const data: ISiteUserPayLoad = { _id: user.site_id, user: userObj } as any;
 
       dispatch(
         updateSiteUserRequest({

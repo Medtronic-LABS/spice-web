@@ -74,7 +74,7 @@ const EditSuperAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => 
           )}
         />
       </div>
-      <div className='col-6 '>
+      {/* <div className='col-6 '>
         <Field
           name={'is_report_admin'}
           validate={required}
@@ -87,7 +87,7 @@ const EditSuperAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => 
             />
           )}
         />
-      </div>
+      </div> */}
       <div className='col-sm-6 col-12'>
         <Field
           name='timezone'

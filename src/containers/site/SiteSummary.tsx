@@ -77,8 +77,8 @@ const SiteSummary = (): React.ReactElement => {
       { label: 'Operating Unit', value: summaryDetails?.operatingunit?.name },
       { label: 'County', value: summaryDetails?.county?.name },
       { label: 'Operating city', value: summaryDetails?.city },
-      { label: 'Pin code', value: summaryDetails?.postal_code },
-      { label: 'Location', value: summaryDetails?.location }
+      { label: 'Pin code', value: summaryDetails?.postal_code }
+      // { label: 'Location', value: summaryDetails?.location }
     ],
     [summaryDetails]
   );
@@ -206,7 +206,7 @@ const SiteSummary = (): React.ReactElement => {
       accounts: site.accounts._id,
       operatingunit: site.operatingunit._id,
       parent_organization_id: site.operatingunit.tenant_id,
-      tenant_id: site.operatingunit.tenant_id,
+      tenant_id: tenantId,
       county: site.county._id,
       postal_code: Number(site.postal_code),
       culture: site.culture._id,
@@ -255,7 +255,7 @@ const SiteSummary = (): React.ReactElement => {
   const handleEditUserSubmit = ({ editUser }: { editUser: IAddUserFormValues }) => {
     const userObj = formatSiteUserData(editUser);
     userObj.is_updated = true;
-    const data: ISiteUserPayLoad = { _id: siteId, user: userObj };
+    const data: ISiteUserPayLoad = { _id: siteId, user: userObj, tenant_id: tenantId };
     dispatch(
       updateSiteUserRequest({
         data,
@@ -277,7 +277,7 @@ const SiteSummary = (): React.ReactElement => {
   const handleAddSiteUserSubmit = ({ addUser }: { addUser: IAddUserFormValues }) => {
     const userObj = formatSiteUserData(addUser);
     userObj.is_added = true;
-    const data: ISiteUserPayLoad = { _id: siteId, user: userObj };
+    const data: ISiteUserPayLoad = { _id: siteId, user: userObj, tenant_id: tenantId };
     dispatch(
       createSiteUserRequest({
         data,

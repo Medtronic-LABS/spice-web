@@ -50,7 +50,7 @@ export interface ISuperAdminUser {
   gender: string;
   country_code: string;
   country?: string;
-  is_report_admin: string;
+  // is_report_admin: string;
 }
 
 export interface ICreateSuperAdminReq {
@@ -82,12 +82,12 @@ export interface ISuperAdminFormValues {
   country?: string;
   roles: { default: string[] };
   is_super_admin: boolean;
-  is_report_admin: string | boolean;
+  // is_report_admin: string | boolean;
 }
 
 export interface ICreateSuperAdmin extends Omit<ISuperAdminFormValues, 'timezone' | 'is_report_admin'> {
   timezone: string;
-  is_report_admin: boolean;
+  // is_report_admin: boolean;
 }
 
 export interface IDeleteSuperAdminPayload {

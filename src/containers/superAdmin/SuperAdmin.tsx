@@ -114,7 +114,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
   );
 
   const successCb = (data: ISuperAdminFormValues) => {
-    data.is_report_admin = data.is_report_admin ? APPCONSTANTS.YES : APPCONSTANTS.NO;
+    // data.is_report_admin = data.is_report_admin ? APPCONSTANTS.YES : APPCONSTANTS.NO;
     setAdminInitialValues(data);
   };
 
@@ -148,7 +148,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
    */
   const handleAdminSubmit = useCallback(
     (values: ISuperAdminFormValues) => {
-      values.is_report_admin = values.is_report_admin === APPCONSTANTS.YES;
+      // values.is_report_admin = values.is_report_admin === APPCONSTANTS.YES;
       dispatch(
         updateSuperAdmin({
           data: values,

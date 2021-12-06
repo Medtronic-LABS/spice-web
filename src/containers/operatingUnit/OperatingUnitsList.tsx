@@ -24,12 +24,12 @@ import OperatingUnitForm from '../../components/operatingUnitForm/OperatingUnitF
 import ModalForm from '../../components/modal/ModalForm';
 import { IAccountOption } from '../../store/account/types';
 import sessionStorageServices from '../../global/sessionStorageServices';
+import { countryIdSelector } from '../../store/user/selectors';
 
 interface IOperatingUnitFormValue {
   name: string;
   email: string;
   address: string;
-  county: string;
   manager_name: string;
   manager_phone_number: string;
   account?: IAccountOption;
@@ -47,6 +47,7 @@ const OperatingUnitsList = (): React.ReactElement => {
 
   const dispatch = useDispatch();
   const history = useHistory();
+  const countryId = useSelector(countryIdSelector);
   const operatingUnitsList = useSelector(operatingUnitListSelector);
   const loading = useSelector(operatingUnitLoadingSelector);
   const listCount = useSelector(operatingUnitListCountSelector);
@@ -127,7 +128,6 @@ const OperatingUnitsList = (): React.ReactElement => {
     name,
     address,
     accounts,
-    county,
     tenant_id,
     _id,
     email,
@@ -140,7 +140,7 @@ const OperatingUnitsList = (): React.ReactElement => {
           name,
           email,
           address,
-          county: county?._id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
+          country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
           accounts: accounts?._id,
           contact_manager_name,
           contact_mobile_number,
