@@ -5,7 +5,7 @@ import crypto from 'crypto';
 import * as userActions from './actions';
 import { IActionProps, GeneratorFunction } from '../../typings/global';
 import * as USERTYPES from './actionTypes';
-import { IFetchLoggedInUserRequest, IFetchUserByIdRequest, IGetUserByEmail, ILoginRequest, IUser } from './types';
+import { IFetchLoggedInUserRequest, IFetchUserByIdRequest, IFetchUserByEmail, ILoginRequest, IUser } from './types';
 import * as userService from '../../services/userAPI';
 import APPCONSTANTS from '../../constants/appConstants';
 import sessionStorageServices from '../../global/sessionStorageServices';
@@ -200,18 +200,22 @@ export function* fetchDefaultRoles() {
   }
 }
 
-export function* getUserByEmail({ email }: IGetUserByEmail): SagaIterator {
+export function* getUserByEmail({ email, successCb, failureCb }: IFetchUserByEmail): SagaIterator {
   try {
-    const response = yield call(userService.fetchUserByEmail as any, email);
-    yield put(userActions.fetchUserByEmailSuccess(response.data));
+    const { data } = yield call(userService.fetchUserByEmail, email);
+    successCb?.(data);
+    yield put(userActions.fetchUserByEmailSuccess());
   } catch (error) {
+    if (error instanceof Error) {
+      failureCb?.(error);
+    }
     yield put(userActions.fetchUserByEmailFail());
   }
 }
 
 function* fetchUserById(action: IFetchUserByIdRequest): SagaIterator {
   try {
-    const { data } = yield call(userService.fetchUserById as any, action.payload);
+    const { data } = yield call(userService.fetchUserById, action.payload);
     action.successCb?.(data);
     yield put(userActions.fetchUserByIdSuccess());
   } catch (e) {

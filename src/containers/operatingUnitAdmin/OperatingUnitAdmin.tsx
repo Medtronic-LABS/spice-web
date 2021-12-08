@@ -138,6 +138,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
   const handleAdminSubmit = useCallback(
     ({ users }: { users: IOpeatingUnitAdminFormvalue[] }) => {
       const admin: any = users[0];
+      admin.username = admin.email;
       dispatch(
         updateOperatingUnitAdminReq({
           payload: admin as IOpeatingUnitAdminFormvalue,

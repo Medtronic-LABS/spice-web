@@ -1,11 +1,11 @@
 import { NavLink } from 'react-router-dom';
 // import IconGlobal from '../../assets/images/icon-global.svg';
-// import IconAdmin from '../../assets/images/icon-admin.svg';
+import IconAdmin from '../../assets/images/icon-admin.svg';
 // import IconReport from '../../assets/images/icon-report.svg';
 // import IconDeactivated from '../../assets/images/icon-deactivated.svg';
 // import IconLegal from '../../assets/images/icon-legal.svg';
 // import IconProfile from '../../assets/images/icon-profile.svg';
-// import { PROTECTED_ROUTES } from '../../constants/route';
+import { PROTECTED_ROUTES } from '../../constants/route';
 import styles from './Header.module.scss';
 
 interface IUserMenuItem {
@@ -20,11 +20,11 @@ const SuperAdminRoutes: IUserMenuItem[] = [
   //   icon: IconGlobal,
   //   route: ''
   // },
-  // {
-  //   label: 'Super Admins',
-  //   icon: IconAdmin,
-  //   route: PROTECTED_ROUTES.superAdmin
-  // },
+  {
+    label: 'Super Admins',
+    icon: IconAdmin,
+    route: PROTECTED_ROUTES.superAdmin
+  }
   // {
   //   label: 'Reports',
   //   icon: IconReport,

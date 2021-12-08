@@ -15,14 +15,26 @@ import SiteAddUserIcon from '../../assets/images/avatar-o.svg';
 import { ISelectOption } from '../../components/formFields/SelectInput';
 import APPCONSTANTS from '../../constants/appConstants';
 import Loader from '../../components/loader/Loader';
+import UserForm from '../../components/userForm/UserForm';
 
-import CreateSiteUser, { IAddUserFormValues } from './CreateSiteUser';
 import SiteBasicDetailsForm from './SiteBasicDetailsForm';
 import { ISiteCountyList, ISiteCultureList, ISiteDropdownList, ISitePayload } from '../../store/site/types';
 import { createSiteRequest } from '../../store/site/actions';
 import { siteLoadingSelector } from '../../store/site/selectors';
 
 import styles from './CreateSite.module.scss';
+
+export interface IAddUserFormValues {
+  email: string;
+  first_name: string;
+  last_name: string;
+  country_code: string;
+  phone_number: string;
+  timezone: { _id: string; description: string };
+  gender: string;
+  address: string;
+  role_name: ISelectOption;
+}
 
 export interface ICreateSiteFormValues {
   site: {
@@ -163,7 +175,7 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
                       </div>
                       <div className='col-lg-6 col-12'>
                         <FormContainer label='Add User' icon={SiteAddUserIcon}>
-                          <CreateSiteUser form={formInstance} />
+                          <UserForm form={form} isShowRole={true} />
                         </FormContainer>
                       </div>
                     </div>

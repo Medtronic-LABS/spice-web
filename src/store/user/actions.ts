@@ -26,7 +26,10 @@ import {
   IRole,
   IFetchUserByIdRequest,
   IFetchUserByIdSuccess,
-  IFetchUserByIdFailure
+  IFetchUserByIdFailure,
+  IFetchUserByEmail,
+  IFetchUserByEmailSuccess,
+  IFetchUserByEmailFail
 } from './types';
 
 export const loginRequest = ({
@@ -194,17 +197,22 @@ export const fetchDefaultRoleFailure = () => ({
   type: USER_TYPES.FETCH_DEFAULT_ROLE_FAILURE
 });
 
-export const fetchUserByEmail = (email: string) => ({
+export const fetchUserByEmail = (
+  email: string,
+  successCb?: (data: IUser) => void,
+  failureCb?: (error: Error) => void
+): IFetchUserByEmail => ({
   type: USER_TYPES.FETCH_USER_BY_EMAIL,
-  email
+  email,
+  successCb,
+  failureCb
 });
 
-export const fetchUserByEmailSuccess = (user: IUser) => ({
-  type: USER_TYPES.FETCH_USER_BY_EMAIL_SUCCESS,
-  user
+export const fetchUserByEmailSuccess = (): IFetchUserByEmailSuccess => ({
+  type: USER_TYPES.FETCH_USER_BY_EMAIL_SUCCESS
 });
 
-export const fetchUserByEmailFail = () => ({
+export const fetchUserByEmailFail = (): IFetchUserByEmailFail => ({
   type: USER_TYPES.FETCH_USER_BY_EMAIL_FAIL
 });
 

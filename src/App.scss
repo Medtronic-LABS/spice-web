@@ -180,6 +180,10 @@ a,
   height: 0;
   display: none;
 }
+::-webkit-scrollbar:horizontal {
+  border-radius: 10px;
+  height: 5px;
+}
 
 .shake {
   animation: shake 0.5s;

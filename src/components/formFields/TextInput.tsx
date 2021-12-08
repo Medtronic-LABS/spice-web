@@ -29,7 +29,7 @@ const TextInput = ({
           <br />
         </>
       )}
-      <input {...props} />
+      <input {...props} autoComplete='off' />
       {showLoader && (
         <div className={styles.iconContainer}>
           <i className={styles.loader} />

@@ -1,7 +1,7 @@
 import { FormApi } from 'final-form';
 import { Field } from 'react-final-form';
 import { useSelector, useDispatch } from 'react-redux';
-import { useCallback, useEffect } from 'react';
+import { useEffect } from 'react';
 import { OnChange } from 'react-final-form-listeners';
 
 import TextInput from '../../components/formFields/TextInput';
@@ -35,7 +35,6 @@ import {
   fetchCultureDropdownRequest
 } from '../../store/site/actions';
 import { ISiteDropdownList } from '../../store/site/types';
-import { fetchUserByEmail } from '../../store/user/actions';
 import { useParams } from 'react-router-dom';
 import { accountSelector } from '../../store/account/selectors';
 import { fetchAccountDetailReq } from '../../store/account/actions';
@@ -79,7 +78,7 @@ const SiteBasicDetailsForm = ({
   const cultureListLoading = useSelector(cultureDropdownLoadingSelector);
 
   useEffect(() => {
-    if (!(accountId || ouId)) {
+    if (!(accountId || ouId) && !isEdit) {
       dispatch(fetchSiteAccountDropdownRequest({ tenantId }));
     }
     dispatch(fetchSiteCountyDropdownRequest());
@@ -90,14 +89,7 @@ const SiteBasicDetailsForm = ({
     return () => {
       dispatch(clearDropdownValues());
     };
-  }, [dispatch, tenantId, accountId, ouId]);
-
-  const validateUser = useCallback(
-    (event: React.FocusEvent<HTMLInputElement>) => {
-      dispatch(fetchUserByEmail(event.target.value));
-    },
-    [dispatch]
-  );
+  }, [dispatch, tenantId, accountId, ouId, isEdit]);
 
   // Logic for ou and account autoselecting when the route is createSiteByOu
   // route is createSiteByOu, if isEdit = false and the route contains ouId param
@@ -186,14 +178,13 @@ const SiteBasicDetailsForm = ({
         <Field
           name='site.email'
           type='text'
-          validate={composeValidators(required, validateEmail)}
+          validate={validateEmail}
           render={({ input, meta }) => (
             <TextInput
               {...input}
-              onBlur={validateUser}
+              required={false}
               label='Email ID'
               errorLabel='email ID'
-              disabled={isEdit}
               error={(meta.touched && meta.error) || undefined}
             />
           )}

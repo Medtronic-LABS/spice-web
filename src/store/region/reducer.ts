@@ -31,7 +31,9 @@ const regionReducer = (state = initialState, action: RegionActions): IRegionStat
         ...state,
         loading: false,
         loadingMore: false,
-        regions: action.payload.isLoadMore ? [...state.regions, ...action.payload.regions] : action.payload.regions,
+        regions: action.payload.isLoadMore
+          ? [...state.regions, ...(action.payload.regions || [])]
+          : action.payload.regions || [],
         total: action.payload.isLoadMore ? state.total : action.payload.total,
         error: null
       };

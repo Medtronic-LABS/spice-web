@@ -9,7 +9,6 @@ import {
   composeValidators,
   convertToCaptilize,
   required,
-  validateEmail,
   validateName,
   validateLastName,
   normalizePhone,
@@ -20,16 +19,11 @@ import ResetIcon from '../../assets/images/reset.svg';
 import Radio from '../formFields/Radio';
 import SelectInput from '../formFields/SelectInput';
 import { fetchTimezoneListRequest } from '../../store/user/actions';
-import {
-  timezoneListSelector,
-  loadingSelector,
-  existingUserSelector,
-  showLoaderSelector
-} from '../../store/user/selectors';
-
+import { timezoneListSelector, loadingSelector } from '../../store/user/selectors';
 import APPCONSTANTS from '../../constants/appConstants';
 import PlusIcon from '../../assets/images/plus_blue.svg';
 import { IAdminsFormValues } from '../../typings/global';
+import EmailField from '../formFields/EmailField';
 
 import styles from './UserForm.module.scss';
 
@@ -49,6 +43,7 @@ interface IUserFormProps {
   initialEditValue?: any;
   disableOptions?: boolean;
   isEdit?: boolean;
+  isShowRole?: boolean;
 }
 
 /**
@@ -56,7 +51,13 @@ interface IUserFormProps {
  * @param param0
  * @returns {React.ReactElement}
  */
-const UserForm = ({ form, initialEditValue, disableOptions = false, isEdit }: IUserFormProps): React.ReactElement => {
+const UserForm = ({
+  form,
+  initialEditValue,
+  disableOptions = false,
+  isEdit,
+  isShowRole = false
+}: IUserFormProps): React.ReactElement => {
   const formName = 'users';
   const dispatch = useDispatch();
   const initialValue = useMemo<Array<Partial<IAdminsFormValues>>>(
@@ -74,6 +75,8 @@ const UserForm = ({ form, initialEditValue, disableOptions = false, isEdit }: IU
     []
   );
 
+  const isFormInvalid = form?.getState()?.errors?.[formName]?.length;
+
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const initialEditData = useMemo<Array<Partial<any>>>(() => [initialEditValue], []);
 
@@ -87,21 +90,12 @@ const UserForm = ({ form, initialEditValue, disableOptions = false, isEdit }: IU
 
   const timezoneList = useSelector(timezoneListSelector);
   const isTmezoneListLoading = useSelector(loadingSelector);
-  const exisitngUser = useSelector(existingUserSelector);
-  const showLoader = useSelector(showLoaderSelector);
   useEffect(() => {
     if (!timezoneList.length) {
       dispatch(fetchTimezoneListRequest());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // const validateUser = useCallback(
-  //   (event: React.FocusEvent<HTMLInputElement>) => {
-  //     dispatch(fetchUserByEmail(event.target.value));
-  //   },
-  //   [dispatch]
-  // );
 
   return (
     <>
@@ -114,23 +108,7 @@ const UserForm = ({ form, initialEditValue, disableOptions = false, isEdit }: IU
               <span key={`form_${name}`}>
                 <div className='row gx-1dot25'>
                   <div className={`col-12 ${isFirstChild ? '' : 'mt-1dot5'}`}>
-                    <Field
-                      name={`${name}.email`}
-                      type='text'
-                      validate={composeValidators(required, validateEmail)}
-                      render={({ input, meta }) => (
-                        <TextInput
-                          {...input}
-                          // onBlur={validateUser}
-                          showLoader={showLoader}
-                          label='Email ID'
-                          disabled={isEdit || false}
-                          errorLabel='email ID'
-                          error={(meta.touched && meta.error) || undefined}
-                        />
-                      )}
-                    />
-                    {'_id' in exisitngUser && <div className={styles.emailError}>Email already exists</div>}
+                    <EmailField formName={formName} index={index} name={name} isEdit={isEdit} form={form} />
                   </div>
                   <div className='col-sm-6 col-12'>
                     <Field
@@ -214,6 +192,25 @@ const UserForm = ({ form, initialEditValue, disableOptions = false, isEdit }: IU
                       )}
                     />
                   </div>
+                  {isShowRole && (
+                    <div className='col-12'>
+                      <Field
+                        name={`${name}.role_name`}
+                        type='text'
+                        validate={required}
+                        render={({ input, meta }) => (
+                          <SelectInput
+                            {...(input as any)}
+                            label='Role'
+                            errorLabel='role'
+                            options={APPCONSTANTS.SITE_ROLES}
+                            disabled={isEdit}
+                            error={(meta.touched && meta.error) || undefined}
+                          />
+                        )}
+                      />
+                    </div>
+                  )}
                   <div className='col-12'>
                     <Field
                       name={`${name}.address`}
@@ -233,8 +230,10 @@ const UserForm = ({ form, initialEditValue, disableOptions = false, isEdit }: IU
                     <div className={`col-12 d-flex justify-content-between mt-dot5 ${isLastChild ? '' : 'mb-2'}`}>
                       {isLastChild && (
                         <div
-                          className='theme-text lh-1dot25 pointer d-flex align-items-center'
-                          onClick={() => fields.push({ ...initialValue[0] })}
+                          className={`theme-text lh-1dot25 pointer d-flex align-items-center ${
+                            isFormInvalid ? 'not-allowed' : ''
+                          }`}
+                          onClick={isFormInvalid ? undefined : () => fields.push({ ...initialValue[0] })}
                         >
                           <img className='me-dot5' src={PlusIcon} alt='' />
                           Add Another Admin

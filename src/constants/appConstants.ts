@@ -204,7 +204,10 @@ const APPCONSTANTS = {
   LABTEST_DELETE_SUCCESS: 'Lab test deleted successfully.',
   LABTEST_DELETE_FAIL: 'Unable to delete the lab test. Please try after sometime.',
   LABTEST_DELETE_TITLE: 'Delete Lab test',
-  LABTEST_DELETE_CONFIRMATION: 'Are you sure want to delete the lab test?'
+  LABTEST_DELETE_CONFIRMATION: 'Are you sure want to delete the lab test?',
+  EMAIL_ALREADY_EXISTS_ERR_MSG: 'Email ID already exists',
+  // tslint:disable-next-line: quotemark
+  EMAIL_DUPLICATION_ERR_MSG: "Multiple users can't have same"
 };
 
 export default APPCONSTANTS;

@@ -1,5 +1,5 @@
 import { ISelectOption } from '../../components/formFields/SelectInput';
-import { IAddUserFormValues } from '../../containers/createSite/CreateSiteUser';
+import { IAddUserFormValues } from '../../containers/createSite/CreateSite';
 import * as ACTION_TYPES from './actionTypes';
 
 export interface ISite {
@@ -365,6 +365,7 @@ export interface ISiteUserList {
 
 export interface IEditUserFormValues extends IAddUserFormValues {
   site_id: string;
+  tenant_id: string;
 }
 
 export interface IFetchSiteUserListSuccessPayload {

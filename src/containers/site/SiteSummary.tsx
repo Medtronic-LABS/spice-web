@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
+import arrayMutators from 'final-form-arrays';
 
 import Loader from '../../components/loader/Loader';
 import ERRORS from '../../constants/error';
@@ -21,10 +22,10 @@ import {
 } from '../../store/site/actions';
 import { siteLoadingSelector, siteSelector } from '../../store/site/selectors';
 
-import SiteUserForm from '../createSite/SiteUserForm';
+import UserForm from '../../components/userForm/UserForm';
 import SiteBasicDetailsForm from '../createSite/SiteBasicDetailsForm';
-import { ICreateSiteFormValues } from '../createSite/CreateSite';
-import { IAddUserFormValues } from '../createSite/CreateSiteUser';
+import { ICreateSiteFormValues, IAddUserFormValues } from '../createSite/CreateSite';
+import { FormApi } from 'final-form';
 
 interface IMatchParams {
   siteId: string;
@@ -67,6 +68,9 @@ const SiteSummary = (): React.ReactElement => {
     rowsPerPage: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
     searchTerm: ''
   });
+  const [showSiteUserModal, setSiteUserModal] = useState(false);
+  const [isSiteUserEdit, setIsSiteUserEdit] = useState(false);
+  const siteUserForEdit = useRef<{ users: ISiteUser[] }>({ users: [] });
 
   const lableData = useMemo(
     () => [
@@ -238,22 +242,18 @@ const SiteSummary = (): React.ReactElement => {
     closeSiteEditModal();
   };
 
-  const [showSiteUserModal, setSiteUserModal] = useState(false);
-  const [isSiteUserEdit, setIsSiteUserEdit] = useState(false);
-  const siteUserForEdit = useRef<{ editUser: ISiteUser | undefined }>();
-
   const handleEditSiteUserClick = useCallback(
     (user: ISiteUser) => {
       setIsSiteUserEdit(true);
       const [roleObj] = APPCONSTANTS.SITE_ROLES.filter((data) => user.role_name === data.value);
-      siteUserForEdit.current = { editUser: { ...user, role_name: roleObj } };
+      siteUserForEdit.current = { users: [{ ...user, role_name: roleObj }] };
       setSiteUserModal(true);
     },
     [siteUserForEdit]
   );
 
-  const handleEditUserSubmit = ({ editUser }: { editUser: IAddUserFormValues }) => {
-    const userObj = formatSiteUserData(editUser);
+  const handleEditUserSubmit = ({ users }: { users: IAddUserFormValues[] }) => {
+    const userObj = formatSiteUserData(users[0]);
     userObj.is_updated = true;
     const data: ISiteUserPayLoad = { _id: siteId, user: userObj, tenant_id: tenantId };
     dispatch(
@@ -270,12 +270,12 @@ const SiteSummary = (): React.ReactElement => {
 
   const handleAddSiteUserClick = useCallback(() => {
     setIsSiteUserEdit(false);
-    siteUserForEdit.current = { editUser: undefined };
+    siteUserForEdit.current = { users: [] };
     setSiteUserModal(true);
   }, [siteUserForEdit]);
 
-  const handleAddSiteUserSubmit = ({ addUser }: { addUser: IAddUserFormValues }) => {
-    const userObj = formatSiteUserData(addUser);
+  const handleAddSiteUserSubmit = ({ users }: { users: IAddUserFormValues[] }) => {
+    const userObj = formatSiteUserData(users[0]);
     userObj.is_added = true;
     const data: ISiteUserPayLoad = { _id: siteId, user: userObj, tenant_id: tenantId };
     dispatch(
@@ -344,6 +344,18 @@ const SiteSummary = (): React.ReactElement => {
     }
   };
 
+  const siteUserFormRederer = (form?: FormApi<any>) => {
+    return (
+      <UserForm
+        form={form as FormApi<any>}
+        initialEditValue={siteUserForEdit.current.users[0]}
+        disableOptions={true}
+        isEdit={isSiteUserEdit}
+        isShowRole={true}
+      />
+    );
+  };
+
   return (
     <div className='row g-dot625'>
       <div className='col-12'>
@@ -407,7 +419,7 @@ const SiteSummary = (): React.ReactElement => {
       </div>
       <ModalForm
         show={editSiteDetailsModal.isOpen}
-        title={`Edit Site Details`}
+        title='Edit Site Details'
         cancelText='Cancel'
         submitText='Submit'
         handleCancel={closeSiteEditModal}
@@ -423,9 +435,9 @@ const SiteSummary = (): React.ReactElement => {
         handleCancel={() => setSiteUserModal(false)}
         handleFormSubmit={isSiteUserEdit ? handleEditUserSubmit : handleAddSiteUserSubmit}
         initialValues={siteUserForEdit.current}
-      >
-        <SiteUserForm isFirstChild={true} isEdit={isSiteUserEdit} name={isSiteUserEdit ? 'editUser' : 'addUser'} />
-      </ModalForm>
+        render={siteUserFormRederer}
+        mutators={{ ...arrayMutators }}
+      />
     </div>
   );
 };

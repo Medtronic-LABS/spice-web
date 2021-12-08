@@ -13,7 +13,6 @@ const getRole = (state: AppState) => state.user.user.role;
 const getTimezoneList = (state: AppState) => state.user.timezoneList;
 const getLoading = (state: AppState) => state.user.loading;
 const getInitializing = (state: AppState) => state.user.initializing;
-const getExistingUser = (state: AppState) => state.user.existingUser;
 const getShowLoader = (state: AppState) => state.user.showLoader;
 const getCountryId = (state: AppState) => state.user.user.countryId;
 
@@ -38,8 +37,6 @@ export const loadingSelector = createSelector(getLoading, (loading) => loading);
 export const initializingSelector = createSelector(getInitializing, (initializing) => initializing);
 
 export const roleSelector = createSelector(getRole, (role) => role);
-
-export const existingUserSelector = createSelector(getExistingUser, (user) => user);
 
 export const showLoaderSelector = createSelector(getShowLoader, (loading) => loading);
 

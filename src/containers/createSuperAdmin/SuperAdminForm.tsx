@@ -10,7 +10,6 @@ import {
   convertToCaptilize,
   normalizePhone,
   required,
-  validateEmail,
   validateLastName,
   validateMobile,
   validateName
@@ -23,6 +22,7 @@ import SelectInput from '../../components/formFields/SelectInput';
 import { timezoneListSelector } from '../../store/user/selectors';
 import { ISuperAdminFormValues } from '../../store/superAdmin/types';
 import CustomTooltip from '../../components/tooltip';
+import EmailField from '../../components/formFields/EmailField';
 
 import styles from './CreateSuperAdmin.module.scss';
 
@@ -73,19 +73,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                 <div className='pe-1dot5 position-relative '>
                   <div className={`row gx-1dot25 ${isLastChild ? '' : styles.borderBottom}`}>
                     <div className={`col-12  col-lg-6 col-md-12 ${isFirstChild ? '' : 'mt-1dot5'}`}>
-                      <Field
-                        name={`${name}.email`}
-                        type='text'
-                        validate={composeValidators(required, validateEmail)}
-                        render={({ input, meta }) => (
-                          <TextInput
-                            {...input}
-                            label='Email ID'
-                            errorLabel='email ID'
-                            error={(meta.touched && meta.error) || undefined}
-                          />
-                        )}
-                      />
+                      <EmailField isEdit={false} name={name} formName={formName} index={index} form={form} />
                     </div>
                     <div className={`col-12 col-lg-3 col-md-6 ${isFirstChild ? '' : 'mt-1dot5'}`}>
                       <Field

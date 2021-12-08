@@ -1,6 +1,8 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RouteComponentProps } from 'react-router-dom';
+import arrayMutators from 'final-form-arrays';
+import { FormApi } from 'final-form';
 
 import ERRORS from '../../constants/error';
 import DetailCard from '../../components/detailCard/DetailCard';
@@ -12,7 +14,7 @@ import { deleteSiteUserRequest, fetchSiteUserListRequest } from '../../store/sit
 import { siteListTotalSelector, siteUserListSelector } from '../../store/site/selectors';
 import APPCONSTANTS from '../../constants/appConstants';
 import ModalForm from '../../components/modal/ModalForm';
-import SiteUserForm from '../createSite/SiteUserForm';
+import UserForm from '../../components/userForm/UserForm';
 import { ISiteEditUser, ISiteUserPayLoad } from '../../store/site/types';
 import { updateSiteUserRequest } from '../../store/site/actions';
 import { siteLoadingSelector } from '../../store/site/selectors';
@@ -33,7 +35,7 @@ const UserList = (props: IMatchProps): React.ReactElement => {
     searchTerm: ''
   });
   const [isOpenUserModal, setIsOpenUserModal] = useState(false);
-  const [userInitialValues, setUserInitialValues] = useState({ user: {} as ISiteEditUser });
+  const siteUserForEdit = useRef<{ users: ISiteEditUser[] }>({ users: [] });
 
   const dispatch = useDispatch();
 
@@ -119,8 +121,8 @@ const UserList = (props: IMatchProps): React.ReactElement => {
           payload: { _id: value._id, tenant_id: value.tenant_id, is_role_required: true },
           successCb: (user: IUserDetail) => {
             const [roleObj] = APPCONSTANTS.SITE_ROLES.filter((role) => user.role_name === role.value);
-            const editData = { user: { ...user, role_name: roleObj, site_id: value.model_org_id } };
-            setUserInitialValues(editData);
+            const editData = [{ ...user, role_name: roleObj, site_id: value.model_org_id }];
+            siteUserForEdit.current = { users: editData };
             setIsOpenUserModal(true);
           },
           failureCb: () => {
@@ -145,17 +147,17 @@ const UserList = (props: IMatchProps): React.ReactElement => {
    */
   const handleCancelClick = () => {
     setIsOpenUserModal(false);
-    setUserInitialValues({ user: {} as ISiteEditUser });
+    siteUserForEdit.current = { users: [] };
   };
 
   /**
    * Handler for edit site user form submit.
    */
   const handleEditSubmit = useCallback(
-    ({ user }: { user: IEditUserFormValues }) => {
-      const userObj = formatSiteUserData(user);
+    ({ users }: { users: IEditUserFormValues[] }) => {
+      const userObj = formatSiteUserData(users[0]);
       userObj.is_updated = true;
-      const data: ISiteUserPayLoad = { _id: user.site_id, user: userObj } as any;
+      const data: ISiteUserPayLoad = { _id: users[0].site_id, user: userObj, tenant_id: users[0].tenant_id } as any;
 
       dispatch(
         updateSiteUserRequest({
@@ -194,6 +196,18 @@ const UserList = (props: IMatchProps): React.ReactElement => {
   };
 
   const formatName = (userList: ISiteUserList) => `${userList.first_name} ${userList.last_name}`;
+
+  const siteUserFormRederer = (form?: FormApi<any>) => {
+    return (
+      <UserForm
+        form={form as FormApi<any>}
+        initialEditValue={siteUserForEdit.current.users[0]}
+        disableOptions={true}
+        isEdit={true}
+        isShowRole={true}
+      />
+    );
+  };
 
   return (
     <>
@@ -242,10 +256,10 @@ const UserList = (props: IMatchProps): React.ReactElement => {
           submitText='Submit'
           handleCancel={handleCancelClick}
           handleFormSubmit={handleEditSubmit}
-          initialValues={userInitialValues}
-        >
-          <SiteUserForm isFirstChild={true} isEdit={true} name='user' />
-        </ModalForm>
+          initialValues={siteUserForEdit.current}
+          render={siteUserFormRederer}
+          mutators={{ ...arrayMutators }}
+        />
       </div>
     </>
   );

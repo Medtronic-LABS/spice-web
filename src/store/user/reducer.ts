@@ -30,8 +30,7 @@ const initialStateGetter: () => IUserState = () => ({
   email: '',
   timezoneList: [],
   errorMessage: '',
-  showLoader: false,
-  existingUser: {} as IUser
+  showLoader: false
 });
 
 const userReducer = (state = initialStateGetter(), action: UserActions): IUserState => {
@@ -151,11 +150,6 @@ const userReducer = (state = initialStateGetter(), action: UserActions): IUserSt
         showLoader: true
       };
     case USERTYPES.FETCH_USER_BY_EMAIL_SUCCESS:
-      return {
-        ...state,
-        showLoader: false,
-        existingUser: action.user
-      };
     case USERTYPES.FETCH_USER_BY_EMAIL_FAIL:
       return {
         ...state,
