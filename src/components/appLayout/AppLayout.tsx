@@ -35,7 +35,6 @@ const routesWithSideMenu = [
   PROTECTED_ROUTES.userByRegion,
   PROTECTED_ROUTES.userByAccount,
   PROTECTED_ROUTES.userByOu,
-  PROTECTED_ROUTES.userBySite,
 
   PROTECTED_ROUTES.regionSummary,
   PROTECTED_ROUTES.accountSummary,

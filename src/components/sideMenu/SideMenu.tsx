@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { matchPath, NavLink, useLocation } from 'react-router-dom';
+
 import APPCONSTANTS from '../../constants/appConstants';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import sessionStorageServices from '../../global/sessionStorageServices';
+import { roleSelector } from '../../store/user/selectors';
 
 import styles from './SideMenu.module.scss';
 
@@ -127,6 +130,8 @@ const superAdminRoutes = [
 const SideMenu = ({ className }: ISideMenuProps) => {
   const { pathname } = useLocation();
 
+  const role = useSelector(roleSelector);
+
   // sidemenu collapse state handling
   const [isCollapsed, setIsCollapsed] = useState(
     sessionStorageServices.getItem(APPCONSTANTS.IS_SIDEMENU_COLLAPSED) !== 'false'
@@ -182,7 +187,7 @@ const SideMenu = ({ className }: ISideMenuProps) => {
     let choosenRoutes: ISideMenuItem[] = [];
     const pathParams: Array<[string, string]> = [];
     if (regionId && regionTenantId) {
-      choosenRoutes = [...regionRoutes];
+      choosenRoutes = [...(role === APPCONSTANTS.ROLES.REGION_ADMIN ? regionRoutes.slice(0, 4) : regionRoutes)];
       pathParams.push([':regionId', regionId], [':tenantId', regionTenantId]);
     }
     if (accountId && accountTenantId) {
@@ -221,7 +226,8 @@ const SideMenu = ({ className }: ISideMenuProps) => {
     siteTenantId,
     ouId,
     ouTenantId,
-    isSuperAdminDirectRoute
+    isSuperAdminDirectRoute,
+    role
   ]);
 
   return (

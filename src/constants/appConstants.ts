@@ -17,19 +17,19 @@ const APPCONSTANTS = {
   INITIAL_PAGE: 1,
   ROWS_PER_PAGE_OF_TABLE: 10,
   ROLES: {
-    SUPER_USER: { role: 'superuser', label: 'Super User' },
-    SUPER_ADMIN: { role: 'SUPER_ADMIN', label: 'Super Admin' },
-    REGION_ADMIN: { role: 'REGION_ADMIN', label: 'Region Admin' },
-    ACCOUNT_ADMIN: { role: 'ACCOUNT_ADMIN', label: 'Account Admin' },
-    OPERATING_UNIT_ADMIN: { role: 'OPERATING_UNIT_ADMIN', label: 'OU Admin' },
-    HEALTH_COACH: { role: 'HEALTH_COACH', label: 'Health Coach' },
-    HEALTH_SCREENER: { role: 'HEALTH_SCREENER', label: 'Health Screener' },
-    HRIO: { role: 'HRIO', label: 'HRIO' },
-    LAB_TECHNICIAN: { role: 'LAB_TECHNICIAN', label: 'Lab Technician' },
-    NUTRITIONIST: { role: 'NUTRITIONIST', label: 'Nutritionist' },
-    PHARMACIST: { role: 'PHARMACIST', label: 'Pharmacist' },
-    PROVIDER: { role: 'PROVIDER', label: 'Provider' },
-    REPORT_ADMIN: { role: 'REPORT_ADMIN', label: 'Report Admin' }
+    SUPER_USER: 'superuser',
+    SUPER_ADMIN: 'SUPER_ADMIN',
+    REGION_ADMIN: 'REGION_ADMIN',
+    ACCOUNT_ADMIN: 'ACCOUNT_ADMIN',
+    OPERATING_UNIT_ADMIN: 'OPERATING_UNIT_ADMIN',
+    HEALTH_COACH: 'HEALTH_COACH',
+    HEALTH_SCREENER: 'HEALTH_SCREENER',
+    HRIO: 'HRIO',
+    LAB_TECHNICIAN: 'LAB_TECHNICIAN',
+    NUTRITIONIST: 'NUTRITIONIST',
+    PHARMACIST: 'PHARMACIST',
+    PROVIDER: 'PROVIDER',
+    REPORT_ADMIN: 'REPORT_ADMIN'
   },
   IS_SIDEMENU_COLLAPSED: 'isSmCollapsed',
   REGIONS_PER_PAGE: 10,
@@ -208,6 +208,22 @@ const APPCONSTANTS = {
   EMAIL_ALREADY_EXISTS_ERR_MSG: 'Email ID already exists',
   // tslint:disable-next-line: quotemark
   EMAIL_DUPLICATION_ERR_MSG: "Multiple users can't have same"
+};
+
+export const ROLE_LABELS = {
+  [APPCONSTANTS.ROLES.SUPER_USER]: 'Super User',
+  [APPCONSTANTS.ROLES.SUPER_ADMIN]: 'Super Admin',
+  [APPCONSTANTS.ROLES.REGION_ADMIN]: 'Region Admin',
+  [APPCONSTANTS.ROLES.ACCOUNT_ADMIN]: 'Account Admin',
+  [APPCONSTANTS.ROLES.OPERATING_UNIT_ADMIN]: 'OU Admin',
+  [APPCONSTANTS.ROLES.HEALTH_COACH]: 'Health Coach',
+  [APPCONSTANTS.ROLES.HEALTH_SCREENER]: 'Health Screener',
+  [APPCONSTANTS.ROLES.HRIO]: 'HRIO',
+  [APPCONSTANTS.ROLES.LAB_TECHNICIAN]: 'Lab Technician',
+  [APPCONSTANTS.ROLES.NUTRITIONIST]: 'Nutritionist',
+  [APPCONSTANTS.ROLES.PHARMACIST]: 'Pharmacist',
+  [APPCONSTANTS.ROLES.PROVIDER]: 'Provider',
+  [APPCONSTANTS.ROLES.REPORT_ADMIN]: 'Report Admin'
 };
 
 export default APPCONSTANTS;

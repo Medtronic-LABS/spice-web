@@ -95,11 +95,8 @@ const SiteBasicDetailsForm = ({
   // route is createSiteByOu, if isEdit = false and the route contains ouId param
   const role = useSelector(roleSelector);
   const { ROLES } = APPCONSTANTS;
-  const showAccountField =
-    ROLES.SUPER_ADMIN.role === role.role ||
-    ROLES.SUPER_USER.role === role.role ||
-    ROLES.REGION_ADMIN.role === role.role;
-  const showOuField = showAccountField || ROLES.ACCOUNT_ADMIN.role === role.role;
+  const showAccountField = ROLES.SUPER_ADMIN === role || ROLES.SUPER_USER === role || ROLES.REGION_ADMIN === role;
+  const showOuField = showAccountField || ROLES.ACCOUNT_ADMIN === role;
   const operatingUnit = useSelector(getOperatingUnitDetailSelector);
   const operatingUnitLoading = useSelector(operatingUnitLoadingSelector);
   useEffect(() => {

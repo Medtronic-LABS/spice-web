@@ -7,6 +7,7 @@ import AppLogo from '../../assets/images/app-logo.png';
 import LogoutIcon from '../../assets/images/power-switch.svg';
 import CaretDownIcon from '../../assets/images/caret-down-grey.svg';
 import UserMenu from './UserMenu';
+import { ROLE_LABELS } from '../../constants/appConstants';
 
 import styles from './Header.module.scss';
 
@@ -14,7 +15,7 @@ export default function Header() {
   const dispatch = useDispatch();
   const firstName: string = useSelector(firstNameSelector) || '';
   const lastName: string = useSelector(lastNameSelector) || '';
-  const { label: roleLabel } = useSelector(roleSelector);
+  const role = useSelector(roleSelector);
   return (
     <div>
       <nav
@@ -38,7 +39,7 @@ export default function Header() {
               <div className='primary-title lh-1dot375 text-capitalize'>
                 {firstName || lastName ? `${firstName} ${lastName}` : 'Settings'}
               </div>
-              <div className='subtle-small-text'>{roleLabel}</div>
+              <div className='subtle-small-text'>{ROLE_LABELS[role]}</div>
             </div>
             <img src={CaretDownIcon} alt='' className='ms-dot625' />
           </div>
@@ -46,7 +47,7 @@ export default function Header() {
             className={`dropdown-menu dropdown-menu-end highlight-small-text pt-0 ${styles.navbarDropdown}`}
             aria-labelledby='navbarScrollingDropdown'
           >
-            <UserMenu />
+            <UserMenu role={role} />
             <li>
               <div
                 className={`dropdown-item pointer d-flex align-items-center ${styles.navbarDropdownItem}`}

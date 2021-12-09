@@ -53,10 +53,7 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
   const accountLoading = useSelector(accountsLoadingSelector);
   const role = useSelector(roleSelector);
   const { ROLES } = APPCONSTANTS;
-  const showAccountField =
-    ROLES.SUPER_ADMIN.role === role.role ||
-    ROLES.SUPER_USER.role === role.role ||
-    ROLES.REGION_ADMIN.role === role.role;
+  const showAccountField = ROLES.SUPER_ADMIN === role || ROLES.SUPER_USER === role || ROLES.REGION_ADMIN === role;
   useEffect(() => {
     if (showAccountField && !isEdit && accountId && account?._id !== accountId) {
       dispatch(

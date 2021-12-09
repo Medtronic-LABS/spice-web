@@ -7,7 +7,7 @@ import Loader from '../../components/loader/Loader';
 import ERRORS from '../../constants/error';
 import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
-import APPCONSTANTS from '../../constants/appConstants';
+import APPCONSTANTS, { ROLE_LABELS } from '../../constants/appConstants';
 import toastCenter from '../../utils/toastCenter';
 import ModalForm from '../../components/modal/ModalForm';
 
@@ -339,8 +339,8 @@ const SiteSummary = (): React.ReactElement => {
 
   const formatRole = (user: ISiteUser) => {
     if (user.role_name) {
-      const role = user.role_name as keyof typeof APPCONSTANTS.ROLES;
-      return APPCONSTANTS.ROLES[role]?.label || user.role_name;
+      const role = user.role_name as keyof typeof ROLE_LABELS;
+      return ROLE_LABELS[role] || user.role_name;
     }
   };
 

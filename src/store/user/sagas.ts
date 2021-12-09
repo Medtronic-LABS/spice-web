@@ -39,7 +39,7 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
     } = yield call(userService.fetchLoggedInUser);
     const { data: roles } = yield call(userService.fetchUserRoles, userId);
     const filteredRoles: roleType[] | undefined =
-      roles?.length && Object.values(APPCONSTANTS.ROLES).filter(({ role }) => role === roles[0]);
+      roles?.length && Object.values(APPCONSTANTS.ROLES).filter((role) => role === roles[0]);
     if (!filteredRoles?.length) {
       sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
       throw new Error(APPCONSTANTS.LOGIN_GENERAL_ERROR);
@@ -170,7 +170,7 @@ export function* fetchLoggedInUser(action: IFetchLoggedInUserRequest): Generator
     } = yield call(userService.fetchLoggedInUser);
     const { data: roles } = yield call(userService.fetchUserRoles, userId);
     const filteredRoles: roleType[] | undefined =
-      roles?.length && Object.values(APPCONSTANTS.ROLES).filter(({ role }) => role === roles[0]);
+      roles?.length && Object.values(APPCONSTANTS.ROLES).filter((role) => role === roles[0]);
     if (!filteredRoles?.length) {
       sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
       throw new Error(APPCONSTANTS.LOGIN_GENERAL_ERROR);

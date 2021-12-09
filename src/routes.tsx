@@ -51,211 +51,193 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.regionDashboard,
       exact: true,
       component: Region,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.createRegion,
       exact: true,
       component: CreateRegion,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.regionSummary,
       exact: true,
       component: RegionDetail,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.siteSummary,
       exact: true,
       component: SiteSummary,
-      authorisedRoles: [
-        SUPER_USER.role,
-        SUPER_ADMIN.role,
-        REGION_ADMIN.role,
-        ACCOUNT_ADMIN.role,
-        OPERATING_UNIT_ADMIN.role
-      ]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN, OPERATING_UNIT_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.medicationByRegion,
       exact: true,
       component: MedicationList,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.ouDashboard,
       exact: true,
       component: OperatingUnitDashboard,
-      authorisedRoles: [ACCOUNT_ADMIN.role]
+      authorisedRoles: [ACCOUNT_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.accountByRegion,
       exact: true,
       component: AccountList,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.createMedication,
       exact: true,
       component: AddMedication,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.createAccountByRegion,
       exact: true,
       component: CreateAccount,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.createSuperAdmin,
       exact: true,
       component: CreateSuperAdmin,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.createSiteByRegion,
       exact: true,
       component: CreateSite,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.createSiteByOU,
       exact: true,
       component: CreateSite,
-      authorisedRoles: [
-        SUPER_USER.role,
-        SUPER_ADMIN.role,
-        REGION_ADMIN.role,
-        ACCOUNT_ADMIN.role,
-        OPERATING_UNIT_ADMIN.role
-      ]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN, OPERATING_UNIT_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.createSiteByAccount,
       exact: true,
       component: CreateSite,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role, ACCOUNT_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.siteByRegion,
       exact: true,
       component: SiteList,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.siteByAccount,
       exact: true,
       component: SiteList,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role, ACCOUNT_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.siteByOu,
       exact: true,
       component: SiteList,
-      authorisedRoles: [
-        SUPER_USER.role,
-        SUPER_ADMIN.role,
-        REGION_ADMIN.role,
-        ACCOUNT_ADMIN.role,
-        OPERATING_UNIT_ADMIN.role
-      ]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN, OPERATING_UNIT_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.superAdmin,
       exact: true,
       component: SuperAdmin,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.ouSummary,
       exact: true,
       component: OperatingUnitSummary,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role, ACCOUNT_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.ouAdminByRegion,
       exact: true,
       component: OperatingUnitAdmin,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.ouAdminByAccount,
       exact: true,
       component: OperatingUnitAdmin,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.accountSummary,
       exact: true,
       component: AccountSummary,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.createOuByRegion,
       exact: true,
       component: CreateOperatingUnit,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.createOuByAccount,
       exact: true,
       component: CreateOperatingUnit,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role, ACCOUNT_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.accountDashboard,
       exact: true,
       component: AccountDashboard,
-      authorisedRoles: [REGION_ADMIN.role]
+      authorisedRoles: [REGION_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.ouByRegion,
       exact: true,
       component: OperatingUnitsList,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.ouByAccount,
       exact: true,
       component: OperatingUnitsList,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role, ACCOUNT_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.accountAdminByRegion,
       exact: true,
       component: AccountAdminList,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.labTestByRegion,
       exact: true,
       component: LabTestList,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.userByRegion,
       exact: true,
       component: SiteUserList,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.userByAccount,
       exact: true,
       component: SiteUserList,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.userByOu,
       exact: true,
       component: SiteUserList,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role, ACCOUNT_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.addLabTest,
       exact: true,
       component: AddLabTest,
-      authorisedRoles: [SUPER_USER.role, SUPER_ADMIN.role, REGION_ADMIN.role]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     }
   ];
 })();
@@ -280,7 +262,7 @@ const publicRoutes = [
 
 export const AppRoutes = () => {
   const isLoggedIn = useSelector(getIsLoggedInSelector);
-  const { role } = useSelector(roleSelector);
+  const role = useSelector(roleSelector);
   return isLoggedIn ? (
     <AppLayout>
       <Switch>

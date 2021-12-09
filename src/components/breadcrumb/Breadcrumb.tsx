@@ -31,7 +31,7 @@ const Breadcrumb = ({ custom }: { custom?: ICustomBreadcrumb[] }): React.ReactEl
   const account = useSelector(accountSelector);
   const operatingUnit = useSelector(getOperatingUnitDetailSelector);
   const site = useSelector(siteSelector);
-  const { role } = useSelector(roleSelector);
+  const role = useSelector(roleSelector);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const customBreadcrumb = custom?.length ? custom : [];
 

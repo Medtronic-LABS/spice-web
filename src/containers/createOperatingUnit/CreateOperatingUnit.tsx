@@ -145,9 +145,9 @@ class CreateOperatingUnit extends React.Component<Props> {
     } else if (
       accountId &&
       tenantId &&
-      (role.role === APPCONSTANTS.ROLES.REGION_ADMIN.role ||
-        role.role === APPCONSTANTS.ROLES.SUPER_ADMIN.role ||
-        role.role === APPCONSTANTS.ROLES.SUPER_USER.role)
+      (role === APPCONSTANTS.ROLES.REGION_ADMIN ||
+        role === APPCONSTANTS.ROLES.SUPER_ADMIN ||
+        role === APPCONSTANTS.ROLES.SUPER_USER)
     ) {
       redirectTo = PROTECTED_ROUTES.ouByAccount.replace(':accountId', accountId).replace(':tenantId', tenantId);
     } else {

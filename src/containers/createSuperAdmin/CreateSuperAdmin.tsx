@@ -123,10 +123,8 @@ class CreateSuperAdmin extends React.Component<Props> {
    */
   private onSubmit = ({ superAdmins }: { superAdmins: ISuperAdminFormValues[] }) => {
     const { roles } = this.props;
-    const superAdminRole = roles.filter((role: { name: string }) => role.name === APPCONSTANTS.ROLES.SUPER_ADMIN.role);
-    const reportAdminRole = roles.filter(
-      (role: { name: string }) => role.name === APPCONSTANTS.ROLES.REPORT_ADMIN.role
-    );
+    const superAdminRole = roles.filter((role: { name: string }) => role.name === APPCONSTANTS.ROLES.SUPER_ADMIN);
+    const reportAdminRole = roles.filter((role: { name: string }) => role.name === APPCONSTANTS.ROLES.REPORT_ADMIN);
     const data: ICreateSuperAdmin[] = superAdmins.map(
       (superAdmin) =>
         ({

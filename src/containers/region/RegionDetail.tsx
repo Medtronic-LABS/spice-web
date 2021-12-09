@@ -28,7 +28,7 @@ import Modal from '../../components/modal/ModalForm';
 import { AppState } from '../../store/rootReducer';
 import RegionForm from '../createRegion/RegionForm';
 import EditRegionAdminForm from './EditRegionAdminForm';
-import { ITimezone } from '../../store/user/types';
+import { ITimezone, roleType } from '../../store/user/types';
 import { Field } from 'react-final-form';
 import { composeValidators, required } from '../../utils/validation';
 import SelectInput from '../../components/formFields/SelectInput';
@@ -89,6 +89,7 @@ interface IStateProps {
   loading: boolean;
   detail: IRegionDetail;
   timezoneList: ITimezone[];
+  role: roleType;
 }
 
 interface IRegionDetailState {
@@ -122,14 +123,15 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
   }
 
   public render() {
-    const { loading, timezoneList, detail } = this.props;
+    const { loading, timezoneList, detail, role } = this.props;
     const { isOpenAdminModal, adminInitialValues, isOpenRegionModal, isAdd, isOpenDeactivateModal } = this.state;
+    const isReadOnly = role !== APPCONSTANTS.ROLES.SUPER_ADMIN && role !== APPCONSTANTS.ROLES.SUPER_USER;
     return (
       <div className='row g-dot625'>
         {loading && <Loader />}
         <div className='col-12'>
           <DetailCard
-            buttonLabel='Edit Region Details'
+            buttonLabel={isReadOnly ? undefined : 'Edit Region Details'}
             isEdit={true}
             header='Region Summary'
             onButtonClick={this.openRegionEditModal}
@@ -146,7 +148,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
         </div>
         <div className='col-12'>
           <DetailCard
-            buttonLabel='Add Region Admin'
+            buttonLabel={isReadOnly ? undefined : 'Add Region Admin'}
             header='Region Admins'
             isSearch={true}
             onSearch={this.handleSearch}
@@ -177,8 +179,8 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
                   cellFormatter: this.formatPhone
                 }
               ]}
-              isEdit={true}
-              isDelete={true}
+              isEdit={!isReadOnly}
+              isDelete={!isReadOnly}
               onRowEdit={this.openEditModal}
               onDeleteClick={this.handleAdminDeleteClick}
               confirmationTitle={APPCONSTANTS.REGION_ADMIN_DELETE_CONFIRMATION}
@@ -270,7 +272,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
     } = this.props;
     return [
       { label: 'Name', value: name },
-      { label: 'Country Code', value: `+${country_code}` },
+      { label: 'Country Code', value: country_code && `+${country_code}` },
       { label: 'Region Email ID', value: email },
       { label: 'Region Phone Number', value: phone_number }
     ];
@@ -455,10 +457,11 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
   };
 }
 
-const mapStateToProps = (state: AppState) => ({
+const mapStateToProps = (state: AppState): IStateProps => ({
   loading: state.region.loading,
   timezoneList: state.user.timezoneList,
-  detail: state.region.detail
+  detail: state.region.detail,
+  role: state.user.user.role
 });
 
 const mapDispatchToProps = (dispatch: Dispatch) => ({
