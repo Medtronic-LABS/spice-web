@@ -21,12 +21,16 @@ export interface IUserDetail {
   email: string;
   gender: string;
   phone_number: string;
-  timezone: string;
+  timezone: ITimezone;
   address: string;
   is_added?: boolean;
   is_updated?: boolean;
   company_name?: string;
   role_name?: string | ISelectOption;
+}
+
+export interface IUpdateUserDetail extends Omit<IUserDetail, 'timezone'> {
+  timezone: string;
 }
 
 export interface IRole {

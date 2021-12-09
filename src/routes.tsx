@@ -33,6 +33,7 @@ import AccountAdminList from './containers/account/AccountAdminList';
 import OperatingUnitAdmin from './containers/operatingUnitAdmin/OperatingUnitAdmin';
 import SiteUserList from './containers/siteUserList/SiteUserList';
 import AddLabTest from './containers/labTest/AddLabTest';
+import MyProfile from './containers/myProfile/MyProfile';
 
 interface IRoute {
   path: string;
@@ -252,11 +253,7 @@ const protectedRoutes: IProtectedRoute[] = (() => {
     {
       path: PROTECTED_ROUTES.profile,
       exact: true,
-      component: () => (
-        <div className='w-100 h-100 d-flex align-items-center justify-content-center'>
-          <h1>Profile</h1>
-        </div>
-      ),
+      component: MyProfile,
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     }
   ];

@@ -1,5 +1,6 @@
 import { ISelectOption } from '../../components/formFields/SelectInput';
 import { IAddUserFormValues } from '../../containers/createSite/CreateSite';
+import { ITimezone } from '../user/types';
 import * as ACTION_TYPES from './actionTypes';
 
 export interface ISite {
@@ -198,8 +199,9 @@ export interface ISiteUser {
   role_name?: string | ISelectOption;
 }
 
-export interface ISiteEditUser extends ISiteUser {
+export interface ISiteEditUser extends Omit<ISiteUser, 'timezone'> {
   site_id: string;
+  timezone: ITimezone;
 }
 
 export interface IOptionsResponse {

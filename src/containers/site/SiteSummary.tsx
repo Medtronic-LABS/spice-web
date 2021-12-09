@@ -369,8 +369,8 @@ const SiteSummary = (): React.ReactElement => {
             {loading && <Loader />}
             {lableData.map(({ label, value }) => (
               <div key={label} className={'col-lg-4 col-sm-6'}>
-                <div className='title'>{label}</div>
-                <div className='value'>{value || '--'}</div>
+                <div className='charcoal-grey-text'>{label}</div>
+                <div className='primary-title text-ellipsis'>{value || '--'}</div>
               </div>
             ))}
           </div>

@@ -58,6 +58,7 @@ const APPCONSTANTS = {
   SITE_USER_UPDATE_ERROR: 'Unable to update site user. Please try after sometime.',
   SITE_SUMMARY_FETCH_ERROR: 'Unable to load site summary Details. Please try after sometime.',
   SITE_SUMMARY_UPDATE_ERROR: 'Unable to update site summary Details. Please try after sometime.',
+  PROFILE_DETAIL_ERROR: 'Unable to fetch user details.  Please try after sometime.',
   SITE_CREATION_SUCCESS: 'Site created successfully',
   MEDICATION_CREATION_SUCCESS: 'Medication created successfully.',
   MEDICATION_FETCH_ERROR: 'Unable to load medications. Please try after sometime.',

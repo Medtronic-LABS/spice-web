@@ -19,7 +19,7 @@ import { ISiteEditUser, ISiteUserPayLoad } from '../../store/site/types';
 import { updateSiteUserRequest } from '../../store/site/actions';
 import { siteLoadingSelector } from '../../store/site/selectors';
 import { fetchUserByIdReq } from '../../store/user/actions';
-import { IUserDetail } from '../../store/user/types';
+import { IUpdateUserDetail, IUserDetail } from '../../store/user/types';
 
 interface IMatchParams {
   regionId: string;
@@ -184,7 +184,7 @@ const UserList = (props: IMatchProps): React.ReactElement => {
     [dispatch, listParams]
   );
 
-  const formatSiteUserData = (user: IEditUserFormValues): IUserDetail => {
+  const formatSiteUserData = (user: IEditUserFormValues): IUpdateUserDetail => {
     return {
       ...user,
       username: user.email,
