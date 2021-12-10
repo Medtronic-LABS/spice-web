@@ -1,11 +1,30 @@
 @import '../../styles/variables';
 
-.textInput {
-  font-size: 0.875rem;
-  .label {
-    margin-bottom: 0.5rem;
-    color: $field-label-color;
-    line-height: 1.25rem;
-    padding-left: 1px;
+.section {
+  position: relative;
+  padding-right: 2.5rem;
+  &:not(:first-child) {
+    padding-top: 1.5rem;
+  }
+  .maxValue {
+    position: relative;
+    &::before {
+      content: '-';
+      display: flex;
+      position: absolute;
+      z-index: 99;
+      left: 0;
+      height: 5.75rem;
+      transform: translateX(-50%);
+      align-items: center;
+    }
+  }
+  .icon {
+    position: absolute;
+    bottom: 0;
+    display: flex;
+    height: 92px;
+    align-items: center;
+    right: 0;
   }
 }

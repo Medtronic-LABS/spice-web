@@ -2,7 +2,7 @@ import { RouteComponentProps, useHistory } from 'react-router-dom';
 import { Form, FormRenderProps } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
 import arrayMutators from 'final-form-arrays';
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 
 import { ILabTestForm, ILabTestFormValues } from '../../store/labTest/types';
 import FormContainer from '../../components/formContainer/FormContainer';
@@ -117,36 +117,30 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
                           fields.map((name, index) => {
                             const isLastChild = (fields?.length || 0) === index + 1;
                             return (
-                              <div key={name}>
+                              <Fragment key={name}>
                                 <LabTestForm name={name} editLabTestForm={false}>
-                                  <div
-                                    className={`col-12 d-flex justify-content-between mt-dot5 ${
-                                      isLastChild ? '' : 'mb-2'
-                                    }`}
-                                  >
-                                    {isLastChild ? (
-                                      <div
-                                        className='theme-text lh-1dot25 pointer d-flex align-items-center'
-                                        onClick={() =>
-                                          fields.push({
-                                            ...initialValue[0]
-                                          })
-                                        }
-                                      >
-                                        <div className='me-dot5 fs-1dot5 fw-bold pb-1px'>+</div>
-                                      </div>
-                                    ) : (
-                                      <div
-                                        className='danger-text lh-1dot25 pointer'
-                                        onClick={() => fields.remove(index)}
-                                      >
-                                        <img className='me-dot5' src={BinIcon} alt='' />
-                                      </div>
-                                    )}
-                                  </div>
+                                  {isLastChild ? (
+                                    <span
+                                      className='theme-text lh-1dot25 pointer me-dot5 fs-1dot5 fw-bold pb-1px'
+                                      onClick={() =>
+                                        fields.push({
+                                          ...initialValue[0]
+                                        })
+                                      }
+                                    >
+                                      +
+                                    </span>
+                                  ) : (
+                                    <img
+                                      className='me-dot5 danger-text lh-1dot25 pointer'
+                                      onClick={() => fields.remove(index)}
+                                      src={BinIcon}
+                                      alt=''
+                                    />
+                                  )}
                                 </LabTestForm>
-                                {isLastChild ? null : <div className='divider mx-neg-1dot25' />}
-                              </div>
+                                {isLastChild ? null : <div className={styles.divider} />}
+                              </Fragment>
                             );
                           })
                         }

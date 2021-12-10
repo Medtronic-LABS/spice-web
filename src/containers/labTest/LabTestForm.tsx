@@ -19,9 +19,10 @@ function LabTestForm(props: {
   name: string;
   isEdit?: boolean;
   children?: React.ReactElement;
+  isLastChild?: any;
 }): React.ReactElement {
   return (
-    <section>
+    <section className={styles.section}>
       <div className='row gx-1dot25'>
         <div className={`col-md-6 col-12 ${props.editLabTestForm ? '' : 'col-lg-3'}`}>
           <Field
@@ -62,7 +63,7 @@ function LabTestForm(props: {
             render={({ input, meta }) => (
               <SelectInput
                 {...(input as any)}
-                label='Value of Gender'
+                label='Gender'
                 errorLabel='gender'
                 labelKey='label'
                 valueKey='value'
@@ -72,49 +73,38 @@ function LabTestForm(props: {
             )}
           />
         </div>
-        <div className={`col-md-6 col-12 ${props.editLabTestForm ? '' : 'col-lg-4'} ${styles.textInput}`}>
-          <label htmlFor='labTest.minimumMaximumValue' className={styles.label}>
-            Minimum - Maximum Value <span className='input-asterisk'>*</span>
-          </label>
-          <div className='row' style={{ display: 'flex', justifyContent: 'flex-start' }}>
-            <div className={props.editLabTestForm ? 'col-6' : 'col-md-5 col-5'}>
-              <Field name={`${props.name}.minimum_value`} type='text' validate={required} parse={convertToNumber}>
-                {({ input, meta }) => (
-                  <TextInput
-                    {...input}
-                    className='form-control'
-                    errorLabel='minimum value'
-                    label=''
-                    isShowLabel={false}
-                    style={{ maxWidth: '100%', justifyContent: 'center' }}
-                    error={(meta.touched && meta.error) || undefined}
-                  />
-                )}
-              </Field>
-            </div>
-            <div className={props.editLabTestForm ? 'col-6' : 'col-md-5 col-5'}>
-              <Field
-                name={`${props.name}.maximum_value`}
-                type='text'
-                validate={required}
-                parse={convertToNumber}
-                render={({ input, meta }) => (
-                  <TextInput
-                    {...input}
-                    className='form-control'
-                    label=''
-                    isShowLabel={false}
-                    style={{ maxWidth: '100%', justifyContent: 'center' }}
-                    errorLabel='maximum value'
-                    error={(meta.touched && meta.error) || undefined}
-                  />
-                )}
+        <div className={`${props.editLabTestForm ? 'col-lg-3' : 'col-lg-2'} col-md-3 col-6`}>
+          <Field name={`${props.name}.minimum_value`} type='text' validate={required} parse={convertToNumber}>
+            {({ input, meta }) => (
+              <TextInput
+                {...input}
+                className='form-control justify-content-center mw-100'
+                errorLabel='min value'
+                label='Min Value'
+                error={(meta.touched && meta.error) || undefined}
               />
-            </div>
-            {!props.editLabTestForm && <div className='col-md-1 col-2'>{props.children}</div>}
-          </div>
+            )}
+          </Field>
+        </div>
+        <div className={`${props.editLabTestForm ? 'col-lg-3' : 'col-lg-2'} col-md-3 col-6 ${styles.maxValue}`}>
+          <Field
+            name={`${props.name}.maximum_value`}
+            type='text'
+            validate={required}
+            parse={convertToNumber}
+            render={({ input, meta }) => (
+              <TextInput
+                {...input}
+                className='form-control justify-content-center mw-100'
+                label='Max Value'
+                errorLabel='max value'
+                error={(meta.touched && meta.error) || undefined}
+              />
+            )}
+          />
         </div>
       </div>
+      {!props.editLabTestForm && <div className={styles.icon}>{props.children}</div>}
     </section>
   );
 }
