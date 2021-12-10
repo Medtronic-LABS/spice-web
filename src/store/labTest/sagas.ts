@@ -2,9 +2,14 @@ import { SagaIterator } from 'redux-saga';
 import { all, call, put, takeLatest } from 'redux-saga/effects';
 
 import * as labtestService from '../../services/labtestAPI';
-import { ICreateLabtestRequest, IFetchLabtestsRequest, IUpdateLabtestRequest } from './types';
+import { ICreateLabtestRequest, IDeleteLabtestRequest, IFetchLabtestsRequest, IUpdateLabtestRequest } from './types';
 import * as labtestActions from './actions';
-import { CREATE_LABTEST_REQUEST, FETCH_LABTEST_REQUEST, UPDATE_LABTEST_REQUEST } from './actionTypes';
+import {
+  CREATE_LABTEST_REQUEST,
+  DELETE_LABTEST_REQUEST,
+  FETCH_LABTEST_REQUEST,
+  UPDATE_LABTEST_REQUEST
+} from './actionTypes';
 
 function* addLabTest({ data, successCb, failureCb }: ICreateLabtestRequest): SagaIterator {
   try {
@@ -47,6 +52,19 @@ function* updateLabTest({ data, successCb, failureCb }: IUpdateLabtestRequest): 
   }
 }
 
+function* deleteLabtest({ data, successCb, failureCb }: IDeleteLabtestRequest): SagaIterator {
+  try {
+    yield call(labtestService.deleteLabtest, data);
+    successCb?.();
+    yield put(labtestActions.deleteLabtestSuccess());
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(labtestActions.deleteLabtestFail(e));
+    }
+  }
+}
+
 /*
   Starts worker saga on latest dispatched specific action.
 */
@@ -54,6 +72,7 @@ function* labtestSaga() {
   yield all([takeLatest(CREATE_LABTEST_REQUEST, addLabTest)]);
   yield all([takeLatest(FETCH_LABTEST_REQUEST, fetchLabTest)]);
   yield all([takeLatest(UPDATE_LABTEST_REQUEST, updateLabTest)]);
+  yield all([takeLatest(DELETE_LABTEST_REQUEST, deleteLabtest)]);
 }
 
 export default labtestSaga;

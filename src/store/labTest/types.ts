@@ -109,6 +109,27 @@ export interface IUpdateLabtestFailure {
   error: Error;
 }
 
+export interface IDeleteLabtestRequestPayload {
+  _id: string;
+  tenant_id: string;
+}
+
+export interface IDeleteLabtestRequest {
+  type: typeof ACTION_TYPES.DELETE_LABTEST_REQUEST;
+  data: IDeleteLabtestRequestPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IDeleteLabtestSuccess {
+  type: typeof ACTION_TYPES.DELETE_LABTEST_SUCCESS;
+}
+
+export interface IDeleteLabtestFailure {
+  type: typeof ACTION_TYPES.DELETE_LABTEST_FAILURE;
+  error: Error;
+}
+
 export type LabtestActions =
   | ICreateLabtestRequest
   | ICreateLabtestSuccess
@@ -118,4 +139,7 @@ export type LabtestActions =
   | IFetchLabtestsFailure
   | IUpdateLabtestRequest
   | IUpdateLabtestSuccess
-  | IUpdateLabtestFailure;
+  | IUpdateLabtestFailure
+  | IDeleteLabtestRequest
+  | IDeleteLabtestSuccess
+  | IDeleteLabtestFailure;

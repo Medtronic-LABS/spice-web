@@ -9,7 +9,7 @@ import Loader from '../../components/loader/Loader';
 import Modal from '../../components/modal/ModalForm';
 import LabTestForm from './LabTestForm';
 import APPCONSTANTS from '../../constants/appConstants';
-import { fetchLabtestsRequest, updateLabtestRequest } from '../../store/labTest/actions';
+import { fetchLabtestsRequest, updateLabtestRequest, deleteLabtestRequest } from '../../store/labTest/actions';
 import ERRORS from '../../constants/error';
 import toastCenter from '../../utils/toastCenter';
 import { labtestLoadingSelector, labtestsSelector, labtestCountSelector } from '../../store/labTest/selectors';
@@ -87,7 +87,23 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
   };
 
   const handleLabTestDelete = (values: { data: ILabTest }) => {
-    // TO-DO delete labtest details
+    dispatch(
+      deleteLabtestRequest({
+        data: { _id: values.data._id, tenant_id: values.data.tenant_id },
+        successCb: () => {
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.LABTEST_DELETE_SUCCESS);
+          setPage(1);
+          fetchDetails(page, rowsPerPage, searchTerm);
+        },
+        failureCb: (e) => {
+          if (e.message === ERRORS.NETWORK_ERROR.message) {
+            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
+          } else {
+            toastCenter.error(APPCONSTANTS.OOPS, e.message);
+          }
+        }
+      })
+    );
   };
 
   const openEditModal = (editData: ILabTest) => {

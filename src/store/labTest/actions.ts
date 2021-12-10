@@ -12,7 +12,11 @@ import {
   IUpdateLabtestRequestPayload,
   IUpdateLabtestRequest,
   IUpdateLabtestSuccess,
-  IUpdateLabtestFailure
+  IUpdateLabtestFailure,
+  IDeleteLabtestRequestPayload,
+  IDeleteLabtestRequest,
+  IDeleteLabtestSuccess,
+  IDeleteLabtestFailure
 } from './types';
 
 export const createLabtestRequest = ({
@@ -76,5 +80,29 @@ export const updateLabtestSuccess = (): IUpdateLabtestSuccess => ({
 
 export const updateLabtestFailure = (error: Error): IUpdateLabtestFailure => ({
   type: ACTION_TYPES.UPDATE_LABTEST_FAILURE,
+  error
+});
+
+export const deleteLabtestRequest = ({
+  data,
+  successCb,
+  failureCb
+}: {
+  data: IDeleteLabtestRequestPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}): IDeleteLabtestRequest => ({
+  type: ACTION_TYPES.DELETE_LABTEST_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const deleteLabtestSuccess = (): IDeleteLabtestSuccess => ({
+  type: ACTION_TYPES.DELETE_LABTEST_SUCCESS
+});
+
+export const deleteLabtestFail = (error: Error): IDeleteLabtestFailure => ({
+  type: ACTION_TYPES.DELETE_LABTEST_FAILURE,
   error
 });

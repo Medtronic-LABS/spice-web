@@ -21,3 +21,10 @@ export const updateLabTest = (data: ILabTest) =>
     url: '/labtest/update',
     data
   });
+
+export const deleteLabtest = (data: { tenant_id: string; _id: string }) =>
+  axios({
+    method: 'POST',
+    url: '/labtest/remove',
+    data
+  });
