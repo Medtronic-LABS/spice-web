@@ -246,7 +246,7 @@ const MedicationForm = ({ form, initialEditValue, disableOptions }: IMedicationF
                     </div>
                   )}
                 </div>
-                {isLastChild ? null : <div className={styles.divider} />}
+                {isLastChild ? null : <div className='divider mx-neg-1dot25' />}
               </span>
             );
           })

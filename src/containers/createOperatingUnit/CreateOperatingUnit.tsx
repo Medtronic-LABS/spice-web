@@ -1,7 +1,6 @@
 import { FormApi, Tools } from 'final-form';
 import React from 'react';
 import { RouteComponentProps } from 'react-router';
-import { Link } from 'react-router-dom';
 import { Form, FormRenderProps } from 'react-final-form';
 import arrayMutators from 'final-form-arrays';
 import { connect } from 'react-redux';
@@ -11,7 +10,6 @@ import OperatingUnitForm from '../../components/operatingUnitForm/OperatingUnitF
 import FormContainer from '../../components/formContainer/FormContainer';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import { AppState } from '../../store/rootReducer';
-import HomeIcon from '../../assets/images/home.svg';
 import OuFormIcon from '../../assets/images/info-grey.svg';
 import OuAdminFormIcon from '../../assets/images/avatar-o.svg';
 import Loader from '../../components/loader/Loader';
@@ -58,60 +56,47 @@ class CreateOperatingUnit extends React.Component<Props> {
   public render() {
     const { loading } = this.props;
     return (
-      <div className='mh-100'>
+      <>
         {loading && <Loader />}
-        <div className='mx-auto px-1 pt-1dot875 pb-3dot125'>
-          <div className='page-title d-flex align-items-center'>
-            <Link
-              className='home-icon d-flex align-items-center justify-content-center me-dot75 lh-0'
-              to={PROTECTED_ROUTES.ouDashboard}
-            >
-              <img className='d-inline-block' src={HomeIcon} alt='Home' />
-            </Link>
-            Create Operating Unit
-          </div>
-          <div className='px-sm-2dot25 px-0 py-1dot375'>
-            <Form
-              onSubmit={this.onSubmit}
-              mutators={{
-                ...arrayMutators,
-                resetFields: this.resetFields
-              }}
-              render={({ handleSubmit, form }: FormRenderProps<IOuFormValues>) => {
-                this.formInstance = form;
-                return (
-                  <form onSubmit={handleSubmit}>
-                    <div className='row g-1dot25'>
-                      <div className='col-lg-6 col-12'>
-                        <FormContainer label='Basic Details' icon={OuFormIcon}>
-                          <OperatingUnitForm form={this.formInstance} nestingKey='operatingUnit' />
-                        </FormContainer>
-                      </div>
-                      <div className='col-lg-6 col-12'>
-                        <FormContainer label='Operating Unit Admin' icon={OuAdminFormIcon}>
-                          <UserForm form={this.formInstance} />
-                        </FormContainer>
-                      </div>
-                    </div>
-                    <div className='col-12 mt-1dot25 d-flex'>
-                      <button
-                        type='button'
-                        className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
-                        onClick={this.navigateBack}
-                      >
-                        Cancel
-                      </button>
-                      <button type='submit' className='btn primary-btn px-1dot75'>
-                        Submit
-                      </button>
-                    </div>
-                  </form>
-                );
-              }}
-            />
-          </div>
-        </div>
-      </div>
+        <Form
+          onSubmit={this.onSubmit}
+          mutators={{
+            ...arrayMutators,
+            resetFields: this.resetFields
+          }}
+          render={({ handleSubmit, form }: FormRenderProps<IOuFormValues>) => {
+            this.formInstance = form;
+            return (
+              <form onSubmit={handleSubmit}>
+                <div className='row g-1dot25'>
+                  <div className='col-lg-6 col-12'>
+                    <FormContainer label='Basic Details' icon={OuFormIcon}>
+                      <OperatingUnitForm form={this.formInstance} nestingKey='operatingUnit' />
+                    </FormContainer>
+                  </div>
+                  <div className='col-lg-6 col-12'>
+                    <FormContainer label='Operating Unit Admin' icon={OuAdminFormIcon}>
+                      <UserForm form={this.formInstance} />
+                    </FormContainer>
+                  </div>
+                </div>
+                <div className='col-12 mt-1dot25 d-flex'>
+                  <button
+                    type='button'
+                    className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
+                    onClick={this.navigateBack}
+                  >
+                    Cancel
+                  </button>
+                  <button type='submit' className='btn primary-btn px-1dot75'>
+                    Submit
+                  </button>
+                </div>
+              </form>
+            );
+          }}
+        />
+      </>
     );
   }
 

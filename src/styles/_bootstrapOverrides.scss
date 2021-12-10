@@ -40,7 +40,10 @@ $spacers: (
   2dot5: $spacer * 2.5,
   2dot75: $spacer * 2.75,
   3dot125: $spacer * 3.125,
-  3dot75: $spacer * 3.75
+  3dot75: $spacer * 3.75,
+  // negative
+  neg-1dot25: -$spacer * 1.25,
+  neg-2dot75: -$spacer * 2.75
 );
 
 $grid-gutter-width: 1.5rem;

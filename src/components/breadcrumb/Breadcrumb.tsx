@@ -1,6 +1,7 @@
-import React, { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { Link, NavLink } from 'react-router-dom';
 import { matchPath, useLocation } from 'react-router';
+
 import HomeIcon from '../../assets/images/home.svg';
 import { HOME_PAGE_BY_ROLE, PROTECTED_ROUTES } from '../../constants/route';
 import { useDispatch, useSelector } from 'react-redux';
@@ -14,17 +15,68 @@ import { clearOperatingUnitDetail } from '../../store/operatingUnit/actions';
 
 import styles from './Breadcrumb.module.scss';
 
-export interface ICustomBreadcrumb {
-  label: string;
+interface ISection {
   route: string;
-  active: boolean;
+  label: string;
 }
+
+const ouRoutes = [
+  PROTECTED_ROUTES.ouSummary,
+  PROTECTED_ROUTES.siteByOu,
+  PROTECTED_ROUTES.userByOu,
+  PROTECTED_ROUTES.groupByOu
+];
+
+const accountRoutes = [
+  PROTECTED_ROUTES.accountSummary,
+  PROTECTED_ROUTES.ouByAccount,
+  PROTECTED_ROUTES.ouAdminByAccount,
+  PROTECTED_ROUTES.siteByAccount,
+  PROTECTED_ROUTES.userByAccount,
+  PROTECTED_ROUTES.groupByAccount
+];
+
+const regionRoutes = [
+  PROTECTED_ROUTES.regionSummary,
+  PROTECTED_ROUTES.accountByRegion,
+  PROTECTED_ROUTES.accountAdminByRegion,
+  PROTECTED_ROUTES.ouByRegion,
+  PROTECTED_ROUTES.ouAdminByRegion,
+  PROTECTED_ROUTES.siteByRegion,
+  PROTECTED_ROUTES.userByRegion,
+  PROTECTED_ROUTES.groupByRegion
+];
+
+const siteRoutes = [PROTECTED_ROUTES.siteSummary, PROTECTED_ROUTES.siteByRegion, PROTECTED_ROUTES.groupBySite];
+
+const dashboardRoutes = [
+  PROTECTED_ROUTES.regionDashboard,
+  PROTECTED_ROUTES.accountDashboard,
+  PROTECTED_ROUTES.ouDashboard
+];
+
+const customBreadcrumbs = [
+  { route: PROTECTED_ROUTES.createMedication, label: 'Add Medication' },
+  { route: PROTECTED_ROUTES.createLabTest, label: 'Add Lab Test' },
+  { route: PROTECTED_ROUTES.createRegion, label: 'Create Region' },
+  { route: PROTECTED_ROUTES.createAccountByRegion, label: 'Create Account' },
+  { route: PROTECTED_ROUTES.createOuByRegion, label: 'Create Operating unit' },
+  { route: PROTECTED_ROUTES.createOuByAccount, label: 'Create Operating unit' },
+  { route: PROTECTED_ROUTES.createSiteByRegion, label: 'Create Site' },
+  { route: PROTECTED_ROUTES.createSiteByAccount, label: 'Create Site' },
+  { route: PROTECTED_ROUTES.createSiteByOU, label: 'Create Site' },
+  { route: PROTECTED_ROUTES.createSuperAdmin, label: 'Create Super Admin' },
+  { route: PROTECTED_ROUTES.profile, label: 'Settings' },
+  { route: PROTECTED_ROUTES.superAdmin, label: 'Settings' },
+  { route: PROTECTED_ROUTES.deactivatedRecords, label: 'Settings' },
+  { route: PROTECTED_ROUTES.legalTerms, label: 'Settings' }
+];
 
 /**
  * Dynamic breadcrumb for application
  * @returns {React.ReactElement}
  */
-const Breadcrumb = ({ custom }: { custom?: ICustomBreadcrumb[] }): React.ReactElement => {
+const Breadcrumb = (): React.ReactElement => {
   const { pathname } = useLocation();
   const dispatch = useDispatch();
   const region = useSelector(getRegionDetailSelector);
@@ -32,106 +84,144 @@ const Breadcrumb = ({ custom }: { custom?: ICustomBreadcrumb[] }): React.ReactEl
   const operatingUnit = useSelector(getOperatingUnitDetailSelector);
   const site = useSelector(siteSelector);
   const role = useSelector(roleSelector);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const customBreadcrumb = custom?.length ? custom : [];
 
   const activeRoute = useMemo(
     () =>
       Object.values(PROTECTED_ROUTES).find((route) => Boolean(matchPath(pathname, { path: route, exact: true }))) || '',
     [pathname]
   );
+  const customBreadcrumb: ISection | undefined = useMemo(() => {
+    const breadCrumb = customBreadcrumbs.find(({ route }) =>
+      Boolean(matchPath(pathname, { path: route, exact: true }))
+    );
+    if (breadCrumb) {
+      return { ...breadCrumb, route: pathname };
+    }
+  }, [pathname]);
 
-  const sections = useMemo(
-    (customSections: ICustomBreadcrumb[] = customBreadcrumb) => {
-      const result = [];
-      const showSite = activeRoute.includes(':siteId');
-      const showOu = showSite || activeRoute.includes(':ouId');
-      const showAccount = showOu || activeRoute.includes(':accountId');
-      const showRegion = showAccount || activeRoute.includes(':regionId');
-      if (region?.name && showRegion) {
-        result.push({
-          label: region.name,
-          route: PROTECTED_ROUTES.regionSummary.replace(':regionId', region._id).replace(':tenantId', region.tenant_id),
-          active: activeRoute.includes(':regionId') && !customSections.length,
-          onClick: () => {
-            dispatch(clearAccountDetails());
-            dispatch(clearOperatingUnitDetail());
-          }
-        });
+  const sections: ISection[] = useMemo(() => {
+    const result = [];
+    if (customBreadcrumb) {
+      // we have a custom breadcrumb for certain routes
+      // this if block executes when current route is one of customBreadcrumb routes
+      result.push(customBreadcrumb);
+      return result; // function execution ends here
+    }
+    const showSite = activeRoute.includes(':siteId');
+    const showOu = showSite || activeRoute.includes(':ouId');
+    const showAccount = showOu || activeRoute.includes(':accountId');
+    const showRegion = showAccount || activeRoute.includes(':regionId');
+    if (region?.name && showRegion) {
+      result.push({
+        label: region.name,
+        route: PROTECTED_ROUTES.regionSummary.replace(':regionId', region._id).replace(':tenantId', region.tenant_id)
+      });
+    }
+    if (account?.name && showAccount) {
+      result.push({
+        label: account.name,
+        route: PROTECTED_ROUTES.accountSummary
+          .replace(':accountId', account._id)
+          .replace(':tenantId', account.tenant_id)
+      });
+    }
+    if (operatingUnit?.name && showOu) {
+      result.push({
+        label: operatingUnit.name,
+        route: PROTECTED_ROUTES.ouSummary
+          .replace(':ouId', operatingUnit._id)
+          .replace(':tenantId', operatingUnit.tenant_id)
+      });
+    }
+    if (site?.name && showSite) {
+      result.push({
+        label: site.name,
+        route: PROTECTED_ROUTES.siteSummary.replace(':siteId', site._id).replace(':tenantId', site.tenant_id)
+      });
+    }
+    if (!result.length) {
+      result.push({
+        label: 'Home',
+        route: '/'
+      });
+    }
+    return result;
+  }, [region, account, operatingUnit, site, activeRoute, customBreadcrumb]);
+
+  const prevPathname = useRef(pathname);
+  // Clearing the region/account/ou/site data in reducer, to prevent showing wrong data in breadcrumb
+  useEffect(() => {
+    if (prevPathname.current !== pathname) {
+      const prevRoute = {
+        isSiteRoute: Boolean(
+          siteRoutes.find((route) => Boolean(matchPath(prevPathname.current, { path: route, exact: true })))
+        ),
+        isOuRoute: Boolean(
+          ouRoutes.find((route) => Boolean(matchPath(prevPathname.current, { path: route, exact: true })))
+        ),
+        isAccountRoute: Boolean(
+          accountRoutes.find((route) => Boolean(matchPath(prevPathname.current, { path: route, exact: true })))
+        ),
+        isRegionRoute: Boolean(
+          regionRoutes.find((route) => Boolean(matchPath(prevPathname.current, { path: route, exact: true })))
+        ),
+        isDashboardRoute: Boolean(
+          dashboardRoutes.find((route) => Boolean(matchPath(prevPathname.current, { path: route, exact: true })))
+        )
+      };
+      const currRoute = {
+        isSiteRoute: Boolean(siteRoutes.find((route) => Boolean(matchPath(pathname, { path: route, exact: true })))),
+        isOuRoute: Boolean(ouRoutes.find((route) => Boolean(matchPath(pathname, { path: route, exact: true })))),
+        isAccountRoute: Boolean(
+          accountRoutes.find((route) => Boolean(matchPath(pathname, { path: route, exact: true })))
+        ),
+        isRegionRoute: Boolean(
+          regionRoutes.find((route) => Boolean(matchPath(pathname, { path: route, exact: true })))
+        ),
+        isDashboardRoute: Boolean(
+          dashboardRoutes.find((route) => Boolean(matchPath(prevPathname.current, { path: route, exact: true })))
+        )
+      };
+      if (!prevRoute.isDashboardRoute && currRoute.isDashboardRoute) {
+        dispatch(clearAccountDetails());
+        dispatch(clearOperatingUnitDetail());
       }
-      if (account?.name && showAccount) {
-        result.push({
-          label: account.name,
-          route: PROTECTED_ROUTES.accountSummary
-            .replace(':accountId', account._id)
-            .replace(':tenantId', account.tenant_id),
-          active: activeRoute.includes(':accountId'),
-          onClick: () => {
-            dispatch(clearOperatingUnitDetail());
-          }
-        });
+      if ((prevRoute.isOuRoute || prevRoute.isSiteRoute) && !currRoute.isOuRoute && !currRoute.isSiteRoute) {
+        dispatch(clearOperatingUnitDetail());
       }
-      if (operatingUnit?.name && showOu) {
-        result.push({
-          label: operatingUnit.name,
-          route: PROTECTED_ROUTES.ouSummary
-            .replace(':ouId', operatingUnit._id)
-            .replace(':tenantId', operatingUnit.tenant_id),
-          active: activeRoute.includes(':ouId')
-        });
+      if (
+        (prevRoute.isOuRoute || prevRoute.isSiteRoute || prevRoute.isAccountRoute) &&
+        !currRoute.isOuRoute &&
+        !currRoute.isSiteRoute &&
+        !currRoute.isAccountRoute
+      ) {
+        dispatch(clearAccountDetails());
       }
-      if (site?.name && showSite) {
-        result.push({
-          label: site.name,
-          route: PROTECTED_ROUTES.siteSummary.replace(':siteId', site._id).replace(':tenantId', site.tenant_id),
-          active: activeRoute.includes(':siteId')
-        });
-      }
-      if (customSections?.length) {
-        customSections.forEach((section) => {
-          result.push({
-            label: section.label,
-            route: section.route,
-            active: section.active
-          });
-        });
-      }
-      return result;
-    },
-    [dispatch, region, account, operatingUnit, site, activeRoute, customBreadcrumb]
-  );
+      prevPathname.current = pathname;
+    }
+  }, [dispatch, pathname]);
 
   return (
     <div className={`${styles.breadcrumb} d-flex align-items-center`}>
       <Link
         className={`${styles.homeIcon} d-inline-flex align-items-center justify-content-center me-dot75 lh-0`}
         to={HOME_PAGE_BY_ROLE[role]}
-        onClick={() => {
-          dispatch(clearAccountDetails());
-          dispatch(clearOperatingUnitDetail());
-        }}
       >
         <img className='d-inline-block' src={HomeIcon} alt='Home' />
       </Link>
       <div>
-        {sections.length ? (
-          sections.map(({ label, route, active, onClick }, i) => (
-            <React.Fragment key={label}>
-              {!!i && <span className='subtle-color mx-dot25 align-baseline'>/</span>}
-              <Link
-                to={route}
-                className={`align-baseline ${styles.breadcrumbLink} ${
-                  active ? `fs-1dot5 fw-bold no-pointer-events ${styles.active}` : ''
-                }`}
-                onClick={onClick}
-              >
-                {label}
-              </Link>
-            </React.Fragment>
-          ))
-        ) : (
-          <span className='fs-1dot5 primary-title fw-bold'>Home</span>
-        )}
+        {sections.map(({ label, route }, i) => (
+          <React.Fragment key={label}>
+            {!!i && <span className='subtle-color mx-dot25 align-baseline'>/</span>}
+            <NavLink
+              to={route}
+              activeClassName={`fs-1dot5 fw-bold no-pointer-events ${styles.active}`}
+              className={`align-baseline ${styles.breadcrumbLink}`}
+            >
+              {label}
+            </NavLink>
+          </React.Fragment>
+        ))}
       </div>
     </div>
   );

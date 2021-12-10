@@ -145,7 +145,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
                                     )}
                                   </div>
                                 </LabTestForm>
-                                {isLastChild ? null : <div className='divider' />}
+                                {isLastChild ? null : <div className='divider mx-neg-1dot25' />}
                               </div>
                             );
                           })

@@ -55,9 +55,12 @@ export const PROTECTED_ROUTES = {
   createMedication: '/region/:regionId/:tenantId/medication/create',
 
   labTestByRegion: '/region/:regionId/:tenantId/lab-test',
-  addLabTest: '/region/:regionId/:tenantId/lab-test/create',
+  createLabTest: '/region/:regionId/:tenantId/lab-test/create',
 
-  superAdmin: '/super-admin'
+  superAdmin: '/super-admin',
+  profile: '/profile',
+  deactivatedRecords: '/deactivated-records',
+  legalTerms: '/legal-terms'
 };
 
 export const HOME_PAGE_BY_ROLE = {

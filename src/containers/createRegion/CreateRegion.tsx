@@ -1,7 +1,6 @@
 import { FormApi, Tools } from 'final-form';
 import React from 'react';
 import { History } from 'history';
-import { Link } from 'react-router-dom';
 import { Form, FormRenderProps } from 'react-final-form';
 import arrayMutators from 'final-form-arrays';
 import { Dispatch } from 'redux';
@@ -17,7 +16,6 @@ import { AppState } from '../../store/rootReducer';
 import { createRegionRequest } from '../../store/region/actions';
 import { ICreateRegionRequestPayload } from '../../store/region/types';
 import toastCenter from '../../utils/toastCenter';
-import HomeIcon from '../../assets/images/home.svg';
 import RegionFormIcon from '../../assets/images/info-grey.svg';
 import RegionAdminFormIcon from '../../assets/images/avatar-o.svg';
 import Loader from '../../components/loader/Loader';
@@ -58,60 +56,47 @@ class CreateRegion extends React.Component<Props> {
   public render() {
     const { loading } = this.props;
     return (
-      <div className='mh-100'>
+      <>
         {loading && <Loader />}
-        <div className='mx-auto px-1 pt-1dot875 pb-3dot125'>
-          <div className='page-title d-flex align-items-center'>
-            <Link
-              className='home-icon d-flex align-items-center justify-content-center me-dot75 lh-0'
-              to={PROTECTED_ROUTES.regionDashboard}
-            >
-              <img className='d-inline-block' src={HomeIcon} alt='Home' />
-            </Link>
-            Create Region
-          </div>
-          <div className='px-sm-2dot25 px-0 py-1dot375'>
-            <Form
-              onSubmit={this.onSubmit}
-              mutators={{
-                ...arrayMutators,
-                resetFields: this.resetFields
-              }}
-              render={({ handleSubmit, form }: FormRenderProps<IRegionFormValues>) => {
-                this.formInstance = form;
-                return (
-                  <form onSubmit={handleSubmit}>
-                    <div className='row g-1dot25'>
-                      <div className='col-lg-6 col-12'>
-                        <FormContainer label='Basic Details' icon={RegionFormIcon}>
-                          <RegionForm />
-                        </FormContainer>
-                      </div>
-                      <div className='col-lg-6 col-12'>
-                        <FormContainer label='Region Admin' icon={RegionAdminFormIcon}>
-                          <UserForm form={this.formInstance} />
-                        </FormContainer>
-                      </div>
-                    </div>
-                    <div className='col-12 mt-1dot25 d-flex'>
-                      <button
-                        type='button'
-                        className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
-                        onClick={this.onCancel}
-                      >
-                        Cancel
-                      </button>
-                      <button type='submit' className='btn primary-btn px-1dot75'>
-                        Submit
-                      </button>
-                    </div>
-                  </form>
-                );
-              }}
-            />
-          </div>
-        </div>
-      </div>
+        <Form
+          onSubmit={this.onSubmit}
+          mutators={{
+            ...arrayMutators,
+            resetFields: this.resetFields
+          }}
+          render={({ handleSubmit, form }: FormRenderProps<IRegionFormValues>) => {
+            this.formInstance = form;
+            return (
+              <form onSubmit={handleSubmit}>
+                <div className='row g-1dot25'>
+                  <div className='col-lg-6 col-12'>
+                    <FormContainer label='Basic Details' icon={RegionFormIcon}>
+                      <RegionForm />
+                    </FormContainer>
+                  </div>
+                  <div className='col-lg-6 col-12'>
+                    <FormContainer label='Region Admin' icon={RegionAdminFormIcon}>
+                      <UserForm form={this.formInstance} />
+                    </FormContainer>
+                  </div>
+                </div>
+                <div className='col-12 mt-1dot25 d-flex'>
+                  <button
+                    type='button'
+                    className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
+                    onClick={this.onCancel}
+                  >
+                    Cancel
+                  </button>
+                  <button type='submit' className='btn primary-btn px-1dot75'>
+                    Submit
+                  </button>
+                </div>
+              </form>
+            );
+          }}
+        />
+      </>
     );
   }
 

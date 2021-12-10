@@ -72,7 +72,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
               <span key={`form_${name}`}>
                 <div className='pe-1dot5 position-relative '>
                   <div className={`row gx-1dot25 ${isLastChild ? '' : styles.borderBottom}`}>
-                    <div className={`col-12  col-lg-6 col-md-12 ${isFirstChild ? '' : 'mt-1dot5'}`}>
+                    <div className={`col-12 col-lg-6 col-md-12 ${isFirstChild ? '' : 'mt-1dot5'}`}>
                       <EmailField isEdit={false} name={name} formName={formName} index={index} form={form} />
                     </div>
                     <div className={`col-12 col-lg-3 col-md-6 ${isFirstChild ? '' : 'mt-1dot5'}`}>
@@ -200,7 +200,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                       </div>
                     </div>
                   </div>
-                  {isLastChild ? null : <div className='divider' />}
+                  {isLastChild ? null : <div className='divider ms-neg-1dot25 me-neg-2dot75' />}
                 </div>
               </span>
             );

@@ -75,7 +75,7 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
 
   const openAddLabTest = () => {
     props.history.push(
-      PROTECTED_ROUTES.addLabTest
+      PROTECTED_ROUTES.createLabTest
         .replace(':regionId', props.match.params.regionId)
         .replace(':tenantId', props.match.params.tenantId)
     );

@@ -121,10 +121,11 @@ const siteRoutes = [
   { label: 'Group/s', route: PROTECTED_ROUTES.groupBySite, disabled: true }
 ];
 
-const superAdminRoutes = [
+const settingsRoutes = [
+  { label: 'My Profile', route: PROTECTED_ROUTES.profile },
   { label: 'Super Admins', route: PROTECTED_ROUTES.superAdmin },
-  { label: 'User/s', route: '', disabled: true },
-  { label: 'Group/s', route: '', disabled: true }
+  { label: 'Deactivated Records', route: PROTECTED_ROUTES.deactivatedRecords },
+  { label: 'Legal Terms', route: PROTECTED_ROUTES.legalTerms, disabled: true }
 ];
 
 const SideMenu = ({ className }: ISideMenuProps) => {
@@ -176,8 +177,8 @@ const SideMenu = ({ className }: ISideMenuProps) => {
     return {};
   }, [pathname]);
 
-  const isSuperAdminDirectRoute = useMemo(
-    () => Boolean(superAdminRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }))),
+  const isSettingsRoutes = useMemo(
+    () => Boolean(settingsRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }))),
     [pathname]
   );
 
@@ -202,8 +203,12 @@ const SideMenu = ({ className }: ISideMenuProps) => {
       choosenRoutes = [...siteRoutes];
       pathParams.push([':siteId', siteId], [':tenantId', siteTenantId]);
     }
-    if (isSuperAdminDirectRoute) {
-      choosenRoutes = superAdminRoutes;
+    if (isSettingsRoutes) {
+      choosenRoutes = [
+        ...(role === APPCONSTANTS.ROLES.SUPER_ADMIN || role === APPCONSTANTS.ROLES.SUPER_USER
+          ? settingsRoutes
+          : settingsRoutes.filter(({ route }) => route !== PROTECTED_ROUTES.superAdmin))
+      ];
     }
     choosenRoutes.forEach((menu: ISideMenuItem) => {
       menu = { ...menu };
@@ -226,7 +231,7 @@ const SideMenu = ({ className }: ISideMenuProps) => {
     siteTenantId,
     ouId,
     ouTenantId,
-    isSuperAdminDirectRoute,
+    isSettingsRoutes,
     role
   ]);
 
@@ -246,38 +251,29 @@ const SideMenu = ({ className }: ISideMenuProps) => {
           </NavLink>
         );
       })}
-      {collapsibleMenus.length && isCollapsed ? (
+      {!isCollapsed &&
+        collapsibleMenus.map(({ label, route, disabled }: any, i: number) => {
+          const isActive = matchPath(pathname, { exact: true, path: route });
+          return (
+            <NavLink
+              to={route}
+              key={`label_${i}`}
+              className={`d-block lh-1dot375 py-dot625 ps-1 pe-1dot25 my-dot25 pointer ${styles.menuItem} ${
+                isActive ? styles.selected : ''
+              } ${disabled ? 'no-pointer-events' : ''}`}
+            >
+              {label}
+            </NavLink>
+          );
+        })}
+      {!!collapsibleMenus.length && (
         <div
           className={`d-block lh-1dot375 py-dot625 ps-1 pe-1dot25 my-dot25 pointer ${styles.menuItem} ${styles.showMore}`}
-          onClick={() => setIsCollapsed(false)}
+          onClick={() => setIsCollapsed((prev) => !prev)}
         >
-          Show More
+          {isCollapsed ? 'Show More' : 'Show Less'}
         </div>
-      ) : null}
-      {isCollapsed
-        ? null
-        : collapsibleMenus.map(({ label, route, disabled }: any, i: number) => {
-            const isActive = matchPath(pathname, { exact: true, path: route });
-            return (
-              <NavLink
-                to={route}
-                key={`label_${i}`}
-                className={`d-block lh-1dot375 py-dot625 ps-1 pe-1dot25 my-dot25 pointer ${styles.menuItem} ${
-                  isActive ? styles.selected : ''
-                } ${disabled ? 'no-pointer-events' : ''}`}
-              >
-                {label}
-              </NavLink>
-            );
-          })}
-      {collapsibleMenus.length && !isCollapsed ? (
-        <div
-          className={`d-block lh-1dot375 py-dot625 ps-1 pe-1dot25 my-dot25 pointer ${styles.menuItem} ${styles.showMore}`}
-          onClick={() => setIsCollapsed(true)}
-        >
-          Show Less
-        </div>
-      ) : null}
+      )}
     </div>
   );
 };

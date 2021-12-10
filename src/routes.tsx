@@ -234,9 +234,29 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN]
     },
     {
-      path: PROTECTED_ROUTES.addLabTest,
+      path: PROTECTED_ROUTES.createLabTest,
       exact: true,
       component: AddLabTest,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.deactivatedRecords,
+      exact: true,
+      component: () => (
+        <div className='w-100 h-100 d-flex align-items-center justify-content-center'>
+          <h1>Deactivated Records</h1>
+        </div>
+      ),
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.profile,
+      exact: true,
+      component: () => (
+        <div className='w-100 h-100 d-flex align-items-center justify-content-center'>
+          <h1>Profile</h1>
+        </div>
+      ),
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     }
   ];

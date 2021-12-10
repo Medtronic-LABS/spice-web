@@ -25,8 +25,6 @@ import PlusIcon from '../../assets/images/plus_blue.svg';
 import { IAdminsFormValues } from '../../typings/global';
 import EmailField from '../formFields/EmailField';
 
-import styles from './UserForm.module.scss';
-
 export interface IUserFormValues {
   email: string;
   first_name: string;
@@ -252,7 +250,7 @@ const UserForm = ({
                     </div>
                   )}
                 </div>
-                {!isLastChild && <div className={styles.divider} />}
+                {!isLastChild && <div className='divider mx-neg-1dot25' />}
               </span>
             );
           })

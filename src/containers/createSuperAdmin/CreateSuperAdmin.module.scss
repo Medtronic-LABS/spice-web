@@ -1,46 +1,22 @@
 @import '../../styles/variables';
 
-.createSuperContainer {
-  background-color: $primary-background;
-  min-height: 100%;
-  .createSuperWrapper {
-    max-width: $main-content-max-width;
-    .viewReportsLabel {
-      color: $field-label-color;
-      line-height: 1.25rem;
-      padding-left: 1px;
-    }
-    .viewReportsError {
-      padding-left: 1px;
-      padding-top: 1px;
-      font-size: 0.85rem;
-      min-height: 1.5rem;
-      color: $field-error-color;
-      &.danger {
-        input {
-          border-color: $field-error-color;
-        }
-      }
-    }
-    .addIcon {
-      font-size: 1.5rem;
-      font-weight: bold;
-      position: absolute;
-      right: 0;
-      line-height: 1.25rem;
-      bottom: 1.4rem;
-    }
-    .removeIcon {
-      position: absolute;
-      right: 0;
-      bottom: 1.45rem;
-      cursor: pointer;
-    }
-    .resetIcon {
-      position: absolute;
-      right: 0;
-      bottom: 3rem;
-      cursor: pointer;
-    }
-  }
+.addIcon {
+  font-size: 1.5rem;
+  font-weight: bold;
+  position: absolute;
+  right: 0;
+  line-height: 1.25rem;
+  bottom: 1.4rem;
+}
+.removeIcon {
+  position: absolute;
+  right: 0;
+  bottom: 1.45rem;
+  cursor: pointer;
+}
+.resetIcon {
+  position: absolute;
+  right: 0;
+  bottom: 3rem;
+  cursor: pointer;
 }

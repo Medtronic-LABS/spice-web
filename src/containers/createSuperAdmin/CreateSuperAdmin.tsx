@@ -1,6 +1,5 @@
 import { FormApi } from 'final-form';
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { Form, FormRenderProps } from 'react-final-form';
 import arrayMutators from 'final-form-arrays';
 import { History } from 'history';
@@ -10,10 +9,7 @@ import { connect } from 'react-redux';
 import SuperAdminForm from './SuperAdminForm';
 import FormContainer from '../../components/formContainer/FormContainer';
 import { PROTECTED_ROUTES } from '../../constants/route';
-import HomeIcon from '../../assets/images/home.svg';
 import InforIcon from '../../assets/images/info-grey.svg';
-
-import styles from './CreateSuperAdmin.module.scss';
 import { ICreateSuperAdmin, ISuperAdminFormValues } from '../../store/superAdmin/types';
 import APPCONSTANTS from '../../constants/appConstants';
 import toastCenter from '../../utils/toastCenter';
@@ -60,53 +56,40 @@ class CreateSuperAdmin extends React.Component<Props> {
   public render() {
     const { loading } = this.props;
     return (
-      <div className={styles.createSuperContainer}>
+      <>
         {loading && <Loader />}
-        <div className={`${styles.createSuperWrapper} mx-auto px-1 pt-1dot875 pb-3dot125`}>
-          <div className='page-title d-flex align-items-center'>
-            <Link
-              className={'home-icon d-flex align-items-center justify-content-center me-dot75 lh-0'}
-              to={PROTECTED_ROUTES.regionDashboard}
-            >
-              <img className='d-inline-block' src={HomeIcon} alt='Home' />
-            </Link>
-            Create Super Admin
-          </div>
-          <div className='px-sm-2dot25 px-0 py-1dot375'>
-            <Form
-              onSubmit={this.onSubmit}
-              mutators={{
-                ...arrayMutators,
-                resetFields
-              }}
-              render={({ handleSubmit, form }: FormRenderProps<{ superAdmins: ISuperAdminFormValues[] }>) => {
-                this.formInstance = form;
-                return (
-                  <form onSubmit={handleSubmit}>
-                    <div className='col-lg-12 col-12'>
-                      <FormContainer label='Basic Details' icon={InforIcon}>
-                        <SuperAdminForm form={this.formInstance} />
-                      </FormContainer>
-                    </div>
-                    <div className='col-12 mt-1dot25 d-flex'>
-                      <button
-                        type='button'
-                        className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
-                        onClick={this.onCancel}
-                      >
-                        Cancel
-                      </button>
-                      <button type='submit' className='btn primary-btn px-1dot75'>
-                        Submit
-                      </button>
-                    </div>
-                  </form>
-                );
-              }}
-            />
-          </div>
-        </div>
-      </div>
+        <Form
+          onSubmit={this.onSubmit}
+          mutators={{
+            ...arrayMutators,
+            resetFields
+          }}
+          render={({ handleSubmit, form }: FormRenderProps<{ superAdmins: ISuperAdminFormValues[] }>) => {
+            this.formInstance = form;
+            return (
+              <form onSubmit={handleSubmit}>
+                <div className='col-lg-12 col-12'>
+                  <FormContainer label='Basic Details' icon={InforIcon}>
+                    <SuperAdminForm form={this.formInstance} />
+                  </FormContainer>
+                </div>
+                <div className='col-12 mt-1dot25 d-flex'>
+                  <button
+                    type='button'
+                    className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
+                    onClick={this.onCancel}
+                  >
+                    Cancel
+                  </button>
+                  <button type='submit' className='btn primary-btn px-1dot75'>
+                    Submit
+                  </button>
+                </div>
+              </form>
+            );
+          }}
+        />
+      </>
     );
   }
 

@@ -4,7 +4,7 @@ import { matchPath, useLocation } from 'react-router-dom';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import { initializingSelector } from '../../store/user/selectors';
 import { stopPropogation } from '../../utils/commonUtils';
-import Breadcrumb, { ICustomBreadcrumb } from '../breadcrumb/Breadcrumb';
+import Breadcrumb from '../breadcrumb/Breadcrumb';
 import SideMenu from '../sideMenu/SideMenu';
 import styles from './AppLayout.module.scss';
 
@@ -12,75 +12,39 @@ interface IAppLayout {
   children: string | React.ReactElement | React.ReactElement[];
 }
 
-const routesWithSideMenu = [
-  PROTECTED_ROUTES.accountByRegion,
+const routesWithoutSideMenu = [
+  PROTECTED_ROUTES.regionDashboard,
+  PROTECTED_ROUTES.accountDashboard,
+  PROTECTED_ROUTES.ouDashboard,
 
-  PROTECTED_ROUTES.accountAdminByRegion,
-
-  PROTECTED_ROUTES.ouByRegion,
-  PROTECTED_ROUTES.ouByAccount,
-
-  PROTECTED_ROUTES.ouAdminByRegion,
-  PROTECTED_ROUTES.ouAdminByAccount,
-
-  PROTECTED_ROUTES.siteByRegion,
-  PROTECTED_ROUTES.siteByAccount,
-  PROTECTED_ROUTES.siteByOu,
-
-  PROTECTED_ROUTES.groupByRegion,
-  PROTECTED_ROUTES.groupByAccount,
-  PROTECTED_ROUTES.groupByOu,
-  PROTECTED_ROUTES.groupBySite,
-
-  PROTECTED_ROUTES.userByRegion,
-  PROTECTED_ROUTES.userByAccount,
-  PROTECTED_ROUTES.userByOu,
-
-  PROTECTED_ROUTES.regionSummary,
-  PROTECTED_ROUTES.accountSummary,
-  PROTECTED_ROUTES.ouSummary,
-  PROTECTED_ROUTES.siteSummary,
-
-  PROTECTED_ROUTES.workflowByRegion,
-  PROTECTED_ROUTES.workflowByAccount,
-
-  PROTECTED_ROUTES.medicationByRegion,
-
-  PROTECTED_ROUTES.labTestByRegion,
-
-  PROTECTED_ROUTES.superAdmin
+  PROTECTED_ROUTES.createRegion,
+  PROTECTED_ROUTES.createAccountByRegion,
+  PROTECTED_ROUTES.createOuByRegion,
+  PROTECTED_ROUTES.createOuByAccount,
+  PROTECTED_ROUTES.createSiteByRegion,
+  PROTECTED_ROUTES.createSiteByAccount,
+  PROTECTED_ROUTES.createSiteByOU,
+  PROTECTED_ROUTES.createMedication,
+  PROTECTED_ROUTES.createLabTest,
+  PROTECTED_ROUTES.createSuperAdmin
 ];
 
-const routesWithoutSideMenu = [
-  { path: PROTECTED_ROUTES.createMedication, pageTitle: 'Add Medication' },
-  { path: PROTECTED_ROUTES.addLabTest, pageTitle: 'Add Lab Test' }
+const routesWithoutBreadcrumb = [
+  PROTECTED_ROUTES.regionDashboard,
+  PROTECTED_ROUTES.accountDashboard,
+  PROTECTED_ROUTES.ouDashboard
 ];
 
 export const AppLayout = ({ children }: IAppLayout) => {
   const { pathname } = useLocation();
-  const isSideMenuEnabled = useMemo(
-    () => Boolean(routesWithSideMenu.find((route) => matchPath(pathname, { path: route, exact: true }))),
+  const isSideMenuDisabled = useMemo(
+    () => Boolean(routesWithoutSideMenu.find((route) => matchPath(pathname, { path: route, exact: true }))),
     [pathname]
   );
 
-  const foundCurrentRoute = useMemo(
-    () => routesWithoutSideMenu.find((route) => matchPath(pathname, { path: route.path, exact: true })),
+  const isBreadcrumbDisabled = useMemo(
+    () => Boolean(routesWithoutBreadcrumb.find((route) => matchPath(pathname, { path: route, exact: true }))),
     [pathname]
-  );
-  const isOnlyBreadcrumb = useMemo(() => Boolean(foundCurrentRoute), [foundCurrentRoute]);
-
-  const customBreadcrumb: ICustomBreadcrumb[] = useMemo(
-    () =>
-      isOnlyBreadcrumb && foundCurrentRoute
-        ? [
-            {
-              label: foundCurrentRoute.pageTitle,
-              route: '',
-              active: true
-            }
-          ]
-        : [],
-    [foundCurrentRoute, isOnlyBreadcrumb]
   );
 
   const initializingApp = useSelector(initializingSelector);
@@ -113,15 +77,15 @@ export const AppLayout = ({ children }: IAppLayout) => {
 
   return (
     <div
-      className={`position-relative ${styles.layout} ${
-        isSideMenuEnabled || isOnlyBreadcrumb ? 'py-1dot875 px-3dot125' : ''
+      className={`position-relative ${isBreadcrumbDisabled ? '' : 'py-1dot875'} ${styles.layout} ${
+        isSideMenuDisabled ? '' : 'px-3dot125'
       } d-flex justify-content-center`}
     >
-      {initializingApp ? null : (
-        <div className={`px-md-3 px-1 ${styles.contentCenter}`}>
-          {isSideMenuEnabled || isOnlyBreadcrumb ? (
+      {!initializingApp && (
+        <div className={`px-md-3 px-1  ${styles.contentCenter}`}>
+          {!isBreadcrumbDisabled && (
             <header className={`${styles.header} mb-1dot375 d-flex align-items-center`}>
-              {isMenuTogglable && (
+              {isMenuTogglable && !isSideMenuDisabled && (
                 <div
                   className={`me-dot5 ${styles.menuIcon} ${isMenuVisible ? styles.visible : ''}`}
                   onClick={(e) => {
@@ -134,11 +98,11 @@ export const AppLayout = ({ children }: IAppLayout) => {
                   <div />
                 </div>
               )}
-              <Breadcrumb custom={customBreadcrumb} />
+              <Breadcrumb />
             </header>
-          ) : null}
+          )}
           <div className={`row gx-1dot25 ${styles.body}`}>
-            {isSideMenuEnabled && !isOnlyBreadcrumb ? (
+            {!isSideMenuDisabled && (
               <div
                 className={`col-auto ${styles.sidemenu} ${isMenuTogglable && styles.togglable} ${
                   isMenuVisible ? styles.visible : ''
@@ -147,8 +111,8 @@ export const AppLayout = ({ children }: IAppLayout) => {
               >
                 <SideMenu className={styles.customSidemenuClass} />
               </div>
-            ) : null}
-            <div className={`col ${isSideMenuEnabled ? '' : 'w-100'}`}>{children}</div>
+            )}
+            <div className={`col ${isSideMenuDisabled ? 'w-100' : ''}`}>{children}</div>
           </div>
         </div>
       )}

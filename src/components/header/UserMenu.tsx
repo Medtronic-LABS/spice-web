@@ -1,11 +1,10 @@
 import { NavLink } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import IconGlobal from '../../assets/images/icon-global.svg';
-import IconAdmin from '../../assets/images/icon-admin.svg';
 // import IconReport from '../../assets/images/icon-report.svg';
-import IconDeactivated from '../../assets/images/icon-deactivated.svg';
+// import IconDeactivated from '../../assets/images/icon-deactivated.svg';
 // import IconLegal from '../../assets/images/icon-legal.svg';
-// import IconProfile from '../../assets/images/icon-profile.svg';
+import IconProfile from '../../assets/images/icon-profile.svg';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import { roleType } from '../../store/user/types';
 import APPCONSTANTS from '../../constants/appConstants';
@@ -31,18 +30,6 @@ const UserMenu = ({ role }: IUserMenuProps) => {
   const tenantId = useSelector(tenantIdSelector);
   const menus = [
     // {
-    //   label: 'Global Summary',
-    //   icon: IconGlobal,
-    //   route: '',
-    //   roles: [ROLES.SUPER_USER, ROLES.SUPER_ADMIN]
-    // },
-    {
-      label: 'Super Admins',
-      icon: IconAdmin,
-      route: PROTECTED_ROUTES.superAdmin,
-      roles: [ROLES.SUPER_USER, ROLES.SUPER_ADMIN]
-    },
-    // {
     //   label: 'Reports',
     //   icon: IconReport,
     //   route: '',
@@ -55,23 +42,11 @@ const UserMenu = ({ role }: IUserMenuProps) => {
       roles: [ROLES.REGION_ADMIN]
     },
     {
-      label: 'Deactivated Records',
-      icon: IconDeactivated,
-      route: '',
-      roles: [ROLES.SUPER_USER, ROLES.SUPER_ADMIN, ROLES.REGION_ADMIN, ROLES.ACCOUNT_ADMIN, ROLES.OPERATING_UNIT_ADMIN]
+      label: 'Settings',
+      icon: IconProfile,
+      route: PROTECTED_ROUTES.profile,
+      roles: Object.values(ROLES)
     }
-    // {
-    //   label: 'Legal Terms',
-    //   icon: IconLegal,
-    //   route: '',
-    //   roles: Object.values(ROLES).map(({ role: roleName }) => roleName)
-    // },
-    // {
-    //   label: 'My Profile',
-    //   icon: IconProfile,
-    //   route: '',
-    //   roles: Object.values(ROLES).map(({ role: roleName }) => roleName)
-    // }
   ];
   const permittedMenus = menus.filter(({ roles }) => roles?.includes(role));
   return (

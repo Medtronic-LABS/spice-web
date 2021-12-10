@@ -1,7 +1,7 @@
 import { FormApi, Tools } from 'final-form';
 import React from 'react';
 import { History } from 'history';
-import { Link, RouteComponentProps } from 'react-router-dom';
+import { RouteComponentProps } from 'react-router-dom';
 import { Form, FormRenderProps } from 'react-final-form';
 import arrayMutators from 'final-form-arrays';
 import { Dispatch } from 'redux';
@@ -16,13 +16,10 @@ import { AppState } from '../../store/rootReducer';
 import { createAccountRequest } from '../../store/account/actions';
 import { ICreateAccountRequestPayload } from '../../store/account/types';
 import toastCenter from '../../utils/toastCenter';
-import HomeIcon from '../../assets/images/home.svg';
 import AccountFormIcon from '../../assets/images/info-grey.svg';
 import AccountAdminFormIcon from '../../assets/images/avatar-o.svg';
 import Loader from '../../components/loader/Loader';
 import UserForm, { IUserFormValues } from '../../components/userForm/UserForm';
-
-import styles from './CreateAccount.module.scss';
 
 export interface IAccountFormValues {
   account: {
@@ -61,60 +58,47 @@ class CreateAccount extends React.PureComponent<Props> {
   public render() {
     const { loading } = this.props;
     return (
-      <div className={styles.createAccountContainer}>
+      <>
         {loading && <Loader />}
-        <div className={`${styles.createAccountWrapper} mx-auto px-1 pt-1dot875 pb-3dot125`}>
-          <div className='page-title d-flex align-items-center'>
-            <Link
-              className={`${styles.homeIcon} d-flex align-items-center justify-content-center me-dot75 lh-0`}
-              to={PROTECTED_ROUTES.regionDashboard}
-            >
-              <img className='d-inline-block' src={HomeIcon} alt='Home' />
-            </Link>
-            Create Account
-          </div>
-          <div className='px-sm-2dot25 px-0 py-1dot375'>
-            <Form
-              onSubmit={this.onSubmit}
-              mutators={{
-                ...arrayMutators,
-                resetFields: this.resetFields
-              }}
-              render={({ handleSubmit, form }: FormRenderProps<IAccountFormValues>) => {
-                this.formInstance = form;
-                return (
-                  <form onSubmit={handleSubmit}>
-                    <div className='row g-1dot25'>
-                      <div className='col-lg-6 col-12'>
-                        <FormContainer label='Basic Details' icon={AccountFormIcon}>
-                          <AccountForm />
-                        </FormContainer>
-                      </div>
-                      <div className='col-lg-6 col-12'>
-                        <FormContainer label='Account Admin' icon={AccountAdminFormIcon}>
-                          <UserForm form={this.formInstance} />
-                        </FormContainer>
-                      </div>
-                    </div>
-                    <div className='col-12 mt-1dot25 d-flex'>
-                      <button
-                        type='button'
-                        className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
-                        onClick={this.onCancel}
-                      >
-                        Cancel
-                      </button>
-                      <button type='submit' className='btn primary-btn px-1dot75'>
-                        Submit
-                      </button>
-                    </div>
-                  </form>
-                );
-              }}
-            />
-          </div>
-        </div>
-      </div>
+        <Form
+          onSubmit={this.onSubmit}
+          mutators={{
+            ...arrayMutators,
+            resetFields: this.resetFields
+          }}
+          render={({ handleSubmit, form }: FormRenderProps<IAccountFormValues>) => {
+            this.formInstance = form;
+            return (
+              <form onSubmit={handleSubmit}>
+                <div className='row g-1dot25'>
+                  <div className='col-lg-6 col-12'>
+                    <FormContainer label='Basic Details' icon={AccountFormIcon}>
+                      <AccountForm />
+                    </FormContainer>
+                  </div>
+                  <div className='col-lg-6 col-12'>
+                    <FormContainer label='Account Admin' icon={AccountAdminFormIcon}>
+                      <UserForm form={this.formInstance} />
+                    </FormContainer>
+                  </div>
+                </div>
+                <div className='col-12 mt-1dot25 d-flex'>
+                  <button
+                    type='button'
+                    className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
+                    onClick={this.onCancel}
+                  >
+                    Cancel
+                  </button>
+                  <button type='submit' className='btn primary-btn px-1dot75'>
+                    Submit
+                  </button>
+                </div>
+              </form>
+            );
+          }}
+        />
+      </>
     );
   }
 
