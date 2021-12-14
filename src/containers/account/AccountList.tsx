@@ -136,11 +136,9 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
    * @param values
    */
   const handleAccountFormSubmit = (values?: IAccountDetail) => {
-    const tenantId = props.match.params.tenantId;
     const data = JSON.parse(JSON.stringify(values));
     data.account.is_users_restricted = data.account.isRestrict === APPCONSTANTS.YES;
     data.account.max_no_of_users = data.account.is_users_restricted ? Number(data.account.max_no_of_users) : 0;
-    data.account.tenant_id = tenantId;
     data.account.country = sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
     delete data.account.users;
     dispatch(

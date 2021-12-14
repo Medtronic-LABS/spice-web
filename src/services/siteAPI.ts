@@ -37,7 +37,7 @@ export const fetchSiteCounty = () =>
     method: 'GET',
     url: constructUrl({
       resource: '/forms/county',
-      query: { limit: 'all' }
+      query: { limit: 'all', filters: 'is_tenant_not_required=true' }
     })
   });
 
@@ -55,7 +55,7 @@ export const fetchSiteCulture = () =>
     method: 'GET',
     url: constructUrl({
       resource: '/forms/culture',
-      query: { limit: 'all' }
+      query: { limit: 'all', filters: 'is_tenant_not_required=true' }
     })
   });
 

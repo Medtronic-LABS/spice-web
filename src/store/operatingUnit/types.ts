@@ -8,7 +8,7 @@ export interface IOperatingUnit {
 }
 
 export interface IOperatingUnitSummary {
-  id: string;
+  _id: string;
   name: string;
   siteCount: number;
   groupCount: number;

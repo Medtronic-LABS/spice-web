@@ -91,9 +91,9 @@ const OperatingUnitDashboard = () => {
   );
   const parsedData: ISummaryCardProps[] = useMemo(
     () =>
-      operatingUnitDashboardList.map(({ siteCount, groupCount, name, id, formDataId }: IOperatingUnitSummary) => ({
+      operatingUnitDashboardList.map(({ siteCount, groupCount, name, _id, formDataId }: IOperatingUnitSummary) => ({
         title: name,
-        detailRoute: PROTECTED_ROUTES.ouSummary.replace(':ouId', formDataId).replace(':tenantId', id),
+        detailRoute: PROTECTED_ROUTES.ouSummary.replace(':ouId', formDataId).replace(':tenantId', _id),
         data: [
           {
             type: 'number',
