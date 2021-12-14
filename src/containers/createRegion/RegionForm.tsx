@@ -28,13 +28,7 @@ const RegionForm = (): React.ReactElement => {
           validate={composeValidators(required, validateText, minLength(2))}
           format={convertToCaptilize}
           render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              label='Name'
-              placeholder='Enter Name'
-              errorLabel='name'
-              error={(meta.touched && meta.error) || undefined}
-            />
+            <TextInput {...input} label='Name' errorLabel='name' error={(meta.touched && meta.error) || undefined} />
           )}
         />
       </div>
@@ -47,15 +41,14 @@ const RegionForm = (): React.ReactElement => {
           render={({ input, meta }) => (
             <TextInput
               {...input}
-              placeholder='Enter Country code'
-              label='Country code'
+              label='Country Code'
               errorLabel='country code'
               error={(meta.touched && meta.error) || undefined}
             />
           )}
         />
       </div>
-      <div className='col-sm-6 col-12'>
+      <div className='col-sm-12 col-12'>
         <Field
           name='region.email'
           type='text'
@@ -65,7 +58,6 @@ const RegionForm = (): React.ReactElement => {
             <TextInput
               {...input}
               label='Email ID'
-              placeholder='Enter Email ID'
               errorLabel='email ID'
               required={false}
               error={(meta.touched && meta.error) || undefined}
@@ -75,15 +67,29 @@ const RegionForm = (): React.ReactElement => {
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name='region.phone_number'
+          name='region.contact_manager_name'
+          type='text'
+          render={({ input, meta }) => (
+            <TextInput
+              {...input}
+              required={false}
+              label='Contact Name'
+              errorLabel='contact name'
+              error={(meta.touched && meta.error) || undefined}
+            />
+          )}
+        />
+      </div>
+      <div className='col-sm-6 col-12'>
+        <Field
+          name='region.contact_mobile_number'
           type='text'
           parse={normalizePhone}
           render={({ input, meta }) => (
             <TextInput
               {...input}
               required={false}
-              label='Phone Number'
-              placeholder='Enter Phone Number'
+              label='Contact Number'
               errorLabel='phone number'
               error={(meta.touched && meta.error) || undefined}
             />

@@ -236,7 +236,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
       </div>
       <Modal
         show={isOpenAccountModal}
-        title={isOpenDeactivateModal ? 'Deactivate Account' : 'Edit Account Details'}
+        title={isOpenDeactivateModal ? 'Deactivate Account' : 'Edit Account'}
         cancelText='Cancel'
         submitText='Submit'
         handleCancel={handleCancelClick}

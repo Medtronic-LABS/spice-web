@@ -209,7 +209,7 @@ const OperatingUnitsList = (): React.ReactElement => {
         </div>
       </div>
       <ModalForm
-        title='Edit Operating Unit Details'
+        title='Edit Operating Unit'
         cancelText='Cancel'
         submitText='Submit'
         show={showOuEditModal}

@@ -257,7 +257,7 @@ const OperatingUnitSummary = () => {
       <div className='row g-dot625'>
         <div className='col-12'>
           <DetailCard
-            buttonLabel='Edit Operating Unit Details'
+            buttonLabel='Edit Operating Unit'
             isEdit={true}
             header='Operating Unit Summary'
             onButtonClick={openOuEditModal}
@@ -298,7 +298,7 @@ const OperatingUnitSummary = () => {
         </div>
       </div>
       <ModalForm
-        title='Edit Operating Unit Details'
+        title='Edit Operating Unit'
         cancelText='Cancel'
         submitText='Submit'
         show={showOuEditModal}
@@ -309,7 +309,7 @@ const OperatingUnitSummary = () => {
         <OperatingUnitForm isEdit={true} />
       </ModalForm>
       <ModalForm
-        title={`${isOuAdminEdit ? 'Edit' : 'Add'} Operating Unit Admin Details`}
+        title={`${isOuAdminEdit ? 'Edit' : 'Add'} Operating Unit Admin`}
         cancelText='Cancel'
         submitText='Submit'
         show={showOuAdminModal}

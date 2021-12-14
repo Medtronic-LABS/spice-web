@@ -226,7 +226,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
         </DetailCard>
         <Modal
           show={isOpenAdminModal}
-          title={'Edit Super Admin Details'}
+          title={'Edit Super Admin'}
           cancelText='Cancel'
           submitText='Submit'
           handleCancel={handleCancelClick}

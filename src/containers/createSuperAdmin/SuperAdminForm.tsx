@@ -21,10 +21,8 @@ import APPCONSTANTS from '../../constants/appConstants';
 import SelectInput from '../../components/formFields/SelectInput';
 import { timezoneListSelector } from '../../store/user/selectors';
 import { ISuperAdminFormValues } from '../../store/superAdmin/types';
-import CustomTooltip from '../../components/tooltip';
 import EmailField from '../../components/formFields/EmailField';
-
-import styles from './CreateSuperAdmin.module.scss';
+import PlusIcon from '../../assets/images/plus_blue.svg';
 
 interface ISuperAdminFormProps {
   form: FormApi<{ superAdmins: ISuperAdminFormValues[] }>;
@@ -60,7 +58,6 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
     },
     [initialValue, form.mutators]
   );
-  const formInvalid = form.getState().invalid;
   return (
     <>
       <FieldArray name={formName} initialValue={initialValue}>
@@ -71,7 +68,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
             return (
               <span key={`form_${name}`}>
                 <div className='pe-1dot5 position-relative '>
-                  <div className={`row gx-1dot25 ${isLastChild ? '' : styles.borderBottom}`}>
+                  <div className='row gx-1dot25'>
                     <div className={`col-12 col-lg-6 col-md-12 ${isFirstChild ? '' : 'mt-1dot5'}`}>
                       <EmailField isEdit={false} name={name} formName={formName} index={index} form={form} />
                     </div>
@@ -176,27 +173,25 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         render={({ input }) => <TextInput {...input} label='Address' required={false} />}
                       />
                     </div>
-                    <div>
-                      {isLastChild ? (
-                        <div className={`theme-text ${styles.addIcon} ${formInvalid ? 'not-allowed' : 'pointer'}`}>
-                          <div
-                            className={formInvalid ? 'no-pointer-events' : ''}
-                            onClick={() => fields.push({ ...initialValue[0] })}
-                          >
-                            <CustomTooltip title='Add'>+</CustomTooltip>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className={styles.removeIcon}>
-                          <CustomTooltip title='Delete'>
-                            <img src={BinIcon} alt='removeForm' onClick={() => fields.remove(index)} />
-                          </CustomTooltip>
+                    <div className={`col-12 d-flex justify-content-between mt-dot5 ${isLastChild ? '' : 'mb-2'}`}>
+                      {isLastChild && (
+                        <div
+                          className='theme-text lh-1dot25 pointer d-flex align-items-center'
+                          onClick={() => fields.push({ ...initialValue[0] })}
+                        >
+                          <img className='me-dot5' src={PlusIcon} alt='' />
+                          Add Another Admin
                         </div>
                       )}
-                      <div className={styles.resetIcon}>
-                        <CustomTooltip title='Reset'>
-                          <img src={ResetIcon} alt='resetForm' onClick={() => resetAdminForm(fields, index)} />
-                        </CustomTooltip>
+                      {Number(fields?.length) > 1 && (
+                        <div className='danger-text lh-1dot25 pointer' onClick={() => fields.remove(index)}>
+                          <img className='me-dot5' src={BinIcon} alt='' />
+                          Remove Admin
+                        </div>
+                      )}
+                      <div className='theme-text lh-1dot25 pointer' onClick={() => resetAdminForm(fields, index)}>
+                        <img className='me-dot5' src={ResetIcon} alt='' />
+                        Reset Fields
                       </div>
                     </div>
                   </div>

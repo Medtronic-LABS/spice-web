@@ -210,7 +210,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
         </DetailCard>
         <Modal
           show={isOpenAdminModal}
-          title={'Edit Operating Unit Admin Details'}
+          title={'Edit Operating Unit Admin'}
           cancelText='Cancel'
           submitText='Submit'
           handleCancel={() => setIsOpenAdminModal(false)}

@@ -27,17 +27,17 @@ export const createSuperAdmin = (data: ICreateSuperAdmin[]) =>
     data
   });
 
-export const deleteSuperAdmin = (data: IDeleteSuperAdminPayload, id: string) =>
+export const deleteSuperAdmin = (data: IDeleteSuperAdminPayload) =>
   axios({
-    url: `/user/super-admin/${id}`,
-    method: 'PUT',
+    url: '/user/super-admin/remove',
+    method: 'POST',
     data
   });
 
-export const updateSuperAdmin = (data: ISuperAdminFormValues, id: string) =>
+export const updateSuperAdmin = (data: ISuperAdminFormValues) =>
   axios({
-    url: `/user/super-admin/${id}`,
-    method: 'PUT',
+    url: '/user/super-admin/update',
+    method: 'POST',
     data
   });
 

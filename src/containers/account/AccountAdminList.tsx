@@ -229,7 +229,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
       </div>
       <Modal
         show={isOpenEditModal}
-        title='Edit Account Admin Details'
+        title='Edit Account Admin'
         cancelText='Cancel'
         submitText='Submit'
         handleCancel={handleCancelClick}

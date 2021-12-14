@@ -112,9 +112,15 @@ const APPCONSTANTS = {
     { value: 'workplace', label: 'Workplace' },
     { value: 'other', label: 'Other' }
   ],
+  ADDRESS_USE: [
+    { value: 'home', label: 'Home' },
+    { value: 'work', label: 'Work' },
+    { value: 'temporary', label: 'Temporary' },
+    { value: 'obsolete', label: 'Obsolete' }
+  ],
   SITE_ROLES: [
     { value: 'HEALTH_COACH', label: 'Health Coach' },
-    { value: 'HEALTH_SCREENER', label: 'Healt Screener' },
+    { value: 'HEALTH_SCREENER', label: 'Health Screener' },
     { value: 'HRIO', label: 'HRIO' },
     { value: 'LAB_TECHNICIAN', label: 'Lab Technician' },
     { value: 'NUTRITIONIST', label: 'Nutritionist' },
@@ -131,6 +137,10 @@ const APPCONSTANTS = {
     { value: 'Male', label: 'M' },
     { value: 'Female', label: 'F' },
     { value: 'Non-Binary', label: 'Non-Binary' }
+  ],
+  ADDRESS_TYPE: [
+    { value: 'postal', label: 'Postal' },
+    { value: 'physical', label: 'Physical' }
   ],
   REGION_DEACTIVATE_SUCCESS: 'Region deactivated successfully.',
   REGION_DEACTIVATE_FAIL: 'Unable to deactivate the region. Please try after sometime.',

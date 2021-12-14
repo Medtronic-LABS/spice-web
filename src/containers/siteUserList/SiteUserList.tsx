@@ -251,7 +251,7 @@ const UserList = (props: IMatchProps): React.ReactElement => {
         </DetailCard>
         <ModalForm
           show={isOpenUserModal}
-          title='Edit Site User Details'
+          title='Edit Site User'
           cancelText='Cancel'
           submitText='Submit'
           handleCancel={handleCancelClick}

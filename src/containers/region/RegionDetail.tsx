@@ -131,7 +131,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
         {loading && <Loader />}
         <div className='col-12'>
           <DetailCard
-            buttonLabel={isReadOnly ? undefined : 'Edit Region Details'}
+            buttonLabel={isReadOnly ? undefined : 'Edit Region'}
             isEdit={true}
             header='Region Summary'
             onButtonClick={this.openRegionEditModal}
@@ -190,7 +190,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
         </div>
         <Modal
           show={isOpenAdminModal}
-          title={`${isAdd ? 'Add' : 'Edit'} Region Admin Details`}
+          title={`${isAdd ? 'Add' : 'Edit'} Region Admin`}
           cancelText='Cancel'
           submitText='Submit'
           handleCancel={this.handleCancelClick}
@@ -201,7 +201,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
         </Modal>
         <Modal
           show={isOpenRegionModal}
-          title={isOpenDeactivateModal ? 'Deactivate Region' : 'Edit Region Details'}
+          title={isOpenDeactivateModal ? 'Deactivate Region' : 'Edit Region'}
           cancelText='Cancel'
           submitText={isOpenDeactivateModal ? 'Confirm Deactivation' : 'Submit'}
           handleCancel={this.handleCancelClick}
@@ -268,13 +268,14 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
    */
   private getSummaryDetails = () => {
     const {
-      detail: { name, country_code, email, phone_number }
+      detail: { name, country_code, email, contact_manager_name, contact_mobile_number }
     } = this.props;
     return [
       { label: 'Name', value: name },
       { label: 'Country Code', value: country_code && `+${country_code}` },
       { label: 'Region Email ID', value: email },
-      { label: 'Region Phone Number', value: phone_number }
+      { label: 'Contact Name', value: contact_manager_name },
+      { label: 'Contact Number', value: contact_mobile_number }
     ];
   };
 

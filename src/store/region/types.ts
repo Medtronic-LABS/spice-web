@@ -99,7 +99,8 @@ export interface IRegionDetail {
   name: string;
   country_code: string;
   email: string;
-  phone_number: string;
+  contact_mobile_number: string;
+  contact_manager_name: string;
   tenant_id: string;
 }
 

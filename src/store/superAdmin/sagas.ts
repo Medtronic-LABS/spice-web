@@ -62,7 +62,7 @@ function* createSuperAdminInfo({ data, successCb, failureCb }: ICreateSuperAdmin
 
 function* deleteSuperAdmin({ data, successCb, failureCb }: IDeleteSuperAdminReq) {
   try {
-    yield call(superAdminService.deleteSuperAdmin, data, data._id);
+    yield call(superAdminService.deleteSuperAdmin, data);
     yield put(deleteSuperAdminSuccess());
     successCb?.();
   } catch (e) {
@@ -75,7 +75,7 @@ function* deleteSuperAdmin({ data, successCb, failureCb }: IDeleteSuperAdminReq)
 
 function* updateSuperAdmin({ data, successCb, failureCb }: IUpdateSuperAdminReq): SagaIterator {
   try {
-    yield call(superAdminService.updateSuperAdmin, data, data._id);
+    yield call(superAdminService.updateSuperAdmin, data);
     yield put(updateSuperAdminSuccess());
     successCb?.();
   } catch (e) {

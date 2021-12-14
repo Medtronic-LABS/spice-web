@@ -359,12 +359,7 @@ const SiteSummary = (): React.ReactElement => {
   return (
     <div className='row g-dot625'>
       <div className='col-12'>
-        <DetailCard
-          buttonLabel='Edit Site Details'
-          isEdit={true}
-          header='Site Summary'
-          onButtonClick={openSiteEditModal}
-        >
+        <DetailCard buttonLabel='Edit Site' isEdit={true} header='Site Summary' onButtonClick={openSiteEditModal}>
           <div className='row gy-1 p-1dot25'>
             {loading && <Loader />}
             {lableData.map(({ label, value }) => (
@@ -419,7 +414,7 @@ const SiteSummary = (): React.ReactElement => {
       </div>
       <ModalForm
         show={editSiteDetailsModal.isOpen}
-        title='Edit Site Details'
+        title='Edit Site'
         cancelText='Cancel'
         submitText='Submit'
         handleCancel={closeSiteEditModal}

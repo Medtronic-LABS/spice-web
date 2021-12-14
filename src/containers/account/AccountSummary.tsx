@@ -131,7 +131,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
         {loading && <Loader />}
         <div className='col-12'>
           <DetailCard
-            buttonLabel='Edit Account Details'
+            buttonLabel='Edit Account'
             isEdit={true}
             header='Account Summary'
             onButtonClick={this.openAccountEditModal}
@@ -190,7 +190,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
         </div>
         <Modal
           show={isOpenAdminModal}
-          title={`${isAdd ? 'Add' : 'Edit'} Account Admin Details`}
+          title={`${isAdd ? 'Add' : 'Edit'} Account Admin`}
           cancelText='Cancel'
           submitText='Submit'
           handleCancel={this.handleCancelClick}
@@ -201,7 +201,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
         />
         <Modal
           show={isOpenAccountModal}
-          title={isOpenDeactivateModal ? 'Deactivate Account' : 'Edit Account Details'}
+          title={isOpenDeactivateModal ? 'Deactivate Account' : 'Edit Account'}
           cancelText='Cancel'
           submitText='Submit'
           handleCancel={this.handleCancelClick}

@@ -238,7 +238,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
       </div>
       <ModalForm
         show={editSiteDetailsModal.isOpen}
-        title={`Edit Site Details`}
+        title={`Edit Site`}
         cancelText='Cancel'
         submitText='Submit'
         handleCancel={closeSiteEditModal}
