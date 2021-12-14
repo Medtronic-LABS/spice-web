@@ -29,7 +29,10 @@ import {
   IFetchUserByIdFailure,
   IFetchUserByEmail,
   IFetchUserByEmailSuccess,
-  IFetchUserByEmailFail
+  IFetchUserByEmailFail,
+  IUpdateUserRequest,
+  IUpdateUserSuccess,
+  IUpdateUserFailure
 } from './types';
 
 export const loginRequest = ({
@@ -227,10 +230,32 @@ export const fetchUserByIdReq = ({
   failureCb
 });
 
-export const fetchUserByIdSuccess = (): IFetchUserByIdSuccess => ({
-  type: USER_TYPES.FETCH_USER_BY_ID_SUCCESS
+export const fetchUserByIdSuccess = (
+  data: Omit<IUser, 'formDataId' | 'countryId' | 'role'>
+): IFetchUserByIdSuccess => ({
+  type: USER_TYPES.FETCH_USER_BY_ID_SUCCESS,
+  data
 });
 
 export const fetchUserByIdFailure = (): IFetchUserByIdFailure => ({
   type: USER_TYPES.FETCH_USER_BY_ID_FAILURE
+});
+
+export const updateUserRequest = ({
+  payload,
+  successCb,
+  failureCb
+}: Omit<IUpdateUserRequest, 'type'>): IUpdateUserRequest => ({
+  type: USER_TYPES.UPDATE_USER_REQUEST,
+  payload,
+  successCb,
+  failureCb
+});
+
+export const updateUserSuccess = (): IUpdateUserSuccess => ({
+  type: USER_TYPES.UPDATE_USER_SUCCESS
+});
+
+export const updateUserFailure = (): IUpdateUserFailure => ({
+  type: USER_TYPES.UPDATE_USER_FAILURE
 });

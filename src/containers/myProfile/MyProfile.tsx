@@ -8,9 +8,10 @@ import UserForm from '../../components/userForm/UserForm';
 import ModalForm from '../../components/modal/ModalForm';
 import { IUserDetail } from '../../store/user/types';
 import { tenantIdSelector, userIdSelector } from '../../store/user/selectors';
-import { fetchUserByIdReq } from '../../store/user/actions';
+import { fetchUserByIdReq, updateUserRequest } from '../../store/user/actions';
 import toastCenter from '../../utils/toastCenter';
 import APPCONSTANTS, { ROLE_LABELS } from '../../constants/appConstants';
+import Loader from '../../components/loader/Loader';
 
 const MyProfile = (): React.ReactElement => {
   const dispatch = useDispatch();
@@ -18,20 +19,27 @@ const MyProfile = (): React.ReactElement => {
   const tenantId = useSelector(tenantIdSelector);
   const [showEditModal, setShowEditModal] = useState(false);
   const [userDetails, setUserDetails] = useState<IUserDetail>();
+  const [loading, setLoading] = useState<boolean>(false);
 
+  const fetchUser = useCallback(
+    () =>
+      dispatch(
+        fetchUserByIdReq({
+          payload: { _id: userId, tenant_id: tenantId as string, is_role_required: true },
+          successCb: (payload) => {
+            setUserDetails(payload);
+          },
+          failureCb: () => {
+            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.PROFILE_DETAIL_ERROR);
+          }
+        })
+      ),
+    [dispatch, userId, tenantId]
+  );
   useEffect(() => {
-    dispatch(
-      fetchUserByIdReq({
-        payload: { _id: userId, tenant_id: tenantId as string, is_role_required: true },
-        successCb: (payload) => {
-          setUserDetails(payload);
-        },
-        failureCb: () => {
-          toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.PROFILE_DETAIL_ERROR);
-        }
-      })
-    );
-  }, [dispatch, userId, tenantId]);
+    fetchUser();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const lableData = useMemo(
     () => [
@@ -43,7 +51,10 @@ const MyProfile = (): React.ReactElement => {
         colClassName: 'col-sm-6 col-lg-4 col-md-6'
       },
       { label: 'Gender', value: userDetails?.gender },
-      { label: 'Role', value: userDetails && ROLE_LABELS[userDetails?.role_name as keyof typeof APPCONSTANTS.ROLES] },
+      {
+        label: 'Role',
+        value: userDetails && ROLE_LABELS[userDetails.role_name as keyof typeof APPCONSTANTS.ROLES]
+      },
       { label: 'Timezone', value: userDetails?.timezone.description, colClassName: 'col-12 col-sm-12' },
       { label: 'Address', value: userDetails?.address, colClassName: 'col-12' }
     ],
@@ -54,8 +65,28 @@ const MyProfile = (): React.ReactElement => {
     setShowEditModal(true);
   }, []);
 
-  // tslint:disable-next-line: no-empty
-  const handleEdit = () => {};
+  const handleEdit = ({ users: [user] }: { users: IUserDetail[] }) => {
+    setLoading(true);
+    dispatch(
+      updateUserRequest({
+        payload: user,
+        successCb: () => {
+          editSuccess();
+        },
+        failureCb: (e) => {
+          setLoading(false);
+          toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.USER_DETAILS_UPDATE_ERROR);
+        }
+      })
+    );
+  };
+
+  const editSuccess = () => {
+    setLoading(false);
+    setShowEditModal(false);
+    fetchUser();
+    toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.USER_DETAILS_UPDATE_SUCCESS);
+  };
 
   const renderMyProfileForm = useCallback(
     (form) => (
@@ -71,6 +102,7 @@ const MyProfile = (): React.ReactElement => {
 
   return (
     <>
+      {loading && <Loader />}
       <DetailCard buttonLabel='Edit My Profile' isEdit={true} header='My Profile' onButtonClick={handleEditClick}>
         <div className='row gy-1 p-1dot25'>
           {lableData.map(({ label, value, colClassName }) => (

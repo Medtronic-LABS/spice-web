@@ -5,7 +5,14 @@ import crypto from 'crypto';
 import * as userActions from './actions';
 import { IActionProps, GeneratorFunction } from '../../typings/global';
 import * as USERTYPES from './actionTypes';
-import { IFetchLoggedInUserRequest, IFetchUserByIdRequest, IFetchUserByEmail, ILoginRequest, IUser } from './types';
+import {
+  IFetchLoggedInUserRequest,
+  IFetchUserByIdRequest,
+  IFetchUserByEmail,
+  ILoginRequest,
+  IUser,
+  IUpdateUserRequest
+} from './types';
 import * as userService from '../../services/userAPI';
 import APPCONSTANTS from '../../constants/appConstants';
 import sessionStorageServices from '../../global/sessionStorageServices';
@@ -217,12 +224,33 @@ function* fetchUserById(action: IFetchUserByIdRequest): SagaIterator {
   try {
     const { data } = yield call(userService.fetchUserById, action.payload);
     action.successCb?.(data);
-    yield put(userActions.fetchUserByIdSuccess());
+    const { email, first_name: firstName, last_name: lastName, _id: userId, tenant_id: tenantId } = data;
+    const payload: Omit<IUser, 'formDataId' | 'countryId' | 'role'> = {
+      email,
+      firstName,
+      lastName,
+      userId,
+      tenantId
+    };
+    yield put(userActions.fetchUserByIdSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {
       action.failureCb?.(e);
     }
     yield put(userActions.fetchUserByIdFailure());
+  }
+}
+
+function* updateUser(action: IUpdateUserRequest): SagaIterator {
+  try {
+    yield call(userService.updateUser, action.payload);
+    action.successCb?.();
+    yield put(userActions.updateUserSuccess());
+  } catch (e) {
+    if (e instanceof Error) {
+      action.failureCb?.(e);
+    }
+    yield put(userActions.updateUserFailure());
   }
 }
 
@@ -242,6 +270,7 @@ function* userSaga() {
   yield all([takeLatest(USERTYPES.FETCH_DEFAULT_ROLE, fetchDefaultRoles)]);
   yield all([takeLatest(USERTYPES.FETCH_USER_BY_EMAIL, getUserByEmail)]);
   yield all([takeLatest(USERTYPES.FETCH_USER_BY_ID_REQUEST, fetchUserById)]);
+  yield all([takeLatest(USERTYPES.UPDATE_USER_REQUEST, updateUser)]);
 }
 
 export default userSaga;

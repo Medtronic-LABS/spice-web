@@ -254,7 +254,7 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.profile,
       exact: true,
       component: MyProfile,
-      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
+      authorisedRoles: Object.values(APPCONSTANTS.ROLES)
     }
   ];
 })();

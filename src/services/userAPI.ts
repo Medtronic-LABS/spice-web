@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { constructUrl } from '../utils/constructURL';
 import { ISearch } from '../typings/global';
-import { IFetchUserByIdRequest } from '../store/user/types';
+import { IFetchUserByIdRequest, IUserDetail } from '../store/user/types';
 
 export const login = (username: string, password: string) =>
   axios({
@@ -112,4 +112,11 @@ export const fetchUserById = ({ tenant_id, _id, is_role_required }: IFetchUserBy
       tenant_id,
       is_role_required
     }
+  });
+
+export const updateUser = (payload: IUserDetail) =>
+  axios({
+    method: 'POST',
+    url: 'user/update',
+    data: payload
   });

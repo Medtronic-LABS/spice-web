@@ -109,13 +109,25 @@ const userReducer = (state = initialStateGetter(), action: UserActions): IUserSt
     case USERTYPES.RESET_PASSWORD_SUCCESS:
     case USERTYPES.CREATE_PASSWORD_SUCCESS:
     case USERTYPES.CREATE_PASSWORD_FAIL:
-    case USERTYPES.FETCH_USER_BY_ID_SUCCESS:
     case USERTYPES.FETCH_USER_BY_ID_FAILURE:
     case USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET_FAIL:
       return {
         ...state,
         loading: false
       };
+    case USERTYPES.FETCH_USER_BY_ID_SUCCESS: {
+      if (state.user.userId === action.data.userId) {
+        return {
+          ...state,
+          user: { ...state.user, ...action.data },
+          loading: false
+        };
+      }
+      return {
+        ...state,
+        loading: false
+      };
+    }
     case USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET_SUCCESS:
       return {
         ...state,

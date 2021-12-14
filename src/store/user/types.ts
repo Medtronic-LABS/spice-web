@@ -15,6 +15,7 @@ export interface IUser {
 }
 
 export interface IUserDetail {
+  _id?: string;
   first_name: string;
   last_name: string;
   username?: string;
@@ -244,10 +245,26 @@ export interface IFetchUserByIdRequest {
 
 export interface IFetchUserByIdSuccess {
   type: typeof USER_TYPES.FETCH_USER_BY_ID_SUCCESS;
+  data: Omit<IUser, 'formDataId' | 'countryId' | 'role'>;
 }
 
 export interface IFetchUserByIdFailure {
   type: typeof USER_TYPES.FETCH_USER_BY_ID_FAILURE;
+}
+
+export interface IUpdateUserRequest {
+  type: typeof USER_TYPES.UPDATE_USER_REQUEST;
+  payload: IUserDetail;
+  successCb?: () => void;
+  failureCb?: (e: Error) => void;
+}
+
+export interface IUpdateUserSuccess {
+  type: typeof USER_TYPES.UPDATE_USER_SUCCESS;
+}
+
+export interface IUpdateUserFailure {
+  type: typeof USER_TYPES.UPDATE_USER_FAILURE;
 }
 
 export type UserActions =
@@ -286,4 +303,7 @@ export type UserActions =
   | IFetchUserByEmailFail
   | IFetchUserByIdRequest
   | IFetchUserByIdSuccess
-  | IFetchUserByIdFailure;
+  | IFetchUserByIdFailure
+  | IUpdateUserRequest
+  | IUpdateUserSuccess
+  | IUpdateUserFailure;
