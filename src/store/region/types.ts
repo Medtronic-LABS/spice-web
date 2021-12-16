@@ -38,7 +38,6 @@ export interface IRegionPayload {
     email: string;
     phone_number: string;
     gender: string;
-    address: string;
     timezone: string;
   }>;
 }
@@ -86,7 +85,6 @@ export interface IRegionAdmin {
   last_name: string;
   email: string;
   phone_number: number;
-  address: string;
   username: string;
   gender: string;
   country_code: string;

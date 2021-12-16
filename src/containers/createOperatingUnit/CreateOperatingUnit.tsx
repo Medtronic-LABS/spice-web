@@ -27,7 +27,6 @@ export interface IOuFormValues {
   operatingUnit: {
     name: string;
     email: string;
-    address: string;
     contact_manager_name: string;
     contact_mobile_number: string;
     accounts?: IAccountOption;

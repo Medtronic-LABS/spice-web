@@ -23,7 +23,6 @@ export interface IUserDetail {
   gender: string;
   phone_number: string;
   timezone: ITimezone;
-  address: string;
   is_added?: boolean;
   is_updated?: boolean;
   company_name?: string;

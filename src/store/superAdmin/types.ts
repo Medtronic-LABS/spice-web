@@ -45,7 +45,6 @@ export interface ISuperAdminUser {
   last_name: string;
   email: string;
   phone_number: number;
-  address: string;
   username: string;
   gender: string;
   country_code: string;
@@ -75,7 +74,6 @@ export interface ISuperAdminFormValues {
   last_name: string;
   email: string;
   phone_number: string;
-  address: string;
   username: string;
   gender: string;
   timezone: ITimezone;

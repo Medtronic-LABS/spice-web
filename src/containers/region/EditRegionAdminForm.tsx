@@ -111,21 +111,6 @@ const EditRegionAdminForm = ({ timezoneList, isEdit }: { timezoneList: ITimezone
           )}
         />
       </div>
-      <div className='col-12'>
-        <Field
-          name='address'
-          type='text'
-          render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              label='Address'
-              errorLabel='address'
-              required={false}
-              error={(meta.touched && meta.error) || undefined}
-            />
-          )}
-        />
-      </div>
     </div>
   );
 };

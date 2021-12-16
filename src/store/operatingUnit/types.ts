@@ -20,7 +20,6 @@ export interface IOperatingUnitList {
   tenant_id: string;
   name: string;
   email: string;
-  address: string;
   county: string;
   accounts: { name: string };
 }
@@ -51,7 +50,6 @@ export interface IOperatingUnitAdmin {
   username: string;
   timezone: ITimezone;
   country?: string;
-  address?: string;
   model_org_Name: string;
 }
 
@@ -62,7 +60,6 @@ export interface IOperatingUnitDetail {
   tenant_id: string;
   contact_mobile_number?: string;
   contact_manager_name?: string;
-  address: string;
   accounts: { _id: string; name: string };
   county: { _id: string; name: string };
 }
@@ -81,7 +78,6 @@ export interface IOpeatingUnitAdminFormvalue {
   last_name: string;
   phone_number: string;
   timezone: string;
-  address?: string;
   gender: string;
   tenant_id?: string;
 }
@@ -92,7 +88,6 @@ export interface IOperatingUnitFormData {
   _id?: string;
   name: string;
   email: string;
-  address: string;
   contact_manager_name?: string;
   contact_mobile_number?: string;
   accounts: string;

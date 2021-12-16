@@ -130,21 +130,6 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
           )}
         />
       </div>
-      <div className='col-12'>
-        <Field
-          name={`${nestingKey ? `${nestingKey}.` : ''}address`}
-          type='text'
-          render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              required={false}
-              label='Address'
-              errorLabel='address'
-              error={(meta.touched && meta.error) || undefined}
-            />
-          )}
-        />
-      </div>
       <div className='col-sm-6 col-12'>
         <Field
           name={`${nestingKey ? `${nestingKey}.` : ''}contact_manager_name`}

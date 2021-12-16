@@ -192,7 +192,6 @@ export interface ISiteUser {
   gender: string;
   phone_number: string;
   timezone: string;
-  address: string;
   is_added?: boolean;
   is_updated?: boolean;
   company_name?: string;

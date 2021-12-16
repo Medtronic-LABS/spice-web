@@ -42,8 +42,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
         email: '',
         first_name: '',
         last_name: '',
-        phone_number: '',
-        address: ''
+        phone_number: ''
         // is_report_admin: APPCONSTANTS.NO
       }
     ],
@@ -164,13 +163,6 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                             error={(meta.touched && meta.error) || undefined}
                           />
                         )}
-                      />
-                    </div>
-                    <div className='col-lg-6 col-12 col-md-12'>
-                      <Field
-                        name={`${name}.address`}
-                        type='text'
-                        render={({ input }) => <TextInput {...input} label='Address' required={false} />}
                       />
                     </div>
                     <div className={`col-12 d-flex justify-content-between mt-dot5 ${isLastChild ? '' : 'mb-2'}`}>

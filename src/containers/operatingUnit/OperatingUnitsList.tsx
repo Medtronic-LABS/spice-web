@@ -29,7 +29,6 @@ import { countryIdSelector } from '../../store/user/selectors';
 interface IOperatingUnitFormValue {
   name: string;
   email: string;
-  address: string;
   manager_name: string;
   manager_phone_number: string;
   account?: IAccountOption;
@@ -126,7 +125,6 @@ const OperatingUnitsList = (): React.ReactElement => {
   );
   const handleOuEdit = ({
     name,
-    address,
     accounts,
     tenant_id,
     _id,
@@ -139,7 +137,6 @@ const OperatingUnitsList = (): React.ReactElement => {
         payload: {
           name,
           email,
-          address,
           country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
           accounts: accounts?._id,
           contact_manager_name,

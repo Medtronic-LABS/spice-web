@@ -8,7 +8,6 @@ const initialState: IOperatingUnitState = {
     _id: '',
     name: '',
     email: '',
-    address: '',
     tenant_id: '',
     contact_manager_name: '',
     contact_mobile_number: '',

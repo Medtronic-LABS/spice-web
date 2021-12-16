@@ -33,7 +33,6 @@ export interface IUserFormValues {
   phone_number: string;
   timezone: { _id: string; description: string };
   gender: string;
-  address: string;
 }
 
 interface IUserFormProps {
@@ -66,7 +65,6 @@ const UserForm = ({
         first_name: '',
         last_name: '',
         phone_number: '',
-        address: '',
         gender: ''
       }
     ],
@@ -209,21 +207,6 @@ const UserForm = ({
                       />
                     </div>
                   )}
-                  <div className='col-12'>
-                    <Field
-                      name={`${name}.address`}
-                      type='text'
-                      render={({ input, meta }) => (
-                        <TextInput
-                          {...input}
-                          label='Address'
-                          required={false}
-                          errorLabel='address'
-                          error={(meta.touched && meta.error) || undefined}
-                        />
-                      )}
-                    />
-                  </div>
                   {!disableOptions && (
                     <div className={`col-12 d-flex justify-content-between mt-dot5 ${isLastChild ? '' : 'mb-2'}`}>
                       {isLastChild && (

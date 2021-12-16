@@ -28,7 +28,6 @@ export interface IAddUserFormValues {
   phone_number: string;
   timezone: { _id: string; description: string };
   gender: string;
-  address: string;
   role_name: ISelectOption;
 }
 

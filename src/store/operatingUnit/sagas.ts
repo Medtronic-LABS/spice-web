@@ -131,7 +131,6 @@ function* updateOperatingUnit(action: IUpdateOperatingUnitRequest) {
       newOuDetail = {
         name: payload.name,
         email: payload.email,
-        address: payload.address,
         contact_manager_name: payload.contact_manager_name,
         contact_mobile_number: payload.contact_mobile_number
       };

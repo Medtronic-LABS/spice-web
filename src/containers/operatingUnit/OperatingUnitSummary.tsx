@@ -47,7 +47,6 @@ const OperatingUnitSummary = () => {
   }, []);
   const handleOuEdit = ({
     name,
-    address,
     accounts,
     tenant_id,
     _id,
@@ -60,7 +59,6 @@ const OperatingUnitSummary = () => {
         payload: {
           name,
           email,
-          address,
           country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
           accounts: accounts?._id,
           contact_manager_name,
@@ -103,7 +101,7 @@ const OperatingUnitSummary = () => {
     setShowOuAdminModal(true);
   }, [ouAdminForEdit]);
   const handleOuAdminEdit = ({
-    users: [{ first_name, last_name, phone_number, address, timezone, gender, email, tenant_id, _id }]
+    users: [{ first_name, last_name, phone_number, timezone, gender, email, tenant_id, _id }]
   }: typeof ouAdminForEdit.current) => {
     dispatch(
       updateOperatingUnitAdminReq({
@@ -115,7 +113,6 @@ const OperatingUnitSummary = () => {
           email,
           username: email,
           phone_number,
-          address,
           tenant_id,
           _id
         },
@@ -135,7 +132,7 @@ const OperatingUnitSummary = () => {
     );
   };
   const handleOuAdminCreate = ({
-    users: [{ first_name, last_name, phone_number, address, timezone, gender, email }]
+    users: [{ first_name, last_name, phone_number, timezone, gender, email }]
   }: typeof ouAdminForEdit.current) => {
     dispatch(
       createOperatingUnitAdminReq({
@@ -147,7 +144,6 @@ const OperatingUnitSummary = () => {
           email,
           username: email,
           phone_number,
-          address,
           tenant_id: ouDetail.tenant_id
         },
         successCb: () => {
@@ -221,8 +217,7 @@ const OperatingUnitSummary = () => {
       { label: 'Email ID', value: ouDetail.email },
       { label: 'Account', value: ouDetail.accounts?.name },
       { label: 'Contact Name', value: ouDetail.contact_manager_name },
-      { label: 'Contact Number', value: ouDetail.contact_mobile_number },
-      { label: 'Address', value: ouDetail.address, colClassName: 'col-lg-6' }
+      { label: 'Contact Number', value: ouDetail.contact_mobile_number }
     ],
     [ouDetail]
   );
@@ -265,8 +260,8 @@ const OperatingUnitSummary = () => {
           >
             <div className='p-1dot25'>
               <div className='row gy-2'>
-                {data.map(({ label, value, colClassName }) => (
-                  <div key={label} className={colClassName || 'col-lg-4 col-sm-6'}>
+                {data.map(({ label, value }) => (
+                  <div key={label} className={'col-lg-4 col-sm-6'}>
                     <div className='charcoal-grey-text'>{label}</div>
                     <div className='primary-title text-ellipsis'>{value || '--'}</div>
                   </div>
