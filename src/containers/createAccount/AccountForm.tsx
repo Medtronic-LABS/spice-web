@@ -35,7 +35,12 @@ const AccountForm = (): React.ReactElement => {
           validate={composeValidators(required, validateEntityName)}
           format={convertToCaptilize}
           render={({ input, meta }) => (
-            <TextInput {...input} label='Name' errorLabel='name' error={(meta.touched && meta.error) || undefined} />
+            <TextInput
+              {...input}
+              label='Account Name'
+              errorLabel='account name'
+              error={(meta.touched && meta.error) || undefined}
+            />
           )}
         />
       </div>

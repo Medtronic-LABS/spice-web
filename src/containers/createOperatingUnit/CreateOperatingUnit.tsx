@@ -69,7 +69,7 @@ class CreateOperatingUnit extends React.Component<Props> {
               <form onSubmit={handleSubmit}>
                 <div className='row g-1dot25'>
                   <div className='col-lg-6 col-12'>
-                    <FormContainer label='Basic Details' icon={OuFormIcon}>
+                    <FormContainer label='Operating Unit Details' icon={OuFormIcon}>
                       <OperatingUnitForm form={this.formInstance} nestingKey='operatingUnit' />
                     </FormContainer>
                   </div>

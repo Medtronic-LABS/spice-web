@@ -70,7 +70,7 @@ class CreateRegion extends React.Component<Props> {
               <form onSubmit={handleSubmit}>
                 <div className='row g-1dot25'>
                   <div className='col-lg-6 col-12'>
-                    <FormContainer label='Basic Details' icon={RegionFormIcon}>
+                    <FormContainer label='Region Details' icon={RegionFormIcon}>
                       <RegionForm />
                     </FormContainer>
                   </div>

@@ -11,7 +11,7 @@ interface IRadioProps extends React.InputHTMLAttributes<HTMLInputElement> {
 
 const Radio = ({ options, meta, input, errorLabel, required = false, fieldLabel }: IRadioProps) => {
   return (
-    <>
+    <div className={styles.radioInputEnclosure}>
       <div className='input-field-label'>
         {fieldLabel}
         {required && <span className='input-asterisk'>*</span>}
@@ -32,7 +32,7 @@ const Radio = ({ options, meta, input, errorLabel, required = false, fieldLabel 
         </label>
       ))}
       <div className={styles.error}>{meta?.touched && meta.error ? `${meta.error} ${errorLabel}` : ''}</div>
-    </>
+    </div>
   );
 };
 

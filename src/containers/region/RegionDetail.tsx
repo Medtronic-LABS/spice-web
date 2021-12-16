@@ -271,7 +271,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
       detail: { name, country_code, email, contact_manager_name, contact_mobile_number }
     } = this.props;
     return [
-      { label: 'Name', value: name },
+      { label: 'Region Name', value: name },
       { label: 'Country Code', value: country_code && `+${country_code}` },
       { label: 'Region Email ID', value: email },
       { label: 'Contact Name', value: contact_manager_name },

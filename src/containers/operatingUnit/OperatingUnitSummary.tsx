@@ -213,7 +213,7 @@ const OperatingUnitSummary = () => {
 
   const data = useMemo(
     () => [
-      { label: 'Name', value: ouDetail.name },
+      { label: 'Operating Unit Name', value: ouDetail.name },
       { label: 'Email ID', value: ouDetail.email },
       { label: 'Account', value: ouDetail.accounts?.name },
       { label: 'Contact Name', value: ouDetail.contact_manager_name },

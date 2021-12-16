@@ -133,6 +133,22 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                     </div> */}
                     <div className='col-lg-3 col-12 col-md-6'>
                       <Field
+                        name={`${name}.phone_number`}
+                        type='text'
+                        validate={composeValidators(required, validateMobile)}
+                        parse={normalizePhone}
+                        render={({ input, meta }) => (
+                          <TextInput
+                            {...input}
+                            label='Phone Number'
+                            errorLabel='phone number'
+                            error={(meta.touched && meta.error) || undefined}
+                          />
+                        )}
+                      />
+                    </div>
+                    <div className='col-lg-3 col-12 col-md-6'>
+                      <Field
                         name={`${name}.timezone`}
                         type='text'
                         validate={required}
@@ -144,22 +160,6 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                             labelKey='description'
                             valueKey='_id'
                             options={timezoneList}
-                            error={(meta.touched && meta.error) || undefined}
-                          />
-                        )}
-                      />
-                    </div>
-                    <div className='col-lg-3 col-12 col-md-6'>
-                      <Field
-                        name={`${name}.phone_number`}
-                        type='text'
-                        validate={composeValidators(required, validateMobile)}
-                        parse={normalizePhone}
-                        render={({ input, meta }) => (
-                          <TextInput
-                            {...input}
-                            label='Phone Number'
-                            errorLabel='phone number'
                             error={(meta.touched && meta.error) || undefined}
                           />
                         )}

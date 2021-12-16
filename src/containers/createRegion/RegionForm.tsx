@@ -28,7 +28,12 @@ const RegionForm = (): React.ReactElement => {
           validate={composeValidators(required, validateText, minLength(2))}
           format={convertToCaptilize}
           render={({ input, meta }) => (
-            <TextInput {...input} label='Name' errorLabel='name' error={(meta.touched && meta.error) || undefined} />
+            <TextInput
+              {...input}
+              label='Region Name'
+              errorLabel='region name'
+              error={(meta.touched && meta.error) || undefined}
+            />
           )}
         />
       </div>

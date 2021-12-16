@@ -79,6 +79,22 @@ const EditRegionAdminForm = ({ timezoneList, isEdit }: { timezoneList: ITimezone
       </div>
       <div className='col-sm-6 col-12'>
         <Field
+          name='phone_number'
+          type='text'
+          validate={composeValidators(required, validateMobile)}
+          parse={normalizePhone}
+          render={({ input, meta }) => (
+            <TextInput
+              {...input}
+              label='Phone Number'
+              errorLabel='phone number'
+              error={(meta.touched && meta.error) || undefined}
+            />
+          )}
+        />
+      </div>
+      <div className='col-sm-6 col-12'>
+        <Field
           name='timezone'
           type='text'
           validate={required}
@@ -90,22 +106,6 @@ const EditRegionAdminForm = ({ timezoneList, isEdit }: { timezoneList: ITimezone
               options={timezoneList}
               valueKey='_id'
               labelKey='description'
-              error={(meta.touched && meta.error) || undefined}
-            />
-          )}
-        />
-      </div>
-      <div className='col-sm-6 col-12'>
-        <Field
-          name='phone_number'
-          type='text'
-          validate={composeValidators(required, validateMobile)}
-          parse={normalizePhone}
-          render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              label='Phone Number'
-              errorLabel='phone number'
               error={(meta.touched && meta.error) || undefined}
             />
           )}

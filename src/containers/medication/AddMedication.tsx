@@ -66,7 +66,7 @@ class AddMedication extends React.Component<Props> {
                 <form onSubmit={handleSubmit}>
                   <div className='row g-1dot25'>
                     <div className='col-12'>
-                      <FormContainer label='Basic Details' icon={MedicationFormIcon}>
+                      <FormContainer label='Medication Details' icon={MedicationFormIcon}>
                         <MedicationForm form={this.formInstance} />
                       </FormContainer>
                     </div>

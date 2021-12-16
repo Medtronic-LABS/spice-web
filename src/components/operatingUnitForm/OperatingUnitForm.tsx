@@ -81,19 +81,24 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
 
   return (
     <div className='row gx-1dot25'>
-      <div className='col-12'>
+      <div className='col-12 col-md-6'>
         <Field
           name={`${nestingKey ? `${nestingKey}.` : ''}name`}
           type='text'
           validate={composeValidators(required, validateEntityName)}
           parse={convertToCaptilize}
           render={({ input, meta }) => (
-            <TextInput {...input} label='Name' errorLabel='name' error={(meta.touched && meta.error) || undefined} />
+            <TextInput
+              {...input}
+              label='Operating Unit Name'
+              errorLabel='operating unit name'
+              error={(meta.touched && meta.error) || undefined}
+            />
           )}
         />
       </div>
       {showAccountField && (
-        <div className='col-12'>
+        <div className='col-12 col-md-6'>
           <Field
             name={`${nestingKey ? `${nestingKey}.` : ''}accounts`}
             type='text'

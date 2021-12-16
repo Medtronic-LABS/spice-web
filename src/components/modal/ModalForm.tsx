@@ -36,7 +36,7 @@ const ModalForm = React.memo(
     handleFormSubmit,
     handleDeactivate,
     initialValues = {},
-    size = 'modal-lg',
+    size,
     isDeactivateModal = false,
     render,
     mutators
@@ -46,7 +46,7 @@ const ModalForm = React.memo(
     }
     return ReactDOM.createPortal(
       <div className={`${styles.modal} modal modal-show`}>
-        <div className={`modal-dialog modal-dialog-centered ${size}`}>
+        <div className={`modal-dialog modal-dialog-centered ${size ? size : styles.modalWidth}`}>
           <div className={`modal-content ${styles.modalContent}`}>
             <div className='modal-header py-1 px-1dot25'>
               <h5 className={`modal-title ${styles.modalTitle}`}>{title}</h5>

@@ -145,8 +145,8 @@ const MedicationForm = ({ form, initialEditValue, disableOptions }: IMedicationF
                         render={({ input, meta }) => (
                           <TextInput
                             {...input}
-                            label='Name'
-                            errorLabel='name'
+                            label='Medication Name'
+                            errorLabel='medication name'
                             disabled={disableOptions}
                             error={(meta.touched && meta.error) || undefined}
                           />

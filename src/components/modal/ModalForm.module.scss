@@ -3,6 +3,9 @@
 .modal {
   display: block;
   background-color: rgba($modal-background, 0.8);
+  .modalWidth {
+    max-width: 620px;
+  }
   .modalContent {
     border-radius: 0.75rem;
     .modalTitle {

@@ -136,8 +136,8 @@ const APPCONSTANTS = {
   OPERATING_UNIT_ADMIN_DELETE_CONFIRMATION: 'Are you sure want to delete the operating unit admin?',
   OPERATING_UNIT_ADMIN_DELETE_TITLE: 'Delete Operating Unit Admin',
   GENDER_OPTIONS: [
-    { value: 'Male', label: 'M' },
-    { value: 'Female', label: 'F' },
+    { value: 'Male', label: 'Male' },
+    { value: 'Female', label: 'Female' },
     { value: 'Non-Binary', label: 'Non-Binary' }
   ],
   ADDRESS_TYPE: [
