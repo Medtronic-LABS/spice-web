@@ -233,6 +233,11 @@ export interface IDeactivateRegionFail {
   error: Error;
 }
 
+export interface ISetRegionDetails {
+  type: typeof ACTION_TYPES.SET_REGION_DETAILS;
+  data?: Partial<IRegionDetail>;
+}
+
 export type RegionActions =
   | IFetchRegionsRequest
   | IFetchRegionsSuccess
@@ -259,4 +264,5 @@ export type RegionActions =
   | IDeleteRegionAdminFail
   | IDeactivateRegionReq
   | IDeactivateRegionSuccess
-  | IDeactivateRegionFail;
+  | IDeactivateRegionFail
+  | ISetRegionDetails;

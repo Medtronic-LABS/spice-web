@@ -13,6 +13,7 @@ export interface ISummaryInfo {
   type?: 'number' | 'string';
   route: string;
   disableEllipsis?: boolean;
+  onClick?: (e:React.MouseEvent) => void;
 }
 
 export interface ISummaryCardProps {
@@ -81,11 +82,12 @@ const SummaryCard = ({
           </div>
         </div>
       )}
-      {data.map(({ label, value, route, disableEllipsis }, i) => (
+      {data.map(({ label, value, route, disableEllipsis, onClick }, i) => (
         <Link
           className={`${styles.summaryElement} py-sm-1dot125 py-dot5 px-sm-1 px-dot5 d-flex flex-column mw-0`}
           key={`${label}_${i}`}
           to={route}
+          onClick={onClick}
         >
           <div className='primary-title lh-1dot375'>{value}</div>
           <div className={`subtle-small-text ${disableEllipsis ? '' : 'text-ellipsis'}`}>{label}</div>

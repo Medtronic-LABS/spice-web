@@ -2,9 +2,9 @@ import { FormApi } from 'final-form';
 import React from 'react';
 import { Form, FormRenderProps } from 'react-final-form';
 import arrayMutators from 'final-form-arrays';
-import { History } from 'history';
 import { Dispatch } from 'redux';
 import { connect } from 'react-redux';
+import { RouteComponentProps } from 'react-router-dom';
 
 import SuperAdminForm from './SuperAdminForm';
 import FormContainer from '../../components/formContainer/FormContainer';
@@ -20,10 +20,6 @@ import { createSuperAdmin } from '../../store/superAdmin/actions';
 import { IRole } from '../../store/user/types';
 import { fetchDefaultRole } from '../../store/user/actions';
 import { resetFields } from '../../utils/commonUtils';
-
-interface IRouteProps {
-  history: History;
-}
 
 interface IDispatchProps {
   createSuperAdmin: ({
@@ -43,7 +39,7 @@ interface IStateProps {
   roles: IRole[];
 }
 
-type Props = IRouteProps & IDispatchProps & IStateProps;
+type Props = RouteComponentProps & IDispatchProps & IStateProps;
 
 /**
  * Renders the form for super admin creation
@@ -54,7 +50,7 @@ class CreateSuperAdmin extends React.Component<Props> {
     this.props.fetchDefaultRole();
   }
   public render() {
-    const { loading } = this.props;
+    const { loading, history } = this.props;
     return (
       <>
         {loading && <Loader />}
@@ -77,7 +73,7 @@ class CreateSuperAdmin extends React.Component<Props> {
                   <button
                     type='button'
                     className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
-                    onClick={this.onCancel}
+                    onClick={history.goBack}
                   >
                     Cancel
                   </button>
@@ -92,13 +88,6 @@ class CreateSuperAdmin extends React.Component<Props> {
       </>
     );
   }
-
-  /**
-   * Handler for form cancel
-   */
-  private onCancel = () => {
-    this.props.history.push(PROTECTED_ROUTES.regionDashboard);
-  };
 
   /**
    * Handler for form submition action

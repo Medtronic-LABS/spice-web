@@ -32,7 +32,8 @@ import {
   IDeactivateRegionFail,
   IDeactivateRegionReq,
   IDeactivateRegionSuccess,
-  IDeactivateReqPayload
+  IDeactivateReqPayload,
+  ISetRegionDetails
 } from './types';
 
 export const fetchRegionsRequest = ({
@@ -218,4 +219,9 @@ export const deactivateRegionSuccess = (): IDeactivateRegionSuccess => ({
 export const deactivateRegionFail = (error: Error): IDeactivateRegionFail => ({
   type: REGION_TYPES.DEACTIVATE_REGION_FAIL,
   error
+});
+
+export const setRegionDetails = (data?: Partial<IRegionDetail>): ISetRegionDetails => ({
+  type: REGION_TYPES.SET_REGION_DETAILS,
+  data
 });

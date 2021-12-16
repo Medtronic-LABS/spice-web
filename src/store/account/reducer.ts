@@ -162,6 +162,11 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
         ...state,
         account: initialState.account
       };
+    case ACCOUNT_TYPES.SET_ACCOUNT_DETAILS:
+      return {
+        ...state,
+        account: { ...state.account, ...action.data }
+      };  
     default:
       return {
         ...state

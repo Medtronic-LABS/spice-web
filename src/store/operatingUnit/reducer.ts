@@ -142,6 +142,11 @@ const operatingUnitReducer = (
       };
     case ACTION_TYPES.CLEAR_OPERATING_UNIT_DETAIL:
       return { ...state, operatingUnitDetail: initialState.operatingUnitDetail };
+    case ACTION_TYPES.SET_OPERATING_UNIT_DETAILS:
+      return {
+        ...state,
+        operatingUnitDetail: { ...state.operatingUnitDetail, ...action.data }
+      };
     default:
       return state;
   }

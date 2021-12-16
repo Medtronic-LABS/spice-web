@@ -34,7 +34,8 @@ import {
   IFetchOperatingUnitByIdFailure,
   IFetchOperatingUnitByIdSuccess,
   IFetchOperatingUnitByIdRequest,
-  IFetchOperaingUnitAdminsFailure
+  IFetchOperaingUnitAdminsFailure,
+  ISetOperatingUnitDetails
 } from './types';
 import * as ACTION_TYPES from './actionTypes';
 
@@ -270,4 +271,9 @@ export const fetchOperatingUnitAdminsFailure = (error: Error): IFetchOperaingUni
 
 export const clearOperatingUnitDetail = () => ({
   type: ACTION_TYPES.CLEAR_OPERATING_UNIT_DETAIL
+});
+
+export const setOperatingUnitDetails = (data?: Partial<IOperatingUnitDetail>): ISetOperatingUnitDetails => ({
+  type: ACTION_TYPES.SET_OPERATING_UNIT_DETAILS,
+  data
 });

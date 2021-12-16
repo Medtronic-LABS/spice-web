@@ -8,7 +8,7 @@ import Dropdown from '../../components/dropdown/Dropdown';
 import ERRORS from '../../constants/error';
 import APPCONSTANTS from '../../constants/appConstants';
 import { useLoadMorePagination } from '../../hooks/pagination';
-import { fetchRegionsRequest } from '../../store/region/actions';
+import { fetchRegionsRequest, setRegionDetails } from '../../store/region/actions';
 import {
   getRegionsCountSelector,
   getRegionsLoadingMoreSelector,
@@ -122,26 +122,35 @@ const Region = (): React.ReactElement => {
             value: Number(accountscount) ? appendZeroBefore(accountscount, 2) : '-',
             label: 'Account',
             disableEllipsis: true,
-            route: '#'
+            route: PROTECTED_ROUTES.accountByRegion.replace(':regionId', form_data_id).replace(':tenantId', _id),
+            onClick: () => {
+              dispatch(setRegionDetails({ _id:form_data_id, name, tenant_id:_id }));          
+            }
           },
           {
             type: 'number',
             value: Number(OUcount) ? appendZeroBefore(OUcount, 2) : '-',
             label: 'Operating Unit',
-            route: '#'
+            route: PROTECTED_ROUTES.ouByRegion.replace(':regionId', form_data_id).replace(':tenantId', _id),
+            onClick: () => {
+              dispatch(setRegionDetails({ _id:form_data_id, name, tenant_id:_id }));          
+            }
           },
           {
             type: 'number',
             value: Number(sitecount) ? appendZeroBefore(sitecount, 2) : '-',
             label: 'Site',
             disableEllipsis: true,
-            route: '#'
+            route: PROTECTED_ROUTES.siteByRegion.replace(':regionId', form_data_id).replace(':tenantId', _id),
+            onClick: () => {
+              dispatch(setRegionDetails({ _id:form_data_id, name, tenant_id:_id }));          
+            }
           }
         ]
       })),
-    [regions]
+    [regions, dispatch]
   );
-
+  
   const noRegionsAvailable = !(searchText.current || parsedData.length);
   const noSearchResultAvailable = Boolean(searchText.current && !parsedData.length);
 

@@ -16,7 +16,7 @@ import {
   operatingUnitLoadingSelector
 } from '../../store/operatingUnit/selectors';
 import { IOperatingUnitSummary } from '../../store/operatingUnit/types';
-import { fetchOUDashboardListRequest } from '../../store/operatingUnit/actions';
+import { fetchOUDashboardListRequest, setOperatingUnitDetails } from '../../store/operatingUnit/actions';
 import { formDataIdSelector, tenantIdSelector } from '../../store/user/selectors';
 import ERRORS from '../../constants/error';
 import toastCenter from '../../utils/toastCenter';
@@ -89,6 +89,7 @@ const OperatingUnitDashboard = () => {
     },
     [dispatch, resetPage]
   );
+
   const parsedData: ISummaryCardProps[] = useMemo(
     () =>
       operatingUnitDashboardList.map(({ siteCount, groupCount, name, _id, formDataId }: IOperatingUnitSummary) => ({
@@ -100,17 +101,23 @@ const OperatingUnitDashboard = () => {
             value: Number(siteCount) ? appendZeroBefore(siteCount, 2) : '-',
             label: 'Site',
             disableEllipsis: true,
-            route: '#'
+            route: PROTECTED_ROUTES.siteByOu.replace(':ouId', formDataId).replace(':tenantId', _id),
+            onClick: () => {
+              dispatch(setOperatingUnitDetails({ _id:formDataId, name, tenant_id:_id }));          
+            }
           },
           {
             type: 'number',
             value: Number(groupCount) ? appendZeroBefore(groupCount, 2) : '-',
             label: 'Group',
-            route: '#'
+            route: PROTECTED_ROUTES.groupByOu.replace(':ouId', formDataId).replace(':tenantId', _id),
+            onClick: () => {
+              dispatch(setOperatingUnitDetails({ _id:formDataId, name, tenant_id:_id }));          
+            }
           }
         ]
       })),
-    [operatingUnitDashboardList]
+    [operatingUnitDashboardList, dispatch]
   );
 
   const noOperatingUnitsAvailable = !(searchText.current || parsedData.length);

@@ -97,6 +97,11 @@ const regionReducer = (state = initialState, action: RegionActions): IRegionStat
         loading: false,
         error: action.error
       };
+    case REGION_TYPES.SET_REGION_DETAILS:
+      return {
+        ...state,
+        detail: { ...state.detail, ...action.data }
+      };
     default:
       return {
         ...state

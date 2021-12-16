@@ -46,7 +46,9 @@ import {
   IFetchAccountAdminRequest,
   IFetchAccountAdminSuccess,
   IFetchAccountAdminFailure,
-  IFetchAccounts
+  IFetchAccounts,
+  ISetAccountDetails
+
 } from './types';
 
 export const fetchAccountsRequest = ({
@@ -302,4 +304,9 @@ export const fetchAccountAdminsFailure = (error: Error): IFetchAccountAdminFailu
 
 export const clearAccountDetails = () => ({
   type: ACCOUNT_TYPES.CLEAR_ACCOUNT_DETAILS
+});
+
+export const setAccountDetails = (data?: Partial<IAccount>): ISetAccountDetails => ({
+  type: ACCOUNT_TYPES.SET_ACCOUNT_DETAILS,
+  data
 });

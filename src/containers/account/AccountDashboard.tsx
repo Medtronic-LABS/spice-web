@@ -16,7 +16,7 @@ import {
   accountsLoadingSelector
 } from '../../store/account/selectors';
 import { IDashboardAccounts } from '../../store/account/types';
-import { fetchAccountsDashboardList } from '../../store/account/actions';
+import { fetchAccountsDashboardList, setAccountDetails } from '../../store/account/actions';
 import ERRORS from '../../constants/error';
 import toastCenter from '../../utils/toastCenter';
 import { formDataIdSelector, tenantIdSelector } from '../../store/user/selectors';
@@ -92,6 +92,7 @@ const AccountDashboard = () => {
     },
     [dispatch, resetPage]
   );
+
   const parsedData: ISummaryCardProps[] = useMemo(
     () =>
       accountList.map(({ site_count, ou_count, name, _id, form_data_id }: IDashboardAccounts) => ({
@@ -105,17 +106,23 @@ const AccountDashboard = () => {
             value: Number(ou_count) ? appendZeroBefore(ou_count, 2) : '-',
             label: 'Operating Units',
             disableEllipsis: true,
-            route: '#'
+            route: PROTECTED_ROUTES.ouByAccount.replace(':accountId', form_data_id).replace(':tenantId', _id),
+            onClick: () => {
+              dispatch(setAccountDetails({ _id:form_data_id, name, tenant_id:_id }));          
+            }
           },
           {
             type: 'number',
             value: Number(site_count) ? appendZeroBefore(site_count, 2) : '-',
             label: 'Site',
-            route: '#'
+            route: PROTECTED_ROUTES.siteByAccount.replace(':accountId', form_data_id).replace(':tenantId', _id),
+            onClick: () => {
+              dispatch(setAccountDetails({ _id:form_data_id, name, tenant_id:_id }));          
+            }
           }
         ]
       })),
-    [accountList]
+    [accountList, dispatch]
   );
 
   const noAccountsAvailable = !(searchText.current || parsedData.length);
