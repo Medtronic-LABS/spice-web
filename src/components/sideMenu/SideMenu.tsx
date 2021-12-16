@@ -21,7 +21,7 @@ interface ISideMenuProps {
 
 const regionRoutes = [
   {
-    label: 'Summary & Admin/s',
+    label: 'Summary & Admin',
     route: PROTECTED_ROUTES.regionSummary,
     collapsible: false
   },
@@ -43,40 +43,40 @@ const regionRoutes = [
     collapsible: false
   },
   {
-    label: 'Account/s',
+    label: 'Account',
     route: PROTECTED_ROUTES.accountByRegion,
     collapsible: true,
     disabled: false
   },
   {
-    label: 'Account Admin/s',
+    label: 'Account Admin',
     route: PROTECTED_ROUTES.accountAdminByRegion,
     collapsible: true
   },
   {
-    label: 'Operating Unit/s',
+    label: 'Operating Unit',
     route: PROTECTED_ROUTES.ouByRegion,
     collapsible: true,
     disabled: false
   },
   {
-    label: 'OU Admin/s',
+    label: 'OU Admin',
     route: PROTECTED_ROUTES.ouAdminByRegion,
     collapsible: true
   },
   {
-    label: 'Site/s',
+    label: 'Site',
     route: PROTECTED_ROUTES.siteByRegion,
     collapsible: true,
     disabled: false
   },
   {
-    label: 'User/s',
+    label: 'User',
     route: PROTECTED_ROUTES.userByRegion,
     collapsible: true
   },
   {
-    label: 'Group/s',
+    label: 'Group',
     route: PROTECTED_ROUTES.groupByRegion,
     collapsible: true,
     disabled: true
@@ -85,7 +85,7 @@ const regionRoutes = [
 
 const accountRoutes = [
   {
-    label: 'Summary & Admin/s',
+    label: 'Summary & Admin',
     route: PROTECTED_ROUTES.accountSummary
   },
   {
@@ -94,31 +94,31 @@ const accountRoutes = [
     disabled: true
   },
   {
-    label: 'Operating Unit/s',
+    label: 'Operating Unit',
     route: PROTECTED_ROUTES.ouByAccount
   },
   {
-    label: 'OU Admin/s',
+    label: 'OU Admin',
     route: PROTECTED_ROUTES.ouAdminByAccount
   },
-  { label: 'Site/s', route: PROTECTED_ROUTES.siteByAccount, collapsible: true },
-  { label: 'User/s', route: PROTECTED_ROUTES.userByAccount, collapsible: true },
-  { label: 'Group/s', route: PROTECTED_ROUTES.groupByAccount, disabled: true, collapsible: true }
+  { label: 'Site', route: PROTECTED_ROUTES.siteByAccount, collapsible: true },
+  { label: 'User', route: PROTECTED_ROUTES.userByAccount, collapsible: true },
+  { label: 'Group', route: PROTECTED_ROUTES.groupByAccount, disabled: true, collapsible: true }
 ];
 
 const ouRoutes = [
   {
-    label: 'Summary & Admin/s',
+    label: 'Summary & Admin',
     route: PROTECTED_ROUTES.ouSummary
   },
-  { label: 'Site/s', route: PROTECTED_ROUTES.siteByOu },
-  { label: 'User/s', route: PROTECTED_ROUTES.userByOu },
-  { label: 'Group/s', route: PROTECTED_ROUTES.groupByOu, disabled: true }
+  { label: 'Site', route: PROTECTED_ROUTES.siteByOu },
+  { label: 'User', route: PROTECTED_ROUTES.userByOu },
+  { label: 'Group', route: PROTECTED_ROUTES.groupByOu, disabled: true }
 ];
 
 const siteRoutes = [
-  { label: 'Summary & Admin/s', route: PROTECTED_ROUTES.siteSummary },
-  { label: 'Group/s', route: PROTECTED_ROUTES.groupBySite, disabled: true }
+  { label: 'Summary & Admin', route: PROTECTED_ROUTES.siteSummary },
+  { label: 'Group', route: PROTECTED_ROUTES.groupBySite, disabled: true }
 ];
 
 const settingsRoutes = [

@@ -120,20 +120,20 @@ const Region = (): React.ReactElement => {
           {
             type: 'number',
             value: Number(accountscount) ? appendZeroBefore(accountscount, 2) : '-',
-            label: 'Account/s',
+            label: 'Account',
             disableEllipsis: true,
             route: '#'
           },
           {
             type: 'number',
             value: Number(OUcount) ? appendZeroBefore(OUcount, 2) : '-',
-            label: 'Operating Unit/s',
+            label: 'Operating Unit',
             route: '#'
           },
           {
             type: 'number',
             value: Number(sitecount) ? appendZeroBefore(sitecount, 2) : '-',
-            label: 'Site/s',
+            label: 'Site',
             disableEllipsis: true,
             route: '#'
           }

@@ -88,7 +88,7 @@ export const fetchSiteUsers = ({ searchParams, tenant_id, limit = 'all', skip = 
     }
   });
 };
-export const updateSiteBasicDetails = (data: ISitePayload) =>
+export const updateSiteDetails = (data: ISitePayload) =>
   axios({
     method: 'POST',
     url: '/site/update',

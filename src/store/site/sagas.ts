@@ -182,9 +182,9 @@ function* fetchSiteSummaryRequest({ tenantId, id, successCb, failureCb }: IFetch
 /*
   Worker Saga: Fired on UPDATE_SITE_BASIC_DETAILS_REQUEST action
 */
-function* updateSiteBasicDetailsRequest({ data, successCb, failureCb }: IUpdateSiteDetailsRequest): SagaIterator {
+function* updateSiteDetailsRequest({ data, successCb, failureCb }: IUpdateSiteDetailsRequest): SagaIterator {
   try {
-    yield call(siteListService.updateSiteBasicDetails as any, data);
+    yield call(siteListService.updateSiteDetails as any, data);
     successCb?.();
     yield put(updateSiteDetailsSuccess());
   } catch (e) {
@@ -302,7 +302,7 @@ function* siteSaga() {
   yield all([takeLatest(CREATE_SITE_REQUEST, createSiteRequest)]);
   yield all([takeLatest(FETCH_SITE_SUMMARY_REQUEST, fetchSiteSummaryRequest)]);
   yield all([takeLatest(FETCH_SITE_USERS_REQUEST, fetchSiteSummaryusersRequest)]);
-  yield all([takeLatest(UPDATE_SITE_DETAILS_REQUEST, updateSiteBasicDetailsRequest)]);
+  yield all([takeLatest(UPDATE_SITE_DETAILS_REQUEST, updateSiteDetailsRequest)]);
   yield all([takeLatest(FETCH_SITE_USER_LIST_REQUEST, fetchSiteUserList)]);
   yield all([takeLatest(DELETE_SITE_USER_REQUEST, deleteSiteUserRequest)]);
   yield all([takeLatest(UPDATE_SITE_USER_REQUEST, updateSiteUserRequest)]);

@@ -191,7 +191,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
       <div className='col-12'>
         <DetailCard
           buttonLabel='Add Account'
-          header='Account/s'
+          header='Account'
           isSearch={true}
           onSearch={handleSearch}
           onButtonClick={openAddModal}

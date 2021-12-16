@@ -8,14 +8,14 @@ import arrayMutators from 'final-form-arrays';
 import toastCenter from '../../utils/toastCenter';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import FormContainer from '../../components/formContainer/FormContainer';
-import SiteBasicDetailsIcon from '../../assets/images/info-grey.svg';
+import SiteDetailsIcon from '../../assets/images/info-grey.svg';
 import SiteAddUserIcon from '../../assets/images/avatar-o.svg';
 import { ISelectOption } from '../../components/formFields/SelectInput';
 import APPCONSTANTS from '../../constants/appConstants';
 import Loader from '../../components/loader/Loader';
 import UserForm from '../../components/userForm/UserForm';
 
-import SiteBasicDetailsForm from './SiteBasicDetailsForm';
+import SiteDetailsForm from './SiteDetailsForm';
 import { ISiteCountyList, ISiteCultureList, ISiteDropdownList, ISitePayload } from '../../store/site/types';
 import { createSiteRequest } from '../../store/site/actions';
 import { siteLoadingSelector } from '../../store/site/selectors';
@@ -153,8 +153,8 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
             <form onSubmit={handleSubmit}>
               <div className='row g-1dot25'>
                 <div className='col-lg-6 col-12'>
-                  <FormContainer label='Basic Details' icon={SiteBasicDetailsIcon}>
-                    <SiteBasicDetailsForm tenantId={tenantId} form={formInstance} />
+                  <FormContainer label='Basic Details' icon={SiteDetailsIcon}>
+                    <SiteDetailsForm tenantId={tenantId} form={formInstance} />
                   </FormContainer>
                 </div>
                 <div className='col-lg-6 col-12'>

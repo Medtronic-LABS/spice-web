@@ -14,7 +14,7 @@ import ModalForm from '../../components/modal/ModalForm';
 import { siteListSelector, siteLoadingSelector, siteListTotalSelector } from '../../store/site/selectors';
 import { ISiteList, ISitePayload, ISiteSummaryPayload } from '../../store/site/types';
 import { fetchSiteListRequest, fetchSiteSummaryRequest, updateSiteDetailsRequest } from '../../store/site/actions';
-import SiteBasicDetailsForm from '../createSite/SiteBasicDetailsForm';
+import SiteDetailsForm from '../createSite/SiteDetailsForm';
 import { ICreateSiteFormValues } from '../createSite/CreateSite';
 import { FormApi } from 'final-form';
 
@@ -132,7 +132,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
 
   const editSiteDetailsModalRender = (form: any) => {
     const regionTenantId = editSiteDetailsModal.data?.tenant_id || '';
-    return <SiteBasicDetailsForm form={form as FormApi<any>} tenantId={regionTenantId} isEdit={true} />;
+    return <SiteDetailsForm form={form as FormApi<any>} tenantId={regionTenantId} isEdit={true} />;
   };
 
   const handleSiteDetailsSubmit = ({ site }: ICreateSiteFormValues) => {

@@ -69,7 +69,7 @@ class CreateSuperAdmin extends React.Component<Props> {
             return (
               <form onSubmit={handleSubmit}>
                 <div className='col-lg-12 col-12'>
-                  <FormContainer label='Basic Details' icon={InforIcon}>
+                  <FormContainer label='Super Admin Details' icon={InforIcon}>
                     <SuperAdminForm form={this.formInstance} />
                   </FormContainer>
                 </div>

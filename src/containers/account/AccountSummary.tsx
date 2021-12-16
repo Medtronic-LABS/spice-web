@@ -244,7 +244,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
     return [
       { label: 'Name', value: name },
       { label: 'Account Email ID', value: email },
-      { label: 'Restrict the no. of users?', value: is_users_restricted ? APPCONSTANTS.YES : APPCONSTANTS.NO },
+      { label: 'Restrict the number of users?', value: is_users_restricted ? APPCONSTANTS.YES : APPCONSTANTS.NO },
       { label: 'Maximum No. of Users', value: max_no_of_users },
       { label: 'Contact Name', value: contact_manager_name },
       { label: 'Contact Number', value: contact_mobile_number }

@@ -98,14 +98,14 @@ const OperatingUnitDashboard = () => {
           {
             type: 'number',
             value: Number(siteCount) ? appendZeroBefore(siteCount, 2) : '-',
-            label: 'Site/s',
+            label: 'Site',
             disableEllipsis: true,
             route: '#'
           },
           {
             type: 'number',
             value: Number(groupCount) ? appendZeroBefore(groupCount, 2) : '-',
-            label: 'Group/s',
+            label: 'Group',
             route: '#'
           }
         ]

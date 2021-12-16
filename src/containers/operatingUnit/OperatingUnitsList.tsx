@@ -175,7 +175,7 @@ const OperatingUnitsList = (): React.ReactElement => {
         <div className='col-12'>
           <DetailCard
             buttonLabel='Add Operating Unit'
-            header='Operating Unit/s'
+            header='Operating Unit'
             isSearch={true}
             onSearch={handleSearch}
             onButtonClick={openAddOperatingUnit}

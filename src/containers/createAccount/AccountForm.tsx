@@ -63,7 +63,7 @@ const AccountForm = (): React.ReactElement => {
             <Radio
               {...props}
               required={true}
-              fieldLabel='Restrict the no. of users?'
+              fieldLabel='Restrict the number of users?'
               errorLabel='the option'
               options={APPCONSTANTS.RESTRICTION_OPTIONS}
             />

@@ -55,15 +55,11 @@ interface IMatchParams {
 }
 
 /**
- * Form for Site Basic Details
+ * Form for Site Details
  * @param param0
  * @returns {React.ReactElement}
  */
-const SiteBasicDetailsForm = ({
-  form,
-  tenantId,
-  isEdit = false
-}: IAddUserFormProps & IMatchParams): React.ReactElement => {
+const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps & IMatchParams): React.ReactElement => {
   const dispatch = useDispatch();
 
   const { accountId, ouId } = useParams<IMatchParams>();
@@ -356,4 +352,4 @@ const SiteBasicDetailsForm = ({
   );
 };
 
-export default SiteBasicDetailsForm;
+export default SiteDetailsForm;

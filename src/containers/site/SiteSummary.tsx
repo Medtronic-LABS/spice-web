@@ -23,7 +23,7 @@ import {
 import { siteLoadingSelector, siteSelector } from '../../store/site/selectors';
 
 import UserForm from '../../components/userForm/UserForm';
-import SiteBasicDetailsForm from '../createSite/SiteBasicDetailsForm';
+import SiteDetailsForm from '../createSite/SiteDetailsForm';
 import { ICreateSiteFormValues, IAddUserFormValues } from '../createSite/CreateSite';
 import { FormApi } from 'final-form';
 
@@ -200,7 +200,7 @@ const SiteSummary = (): React.ReactElement => {
 
   const editSiteDetailsModalRender = (form: any) => {
     const regionTenantId = summaryDetails ? summaryDetails.tenant_id : '';
-    return <SiteBasicDetailsForm form={form} tenantId={regionTenantId} isEdit={true} />;
+    return <SiteDetailsForm form={form} tenantId={regionTenantId} isEdit={true} />;
   };
 
   const handleSiteDetailsSubmit = ({ site }: ICreateSiteFormValues) => {

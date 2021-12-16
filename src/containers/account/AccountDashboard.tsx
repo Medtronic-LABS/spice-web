@@ -110,7 +110,7 @@ const AccountDashboard = () => {
           {
             type: 'number',
             value: Number(site_count) ? appendZeroBefore(site_count, 2) : '-',
-            label: 'Site/s',
+            label: 'Site',
             route: '#'
           }
         ]
