@@ -4,6 +4,7 @@ import EditIcon from '../../assets/images/edit.svg';
 import styles from './CustomTable.module.scss';
 import Loader from '../loader/Loader';
 import DeleteIcon from '../../assets/images/bin.svg';
+import ActivateIcon from '../../assets/images/icon-activate.svg';
 import APPCONSTANTS from '../../constants/appConstants';
 import ModalForm from '../modal/ModalForm';
 import Pagination from '../Pagination';
@@ -18,11 +19,14 @@ interface ICustomTableProps {
   rowData: any;
   isEdit: boolean;
   isDelete: boolean;
+  isActivate?: boolean;
   page?: number;
   count?: number;
   isRowEdit?: boolean;
   onRowEdit?: (data: any) => void;
+  onActivateClick?: (data: any) => void;
   confirmationTitle?: string;
+  activateConfirmationTitle?: string;
   loading?: boolean;
   onDeleteClick?: (deleteData: { data: any; index: number; pageNo: number }) => void;
   className?: string;
@@ -32,6 +36,7 @@ interface ICustomTableProps {
   order?: number;
   rowsPerPage?: number;
   deleteTitle?: string;
+  activateTitle?: string;
   handleRowClick?: (data: IAnyObject) => void;
 }
 
@@ -47,17 +52,22 @@ export interface IColumns {
 
 interface ICustomTableState {
   openDialog: boolean;
+  deleteClicked: boolean;
+  activateClicked: boolean;
 }
 
 export default class CustomTable extends React.PureComponent<ICustomTableProps, ICustomTableState> {
   currentDeleteObj: any = {};
+  currentActivateObj: any = {};
   currentEditObj = {};
   tableRef: React.RefObject<HTMLInputElement>;
   constructor(props: ICustomTableProps) {
     super(props);
     this.tableRef = React.createRef();
     this.state = {
-      openDialog: false
+      openDialog: false,
+      deleteClicked: false,
+      activateClicked: false
     };
   }
 
@@ -95,7 +105,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
     } else {
       this.currentDeleteObj = { data, index, pageNo };
     }
-    this.setState({ openDialog: true });
+    this.setState({ openDialog: true, deleteClicked: true, activateClicked: false });
   };
 
   handleEdit = (e: React.MouseEvent<HTMLSpanElement, MouseEvent>, data: any, index: number) => {
@@ -105,12 +115,18 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
     }
   };
 
+  handleActivate = (e: React.MouseEvent<HTMLSpanElement, MouseEvent>, data: any, index: number) => {
+    e.stopPropagation();
+    this.currentActivateObj = { ...data, index };
+    this.setState({ openDialog: true, deleteClicked: false, activateClicked: true });
+  };
+
   /**
    * Handles cancel event of confirmation dialog
    */
   handleConfirmationClose = () => {
     this.currentDeleteObj = {};
-    this.setState({ openDialog: false });
+    this.setState({ openDialog: false, deleteClicked: false, activateClicked: false });
   };
 
   /**
@@ -118,9 +134,13 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
    */
   handleConfirmationSuccess = () => {
     this.setState({ openDialog: false });
-    if (this.props.onDeleteClick) {
+    const { deleteClicked, activateClicked } = this.state;
+    if (deleteClicked && this.props.onDeleteClick) {
       this.props.onDeleteClick(this.currentDeleteObj);
+    } else if (activateClicked && this.props.onActivateClick) {
+      this.props.onActivateClick(this.currentActivateObj);
     }
+    this.setState({ deleteClicked: false, activateClicked: false });
   };
 
   handleChangeRowsPerPage = (rowsPerPage: number) => {
@@ -144,17 +164,20 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
       rowData,
       isEdit,
       isDelete,
+      isActivate,
       loading,
       confirmationTitle,
+      activateConfirmationTitle,
       deleteTitle,
+      activateTitle,
       page,
       rowsPerPage,
       count,
       isRowEdit,
       handleRowClick
     } = this.props;
-    const { openDialog } = this.state;
-    const actions = isEdit || isDelete;
+    const { openDialog, activateClicked } = this.state;
+    const actions = isEdit || isDelete || isActivate;
     return (
       <div className={styles.customTable}>
         <table>
@@ -196,6 +219,13 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
                               </CustomTooltip>
                             </div>
                           )}
+                          {isActivate && (
+                            <div className={styles.activateIcon} onClick={(e) => this.handleActivate(e, data, idx)}>
+                              <CustomTooltip title={'Activate'}>
+                                <img src={ActivateIcon} alt='activate-icon' />
+                              </CustomTooltip>
+                            </div>
+                          )}
                           {isDelete && (
                             <div className={styles.deleteIcon} onClick={(e) => this.handleDelete(e, data, idx)}>
                               <CustomTooltip title={'Delete'}>
@@ -219,17 +249,17 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
             )}
           </tbody>
         </table>
-        {confirmationTitle && (
+        {(confirmationTitle || activateConfirmationTitle) && (
           <ModalForm
             show={openDialog}
-            title={deleteTitle || ''}
+            title={(activateClicked ? activateTitle : deleteTitle) || ''}
             cancelText='Cancel'
             submitText='Ok'
             handleCancel={this.handleConfirmationClose}
             handleFormSubmit={this.handleConfirmationSuccess}
             size='modal-md'
           >
-            <>{confirmationTitle}</>
+            <>{activateClicked ? activateConfirmationTitle : confirmationTitle}</>
           </ModalForm>
         )}
         {page && rowsPerPage && count && count > APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE ? (

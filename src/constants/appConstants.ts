@@ -105,6 +105,8 @@ const APPCONSTANTS = {
   REGION_ADMIN_DELETE_TITLE: 'Delete Region Admin',
   SITE_USER_DELETE_CONFIRMATION: 'Are you sure want to delete the site user?',
   SITE_USER_DELETE_TITLE: 'Delete Site User',
+  ACTIVATE_ACCOUNT_CONFIRMATION: 'Are you sure want to activate the account?',
+  ACTIVATE_ACCOUNT_TITLE: 'Activate Account',
   SITE_TYPE: [
     { value: 'clinic', label: 'Clinic' },
     { value: 'pharmacy', label: 'Pharmacy' },
@@ -154,6 +156,7 @@ const APPCONSTANTS = {
   SESSION_EXPIRED: 'Session got expired. Please login again.',
   SEARCH_ACCOUNT_ERROR: 'Unable to search the account. Please try after sometime.',
   ACCOUNT_FETCH_ERROR: 'Unable to load accounts. Please try after sometime.',
+  DEACTIVATED_RECORDS_FETCH_ERROR: 'Unable to load deactivated records. Please try after sometime.',
   SUPERADMIN_FETCH_ERROR: 'Unable to load super admins. Please try after sometime.',
   RESTRICTION_OPTIONS: [
     { value: 'Yes', label: 'Yes' },
@@ -204,6 +207,8 @@ const APPCONSTANTS = {
   SITE_USER_FETCH_FAIL: 'Unable to fetch site user. Please try after sometime.',
   SITE_USER_DELETE_SUCCESS: 'Site User deleted successfully.',
   SITE_USER_DELETE_FAIL: 'Unable to delete site user. Please try after sometime.',
+  ACCOUNT_ACTIVATE_SUCCESS: 'Account activated successfully.',
+  ACCOUNT_ACTIVATE_FAIL: 'Unable to activate the account. Please try after sometime.',
   ACCOUNT_DEACTIVATE_SUCCESS: 'Account deactivated successfully.',
   ACCOUNT_DEACTIVATE_FAIL: 'Unable to deactivate the account. Please try after sometime.',
   ACCOUNT_ADMIN_FETCH_ERROR: 'Unable to load account admins. Please try after sometime.',

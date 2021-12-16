@@ -34,6 +34,7 @@ import OperatingUnitAdmin from './containers/operatingUnitAdmin/OperatingUnitAdm
 import SiteUserList from './containers/siteUserList/SiteUserList';
 import AddLabTest from './containers/labTest/AddLabTest';
 import MyProfile from './containers/myProfile/MyProfile';
+import DeactivatedRecords from './containers/deactivatedRecords/DeactivatedRecords';
 
 interface IRoute {
   path: string;
@@ -151,6 +152,12 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       authorisedRoles: [SUPER_USER, SUPER_ADMIN]
     },
     {
+      path: PROTECTED_ROUTES.deactivatedRecords,
+      exact: true,
+      component: DeactivatedRecords,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
+    },
+    {
       path: PROTECTED_ROUTES.ouSummary,
       exact: true,
       component: OperatingUnitSummary,
@@ -238,16 +245,6 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.createLabTest,
       exact: true,
       component: AddLabTest,
-      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
-    },
-    {
-      path: PROTECTED_ROUTES.deactivatedRecords,
-      exact: true,
-      component: () => (
-        <div className='w-100 h-100 d-flex align-items-center justify-content-center'>
-          <h1>Deactivated Records</h1>
-        </div>
-      ),
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {
