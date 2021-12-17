@@ -103,7 +103,7 @@ const OperatingUnitDashboard = () => {
             disableEllipsis: true,
             route: PROTECTED_ROUTES.siteByOu.replace(':ouId', formDataId).replace(':tenantId', _id),
             onClick: () => {
-              dispatch(setOperatingUnitDetails({ _id:formDataId, name, tenant_id:_id }));          
+              dispatch(setOperatingUnitDetails({ _id: formDataId, name, tenant_id: _id }));
             }
           },
           {
@@ -112,7 +112,7 @@ const OperatingUnitDashboard = () => {
             label: 'Group',
             route: PROTECTED_ROUTES.groupByOu.replace(':ouId', formDataId).replace(':tenantId', _id),
             onClick: () => {
-              dispatch(setOperatingUnitDetails({ _id:formDataId, name, tenant_id:_id }));          
+              dispatch(setOperatingUnitDetails({ _id: formDataId, name, tenant_id: _id }));
             }
           }
         ]

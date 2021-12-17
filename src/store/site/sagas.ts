@@ -14,7 +14,8 @@ import {
   ICreateSiteUserRequest,
   IUpdateSiteUserRequest,
   IDeleteSiteUserRequest,
-  IFetchSiteUserListRequest
+  IFetchSiteUserListRequest,
+  ISubCountyRequest
 } from '../site/types';
 import {
   fetchSiteListSuccess,
@@ -42,7 +43,9 @@ import {
   deleteSiteUserSuccess,
   deleteSiteUserFailure,
   fetchSiteUserListSuccess,
-  fetchSiteUserListFailure
+  fetchSiteUserListFailure,
+  fetchSubCountyDropdownSuccess,
+  fetchSubCountyDropdownFailure
 } from './actions';
 import {
   FETCH_SITE_LIST_REQUEST,
@@ -57,7 +60,8 @@ import {
   UPDATE_SITE_USER_REQUEST,
   FETCH_CULTURE_DROPDOWN_REQUEST,
   FETCH_SITE_USER_LIST_REQUEST,
-  DELETE_SITE_USER_REQUEST
+  DELETE_SITE_USER_REQUEST,
+  FETCH_SUB_COUNTY_DROPDOWN_REQUEST
 } from './actionTypes';
 
 /*
@@ -118,13 +122,30 @@ function* fetchSiteOperatingUnitList({ tenantId }: IFetchOperatingUnitDropdownRe
 function* fetchSiteCountyList(): SagaIterator {
   try {
     const {
-      data: { data: countyList, total, limit, skip }
+      data: { data: countyList }
     } = yield call(siteListService.fetchSiteCounty as any);
-    const payload = { countyList, total, limit, skip };
+    const payload = { countyList };
     yield put(fetchSiteCountyDropdownSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {
       yield put(fetchSiteCountyDropdownFailure(e));
+    }
+  }
+}
+
+/*
+  Worker Saga: Fired on FETCH_DISTRICT_DROPDOWN_REQUEST action
+*/
+function* fetchSubCountyList(countyId: ISubCountyRequest): SagaIterator {
+  try {
+    const {
+      data: { data: subCountyList }
+    } = yield call(siteListService.fetchSubCounty as any, countyId.countyId);
+    const payload = { subCountyList };
+    yield put(fetchSubCountyDropdownSuccess(payload));
+  } catch (e) {
+    if (e instanceof Error) {
+      yield put(fetchSubCountyDropdownFailure(e));
     }
   }
 }
@@ -299,6 +320,7 @@ function* siteSaga() {
   yield all([takeLatest(FETCH_ACCOUNT_DROPDOWN_REQUEST, fetchSiteAccountList)]);
   yield all([takeLatest(FETCH_OPERATING_UNIT_DROPDOWN_REQUEST, fetchSiteOperatingUnitList)]);
   yield all([takeLatest(FETCH_COUNTY_DROPDOWN_REQUEST, fetchSiteCountyList)]);
+  yield all([takeLatest(FETCH_SUB_COUNTY_DROPDOWN_REQUEST, fetchSubCountyList)]);
   yield all([takeLatest(CREATE_SITE_REQUEST, createSiteRequest)]);
   yield all([takeLatest(FETCH_SITE_SUMMARY_REQUEST, fetchSiteSummaryRequest)]);
   yield all([takeLatest(FETCH_SITE_USERS_REQUEST, fetchSiteSummaryusersRequest)]);

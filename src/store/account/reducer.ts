@@ -166,7 +166,7 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
       return {
         ...state,
         account: { ...state.account, ...action.data }
-      };  
+      };
     default:
       return {
         ...state

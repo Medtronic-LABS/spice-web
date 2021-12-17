@@ -11,7 +11,13 @@ import APPCONSTANTS, { ROLE_LABELS } from '../../constants/appConstants';
 import toastCenter from '../../utils/toastCenter';
 import ModalForm from '../../components/modal/ModalForm';
 
-import { ISiteUser, ISiteSummaryPayload, ISitePayload, ISiteUserPayLoad } from '../../store/site/types';
+import {
+  ISiteUser,
+  ISiteUserPayLoad,
+  ICreateSiteFormValues,
+  ISiteUpdateReqPayload,
+  ISiteFormValues
+} from '../../store/site/types';
 import {
   fetchSiteSummaryRequest,
   fetchSiteSummaryUsersRequest,
@@ -24,8 +30,10 @@ import { siteLoadingSelector, siteSelector } from '../../store/site/selectors';
 
 import UserForm from '../../components/userForm/UserForm';
 import SiteDetailsForm from '../createSite/SiteDetailsForm';
-import { ICreateSiteFormValues, IAddUserFormValues } from '../createSite/CreateSite';
+import { IAddUserFormValues } from '../createSite/CreateSite';
 import { FormApi } from 'final-form';
+import sessionStorageServices from '../../global/sessionStorageServices';
+import { formatSite } from '../../utils/commonUtils';
 
 interface IMatchParams {
   siteId: string;
@@ -39,7 +47,7 @@ interface ISummaryUsersState {
 }
 
 interface IModalState {
-  data?: ISiteUser | ISiteSummaryPayload;
+  data?: ISiteFormValues;
   isOpen: boolean;
 }
 
@@ -77,12 +85,19 @@ const SiteSummary = (): React.ReactElement => {
       { label: 'Site Name', value: summaryDetails?.name },
       { label: 'Email ID', value: summaryDetails?.email },
       { label: 'Type', value: summaryDetails?.site_type },
-      { label: 'Account', value: summaryDetails?.accounts?.name },
+      { label: 'Account', value: summaryDetails?.account?.name },
       { label: 'Operating Unit', value: summaryDetails?.operatingunit?.name },
-      { label: 'County', value: summaryDetails?.county?.name },
-      { label: 'Operating city', value: summaryDetails?.city },
+      { label: 'Phone Number', value: summaryDetails?.phone_number },
+      { label: 'Address Type', value: summaryDetails?.address_type.split('|').join(', ') },
+      { label: 'Address Use', value: summaryDetails?.address_use },
+      { label: 'Address 1', value: summaryDetails?.address_1 },
+      { label: 'Address 2', value: summaryDetails?.address_2 },
+      { label: 'Culture', value: summaryDetails?.culture.name },
+      { label: 'Site Level', value: summaryDetails?.site_level.label },
+      { label: 'State', value: summaryDetails?.county?.name },
+      { label: 'District', value: summaryDetails?.subcounty?.name },
+      { label: 'City', value: summaryDetails?.city.label },
       { label: 'Pin code', value: summaryDetails?.postal_code }
-      // { label: 'Location', value: summaryDetails?.location }
     ],
     [summaryDetails]
   );
@@ -183,9 +198,15 @@ const SiteSummary = (): React.ReactElement => {
   const openSiteEditModal = () => {
     if (summaryDetails) {
       const [typeObj] = APPCONSTANTS.SITE_TYPE.filter((data) => summaryDetails.site_type === data.value);
+      const [addressUseObj] = APPCONSTANTS.ADDRESS_USE.filter((data) => summaryDetails.address_use === data.value);
       setEditSiteDetailsModal({
         isOpen: true,
-        data: { ...summaryDetails, site_type: typeObj }
+        data: {
+          ...summaryDetails,
+          site_type: typeObj,
+          address_use: addressUseObj,
+          address_type: summaryDetails.address_type.split('|') as any
+        } as unknown as ISiteFormValues
       });
     } else {
       toastCenter.info(APPCONSTANTS.SITE_SUMMARY_FETCH_ERROR);
@@ -204,18 +225,15 @@ const SiteSummary = (): React.ReactElement => {
   };
 
   const handleSiteDetailsSubmit = ({ site }: ICreateSiteFormValues) => {
-    const data: ISitePayload = {
+    const data: ISiteUpdateReqPayload = {
       ...site,
-      site_type: site.site_type.value,
-      accounts: site.accounts._id,
+      ...formatSite(site),
+      account: site.account._id,
       operatingunit: site.operatingunit._id,
       parent_organization_id: site.operatingunit.tenant_id,
       tenant_id: tenantId,
-      county: site.county._id,
-      postal_code: Number(site.postal_code),
-      culture: site.culture._id,
-      users: []
-    };
+      country: sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+    } as ISiteUpdateReqPayload;
     dispatch(
       updateSiteDetailsRequest({
         data,

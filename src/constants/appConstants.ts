@@ -141,8 +141,8 @@ const APPCONSTANTS = {
     { value: 'Non-Binary', label: 'Non-Binary' }
   ],
   ADDRESS_TYPE: [
-    { value: 'postal', label: 'Postal' },
-    { value: 'physical', label: 'Physical' }
+    { value: 'Postal', label: 'Postal' },
+    { value: 'Physical', label: 'Physical' }
   ],
   REGION_DEACTIVATE_SUCCESS: 'Region deactivated successfully.',
   REGION_DEACTIVATE_FAIL: 'Unable to deactivate the region. Please try after sometime.',

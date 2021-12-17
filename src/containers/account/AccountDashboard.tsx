@@ -108,7 +108,7 @@ const AccountDashboard = () => {
             disableEllipsis: true,
             route: PROTECTED_ROUTES.ouByAccount.replace(':accountId', form_data_id).replace(':tenantId', _id),
             onClick: () => {
-              dispatch(setAccountDetails({ _id:form_data_id, name, tenant_id:_id }));          
+              dispatch(setAccountDetails({ _id: form_data_id, name, tenant_id: _id }));
             }
           },
           {
@@ -117,7 +117,7 @@ const AccountDashboard = () => {
             label: 'Site',
             route: PROTECTED_ROUTES.siteByAccount.replace(':accountId', form_data_id).replace(':tenantId', _id),
             onClick: () => {
-              dispatch(setAccountDetails({ _id:form_data_id, name, tenant_id:_id }));          
+              dispatch(setAccountDetails({ _id: form_data_id, name, tenant_id: _id }));
             }
           }
         ]

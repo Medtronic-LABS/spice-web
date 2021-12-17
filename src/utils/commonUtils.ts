@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import React from 'react';
 
 import APPCONSTANTS from '../constants/appConstants';
+import { ISiteFormValues } from '../store/site/types';
 
 const getEncryptionKey = () => {
   return crypto.pbkdf2Sync(
@@ -65,4 +66,19 @@ export const stopPropogation = (e: React.BaseSyntheticEvent) => {
   } catch (e) {
     console.error(e);
   }
+};
+
+export const formatSite = (site: ISiteFormValues) => {
+  return {
+    site_type: site.site_type.value,
+    address_use: site.address_use.value,
+    address_type: site.address_type.join('|'),
+    county: site.county._id,
+    subcounty: site.subcounty._id,
+    culture: site.culture._id,
+    latitude: site.city.value?.Latitude.toString(),
+    longitude: site.city.value?.Longitude.toString(),
+    city: site.city.label,
+    site_level: site.site_level.value
+  };
 };

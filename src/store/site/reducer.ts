@@ -24,7 +24,9 @@ const initialState: ISiteState = {
   accountList: [],
   accountDropdownLoading: false,
   countyList: [],
-  countyDropdownLoading: true,
+  countyDropdownLoading: false,
+  subCountyList: [],
+  subCountyDropdownLoading: false,
   operatingUnitList: [],
   operatingUnitDropdownLoading: false,
   cultureList: [],
@@ -64,6 +66,12 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
         ...state,
         countyDropdownLoading: false,
         countyList: action.payload.countyList || []
+      };
+    case SITE_ACTION_TYPES.FETCH_SUB_COUNTY_DROPDOWN_SUCCESS:
+      return {
+        ...state,
+        subCountyDropdownLoading: false,
+        subCountyList: action.payload.subCountyList || []
       };
     case SITE_ACTION_TYPES.FETCH_CULTURE_DROPDOWN_SUCCESS:
       return {
@@ -116,6 +124,12 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
         countyList: [],
         countyDropdownLoading: true
       };
+    case SITE_ACTION_TYPES.FETCH_SUB_COUNTY_DROPDOWN_REQUEST:
+      return {
+        ...state,
+        subCountyList: [],
+        subCountyDropdownLoading: true
+      };
     case SITE_ACTION_TYPES.FETCH_CULTURE_DROPDOWN_REQUEST:
       return {
         ...state,
@@ -158,6 +172,12 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
         countyDropdownLoading: false,
         error: action.error
       };
+    case SITE_ACTION_TYPES.FETCH_SUB_COUNTY_DROPDOWN_FAILURE:
+      return {
+        ...state,
+        subCountyDropdownLoading: false,
+        error: action.error
+      };
     case SITE_ACTION_TYPES.FETCH_CULTURE_DROPDOWN_FAILURE:
       return {
         ...state,
@@ -170,6 +190,7 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
         operatingUnitList: [],
         accountList: [],
         countyList: [],
+        subCountyList: [],
         cultureList: []
       };
     default:

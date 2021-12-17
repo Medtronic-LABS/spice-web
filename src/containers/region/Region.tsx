@@ -124,7 +124,7 @@ const Region = (): React.ReactElement => {
             disableEllipsis: true,
             route: PROTECTED_ROUTES.accountByRegion.replace(':regionId', form_data_id).replace(':tenantId', _id),
             onClick: () => {
-              dispatch(setRegionDetails({ _id:form_data_id, name, tenant_id:_id }));          
+              dispatch(setRegionDetails({ _id: form_data_id, name, tenant_id: _id }));
             }
           },
           {
@@ -133,7 +133,7 @@ const Region = (): React.ReactElement => {
             label: 'Operating Unit',
             route: PROTECTED_ROUTES.ouByRegion.replace(':regionId', form_data_id).replace(':tenantId', _id),
             onClick: () => {
-              dispatch(setRegionDetails({ _id:form_data_id, name, tenant_id:_id }));          
+              dispatch(setRegionDetails({ _id: form_data_id, name, tenant_id: _id }));
             }
           },
           {
@@ -143,14 +143,14 @@ const Region = (): React.ReactElement => {
             disableEllipsis: true,
             route: PROTECTED_ROUTES.siteByRegion.replace(':regionId', form_data_id).replace(':tenantId', _id),
             onClick: () => {
-              dispatch(setRegionDetails({ _id:form_data_id, name, tenant_id:_id }));          
+              dispatch(setRegionDetails({ _id: form_data_id, name, tenant_id: _id }));
             }
           }
         ]
       })),
     [regions, dispatch]
   );
-  
+
   const noRegionsAvailable = !(searchText.current || parsedData.length);
   const noSearchResultAvailable = Boolean(searchText.current && !parsedData.length);
 

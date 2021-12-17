@@ -4,7 +4,7 @@ import { Form, FormRenderProps } from 'react-final-form';
 import arrayMutators from 'final-form-arrays';
 import { Dispatch } from 'redux';
 import { connect } from 'react-redux';
-import { RouteComponentProps } from 'react-router-dom';
+import { RouteComponentProps } from 'react-router';
 
 import SuperAdminForm from './SuperAdminForm';
 import FormContainer from '../../components/formContainer/FormContainer';
@@ -50,7 +50,8 @@ class CreateSuperAdmin extends React.Component<Props> {
     this.props.fetchDefaultRole();
   }
   public render() {
-    const { loading, history } = this.props;
+    const { loading, history }: any = this.props;
+
     return (
       <>
         {loading && <Loader />}

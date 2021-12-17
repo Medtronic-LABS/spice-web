@@ -10,7 +10,7 @@ export interface ISite {
 }
 
 export interface ISiteState {
-  site?: ISiteSummaryPayload;
+  site?: ISiteSummary;
   loading: boolean;
   siteList: ISiteList[];
   siteUserList: ISiteUserList[];
@@ -20,6 +20,8 @@ export interface ISiteState {
   accountDropdownLoading?: boolean;
   countyList?: ISiteCountyList[];
   countyDropdownLoading?: boolean;
+  subCountyList?: ISubCountyList[];
+  subCountyDropdownLoading?: boolean;
   operatingUnitList?: ISiteDropdownList[];
   operatingUnitDropdownLoading?: boolean;
   cultureList?: ISiteCultureList[];
@@ -122,24 +124,21 @@ export interface IFetchOperatingUnitDropdownFailure {
 
 export interface ISiteCountyList {
   _id: string;
-  is_deleted: boolean;
-  core_type: string;
+
   name: string;
-  abbreviation: string;
-  created_by: string;
-  updated_by: string;
-  created_at: string;
-  updated_at: string;
-  is_active: boolean;
-  virtualId: number;
-  version: number;
+}
+
+export interface ISubCountyList {
+  _id: string;
+  name: string;
 }
 
 export interface IFetchCountyDropdownSuccessPayload {
-  total: number;
   countyList: ISiteCountyList[];
-  limit: number | null;
-  skip: number;
+}
+
+export interface IFetchSubCountyDropdownSuccessPayload {
+  subCountyList: ISubCountyList[];
 }
 
 export interface IFetchCountyDropdownRequest {
@@ -153,6 +152,20 @@ export interface IFetchCountyDropdownSuccess {
 
 export interface IFetchCountyDropdownFailure {
   type: typeof ACTION_TYPES.FETCH_COUNTY_DROPDOWN_FAILURE;
+  error: Error;
+}
+
+export interface IFetchSubCountyDropdownRequest {
+  type: typeof ACTION_TYPES.FETCH_SUB_COUNTY_DROPDOWN_REQUEST;
+}
+
+export interface IFetchSubCountyDropdownSuccess {
+  type: typeof ACTION_TYPES.FETCH_SUB_COUNTY_DROPDOWN_SUCCESS;
+  payload: IFetchSubCountyDropdownSuccessPayload;
+}
+
+export interface IFetchSubCountyDropdownFailure {
+  type: typeof ACTION_TYPES.FETCH_SUB_COUNTY_DROPDOWN_FAILURE;
   error: Error;
 }
 
@@ -207,41 +220,104 @@ export interface IOptionsResponse {
   name: string;
   _id: string;
 }
-export interface ISiteSkeleton {
+
+export interface ISiteFormValues {
   name: string;
-  site_type: string | ISelectOption;
+  site_type: ISelectOption;
   email: string;
+  account: ISiteDropdownList;
+  operatingunit: ISiteDropdownList;
   address_1: string;
   address_2: string;
-  city: string;
-  postal_code: number;
+  county: ISiteCountyList;
+  postal_code: string;
+  phone_number: string;
   location: string;
-  parent_organization_id: string;
+  culture: ISiteCultureList;
+  address_use: ISelectOption;
+  address_type: string[];
+  subcounty: ISubCountyList;
+  city: { label: string; value: { Latitude: number; Longitude: number } };
+  latitude: number;
+  longitude: number;
+  country: string;
+  site_level: ISelectOption;
+  tenant_id?: string;
 }
 
-export interface ISiteDetailsPayload extends ISiteSkeleton {
-  county: string;
-  accounts: string;
+export interface ISiteUserCreatePayload extends Omit<IAddUserFormValues, 'timezone' | 'role_name'> {
+  timezone: string;
+  role_name: string;
+}
+export interface ICreateSiteFormValues {
+  site: ISiteFormValues;
+  users: IAddUserFormValues[];
+}
+
+export interface ICreateSiteRequestPayload {
+  name: string;
+  site_type: string;
+  email: string;
+  account: string;
   operatingunit: string;
-}
-export interface ISitePayload extends ISiteDetailsPayload {
-  tenant_id: string;
+  address_1: string;
+  address_2: string;
+  county: string;
+  postal_code: string;
+  phone_number: string;
+  location: string;
   culture: string;
-  users: ISiteUser[];
+  address_use: string;
+  address_type: string;
+  subcounty: string;
+  city: string;
+  latitude: string;
+  longitude: string;
+  country: string;
+  site_level: string;
+  parent_organization_id: string;
+  tenant_id: string;
+  users: ISiteUserCreatePayload[];
 }
 
-export interface ISiteSummaryPayload extends ISiteSkeleton {
+export interface ISiteUpdateReqPayload extends Omit<ICreateSiteRequestPayload, 'users'> {
+  _id: string;
+  users?: any[];
+}
+
+export interface ISiteSummary {
+  name: string;
+  site_type: string;
+  email: string;
+  account: ISiteDropdownList;
+  operatingunit: ISiteDropdownList;
+  address_1: string;
+  address_2: string;
+  county: ISiteCountyList;
+  postal_code: string;
+  phone_number: string;
+  location: string;
+  culture: ISiteCultureList;
+  address_use: string;
+  address_type: string;
+  subcounty: ISubCountyList;
+  city: { label: string; value: { Latitude: number; Longitude: number } };
+  country: string;
+  site_level: ISelectOption;
   _id: string;
   tenant_id: string;
-  county: IOptionsResponse;
-  accounts: IOptionsResponse;
-  operatingunit: IOptionsResponse;
-  users: string[];
 }
 
 export interface ICreateSiteRequest {
   type: typeof ACTION_TYPES.CREATE_SITE_REQUEST;
-  data: ISitePayload;
+  data: ICreateSiteRequestPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface ISubCountyRequest {
+  type: typeof ACTION_TYPES.CREATE_SITE_REQUEST;
+  countyId: string;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
@@ -263,13 +339,13 @@ export interface IFetchSiteSummaryRequest {
   type: typeof ACTION_TYPES.FETCH_SITE_SUMMARY_REQUEST;
   tenantId: string;
   id: string;
-  successCb?: (data: ISiteSummaryPayload) => void;
+  successCb?: (data: ISiteSummary) => void;
   failureCb?: (error: Error) => void;
 }
 
 export interface IFetchSiteSummarySuccess {
   type: typeof ACTION_TYPES.FETCH_SITE_SUMMARY_SUCCESS;
-  payload: ISiteSummaryPayload;
+  payload: ISiteSummary;
 }
 
 export interface IFetchSiteSummaryFailure {
@@ -300,7 +376,7 @@ export interface ICreateSiteUserFailure {
 
 export interface IUpdateSiteDetailsRequest {
   type: typeof ACTION_TYPES.UPDATE_SITE_DETAILS_REQUEST;
-  data: ISiteDetailsPayload;
+  data: ISiteUpdateReqPayload;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
@@ -428,6 +504,9 @@ export type SiteActions =
   | IFetchCountyDropdownRequest
   | IFetchCountyDropdownSuccess
   | IFetchCountyDropdownFailure
+  | IFetchSubCountyDropdownRequest
+  | IFetchSubCountyDropdownSuccess
+  | IFetchSubCountyDropdownFailure
   | ICreateSiteRequest
   | ICreateSiteSuccess
   | ICreateSiteFailure

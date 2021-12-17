@@ -5,10 +5,11 @@ import {
   IFetchSiteListRequest,
   IFetchAcccountDropdownRequest,
   IFetchOperatingUnitDropdownRequest,
-  ISitePayload,
   ISiteUserPayLoad,
   IFetchSiteUserListRequest,
-  IDeleteUserSuccessPayload
+  IDeleteUserSuccessPayload,
+  ICreateSiteRequestPayload,
+  ISiteUpdateReqPayload
 } from '../store/site/types';
 
 export const fetchSiteList = (parms: IFetchSiteListRequest) =>
@@ -41,6 +42,18 @@ export const fetchSiteCounty = () =>
     })
   });
 
+export const fetchSubCounty = (countyId: string) =>
+  axios({
+    method: 'GET',
+    url: constructUrl({
+      resource: '/forms/subcounty',
+      query: {
+        limit: 'all',
+        filters: `county=${countyId}`
+      }
+    })
+  });
+
 export const fetchSiteOperatingUnit = (parms: IFetchOperatingUnitDropdownRequest) =>
   axios({
     method: 'POST',
@@ -59,7 +72,7 @@ export const fetchSiteCulture = () =>
     })
   });
 
-export const createSite = (data: ISitePayload) =>
+export const createSite = (data: ICreateSiteRequestPayload) =>
   axios({
     method: 'POST',
     url: '/site/create',
@@ -88,7 +101,7 @@ export const fetchSiteUsers = ({ searchParams, tenant_id, limit = 'all', skip = 
     }
   });
 };
-export const updateSiteDetails = (data: ISitePayload) =>
+export const updateSiteDetails = (data: ISiteUpdateReqPayload) =>
   axios({
     method: 'POST',
     url: '/site/update',
@@ -126,4 +139,22 @@ export const deleteSiteUser = (data: IDeleteUserSuccessPayload) =>
     url: '/site/remove-user',
     method: 'POST',
     data
+  });
+
+export const listCities = (searchStr: string) =>
+  axios({
+    method: 'post',
+    url: '/list-cities',
+    data: {
+      searchText: searchStr
+    }
+  });
+
+export const getCoordinates = (locationId: string) =>
+  axios({
+    url: '/get-city-coordinates',
+    method: 'post',
+    data: {
+      locationId
+    }
   });

@@ -12,14 +12,22 @@ import { PROTECTED_ROUTES } from '../../constants/route';
 import ModalForm from '../../components/modal/ModalForm';
 
 import { siteListSelector, siteLoadingSelector, siteListTotalSelector } from '../../store/site/selectors';
-import { ISiteList, ISitePayload, ISiteSummaryPayload } from '../../store/site/types';
+import {
+  ISiteList,
+  ICreateSiteFormValues,
+  ISiteSummary,
+  ISiteUpdateReqPayload,
+  ISiteFormValues
+} from '../../store/site/types';
 import { fetchSiteListRequest, fetchSiteSummaryRequest, updateSiteDetailsRequest } from '../../store/site/actions';
 import SiteDetailsForm from '../createSite/SiteDetailsForm';
-import { ICreateSiteFormValues } from '../createSite/CreateSite';
+// import { ICreateSiteFormValues } from '../createSite/CreateSite';
 import { FormApi } from 'final-form';
+import sessionStorageServices from '../../global/sessionStorageServices';
+import { formatSite } from '../../utils/commonUtils';
 
 interface IModalState {
-  data?: ISiteSummaryPayload;
+  data?: ISiteFormValues;
   isOpen: boolean;
 }
 
@@ -112,12 +120,18 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
     );
   };
 
-  const openSiteEditModal = (siteDetails: ISiteSummaryPayload) => {
+  const openSiteEditModal = (siteDetails: ISiteSummary) => {
     if (siteDetails) {
       const [typeObj] = APPCONSTANTS.SITE_TYPE.filter((data) => siteDetails.site_type === data.value);
+      const [addressUseObj] = APPCONSTANTS.ADDRESS_USE.filter((data) => siteDetails.address_use === data.value);
       setEditSiteDetailsModal({
         isOpen: true,
-        data: { ...siteDetails, site_type: typeObj }
+        data: {
+          ...siteDetails,
+          site_type: typeObj,
+          address_use: addressUseObj,
+          address_type: siteDetails.address_type.split('|') as any
+        } as unknown as ISiteFormValues
       });
     } else {
       toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.SITE_SUMMARY_UPDATE_ERROR);
@@ -136,18 +150,15 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
   };
 
   const handleSiteDetailsSubmit = ({ site }: ICreateSiteFormValues) => {
-    const data: ISitePayload = {
+    const data: ISiteUpdateReqPayload = {
       ...site,
-      site_type: site.site_type.value,
-      accounts: site.accounts._id,
+      ...formatSite(site),
+      account: site.account._id,
       operatingunit: site.operatingunit._id,
       parent_organization_id: site.operatingunit.tenant_id,
       tenant_id: (site as any).tenant_id,
-      county: site.county._id,
-      postal_code: Number(site.postal_code),
-      culture: site.culture._id,
-      users: []
-    };
+      country: sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+    } as ISiteUpdateReqPayload;
     dispatch(
       updateSiteDetailsRequest({
         data,

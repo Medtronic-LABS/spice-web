@@ -16,9 +16,11 @@ import Loader from '../../components/loader/Loader';
 import UserForm from '../../components/userForm/UserForm';
 
 import SiteDetailsForm from './SiteDetailsForm';
-import { ISiteCountyList, ISiteCultureList, ISiteDropdownList, ISitePayload } from '../../store/site/types';
+import { ICreateSiteFormValues, ICreateSiteRequestPayload, ISiteUserCreatePayload } from '../../store/site/types';
 import { createSiteRequest } from '../../store/site/actions';
 import { siteLoadingSelector } from '../../store/site/selectors';
+import sessionStorageServices from '../../global/sessionStorageServices';
+import { formatSite } from '../../utils/commonUtils';
 
 export interface IAddUserFormValues {
   email: string;
@@ -29,24 +31,6 @@ export interface IAddUserFormValues {
   timezone: { _id: string; description: string };
   gender: string;
   role_name: ISelectOption;
-}
-
-export interface ICreateSiteFormValues {
-  site: {
-    name: string;
-    site_type: ISelectOption;
-    email: string;
-    accounts: ISiteDropdownList;
-    operatingunit: ISiteDropdownList;
-    address_1: string;
-    address_2: string;
-    county: ISiteCountyList;
-    city: string;
-    postal_code: string;
-    location: string;
-    culture: ISiteCultureList;
-  };
-  users: IAddUserFormValues[];
 }
 
 interface IMatchParams {
@@ -115,24 +99,25 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
    * @param values
    */
   const onSubmit = ({ site, users }: ICreateSiteFormValues) => {
-    const data: ISitePayload = {
+    const data: ICreateSiteRequestPayload = {
       ...site,
-      site_type: site.site_type.value,
-      accounts: accountId || site.accounts._id,
-      operatingunit: ouId || site.operatingunit._id,
+      ...formatSite(site),
+      account: accountId || site.account._id,
       parent_organization_id: ouId ? tenantId : site.operatingunit.tenant_id,
       tenant_id: ouId ? tenantId : site.operatingunit.tenant_id,
-      county: site.county._id,
-      postal_code: Number(site.postal_code),
-      culture: site.culture._id,
-      users: users.map((user: IAddUserFormValues) => ({
-        ...user,
-        username: user.email,
-        timezone: user.timezone._id,
-        role_name: user.role_name.value,
-        is_added: true,
-        company_name: ''
-      }))
+      operatingunit: ouId || site.operatingunit._id,
+      country: sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
+      users: users.map(
+        (user) =>
+          ({
+            ...user,
+            username: user.email,
+            timezone: user.timezone._id,
+            role_name: user.role_name.value,
+            is_added: true,
+            company_name: ''
+          } as ISiteUserCreatePayload)
+      )
     };
     dispatch(createSiteRequest({ data, successCb: onCreateSuccess, failureCb: onCreateFailure }));
   };
@@ -152,7 +137,7 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
             <form onSubmit={handleSubmit}>
               <div className='row g-1dot25'>
                 <div className='col-lg-6 col-12'>
-                  <FormContainer label='Basic Details' icon={SiteDetailsIcon}>
+                  <FormContainer label='Site Details' icon={SiteDetailsIcon}>
                     <SiteDetailsForm tenantId={tenantId} form={formInstance} />
                   </FormContainer>
                 </div>

@@ -13,7 +13,7 @@ export interface ISummaryInfo {
   type?: 'number' | 'string';
   route: string;
   disableEllipsis?: boolean;
-  onClick?: (e:React.MouseEvent) => void;
+  onClick?: (e: React.MouseEvent) => void;
 }
 
 export interface ISummaryCardProps {

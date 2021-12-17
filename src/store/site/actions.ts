@@ -1,4 +1,4 @@
-import * as SITE_LIST_TYPES from './actionTypes';
+import * as SITE_TYPES from './actionTypes';
 import {
   IFetchSiteListFailure,
   IFetchSiteListRequest,
@@ -19,8 +19,6 @@ import {
   ICreateSiteRequest,
   ICreateSiteSuccess,
   ICreateSiteFailure,
-  ISitePayload,
-  ISiteDetailsPayload,
   IClearDropdownValues,
   IFetchSiteSummaryRequest,
   IFetchSiteSummarySuccess,
@@ -28,7 +26,6 @@ import {
   IFetchSiteSummaryUsersRequest,
   IFetchSiteSummaryUsersSuccess,
   IFetchSiteSummaryUsersFailure,
-  ISiteSummaryPayload,
   ISiteUser,
   ICreateSiteUserRequest,
   ICreateSiteUserSuccess,
@@ -50,7 +47,13 @@ import {
   IDeleteUserSuccessPayload,
   IDeleteSiteUserRequest,
   IDeleteSiteUserSuccess,
-  IDeleteSiteUserFailure
+  IDeleteSiteUserFailure,
+  IFetchSubCountyDropdownSuccessPayload,
+  IFetchSubCountyDropdownSuccess,
+  IFetchSubCountyDropdownFailure,
+  ICreateSiteRequestPayload,
+  ISiteSummary,
+  ISiteUpdateReqPayload
 } from '../site/types';
 
 export const fetchSiteListRequest = ({
@@ -66,7 +69,7 @@ export const fetchSiteListRequest = ({
   search?: string;
   failureCb?: (error: Error) => void;
 }): IFetchSiteListRequest => ({
-  type: SITE_LIST_TYPES.FETCH_SITE_LIST_REQUEST,
+  type: SITE_TYPES.FETCH_SITE_LIST_REQUEST,
   skip,
   limit,
   tenantId,
@@ -75,45 +78,62 @@ export const fetchSiteListRequest = ({
 });
 
 export const fetchSiteListSuccess = (payload: IFetchSiteListSuccessPayload): IFetchSiteListSuccess => ({
-  type: SITE_LIST_TYPES.FETCH_SITE_LIST_SUCCESS,
+  type: SITE_TYPES.FETCH_SITE_LIST_SUCCESS,
   payload
 });
 
 export const fetchSiteListFailure = (error: Error): IFetchSiteListFailure => ({
-  type: SITE_LIST_TYPES.FETCH_SITE_LIST_FAILURE,
+  type: SITE_TYPES.FETCH_SITE_LIST_FAILURE,
   error
 });
 
 export const fetchSiteAccountDropdownRequest = ({ tenantId }: { tenantId: string }): IFetchAcccountDropdownRequest => ({
-  type: SITE_LIST_TYPES.FETCH_ACCOUNT_DROPDOWN_REQUEST,
+  type: SITE_TYPES.FETCH_ACCOUNT_DROPDOWN_REQUEST,
   tenantId
 });
 
 export const fetchSiteAccountDropdownSuccess = (
   payload: IFetchAcccountDropdownSuccessPayload
 ): IFetchAcccountDropdownSuccess => ({
-  type: SITE_LIST_TYPES.FETCH_ACCOUNT_DROPDOWN_SUCCESS,
+  type: SITE_TYPES.FETCH_ACCOUNT_DROPDOWN_SUCCESS,
   payload
 });
 
 export const fetchSiteAccountDropdownFailure = (error: Error): IFetchAcccountDropdownFailure => ({
-  type: SITE_LIST_TYPES.FETCH_ACCOUNT_DROPDOWN_FAILURE,
+  type: SITE_TYPES.FETCH_ACCOUNT_DROPDOWN_FAILURE,
   error
 });
 
 export const fetchSiteCountyDropdownRequest = (): IFetchCountyDropdownRequest => ({
-  type: SITE_LIST_TYPES.FETCH_COUNTY_DROPDOWN_REQUEST
+  type: SITE_TYPES.FETCH_COUNTY_DROPDOWN_REQUEST
 });
 
 export const fetchSiteCountyDropdownSuccess = (
   payload: IFetchCountyDropdownSuccessPayload
 ): IFetchCountyDropdownSuccess => ({
-  type: SITE_LIST_TYPES.FETCH_COUNTY_DROPDOWN_SUCCESS,
+  type: SITE_TYPES.FETCH_COUNTY_DROPDOWN_SUCCESS,
   payload
 });
 
 export const fetchSiteCountyDropdownFailure = (error: Error): IFetchCountyDropdownFailure => ({
-  type: SITE_LIST_TYPES.FETCH_COUNTY_DROPDOWN_FAILURE,
+  type: SITE_TYPES.FETCH_COUNTY_DROPDOWN_FAILURE,
+  error
+});
+
+export const fetchSubCountyDropdownRequest = ({ countyId }: { countyId: string }) => ({
+  type: SITE_TYPES.FETCH_SUB_COUNTY_DROPDOWN_REQUEST,
+  countyId
+});
+
+export const fetchSubCountyDropdownSuccess = (
+  payload: IFetchSubCountyDropdownSuccessPayload
+): IFetchSubCountyDropdownSuccess => ({
+  type: SITE_TYPES.FETCH_SUB_COUNTY_DROPDOWN_SUCCESS,
+  payload
+});
+
+export const fetchSubCountyDropdownFailure = (error: Error): IFetchSubCountyDropdownFailure => ({
+  type: SITE_TYPES.FETCH_SUB_COUNTY_DROPDOWN_FAILURE,
   error
 });
 
@@ -122,35 +142,35 @@ export const fetchSiteOperatingUnitDropdownRequest = ({
 }: {
   tenantId: string;
 }): IFetchOperatingUnitDropdownRequest => ({
-  type: SITE_LIST_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_REQUEST,
+  type: SITE_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_REQUEST,
   tenantId
 });
 
 export const fetchSiteOperatingUnitDropdownSuccess = (
   payload: IFetchOperatingUnitDropdownSuccessPayload
 ): IFetchOperatingUnitDropdownSuccess => ({
-  type: SITE_LIST_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_SUCCESS,
+  type: SITE_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_SUCCESS,
   payload
 });
 
 export const fetchSiteOperatingUnitDropdownFailure = (error: Error): IFetchOperatingUnitDropdownFailure => ({
-  type: SITE_LIST_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_FAILURE,
+  type: SITE_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_FAILURE,
   error
 });
 
 export const fetchCultureDropdownRequest = (): IFetchCultureDropdownRequest => ({
-  type: SITE_LIST_TYPES.FETCH_CULTURE_DROPDOWN_REQUEST
+  type: SITE_TYPES.FETCH_CULTURE_DROPDOWN_REQUEST
 });
 
 export const fetchCultureDropdownSuccess = (
   payload: IFetchCultureDropdownSuccessPayload
 ): IFetchCultureDropdownSuccess => ({
-  type: SITE_LIST_TYPES.FETCH_CULTURE_DROPDOWN_SUCCESS,
+  type: SITE_TYPES.FETCH_CULTURE_DROPDOWN_SUCCESS,
   payload
 });
 
 export const fetchCultureDropdownFailure = (error: Error): IFetchOperatingUnitDropdownFailure => ({
-  type: SITE_LIST_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_FAILURE,
+  type: SITE_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_FAILURE,
   error
 });
 
@@ -159,27 +179,27 @@ export const createSiteRequest = ({
   successCb,
   failureCb
 }: {
-  data: ISitePayload;
+  data: ICreateSiteRequestPayload;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }): ICreateSiteRequest => ({
-  type: SITE_LIST_TYPES.CREATE_SITE_REQUEST,
+  type: SITE_TYPES.CREATE_SITE_REQUEST,
   data,
   successCb,
   failureCb
 });
 
 export const createSiteSuccess = (): ICreateSiteSuccess => ({
-  type: SITE_LIST_TYPES.CREATE_SITE_SUCCESS
+  type: SITE_TYPES.CREATE_SITE_SUCCESS
 });
 
 export const createSiteFailure = (error: Error): ICreateSiteFailure => ({
-  type: SITE_LIST_TYPES.CREATE_SITE_FAILURE,
+  type: SITE_TYPES.CREATE_SITE_FAILURE,
   error
 });
 
 export const clearDropdownValues = (): IClearDropdownValues => ({
-  type: SITE_LIST_TYPES.CLEAR_DROPDOWN_VALUES
+  type: SITE_TYPES.CLEAR_DROPDOWN_VALUES
 });
 
 export const fetchSiteSummaryRequest = ({
@@ -190,23 +210,23 @@ export const fetchSiteSummaryRequest = ({
 }: {
   tenantId: string;
   id: string;
-  successCb?: (data: ISiteSummaryPayload) => void;
+  successCb?: (data: ISiteSummary) => void;
   failureCb?: (error: Error) => void;
 }): IFetchSiteSummaryRequest => ({
-  type: SITE_LIST_TYPES.FETCH_SITE_SUMMARY_REQUEST,
+  type: SITE_TYPES.FETCH_SITE_SUMMARY_REQUEST,
   tenantId,
   id,
   failureCb,
   successCb
 });
 
-export const fetchSiteSummarySuccess = (payload: ISiteSummaryPayload): IFetchSiteSummarySuccess => ({
-  type: SITE_LIST_TYPES.FETCH_SITE_SUMMARY_SUCCESS,
+export const fetchSiteSummarySuccess = (payload: ISiteSummary): IFetchSiteSummarySuccess => ({
+  type: SITE_TYPES.FETCH_SITE_SUMMARY_SUCCESS,
   payload
 });
 
 export const fetchSiteSummaryFailure = (error: Error): IFetchSiteSummaryFailure => ({
-  type: SITE_LIST_TYPES.FETCH_SITE_SUMMARY_FAILURE,
+  type: SITE_TYPES.FETCH_SITE_SUMMARY_FAILURE,
   error
 });
 
@@ -219,18 +239,18 @@ export const createSiteUserRequest = ({
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }): ICreateSiteUserRequest => ({
-  type: SITE_LIST_TYPES.CREATE_SITE_USER_REQUEST,
+  type: SITE_TYPES.CREATE_SITE_USER_REQUEST,
   data,
   successCb,
   failureCb
 });
 
 export const createSiteUserSuccess = (): ICreateSiteUserSuccess => ({
-  type: SITE_LIST_TYPES.CREATE_SITE_USER_SUCCESS
+  type: SITE_TYPES.CREATE_SITE_USER_SUCCESS
 });
 
 export const createSiteUserFailure = (error: Error): ICreateSiteUserFailure => ({
-  type: SITE_LIST_TYPES.CREATE_SITE_USER_FAILURE,
+  type: SITE_TYPES.CREATE_SITE_USER_FAILURE,
   error
 });
 
@@ -239,22 +259,22 @@ export const updateSiteDetailsRequest = ({
   successCb,
   failureCb
 }: {
-  data: ISiteDetailsPayload;
+  data: ISiteUpdateReqPayload;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }): IUpdateSiteDetailsRequest => ({
-  type: SITE_LIST_TYPES.UPDATE_SITE_DETAILS_REQUEST,
+  type: SITE_TYPES.UPDATE_SITE_DETAILS_REQUEST,
   data,
   successCb,
   failureCb
 });
 
 export const updateSiteDetailsSuccess = (): IUpdateSiteDetailsSuccess => ({
-  type: SITE_LIST_TYPES.UPDATE_SITE_DETAILS_SUCCESS
+  type: SITE_TYPES.UPDATE_SITE_DETAILS_SUCCESS
 });
 
 export const updateSiteDetailsFailure = (error: Error): IUpdateSiteDetailsFailure => ({
-  type: SITE_LIST_TYPES.UPDATE_SITE_DETAILS_FAILURE,
+  type: SITE_TYPES.UPDATE_SITE_DETAILS_FAILURE,
   error
 });
 
@@ -267,18 +287,18 @@ export const updateSiteUserRequest = ({
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }): IUpdateSiteUserRequest => ({
-  type: SITE_LIST_TYPES.UPDATE_SITE_USER_REQUEST,
+  type: SITE_TYPES.UPDATE_SITE_USER_REQUEST,
   data,
   successCb,
   failureCb
 });
 
 export const updateSiteUserSuccess = (): IUpdateSiteUserSuccess => ({
-  type: SITE_LIST_TYPES.UPDATE_SITE_USER_SUCCESS
+  type: SITE_TYPES.UPDATE_SITE_USER_SUCCESS
 });
 
 export const updateSiteUserFailure = (error: Error): IUpdateSiteUserFailure => ({
-  type: SITE_LIST_TYPES.UPDATE_SITE_USER_FAILURE,
+  type: SITE_TYPES.UPDATE_SITE_USER_FAILURE,
   error
 });
 
@@ -297,7 +317,7 @@ export const fetchSiteSummaryUsersRequest = ({
   successCb?: (data: ISiteUser[]) => void;
   failureCb?: (error: Error) => void;
 }): IFetchSiteSummaryUsersRequest => ({
-  type: SITE_LIST_TYPES.FETCH_SITE_USERS_REQUEST,
+  type: SITE_TYPES.FETCH_SITE_USERS_REQUEST,
   tenantId,
   searchParams,
   limit,
@@ -307,12 +327,12 @@ export const fetchSiteSummaryUsersRequest = ({
 });
 
 export const fetchSiteSummaryUsersSuccess = (payload: ISiteUser[]): IFetchSiteSummaryUsersSuccess => ({
-  type: SITE_LIST_TYPES.FETCH_SITE_USERS_SUCCESS,
+  type: SITE_TYPES.FETCH_SITE_USERS_SUCCESS,
   payload
 });
 
 export const fetchSiteSummaryUsersFailure = (error: Error): IFetchSiteSummaryUsersFailure => ({
-  type: SITE_LIST_TYPES.FETCH_SITE_USERS_FAILURE,
+  type: SITE_TYPES.FETCH_SITE_USERS_FAILURE,
   error
 });
 
@@ -329,7 +349,7 @@ export const fetchSiteUserListRequest = ({
   search?: string;
   failureCb?: (error: Error) => void;
 }): IFetchSiteUserListRequest => ({
-  type: SITE_LIST_TYPES.FETCH_SITE_USER_LIST_REQUEST,
+  type: SITE_TYPES.FETCH_SITE_USER_LIST_REQUEST,
   skip,
   limit,
   tenantId,
@@ -338,12 +358,12 @@ export const fetchSiteUserListRequest = ({
 });
 
 export const fetchSiteUserListSuccess = (payload: IFetchSiteUserListSuccessPayload): IFetchSiteUserListSuccess => ({
-  type: SITE_LIST_TYPES.FETCH_SITE_USER_LIST_SUCCESS,
+  type: SITE_TYPES.FETCH_SITE_USER_LIST_SUCCESS,
   payload
 });
 
 export const fetchSiteUserListFailure = (error: Error): IFetchSiteUserListFailure => ({
-  type: SITE_LIST_TYPES.FETCH_SITE_USER_LIST_FAILURE,
+  type: SITE_TYPES.FETCH_SITE_USER_LIST_FAILURE,
   error
 });
 
@@ -356,17 +376,17 @@ export const deleteSiteUserRequest = ({
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }): IDeleteSiteUserRequest => ({
-  type: SITE_LIST_TYPES.DELETE_SITE_USER_REQUEST,
+  type: SITE_TYPES.DELETE_SITE_USER_REQUEST,
   data,
   successCb,
   failureCb
 });
 
 export const deleteSiteUserSuccess = (): IDeleteSiteUserSuccess => ({
-  type: SITE_LIST_TYPES.DELETE_SITE_USER_SUCCESS
+  type: SITE_TYPES.DELETE_SITE_USER_SUCCESS
 });
 
 export const deleteSiteUserFailure = (error: Error): IDeleteSiteUserFailure => ({
-  type: SITE_LIST_TYPES.DELETE_SITE_USER_FAILURE,
+  type: SITE_TYPES.DELETE_SITE_USER_FAILURE,
   error
 });

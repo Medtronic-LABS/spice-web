@@ -1,22 +1,22 @@
 import { FormApi } from 'final-form';
 import { Field } from 'react-final-form';
 import { useSelector, useDispatch } from 'react-redux';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { OnChange } from 'react-final-form-listeners';
 
 import TextInput from '../../components/formFields/TextInput';
 import {
   composeValidators,
-  convertToNumber,
   required,
   validateEmail,
   minLength,
-  convertToCaptilize
+  convertToCaptilize,
+  validateMobile,
+  normalizePhone
 } from '../../utils/validation';
-import SelectInput from '../../components/formFields/SelectInput';
+import SelectInput, { AsyncSelectInput, ISelectOption } from '../../components/formFields/SelectInput';
 import APPCONSTANTS from '../../constants/appConstants';
 
-import { ICreateSiteFormValues } from './CreateSite';
 import {
   siteAccountDropdownSelector,
   siteOperatingUnitDropdownSelector,
@@ -25,22 +25,27 @@ import {
   accountDropdownLoadingSelector,
   operatingUnitDropdownLoadingSelector,
   cultureDropdownSelector,
-  cultureDropdownLoadingSelector
+  cultureDropdownLoadingSelector,
+  subCountyDropdownSelector,
+  subCountyDropdownLoadingSelector
 } from '../../store/site/selectors';
 import {
   fetchSiteAccountDropdownRequest,
   fetchSiteCountyDropdownRequest,
   fetchSiteOperatingUnitDropdownRequest,
   clearDropdownValues,
-  fetchCultureDropdownRequest
+  fetchCultureDropdownRequest,
+  fetchSubCountyDropdownRequest
 } from '../../store/site/actions';
-import { ISiteDropdownList } from '../../store/site/types';
+import { ISiteDropdownList, ICreateSiteFormValues, ISiteCountyList } from '../../store/site/types';
 import { useParams } from 'react-router-dom';
 import { accountSelector } from '../../store/account/selectors';
 import { fetchAccountDetailReq } from '../../store/account/actions';
 import { fetchOperatingUnitDetail } from '../../store/operatingUnit/actions';
 import { getOperatingUnitDetailSelector, operatingUnitLoadingSelector } from '../../store/operatingUnit/selectors';
 import { roleSelector } from '../../store/user/selectors';
+import Checkbox from '../../components/formFields/Checkbox';
+import { getCoordinates, listCities } from '../../services/siteAPI';
 
 interface IAddUserFormProps {
   form: FormApi<ICreateSiteFormValues>;
@@ -67,11 +72,14 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
   const accountList = useSelector(siteAccountDropdownSelector);
   const operatingUnitList = useSelector(siteOperatingUnitDropdownSelector);
   const stateList = useSelector(siteCountyDropdownSelector);
+  const districtList = useSelector(subCountyDropdownSelector);
   const cultureList = useSelector(cultureDropdownSelector);
   const stateListLoading = useSelector(siteCountyDropdownLoadingSelector);
+  const districtListLoading = useSelector(subCountyDropdownLoadingSelector);
   const accountListLoading = useSelector(accountDropdownLoadingSelector);
   const operatingUnitListLoading = useSelector(operatingUnitDropdownLoadingSelector);
   const cultureListLoading = useSelector(cultureDropdownLoadingSelector);
+  const cityOptions = useRef<ISelectOption[]>([]);
 
   useEffect(() => {
     if (!(accountId || ouId) && !isEdit) {
@@ -106,11 +114,12 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
   if (!isEdit && ouId) {
     const { values: formValues = {} } = form?.getState?.() || {};
     const accountsFormValue = (formValues as any)?.site?.operatingunit;
     if (!accountsFormValue && operatingUnit?._id === ouId) {
-      form?.change('site.accounts' as any, operatingUnit.accounts);
+      form?.change('site.account' as any, operatingUnit.accounts);
       form?.change('site.operatingunit' as any, operatingUnit);
     }
   }
@@ -134,9 +143,54 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
     const { values: formValues = {} } = form?.getState?.() || {};
     const accountsFormValue = (formValues as any)?.site?.accounts;
     if (!accountsFormValue && account?._id === accountId) {
-      form?.change('site.accounts' as any, account);
+      form?.change('site.account' as any, account);
     }
   }
+
+  const loadSubCounty = (value: ISiteCountyList) => {
+    form.change('site.subcounty' as keyof ICreateSiteFormValues, undefined);
+    if (value?._id) {
+      dispatch(fetchSubCountyDropdownRequest({ countyId: value._id }));
+    }
+  };
+
+  /**
+   * It gets the city from API and list the options
+   * @param searchStr it denotes the search text
+   */
+  const loadCities = async (searchStr: string) => {
+    if (searchStr) {
+      try {
+        const city: { data: ISelectOption[] } = await new Promise(async (resolve, reject) => {
+          const response = await listCities(searchStr);
+          resolve(response);
+        });
+        cityOptions.current = city.data;
+        return city.data;
+      } catch (e) {
+        console.error('Unable to fetch cities', e);
+        return [];
+      }
+    }
+  };
+
+  /**
+   * Gets the coordinates of selected city option.
+   * @param option Selected city option
+   */
+  const handleCityChange = async (option: { label: string; value: string }) => {
+    if (option) {
+      try {
+        const promiseResponse: any = await new Promise(async (resolve, reject) => {
+          const response = await getCoordinates(option.value);
+          resolve(response);
+        });
+        option.value = promiseResponse.data[0].value;
+      } catch (e) {
+        console.error('Unable to fetch coordinates', e);
+      }
+    }
+  };
 
   return (
     <div className='row gx-1dot25'>
@@ -147,7 +201,12 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           validate={composeValidators(required, minLength(2))}
           format={convertToCaptilize}
           render={({ input, meta }) => (
-            <TextInput {...input} label='Name' errorLabel='name' error={(meta.touched && meta.error) || undefined} />
+            <TextInput
+              {...input}
+              label='Site Name'
+              errorLabel='site name'
+              error={(meta.touched && meta.error) || undefined}
+            />
           )}
         />
       </div>
@@ -159,25 +218,9 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           render={({ input, meta }) => (
             <SelectInput
               {...(input as any)}
-              label='Type'
+              label='Site Type'
               errorLabel='type'
               options={APPCONSTANTS.SITE_TYPE}
-              error={(meta.touched && meta.error) || undefined}
-            />
-          )}
-        />
-      </div>
-      <div className='col-12'>
-        <Field
-          name='site.email'
-          type='text'
-          validate={validateEmail}
-          render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              required={false}
-              label='Email ID'
-              errorLabel='email ID'
               error={(meta.touched && meta.error) || undefined}
             />
           )}
@@ -186,7 +229,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
       {showAccountField && (
         <div className='col-sm-6 col-12'>
           <Field
-            name='site.accounts'
+            name='site.account'
             type='text'
             validate={required}
             render={({ input, meta }) => (
@@ -203,7 +246,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
               />
             )}
           />
-          <OnChange name='site.accounts'>
+          <OnChange name='site.account'>
             {(value: ISiteDropdownList) => {
               try {
                 if (value?.tenant_id) {
@@ -241,6 +284,78 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           />
         </div>
       )}
+      <div className='col-sm-6'>
+        <Field
+          name='site.email'
+          type='text'
+          validate={validateEmail}
+          parse={(value: string) => value}
+          render={({ input, meta }) => (
+            <TextInput
+              {...input}
+              label='Email ID'
+              required={false}
+              errorLabel='email ID'
+              error={(meta.touched && meta.error) || undefined}
+            />
+          )}
+        />
+      </div>
+      <div className='col-sm-6 col-12'>
+        <Field
+          name='site.phone_number'
+          type='text'
+          validate={composeValidators(required, validateMobile)}
+          parse={normalizePhone}
+          render={({ input, meta }) => (
+            <TextInput
+              {...input}
+              label='Phone Number'
+              errorLabel='phone number'
+              error={(meta.touched && meta.error) || undefined}
+            />
+          )}
+        />
+      </div>
+      <div className='col-sm-6 col-12'>
+        <div className='mb-dot5 input-field-label'>
+          Address Type<span className='input-asterisk'>*</span>
+        </div>
+        <div className='row'>
+          <div className='col-sm-3 col-6'>
+            <Field
+              name='site.address_type'
+              type='checkbox'
+              value='Postal'
+              render={({ input }) => <Checkbox {...input} label='Postal' />}
+            />
+          </div>
+          <div className='col-sm-3 col-6'>
+            <Field
+              name='site.address_type'
+              type='checkbox'
+              value='Physical'
+              render={({ input }) => <Checkbox {...input} label='Physical' />}
+            />
+          </div>
+        </div>
+      </div>
+      <div className='col-sm-6 col-12'>
+        <Field
+          name='site.address_use'
+          type='text'
+          validate={required}
+          render={({ input, meta }) => (
+            <SelectInput
+              {...(input as any)}
+              label='Address Use'
+              errorLabel='address use'
+              options={APPCONSTANTS.ADDRESS_USE}
+              error={(meta.touched && meta.error) || undefined}
+            />
+          )}
+        />
+      </div>
       <div className='col-12'>
         <Field
           name='site.address_1'
@@ -259,6 +374,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
         <Field
           name='site.address_2'
           type='text'
+          parse={(address: string) => address}
           render={({ input, meta }) => (
             <TextInput
               {...input}
@@ -271,18 +387,38 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name={`site.county`}
+          name='site.county'
           type='text'
           validate={required}
-          render={({ input, meta }) => (
+          render={(props) => (
             <SelectInput
-              {...(input as any)}
+              input={props.input}
               label='State'
               errorLabel='state'
               labelKey='name'
               valueKey='_id'
               options={stateList}
               loadingOptions={stateListLoading}
+              onChange={loadSubCounty}
+              error={(props.meta.touched && props.meta.error) || undefined}
+            />
+          )}
+        />
+      </div>
+      <div className='col-sm-6 col-12'>
+        <Field
+          name='site.subcounty'
+          type='text'
+          validate={required}
+          render={({ input, meta }) => (
+            <SelectInput
+              {...(input as any)}
+              label='District'
+              errorLabel='district'
+              labelKey='name'
+              valueKey='_id'
+              options={districtList}
+              loadingOptions={districtListLoading}
               error={(meta.touched && meta.error) || undefined}
             />
           )}
@@ -290,11 +426,21 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
       </div>
       <div className='col-sm-6 col-12'>
         <Field
+          required={true}
           name='site.city'
-          type='text'
-          validate={required}
-          render={({ input, meta }) => (
-            <TextInput {...input} label='City' errorLabel='city' error={(meta.touched && meta.error) || undefined} />
+          validate={composeValidators(required)}
+          render={(props) => (
+            <AsyncSelectInput
+              {...props}
+              label='City'
+              errorLabel='city'
+              labelKey='label'
+              valueKey='locationId'
+              options={cityOptions}
+              loadInputOptions={loadCities}
+              onChange={handleCityChange}
+              error={(props.meta.touched && props.meta.error) || undefined}
+            />
           )}
         />
       </div>
@@ -302,8 +448,8 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
         <Field
           name='site.postal_code'
           type='text'
-          validate={required}
-          parse={convertToNumber}
+          validate={composeValidators(required, minLength(4))}
+          parse={normalizePhone}
           render={({ input, meta }) => (
             <TextInput
               {...input}
@@ -333,21 +479,22 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           )}
         />
       </div>
-      {/* <div className='col-12'>
+      <div className='col-sm-6 col-12'>
         <Field
-          name='site.location'
+          name='site.site_level'
           type='text'
           validate={required}
           render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              label='Location'
-              errorLabel='location'
+            <SelectInput
+              {...(input as any)}
+              label='Site Level'
+              errorLabel='site level'
+              options={[{ label: 'Other', value: 'Other' }]}
               error={(meta.touched && meta.error) || undefined}
             />
           )}
         />
-      </div> */}
+      </div>
     </div>
   );
 };
