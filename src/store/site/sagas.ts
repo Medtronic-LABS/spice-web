@@ -1,5 +1,7 @@
 import { SagaIterator } from 'redux-saga';
-import { all, call, delay, put, takeLatest } from 'redux-saga/effects';
+import { all, call, delay, put, takeLatest, select } from 'redux-saga/effects';
+import { AppState } from '../rootReducer';
+
 import { fetchOperatingUnitList } from '../../services/operatingUnitAPI';
 
 import * as siteListService from '../../services/siteAPI';
@@ -15,7 +17,8 @@ import {
   IUpdateSiteUserRequest,
   IDeleteSiteUserRequest,
   IFetchSiteUserListRequest,
-  ISubCountyRequest
+  ISubCountyRequest,
+  IFetchSiteDashboardListRequest
 } from '../site/types';
 import {
   fetchSiteListSuccess,
@@ -45,7 +48,9 @@ import {
   fetchSiteUserListSuccess,
   fetchSiteUserListFailure,
   fetchSubCountyDropdownSuccess,
-  fetchSubCountyDropdownFailure
+  fetchSubCountyDropdownFailure,
+  fetchSiteDashboardListSuccess,
+  fetchSiteDashboardListFailure
 } from './actions';
 import {
   FETCH_SITE_LIST_REQUEST,
@@ -61,7 +66,8 @@ import {
   FETCH_CULTURE_DROPDOWN_REQUEST,
   FETCH_SITE_USER_LIST_REQUEST,
   DELETE_SITE_USER_REQUEST,
-  FETCH_SUB_COUNTY_DROPDOWN_REQUEST
+  FETCH_SUB_COUNTY_DROPDOWN_REQUEST,
+  FETCH_SITE_DASHBOARD_LIST_REQUEST
 } from './actionTypes';
 
 /*
@@ -311,6 +317,30 @@ function* fetchSiteSummaryusersRequest({
   }
 }
 
+function* fetchSiteDashboardList({
+  isLoadMore,
+  skip,
+  limit,
+  search,
+  successCb,
+  failureCb
+}: IFetchSiteDashboardListRequest): SagaIterator {
+  try {
+    const tenantId = yield select((state: AppState) => state.user.user.tenantId);
+    const {
+      data: { data: siteDashboardList, total }
+    } = yield call(siteListService.fetchSiteList as any, { tenantId, limit, skip, undefined, search });
+    const payload = { siteDashboardList, total, isLoadMore };
+    successCb?.(payload);
+    yield put(fetchSiteDashboardListSuccess(payload));
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(fetchSiteDashboardListFailure(e));
+    }
+  }
+}
+
 /*
   Starts worker saga on latest dispatched specific action.
   Allows concurrent increments.
@@ -330,6 +360,7 @@ function* siteSaga() {
   yield all([takeLatest(UPDATE_SITE_USER_REQUEST, updateSiteUserRequest)]);
   yield all([takeLatest(CREATE_SITE_USER_REQUEST, createSiteUserRequest)]);
   yield all([takeLatest(FETCH_CULTURE_DROPDOWN_REQUEST, fetchSiteCultureList)]);
+  yield all([takeLatest(FETCH_SITE_DASHBOARD_LIST_REQUEST, fetchSiteDashboardList)]);
 }
 
 export default siteSaga;

@@ -26,6 +26,8 @@ export interface ISiteState {
   operatingUnitDropdownLoading?: boolean;
   cultureList?: ISiteCultureList[];
   cultureListLoading?: boolean;
+  loadingMore?: boolean;
+  siteDashboardList: ISiteDashboard[];
 }
 
 export interface ISiteList {
@@ -491,6 +493,39 @@ export interface IDeleteSiteUserFailure {
   error: Error;
 }
 
+export interface IFetchSiteDashboardListRequest {
+  type: typeof ACTION_TYPES.FETCH_SITE_DASHBOARD_LIST_REQUEST;
+  isLoadMore?: boolean;
+  skip: number;
+  limit: number | null;
+  search?: string;
+  successCb?: (payload: IFetchSiteDashboardListSuccessPayload) => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface ISiteDashboard {
+  _id: string;
+  name: string;
+  site_type: string;
+  tenant_id: string;
+  subcounty: string;
+}
+export interface IFetchSiteDashboardListSuccess {
+  type: typeof ACTION_TYPES.FETCH_SITE_DASHBOARD_LIST_SUCCESS;
+  payload: IFetchSiteDashboardListSuccessPayload;
+}
+
+export interface IFetchSiteDashboardListFailure {
+  type: typeof ACTION_TYPES.FETCH_SITE_DASHBOARD_LIST_FAILURE;
+  error: Error;
+}
+
+export interface IFetchSiteDashboardListSuccessPayload {
+  siteDashboardList: ISiteDashboard[];
+  total: number;
+  isLoadMore?: boolean;
+}
+
 export type SiteActions =
   | IFetchSiteListRequest
   | IFetchSiteListSuccess
@@ -534,4 +569,7 @@ export type SiteActions =
   | IFetchSiteUserListFailure
   | IDeleteSiteUserRequest
   | IDeleteSiteUserSuccess
-  | IDeleteSiteUserFailure;
+  | IDeleteSiteUserFailure
+  | IFetchSiteDashboardListRequest
+  | IFetchSiteDashboardListSuccess
+  | IFetchSiteDashboardListFailure;

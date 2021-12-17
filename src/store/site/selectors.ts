@@ -16,6 +16,8 @@ const getOperatingUnitDropdownLoading = (state: AppState) => state.site.operatin
 const getSiteCountyDropdownLoading = (state: AppState) => state.site.countyDropdownLoading;
 const getSubCountyDropdownLoading = (state: AppState) => state.site.subCountyDropdownLoading;
 const getCultureDropdownLoading = (state: AppState) => state.site.cultureListLoading;
+const getLoadingMore = (state: AppState) => state.site.loadingMore;
+const getSiteDashboardList = (state: AppState) => state.site.siteDashboardList;
 
 export const siteSelector = createSelector(getSite, (site) => site);
 export const siteLoadingSelector = createSelector(getLoading, (loading) => loading);
@@ -38,3 +40,5 @@ export const operatingUnitDropdownLoadingSelector = createSelector(
 export const siteCountyDropdownLoadingSelector = createSelector(getSiteCountyDropdownLoading, (loading) => loading);
 export const subCountyDropdownLoadingSelector = createSelector(getSubCountyDropdownLoading, (loading) => loading);
 export const cultureDropdownLoadingSelector = createSelector(getCultureDropdownLoading, (loading) => loading);
+export const siteDashboardListSelector = createSelector(getSiteDashboardList, (siteDashboardList) => siteDashboardList);
+export const siteLoadingMoreSelector = createSelector(getLoadingMore, (loadingMore) => loadingMore);

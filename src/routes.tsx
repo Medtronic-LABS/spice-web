@@ -25,6 +25,7 @@ import OperatingUnitSummary from './containers/operatingUnit/OperatingUnitSummar
 import AccountSummary from './containers/account/AccountSummary';
 import SiteSummary from './containers/site/SiteSummary';
 import CreateOperatingUnit from './containers/createOperatingUnit/CreateOperatingUnit';
+import SiteDashboard from './containers/site/SiteDashboard';
 
 import APPCONSTANTS from './constants/appConstants';
 import AccountDashboard from './containers/account/AccountDashboard';
@@ -252,6 +253,12 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       exact: true,
       component: MyProfile,
       authorisedRoles: Object.values(APPCONSTANTS.ROLES)
+    },
+    {
+      path: PROTECTED_ROUTES.siteDashboard,
+      exact: true,
+      component: SiteDashboard,
+      authorisedRoles: [OPERATING_UNIT_ADMIN]
     }
   ];
 })();

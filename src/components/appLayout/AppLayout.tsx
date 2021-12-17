@@ -58,7 +58,8 @@ const routesWithSideMenu = [
 const routesWithoutBreadcrumb = [
   PROTECTED_ROUTES.regionDashboard,
   PROTECTED_ROUTES.accountDashboard,
-  PROTECTED_ROUTES.ouDashboard
+  PROTECTED_ROUTES.ouDashboard,
+  PROTECTED_ROUTES.siteDashboard
 ];
 
 export const AppLayout = ({ children }: IAppLayout) => {

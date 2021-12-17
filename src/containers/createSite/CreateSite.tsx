@@ -59,7 +59,7 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
   const onCancel = () => {
     const url = ((regionId && PROTECTED_ROUTES.siteByRegion) ||
       (accountId && PROTECTED_ROUTES.siteByAccount) ||
-      (ouId && PROTECTED_ROUTES.siteByOu)) as string;
+      (ouId && PROTECTED_ROUTES.siteDashboard)) as string;
     history.push(
       url
         .replace(':tenantId', tenantId)

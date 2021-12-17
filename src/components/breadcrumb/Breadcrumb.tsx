@@ -52,7 +52,8 @@ const siteRoutes = [PROTECTED_ROUTES.siteSummary, PROTECTED_ROUTES.siteByRegion,
 const dashboardRoutes = [
   PROTECTED_ROUTES.regionDashboard,
   PROTECTED_ROUTES.accountDashboard,
-  PROTECTED_ROUTES.ouDashboard
+  PROTECTED_ROUTES.ouDashboard,
+  PROTECTED_ROUTES.siteDashboard
 ];
 
 const customBreadcrumbs = [

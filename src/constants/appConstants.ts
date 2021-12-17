@@ -39,6 +39,7 @@ const APPCONSTANTS = {
   OPERATING_UNIT_PER_PAGE: 15,
   SUPERADMINS_PER_PAGE: 10,
   ACCOUNTS_PER_PAGE: 10,
+  SITES_PER_PAGE: 15,
   LINK_EXPIRED: 'Link has expired.',
   ACCOUNT_ALREADY_ACTIVATED: 'Your account has been already activated.',
   ALERT: 'Alert',

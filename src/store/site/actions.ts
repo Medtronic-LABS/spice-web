@@ -53,7 +53,11 @@ import {
   IFetchSubCountyDropdownFailure,
   ICreateSiteRequestPayload,
   ISiteSummary,
-  ISiteUpdateReqPayload
+  ISiteUpdateReqPayload,
+  IFetchSiteDashboardListRequest,
+  IFetchSiteDashboardListSuccessPayload,
+  IFetchSiteDashboardListSuccess,
+  IFetchSiteDashboardListFailure
 } from '../site/types';
 
 export const fetchSiteListRequest = ({
@@ -388,5 +392,34 @@ export const deleteSiteUserSuccess = (): IDeleteSiteUserSuccess => ({
 
 export const deleteSiteUserFailure = (error: Error): IDeleteSiteUserFailure => ({
   type: SITE_TYPES.DELETE_SITE_USER_FAILURE,
+  error
+});
+
+export const fetchSiteDashboardListRequest = ({
+  skip,
+  limit,
+  isLoadMore,
+  search,
+  successCb,
+  failureCb
+}: Omit<IFetchSiteDashboardListRequest, 'type'>): IFetchSiteDashboardListRequest => ({
+  type: SITE_TYPES.FETCH_SITE_DASHBOARD_LIST_REQUEST,
+  skip,
+  limit,
+  isLoadMore,
+  search,
+  successCb,
+  failureCb
+});
+
+export const fetchSiteDashboardListSuccess = (
+  payload: IFetchSiteDashboardListSuccessPayload
+): IFetchSiteDashboardListSuccess => ({
+  type: SITE_TYPES.FETCH_SITE_DASHBOARD_LIST_SUCCESS,
+  payload
+});
+
+export const fetchSiteDashboardListFailure = (error: Error): IFetchSiteDashboardListFailure => ({
+  type: SITE_TYPES.FETCH_SITE_DASHBOARD_LIST_FAILURE,
   error
 });

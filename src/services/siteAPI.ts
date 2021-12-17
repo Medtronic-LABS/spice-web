@@ -49,7 +49,7 @@ export const fetchSubCounty = (countyId: string) =>
       resource: '/forms/subcounty',
       query: {
         limit: 'all',
-        filters: `county=${countyId}`
+        filters: `county=${countyId}&is_tenant_not_required=true`
       }
     })
   });

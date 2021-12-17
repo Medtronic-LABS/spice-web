@@ -4,6 +4,7 @@ import { Link, useHistory } from 'react-router-dom';
 import ArrowRight from '../../assets/images/arrow-right-small.svg';
 import APPCONSTANTS from '../../constants/appConstants';
 import sessionStorageServices from '../../global/sessionStorageServices';
+import { convertToCaptilize } from '../../utils/validation';
 
 import styles from './SummaryCard.module.scss';
 
@@ -18,6 +19,7 @@ export interface ISummaryInfo {
 
 export interface ISummaryCardProps {
   title: string;
+  subTitle?: string;
   sub?: string;
   img?: string;
   data: ISummaryInfo[];
@@ -30,6 +32,7 @@ export interface ISummaryCardProps {
 
 const SummaryCard = ({
   data,
+  subTitle = '',
   title = '',
   img,
   detailRoute,
@@ -79,6 +82,7 @@ const SummaryCard = ({
             <div className={`primary-title fw-bold text-ellipsis ${styles.title} ${titleClassName}`} title={title}>
               {title}
             </div>
+            {subTitle && <span className={`fs-dot75 ${styles.subTitle}`}>{convertToCaptilize(subTitle)}</span>}
           </div>
         </div>
       )}

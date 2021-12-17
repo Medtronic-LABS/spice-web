@@ -18,6 +18,15 @@ const initialState: ISiteState = {
       }
     }
   ],
+  siteDashboardList: [
+    {
+      _id: '',
+      name: '',
+      site_type: '',
+      tenant_id: '',
+      subcounty: ''
+    }
+  ],
   siteUserList: [],
   loading: false,
   error: null,
@@ -30,11 +39,33 @@ const initialState: ISiteState = {
   operatingUnitList: [],
   operatingUnitDropdownLoading: false,
   cultureList: [],
-  cultureListLoading: false
+  cultureListLoading: false,
+  loadingMore: false
 };
 
 const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
   switch (action.type) {
+    case SITE_ACTION_TYPES.FETCH_SITE_DASHBOARD_LIST_REQUEST:
+      return {
+        ...state,
+        [action.isLoadMore ? 'loadingMore' : 'loading']: true
+      };
+    case SITE_ACTION_TYPES.FETCH_SITE_DASHBOARD_LIST_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        loadingMore: false,
+        siteDashboardList: action.payload.isLoadMore
+          ? [...state.siteDashboardList, ...action.payload.siteDashboardList]
+          : action.payload.siteDashboardList,
+        total: action.payload.isLoadMore ? state.total : action.payload.total
+      };
+    case SITE_ACTION_TYPES.FETCH_SITE_DASHBOARD_LIST_FAILURE:
+      return {
+        ...state,
+        loading: false,
+        loadingMore: false
+      };
     case SITE_ACTION_TYPES.FETCH_SITE_LIST_SUCCESS:
       return {
         ...state,
