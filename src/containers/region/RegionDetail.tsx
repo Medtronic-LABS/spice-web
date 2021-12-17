@@ -139,7 +139,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
             <div className='row gy-1 p-1dot25'>
               {this.getSummaryDetails().map(({ label, value }) => (
                 <div key={label} className='col-lg-4 col-sm-6'>
-                  <div className='charcoal-grey-text'>{label}</div>
+                  <div className='fs-dot875 charcoal-grey-text'>{label}</div>
                   <div className='primary-title text-ellipsis'>{value || '--'}</div>
                 </div>
               ))}

@@ -90,6 +90,7 @@ interface IStateProps {
   loading: boolean;
   account: IAccount;
   timezoneList: ITimezone[];
+  role: string;
 }
 
 interface IAccountDetailState {
@@ -123,15 +124,16 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
   }
 
   public render() {
-    const { loading, account } = this.props;
+    const { loading, account, role } = this.props;
     account.isRestrict = account.is_users_restricted ? APPCONSTANTS.YES : APPCONSTANTS.NO;
     const { isOpenAdminModal, adminInitialValues, isOpenAccountModal, isAdd, isOpenDeactivateModal } = this.state;
+    const isReadOnly = role === APPCONSTANTS.ROLES.ACCOUNT_ADMIN;
     return (
       <div className='row g-dot625'>
         {loading && <Loader />}
         <div className='col-12'>
           <DetailCard
-            buttonLabel='Edit Account'
+            buttonLabel={isReadOnly ? undefined : 'Edit Account'}
             isEdit={true}
             header='Account Summary'
             onButtonClick={this.openAccountEditModal}
@@ -139,7 +141,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
             <div className='row gy-1 p-1dot25'>
               {this.getSummaryDetails().map(({ label, value }) => (
                 <div key={label} className='col-lg-4 col-sm-6'>
-                  <div className='charcoal-grey-text'>{label}</div>
+                  <div className='fs-dot875 charcoal-grey-text'>{label}</div>
                   <div className='primary-title text-ellipsis'>{value || '--'}</div>
                 </div>
               ))}
@@ -148,7 +150,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
         </div>
         <div className='col-12'>
           <DetailCard
-            buttonLabel='Add Account Admin'
+            buttonLabel={isReadOnly ? undefined : 'Add Account Admin'}
             header='Account Admins'
             isSearch={true}
             onSearch={this.handleSearch}
@@ -179,8 +181,8 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
                   cellFormatter: this.formatPhone
                 }
               ]}
-              isEdit={true}
-              isDelete={true}
+              isEdit={!isReadOnly}
+              isDelete={!isReadOnly}
               onRowEdit={this.openEditModal}
               onDeleteClick={this.handleAdminDeleteClick}
               confirmationTitle={APPCONSTANTS.ACCOUNT_ADMIN_DELETE_CONFIRMATION}
@@ -444,7 +446,8 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
 const mapStateToProps = (state: AppState) => ({
   loading: state.account.loading,
   timezoneList: state.user.timezoneList,
-  account: state.account.account
+  account: state.account.account,
+  role: state.user.user.role
 });
 
 const mapDispatchToProps = (dispatch: Dispatch) => ({

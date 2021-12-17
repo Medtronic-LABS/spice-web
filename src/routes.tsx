@@ -179,7 +179,7 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.accountSummary,
       exact: true,
       component: AccountSummary,
-      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.createOuByRegion,

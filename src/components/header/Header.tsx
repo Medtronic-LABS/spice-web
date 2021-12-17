@@ -50,11 +50,11 @@ export default function Header() {
             <UserMenu role={role} />
             <li>
               <div
-                className={`dropdown-item pointer d-flex align-items-center ${styles.navbarDropdownItem}`}
+                className={`dropdown-item px-dot875 py-dot75 pointer d-flex align-items-center ${styles.navbarDropdownItem}`}
                 onClick={() => dispatch(logoutRequest())}
               >
-                <div className={`${styles.iconWrapper} d-flex align-items-center justify-content-center`}>
-                  <img src={LogoutIcon} alt='' width={14} height={15} />
+                <div className={`${styles.iconWrapper} me-dot75 d-flex align-items-center justify-content-center`}>
+                  <img src={LogoutIcon} alt='' width={16} height={16} />
                 </div>
                 Logout
               </div>

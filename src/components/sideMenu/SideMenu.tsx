@@ -192,7 +192,7 @@ const SideMenu = ({ className }: ISideMenuProps) => {
       pathParams.push([':regionId', regionId], [':tenantId', regionTenantId]);
     }
     if (accountId && accountTenantId) {
-      choosenRoutes = [...accountRoutes];
+      choosenRoutes = [...(role === APPCONSTANTS.ROLES.ACCOUNT_ADMIN ? accountRoutes.slice(0, 2) : accountRoutes)];
       pathParams.push([':accountId', accountId], [':tenantId', accountTenantId]);
     }
     if (ouId && ouTenantId) {
