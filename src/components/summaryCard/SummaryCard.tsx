@@ -54,7 +54,7 @@ const SummaryCard = ({
   }, []);
 
   const handleNavigation = () => {
-    sessionStorageServices.setItem(APPCONSTANTS.REGION_ID, _id);
+    sessionStorageServices.setItem(APPCONSTANTS.ID, _id);
     sessionStorageServices.setItem(APPCONSTANTS.FORM_ID, formId);
     history.push({ pathname: detailRoute });
   };
@@ -91,7 +91,11 @@ const SummaryCard = ({
           className={`${styles.summaryElement} py-sm-1dot125 py-dot5 px-sm-1 px-dot5 d-flex flex-column mw-0`}
           key={`${label}_${i}`}
           to={route}
-          onClick={onClick}
+          onClick = {() => {
+            sessionStorageServices.setItem(APPCONSTANTS.ID, _id);
+            sessionStorageServices.setItem(APPCONSTANTS.FORM_ID, formId);
+            return onClick;
+          }}
         >
           <div className='primary-title lh-1dot375'>{value}</div>
           <div className={`subtle-small-text ${disableEllipsis ? '' : 'text-ellipsis'}`}>{label}</div>

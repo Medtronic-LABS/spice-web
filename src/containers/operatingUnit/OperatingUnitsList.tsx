@@ -125,12 +125,12 @@ const OperatingUnitsList = (): React.ReactElement => {
   );
   const handleOuEdit = ({
     name,
-    accounts,
+    account,
     tenant_id,
     _id,
     email,
     contact_manager_name,
-    contact_mobile_number
+    contact_phone_number
   }: IOperatingUnitDetail) => {
     dispatch(
       updateOperatingUnitReq({
@@ -138,9 +138,9 @@ const OperatingUnitsList = (): React.ReactElement => {
           name,
           email,
           country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
-          accounts: accounts?._id,
+          account: account?._id,
           contact_manager_name,
-          contact_mobile_number,
+          contact_phone_number,
           parent_organization_id: tenant_id,
           _id,
           tenant_id
@@ -183,10 +183,10 @@ const OperatingUnitsList = (): React.ReactElement => {
                 { id: 1, name: 'name', label: 'NAME', width: '260px' },
                 {
                   id: 2,
-                  name: 'accounts',
+                  name: 'account',
                   label: 'ACCOUNT',
                   width: '200px',
-                  cellFormatter: (ouList: IOperatingUnitList) => ouList.accounts?.name
+                  cellFormatter: (ouList: IOperatingUnitList) => ouList.account?.name
                 },
                 { id: 3, name: 'email', label: 'EMAIL', width: '270px' }
               ]}

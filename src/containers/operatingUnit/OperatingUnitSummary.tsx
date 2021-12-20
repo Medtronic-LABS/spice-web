@@ -49,12 +49,12 @@ const OperatingUnitSummary = () => {
   }, []);
   const handleOuEdit = ({
     name,
-    accounts,
+    account,
     tenant_id,
     _id,
     email,
     contact_manager_name,
-    contact_mobile_number
+    contact_phone_number
   }: IOperatingUnitDetail) => {
     dispatch(
       updateOperatingUnitReq({
@@ -62,9 +62,9 @@ const OperatingUnitSummary = () => {
           name,
           email,
           country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
-          accounts: accounts?._id,
+          account: account?._id,
           contact_manager_name,
-          contact_mobile_number,
+          contact_phone_number,
           parent_organization_id: tenant_id,
           _id,
           tenant_id
@@ -116,7 +116,8 @@ const OperatingUnitSummary = () => {
           username: email,
           phone_number,
           tenant_id,
-          _id
+          _id,
+          country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
         },
         successCb: () => {
           getOperatingUnitDetails(searchTerm);
@@ -146,7 +147,8 @@ const OperatingUnitSummary = () => {
           email,
           username: email,
           phone_number,
-          tenant_id: ouDetail.tenant_id
+          tenant_id: ouDetail.tenant_id,
+          country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
         },
         successCb: () => {
           setShowOuAdminModal(false);
@@ -217,9 +219,9 @@ const OperatingUnitSummary = () => {
     () => [
       { label: 'Operating Unit Name', value: ouDetail.name },
       { label: 'Email ID', value: ouDetail.email },
-      { label: 'Account', value: ouDetail.accounts?.name },
+      { label: 'Account', value: ouDetail.account?.name },
       { label: 'Contact Name', value: ouDetail.contact_manager_name },
-      { label: 'Contact Number', value: ouDetail.contact_mobile_number }
+      { label: 'Contact Number', value: ouDetail.contact_phone_number }
     ],
     [ouDetail]
   );

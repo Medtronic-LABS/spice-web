@@ -21,6 +21,7 @@ import { createSiteRequest } from '../../store/site/actions';
 import { siteLoadingSelector } from '../../store/site/selectors';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import { formatSite } from '../../utils/commonUtils';
+import { countryIdSelector } from '../../store/user/selectors';
 
 export interface IAddUserFormValues {
   email: string;
@@ -94,6 +95,8 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
     toastCenter.error(APPCONSTANTS.ERROR, e.message);
   };
 
+  const countryId = useSelector(countryIdSelector);
+
   /**
    * Handler for form submition action
    * @param values
@@ -106,7 +109,7 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
       parent_organization_id: ouId ? tenantId : site.operatingunit.tenant_id,
       tenant_id: ouId ? tenantId : site.operatingunit.tenant_id,
       operatingunit: ouId || site.operatingunit._id,
-      country: sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
+      country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
       users: users.map(
         (user) =>
           ({
@@ -115,7 +118,8 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
             timezone: user.timezone._id,
             role_name: user.role_name.value,
             is_added: true,
-            company_name: ''
+            company_name: '',
+            country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
           } as ISiteUserCreatePayload)
       )
     };

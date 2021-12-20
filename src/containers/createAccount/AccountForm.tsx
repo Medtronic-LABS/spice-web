@@ -110,7 +110,7 @@ const AccountForm = (): React.ReactElement => {
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name='account.contact_mobile_number'
+          name='account.contact_phone_number'
           type='text'
           parse={normalizePhone}
           render={({ input, meta }) => (

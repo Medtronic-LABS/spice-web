@@ -21,7 +21,7 @@ export interface IOperatingUnitList {
   name: string;
   email: string;
   county: string;
-  accounts: { name: string };
+  account: { name: string };
 }
 
 export interface IOperatingUnitState {
@@ -58,9 +58,9 @@ export interface IOperatingUnitDetail {
   name: string;
   email: string;
   tenant_id: string;
-  contact_mobile_number?: string;
+  contact_phone_number?: string;
   contact_manager_name?: string;
-  accounts: { _id: string; name: string };
+  account: { _id: string; name: string };
   county: { _id: string; name: string };
 }
 
@@ -80,6 +80,7 @@ export interface IOpeatingUnitAdminFormvalue {
   timezone: string;
   gender: string;
   tenant_id?: string;
+  country?: string;
 }
 
 export type IOuAdminApiData = Omit<IOpeatingUnitAdminFormvalue, 'timezone'> & { timezone: string };
@@ -89,8 +90,8 @@ export interface IOperatingUnitFormData {
   name: string;
   email: string;
   contact_manager_name?: string;
-  contact_mobile_number?: string;
-  accounts: string;
+  contact_phone_number?: string;
+  account: string;
   country: string;
   parent_organization_id: string;
   tenant_id: string;

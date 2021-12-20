@@ -69,9 +69,9 @@ function* fetchOperatingUnitDetail(action: IFetchOperatingUnitDetailReq): SagaIt
               _id: operatingUnitDetail.county?._id || operatingUnitDetail.county,
               name: operatingUnitDetail.county?.name
             },
-            accounts: {
-              _id: operatingUnitDetail.accounts?._id || operatingUnitDetail.accounts,
-              name: operatingUnitDetail.accounts?.name
+            account: {
+              _id: operatingUnitDetail.account?._id || operatingUnitDetail.account,
+              name: operatingUnitDetail.account?.name
             }
           },
           operatingUnitAdmins
@@ -132,7 +132,7 @@ function* updateOperatingUnit(action: IUpdateOperatingUnitRequest) {
         name: payload.name,
         email: payload.email,
         contact_manager_name: payload.contact_manager_name,
-        contact_mobile_number: payload.contact_mobile_number
+        contact_phone_number: payload.contact_phone_number
       };
     }
     yield put(operatinUnitActions.updateOperatingUnitSuccess(newOuDetail));

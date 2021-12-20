@@ -271,14 +271,14 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
    */
   private getSummaryDetails = () => {
     const {
-      detail: { name, country_code, email, contact_manager_name, contact_mobile_number }
+      detail: { name, country_code, email, contact_manager_name, contact_phone_number }
     } = this.props;
     return [
       { label: 'Region Name', value: name },
       { label: 'Country Code', value: country_code && `+${country_code}` },
       { label: 'Region Email ID', value: email },
       { label: 'Contact Name', value: contact_manager_name },
-      { label: 'Contact Number', value: contact_mobile_number }
+      { label: 'Contact Number', value: contact_phone_number }
     ];
   };
 
@@ -384,11 +384,11 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
    */
   private handleAdminSubmit = ({ users }: { users: IRegionAdmin[] }) => {
     const { isAdd } = this.state;
-    const { tenant_id } = this.props.detail;
+    const { tenant_id, _id } = this.props.detail;
     const values = users[0];
     if (isAdd) {
       this.props.createRegionAdmin({
-        data: { ...values, username: values.email, tenant_id, timezone: values.timezone._id },
+        data: { ...values, username: values.email, tenant_id, timezone: values.timezone._id, country: _id },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_ADMIN_CREATE_SUCCESS);
           this.handleCancelClick();
@@ -401,7 +401,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
     } else {
       values.tenant_id = tenant_id;
       this.props.updateRegionAdmin({
-        data: values,
+        data: { ...values, country: _id},
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_ADMIN_UPDATE_SUCCESS);
           this.handleCancelClick();

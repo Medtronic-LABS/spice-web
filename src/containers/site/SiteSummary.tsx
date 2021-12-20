@@ -27,6 +27,7 @@ import {
   deleteSiteUserRequest
 } from '../../store/site/actions';
 import { siteLoadingSelector, siteSelector } from '../../store/site/selectors';
+import { countryIdSelector } from '../../store/user/selectors';
 
 import UserForm from '../../components/userForm/UserForm';
 import SiteDetailsForm from '../createSite/SiteDetailsForm';
@@ -60,6 +61,7 @@ interface IListParamsState {
 const SiteSummary = (): React.ReactElement => {
   const dispatch = useDispatch();
   const { siteId, tenantId } = useParams<IMatchParams>();
+  const countryId = useSelector(countryIdSelector);
 
   const summaryDetails = useSelector(siteSelector);
   const loading = useSelector(siteLoadingSelector);
@@ -347,7 +349,8 @@ const SiteSummary = (): React.ReactElement => {
       username: user.email,
       timezone: user.timezone._id,
       role_name: user.role_name.value,
-      company_name: ''
+      company_name: '',
+      country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
     };
   };
 

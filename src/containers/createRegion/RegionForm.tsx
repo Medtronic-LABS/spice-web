@@ -87,7 +87,7 @@ const RegionForm = (): React.ReactElement => {
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name='region.contact_mobile_number'
+          name='region.contact_phone_number'
           type='text'
           parse={normalizePhone}
           render={({ input, meta }) => (

@@ -28,8 +28,8 @@ export interface IOuFormValues {
     name: string;
     email: string;
     contact_manager_name: string;
-    contact_mobile_number: string;
-    accounts?: IAccountOption;
+    contact_phone_number: string;
+    account?: IAccountOption;
   };
   users: IUserFormValues[];
 }
@@ -144,7 +144,7 @@ class CreateOperatingUnit extends React.Component<Props> {
    * Handler for form submition action
    * @param values
    */
-  private onSubmit = ({ operatingUnit: { accounts, ...operatingUnit }, users }: IOuFormValues) => {
+  private onSubmit = ({ operatingUnit: { account, ...operatingUnit }, users }: IOuFormValues) => {
     const { accountId, tenantId } = this.props.match.params;
     const { countryId } = this.props;
     this.props.createOperatingUnit({
@@ -154,12 +154,13 @@ class CreateOperatingUnit extends React.Component<Props> {
           ...user,
           timezone: user.timezone?._id,
           username: user.email,
-          tenant_id: (accountId ? tenantId : accounts?.tenant_id) as string
+          tenant_id: (accountId ? tenantId : account?.tenant_id) as string,
+          country:  countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
         })),
         country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
-        accounts: accounts?._id || accountId,
-        parent_organization_id: (accountId ? tenantId : accounts?.tenant_id) as string,
-        tenant_id: (accountId ? tenantId : accounts?.tenant_id) as string
+        account: account?._id || accountId,
+        parent_organization_id: (accountId ? tenantId : account?.tenant_id) as string,
+        tenant_id: (accountId ? tenantId : account?.tenant_id) as string
       },
       successCb: () => {
         this.navigateBack();

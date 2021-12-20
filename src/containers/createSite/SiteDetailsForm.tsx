@@ -119,7 +119,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
     const { values: formValues = {} } = form?.getState?.() || {};
     const accountsFormValue = (formValues as any)?.site?.operatingunit;
     if (!accountsFormValue && operatingUnit?._id === ouId) {
-      form?.change('site.account' as any, operatingUnit.accounts);
+      form?.change('site.account' as any, operatingUnit.account);
       form?.change('site.operatingunit' as any, operatingUnit);
     }
   }

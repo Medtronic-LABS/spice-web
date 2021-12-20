@@ -173,7 +173,7 @@ const APPCONSTANTS = {
   FORM_ID: 'formId',
   SUPER_ADMIN_CREATE_SUCCESS: 'Super admin added successfully.',
   SUPER_ADMIN_CREATE_FAIL: 'Unable to add super admin. Please try after sometime.',
-  REGION_ID: 'id',
+  ID: 'id',
   REGION_NAME: 'regionName',
   ACC_ID: 'accId',
   ACCOUNT_ADMIN_DELETE_CONFIRMATION: 'Are you sure want to delete account admin?',

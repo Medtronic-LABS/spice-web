@@ -175,7 +175,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
           props.history.push(
             PROTECTED_ROUTES.accountByRegion
               .replace(':regionId', sessionStorageServices.getItem(APPCONSTANTS.FORM_ID))
-              .replace(':tenantId', sessionStorageServices.getItem(APPCONSTANTS.REGION_ID))
+              .replace(':tenantId', sessionStorageServices.getItem(APPCONSTANTS.ID))
           );
         },
         failureCb: () => {

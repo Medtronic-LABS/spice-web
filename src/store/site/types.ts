@@ -211,6 +211,7 @@ export interface ISiteUser {
   is_updated?: boolean;
   company_name?: string;
   role_name?: string | ISelectOption;
+  country?: string;
 }
 
 export interface ISiteEditUser extends Omit<ISiteUser, 'timezone'> {

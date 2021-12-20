@@ -75,7 +75,7 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
       accountsFormValue = formValues.accounts;
     }
     if (!accountsFormValue && account?._id === accountId) {
-      form?.change(`${nestingKey ? `${nestingKey}.` : ''}accounts`, account);
+      form?.change(`${nestingKey ? `${nestingKey}.` : ''}account`, account);
     }
   }
 
@@ -100,7 +100,7 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
       {showAccountField && (
         <div className='col-12 col-md-6'>
           <Field
-            name={`${nestingKey ? `${nestingKey}.` : ''}accounts`}
+            name={`${nestingKey ? `${nestingKey}.` : ''}account`}
             type='text'
             validate={required}
             render={({ input, meta }) => (
@@ -153,7 +153,7 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name={`${nestingKey ? `${nestingKey}.` : ''}contact_mobile_number`}
+          name={`${nestingKey ? `${nestingKey}.` : ''}contact_phone_number`}
           type='text'
           validate={validateMobile}
           parse={normalizePhone}

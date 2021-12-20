@@ -91,6 +91,7 @@ interface IStateProps {
   account: IAccount;
   timezoneList: ITimezone[];
   role: string;
+  countryId?: string;
 }
 
 interface IAccountDetailState {
@@ -241,7 +242,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    */
   private getSummaryDetails = () => {
     const {
-      account: { name, email, max_no_of_users, is_users_restricted, contact_manager_name, contact_mobile_number }
+      account: { name, email, max_no_of_users, is_users_restricted, contact_manager_name, contact_phone_number }
     } = this.props;
     return [
       { label: 'Account Name', value: name },
@@ -249,7 +250,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
       { label: 'Restrict the number of users?', value: is_users_restricted ? APPCONSTANTS.YES : APPCONSTANTS.NO },
       { label: 'Maximum No. of Users', value: max_no_of_users },
       { label: 'Contact Name', value: contact_manager_name },
-      { label: 'Contact Number', value: contact_mobile_number }
+      { label: 'Contact Number', value: contact_phone_number }
     ];
   };
 
@@ -329,6 +330,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    */
   private handleAdminSubmit = ({ users }: { users: IAdminEditFormValues[] }) => {
     const { isAdd } = this.state;
+    const { countryId } = this.props;
 
     const { tenant_id } = this.props.account;
     const admin: any = users[0];
@@ -350,7 +352,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
           username: admin.email,
           tenant_id,
           timezone: admin.timezone._id,
-          country: sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+          country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
         } as IAccountAdmin,
         successCb: () => {
           toasterCb(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_CREATE_SUCCESS);
@@ -433,7 +435,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
         this.props.history.push(
           PROTECTED_ROUTES.accountByRegion
             .replace(':regionId', sessionStorageServices.getItem(APPCONSTANTS.FORM_ID))
-            .replace(':tenantId', sessionStorageServices.getItem(APPCONSTANTS.REGION_ID))
+            .replace(':tenantId', sessionStorageServices.getItem(APPCONSTANTS.ID))
         );
       },
       failureCb: () => {
@@ -447,7 +449,8 @@ const mapStateToProps = (state: AppState) => ({
   loading: state.account.loading,
   timezoneList: state.user.timezoneList,
   account: state.account.account,
-  role: state.user.user.role
+  role: state.user.user.role,
+  countryId: state.user.user.countryId
 });
 
 const mapDispatchToProps = (dispatch: Dispatch) => ({
