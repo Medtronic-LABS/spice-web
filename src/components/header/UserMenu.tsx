@@ -54,6 +54,12 @@ const UserMenu = ({ role }: IUserMenuProps) => {
       route: PROTECTED_ROUTES.accountSummary.replace(':accountId', formDataId).replace(':tenantId', tenantId),
       roles: [ROLES.ACCOUNT_ADMIN]
     },
+    {
+      label: 'Operating Unit Details',
+      icon: IconGlobal,
+      route: PROTECTED_ROUTES.ouSummary.replace(':ouId', formDataId).replace(':tenantId', tenantId),
+      roles: [ROLES.OPERATING_UNIT_ADMIN]
+    },
     // {
     //   label: 'Reports',
     //   icon: IconReport,

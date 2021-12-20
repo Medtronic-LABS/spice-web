@@ -10,7 +10,7 @@ export const PROTECTED_ROUTES = {
   regionDashboard: '/region',
   accountDashboard: '/account',
   ouDashboard: '/ou',
-  site: '/site',
+  siteDashboard: '/site',
   createRegion: '/region/create',
   createAccountByRegion: '/region/:regionId/:tenantId/account/create',
   createSuperAdmin: '/super-admin/create',
@@ -68,5 +68,5 @@ export const HOME_PAGE_BY_ROLE = {
   [APPCONSTANTS.ROLES.SUPER_ADMIN]: PROTECTED_ROUTES.regionDashboard,
   [APPCONSTANTS.ROLES.REGION_ADMIN]: PROTECTED_ROUTES.accountDashboard,
   [APPCONSTANTS.ROLES.ACCOUNT_ADMIN]: PROTECTED_ROUTES.ouDashboard,
-  [APPCONSTANTS.ROLES.OPERATING_UNIT_ADMIN]: PROTECTED_ROUTES.site
+  [APPCONSTANTS.ROLES.OPERATING_UNIT_ADMIN]: PROTECTED_ROUTES.siteDashboard
 };

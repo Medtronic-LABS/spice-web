@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { matchPath, useLocation } from 'react-router-dom';
+import APPCONSTANTS from '../../constants/appConstants';
 import { PROTECTED_ROUTES } from '../../constants/route';
-import { initializingSelector } from '../../store/user/selectors';
+import { initializingSelector, roleSelector } from '../../store/user/selectors';
 import { stopPropogation } from '../../utils/commonUtils';
 import Breadcrumb from '../breadcrumb/Breadcrumb';
 import SideMenu from '../sideMenu/SideMenu';
@@ -12,21 +13,46 @@ interface IAppLayout {
   children: string | React.ReactElement | React.ReactElement[];
 }
 
-const routesWithoutSideMenu = [
-  PROTECTED_ROUTES.regionDashboard,
-  PROTECTED_ROUTES.accountDashboard,
-  PROTECTED_ROUTES.ouDashboard,
+const routesWithSideMenu = [
+  { route: PROTECTED_ROUTES.accountByRegion },
 
-  PROTECTED_ROUTES.createRegion,
-  PROTECTED_ROUTES.createAccountByRegion,
-  PROTECTED_ROUTES.createOuByRegion,
-  PROTECTED_ROUTES.createOuByAccount,
-  PROTECTED_ROUTES.createSiteByRegion,
-  PROTECTED_ROUTES.createSiteByAccount,
-  PROTECTED_ROUTES.createSiteByOU,
-  PROTECTED_ROUTES.createMedication,
-  PROTECTED_ROUTES.createLabTest,
-  PROTECTED_ROUTES.createSuperAdmin
+  { route: PROTECTED_ROUTES.accountAdminByRegion },
+
+  { route: PROTECTED_ROUTES.ouByRegion },
+  { route: PROTECTED_ROUTES.ouByAccount },
+
+  { route: PROTECTED_ROUTES.ouAdminByRegion },
+  { route: PROTECTED_ROUTES.ouAdminByAccount },
+
+  { route: PROTECTED_ROUTES.siteByRegion },
+  { route: PROTECTED_ROUTES.siteByAccount },
+  { route: PROTECTED_ROUTES.siteByOu },
+
+  { route: PROTECTED_ROUTES.groupByRegion },
+  { route: PROTECTED_ROUTES.groupByAccount },
+  { route: PROTECTED_ROUTES.groupByOu },
+  { route: PROTECTED_ROUTES.groupBySite },
+
+  { route: PROTECTED_ROUTES.userByRegion },
+  { route: PROTECTED_ROUTES.userByAccount },
+  { route: PROTECTED_ROUTES.userByOu },
+
+  { route: PROTECTED_ROUTES.regionSummary },
+  { route: PROTECTED_ROUTES.accountSummary },
+  { route: PROTECTED_ROUTES.ouSummary, disabledRoles: [APPCONSTANTS.ROLES.OPERATING_UNIT_ADMIN] },
+  { route: PROTECTED_ROUTES.siteSummary },
+
+  { route: PROTECTED_ROUTES.workflowByRegion },
+  { route: PROTECTED_ROUTES.workflowByAccount },
+
+  { route: PROTECTED_ROUTES.medicationByRegion },
+
+  { route: PROTECTED_ROUTES.labTestByRegion },
+
+  { route: PROTECTED_ROUTES.superAdmin },
+  { route: PROTECTED_ROUTES.profile },
+  { route: PROTECTED_ROUTES.legalTerms },
+  { route: PROTECTED_ROUTES.deactivatedRecords }
 ];
 
 const routesWithoutBreadcrumb = [
@@ -36,10 +62,17 @@ const routesWithoutBreadcrumb = [
 ];
 
 export const AppLayout = ({ children }: IAppLayout) => {
+  const role = useSelector(roleSelector);
   const { pathname } = useLocation();
   const isSideMenuDisabled = useMemo(
-    () => Boolean(routesWithoutSideMenu.find((route) => matchPath(pathname, { path: route, exact: true }))),
-    [pathname]
+    () =>
+      !Boolean(
+        routesWithSideMenu.find(
+          ({ route, disabledRoles }) =>
+            matchPath(pathname, { path: route, exact: true }) && !disabledRoles?.includes(role)
+        )
+      ),
+    [pathname, role]
   );
 
   const isBreadcrumbDisabled = useMemo(

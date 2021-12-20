@@ -27,7 +27,7 @@ import ERRORS from '../../constants/error';
 import APPCONSTANTS from '../../constants/appConstants';
 import toastCenter from '../../utils/toastCenter';
 import sessionStorageServices from '../../global/sessionStorageServices';
-import { countryIdSelector } from '../../store/user/selectors';
+import { countryIdSelector, roleSelector } from '../../store/user/selectors';
 
 import styles from './OperatingUnit.module.scss';
 
@@ -39,6 +39,8 @@ const OperatingUnitSummary = () => {
   const ouDetail = useSelector(getOperatingUnitDetailSelector);
   const ouAdmins = useSelector(getOuAdminsSelector);
   const loading = useSelector(operatingUnitLoadingSelector);
+  const role = useSelector(roleSelector);
+  const isReadOnly = role === APPCONSTANTS.ROLES.OPERATING_UNIT_ADMIN;
 
   // Edit Ou
   const [showOuEditModal, setShowOuEditModal] = useState(false);
@@ -252,7 +254,7 @@ const OperatingUnitSummary = () => {
       <div className='row g-dot625'>
         <div className='col-12'>
           <DetailCard
-            buttonLabel='Edit Operating Unit'
+            buttonLabel={isReadOnly ? undefined : 'Edit Operating Unit'}
             isEdit={true}
             header='Operating Unit Summary'
             onButtonClick={openOuEditModal}
@@ -272,7 +274,7 @@ const OperatingUnitSummary = () => {
         </div>
         <div className='col-12'>
           <DetailCard
-            buttonLabel='Add Operating Unit Admin'
+            buttonLabel={isReadOnly ? undefined : 'Add Operating Unit Admin'}
             header='Operating Unit Admins'
             isSearch={true}
             onSearch={handleSearch}
@@ -282,8 +284,8 @@ const OperatingUnitSummary = () => {
             <CustomTable
               columnsDef={columnsDef}
               rowData={ouAdmins || []}
-              isEdit={true}
-              isDelete={true}
+              isEdit={!isReadOnly}
+              isDelete={!isReadOnly}
               onRowEdit={handleEditOuAdminClick}
               onDeleteClick={handleOuAdminDelete}
               deleteTitle={APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_TITLE}
