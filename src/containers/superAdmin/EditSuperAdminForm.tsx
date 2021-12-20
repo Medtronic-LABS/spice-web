@@ -45,6 +45,7 @@ const EditSuperAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => 
               {...input}
               label='First Name'
               errorLabel='first name'
+              maxLength={APPCONSTANTS.FIRST_NAME_LENGTH}
               error={(meta.touched && meta.error) || undefined}
             />
           )}
@@ -61,6 +62,7 @@ const EditSuperAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => 
               {...input}
               label='Last Name'
               errorLabel='last name'
+              maxLength={APPCONSTANTS.LAST_NAME_LENGTH}
               error={(meta.touched && meta.error) || undefined}
             />
           )}

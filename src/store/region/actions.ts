@@ -33,7 +33,8 @@ import {
   IDeactivateRegionReq,
   IDeactivateRegionSuccess,
   IDeactivateReqPayload,
-  ISetRegionDetails
+  ISetRegionDetails,
+  IRegionAdminAddPayload
 } from './types';
 
 export const fetchRegionsRequest = ({
@@ -164,7 +165,7 @@ export const createRegionAdmin = ({
   successCb,
   failureCb
 }: {
-  data: IRegionAdmin;
+  data: IRegionAdminAddPayload;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }): ICreateRegionAdminReq => ({

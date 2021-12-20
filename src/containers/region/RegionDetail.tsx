@@ -2,6 +2,9 @@ import React from 'react';
 import { RouteComponentProps } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { Dispatch } from 'redux';
+import arrayMutators from 'final-form-arrays';
+import { FormApi } from 'final-form';
+import { Field } from 'react-final-form';
 
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
@@ -21,21 +24,21 @@ import {
   IDeleteRegionAdminPayload,
   IFetchRegionDetailReqPayload,
   IRegionAdmin,
+  IRegionAdminAddPayload,
   IRegionDetail,
   IRegionInfo
 } from '../../store/region/types';
 import Modal from '../../components/modal/ModalForm';
 import { AppState } from '../../store/rootReducer';
 import RegionForm from '../createRegion/RegionForm';
-import EditRegionAdminForm from './EditRegionAdminForm';
 import { ITimezone, roleType } from '../../store/user/types';
-import { Field } from 'react-final-form';
 import { composeValidators, required } from '../../utils/validation';
 import SelectInput from '../../components/formFields/SelectInput';
 import TextAreaInput from '../../components/formFields/TextAreaInput';
 import InfoIcon from '../../assets/images/Info-blue.svg';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import ERRORS from '../../constants/error';
+import UserForm from '../../components/userForm/UserForm';
 
 interface IMatchParams {
   regionId: string;
@@ -69,7 +72,7 @@ interface IDispatchProps {
     successCb,
     failureCb
   }: {
-    data: IRegionAdmin;
+    data: IRegionAdminAddPayload;
     successCb?: () => void;
     failureCb?: (error: Error) => void;
   }) => void;
@@ -123,7 +126,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
   }
 
   public render() {
-    const { loading, timezoneList, detail, role } = this.props;
+    const { loading, detail, role } = this.props;
     const { isOpenAdminModal, adminInitialValues, isOpenRegionModal, isAdd, isOpenDeactivateModal } = this.state;
     const isReadOnly = role !== APPCONSTANTS.ROLES.SUPER_ADMIN && role !== APPCONSTANTS.ROLES.SUPER_USER;
     return (
@@ -196,9 +199,9 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
           handleCancel={this.handleCancelClick}
           handleFormSubmit={this.handleAdminSubmit}
           initialValues={adminInitialValues}
-        >
-          <EditRegionAdminForm timezoneList={timezoneList} isEdit={!isAdd} />
-        </Modal>
+          render={this.regionAdminFormRederer}
+          mutators={{ ...arrayMutators }}
+        />
         <Modal
           show={isOpenRegionModal}
           title={isOpenDeactivateModal ? 'Deactivate Region' : 'Edit Region'}
@@ -322,6 +325,21 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
   };
 
   /**
+   * Renderer for region Admin Add Edit Form
+   * @param values
+   */
+  private regionAdminFormRederer = (form?: FormApi<any>) => {
+    return (
+      <UserForm
+        form={form as FormApi<any>}
+        initialEditValue={this.state.adminInitialValues}
+        disableOptions={true}
+        isEdit={!this.state.isAdd}
+      />
+    );
+  };
+
+  /**
    * Handler to open region admin edit modal
    * @param values
    */
@@ -364,9 +382,10 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
    * Handler for add/edit admin form submit.
    * @param values
    */
-  private handleAdminSubmit = (values: any) => {
+  private handleAdminSubmit = ({ users }: { users: IRegionAdmin[] }) => {
     const { isAdd } = this.state;
     const { tenant_id } = this.props.detail;
+    const values = users[0];
     if (isAdd) {
       this.props.createRegionAdmin({
         data: { ...values, username: values.email, tenant_id, timezone: values.timezone._id },
@@ -490,7 +509,7 @@ const mapDispatchToProps = (dispatch: Dispatch) => ({
     successCb,
     failureCb
   }: {
-    data: IRegionAdmin;
+    data: IRegionAdminAddPayload;
     successCb?: () => void;
     failureCb?: (error: Error) => void;
   }) => dispatch(createRegionAdmin({ data, successCb, failureCb })),

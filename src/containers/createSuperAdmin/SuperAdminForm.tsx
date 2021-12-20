@@ -82,6 +82,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                             {...input}
                             label='First Name'
                             errorLabel='first name'
+                            maxLength={APPCONSTANTS.FIRST_NAME_LENGTH}
                             error={(meta.touched && meta.error) || undefined}
                           />
                         )}
@@ -98,6 +99,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                             {...input}
                             label='Last Name'
                             errorLabel='last name'
+                            maxLength={APPCONSTANTS.LAST_NAME_LENGTH}
                             error={(meta.touched && meta.error) || undefined}
                           />
                         )}

@@ -88,9 +88,15 @@ export interface IRegionAdmin {
   username: string;
   gender: string;
   country_code: string;
-  timezone: ITimezone | string;
+  timezone: ITimezone;
   country?: string;
+  tenant_id?: string;
 }
+
+export interface IRegionAdminAddPayload extends Omit<IRegionAdmin, 'timezone'> {
+  timezone: string;
+}
+
 export interface IRegionDetail {
   _id: string;
   users: IRegionAdmin[];
@@ -164,7 +170,7 @@ export interface IUpdateRegionFailure {
 
 export interface ICreateRegionAdminReq {
   type: typeof ACTION_TYPES.CREATE_REGION_ADMIN_REQUEST;
-  data: IRegionAdmin;
+  data: IRegionAdminAddPayload;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
