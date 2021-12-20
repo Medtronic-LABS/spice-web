@@ -47,8 +47,10 @@ import {
   IFetchAccountAdminSuccess,
   IFetchAccountAdminFailure,
   IFetchAccounts,
+  IActivateAccountReq,
+  IActivateAccountSuccess,
+  IActivateAccountFail,
   ISetAccountDetails
-
 } from './types';
 
 export const fetchAccountsRequest = ({
@@ -237,6 +239,30 @@ export const deleteAccountAdminSuccess = (): IDeleteAccountAdminSuccess => ({
 export const deleteAccountAdminFail = (error: Error): IDeleteAccountAdminFail => ({
   type: ACCOUNT_TYPES.DELETE_ACCOUNT_ADMIN_FAIL,
   error
+});
+
+export const activateAccountReq = ({
+  data,
+  successCb,
+  failureCb
+}: Omit<IActivateAccountReq, 'type'>): IActivateAccountReq => ({
+  type: ACCOUNT_TYPES.ACTIVATE_ACCOUNT_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const activateAccountSuccess = (): IActivateAccountSuccess => ({
+  type: ACCOUNT_TYPES.ACTIVATE_ACCOUNT_SUCCESS
+});
+
+export const activateAccountFail = (error: Error): IActivateAccountFail => ({
+  type: ACCOUNT_TYPES.ACTIVATE_ACCOUNT_FAIL,
+  error
+});
+
+export const removeDeactivatedAccountList = () => ({
+  type: ACCOUNT_TYPES.REMOVE_DEACTIVATED_ACCOUNT_LIST
 });
 
 export const decactivateAccountReq = ({

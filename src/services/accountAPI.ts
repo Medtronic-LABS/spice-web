@@ -28,6 +28,18 @@ export const fetchAccounts = (
     }
   });
 
+export const fetchDeactivatedAccounts = (skip: number, limit: number | null, sort: string, search?: string) =>
+  axios({
+    method: 'POST',
+    url: '/deactivate-list',
+    data: {
+      skip,
+      limit,
+      sort,
+      ...(search ? { searchName: search } : {})
+    }
+  });
+
 export const createAccount = (data: IAccountPayload) => {
   const bodyFormData = new FormData();
   bodyFormData.append('data', JSON.stringify(data));
@@ -81,6 +93,13 @@ export const updateAccountAdmin = (data: IAccountAdmin) =>
 export const deleteAccountAdmin = (data: { tenant_id: string; _id: string }) =>
   axios({
     url: '/account/remove-user',
+    method: 'POST',
+    data
+  });
+
+export const activateAccount = (data: { tenant_id: string }) =>
+  axios({
+    url: '/account/activate',
     method: 'POST',
     data
   });

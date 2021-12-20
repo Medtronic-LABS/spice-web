@@ -173,3 +173,55 @@ export function normalizePhone(value: any) {
   const onlyNums = value.replace(/[^\d]/g, '');
   return onlyNums.slice(0, 10);
 }
+
+interface IDateOptions {
+  month: string;
+  format: string;
+}
+
+/**
+ * To format the date with options.
+ * @param value
+ */
+export function formatDate(value: string | number | Date, options: IDateOptions) {
+  // options eg: month:'short' | 'long' | 'numeric', format: 'DD-MM-YYYY'
+  let fullDate: Date;
+  if (typeof value === 'string' || typeof value === 'number') {
+    fullDate = new Date(value);
+  } else {
+    fullDate = value;
+  }
+  const longMonthNames = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December'
+  ];
+
+  function findMonth() {
+    const monthIndex = fullDate.getMonth();
+    if (options?.month === 'short') {
+      return longMonthNames[monthIndex].substring(0, 3);
+    } else if (options?.month === 'long') {
+      return longMonthNames[monthIndex];
+    } else if (options?.month === 'numeric') {
+      return monthIndex < 10 ? `0${monthIndex}` : monthIndex;
+    }
+  }
+
+  const foundDay = fullDate.getDate();
+  const day = foundDay < 10 ? `0${foundDay}` : foundDay;
+  const month = findMonth();
+  const year = fullDate.getFullYear();
+  const date = options.format.replace('YYYY', `${year}`).replace('MM', `${month}`).replace('DD', `${day}`);
+
+  return date;
+}

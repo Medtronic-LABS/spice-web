@@ -14,6 +14,7 @@ export interface IAccount {
   isRestrict?: string;
   contact_mobile_number: string;
   contact_manager_name: string;
+  updated_at?: string;
 }
 export interface IAccountDetail {
   _id: string;
@@ -115,10 +116,10 @@ export interface IAccountPayload {
 
 export interface IFetchAccountsRequest {
   type: typeof ACTION_TYPES.FETCH_ACCOUNTS_REQUEST;
-  tenantId: string;
   isActive: boolean;
   skip: number;
   limit: number | null;
+  tenantId?: string;
   search?: string;
   successCb?: (payload: IFetchAccountsSuccessPayload) => void;
   failureCb?: (error: Error) => void;
@@ -309,6 +310,30 @@ export interface IDeleteAccountAdminFail {
   error: Error;
 }
 
+export interface IActivateReqPayload {
+  data: { tenant_id: string };
+  successCb: () => void;
+  failureCb: () => void;
+}
+export interface IActivateAccountReq {
+  type: typeof ACTION_TYPES.ACTIVATE_ACCOUNT_REQUEST;
+  data: { tenant_id: string };
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IActivateAccountSuccess {
+  type: typeof ACTION_TYPES.ACTIVATE_ACCOUNT_SUCCESS;
+}
+
+export interface IActivateAccountFail {
+  type: typeof ACTION_TYPES.ACTIVATE_ACCOUNT_FAIL;
+  error: Error;
+}
+
+export interface IRemoveDeactivatedAccountList {
+  type: typeof ACTION_TYPES.REMOVE_DEACTIVATED_ACCOUNT_LIST;
+}
 export interface IDeactivateReqPayload {
   data: IAccountDeactivate;
   successCb: () => void;
@@ -379,6 +404,10 @@ export type AccountActions =
   | IDeleteAccountAdminReq
   | IDeleteAccountAdminSuccess
   | IDeleteAccountAdminFail
+  | IActivateAccountReq
+  | IActivateAccountSuccess
+  | IActivateAccountFail
+  | IRemoveDeactivatedAccountList
   | IDeactivateAccountReq
   | IDeactivateAccountSuccess
   | IDeactivateAccountFail

@@ -13,7 +13,9 @@ import {
   IDeleteAccountAdminReq,
   IDeactivateAccountReq,
   IFetchAccountOptionsRequest,
-  IFetchAccountAdminRequest
+  IFetchAccountAdminRequest,
+  IActivateAccountReq,
+  IAccount
 } from './types';
 import * as accountActions from './actions';
 import {
@@ -27,7 +29,8 @@ import {
   DELETE_ACCOUNT_ADMIN_REQUEST,
   DEACTIVATE_ACCOUNT_REQUEST,
   FETCH_ACCOUNT_OPTIONS_REQUEST,
-  FETCH_ACCOUNT_ADMIN_REQUEST
+  FETCH_ACCOUNT_ADMIN_REQUEST,
+  ACTIVATE_ACCOUNT_REQUEST
 } from './actionTypes';
 import { fetchUser } from '../../services/userAPI';
 import { AppState } from '../rootReducer';
@@ -45,10 +48,23 @@ function* fetchAccounts({
   failureCb
 }: IFetchAccountsRequest): SagaIterator {
   try {
-    const {
-      data: { data: accounts, total }
-    } = yield call(accountService.fetchAccounts as any, tenantId, isActive, skip, limit, undefined, search);
-    const payload = { accounts, total };
+    let response: { data: IAccount[]; total: number };
+    if (!isActive && !tenantId) {
+      const { data } = yield call(accountService.fetchDeactivatedAccounts as any, skip, limit, undefined, search);
+      response = data;
+    } else {
+      const { data } = yield call(
+        accountService.fetchAccounts as any,
+        tenantId,
+        isActive,
+        skip,
+        limit,
+        undefined,
+        search
+      );
+      response = data;
+    }
+    const payload = { accounts: response?.data, total: response.total };
     successCb?.(payload);
     yield put(accountActions.fetchAccountsSuccess(payload));
   } catch (e) {
@@ -190,6 +206,18 @@ function* deactivateAccount({ data, successCb, failureCb }: IDeactivateAccountRe
     }
   }
 }
+function* activateAccount({ data, successCb, failureCb }: IActivateAccountReq) {
+  try {
+    yield call(accountService.activateAccount, data);
+    yield put(accountActions.activateAccountSuccess());
+    successCb?.();
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(accountActions.activateAccountFail(e));
+    }
+  }
+}
 
 function* fetchAccountOptions(action: IFetchAccountOptionsRequest) {
   try {
@@ -230,6 +258,7 @@ function* accountSaga() {
   yield all([takeLatest(UPDATE_ACCOUNT_ADMIN_REQUEST, updateAccountAdminInfo)]);
   yield all([takeLatest(CREATE_ACCOUNT_ADMIN_REQUEST, createAccountAdminInfo)]);
   yield all([takeLatest(DELETE_ACCOUNT_ADMIN_REQUEST, removeAccountAdmin)]);
+  yield all([takeLatest(ACTIVATE_ACCOUNT_REQUEST, activateAccount)]);
   yield all([takeLatest(DEACTIVATE_ACCOUNT_REQUEST, deactivateAccount)]);
   yield all([takeLatest(FETCH_ACCOUNT_OPTIONS_REQUEST, fetchAccountOptions)]);
   yield all([takeLatest(FETCH_ACCOUNT_ADMIN_REQUEST, fetchAccountAdmins)]);

@@ -14,7 +14,8 @@ const initialState: IAccountState = {
     email: '',
     contact_mobile_number: '',
     contact_manager_name: '',
-    users: []
+    users: [],
+    updated_at: ''
   },
   accounts: [],
   accountOptions: [],
@@ -51,9 +52,15 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
         loading: false,
         error: action.error
       };
+    case ACCOUNT_TYPES.REMOVE_DEACTIVATED_ACCOUNT_LIST:
+      return {
+        ...state,
+        accounts: []
+      };
     case ACCOUNT_TYPES.CREATE_ACCOUNT_REQUEST:
     case ACCOUNT_TYPES.UPDATE_ACCOUNT_DETAIL_REQUEST:
     case ACCOUNT_TYPES.DELETE_ACCOUNT_ADMIN_REQUEST:
+    case ACCOUNT_TYPES.ACTIVATE_ACCOUNT_REQUEST:
     case ACCOUNT_TYPES.DEACTIVATE_ACCOUNT_REQUEST:
       return {
         ...state,
@@ -66,6 +73,8 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
     case ACCOUNT_TYPES.UPDATE_ACCOUNT_ADMIN_FAIL:
     case ACCOUNT_TYPES.DELETE_ACCOUNT_ADMIN_SUCCESS:
     case ACCOUNT_TYPES.DELETE_ACCOUNT_ADMIN_FAIL:
+    case ACCOUNT_TYPES.ACTIVATE_ACCOUNT_SUCCESS:
+    case ACCOUNT_TYPES.ACTIVATE_ACCOUNT_FAIL:
     case ACCOUNT_TYPES.DEACTIVATE_ACCOUNT_SUCCESS:
     case ACCOUNT_TYPES.DEACTIVATE_ACCOUNT_FAIL:
       return {
