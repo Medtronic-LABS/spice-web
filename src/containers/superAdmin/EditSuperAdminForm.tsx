@@ -68,7 +68,7 @@ const EditSuperAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => 
           )}
         />
       </div>
-      <div className='col-6'>
+      <div className='col-12'>
         <Field
           name='gender'
           render={(props) => (
@@ -92,6 +92,22 @@ const EditSuperAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => 
       </div> */}
       <div className='col-sm-6 col-12'>
         <Field
+          name='phone_number'
+          type='text'
+          validate={composeValidators(required, validateMobile)}
+          parse={normalizePhone}
+          render={({ input, meta }) => (
+            <TextInput
+              {...input}
+              label='Phone Number'
+              errorLabel='phone number'
+              error={(meta.touched && meta.error) || undefined}
+            />
+          )}
+        />
+      </div>
+      <div className='col-sm-6 col-12'>
+        <Field
           name='timezone'
           type='text'
           validate={required}
@@ -103,22 +119,6 @@ const EditSuperAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => 
               options={timezoneList}
               valueKey='_id'
               labelKey='description'
-              error={(meta.touched && meta.error) || undefined}
-            />
-          )}
-        />
-      </div>
-      <div className='col-sm-6 col-12'>
-        <Field
-          name='phone_number'
-          type='text'
-          validate={composeValidators(required, validateMobile)}
-          parse={normalizePhone}
-          render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              label='Phone Number'
-              errorLabel='phone number'
               error={(meta.touched && meta.error) || undefined}
             />
           )}

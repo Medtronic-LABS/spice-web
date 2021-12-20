@@ -10,13 +10,7 @@ interface IInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
  * Input that indicates the user by filling danger color in background
  * when user types in a number greater than maxNumber property
  */
-const PaginationInput = ({
-  maxNumber,
-  className,
-  onChange,
-  onPagination,
-  ...otherProps
-}: IInputProps) => {
+const PaginationInput = ({ maxNumber, className, onChange, onPagination, ...otherProps }: IInputProps) => {
   const [error, setError] = useState(false);
   const [value, setValue] = useState('');
   const onKeyPress = useCallback(
@@ -38,10 +32,7 @@ const PaginationInput = ({
       }
       setValue(event.target.value);
       onChange?.(event);
-      setError(
-        nxtValue !== '' &&
-          (Number(nxtValue) > maxNumber || Number(nxtValue) < 1)
-      );
+      setError(nxtValue !== '' && (Number(nxtValue) > maxNumber || Number(nxtValue) < 1 || Number(nxtValue) % 1 !== 0));
     },
     [onChange, maxNumber]
   );

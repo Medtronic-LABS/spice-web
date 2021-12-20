@@ -113,8 +113,8 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
    * @param reloadParent
    */
   setPage = (length: number, total: number, page: number, reloadParent: boolean) => {
+    page = Math.floor(page);
     // get new pager object for specified onChangePage
-
     const pager = Pagination.getPager(total, page, length);
     if (page < 1 || page > pager.pages[pager.pages.length - 1] || page === this.state.currentPage) {
       return;

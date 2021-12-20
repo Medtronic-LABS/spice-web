@@ -25,12 +25,13 @@ const regionRoutes = [
     route: PROTECTED_ROUTES.regionSummary,
     collapsible: false
   },
-  {
-    label: 'Manage Workflow',
-    route: PROTECTED_ROUTES.workflowByRegion,
-    collapsible: false,
-    disabled: true
-  },
+  // todo: need to work on this functionality later
+  // {
+  //   label: 'Manage Workflow',
+  //   route: PROTECTED_ROUTES.workflowByRegion,
+  //   collapsible: false,
+  //   disabled: true
+  // },
   {
     label: 'Medication Database',
     route: PROTECTED_ROUTES.medicationByRegion,
@@ -74,13 +75,14 @@ const regionRoutes = [
     label: 'User',
     route: PROTECTED_ROUTES.userByRegion,
     collapsible: true
-  },
-  {
-    label: 'Group',
-    route: PROTECTED_ROUTES.groupByRegion,
-    collapsible: true,
-    disabled: true
   }
+  // todo: need to work on this functionality later
+  // {
+  //   label: 'Group',
+  //   route: PROTECTED_ROUTES.groupByRegion,
+  //   collapsible: true,
+  //   disabled: true
+  // }
 ];
 
 const accountRoutes = [
@@ -123,7 +125,7 @@ const siteRoutes = [
 
 const settingsRoutes = [
   { label: 'My Profile', route: PROTECTED_ROUTES.profile },
-  { label: 'Super Admins', route: PROTECTED_ROUTES.superAdmin },
+  { label: 'Super Admin', route: PROTECTED_ROUTES.superAdmin },
   { label: 'Deactivated Records', route: PROTECTED_ROUTES.deactivatedRecords },
   { label: 'Legal Terms', route: PROTECTED_ROUTES.legalTerms, disabled: true }
 ];

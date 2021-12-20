@@ -182,17 +182,20 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
         id: 1,
         name: 'name',
         label: 'Name',
+        width: '150px',
         cellFormatter: (user: ISuperAdminUser) => `${user.first_name} ${user.last_name}`
       },
       {
         id: 2,
         name: 'email',
-        label: 'Email ID'
+        label: 'Email ID',
+        width: '230px'
       },
       {
         id: 3,
         name: 'phone_number',
-        label: 'Phone Number'
+        label: 'Phone Number',
+        width: '150px'
       }
     ],
     []
@@ -202,7 +205,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
     <div className='row g-dot625'>
       <div className='col-12'>
         <DetailCard
-          header='Super Admins'
+          header='Super Admin'
           buttonLabel='Add Super Admin'
           isSearch={true}
           onSearch={handleSearch}

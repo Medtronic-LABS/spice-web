@@ -49,6 +49,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
     []
   );
   const timezoneList = useSelector(timezoneListSelector);
+  const isFormInvalid = form?.getState()?.errors?.[formName]?.length;
 
   const resetAdminForm = useCallback(
     (fields, index: number) => {
@@ -170,8 +171,10 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                     <div className={`col-12 d-flex justify-content-between mt-dot5 ${isLastChild ? '' : 'mb-2'}`}>
                       {isLastChild && (
                         <div
-                          className='theme-text lh-1dot25 pointer d-flex align-items-center'
-                          onClick={() => fields.push({ ...initialValue[0] })}
+                          className={`theme-text lh-1dot25 pointer d-flex align-items-center ${
+                            isFormInvalid ? 'not-allowed' : ''
+                          }`}
+                          onClick={isFormInvalid ? undefined : () => fields.push({ ...initialValue[0] })}
                         >
                           <img className='me-dot5' src={PlusIcon} alt='' />
                           Add Another Admin

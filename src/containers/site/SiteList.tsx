@@ -202,7 +202,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
       <div className='col-12'>
         <DetailCard
           buttonLabel='Add Site'
-          header='Sites'
+          header='Site'
           isSearch={true}
           onSearch={handleSearch}
           onButtonClick={openCreateSite}

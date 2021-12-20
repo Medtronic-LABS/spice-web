@@ -152,7 +152,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
         <div className='col-12'>
           <DetailCard
             buttonLabel={isReadOnly ? undefined : 'Add Region Admin'}
-            header='Region Admins'
+            header='Region Admin'
             isSearch={true}
             onSearch={this.handleSearch}
             onButtonClick={this.openAddModal}

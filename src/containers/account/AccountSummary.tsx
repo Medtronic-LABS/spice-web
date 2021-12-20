@@ -152,7 +152,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
         <div className='col-12'>
           <DetailCard
             buttonLabel={isReadOnly ? undefined : 'Add Account Admin'}
-            header='Account Admins'
+            header='Account Admin'
             isSearch={true}
             onSearch={this.handleSearch}
             onButtonClick={this.openAddModal}

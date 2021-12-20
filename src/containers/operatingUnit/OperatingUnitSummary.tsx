@@ -277,7 +277,7 @@ const OperatingUnitSummary = () => {
         <div className='col-12'>
           <DetailCard
             buttonLabel={isReadOnly ? undefined : 'Add Operating Unit Admin'}
-            header='Operating Unit Admins'
+            header='Operating Unit Admin'
             isSearch={true}
             onSearch={handleSearch}
             onButtonClick={handleAddOuAdminClick}
