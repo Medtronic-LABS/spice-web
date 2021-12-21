@@ -188,7 +188,12 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
     <div className={`${styles.accountContainer} row g-dot625`}>
       {loading && <Loader />}
       <div className='col-12'>
-        <DetailCard header='Account Admin' isSearch={true} onSearch={handleSearch}>
+        <DetailCard
+          header='Account Admin'
+          isSearch={true}
+          searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
+          onSearch={handleSearch}
+        >
           <CustomTable
             rowData={accountAdminList}
             columnsDef={[

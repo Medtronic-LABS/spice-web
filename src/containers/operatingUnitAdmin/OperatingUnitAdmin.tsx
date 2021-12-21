@@ -191,7 +191,12 @@ const OperatingUnitAdmin = (): React.ReactElement => {
   return (
     <div className='row g-dot625'>
       <div className='col-12'>
-        <DetailCard header='Operating Unit Admin' isSearch={true} onSearch={handleSearch}>
+        <DetailCard
+          header='Operating Unit Admin'
+          isSearch={true}
+          onSearch={handleSearch}
+          searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
+        >
           <CustomTable
             loading={loading}
             rowData={operatingUnitAdmins}

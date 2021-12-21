@@ -1,5 +1,6 @@
 import React from 'react';
 
+import APPCONSTANTS from '../../constants/appConstants';
 import IconButton from '../button/IconButton';
 import Searchbar from '../searchbar/Searchbar';
 import styles from './DetailCard.module.scss';
@@ -10,6 +11,7 @@ interface IDetailCardProps {
   isEdit?: boolean;
   children: React.ReactElement;
   onSearch?: (searchStr: string) => void;
+  searchPlaceholder?: string;
   isSearch?: boolean;
   onButtonClick?: () => void;
   className?: string;
@@ -26,6 +28,7 @@ const DetailCard = ({
   isEdit,
   children,
   onSearch,
+  searchPlaceholder = APPCONSTANTS.SEARCH_BY_NAME,
   isSearch = false,
   onButtonClick,
   className = ''
@@ -33,11 +36,13 @@ const DetailCard = ({
   return (
     <div className={`card ${styles.detail} ${className}`}>
       <div className={`card-header bg-transparent ${styles.header}`}>
-        <span className={styles.headerLabel}>{header}</span>
-        <div className='d-flex'>
+        <div className={styles.headerLabel}>
+          <span>{header}</span>
+        </div>
+        <div className='d-flex align-items-center'>
           {isSearch && onSearch && (
             <div className={`${buttonLabel && onButtonClick ? 'me-1' : ''}`}>
-              <Searchbar onSearch={onSearch} />
+              <Searchbar placeholder={searchPlaceholder} onSearch={onSearch} />
             </div>
           )}
           {buttonLabel && onButtonClick ? (

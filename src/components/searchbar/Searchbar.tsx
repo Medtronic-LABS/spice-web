@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import SearchIcon from '../../assets/images/search.svg';
 
 import styles from './Searchbar.module.scss';
@@ -14,11 +14,7 @@ interface ISearchbarProps {
  * @param param0
  * @returns {React.ReactElement}
  */
-const Searchbar = ({
-  placeholder,
-  onSearch,
-  isOutlined = true
-}: ISearchbarProps): React.ReactElement => {
+const Searchbar = ({ placeholder, onSearch, isOutlined = true }: ISearchbarProps): React.ReactElement => {
   const [searchText, setSearchText] = useState('');
   const timerId: React.MutableRefObject<number | undefined> = useRef<number>();
   const onChange = useCallback(

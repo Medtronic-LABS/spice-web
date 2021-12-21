@@ -155,6 +155,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
             header='Region Admin'
             isSearch={true}
             onSearch={this.handleSearch}
+            searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
             onButtonClick={this.openAddModal}
           >
             <CustomTable

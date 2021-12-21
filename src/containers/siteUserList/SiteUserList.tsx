@@ -213,7 +213,12 @@ const UserList = (props: IMatchProps): React.ReactElement => {
     <>
       {loading && <Loader />}
       <div className='col-12'>
-        <DetailCard header='Users' isSearch={true} onSearch={handleSearch}>
+        <DetailCard
+          header='Users'
+          isSearch={true}
+          searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
+          onSearch={handleSearch}
+        >
           <CustomTable
             rowData={siteUsers}
             columnsDef={[

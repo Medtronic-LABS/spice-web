@@ -280,6 +280,7 @@ const OperatingUnitSummary = () => {
             header='Operating Unit Admin'
             isSearch={true}
             onSearch={handleSearch}
+            searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
             onButtonClick={handleAddOuAdminClick}
             className={styles.detailCard}
           >

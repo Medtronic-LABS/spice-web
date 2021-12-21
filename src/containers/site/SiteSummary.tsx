@@ -398,6 +398,7 @@ const SiteSummary = (): React.ReactElement => {
           header='Site Users'
           isSearch={true}
           onSearch={handleSearch}
+          searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
           onButtonClick={handleAddSiteUserClick}
         >
           <CustomTable

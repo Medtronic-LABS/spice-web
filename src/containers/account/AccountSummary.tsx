@@ -153,6 +153,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
           <DetailCard
             buttonLabel={isReadOnly ? undefined : 'Add Account Admin'}
             header='Account Admin'
+            searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
             isSearch={true}
             onSearch={this.handleSearch}
             onButtonClick={this.openAddModal}

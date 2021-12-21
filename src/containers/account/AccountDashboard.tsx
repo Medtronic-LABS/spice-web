@@ -140,7 +140,7 @@ const AccountDashboard = () => {
           {!noAccountsAvailable && (
             <>
               <span className='ms-sm-auto mb-sm-0 mb-1'>
-                <Searchbar placeholder='Search account' onSearch={onSearch} isOutlined={false} />
+                <Searchbar placeholder='Search Account' onSearch={onSearch} isOutlined={false} />
               </span>
               <button className='ms-sm-1dot5 btn primary-btn' onClick={navigateToCreateAcc}>
                 Create Account
