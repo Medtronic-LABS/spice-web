@@ -19,9 +19,9 @@ import SiteDetailsForm from './SiteDetailsForm';
 import { ICreateSiteFormValues, ICreateSiteRequestPayload, ISiteUserCreatePayload } from '../../store/site/types';
 import { createSiteRequest } from '../../store/site/actions';
 import { siteLoadingSelector } from '../../store/site/selectors';
+import { countryIdSelector, roleSelector } from '../../store/user/selectors';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import { formatSite } from '../../utils/commonUtils';
-import { countryIdSelector } from '../../store/user/selectors';
 
 export interface IAddUserFormValues {
   email: string;
@@ -52,6 +52,9 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
   const dispatch = useDispatch();
 
   const loading = useSelector(siteLoadingSelector);
+  const countryId = useSelector(countryIdSelector);
+  const role = useSelector(roleSelector);
+
   const { regionId, tenantId, accountId, ouId } = props.match.params;
 
   /**
@@ -60,7 +63,8 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
   const onCancel = () => {
     const url = ((regionId && PROTECTED_ROUTES.siteByRegion) ||
       (accountId && PROTECTED_ROUTES.siteByAccount) ||
-      (ouId && PROTECTED_ROUTES.siteDashboard)) as string;
+      (ouId && role === APPCONSTANTS.ROLES.OPERATING_UNIT_ADMIN && PROTECTED_ROUTES.siteDashboard) ||
+      (ouId && PROTECTED_ROUTES.siteByOu)) as string;
     history.push(
       url
         .replace(':tenantId', tenantId)
@@ -94,8 +98,6 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
   const onCreateFailure = (e: Error) => {
     toastCenter.error(APPCONSTANTS.ERROR, e.message);
   };
-
-  const countryId = useSelector(countryIdSelector);
 
   /**
    * Handler for form submition action

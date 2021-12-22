@@ -234,7 +234,7 @@ const SiteSummary = (): React.ReactElement => {
       operatingunit: site.operatingunit._id,
       parent_organization_id: site.operatingunit.tenant_id,
       tenant_id: tenantId,
-      country: sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+      country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
     } as ISiteUpdateReqPayload;
     dispatch(
       updateSiteDetailsRequest({
@@ -315,6 +315,7 @@ const SiteSummary = (): React.ReactElement => {
       deleteSiteUserRequest({
         data: {
           _id: siteId,
+          tenant_id: tenantId,
           user: {
             _id: user._id ? user._id : '',
             first_name: user.first_name,

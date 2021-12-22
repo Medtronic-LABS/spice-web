@@ -475,6 +475,7 @@ export interface IFetchSiteUserListFailure {
 
 export interface IDeleteUserSuccessPayload {
   _id: string;
+  tenant_id: string;
   user: { _id: string; first_name: string; last_name: string; username: string; is_removed: boolean };
 }
 

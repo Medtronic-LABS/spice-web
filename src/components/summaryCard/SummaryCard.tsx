@@ -91,10 +91,10 @@ const SummaryCard = ({
           className={`${styles.summaryElement} py-sm-1dot125 py-dot5 px-sm-1 px-dot5 d-flex flex-column mw-0`}
           key={`${label}_${i}`}
           to={route}
-          onClick = {() => {
+          onClick={(event: React.MouseEvent) => {
             sessionStorageServices.setItem(APPCONSTANTS.ID, _id);
             sessionStorageServices.setItem(APPCONSTANTS.FORM_ID, formId);
-            return onClick;
+            onClick?.(event);
           }}
         >
           <div className='primary-title lh-1dot375'>{value}</div>

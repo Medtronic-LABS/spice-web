@@ -12,6 +12,7 @@ import { PROTECTED_ROUTES } from '../../constants/route';
 import ModalForm from '../../components/modal/ModalForm';
 
 import { siteListSelector, siteLoadingSelector, siteListTotalSelector } from '../../store/site/selectors';
+import { countryIdSelector } from '../../store/user/selectors';
 import {
   ISiteList,
   ICreateSiteFormValues,
@@ -54,6 +55,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
   const sites = useSelector(siteListSelector);
   const loading = useSelector(siteLoadingSelector);
   const siteCount = useSelector(siteListTotalSelector);
+  const countryId = useSelector(countryIdSelector);
 
   const { regionId, tenantId, accountId, ouId } = useParams<IMatchParams>();
 
@@ -157,7 +159,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
       operatingunit: site.operatingunit._id,
       parent_organization_id: site.operatingunit.tenant_id,
       tenant_id: (site as any).tenant_id,
-      country: sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+      country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
     } as ISiteUpdateReqPayload;
     dispatch(
       updateSiteDetailsRequest({

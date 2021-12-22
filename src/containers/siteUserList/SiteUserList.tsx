@@ -85,6 +85,7 @@ const UserList = (props: IMatchProps): React.ReactElement => {
         deleteSiteUserRequest({
           data: {
             _id: data.model_org_id,
+            tenant_id: data.tenant_id,
             user: {
               _id: data._id,
               first_name: data.first_name,
