@@ -141,7 +141,6 @@ export const AppLayout = ({ children }: IAppLayout) => {
                 className={`col-auto ${styles.sidemenu} ${isMenuTogglable && styles.togglable} ${
                   isMenuVisible ? styles.visible : ''
                 }`}
-                onClick={stopPropogation}
               >
                 <SideMenu className={styles.customSidemenuClass} />
               </div>

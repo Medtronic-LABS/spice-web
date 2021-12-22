@@ -271,7 +271,10 @@ const SideMenu = ({ className }: ISideMenuProps) => {
       {!!collapsibleMenus.length && (
         <div
           className={`d-block lh-1dot375 py-dot625 ps-1 pe-1dot25 my-dot25 pointer ${styles.menuItem} ${styles.showMore}`}
-          onClick={() => setIsCollapsed((prev) => !prev)}
+          onClick={(e) => {
+            e.stopPropagation(); // to prevent menu closing in low resolution devices
+            setIsCollapsed((prev) => !prev);
+          }}
         >
           {isCollapsed ? 'Show More' : 'Show Less'}
         </div>
