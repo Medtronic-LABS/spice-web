@@ -425,19 +425,28 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
     this.setState({ isOpenDeactivateModal: true });
   };
 
+  private handleNavigation = () => {
+    const { countryId } = this.props;
+    let redirectTo: string = '/';
+    if (countryId) {
+      redirectTo = PROTECTED_ROUTES.accountDashboard;
+    } else {
+      redirectTo = PROTECTED_ROUTES.accountByRegion
+        .replace(':regionId', sessionStorageServices.getItem(APPCONSTANTS.FORM_ID))
+        .replace(':tenantId', sessionStorageServices.getItem(APPCONSTANTS.ID))
+    }
+    this.props.history.push(redirectTo);
+  };
+
   private handleDeactivate = (values: IAccountDeactivateFormValues) => {
     const { tenant_id } = this.props.account;
-    const reason = values.reason.value;
-    const { reason_details } = values;
+    const status = values.status.value;
+    const { reason } = values;
     this.props.decactivateAccountReq({
-      data: { tenant_id, reason, reason_details },
+      data: { tenant_id, status, reason },
       successCb: () => {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_DEACTIVATE_SUCCESS);
-        this.props.history.push(
-          PROTECTED_ROUTES.accountByRegion
-            .replace(':regionId', sessionStorageServices.getItem(APPCONSTANTS.FORM_ID))
-            .replace(':tenantId', sessionStorageServices.getItem(APPCONSTANTS.ID))
-        );
+        this.handleNavigation();
       },
       failureCb: () => {
         toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_DEACTIVATE_FAIL);

@@ -52,11 +52,10 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
       dispatch(
         fetchAccountAdminsRequest({
           data: {
-            tenantId: props.match.params.tenantId,
+            tenant_id: props.match.params.tenantId,
             skip: (pageNo - APPCONSTANTS.INITIAL_PAGE) * rowPerPage,
             limit: rowPerPage,
-            isActive: true,
-            search: searchString
+            searchName: searchString
           },
           failureCb: (e) => {
             if (e.message === ERRORS.NETWORK_ERROR.message) {

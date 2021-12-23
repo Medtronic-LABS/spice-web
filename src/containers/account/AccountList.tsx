@@ -165,11 +165,11 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
   };
 
   const handleDeactivate = (values: IAccountDeactivateFormValues) => {
-    const reason = values.reason.value;
-    const { reason_details } = values;
+    const status = values.status.value;
+    const { reason } = values;
     dispatch(
       decactivateAccountReq({
-        data: { tenant_id: accountToBeEdited.current.tenant_id, reason, reason_details },
+        data: { tenant_id: accountToBeEdited.current.tenant_id, status, reason },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_DEACTIVATE_SUCCESS);
           props.history.push(

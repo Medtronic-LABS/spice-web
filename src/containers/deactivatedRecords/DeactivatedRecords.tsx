@@ -102,7 +102,7 @@ const DeactivatedRecords = (): React.ReactElement => {
       },
       {
         id: 3,
-        name: 'reason',
+        name: 'status',
         label: 'Deactivated Reason'
       }
     ],

@@ -282,8 +282,8 @@ export interface IFetchOperatingUnitAdminsRequest {
   payload: {
     skip: number;
     limit: number | null;
-    search?: string;
-    tenantId: string;
+    searchName?: string;
+    tenant_id: string;
   };
   successCb?: (payload: IFetchOperatingUnitAdminsSuccessPayload) => void;
   failureCb?: (error: Error) => void;

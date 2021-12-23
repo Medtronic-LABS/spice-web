@@ -44,8 +44,8 @@ const OperatingUnitAdmin = (): React.ReactElement => {
           payload: {
             skip: (pageNo - APPCONSTANTS.INITIAL_PAGE) * limit,
             limit,
-            tenantId,
-            search: searchString
+            tenant_id: tenantId,
+            searchName: searchString
           },
           failureCb: (e) => {
             if (e.message === ERRORS.NETWORK_ERROR.message) {

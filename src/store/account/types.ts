@@ -36,11 +36,10 @@ export interface IAccountOption {
 }
 
 export interface IFetchAccounts {
-  tenantId: string;
-  isActive: boolean;
+  tenant_id: string;
   skip: number;
   limit: number | null;
-  search?: string;
+  searchName?: string;
 }
 export interface IAccountState {
   account: IAccount;
@@ -67,12 +66,12 @@ export interface IAccountInfo {
 
 export interface IAccountDeactivate {
   tenant_id: string;
+  status: string;
   reason: string;
-  reason_details: string;
 }
 
-export interface IAccountDeactivateFormValues extends Omit<IAccountDeactivate, 'reason'> {
-  reason: { value: string };
+export interface IAccountDeactivateFormValues extends Omit<IAccountDeactivate, 'status'> {
+  status: { value: string };
 }
 
 export interface IFetchAccountsSuccessPayload {

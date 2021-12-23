@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import SearchIcon from '../../assets/images/search.svg';
 
 import styles from './Searchbar.module.scss';

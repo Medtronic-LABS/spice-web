@@ -128,8 +128,7 @@ export const fetchAccountAdmins = (data: IFetchAccounts) =>
     url: '/account/admin-users',
     data: {
       ...data,
-      tenant_id: data.tenantId,
-      is_active: data.isActive,
-      ...(data.search ? { searchName: data.search } : {})
+      tenant_id: data.tenant_id,
+      ...(data.searchName ? { searchName: data.searchName } : {})
     }
   });

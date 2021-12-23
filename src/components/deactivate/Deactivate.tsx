@@ -17,7 +17,7 @@ const Deactivation = ({ formName, error = '', errorLabel = '', ...props }: IDeac
     <div className='row gx-1dot25'>
       <div className='col-sm-6 col-12'>
         <Field
-          name='reason'
+          name='status'
           type='text'
           validate={composeValidators(required)}
           render={({ input, meta }) => (
@@ -33,7 +33,7 @@ const Deactivation = ({ formName, error = '', errorLabel = '', ...props }: IDeac
       </div>
       <div className='col-12'>
         <Field
-          name='reason_details'
+          name='reason'
           type='text'
           render={({ input, meta }) => (
             <TextAreaInput

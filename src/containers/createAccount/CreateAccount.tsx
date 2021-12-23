@@ -20,6 +20,7 @@ import AccountFormIcon from '../../assets/images/info-grey.svg';
 import AccountAdminFormIcon from '../../assets/images/avatar-o.svg';
 import Loader from '../../components/loader/Loader';
 import UserForm, { IUserFormValues } from '../../components/userForm/UserForm';
+import sessionStorageServices from '../../global/sessionStorageServices';
 
 export interface IAccountFormValues {
   account: {
@@ -45,6 +46,7 @@ interface IDispatchProps {
 
 interface IStateProps {
   loading: boolean;
+  countryId: string;
 }
 
 interface IRouteProps extends RouteComponentProps<{ regionId: string; tenantId: string }> {}
@@ -86,7 +88,7 @@ class CreateAccount extends React.PureComponent<Props> {
                   <button
                     type='button'
                     className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
-                    onClick={this.onCancel}
+                    onClick={this.handleNavigation}
                   >
                     Cancel
                   </button>
@@ -121,14 +123,19 @@ class CreateAccount extends React.PureComponent<Props> {
   };
 
   /**
-   * Handler for form cancel
+   * Handler for navigation
    */
-  private onCancel = () => {
-    this.props.history.push(
-      PROTECTED_ROUTES.accountByRegion
-        .replace(':regionId', this.props.match.params.regionId)
-        .replace(':tenantId', this.props.match.params.tenantId)
-    );
+  private handleNavigation = () => {
+    const { countryId } = this.props;
+    let redirectTo: string = '/';
+    if (countryId) {
+      redirectTo = PROTECTED_ROUTES.accountDashboard;
+    } else {
+      redirectTo = PROTECTED_ROUTES.accountByRegion
+        .replace(':regionId', sessionStorageServices.getItem(APPCONSTANTS.FORM_ID))
+        .replace(':tenantId', sessionStorageServices.getItem(APPCONSTANTS.ID))
+    }
+    this.props.history.push(redirectTo);
   };
 
   /**
@@ -160,11 +167,7 @@ class CreateAccount extends React.PureComponent<Props> {
     this.props.createAccountRequest({
       data,
       successCb: () => {
-        this.props.history.push(
-          PROTECTED_ROUTES.accountByRegion
-            .replace(':regionId', this.props.match.params.regionId)
-            .replace(':tenantId', this.props.match.params.tenantId)
-        );
+        this.handleNavigation();
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_CREATION_SUCCESS);
       },
       failureCb: (e) => {
@@ -179,7 +182,8 @@ class CreateAccount extends React.PureComponent<Props> {
 }
 
 const mapStateToProps = (state: AppState) => ({
-  loading: state.account.loading
+  loading: state.account.loading,
+  countryId: state.user.user.countryId
 });
 
 const mapDispatchToProps = (dispatch: Dispatch) => ({
