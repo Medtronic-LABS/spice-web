@@ -16,9 +16,8 @@ import Loader from '../../components/loader/Loader';
 import UserForm, { IUserFormValues } from '../../components/userForm/UserForm';
 import { createOperatingUnitRequest } from '../../store/operatingUnit/actions';
 import { ICreateOperatingUnitRequest } from '../../store/operatingUnit/types';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
-import ERRORS from '../../constants/error';
 import { IAccountOption } from '../../store/account/types';
 import { roleType } from '../../store/user/types';
 import sessionStorageServices from '../../global/sessionStorageServices';
@@ -166,13 +165,8 @@ class CreateOperatingUnit extends React.Component<Props> {
         this.navigateBack();
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OU_CREATION_SUCCESS);
       },
-      failureCb: (e: Error) => {
-        if (e.message === ERRORS.NETWORK_ERROR.message) {
-          toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-        } else {
-          toastCenter.error(APPCONSTANTS.OOPS, e.message);
-        }
-      }
+      failureCb: (e: Error) =>
+        toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OU_CREATION_FAIL))
     });
   };
 }

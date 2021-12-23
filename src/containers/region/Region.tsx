@@ -5,7 +5,6 @@ import SummaryCard, { ISummaryCardProps } from '../../components/summaryCard/Sum
 import Searchbar from '../../components/searchbar/Searchbar';
 import Loader from '../../components/loader/Loader';
 import Dropdown from '../../components/dropdown/Dropdown';
-import ERRORS from '../../constants/error';
 import APPCONSTANTS from '../../constants/appConstants';
 import { useLoadMorePagination } from '../../hooks/pagination';
 import { fetchRegionsRequest, setRegionDetails } from '../../store/region/actions';
@@ -16,7 +15,7 @@ import {
   getRegionsSelector
 } from '../../store/region/selectors';
 import { appendZeroBefore } from '../../utils/commonUtils';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 
 import styles from './Region.module.scss';
 import { PROTECTED_ROUTES } from '../../constants/route';
@@ -55,11 +54,7 @@ const Region = (): React.ReactElement => {
           isLoadMore: true,
           failureCb: (e) => {
             onFail();
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.REGION_FETCH_ERROR);
-            }
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.REGION_FETCH_ERROR));
           }
         })
       );
@@ -71,13 +66,7 @@ const Region = (): React.ReactElement => {
       fetchRegionsRequest({
         skip: 0,
         limit: APPCONSTANTS.REGIONS_PER_PAGE,
-        failureCb: (e) => {
-          if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-          } else {
-            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.REGION_FETCH_ERROR);
-          }
-        }
+        failureCb: (e) => toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.REGION_FETCH_ERROR))
       })
     );
     if (!timezoneList?.length) {
@@ -96,13 +85,8 @@ const Region = (): React.ReactElement => {
           limit: APPCONSTANTS.REGIONS_PER_PAGE,
           search,
           successCb: () => resetPage(),
-          failureCb: (e) => {
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.REGION_FETCH_ERROR);
-            }
-          }
+          failureCb: (e) =>
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.REGION_FETCH_ERROR))
         })
       );
     },

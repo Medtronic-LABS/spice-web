@@ -336,7 +336,7 @@ export interface IRemoveDeactivatedAccountList {
 export interface IDeactivateReqPayload {
   data: IAccountDeactivate;
   successCb: () => void;
-  failureCb: () => void;
+  failureCb: (e: Error) => void;
 }
 export interface IDeactivateAccountReq {
   type: typeof ACTION_TYPES.DEACTIVATE_ACCOUNT_REQUEST;

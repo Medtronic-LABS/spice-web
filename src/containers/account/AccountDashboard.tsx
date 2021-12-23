@@ -17,8 +17,7 @@ import {
 } from '../../store/account/selectors';
 import { IDashboardAccounts } from '../../store/account/types';
 import { fetchAccountsDashboardList, setAccountDetails } from '../../store/account/actions';
-import ERRORS from '../../constants/error';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { formDataIdSelector, tenantIdSelector } from '../../store/user/selectors';
 
 import styles from './Account.module.scss';
@@ -43,11 +42,7 @@ const AccountDashboard = () => {
           isLoadMore: true,
           failureCb: (e: Error) => {
             onFail();
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_FETCH_ERROR);
-            }
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_FETCH_ERROR));
           }
         })
       );
@@ -59,13 +54,8 @@ const AccountDashboard = () => {
       fetchAccountsDashboardList({
         skip: 0,
         limit: APPCONSTANTS.ACCOUNTS_PER_PAGE,
-        failureCb: (e: Error) => {
-          if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-          } else {
-            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_FETCH_ERROR);
-          }
-        }
+        failureCb: (e: Error) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_FETCH_ERROR))
       })
     );
   }, [dispatch]);
@@ -80,13 +70,8 @@ const AccountDashboard = () => {
           limit: APPCONSTANTS.ACCOUNTS_PER_PAGE,
           search,
           successCb: () => resetPage(),
-          failureCb: (e: Error) => {
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.OOPS, e.message);
-            }
-          }
+          failureCb: (e: Error) =>
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_FETCH_ERROR))
         })
       );
     },

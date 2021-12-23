@@ -2,11 +2,10 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams, useHistory } from 'react-router-dom';
 
-import ERRORS from '../../constants/error';
 import APPCONSTANTS from '../../constants/appConstants';
 import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import Loader from '../../components/loader/Loader';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import ModalForm from '../../components/modal/ModalForm';
@@ -70,7 +69,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
         skip: (listParams.page - 1) * listParams.rowsPerPage,
         limit: listParams.rowsPerPage,
         search: listParams.searchTerm,
-        failureCb: requestFailure
+        failureCb: (e) => requestFailure(e, APPCONSTANTS.SITE_FETCH_ERROR)
       })
     );
   }, [dispatch, tenantId, listParams]);
@@ -101,13 +100,8 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
     });
   };
 
-  const requestFailure = (e: Error, errorMessage?: string) => {
-    if (e.message === ERRORS.NETWORK_ERROR.message) {
-      toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-    } else {
-      toastCenter.error(APPCONSTANTS.ERROR, errorMessage);
-    }
-  };
+  const requestFailure = (e: Error, errorMessage: string) =>
+    toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, errorMessage));
 
   const openEditDialogue = (data: ISiteList) => {
     dispatch(

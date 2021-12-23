@@ -18,8 +18,7 @@ import {
 import { IOperatingUnitSummary } from '../../store/operatingUnit/types';
 import { fetchOUDashboardListRequest, setOperatingUnitDetails } from '../../store/operatingUnit/actions';
 import { formDataIdSelector, tenantIdSelector } from '../../store/user/selectors';
-import ERRORS from '../../constants/error';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 
 import styles from './OperatingUnit.module.scss';
 
@@ -40,11 +39,7 @@ const OperatingUnitDashboard = () => {
           isLoadMore: true,
           failureCb: (e) => {
             onFail();
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.OU_FETCH_ERROR);
-            }
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OU_FETCH_ERROR));
           }
         })
       );
@@ -56,13 +51,7 @@ const OperatingUnitDashboard = () => {
       fetchOUDashboardListRequest({
         skip: 0,
         limit: APPCONSTANTS.OPERATING_UNIT_PER_PAGE,
-        failureCb: (e) => {
-          if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-          } else {
-            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.OU_FETCH_ERROR);
-          }
-        }
+        failureCb: (e) => toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OU_FETCH_ERROR))
       })
     );
   }, [dispatch]);
@@ -77,13 +66,7 @@ const OperatingUnitDashboard = () => {
           limit: APPCONSTANTS.OPERATING_UNIT_PER_PAGE,
           search,
           successCb: () => resetPage(),
-          failureCb: (e) => {
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.OOPS, e.message);
-            }
-          }
+          failureCb: (e) => toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OU_FETCH_ERROR))
         })
       );
     },

@@ -3,6 +3,8 @@ import { toast } from 'react-toastify';
 import WarningIcon from '../assets/images/info-orange.svg';
 import SuccessIcon from '../assets/images/Info-green.svg';
 import InfoIcon from '../assets/images/Info-blue.svg';
+import ERRORS from '../constants/error';
+import { SESSION_TIMEDOUT } from '../store/user/actionTypes';
 
 /**
  * Shows the warning toast
@@ -30,10 +32,11 @@ export const error = async (
       closeButton: true,
       hideProgressBar: true,
       position: toast.POSITION.BOTTOM_RIGHT,
-      autoClose: 30000,
+      autoClose: 10000,
       toastId: preventDuplicate ? toastId : undefined
     });
   }
+  return toastId;
 };
 
 /**
@@ -64,6 +67,20 @@ export const info = (brief: string, body?: string) => {
   });
 };
 
+export const destroyToastById = (toastId: string) => {
+  toast.dismiss(toastId);
+};
+
+export const dismissAllToast = () => {
+  toast.dismiss();
+};
+
+export const getErrorToastArgs = (e: Error, altName: string, altMessage: string) => {
+  const name = e.name === ERRORS.SERVER_ERROR.name ? altName : e.name;
+  const message = e.message === ERRORS.SERVER_ERROR.message ? altMessage : e.message;
+  return [name, message, { animateIfActive: message !== SESSION_TIMEDOUT }] as [string, string, any];
+};
+
 /**
  * Formats the message strings into JSX elements and applies styles
  * @param brief short message
@@ -79,6 +96,6 @@ const messageFormatter = (brief: string, body?: string) => {
   );
 };
 
-const toastCenter = { info, success, error };
+const toastCenter = { info, success, error, destroyToastById, dismissAllToast };
 
 export default toastCenter;

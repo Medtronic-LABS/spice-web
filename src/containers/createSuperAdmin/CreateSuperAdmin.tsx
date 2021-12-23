@@ -12,8 +12,7 @@ import { PROTECTED_ROUTES } from '../../constants/route';
 import InforIcon from '../../assets/images/info-grey.svg';
 import { ICreateSuperAdmin, ISuperAdminFormValues } from '../../store/superAdmin/types';
 import APPCONSTANTS from '../../constants/appConstants';
-import toastCenter from '../../utils/toastCenter';
-import ERRORS from '../../constants/error';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import Loader from '../../components/loader/Loader';
 import { AppState } from '../../store/rootReducer';
 import { createSuperAdmin } from '../../store/superAdmin/actions';
@@ -117,13 +116,8 @@ class CreateSuperAdmin extends React.Component<Props> {
         this.props.history.push(PROTECTED_ROUTES.superAdmin);
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SUPER_ADMIN_CREATE_SUCCESS);
       },
-      failureCb: (e: any) => {
-        if (e.message === ERRORS.NETWORK_ERROR.message) {
-          toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-        } else {
-          toastCenter.error(APPCONSTANTS.ERROR, e.message || APPCONSTANTS.SUPER_ADMIN_CREATE_FAIL);
-        }
-      }
+      failureCb: (e) =>
+        toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.SUPER_ADMIN_CREATE_FAIL))
     });
   };
 }

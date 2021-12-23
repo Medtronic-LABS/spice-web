@@ -16,7 +16,7 @@ import {
   deleteRegionAdmin,
   decactivateRegionReq
 } from '../../store/region/actions';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
 import Loader from '../../components/loader/Loader';
 import {
@@ -37,7 +37,6 @@ import SelectInput from '../../components/formFields/SelectInput';
 import TextAreaInput from '../../components/formFields/TextAreaInput';
 import InfoIcon from '../../assets/images/Info-blue.svg';
 import { PROTECTED_ROUTES } from '../../constants/route';
-import ERRORS from '../../constants/error';
 import UserForm from '../../components/userForm/UserForm';
 
 interface IMatchParams {
@@ -83,7 +82,7 @@ interface IDispatchProps {
   }: {
     data: IDeleteRegionAdminPayload;
     successCb: () => void;
-    failureCb: () => void;
+    failureCb: (e: Error) => void;
   }) => void;
   decactivateRegionReq: (payload: IDeactivateReqPayload) => void;
 }
@@ -292,9 +291,8 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
       tenantId,
       _id: regionId,
       searchParams: search,
-      failureCb: (e) => {
-        toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.REGION_DETAIL_FETCH_ERROR);
-      }
+      failureCb: (e) =>
+        toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.REGION_DETAIL_FETCH_ERROR))
     });
   };
 
@@ -395,22 +393,20 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
           this.handleCancelClick();
           this.getRegionDetail();
         },
-        failureCb: () => {
-          toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_ADMIN_CREATE_FAIL);
-        }
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.REGION_ADMIN_CREATE_FAIL))
       });
     } else {
       values.tenant_id = tenant_id;
       this.props.updateRegionAdmin({
-        data: { ...values, country: _id},
+        data: { ...values, country: _id },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_ADMIN_UPDATE_SUCCESS);
           this.handleCancelClick();
           this.getRegionDetail();
         },
-        failureCb: () => {
-          toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_ADMIN_UPDATE_FAIL);
-        }
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.REGION_ADMIN_UPDATE_FAIL))
       });
     }
   };
@@ -428,13 +424,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_UPDATE_SUCCESS);
         this.handleCancelClick();
       },
-      failureCb: (e) => {
-        if (e.message === ERRORS.NETWORK_ERROR.message) {
-          toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-        } else {
-          toastCenter.error(APPCONSTANTS.OOPS, e?.message || APPCONSTANTS.REGION_UPDATE_FAIL);
-        }
-      }
+      failureCb: (e) => toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.REGION_UPDATE_FAIL))
     });
   };
 
@@ -450,9 +440,8 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_ADMIN_DELETE_SUCCESS);
         this.getRegionDetail();
       },
-      failureCb: () => {
-        toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_ADMIN_DELETE_FAIL);
-      }
+      failureCb: (e) =>
+        toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.REGION_ADMIN_DELETE_FAIL))
     });
   };
 
@@ -471,9 +460,8 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_DEACTIVATE_SUCCESS);
         this.props.history.push(PROTECTED_ROUTES.regionDashboard);
       },
-      failureCb: () => {
-        toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_DEACTIVATE_FAIL);
-      }
+      failureCb: (e) =>
+        toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.REGION_DEACTIVATE_FAIL))
     });
   };
 }

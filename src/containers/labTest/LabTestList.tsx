@@ -10,8 +10,7 @@ import Modal from '../../components/modal/ModalForm';
 import LabTestForm from './LabTestForm';
 import APPCONSTANTS from '../../constants/appConstants';
 import { fetchLabtestsRequest, updateLabtestRequest, deleteLabtestRequest } from '../../store/labTest/actions';
-import ERRORS from '../../constants/error';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { labtestLoadingSelector, labtestsSelector, labtestCountSelector } from '../../store/labTest/selectors';
 import { ILabTest, ILabTestEditFormValue } from '../../store/labTest/types';
 import { genderDropdownMenuItems } from './LabTestForm';
@@ -51,13 +50,8 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
             limit: rowPerPage,
             searchName: searchString
           },
-          failureCb: (e) => {
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.LABTEST_LIST_FETCH_ERROR);
-            }
-          }
+          failureCb: (e) =>
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.LABTEST_LIST_FETCH_ERROR))
         })
       );
     },
@@ -95,13 +89,8 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
           setPage(1);
           fetchDetails(page, rowsPerPage, searchTerm);
         },
-        failureCb: (e) => {
-          if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-          } else {
-            toastCenter.error(APPCONSTANTS.OOPS, e.message);
-          }
-        }
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.LABTEST_DELETE_ERROR))
       })
     );
   };
@@ -138,13 +127,8 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
               .replace(':tenantId', props.match.params.tenantId)
           );
         },
-        failureCb: (e) => {
-          if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-          } else {
-            toastCenter.error(APPCONSTANTS.OOPS, e.message);
-          }
-        }
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.LABTEST_UPDATE_FAIL))
       })
     );
   };

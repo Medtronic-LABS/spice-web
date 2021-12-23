@@ -11,11 +11,10 @@ import {
   fetchAccountsRequest,
   updateAccountDetail
 } from '../../store/account/actions';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
 import { accountsLoadingSelector, getAccountsSelector, accountsCountSelector } from '../../store/account/selectors';
 import Loader from '../../components/loader/Loader';
-import ERRORS from '../../constants/error';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import {
   IAccount,
@@ -64,13 +63,8 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
           limit: rowPerPage,
           isActive: true,
           search: searchString,
-          failureCb: (e) => {
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_FETCH_ERROR);
-            }
-          }
+          failureCb: (e) =>
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_FETCH_ERROR))
         })
       );
     },
@@ -124,9 +118,8 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
           accountToBeEdited.current = accountData;
           setOpenAccountModal(true);
         },
-        failureCb: (e) => {
-          toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_UPDATE_FAIL);
-        }
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_UPDATE_FAIL))
       })
     );
   };
@@ -149,13 +142,8 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
           fetchDetails(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
           handleCancelClick();
         },
-        failureCb: (e) => {
-          if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-          } else {
-            toastCenter.error(APPCONSTANTS.OOPS, e?.message || APPCONSTANTS.ACCOUNT_UPDATE_FAIL);
-          }
-        }
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_UPDATE_FAIL))
       })
     );
   };
@@ -178,9 +166,8 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
               .replace(':tenantId', sessionStorageServices.getItem(APPCONSTANTS.ID))
           );
         },
-        failureCb: () => {
-          toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_DEACTIVATE_FAIL);
-        }
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_DEACTIVATE_FAIL))
       })
     );
   };

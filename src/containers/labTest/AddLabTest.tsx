@@ -13,10 +13,9 @@ import AddLabTestIcon from '../../assets/images/info-grey.svg';
 
 import styles from './AddLabTest.module.scss';
 import APPCONSTANTS from '../../constants/appConstants';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { createLabtestRequest } from '../../store/labTest/actions';
 import { useDispatch } from 'react-redux';
-import ERRORS from '../../constants/error';
 
 interface IMatchParams {
   regionId: string;
@@ -88,13 +87,8 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
               .replace(':tenantId', props.match.params.tenantId)
           );
         },
-        failureCb: (e) => {
-          if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-          } else {
-            toastCenter.error(APPCONSTANTS.OOPS, e.message);
-          }
-        }
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.LABTEST_CREATION_ERROR))
       })
     );
   };

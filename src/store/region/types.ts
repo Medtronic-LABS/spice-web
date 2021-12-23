@@ -223,7 +223,7 @@ export interface IDeleteRegionAdminFail {
 export interface IDeactivateReqPayload {
   data: { tenant_id: string };
   successCb: () => void;
-  failureCb: () => void;
+  failureCb: (e: Error) => void;
 }
 export interface IDeactivateRegionReq {
   type: typeof ACTION_TYPES.DEACTIVATE_REGION_REQUEST;

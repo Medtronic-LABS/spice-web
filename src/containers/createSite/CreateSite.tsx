@@ -5,7 +5,7 @@ import { RouteComponentProps, useHistory } from 'react-router-dom';
 import { Form, FormRenderProps } from 'react-final-form';
 import arrayMutators from 'final-form-arrays';
 
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import FormContainer from '../../components/formContainer/FormContainer';
 import SiteDetailsIcon from '../../assets/images/info-grey.svg';
@@ -95,9 +95,8 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
     onCancel();
   };
 
-  const onCreateFailure = (e: Error) => {
-    toastCenter.error(APPCONSTANTS.ERROR, e.message);
-  };
+  const onCreateFailure = (e: Error) =>
+    toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.SITE_CREATION_ERROR));
 
   /**
    * Handler for form submition action

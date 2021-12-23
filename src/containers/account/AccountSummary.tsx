@@ -13,7 +13,7 @@ import {
   deleteAccountAdmin,
   decactivateAccountReq
 } from '../../store/account/actions';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
 import Loader from '../../components/loader/Loader';
 import {
@@ -31,7 +31,6 @@ import { AppState } from '../../store/rootReducer';
 import { ITimezone } from '../../store/user/types';
 import Modal from '../../components/modal/ModalForm';
 import AccountForm from '../createAccount/AccountForm';
-import ERRORS from '../../constants/error';
 import arrayMutators from 'final-form-arrays';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import Deactivation from '../../components/deactivate/Deactivate';
@@ -81,7 +80,7 @@ interface IDispatchProps {
   }: {
     data: IDeleteAccountAdminPayload;
     successCb: () => void;
-    failureCb: () => void;
+    failureCb: (e: Error) => void;
   }) => void;
   decactivateAccountReq: (payload: IDeactivateReqPayload) => void;
 }
@@ -231,9 +230,8 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
       tenantId,
       _id: accountId,
       searchParams: search,
-      failureCb: (e) => {
-        toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_DETAIL_FETCH_ERROR);
-      }
+      failureCb: (e) =>
+        toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_DETAIL_FETCH_ERROR))
     });
   };
 
@@ -315,13 +313,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_UPDATE_SUCCESS);
         this.handleCancelClick();
       },
-      failureCb: (e) => {
-        if (e.message === ERRORS.NETWORK_ERROR.message) {
-          toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-        } else {
-          toastCenter.error(APPCONSTANTS.OOPS, e?.message || APPCONSTANTS.ACCOUNT_UPDATE_FAIL);
-        }
-      }
+      failureCb: (e) => toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_UPDATE_FAIL))
     });
   };
 
@@ -337,15 +329,6 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
     const admin: any = users[0];
     delete admin.index;
     delete admin.country_code;
-    const toasterCb = (status: string, message: string) => {
-      if (status === APPCONSTANTS.SUCCESS) {
-        toastCenter.success(status, message);
-        this.handleCancelClick();
-        this.getAccountDetail();
-      } else {
-        toastCenter.error(status, message);
-      }
-    };
     if (isAdd) {
       this.props.createAccountAdmin({
         data: {
@@ -356,22 +339,24 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
           country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
         } as IAccountAdmin,
         successCb: () => {
-          toasterCb(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_CREATE_SUCCESS);
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_CREATE_SUCCESS);
+          this.handleCancelClick();
+          this.getAccountDetail();
         },
-        failureCb: () => {
-          toasterCb(APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ADMIN_CREATE_FAIL);
-        }
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ADMIN_CREATE_FAIL))
       });
     } else {
       admin.tenant_id = tenant_id;
       this.props.updateAccountAdmin({
         data: admin as IAccountAdmin,
         successCb: () => {
-          toasterCb(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_SUCCESS);
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_SUCCESS);
+          this.handleCancelClick();
+          this.getAccountDetail();
         },
-        failureCb: () => {
-          toasterCb(APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_FAIL);
-        }
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_FAIL))
       });
     }
   };
@@ -415,9 +400,8 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_SUCCESS);
         this.getAccountDetail();
       },
-      failureCb: () => {
-        toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_FAIL);
-      }
+      failureCb: (e) =>
+        toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_FAIL))
     });
   };
 
@@ -433,7 +417,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
     } else {
       redirectTo = PROTECTED_ROUTES.accountByRegion
         .replace(':regionId', sessionStorageServices.getItem(APPCONSTANTS.FORM_ID))
-        .replace(':tenantId', sessionStorageServices.getItem(APPCONSTANTS.ID))
+        .replace(':tenantId', sessionStorageServices.getItem(APPCONSTANTS.ID));
     }
     this.props.history.push(redirectTo);
   };
@@ -448,9 +432,8 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_DEACTIVATE_SUCCESS);
         this.handleNavigation();
       },
-      failureCb: () => {
-        toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_DEACTIVATE_FAIL);
-      }
+      failureCb: (e) =>
+        toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_DEACTIVATE_FAIL))
     });
   };
 }

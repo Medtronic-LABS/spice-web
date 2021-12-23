@@ -23,9 +23,8 @@ import {
 import { IOperatingUnitAdmin, IOperatingUnitDetail } from '../../store/operatingUnit/types';
 import OperatingUnitForm from '../../components/operatingUnitForm/OperatingUnitForm';
 import UserForm from '../../components/userForm/UserForm';
-import ERRORS from '../../constants/error';
 import APPCONSTANTS from '../../constants/appConstants';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import { countryIdSelector, roleSelector } from '../../store/user/selectors';
 
@@ -74,13 +73,8 @@ const OperatingUnitSummary = () => {
           setShowOuEditModal(false);
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_UPDATE_SUCCESS);
         },
-        failureCb: (e: Error) => {
-          if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-          } else {
-            toastCenter.error(APPCONSTANTS.OOPS, e.message || APPCONSTANTS.OPERATING_UNIT_UPDATE_FAIL);
-          }
-        }
+        failureCb: (e: Error) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_UPDATE_FAIL))
       })
     );
   };
@@ -124,13 +118,8 @@ const OperatingUnitSummary = () => {
           setShowOuAdminModal(false);
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_UPDATE_SUCCESS);
         },
-        failureCb: (e: Error) => {
-          if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-          } else {
-            toastCenter.error(APPCONSTANTS.OOPS, e.message || APPCONSTANTS.OPERATING_UNIT_ADMIN_UPDATE_FAIL);
-          }
-        }
+        failureCb: (e: Error) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_ADMIN_UPDATE_FAIL))
       })
     );
   };
@@ -155,13 +144,8 @@ const OperatingUnitSummary = () => {
           getOperatingUnitDetails(searchTerm);
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_CREATE_SUCCESS);
         },
-        failureCb: (e: Error) => {
-          if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-          } else {
-            toastCenter.error(APPCONSTANTS.OOPS, e.message || APPCONSTANTS.OPERATING_UNIT_ADMIN_CREATE_FAIL);
-          }
-        }
+        failureCb: (e: Error) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_ADMIN_CREATE_FAIL))
       })
     );
   };
@@ -174,13 +158,8 @@ const OperatingUnitSummary = () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_SUCCESS);
           getOperatingUnitDetails(searchTerm);
         },
-        failureCb: (e: Error) => {
-          if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-          } else {
-            toastCenter.error(APPCONSTANTS.OOPS, e.message || APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_FAIL);
-          }
-        }
+        failureCb: (e: Error) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_FAIL))
       })
     );
   };
@@ -194,9 +173,10 @@ const OperatingUnitSummary = () => {
           tenantId,
           _id: ouId,
           searchParams: search,
-          failureCb: (e) => {
-            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_DETAIL_FETCH_ERROR);
-          }
+          failureCb: (e) =>
+            toastCenter.error(
+              ...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_DETAIL_FETCH_ERROR)
+            )
         })
       );
     },

@@ -162,7 +162,7 @@ function* deactivateRegion(action: IDeactivateRegionReq): SagaIterator {
     successCb();
   } catch (e) {
     if (e instanceof Error) {
-      failureCb();
+      failureCb(e);
       yield put(deactivateRegionFail(e));
     }
   }

@@ -7,11 +7,10 @@ import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import { fetchAccountAdminsRequest, deleteAccountAdmin, updateAccountAdmin } from '../../store/account/actions';
 import { fetchUserByIdReq } from '../../store/user/actions';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
 import { accountsLoadingSelector, accountsCountSelector, getAccountAdminSelector } from '../../store/account/selectors';
 import Loader from '../../components/loader/Loader';
-import ERRORS from '../../constants/error';
 import { IDeactivateReqPayload, IAccountAdmin, IAdminEditFormValues } from '../../store/account/types';
 import Modal from '../../components/modal/ModalForm';
 import arrayMutators from 'final-form-arrays';
@@ -58,11 +57,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
             searchName: searchString
           },
           failureCb: (e) => {
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_ADMIN_FETCH_ERROR);
-            }
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_ADMIN_FETCH_ERROR));
           }
         })
       );
@@ -102,9 +97,8 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
           accountAdminToBeEdited.current = payload;
           setOpenEditModal(true);
         },
-        failureCb: () => {
-          toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_FAIL);
-        }
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_FAIL))
       })
     );
   };
@@ -121,9 +115,8 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_SUCCESS);
           fetchList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
         },
-        failureCb: () => {
-          toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_FAIL);
-        }
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_FAIL))
       })
     );
   };
@@ -136,24 +129,16 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
     const admin: any = users[0];
     admin.username = admin.email;
     admin.country = countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
-    const toasterCb = (status: string, message: string) => {
-      if (status === APPCONSTANTS.SUCCESS) {
-        toastCenter.success(status, message);
-        handleCancelClick();
-      } else {
-        toastCenter.error(status, message);
-      }
-    };
     dispatch(
       updateAccountAdmin({
         data: admin as IAccountAdmin,
         successCb: () => {
           fetchList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
-          toasterCb(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_SUCCESS);
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_SUCCESS);
+          handleCancelClick();
         },
-        failureCb: () => {
-          toasterCb(APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_FAIL);
-        }
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_FAIL))
       })
     );
   };

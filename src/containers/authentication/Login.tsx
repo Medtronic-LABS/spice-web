@@ -18,8 +18,7 @@ import APPCONSTANTS from '../../constants/appConstants';
 import styles from './Authentication.module.scss';
 import { PUBLIC_ROUTES } from '../../constants/route';
 import { ILoginRequestPayload } from '../../store/user/types';
-import toastCenter from '../../utils/toastCenter';
-import ERRORS from '../../constants/error';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 
 interface IStateProps {
   loggingIn: boolean;
@@ -60,6 +59,10 @@ class Login extends React.Component<Props, ILoginState> {
     this.state = {
       isShowPassword: false
     };
+  }
+
+  public componentWillUnmount() {
+    toastCenter.dismissAllToast();
   }
 
   public render() {
@@ -156,11 +159,7 @@ class Login extends React.Component<Props, ILoginState> {
       password,
       rememberMe,
       failureCb: (e: Error) => {
-        if (e.message === ERRORS.NETWORK_ERROR.message) {
-          toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-        } else {
-          toastCenter.error(APPCONSTANTS.LOGIN_FAILED, e.message);
-        }
+        toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.LOGIN_FAILED_TITLE, APPCONSTANTS.LOGIN_FAILED_MESSAGE));
       }
     });
   };

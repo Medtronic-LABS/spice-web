@@ -4,11 +4,10 @@ import { useParams } from 'react-router-dom';
 import arrayMutators from 'final-form-arrays';
 
 import Loader from '../../components/loader/Loader';
-import ERRORS from '../../constants/error';
 import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
 import APPCONSTANTS, { ROLE_LABELS } from '../../constants/appConstants';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import ModalForm from '../../components/modal/ModalForm';
 
 import {
@@ -139,13 +138,8 @@ const SiteSummary = (): React.ReactElement => {
     );
   }, [tenantId, siteId, dispatch]);
 
-  const fetchFailure = (e: Error, errorMessage: string) => {
-    if (e.message === ERRORS.NETWORK_ERROR.message) {
-      toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-    } else {
-      toastCenter.error(APPCONSTANTS.OOPS, errorMessage);
-    }
-  };
+  const fetchFailure = (e: Error, errorMessage: string) =>
+    toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, errorMessage));
 
   const handleSearch = (searchString: string) => {
     setListReqParams((prevstate) => {

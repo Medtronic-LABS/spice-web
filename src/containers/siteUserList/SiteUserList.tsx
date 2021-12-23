@@ -4,10 +4,9 @@ import { RouteComponentProps } from 'react-router-dom';
 import arrayMutators from 'final-form-arrays';
 import { FormApi } from 'final-form';
 
-import ERRORS from '../../constants/error';
 import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import Loader from '../../components/loader/Loader';
 import { IEditUserFormValues, ISiteUserList } from '../../store/site/types';
 import { deleteSiteUserRequest, fetchSiteUserListRequest } from '../../store/site/actions';
@@ -52,13 +51,8 @@ const UserList = (props: IMatchProps): React.ReactElement => {
         skip: (listParams.page - 1) * listParams.rowsPerPage,
         limit: listParams.rowsPerPage,
         search: listParams.searchTerm,
-        failureCb: (e) => {
-          if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-          } else {
-            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.SITE_USERS_FETCH_ERROR);
-          }
-        }
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.SITE_USERS_FETCH_ERROR))
       })
     );
   }, [dispatch, listParams, tenantId]);
@@ -102,13 +96,8 @@ const UserList = (props: IMatchProps): React.ReactElement => {
               searchTerm: listParams.searchTerm
             }));
           },
-          failureCb: (e) => {
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.SITE_USER_DELETE_FAIL);
-            }
-          }
+          failureCb: (e) =>
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.SITE_USER_DELETE_FAIL))
         })
       );
     },
@@ -126,9 +115,8 @@ const UserList = (props: IMatchProps): React.ReactElement => {
             siteUserForEdit.current = { users: editData };
             setIsOpenUserModal(true);
           },
-          failureCb: () => {
-            toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.SITE_USER_FETCH_FAIL);
-          }
+          failureCb: (e) =>
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.SITE_USER_FETCH_FAIL))
         })
       );
     },
@@ -172,13 +160,8 @@ const UserList = (props: IMatchProps): React.ReactElement => {
             }));
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_USER_UPDATE_SUCCESS);
           },
-          failureCb: (e) => {
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.ERROR, e.message || APPCONSTANTS.SITE_USER_UPDATE_FAIL);
-            }
-          }
+          failureCb: (e) =>
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.SITE_USER_UPDATE_FAIL))
         })
       );
     },

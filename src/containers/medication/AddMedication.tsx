@@ -10,12 +10,11 @@ import { PROTECTED_ROUTES } from '../../constants/route';
 import MedicationFormIcon from '../../assets/images/info-grey.svg';
 
 import styles from './AddMedication.module.scss';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
 import { AppState } from '../../store/rootReducer';
 import { Dispatch } from 'redux';
 import { connect } from 'react-redux';
-import ERRORS from '../../constants/error';
 import { ICreateMedicationRequestPayload } from '../../store/medication/types';
 import { createMedicationRequest } from '../../store/medication/actions';
 
@@ -105,8 +104,9 @@ class AddMedication extends React.Component<Props> {
           utils.resetFieldState(key);
         }
       });
-    } catch {
+    } catch (e) {
       toastCenter.error(APPCONSTANTS.OOPS, 'Error removing form');
+      console.error(e);
     }
   };
 
@@ -145,13 +145,8 @@ class AddMedication extends React.Component<Props> {
         this.goBackToMedication();
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.MEDICATION_CREATION_SUCCESS);
       },
-      failureCb: (e) => {
-        if (e.message === ERRORS.NETWORK_ERROR.message) {
-          toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-        } else {
-          toastCenter.error(APPCONSTANTS.OOPS, e.message);
-        }
-      }
+      failureCb: (e) =>
+        toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.MEDICATION_CREATION_ERROR))
     });
   };
 }

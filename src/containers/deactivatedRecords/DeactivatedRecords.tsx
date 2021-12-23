@@ -5,8 +5,7 @@ import APPCONSTANTS from '../../constants/appConstants';
 import { accountsCountSelector, accountsLoadingSelector, getAccountsSelector } from '../../store/account/selectors';
 import { useDispatch, useSelector } from 'react-redux';
 import { activateAccountReq, fetchAccountsRequest, removeDeactivatedAccountList } from '../../store/account/actions';
-import ERRORS from '../../constants/error';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { roleSelector, tenantIdSelector } from '../../store/user/selectors';
 import { IAccount } from '../../store/account/types';
 import { formatDate } from '../../utils/validation';
@@ -33,11 +32,7 @@ const DeactivatedRecords = (): React.ReactElement => {
           isActive: false,
           search: searchString,
           failureCb: (e) => {
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.DEACTIVATED_RECORDS_FETCH_ERROR);
-            }
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.DEACTIVATED_RECORDS_FETCH_ERROR));
           }
         })
       );
@@ -70,7 +65,7 @@ const DeactivatedRecords = (): React.ReactElement => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ACTIVATE_SUCCESS);
         },
         failureCb: (e) => {
-          toastCenter.error(APPCONSTANTS.ERROR, e?.message || APPCONSTANTS.ACCOUNT_ACTIVATE_FAIL);
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ACTIVATE_FAIL));
         }
       })
     );

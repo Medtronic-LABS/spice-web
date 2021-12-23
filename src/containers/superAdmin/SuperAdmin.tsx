@@ -8,9 +8,8 @@ import {
   fetchSuperAdminsRequest,
   updateSuperAdmin
 } from '../../store/superAdmin/actions';
-import ERRORS from '../../constants/error';
 import APPCONSTANTS from '../../constants/appConstants';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import {
   superAdminsCountSelector,
   superAdminsLoadingSelector,
@@ -50,13 +49,8 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
           pageNo: pageNo - APPCONSTANTS.INITIAL_PAGE,
           limit,
           search: searchString,
-          failureCb: (e) => {
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.SUPERADMIN_FETCH_ERROR);
-            }
-          }
+          failureCb: (e) =>
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.SUPERADMIN_FETCH_ERROR))
         })
       );
     },
@@ -86,9 +80,8 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
             getSuperAdminList(page, rowsPerPage);
             setPage(page);
           },
-          failureCb: () => {
-            toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.SUPER_ADMIN_DELETE_FAIL);
-          }
+          failureCb: (e) =>
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.SUPER_ADMIN_DELETE_FAIL))
         })
       );
     },
@@ -104,9 +97,8 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
         fetchSuperAdmin({
           id: values._id,
           successCb,
-          failureCb: () => {
-            toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.SUPER_ADMIN_FETCH_FAIL);
-          }
+          failureCb: (e) =>
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.SUPER_ADMIN_FETCH_FAIL))
         })
       );
     },
@@ -158,13 +150,8 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
             setPage(page);
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SUPER_ADMIN_UPDATE_SUCCESS);
           },
-          failureCb: (e) => {
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.ERROR, e.message || APPCONSTANTS.SUPER_ADMIN_UPDATE_FAIL);
-            }
-          }
+          failureCb: (e) =>
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.SUPER_ADMIN_UPDATE_FAIL))
         })
       );
     },

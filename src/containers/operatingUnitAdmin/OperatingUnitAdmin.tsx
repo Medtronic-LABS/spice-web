@@ -5,7 +5,6 @@ import { useParams } from 'react-router-dom';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import APPCONSTANTS from '../../constants/appConstants';
-import ERRORS from '../../constants/error';
 import {
   deleteOperatingUnitAdminReq,
   fetchOperatingUnitAdminRequest,
@@ -17,7 +16,7 @@ import {
   operatingUnitLoadingSelector
 } from '../../store/operatingUnit/selectors';
 import { IOpeatingUnitAdminFormvalue, IOperatingUnitAdmin } from '../../store/operatingUnit/types';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import UserForm from '../../components/userForm/UserForm';
 import arrayMutators from 'final-form-arrays';
 import { fetchUserByIdReq } from '../../store/user/actions';
@@ -47,13 +46,8 @@ const OperatingUnitAdmin = (): React.ReactElement => {
             tenant_id: tenantId,
             searchName: searchString
           },
-          failureCb: (e) => {
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_ADMIN_FETCH_ERROR);
-            }
-          }
+          failureCb: (e) =>
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_ADMIN_FETCH_ERROR))
         })
       );
     },
@@ -90,11 +84,9 @@ const OperatingUnitAdmin = (): React.ReactElement => {
             getOperatingUnitAdminList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
           },
           failureCb: (e) => {
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_FAIL);
-            }
+            toastCenter.error(
+              ...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_FAIL)
+            );
           }
         })
       );
@@ -111,9 +103,8 @@ const OperatingUnitAdmin = (): React.ReactElement => {
             operatingUnitAdminToBeEdited.current = payload;
             setIsOpenAdminModal(true);
           },
-          failureCb: () => {
-            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_ADMIN_UPDATE_FAIL);
-          }
+          failureCb: (e) =>
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_ADMIN_UPDATE_FAIL))
         })
       );
     },
@@ -148,13 +139,10 @@ const OperatingUnitAdmin = (): React.ReactElement => {
             getOperatingUnitAdminList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_UPDATE_SUCCESS);
           },
-          failureCb: (e) => {
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.ERROR, e.message || APPCONSTANTS.OPERATING_UNIT_ADMIN_UPDATE_FAIL);
-            }
-          }
+          failureCb: (e) =>
+            toastCenter.error(
+              ...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.OPERATING_UNIT_ADMIN_UPDATE_FAIL)
+            )
         })
       );
     },

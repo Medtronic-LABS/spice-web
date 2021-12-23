@@ -10,12 +10,11 @@ import { connect } from 'react-redux';
 import AccountForm from './AccountForm';
 import FormContainer from '../../components/formContainer/FormContainer';
 import APPCONSTANTS from '../../constants/appConstants';
-import ERRORS from '../../constants/error';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import { AppState } from '../../store/rootReducer';
 import { createAccountRequest } from '../../store/account/actions';
 import { ICreateAccountRequestPayload } from '../../store/account/types';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import AccountFormIcon from '../../assets/images/info-grey.svg';
 import AccountAdminFormIcon from '../../assets/images/avatar-o.svg';
 import Loader from '../../components/loader/Loader';
@@ -133,7 +132,7 @@ class CreateAccount extends React.PureComponent<Props> {
     } else {
       redirectTo = PROTECTED_ROUTES.accountByRegion
         .replace(':regionId', sessionStorageServices.getItem(APPCONSTANTS.FORM_ID))
-        .replace(':tenantId', sessionStorageServices.getItem(APPCONSTANTS.ID))
+        .replace(':tenantId', sessionStorageServices.getItem(APPCONSTANTS.ID));
     }
     this.props.history.push(redirectTo);
   };
@@ -170,13 +169,8 @@ class CreateAccount extends React.PureComponent<Props> {
         this.handleNavigation();
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_CREATION_SUCCESS);
       },
-      failureCb: (e) => {
-        if (e.message === ERRORS.NETWORK_ERROR.message) {
-          toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-        } else {
-          toastCenter.error(APPCONSTANTS.OOPS, e.message);
-        }
-      }
+      failureCb: (e) =>
+        toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_CREATION_FAIL))
     });
   };
 }

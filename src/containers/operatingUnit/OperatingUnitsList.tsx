@@ -16,8 +16,7 @@ import {
   fetchOperatingUnitListRequest,
   updateOperatingUnitReq
 } from '../../store/operatingUnit/actions';
-import ERRORS from '../../constants/error';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { IOperatingUnitDetail, IOperatingUnitList } from '../../store/operatingUnit/types';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import OperatingUnitForm from '../../components/operatingUnitForm/OperatingUnitForm';
@@ -70,13 +69,8 @@ const OperatingUnitsList = (): React.ReactElement => {
           skip: (pageNo - APPCONSTANTS.INITIAL_PAGE) * rowPerPage,
           limit: rowPerPage,
           search: searchString,
-          failureCb: (e) => {
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_LIST_FETCH_ERROR);
-            }
-          }
+          failureCb: (e) =>
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_LIST_FETCH_ERROR))
         })
       );
     },
@@ -115,9 +109,8 @@ const OperatingUnitsList = (): React.ReactElement => {
             ouToBeEdited.current = payload;
             setShowOuEditModal(true);
           },
-          failureCb: () => {
-            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_UPDATE_FAIL);
-          }
+          failureCb: (e) =>
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_UPDATE_FAIL))
         })
       );
     },
@@ -151,13 +144,8 @@ const OperatingUnitsList = (): React.ReactElement => {
           fetchList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_UPDATE_SUCCESS);
         },
-        failureCb: (e: Error) => {
-          if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-          } else {
-            toastCenter.error(APPCONSTANTS.OOPS, e.message || APPCONSTANTS.OPERATING_UNIT_UPDATE_FAIL);
-          }
-        }
+        failureCb: (e: Error) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_UPDATE_FAIL))
       })
     );
   };

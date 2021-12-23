@@ -33,23 +33,23 @@ export const setupInterceptors = (store: any) => {
             throw new ApiError(ERRORS.UNAUTHORIZED);
           case 401:
             if (response.config.url === '/login') {
-              throw new ApiError(ERRORS.NOT_AUTHENTICATED);
+              throw new ApiError({ name: APPCONSTANTS.LOGIN_FAILED_TITLE, message: response.data.message });
             } else {
               store.dispatch(sessionTimedout(response.data.message || APPCONSTANTS.SESSION_EXPIRED));
               store.dispatch(resetStore());
-              toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.SESSION_EXPIRED, { animateIfActive: false });
-              return response;
+              toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.SESSION_EXPIRED);
+              throw new ApiError({ name: APPCONSTANTS.ERROR, message: APPCONSTANTS.SESSION_EXPIRED });
             }
           case 409:
-            throw new ApiError(response.data);
+            throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS });
           case 406:
-            throw new ApiError(response.data);
+            throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS });
           case 400:
-            throw new ApiError(response.data);
+            throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS });
           case 432:
-            throw new ApiError(response.data);
+            throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS });
           case 408:
-            throw new ApiError(response.data);
+            throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS });
           default:
             throw new ApiError(response);
         }

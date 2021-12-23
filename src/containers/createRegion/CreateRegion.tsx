@@ -10,12 +10,11 @@ import RegionForm from './RegionForm';
 import FormContainer from '../../components/formContainer/FormContainer';
 import { ISelectOption } from '../../components/formFields/SelectInput';
 import APPCONSTANTS from '../../constants/appConstants';
-import ERRORS from '../../constants/error';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import { AppState } from '../../store/rootReducer';
 import { createRegionRequest } from '../../store/region/actions';
 import { ICreateRegionRequestPayload } from '../../store/region/types';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import RegionFormIcon from '../../assets/images/info-grey.svg';
 import RegionAdminFormIcon from '../../assets/images/avatar-o.svg';
 import Loader from '../../components/loader/Loader';
@@ -144,13 +143,8 @@ class CreateRegion extends React.Component<Props> {
         this.props.history.push(PROTECTED_ROUTES.regionDashboard);
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_CREATION_SUCCESS);
       },
-      failureCb: (e) => {
-        if (e.message === ERRORS.NETWORK_ERROR.message) {
-          toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-        } else {
-          toastCenter.error(APPCONSTANTS.OOPS, e.message);
-        }
-      }
+      failureCb: (e) =>
+        toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.REGION_CREATION_ERROR))
     });
   };
 }

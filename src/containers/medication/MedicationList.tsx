@@ -3,9 +3,8 @@ import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import { useDispatch, useSelector } from 'react-redux';
 import { deleteMedication, fetchMedicationListReq, updateMedication } from '../../store/medication/actions';
-import ERRORS from '../../constants/error';
 import APPCONSTANTS from '../../constants/appConstants';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { IMedicationList } from '../../store/medication/types';
 import {
   getMedicationListCountSelector,
@@ -58,13 +57,8 @@ const MedicationList = (): React.ReactElement => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.MEDICATION_DELETE_SUCCESS);
           fetchList(page, rowsPerPage, searchTerm);
         },
-        failureCb: (e) => {
-          if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-          } else {
-            toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.MEDICATION_DELETE_FAIL);
-          }
-        }
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.MEDICATION_DELETE_FAIL))
       })
     );
   };
@@ -112,13 +106,8 @@ const MedicationList = (): React.ReactElement => {
           fetchList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
           handleEditCancelClick();
         },
-        failureCb: (e) => {
-          if (e.message === ERRORS.NETWORK_ERROR.message) {
-            toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-          } else {
-            toastCenter.error(APPCONSTANTS.OOPS, e?.message || APPCONSTANTS.MEDICATION_UPDATE_FAIL);
-          }
-        }
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.MEDICATION_UPDATE_FAIL))
       })
     );
   };
@@ -138,13 +127,8 @@ const MedicationList = (): React.ReactElement => {
             tenantId,
             countryId: regionId
           },
-          failureCb: (e) => {
-            if (e.message === ERRORS.NETWORK_ERROR.message) {
-              toastCenter.error(APPCONSTANTS.NETWORK_ERROR, APPCONSTANTS.CONNECTION_LOST);
-            } else {
-              toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.MEDICATION_FETCH_ERROR);
-            }
-          }
+          failureCb: (e) =>
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.MEDICATION_FETCH_ERROR))
         })
       );
     },
