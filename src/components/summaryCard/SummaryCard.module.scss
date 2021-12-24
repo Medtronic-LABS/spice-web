@@ -6,12 +6,14 @@ $summary-field-border-color: #ebebeb;
 $num-value-color: #3984c4;
 $custom-country-logo-background: #b382f1;
 $arrow-border-color: #178acb;
+$arrow-icon-width: 1.5rem;
 
 // measurements
 $border-color: rgba(2, 31, 69, 0.25);
 $summary-element-hover-background: rgb(248, 248, 248);
 
 .summaryCard {
+  min-height: 3.75rem;
   background-color: $white;
   border-radius: 0.75rem;
   border: 0.3px solid $border-color;
@@ -20,6 +22,9 @@ $summary-element-hover-background: rgb(248, 248, 248);
     &:hover {
       background-color: $summary-element-hover-background;
     }
+  }
+  .titleContainer {
+    max-width: calc(100% - #{$arrow-icon-width} - 1rem);
   }
   .countryLogo {
     width: 2rem;
@@ -36,8 +41,8 @@ $summary-element-hover-background: rgb(248, 248, 248);
   }
   .moveForward {
     cursor: pointer;
-    width: 1.5rem;
-    min-width: 1.5rem;
+    width: $arrow-icon-width;
+    min-width: $arrow-icon-width;
     height: 1.5rem;
     border: 1px solid $arrow-border-color;
     border-radius: 50%;
@@ -71,10 +76,10 @@ $summary-element-hover-background: rgb(248, 248, 248);
     left: 0;
   }
   50% {
-    left: math.div(0.75rem + 1.5rem, 2);
+    left: math.div(0.75rem + $arrow-icon-width, 2);
   }
   51% {
-    left: -(math.div(0.75rem + 1.5rem, 2));
+    left: -(math.div(0.75rem + $arrow-icon-width, 2));
   }
   100% {
     left: 0;
@@ -86,10 +91,10 @@ $summary-element-hover-background: rgb(248, 248, 248);
     left: 0;
   }
   50% {
-    left: -(math.div(0.75rem + 1.5rem, 2));
+    left: -(math.div(0.75rem + $arrow-icon-width, 2));
   }
   51% {
-    left: math.div(0.75rem + 1.5rem, 2);
+    left: math.div(0.75rem + $arrow-icon-width, 2);
   }
   100% {
     left: 0;

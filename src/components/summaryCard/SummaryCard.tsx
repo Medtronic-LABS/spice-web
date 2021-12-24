@@ -69,7 +69,7 @@ const SummaryCard = ({
       `}
     >
       {title && (
-        <div className='d-flex align-items-center align-self-center mw-0 py-dot5'>
+        <div className={`d-flex align-items-center align-self-center mw-0 py-dot5 ${styles.titleContainer}`}>
           {img ? <img src={img} alt='more' className={`me-dot625 rounded-circle ${styles.countryLogo}`} /> : null}
           {!img && !disableImg ? (
             <div

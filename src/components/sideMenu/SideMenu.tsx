@@ -123,13 +123,6 @@ const siteRoutes = [
   { label: 'Group', route: PROTECTED_ROUTES.groupBySite, disabled: true }
 ];
 
-const settingsRoutes = [
-  { label: 'My Profile', route: PROTECTED_ROUTES.profile },
-  { label: 'Super Admin', route: PROTECTED_ROUTES.superAdmin },
-  { label: 'Deactivated Records', route: PROTECTED_ROUTES.deactivatedRecords },
-  { label: 'Legal Terms', route: PROTECTED_ROUTES.legalTerms, disabled: true }
-];
-
 const SideMenu = ({ className }: ISideMenuProps) => {
   const { pathname } = useLocation();
 
@@ -179,11 +172,6 @@ const SideMenu = ({ className }: ISideMenuProps) => {
     return {};
   }, [pathname]);
 
-  const isSettingsRoutes = useMemo(
-    () => Boolean(settingsRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }))),
-    [pathname]
-  );
-
   const [collapsibleMenus, nonCollapsibleMenus] = useMemo(() => {
     const collapsibleItems: ISideMenuItem[] = [];
     const nonCollapsibleItems: ISideMenuItem[] = [];
@@ -205,13 +193,6 @@ const SideMenu = ({ className }: ISideMenuProps) => {
       choosenRoutes = [...siteRoutes];
       pathParams.push([':siteId', siteId], [':tenantId', siteTenantId]);
     }
-    if (isSettingsRoutes) {
-      choosenRoutes = [
-        ...(role === APPCONSTANTS.ROLES.SUPER_ADMIN || role === APPCONSTANTS.ROLES.SUPER_USER
-          ? settingsRoutes
-          : settingsRoutes.filter(({ route }) => route !== PROTECTED_ROUTES.superAdmin))
-      ];
-    }
     choosenRoutes.forEach((menu: ISideMenuItem) => {
       menu = { ...menu };
       pathParams.forEach(([paramName, paramValue]) => {
@@ -224,18 +205,7 @@ const SideMenu = ({ className }: ISideMenuProps) => {
       }
     });
     return [collapsibleItems, nonCollapsibleItems];
-  }, [
-    regionId,
-    regionTenantId,
-    accountId,
-    accountTenantId,
-    siteId,
-    siteTenantId,
-    ouId,
-    ouTenantId,
-    isSettingsRoutes,
-    role
-  ]);
+  }, [regionId, regionTenantId, accountId, accountTenantId, siteId, siteTenantId, ouId, ouTenantId, role]);
 
   return (
     <div className={`${styles.sideMenu} py-dot25 ${className}`}>

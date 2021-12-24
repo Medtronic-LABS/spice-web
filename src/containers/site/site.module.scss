@@ -15,9 +15,7 @@ $no-data-message-border-color: rgba(#b1b3b3, 0.5);
   border: 1px solid $no-data-message-border-color;
 }
 .siteSummaryTitle {
-  @media (max-width: 1130px) and (min-width: 998px) {
-    max-width: 4rem;
-  }
+  width: unset !important;
 }
 
 .detailCard {

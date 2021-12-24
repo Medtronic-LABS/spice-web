@@ -47,12 +47,7 @@ const routesWithSideMenu = [
 
   { route: PROTECTED_ROUTES.medicationByRegion },
 
-  { route: PROTECTED_ROUTES.labTestByRegion },
-
-  { route: PROTECTED_ROUTES.superAdmin },
-  { route: PROTECTED_ROUTES.profile },
-  { route: PROTECTED_ROUTES.legalTerms },
-  { route: PROTECTED_ROUTES.deactivatedRecords }
+  { route: PROTECTED_ROUTES.labTestByRegion }
 ];
 
 const routesWithoutBreadcrumb = [

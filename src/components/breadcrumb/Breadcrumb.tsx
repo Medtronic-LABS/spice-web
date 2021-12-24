@@ -68,9 +68,9 @@ const customBreadcrumbs = [
   { route: PROTECTED_ROUTES.createSiteByOU, label: 'Create Site' },
   { route: PROTECTED_ROUTES.createSuperAdmin, label: 'Create Super Admin' },
   { route: PROTECTED_ROUTES.profile, label: 'Settings' },
-  { route: PROTECTED_ROUTES.superAdmin, label: 'Settings' },
-  { route: PROTECTED_ROUTES.deactivatedRecords, label: 'Settings' },
-  { route: PROTECTED_ROUTES.legalTerms, label: 'Settings' }
+  { route: PROTECTED_ROUTES.superAdmin, label: 'Super Admins' },
+  { route: PROTECTED_ROUTES.deactivatedRecords, label: 'Deactivated Records' },
+  { route: PROTECTED_ROUTES.legalTerms, label: 'Legal Terms' }
 ];
 
 /**
