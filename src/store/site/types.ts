@@ -283,7 +283,7 @@ export interface ICreateSiteRequestPayload {
   users: ISiteUserCreatePayload[];
 }
 
-export interface ISiteUpdateReqPayload extends Omit<ICreateSiteRequestPayload, 'users'> {
+export interface ISiteUpdateReqPayload extends Omit<ICreateSiteRequestPayload, 'users' | 'parent_organization_id'> {
   _id: string;
   users?: any[];
 }

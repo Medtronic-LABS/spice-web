@@ -190,7 +190,7 @@ export interface ICreateOperatingUnitFailure {
 
 export interface IUpdateOperatingUnitRequest {
   type: typeof ACTION_TYPES.UPDATE_OPERATING_UNIT_REQUEST;
-  payload: Omit<IOperatingUnitFormData, 'users'>;
+  payload: Omit<IOperatingUnitFormData, 'users' | 'parent_organization_id'>;
   isSuccessPayloadNeeded?: boolean;
   successCb?: () => void;
   failureCb?: (e: Error) => void;

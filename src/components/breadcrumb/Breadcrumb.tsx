@@ -12,19 +12,22 @@ import { siteSelector } from '../../store/site/selectors';
 import { roleSelector } from '../../store/user/selectors';
 import { clearAccountDetails } from '../../store/account/actions';
 import { clearOperatingUnitDetail } from '../../store/operatingUnit/actions';
+import APPCONSTANTS from '../../constants/appConstants';
 
 import styles from './Breadcrumb.module.scss';
 
 interface ISection {
   route: string;
   label: string;
+  appendParent?: boolean;
 }
 
 const ouRoutes = [
   PROTECTED_ROUTES.ouSummary,
   PROTECTED_ROUTES.siteByOu,
   PROTECTED_ROUTES.userByOu,
-  PROTECTED_ROUTES.groupByOu
+  PROTECTED_ROUTES.groupByOu,
+  PROTECTED_ROUTES.createSiteByOU
 ];
 
 const accountRoutes = [
@@ -33,7 +36,9 @@ const accountRoutes = [
   PROTECTED_ROUTES.ouAdminByAccount,
   PROTECTED_ROUTES.siteByAccount,
   PROTECTED_ROUTES.userByAccount,
-  PROTECTED_ROUTES.groupByAccount
+  PROTECTED_ROUTES.groupByAccount,
+  PROTECTED_ROUTES.createOuByAccount,
+  PROTECTED_ROUTES.createSiteByAccount
 ];
 
 const regionRoutes = [
@@ -44,7 +49,14 @@ const regionRoutes = [
   PROTECTED_ROUTES.ouAdminByRegion,
   PROTECTED_ROUTES.siteByRegion,
   PROTECTED_ROUTES.userByRegion,
-  PROTECTED_ROUTES.groupByRegion
+  PROTECTED_ROUTES.groupByRegion,
+  PROTECTED_ROUTES.createAccountByRegion,
+  PROTECTED_ROUTES.createOuByRegion,
+  PROTECTED_ROUTES.createSiteByRegion,
+  PROTECTED_ROUTES.createMedication,
+  PROTECTED_ROUTES.createLabTest,
+  PROTECTED_ROUTES.medicationByRegion,
+  PROTECTED_ROUTES.labTestByRegion
 ];
 
 const siteRoutes = [PROTECTED_ROUTES.siteSummary, PROTECTED_ROUTES.siteByRegion, PROTECTED_ROUTES.groupBySite];
@@ -57,15 +69,15 @@ const dashboardRoutes = [
 ];
 
 const customBreadcrumbs = [
-  { route: PROTECTED_ROUTES.createMedication, label: 'Add Medication' },
-  { route: PROTECTED_ROUTES.createLabTest, label: 'Add Lab Test' },
-  { route: PROTECTED_ROUTES.createRegion, label: 'Create Region' },
-  { route: PROTECTED_ROUTES.createAccountByRegion, label: 'Create Account' },
-  { route: PROTECTED_ROUTES.createOuByRegion, label: 'Create Operating unit' },
-  { route: PROTECTED_ROUTES.createOuByAccount, label: 'Create Operating unit' },
-  { route: PROTECTED_ROUTES.createSiteByRegion, label: 'Create Site' },
-  { route: PROTECTED_ROUTES.createSiteByAccount, label: 'Create Site' },
-  { route: PROTECTED_ROUTES.createSiteByOU, label: 'Create Site' },
+  { route: PROTECTED_ROUTES.createMedication, label: 'Add Medication', appendParent: true },
+  { route: PROTECTED_ROUTES.createLabTest, label: 'Add Lab Test', appendParent: true },
+  { route: PROTECTED_ROUTES.createRegion, label: 'Create Region', appendParent: true },
+  { route: PROTECTED_ROUTES.createAccountByRegion, label: 'Create Account', appendParent: true },
+  { route: PROTECTED_ROUTES.createOuByRegion, label: 'Create Operating unit', appendParent: true },
+  { route: PROTECTED_ROUTES.createOuByAccount, label: 'Create Operating unit', appendParent: true },
+  { route: PROTECTED_ROUTES.createSiteByRegion, label: 'Create Site', appendParent: true },
+  { route: PROTECTED_ROUTES.createSiteByAccount, label: 'Create Site', appendParent: true },
+  { route: PROTECTED_ROUTES.createSiteByOU, label: 'Create Site', appendParent: true },
   { route: PROTECTED_ROUTES.createSuperAdmin, label: 'Create Super Admin' },
   { route: PROTECTED_ROUTES.profile, label: 'Settings' },
   { route: PROTECTED_ROUTES.superAdmin, label: 'Super Admins' },
@@ -102,16 +114,22 @@ const Breadcrumb = (): React.ReactElement => {
 
   const sections: ISection[] = useMemo(() => {
     const result = [];
-    if (customBreadcrumb) {
+    if (customBreadcrumb && !customBreadcrumb.appendParent) {
       // we have a custom breadcrumb for certain routes
       // this if block executes when current route is one of customBreadcrumb routes
       result.push(customBreadcrumb);
       return result; // function execution ends here
     }
     const showSite = activeRoute.includes(':siteId');
-    const showOu = showSite || activeRoute.includes(':ouId');
-    const showAccount = showOu || activeRoute.includes(':accountId');
-    const showRegion = showAccount || activeRoute.includes(':regionId');
+    const showOu =
+      (role !== APPCONSTANTS.ROLES.OPERATING_UNIT_ADMIN || ouRoutes.includes(activeRoute)) &&
+      (showSite || activeRoute.includes(':ouId'));
+    const showAccount =
+      (role !== APPCONSTANTS.ROLES.ACCOUNT_ADMIN || accountRoutes.includes(activeRoute)) &&
+      (showOu || activeRoute.includes(':accountId'));
+    const showRegion =
+      (role !== APPCONSTANTS.ROLES.REGION_ADMIN || regionRoutes.includes(activeRoute)) &&
+      (showAccount || activeRoute.includes(':regionId'));
     if (region?.name && showRegion) {
       result.push({
         label: region.name,
@@ -140,6 +158,11 @@ const Breadcrumb = (): React.ReactElement => {
         route: PROTECTED_ROUTES.siteSummary.replace(':siteId', site._id).replace(':tenantId', site.tenant_id)
       });
     }
+    if (customBreadcrumb && customBreadcrumb.appendParent) {
+      // we have a custom breadcrumb for certain routes
+      // this if block executes when current route is one of customBreadcrumb routes
+      result.push(customBreadcrumb);
+    }
     if (!result.length) {
       result.push({
         label: 'Home',
@@ -147,7 +170,23 @@ const Breadcrumb = (): React.ReactElement => {
       });
     }
     return result;
-  }, [region, account, operatingUnit, site, activeRoute, customBreadcrumb]);
+  }, [
+    customBreadcrumb,
+    activeRoute,
+    role,
+    region.name,
+    region._id,
+    region.tenant_id,
+    account.name,
+    account._id,
+    account.tenant_id,
+    operatingUnit.name,
+    operatingUnit._id,
+    operatingUnit.tenant_id,
+    site?.name,
+    site?._id,
+    site?.tenant_id
+  ]);
 
   const prevPathname = useRef(pathname);
   // Clearing the region/account/ou/site data in reducer, to prevent showing wrong data in breadcrumb
@@ -218,6 +257,7 @@ const Breadcrumb = (): React.ReactElement => {
               to={route}
               activeClassName={`fs-1dot5 fw-bold no-pointer-events ${styles.active}`}
               className={`align-baseline ${styles.breadcrumbLink}`}
+              isActive={() => i === sections.length - 1}
             >
               {label}
             </NavLink>

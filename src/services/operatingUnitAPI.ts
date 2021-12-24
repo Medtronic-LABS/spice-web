@@ -56,7 +56,7 @@ export const createOperatingUnit = (data: IOperatingUnitFormData) => {
   });
 };
 
-export const updateOperatingUnit = (data: Omit<IOperatingUnitFormData, 'users'>) => {
+export const updateOperatingUnit = (data: Omit<IOperatingUnitFormData, 'users' | 'parent_organization_id'>) => {
   const bodyFormData = new FormData();
   bodyFormData.append('data', JSON.stringify(data));
   return axios({

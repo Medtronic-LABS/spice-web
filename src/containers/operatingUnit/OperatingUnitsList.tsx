@@ -134,7 +134,6 @@ const OperatingUnitsList = (): React.ReactElement => {
           account: account?._id,
           contact_manager_name,
           contact_phone_number,
-          parent_organization_id: tenant_id,
           _id,
           tenant_id
         },

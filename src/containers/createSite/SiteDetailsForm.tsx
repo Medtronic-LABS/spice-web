@@ -158,12 +158,20 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
    * It gets the city from API and list the options
    * @param searchStr it denotes the search text
    */
-  const loadCities = async (searchStr: string) => {
+  const loadCities = (searchStr: string) => {
     if (searchStr) {
       try {
-        const city: { data: ISelectOption[] } = await new Promise(async (resolve, reject) => {
-          const response = await listCities(searchStr);
-          resolve(response);
+        const city: any = new Promise(async (resolve, reject) => {
+          try {
+            const response = await listCities(searchStr);
+            resolve(response);
+          } catch (e) {
+            console.error('Unable to fetch cities', e);
+            return [];
+          }
+        }).catch((e) => {
+          console.error('Unable to fetch cities', e);
+          return [];
         });
         cityOptions.current = city.data;
         return city.data;
@@ -182,8 +190,14 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
     if (option) {
       try {
         const promiseResponse: any = await new Promise(async (resolve, reject) => {
-          const response = await getCoordinates(option.value);
-          resolve(response);
+          try {
+            const response = await getCoordinates(option.value);
+            resolve(response);
+          } catch (e) {
+            console.error('Unable to fetch coordinates', e);
+          }
+        }).catch((e) => {
+          console.error('Unable to fetch coordinates', e);
         });
         option.value = promiseResponse.data[0].value;
       } catch (e) {

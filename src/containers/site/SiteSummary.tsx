@@ -226,7 +226,6 @@ const SiteSummary = (): React.ReactElement => {
       ...formatSite(site),
       account: site.account._id,
       operatingunit: site.operatingunit._id,
-      parent_organization_id: site.operatingunit.tenant_id,
       tenant_id: tenantId,
       country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
     } as ISiteUpdateReqPayload;

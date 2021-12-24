@@ -119,7 +119,7 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
           />
         </div>
       )}
-      <div className='col-12'>
+      <div className='col-sm-6 col-12'>
         <Field
           name={`${nestingKey ? `${nestingKey}.` : ''}email`}
           type='text'
