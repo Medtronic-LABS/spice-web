@@ -64,7 +64,9 @@ const ModalForm = React.memo(
               render={({ handleSubmit, form }) => {
                 return (
                   <form onSubmit={handleSubmit}>
-                    <div className='modal-body px-1dot25 py-1dot5'>{render ? render(form) : children}</div>
+                    <div className={`${styles.scroll} modal-body px-1dot25 py-1dot5`}>
+                      {render ? render(form) : children}
+                    </div>
                     <div className={`modal-footer py-dot75 px-1dot25`}>
                       {deactivateLabel ? (
                         <button

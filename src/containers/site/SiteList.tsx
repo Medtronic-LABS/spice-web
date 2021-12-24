@@ -251,6 +251,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
         handleFormSubmit={handleSiteDetailsSubmit}
         initialValues={{ site: editSiteDetailsModal.data }}
         render={editSiteDetailsModalRender}
+        size='modal-lg'
       />
     </>
   );

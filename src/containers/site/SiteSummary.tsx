@@ -437,6 +437,7 @@ const SiteSummary = (): React.ReactElement => {
         handleFormSubmit={handleSiteDetailsSubmit}
         initialValues={{ site: editSiteDetailsModal.data }}
         render={editSiteDetailsModalRender}
+        size='modal-lg'
       />
       <ModalForm
         show={showSiteUserModal}
