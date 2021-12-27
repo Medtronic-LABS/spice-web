@@ -15,7 +15,8 @@ import {
   ISiteUserPayLoad,
   ICreateSiteFormValues,
   ISiteUpdateReqPayload,
-  ISiteFormValues
+  ISiteFormValues,
+  ISiteUserFormValues
 } from '../../store/site/types';
 import {
   fetchSiteSummaryRequest,
@@ -79,7 +80,7 @@ const SiteSummary = (): React.ReactElement => {
   });
   const [showSiteUserModal, setSiteUserModal] = useState(false);
   const [isSiteUserEdit, setIsSiteUserEdit] = useState(false);
-  const siteUserForEdit = useRef<{ users: ISiteUser[] }>({ users: [] });
+  const siteUserForEdit = useRef<{ users: ISiteUserFormValues[] }>({ users: [] });
 
   const lableData = useMemo(
     () => [
@@ -256,9 +257,10 @@ const SiteSummary = (): React.ReactElement => {
   };
 
   const handleEditSiteUserClick = useCallback(
-    (user: ISiteUser) => {
+    (user: ISiteUserFormValues) => {
       setIsSiteUserEdit(true);
       const [roleObj] = APPCONSTANTS.SITE_ROLES.filter((data) => user.role_name === data.value);
+      user.country = { country_code: user.country_code || '' };
       siteUserForEdit.current = { users: [{ ...user, role_name: roleObj }] };
       setSiteUserModal(true);
     },
@@ -344,8 +346,18 @@ const SiteSummary = (): React.ReactElement => {
       timezone: user.timezone._id,
       role_name: user.role_name.value,
       company_name: '',
+      country_code: user.country.country_code,
       country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
     };
+  };
+
+  /**
+   * Formats the phone number with country code
+   * @param user
+   * @returns
+   */
+  const formatPhone = (user: ISiteUser) => {
+    return `${user.country_code && `+ ${user.country_code}`} ${user.phone_number}`;
   };
 
   const formatName = (user: ISiteUser) => {
@@ -412,7 +424,8 @@ const SiteSummary = (): React.ReactElement => {
                 id: 4,
                 name: 'phone_number',
                 label: 'Contact Number',
-                width: '140px'
+                width: '140px',
+                cellFormatter: formatPhone
               }
             ]}
             isEdit={true}

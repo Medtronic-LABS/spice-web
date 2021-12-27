@@ -319,8 +319,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
    * @returns
    */
   private formatPhone = (user: IRegionAdmin) => {
-    const { detail } = this.props;
-    return `+${detail.country_code} ${user.phone_number}`;
+    return `+${user.country_code} ${user.phone_number}`;
   };
 
   /**
@@ -334,6 +333,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
         initialEditValue={this.state.adminInitialValues}
         disableOptions={true}
         isEdit={!this.state.isAdd}
+        isDropdownDisable={true}
       />
     );
   };

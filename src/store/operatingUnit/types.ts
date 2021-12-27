@@ -81,6 +81,7 @@ export interface IOpeatingUnitAdminFormvalue {
   gender: string;
   tenant_id?: string;
   country?: string;
+  country_code: string;
 }
 
 export type IOuAdminApiData = Omit<IOpeatingUnitAdminFormvalue, 'timezone'> & { timezone: string };

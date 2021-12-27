@@ -276,8 +276,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    * @returns
    */
   private formatPhone = (user: IAccountAdmin) => {
-    const { country_code = '' } = (typeof user.country === 'string' ? user : user.country) || {};
-    return `${country_code && `+ ${country_code}`} ${user.phone_number}`;
+    return `${user.country_code && `+ ${user.country_code}`} ${user.phone_number}`;
   };
 
   /**
@@ -285,6 +284,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    * @param values
    */
   private openEditModal = (values: IAccountAdmin) => {
+    values.country = { country_code: values.country_code };
     this.setState({ isOpenAdminModal: true, adminInitialValues: values, isAdd: false });
   };
 
@@ -328,7 +328,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
     const { tenant_id } = this.props.account;
     const admin: any = users[0];
     delete admin.index;
-    delete admin.country_code;
+    admin.country_code = admin.country.country_code;
     if (isAdd) {
       this.props.createAccountAdmin({
         data: {

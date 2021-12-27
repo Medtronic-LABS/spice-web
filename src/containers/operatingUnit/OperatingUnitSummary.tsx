@@ -29,6 +29,21 @@ import sessionStorageServices from '../../global/sessionStorageServices';
 import { countryIdSelector, roleSelector } from '../../store/user/selectors';
 
 import styles from './OperatingUnit.module.scss';
+import { ITimezone } from '../../store/user/types';
+
+export interface IAdminEditFormValues {
+  _id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone_number: string;
+  username: string;
+  gender: string;
+  country_code: string;
+  timezone: ITimezone;
+  country: { country_code: string };
+  tenant_id?: string;
+}
 
 const OperatingUnitSummary = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -81,9 +96,10 @@ const OperatingUnitSummary = () => {
   // Ou Admin Form
   const [showOuAdminModal, setShowOuAdminModal] = useState(false);
   const [isOuAdminEdit, setIsOuAdminEdit] = useState(false);
-  const ouAdminForEdit = useRef<{ users: IOperatingUnitAdmin[] }>({ users: [] });
+  const ouAdminForEdit = useRef<{ users: IAdminEditFormValues[] }>({ users: [] });
   const handleEditOuAdminClick = useCallback(
-    (ouAdmin: IOperatingUnitAdmin) => {
+    (ouAdmin: IAdminEditFormValues) => {
+      ouAdmin.country = { country_code: ouAdmin.country_code };
       setIsOuAdminEdit(true);
       ouAdminForEdit.current = { users: [ouAdmin] };
       setShowOuAdminModal(true);
@@ -95,9 +111,8 @@ const OperatingUnitSummary = () => {
     ouAdminForEdit.current = { users: [] };
     setShowOuAdminModal(true);
   }, [ouAdminForEdit]);
-  const handleOuAdminEdit = ({
-    users: [{ first_name, last_name, phone_number, timezone, gender, email, tenant_id, _id }]
-  }: typeof ouAdminForEdit.current) => {
+  const handleOuAdminEdit = ({ users }: { users: IAdminEditFormValues[] }) => {
+    const { first_name, last_name, timezone, gender, email, phone_number, tenant_id, _id, country } = users[0];
     dispatch(
       updateOperatingUnitAdminReq({
         payload: {
@@ -110,6 +125,7 @@ const OperatingUnitSummary = () => {
           phone_number,
           tenant_id,
           _id,
+          country_code: country.country_code,
           country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
         },
         successCb: () => {
@@ -123,7 +139,7 @@ const OperatingUnitSummary = () => {
     );
   };
   const handleOuAdminCreate = ({
-    users: [{ first_name, last_name, phone_number, timezone, gender, email }]
+    users: [{ first_name, last_name, phone_number, timezone, gender, email, country }]
   }: typeof ouAdminForEdit.current) => {
     dispatch(
       createOperatingUnitAdminReq({
@@ -136,6 +152,7 @@ const OperatingUnitSummary = () => {
           username: email,
           phone_number,
           tenant_id: ouDetail.tenant_id,
+          country_code: country.country_code,
           country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
         },
         successCb: () => {

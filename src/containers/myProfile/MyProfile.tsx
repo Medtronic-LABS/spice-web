@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import DetailCard from '../../components/detailCard/DetailCard';
 import UserForm from '../../components/userForm/UserForm';
 import ModalForm from '../../components/modal/ModalForm';
-import { IUserDetail } from '../../store/user/types';
+import { IEditUserDetail } from '../../store/user/types';
 import { tenantIdSelector, userIdSelector } from '../../store/user/selectors';
 import { fetchUserByIdReq, updateUserRequest } from '../../store/user/actions';
 import toastCenter from '../../utils/toastCenter';
@@ -18,7 +18,7 @@ const MyProfile = (): React.ReactElement => {
   const userId = useSelector(userIdSelector);
   const tenantId = useSelector(tenantIdSelector);
   const [showEditModal, setShowEditModal] = useState(false);
-  const [userDetails, setUserDetails] = useState<IUserDetail>();
+  const [userDetails, setUserDetails] = useState<IEditUserDetail>();
   const [loading, setLoading] = useState<boolean>(false);
 
   const fetchUser = useCallback(
@@ -27,6 +27,9 @@ const MyProfile = (): React.ReactElement => {
         fetchUserByIdReq({
           payload: { _id: userId, tenant_id: tenantId as string, is_role_required: true },
           successCb: (payload) => {
+            if (payload?.role_name !== 'REGION_ADMIN') {
+              payload.country = { country_code: payload?.country_code || '' };
+            }
             setUserDetails(payload);
           },
           failureCb: () => {
@@ -47,7 +50,7 @@ const MyProfile = (): React.ReactElement => {
       { label: 'Email ID', value: userDetails?.email, colClassName: 'col-sm-6 col-lg-8' },
       {
         label: 'Mobile Number',
-        value: userDetails?.phone_number,
+        value: `+${userDetails?.country_code} ${userDetails?.phone_number}`,
         colClassName: 'col-sm-6 col-lg-4 col-md-6'
       },
       { label: 'Gender', value: userDetails?.gender },
@@ -64,7 +67,10 @@ const MyProfile = (): React.ReactElement => {
     setShowEditModal(true);
   }, []);
 
-  const handleEdit = ({ users: [user] }: { users: IUserDetail[] }) => {
+  const handleEdit = ({ users: [user] }: { users: IEditUserDetail[] }) => {
+    user.country_code =
+      user.country && Object.keys(user.country).length > 1 ? user.country?.country_code : user.country_code;
+    delete user.country;
     setLoading(true);
     dispatch(
       updateUserRequest({
@@ -94,6 +100,12 @@ const MyProfile = (): React.ReactElement => {
         initialEditValue={userDetails}
         disableOptions={true}
         isEdit={showEditModal}
+        isDropdownDisable={
+          (userDetails?.role_name === APPCONSTANTS.ROLES.REGION_ADMIN ||
+            userDetails?.role_name === APPCONSTANTS.ROLES.SUPER_ADMIN ||
+            userDetails?.role_name === APPCONSTANTS.ROLES.SUPER_USER) &&
+          true
+        }
       />
     ),
     [showEditModal, userDetails]

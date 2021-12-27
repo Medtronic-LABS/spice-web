@@ -27,10 +27,15 @@ export interface IUserDetail {
   is_updated?: boolean;
   company_name?: string;
   role_name?: string | ISelectOption;
+  country_code?: string;
 }
 
 export interface IUpdateUserDetail extends Omit<IUserDetail, 'timezone'> {
   timezone: string;
+}
+
+export interface IEditUserDetail extends IUserDetail {
+  country?: { country_code: string };
 }
 
 export interface IRole {
@@ -52,6 +57,7 @@ export interface IUserState {
   timezoneList: ITimezone[];
   errorMessage: string;
   showLoader: boolean;
+  countryList: ICountryCode[];
 }
 
 export type ILoginSuccessPayload = IUser;
@@ -73,7 +79,14 @@ export interface ITimezone {
   description: string;
 }
 
+export interface ICountryCode {
+  _id: string;
+  country_code: string;
+}
+
 export type IFetchTimezoneListSuccessPayload = ITimezone[];
+
+export type IFetchCountryListSuccessPayload = ICountryCode[];
 
 export interface ILoginRequest {
   type: typeof USER_TYPES.LOGIN_REQUEST;
@@ -238,7 +251,7 @@ export interface IFetchUserByEmailFail {
 export interface IFetchUserByIdRequest {
   type: typeof USER_TYPES.FETCH_USER_BY_ID_REQUEST;
   payload: { tenant_id: string; _id: string; is_role_required?: boolean };
-  successCb?: (payload: IUserDetail) => void;
+  successCb?: (payload: IEditUserDetail) => void;
   failureCb?: (e: Error) => void;
 }
 
@@ -264,6 +277,19 @@ export interface IUpdateUserSuccess {
 
 export interface IUpdateUserFailure {
   type: typeof USER_TYPES.UPDATE_USER_FAILURE;
+}
+
+export interface IFetchCountryListRequest {
+  type: typeof USER_TYPES.FETCH_COUNTRY_LIST_REQUEST;
+}
+
+export interface IFetchCountryListSuccess {
+  type: typeof USER_TYPES.FETCH_COUNTRY_LIST_SUCCESS;
+  payload: IFetchCountryListSuccessPayload;
+}
+
+export interface IFetchCountryListFailure {
+  type: typeof USER_TYPES.FETCH_COUNTRY_LIST_FAILURE;
 }
 
 export type UserActions =
@@ -305,4 +331,7 @@ export type UserActions =
   | IFetchUserByIdFailure
   | IUpdateUserRequest
   | IUpdateUserSuccess
-  | IUpdateUserFailure;
+  | IUpdateUserFailure
+  | IFetchCountryListRequest
+  | IFetchCountryListSuccess
+  | IFetchCountryListFailure;

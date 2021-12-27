@@ -8,17 +8,17 @@ import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import Loader from '../../components/loader/Loader';
-import { IEditUserFormValues, ISiteUserList } from '../../store/site/types';
+import { IEditUserFormValues, ISiteUserFormValues, ISiteUserList } from '../../store/site/types';
 import { deleteSiteUserRequest, fetchSiteUserListRequest } from '../../store/site/actions';
 import { siteListTotalSelector, siteUserListSelector } from '../../store/site/selectors';
 import APPCONSTANTS from '../../constants/appConstants';
 import ModalForm from '../../components/modal/ModalForm';
 import UserForm from '../../components/userForm/UserForm';
-import { ISiteEditUser, ISiteUserPayLoad } from '../../store/site/types';
+import { ISiteUserPayLoad } from '../../store/site/types';
 import { updateSiteUserRequest } from '../../store/site/actions';
 import { siteLoadingSelector } from '../../store/site/selectors';
 import { fetchUserByIdReq } from '../../store/user/actions';
-import { IUpdateUserDetail, IUserDetail } from '../../store/user/types';
+import { IUpdateUserDetail } from '../../store/user/types';
 
 interface IMatchParams {
   regionId: string;
@@ -34,7 +34,7 @@ const UserList = (props: IMatchProps): React.ReactElement => {
     searchTerm: ''
   });
   const [isOpenUserModal, setIsOpenUserModal] = useState(false);
-  const siteUserForEdit = useRef<{ users: ISiteEditUser[] }>({ users: [] });
+  const siteUserForEdit = useRef<ISiteUserFormValues | {}>({});
 
   const dispatch = useDispatch();
 
@@ -109,10 +109,12 @@ const UserList = (props: IMatchProps): React.ReactElement => {
       dispatch(
         fetchUserByIdReq({
           payload: { _id: value._id, tenant_id: value.tenant_id, is_role_required: true },
-          successCb: (user: IUserDetail) => {
-            const [roleObj] = APPCONSTANTS.SITE_ROLES.filter((role) => user.role_name === role.value);
-            const editData = [{ ...user, role_name: roleObj, site_id: value.model_org_id }];
-            siteUserForEdit.current = { users: editData };
+          successCb: (payload) => {
+            payload.country = { country_code: payload.country_code || '' };
+
+            const [roleObj] = APPCONSTANTS.SITE_ROLES.filter((role) => payload.role_name === role.value);
+            const editData = { ...payload, role_name: roleObj, site_id: value.model_org_id };
+            siteUserForEdit.current = editData;
             setIsOpenUserModal(true);
           },
           failureCb: (e) =>
@@ -174,6 +176,7 @@ const UserList = (props: IMatchProps): React.ReactElement => {
       username: user.email,
       timezone: user.timezone._id,
       role_name: user.role_name.value,
+      country_code: user.country.country_code,
       is_updated: true,
       company_name: ''
     };
@@ -185,7 +188,7 @@ const UserList = (props: IMatchProps): React.ReactElement => {
     return (
       <UserForm
         form={form as FormApi<any>}
-        initialEditValue={siteUserForEdit.current.users[0]}
+        initialEditValue={siteUserForEdit.current}
         disableOptions={true}
         isEdit={true}
         isShowRole={true}
@@ -245,7 +248,7 @@ const UserList = (props: IMatchProps): React.ReactElement => {
           submitText='Submit'
           handleCancel={handleCancelClick}
           handleFormSubmit={handleEditSubmit}
-          initialValues={siteUserForEdit.current}
+          initialValues={{ users: siteUserForEdit.current }}
           render={siteUserFormRederer}
           mutators={{ ...arrayMutators }}
         />

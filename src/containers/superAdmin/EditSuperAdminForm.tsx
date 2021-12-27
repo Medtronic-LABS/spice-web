@@ -7,6 +7,7 @@ import { ITimezone } from '../../store/user/types';
 import {
   composeValidators,
   convertToCaptilize,
+  convertToNumber,
   normalizePhone,
   required,
   validateEmail,
@@ -90,6 +91,22 @@ const EditSuperAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => 
           )}
         />
       </div> */}
+      <div className='col-sm-6 col-12'>
+        <Field
+          name='country_code'
+          type='text'
+          validate={required}
+          parse={convertToNumber}
+          render={({ input, meta }) => (
+            <TextInput
+              {...input}
+              label='Country Code'
+              errorLabel='country code'
+              error={(meta.touched && meta.error) || undefined}
+            />
+          )}
+        />
+      </div>
       <div className='col-sm-6 col-12'>
         <Field
           name='phone_number'

@@ -212,11 +212,15 @@ export interface ISiteUser {
   company_name?: string;
   role_name?: string | ISelectOption;
   country?: string;
+  country_code?: string;
 }
 
 export interface ISiteEditUser extends Omit<ISiteUser, 'timezone'> {
   site_id: string;
   timezone: ITimezone;
+}
+export interface ISiteUserFormValues extends Omit<ISiteUser, 'country'> {
+  country: { country_code: string } | string;
 }
 
 export interface IOptionsResponse {

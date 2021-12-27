@@ -12,14 +12,15 @@ import {
   validateName,
   validateLastName,
   normalizePhone,
-  validateMobile
+  validateMobile,
+  convertToNumber
 } from '../../utils/validation';
 import BinIcon from '../../assets/images/bin.svg';
 import ResetIcon from '../../assets/images/reset.svg';
 import Radio from '../formFields/Radio';
 import SelectInput from '../formFields/SelectInput';
-import { fetchTimezoneListRequest } from '../../store/user/actions';
-import { timezoneListSelector, loadingSelector } from '../../store/user/selectors';
+import { fetchTimezoneListRequest, fetchCountryListRequest } from '../../store/user/actions';
+import { timezoneListSelector, loadingSelector, countryListSelector } from '../../store/user/selectors';
 import APPCONSTANTS from '../../constants/appConstants';
 import PlusIcon from '../../assets/images/plus_blue.svg';
 import { IAdminsFormValues } from '../../typings/global';
@@ -33,6 +34,7 @@ export interface IUserFormValues {
   phone_number: string;
   timezone: { _id: string; description: string };
   gender: string;
+  country: { country_code: string };
 }
 
 interface IUserFormProps {
@@ -41,6 +43,7 @@ interface IUserFormProps {
   disableOptions?: boolean;
   isEdit?: boolean;
   isShowRole?: boolean;
+  isDropdownDisable?: boolean;
 }
 
 /**
@@ -53,7 +56,8 @@ const UserForm = ({
   initialEditValue,
   disableOptions = false,
   isEdit,
-  isShowRole = false
+  isShowRole = false,
+  isDropdownDisable = false
 }: IUserFormProps): React.ReactElement => {
   const formName = 'users';
   const dispatch = useDispatch();
@@ -86,9 +90,14 @@ const UserForm = ({
 
   const timezoneList = useSelector(timezoneListSelector);
   const isTmezoneListLoading = useSelector(loadingSelector);
+  const countryList = useSelector(countryListSelector);
+  const isCountryListLoading = useSelector(loadingSelector);
   useEffect(() => {
     if (!timezoneList.length) {
       dispatch(fetchTimezoneListRequest());
+    }
+    if (!countryList.length) {
+      dispatch(fetchCountryListRequest());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -155,6 +164,44 @@ const UserForm = ({
                       )}
                     />
                   </div>
+                  {isDropdownDisable ? (
+                    <div className='col-sm-6 col-12'>
+                      <Field
+                        name={`${name}.country_code`}
+                        type='text'
+                        validate={required}
+                        parse={convertToNumber}
+                        render={({ input, meta }) => (
+                          <TextInput
+                            {...input}
+                            label='Country Code'
+                            errorLabel='country code'
+                            error={(meta.touched && meta.error) || undefined}
+                          />
+                        )}
+                      />
+                    </div>
+                  ) : (
+                    <div className='col-sm-6 col-12'>
+                      <Field
+                        name={`${name}.country`}
+                        type='text'
+                        validate={required}
+                        render={({ input, meta }) => (
+                          <SelectInput
+                            {...(input as any)}
+                            label='Country Code'
+                            errorLabel='country code'
+                            labelKey='country_code'
+                            valueKey='country_code'
+                            options={countryList}
+                            loadingOptions={isCountryListLoading}
+                            error={(meta.touched && meta.error) || undefined}
+                          />
+                        )}
+                      />
+                    </div>
+                  )}
                   <div className='col-sm-6 col-12'>
                     <Field
                       name={`${name}.phone_number`}

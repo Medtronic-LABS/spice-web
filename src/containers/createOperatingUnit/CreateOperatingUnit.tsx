@@ -154,7 +154,8 @@ class CreateOperatingUnit extends React.Component<Props> {
           timezone: user.timezone?._id,
           username: user.email,
           tenant_id: (accountId ? tenantId : account?.tenant_id) as string,
-          country:  countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+          country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
+          country_code: user.country.country_code
         })),
         country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
         account: account?._id || accountId,

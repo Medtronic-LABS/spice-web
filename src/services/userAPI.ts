@@ -120,3 +120,9 @@ export const updateUser = (payload: IUserDetail) =>
     url: 'user/update',
     data: payload
   });
+
+export const fetchCountryList = () =>
+  axios({
+    method: 'GET',
+    url: '/forms/country?$limit=null&is_tenant_not_required=true'
+  });

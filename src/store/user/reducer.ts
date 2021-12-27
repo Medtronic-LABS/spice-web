@@ -30,7 +30,8 @@ const initialStateGetter: () => IUserState = () => ({
   email: '',
   timezoneList: [],
   errorMessage: '',
-  showLoader: false
+  showLoader: false,
+  countryList: []
 });
 
 const userReducer = (state = initialStateGetter(), action: UserActions): IUserState => {
@@ -77,6 +78,11 @@ const userReducer = (state = initialStateGetter(), action: UserActions): IUserSt
       return {
         ...state,
         timezoneList: action.payload
+      };
+    case USERTYPES.FETCH_COUNTRY_LIST_SUCCESS:
+      return {
+        ...state,
+        countryList: action.payload
       };
     case USERTYPES.FETCH_LOGGED_IN_USER_REQUEST:
       return {
@@ -147,6 +153,8 @@ const userReducer = (state = initialStateGetter(), action: UserActions): IUserSt
     case USERTYPES.FETCH_DEFAULT_ROLE_FAILURE:
     case USERTYPES.FETCH_TIMEZONE_LIST_REQUEST:
     case USERTYPES.FETCH_TIMEZONE_LIST_FAILURE:
+    case USERTYPES.FETCH_COUNTRY_LIST_REQUEST:
+    case USERTYPES.FETCH_COUNTRY_LIST_FAILURE:
       return {
         ...state
       };

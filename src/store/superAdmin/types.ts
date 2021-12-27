@@ -80,6 +80,7 @@ export interface ISuperAdminFormValues {
   country?: string;
   roles: { default: string[] };
   is_super_admin: boolean;
+  country_code: string;
   // is_report_admin: string | boolean;
 }
 

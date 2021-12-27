@@ -94,6 +94,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
       fetchUserByIdReq({
         payload: { _id: values._id, tenant_id: values.tenant_id as string },
         successCb: (payload) => {
+          payload.country = { country_code: payload?.country_code || '' };
           accountAdminToBeEdited.current = payload;
           setOpenEditModal(true);
         },
@@ -128,6 +129,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
   const handleAdminSubmit = ({ users }: { users: IAdminEditFormValues[] }) => {
     const admin: any = users[0];
     admin.username = admin.email;
+    admin.country_code = admin.country.country_code;
     admin.country = countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
     dispatch(
       updateAccountAdmin({
@@ -158,8 +160,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
    * @returns
    */
   const formatPhone = (user: IAccountAdmin) => {
-    const { country_code = '' } = (typeof user.country === 'string' ? user : user.country) || {};
-    return `${country_code && `+${country_code}`} ${user.phone_number}`;
+    return `${user.country_code && `+ ${user.country_code}`} ${user.phone_number}`;
   };
 
   const editModalRender = (form: any) => {

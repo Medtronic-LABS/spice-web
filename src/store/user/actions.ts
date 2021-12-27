@@ -32,7 +32,8 @@ import {
   IFetchUserByEmailFail,
   IUpdateUserRequest,
   IUpdateUserSuccess,
-  IUpdateUserFailure
+  IUpdateUserFailure,
+  IFetchCountryListSuccessPayload
 } from './types';
 
 export const loginRequest = ({
@@ -258,4 +259,17 @@ export const updateUserSuccess = (): IUpdateUserSuccess => ({
 
 export const updateUserFailure = (): IUpdateUserFailure => ({
   type: USER_TYPES.UPDATE_USER_FAILURE
+});
+
+export const fetchCountryListRequest = () => ({
+  type: USER_TYPES.FETCH_COUNTRY_LIST_REQUEST
+});
+
+export const fetchCountryListSuccess = (payload: IFetchCountryListSuccessPayload) => ({
+  type: USER_TYPES.FETCH_COUNTRY_LIST_SUCCESS,
+  payload
+});
+
+export const fetchCountryListFailure = () => ({
+  type: USER_TYPES.FETCH_COUNTRY_LIST_FAILURE
 });

@@ -8,6 +8,7 @@ import TextInput from '../../components/formFields/TextInput';
 import {
   composeValidators,
   convertToCaptilize,
+  convertToNumber,
   normalizePhone,
   required,
   validateLastName,
@@ -134,6 +135,22 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         )}
                       />
                     </div> */}
+                    <div className='col-lg-3 col-12 col-md-6'>
+                      <Field
+                        name={`${name}.country_code`}
+                        type='text'
+                        validate={required}
+                        parse={convertToNumber}
+                        render={({ input, meta }) => (
+                          <TextInput
+                            {...input}
+                            label='Country Code'
+                            errorLabel='country code'
+                            error={(meta.touched && meta.error) || undefined}
+                          />
+                        )}
+                      />
+                    </div>
                     <div className='col-lg-3 col-12 col-md-6'>
                       <Field
                         name={`${name}.phone_number`}

@@ -182,7 +182,8 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
         id: 3,
         name: 'phone_number',
         label: 'Phone Number',
-        width: '150px'
+        width: '150px',
+        cellFormatter: (user: ISuperAdminUser) => `+${user.country_code || ''} ${user.phone_number}`
       }
     ],
     []

@@ -32,6 +32,7 @@ export interface IAddUserFormValues {
   timezone: { _id: string; description: string };
   gender: string;
   role_name: ISelectOption;
+  country: { country_code: string };
 }
 
 interface IMatchParams {
@@ -120,10 +121,13 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
             role_name: user.role_name.value,
             is_added: true,
             company_name: '',
+            country_code: user.country.country_code,
             country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
           } as ISiteUserCreatePayload)
       )
     };
+    console.log('--dddd', data);
+
     dispatch(createSiteRequest({ data, successCb: onCreateSuccess, failureCb: onCreateFailure }));
   };
 

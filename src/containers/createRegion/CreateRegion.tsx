@@ -75,7 +75,7 @@ class CreateRegion extends React.Component<Props> {
                   </div>
                   <div className='col-lg-6 col-12'>
                     <FormContainer label='Region Admin' icon={RegionAdminFormIcon}>
-                      <UserForm form={this.formInstance} />
+                      <UserForm form={this.formInstance} isDropdownDisable={true} />
                     </FormContainer>
                   </div>
                 </div>

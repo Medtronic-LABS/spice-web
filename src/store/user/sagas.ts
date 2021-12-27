@@ -254,6 +254,17 @@ function* updateUser(action: IUpdateUserRequest): SagaIterator {
   }
 }
 
+export function* fetchCountryList() {
+  try {
+    const {
+      data: { data: countryList }
+    } = yield call(userService.fetchCountryList);
+    yield put(userActions.fetchCountryListSuccess(countryList));
+  } catch (e) {
+    yield put(userActions.fetchCountryListFailure());
+  }
+}
+
 /*
   Starts worker saga on latest dispatched `LOGIN_REQUEST` action.
   Allows concurrent increments.
@@ -271,6 +282,7 @@ function* userSaga() {
   yield all([takeLatest(USERTYPES.FETCH_USER_BY_EMAIL, getUserByEmail)]);
   yield all([takeLatest(USERTYPES.FETCH_USER_BY_ID_REQUEST, fetchUserById)]);
   yield all([takeLatest(USERTYPES.UPDATE_USER_REQUEST, updateUser)]);
+  yield all([takeLatest(USERTYPES.FETCH_COUNTRY_LIST_REQUEST, fetchCountryList)]);
 }
 
 export default userSaga;

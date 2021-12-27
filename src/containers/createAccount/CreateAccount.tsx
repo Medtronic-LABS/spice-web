@@ -160,6 +160,7 @@ class CreateAccount extends React.PureComponent<Props> {
         ...user,
         username: user.email,
         timezone: user.timezone._id,
+        country_code: user.country.country_code,
         country: regionId
       }))
     };

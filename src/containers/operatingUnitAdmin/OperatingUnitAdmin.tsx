@@ -100,6 +100,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
         fetchUserByIdReq({
           payload: { _id, tenant_id },
           successCb: (payload) => {
+            payload.country = { country_code: payload?.country_code || '' };
             operatingUnitAdminToBeEdited.current = payload;
             setIsOpenAdminModal(true);
           },
@@ -130,6 +131,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
     ({ users }: { users: IOpeatingUnitAdminFormvalue[] }) => {
       const admin: any = users[0];
       admin.username = admin.email;
+      admin.country_code = admin.country.country_code;
       dispatch(
         updateOperatingUnitAdminReq({
           payload: admin as IOpeatingUnitAdminFormvalue,
@@ -170,7 +172,8 @@ const OperatingUnitAdmin = (): React.ReactElement => {
       {
         id: 4,
         name: 'phone_number',
-        label: 'Phone Number'
+        label: 'Phone Number',
+        cellFormatter: (user: IOperatingUnitAdmin) => `+${user.country_code} ${user.phone_number}`
       }
     ],
     []
