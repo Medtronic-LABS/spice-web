@@ -116,17 +116,17 @@ const APPCONSTANTS = {
   ACTIVATE_ACCOUNT_CONFIRMATION: 'Are you sure want to activate the account?',
   ACTIVATE_ACCOUNT_TITLE: 'Activate Account',
   SITE_TYPE: [
-    { value: 'clinic', label: 'Clinic' },
-    { value: 'pharmacy', label: 'Pharmacy' },
-    { value: 'community', label: 'Community' },
-    { value: 'workplace', label: 'Workplace' },
-    { value: 'other', label: 'Other' }
+    { value: 'CLINIC', label: 'Clinic' },
+    { value: 'PHARMACY', label: 'Pharmacy' },
+    { value: 'COMMUNITY', label: 'Community' },
+    { value: 'WORKPLACE', label: 'Workplace' },
+    { value: 'OTHER', label: 'Other' }
   ],
   ADDRESS_USE: [
-    { value: 'home', label: 'Home' },
-    { value: 'work', label: 'Work' },
-    { value: 'temporary', label: 'Temporary' },
-    { value: 'obsolete', label: 'Obsolete' }
+    { value: 'HOME', label: 'Home' },
+    { value: 'WORK', label: 'Work' },
+    { value: 'TEMPORARY', label: 'Temporary' },
+    { value: 'OBSOLETE', label: 'Obsolete' }
   ],
   SITE_ROLES: [
     { value: 'HEALTH_COACH', label: 'Health Coach' },
@@ -146,22 +146,22 @@ const APPCONSTANTS = {
   OPERATING_UNIT_ADMIN_DELETE_CONFIRMATION: 'Are you sure want to delete the operating unit admin?',
   OPERATING_UNIT_ADMIN_DELETE_TITLE: 'Delete Operating Unit Admin',
   GENDER_OPTIONS: [
-    { value: 'Male', label: 'Male' },
-    { value: 'Female', label: 'Female' },
-    { value: 'Non-Binary', label: 'Non-Binary' }
+    { value: 'MALE', label: 'Male' },
+    { value: 'FEMALE', label: 'Female' },
+    { value: 'NON-BINARY', label: 'Non-Binary' }
   ],
   ADDRESS_TYPE: [
-    { value: 'Postal', label: 'Postal' },
-    { value: 'Physical', label: 'Physical' }
+    { value: 'POSTAL', label: 'Postal' },
+    { value: 'PHYSICAL', label: 'Physical' }
   ],
   REGION_DEACTIVATE_SUCCESS: 'Region deactivated successfully.',
   REGION_DEACTIVATE_FAIL: 'Unable to deactivate the region. Please try after sometime.',
   DEACTIVATE_REASON: [
-    { label: 'Unable to pay', value: 'Unable to pay' },
-    { label: 'Contract expired', value: 'Contract expired' },
-    { label: 'Site closure', value: 'Site closure' },
-    { label: 'Inactive site', value: 'Inactive site' },
-    { label: 'Other', value: 'Other' }
+    { label: 'Unable to pay', value: 'UNABLE TO PAY' },
+    { label: 'Contract expired', value: 'CONTRACT EXPIRED' },
+    { label: 'Site closure', value: 'SITE CLOSURE' },
+    { label: 'Inactive site', value: 'INACTIVE SITE' },
+    { label: 'Other', value: 'OTHER' }
   ],
   SESSION_EXPIRED: 'Session got expired. Please login again.',
   SEARCH_ACCOUNT_ERROR: 'Unable to search the account. Please try after sometime.',

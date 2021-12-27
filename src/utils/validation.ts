@@ -174,6 +174,12 @@ export function normalizePhone(value: any) {
   return onlyNums.slice(0, 10);
 }
 
+export function validateCheckbox(value: Array<number | string>) {
+  if ( (!value?.length) || !value) {
+    return 'Please enter';
+  }
+}
+
 interface IDateOptions {
   month: string;
   format: string;

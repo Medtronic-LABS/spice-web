@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams, useHistory } from 'react-router-dom';
+import arrayMutators from 'final-form-arrays';
 
 import APPCONSTANTS from '../../constants/appConstants';
 import DetailCard from '../../components/detailCard/DetailCard';
@@ -21,7 +22,6 @@ import {
 } from '../../store/site/types';
 import { fetchSiteListRequest, fetchSiteSummaryRequest, updateSiteDetailsRequest } from '../../store/site/actions';
 import SiteDetailsForm from '../createSite/SiteDetailsForm';
-// import { ICreateSiteFormValues } from '../createSite/CreateSite';
 import { FormApi } from 'final-form';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import { formatSite } from '../../utils/commonUtils';
@@ -250,6 +250,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
         handleCancel={closeSiteEditModal}
         handleFormSubmit={handleSiteDetailsSubmit}
         initialValues={{ site: editSiteDetailsModal.data }}
+        mutators={arrayMutators}
         render={editSiteDetailsModalRender}
         size='modal-lg'
       />

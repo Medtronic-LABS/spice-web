@@ -438,6 +438,7 @@ const SiteSummary = (): React.ReactElement => {
         initialValues={{ site: editSiteDetailsModal.data }}
         render={editSiteDetailsModalRender}
         size='modal-lg'
+        mutators={arrayMutators}
       />
       <ModalForm
         show={showSiteUserModal}

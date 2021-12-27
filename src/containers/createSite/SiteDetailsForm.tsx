@@ -3,6 +3,7 @@ import { Field } from 'react-final-form';
 import { useSelector, useDispatch } from 'react-redux';
 import { useEffect, useRef } from 'react';
 import { OnChange } from 'react-final-form-listeners';
+import { FieldArray } from 'react-final-form-arrays';
 
 import TextInput from '../../components/formFields/TextInput';
 import {
@@ -12,7 +13,8 @@ import {
   minLength,
   convertToCaptilize,
   validateMobile,
-  normalizePhone
+  normalizePhone,
+  validateCheckbox
 } from '../../utils/validation';
 import SelectInput, { AsyncSelectInput, ISelectOption } from '../../components/formFields/SelectInput';
 import APPCONSTANTS from '../../constants/appConstants';
@@ -44,7 +46,7 @@ import { fetchAccountDetailReq } from '../../store/account/actions';
 import { fetchOperatingUnitDetail } from '../../store/operatingUnit/actions';
 import { getOperatingUnitDetailSelector, operatingUnitLoadingSelector } from '../../store/operatingUnit/selectors';
 import { roleSelector } from '../../store/user/selectors';
-import Checkbox from '../../components/formFields/Checkbox';
+import CheckboxGroup from '../../components/formFields/CheckboxGroup';
 import { getCoordinates, listCities } from '../../services/siteAPI';
 
 interface IAddUserFormProps {
@@ -158,10 +160,10 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
    * It gets the city from API and list the options
    * @param searchStr it denotes the search text
    */
-  const loadCities = (searchStr: string) => {
+  const loadCities = async (searchStr: string) => {
     if (searchStr) {
       try {
-        const city: any = new Promise(async (resolve, reject) => {
+        const city: any = await new Promise(async (resolve, reject) => {
           try {
             const response = await listCities(searchStr);
             resolve(response);
@@ -332,27 +334,21 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
         />
       </div>
       <div className={`${isEdit ? 'col-sm-4' : 'col-sm-6'} col-12`}>
-        <div className='mb-dot5 input-field-label'>
-          Address Type<span className='input-asterisk'>*</span>
-        </div>
-        <div className='row'>
-          <div className='col-sm-5 col-6'>
-            <Field
-              name='site.address_type'
-              type='checkbox'
-              value='Postal'
-              render={({ input }) => <Checkbox {...input} label='Postal' />}
+        <FieldArray
+          name='site.address_type'
+          type='checkbox'
+          validate={validateCheckbox}
+          render={({ fields, meta }) => (
+            <CheckboxGroup
+              fieldLabel='Address Type'
+              required={true}
+              errorLabel='address type'
+              fields={fields}
+              options={APPCONSTANTS.ADDRESS_TYPE}
+              meta={meta}
             />
-          </div>
-          <div className='col-sm-5 col-6'>
-            <Field
-              name='site.address_type'
-              type='checkbox'
-              value='Physical'
-              render={({ input }) => <Checkbox {...input} label='Physical' />}
-            />
-          </div>
-        </div>
+          )}
+        />
       </div>
       <div className={`${isEdit ? 'col-sm-4' : 'col-sm-6'} col-12`}>
         <Field
