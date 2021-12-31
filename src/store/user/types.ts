@@ -1,5 +1,6 @@
 import { ISelectOption } from '../../components/formFields/SelectInput';
 import APPCONSTANTS from '../../constants/appConstants';
+import ApiError from '../../global/ApiError';
 import * as USER_TYPES from './actionTypes';
 
 export type roleType = typeof APPCONSTANTS.ROLES[keyof typeof APPCONSTANTS.ROLES];
@@ -236,8 +237,9 @@ export interface IFetchDefaultRoleFailure {
 export interface IFetchUserByEmail {
   type: typeof USER_TYPES.FETCH_USER_BY_EMAIL;
   email: string;
+  parentOrgId?: string;
   successCb?: (data: IUser) => void;
-  failureCb?: (error: Error) => void;
+  failureCb?: (error: ApiError) => void;
 }
 
 export interface IFetchUserByEmailSuccess {

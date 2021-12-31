@@ -279,7 +279,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
         </div>
       )}
       {showOuField && (
-        <div className={`${showAccountField ? 'col-sm-4' : ''} ${isEdit ? '' : 'col-sm-6'} col-12`}>
+        <div className={`${showAccountField ? 'col-sm-4' : ''} ${isEdit ? 'col-sm-4' : 'col-sm-6'} col-12`}>
           <Field
             name='site.operatingunit'
             type='text'

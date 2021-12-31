@@ -15,6 +15,10 @@ export interface IAccount {
   contact_phone_number: string;
   contact_manager_name: string;
   updated_at?: string;
+  country?: {
+    tenant_id?: string;
+    _id?: string;
+  };
 }
 export interface IAccountDetail {
   _id: string;

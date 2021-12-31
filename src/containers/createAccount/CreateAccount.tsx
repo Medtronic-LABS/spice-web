@@ -46,6 +46,8 @@ interface IDispatchProps {
 interface IStateProps {
   loading: boolean;
   countryId: string;
+  userTenantId: string;
+  role: string;
 }
 
 interface IRouteProps extends RouteComponentProps<{ regionId: string; tenantId: string }> {}
@@ -57,7 +59,9 @@ type Props = IStateProps & IDispatchProps & IRouteProps;
 class CreateAccount extends React.PureComponent<Props> {
   private formInstance?: FormApi<IAccountFormValues>;
   public render() {
-    const { loading } = this.props;
+    const { loading, userTenantId, role } = this.props;
+    const regionTenantId =
+      APPCONSTANTS.ROLES.REGION_ADMIN === role ? userTenantId : sessionStorageServices.getItem(APPCONSTANTS.ID);
     return (
       <>
         {loading && <Loader />}
@@ -79,7 +83,12 @@ class CreateAccount extends React.PureComponent<Props> {
                   </div>
                   <div className='col-lg-6 col-12'>
                     <FormContainer label='Account Admin' icon={AccountAdminFormIcon}>
-                      <UserForm form={this.formInstance} />
+                      <UserForm
+                        form={this.formInstance}
+                        parentOrgId={regionTenantId}
+                        entityName='account'
+                        enableAutopupulate={true}
+                      />
                     </FormContainer>
                   </div>
                 </div>
@@ -156,13 +165,17 @@ class CreateAccount extends React.PureComponent<Props> {
       tenant_id: tenantId,
       contact_manager_name: account.contact_manager_name,
       contact_phone_number: account.contact_phone_number,
-      users: users.map((user) => ({
-        ...user,
-        username: user.email,
-        timezone: user.timezone._id,
-        country_code: user.country.country_code,
-        country: regionId
-      }))
+      users: users.map((user) => {
+        return {
+          ...user,
+          first_name: user.first_name.trim(),
+          last_name: user.last_name.trim(),
+          username: user.email,
+          timezone: user.timezone._id,
+          country_code: user.country.country_code,
+          country: regionId
+        };
+      })
     };
     this.props.createAccountRequest({
       data,
@@ -178,7 +191,9 @@ class CreateAccount extends React.PureComponent<Props> {
 
 const mapStateToProps = (state: AppState) => ({
   loading: state.account.loading,
-  countryId: state.user.user.countryId
+  countryId: state.user.user.countryId,
+  userTenantId: state.user.user.tenantId,
+  role: state.user.user.role
 });
 
 const mapDispatchToProps = (dispatch: Dispatch) => ({

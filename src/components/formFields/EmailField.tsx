@@ -1,130 +1,174 @@
 import { FormApi } from 'final-form';
-import { useCallback, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Field, FieldRenderProps } from 'react-final-form';
-import { useDispatch } from 'react-redux';
 import APPCONSTANTS from '../../constants/appConstants';
+import ApiError from '../../global/ApiError';
 
-import { fetchUserByEmail } from '../../store/user/actions';
-import { IUser } from '../../store/user/types';
+import { fetchUserByEmail } from '../../services/userAPI';
 import { composeValidators, required, validateEmail } from '../../utils/validation';
 import { IUserFormValues } from '../userForm/UserForm';
 import TextInput from './TextInput';
 
-const EmailField = ({
-  isEdit,
-  name,
-  form,
-  formName,
-  index
-}: {
-  isEdit: boolean | undefined;
-  name: string;
-  form: FormApi<any>;
-  formName: string;
-  index: number;
-}) => {
-  const currentEmail = useRef(
-    (() => {
-      try {
-        return form?.getState().values[formName][index].email;
-      } catch (e) {
-        console.error(e);
-        return '';
-      }
-    })()
-  );
-
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const lastCheckedEmail = useRef<string>(currentEmail.current);
-  const dispatch = useDispatch();
-  const alreadyExistError = APPCONSTANTS.EMAIL_ALREADY_EXISTS_ERR_MSG;
-  const duplicationError = APPCONSTANTS.EMAIL_DUPLICATION_ERR_MSG;
-
-  const validateUser = useCallback(
-    (event: React.FocusEvent<HTMLInputElement>) => {
-      const email = event.target.value;
-      if (email && !validateEmail(email) && lastCheckedEmail.current !== email) {
-        setLoading(true);
-        dispatch(
-          fetchUserByEmail(
-            email,
-            (data: IUser) => {
-              setError('_id' in data ? alreadyExistError : '');
-              setLoading(false);
-              lastCheckedEmail.current = email;
-              form.change?.(event.target.name, email + ' '); // to trigger onchange space added
-              form.change?.(event.target.name, email);
-            },
-            () => {
-              setLoading(false);
-              lastCheckedEmail.current = email;
-              form.change?.(event.target.name, email + ' '); // to trigger onchange space added
-              form.change?.(event.target.name, email);
-            }
-          )
-        );
-      }
+const EmailField = forwardRef(
+  (
+    {
+      isEdit,
+      name,
+      form,
+      formName,
+      index,
+      parentOrgId,
+      tenantId,
+      entityName,
+      enableAutopupulate,
+      onFindExistingUser
+    }: {
+      isEdit: boolean | undefined;
+      name: string;
+      form: FormApi<any>;
+      formName: string;
+      index: number;
+      parentOrgId?: string;
+      tenantId?: string;
+      entityName?: string;
+      enableAutopupulate?: boolean;
+      onFindExistingUser?: (user: any) => void;
     },
-    [dispatch, alreadyExistError, form]
-  );
-
-  const validateDuplication = (value: string) => {
-    try {
-      if (lastCheckedEmail.current !== value) {
-        return '';
-      }
-      let smallestDuplicateIndex: number = -1;
-      const users = form?.getState().values[formName];
-      let count = 0;
-      users.forEach(({ email }: IUserFormValues, i: number) => {
-        if (email.toLowerCase() === value.toLowerCase()) {
-          if (smallestDuplicateIndex < 0) {
-            smallestDuplicateIndex = i;
-          }
-          count++;
+    ref
+  ) => {
+    const [disabled, setDisabled] = useState(false);
+    const currentEmail = useRef(
+      (() => {
+        try {
+          return form?.getState().values[formName][index].email;
+        } catch (e) {
+          console.error(e);
+          return '';
         }
-      });
-      return count > 1 && smallestDuplicateIndex !== index ? duplicationError : '';
-    } catch (e) {
-      console.error(e);
-    }
-  };
+      })()
+    );
 
-  const validateIsEmailExist = () =>
-    error ||
-    (lastCheckedEmail.current.trim() !== currentEmail.current.trim()
-      ? ' ' // blank space is given as error to block submition till the user already exist validation is completed
-      : '');
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+    const lastCheckedEmail = useRef<string>(currentEmail.current);
+    const lastOrgId = useRef<string | undefined>(parentOrgId);
+    const alreadyExistError = APPCONSTANTS.EMAIL_ALREADY_EXISTS_ERR_MSG;
+    const duplicationError = APPCONSTANTS.EMAIL_DUPLICATION_ERR_MSG;
 
-  return (
-    <Field
-      name={`${name}.email`}
-      type='text'
-      parse={(value: string) => value.toLowerCase()}
-      validate={composeValidators(required, validateEmail, validateIsEmailExist, validateDuplication)}
-      render={({ input, meta }: FieldRenderProps<string>) => {
-        return (
-          <TextInput
-            {...input}
-            onBlur={(event) => {
-              input.onBlur(event);
-              validateUser(event);
-            }}
-            onChange={(event) => {
-              currentEmail.current = event.target.value;
-              input.onChange(event);
-            }}
-            showLoader={loading}
-            label='Email ID'
-            errorLabel={alreadyExistError === meta.error ? '' : 'email ID'}
-            disabled={isEdit}
-            error={(meta.touched && (meta.error || '').trim()) || undefined}
-          />
-        );
-      }}
-    />
-  );
-};
+    useImperativeHandle(
+      ref,
+      () => ({
+        resetEmailField: () => {
+          lastCheckedEmail.current = '';
+          setError('');
+          setDisabled(false);
+        }
+      }),
+      [setError, setDisabled]
+    );
+
+    const validateDuplication = useCallback(
+      (value: string) => {
+        try {
+          if (lastCheckedEmail.current !== value) {
+            return '';
+          }
+          let smallestDuplicateIndex: number = -1;
+          const users = form?.getState().values[formName];
+          let count = 0;
+          users.forEach(({ email }: IUserFormValues, i: number) => {
+            if (email.toLowerCase() === value.toLowerCase()) {
+              if (smallestDuplicateIndex < 0) {
+                smallestDuplicateIndex = i;
+              }
+              count++;
+            }
+          });
+          return count > 1 && smallestDuplicateIndex !== index ? duplicationError : '';
+        } catch (e) {
+          console.error(e);
+        }
+      },
+      [form, formName, duplicationError, index]
+    );
+
+    const validateUser = useCallback(
+      async (email: string, checkSameEmailAgain?: boolean) => {
+        try {
+          if (email && !validateEmail(email) && (lastCheckedEmail.current !== email || checkSameEmailAgain)) {
+            setLoading(true);
+            const { data } = await fetchUserByEmail(email, parentOrgId, tenantId, entityName);
+            if (enableAutopupulate && data?.email === email) {
+              onFindExistingUser?.(data);
+              setDisabled(true);
+              setError('');
+            } else if (!enableAutopupulate) {
+              setError('_id' in data ? alreadyExistError : '');
+            } else if (!data?.email) {
+              setError('');
+            }
+            setLoading(false);
+            lastCheckedEmail.current = email;
+            form.change?.(`${name}.email`, email + ' '); // to trigger onchange space added
+            form.change?.(`${name}.email`, email);
+          }
+        } catch (e) {
+          setLoading(false);
+          if (e instanceof ApiError && parentOrgId && (e.statusCode === 406 || e.statusCode === 409)) {
+            setError(alreadyExistError);
+            form.change?.(`${name}.email`, email + ' '); // to trigger onchange space added
+            form.change?.(`${name}.email`, email);
+          }
+          lastCheckedEmail.current = email;
+        }
+      },
+      [alreadyExistError, form, entityName, parentOrgId, tenantId, onFindExistingUser, name, enableAutopupulate]
+    );
+
+    useEffect(() => {
+      if (lastOrgId.current !== parentOrgId) {
+        lastOrgId.current = parentOrgId;
+        validateUser(currentEmail.current, true);
+      }
+    }, [parentOrgId, validateUser]);
+
+    const validateIsEmailExist = useCallback(
+      () =>
+        error ||
+        (lastCheckedEmail.current.trim() !== currentEmail.current.trim()
+          ? ' ' // blank space is given as error to block submition till the user already exist validation is completed
+          : ''),
+      [error]
+    );
+    return (
+      <Field
+        name={`${name}.email`}
+        type='text'
+        parse={(value: string) => value.trim().toLowerCase()}
+        validate={composeValidators(required, validateEmail, validateIsEmailExist, validateDuplication)}
+        render={({ input, meta }: FieldRenderProps<string>) => {
+          return (
+            <TextInput
+              {...input}
+              onBlur={(event) => {
+                input.onBlur(event);
+                validateUser(input.value);
+              }}
+              onChange={(event) => {
+                currentEmail.current = event.target.value;
+                input.onChange(event);
+              }}
+              showLoader={loading}
+              label='Email ID'
+              errorLabel={alreadyExistError === meta.error ? '' : 'email ID'}
+              disabled={isEdit || disabled}
+              error={(meta.touched && (meta.error || '').trim()) || undefined}
+            />
+          );
+        }}
+      />
+    );
+  }
+);
 
 export default EmailField;

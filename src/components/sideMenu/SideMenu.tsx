@@ -90,11 +90,11 @@ const accountRoutes = [
     label: 'Summary & Admin',
     route: PROTECTED_ROUTES.accountSummary
   },
-  {
-    label: 'Manage Workflow',
-    route: PROTECTED_ROUTES.workflowByAccount,
-    disabled: true
-  },
+  // {
+  //   label: 'Manage Workflow',
+  //   route: PROTECTED_ROUTES.workflowByAccount,
+  //   disabled: true
+  // },
   {
     label: 'Operating Unit',
     route: PROTECTED_ROUTES.ouByAccount
@@ -104,8 +104,8 @@ const accountRoutes = [
     route: PROTECTED_ROUTES.ouAdminByAccount
   },
   { label: 'Site', route: PROTECTED_ROUTES.siteByAccount, collapsible: true },
-  { label: 'User', route: PROTECTED_ROUTES.userByAccount, collapsible: true },
-  { label: 'Group', route: PROTECTED_ROUTES.groupByAccount, disabled: true, collapsible: true }
+  { label: 'User', route: PROTECTED_ROUTES.userByAccount, collapsible: true }
+  // { label: 'Group', route: PROTECTED_ROUTES.groupByAccount, disabled: true, collapsible: true }
 ];
 
 const ouRoutes = [
@@ -114,13 +114,13 @@ const ouRoutes = [
     route: PROTECTED_ROUTES.ouSummary
   },
   { label: 'Site', route: PROTECTED_ROUTES.siteByOu },
-  { label: 'User', route: PROTECTED_ROUTES.userByOu },
-  { label: 'Group', route: PROTECTED_ROUTES.groupByOu, disabled: true }
+  { label: 'User', route: PROTECTED_ROUTES.userByOu }
+  // { label: 'Group', route: PROTECTED_ROUTES.groupByOu, disabled: true }
 ];
 
 const siteRoutes = [
-  { label: 'Summary & Admin', route: PROTECTED_ROUTES.siteSummary },
-  { label: 'Group', route: PROTECTED_ROUTES.groupBySite, disabled: true }
+  { label: 'Summary & Admin', route: PROTECTED_ROUTES.siteSummary }
+  // { label: 'Group', route: PROTECTED_ROUTES.groupBySite, disabled: true }
 ];
 
 const SideMenu = ({ className }: ISideMenuProps) => {
@@ -178,11 +178,11 @@ const SideMenu = ({ className }: ISideMenuProps) => {
     let choosenRoutes: ISideMenuItem[] = [];
     const pathParams: Array<[string, string]> = [];
     if (regionId && regionTenantId) {
-      choosenRoutes = [...(role === APPCONSTANTS.ROLES.REGION_ADMIN ? regionRoutes.slice(0, 4) : regionRoutes)];
+      choosenRoutes = [...(role === APPCONSTANTS.ROLES.REGION_ADMIN ? regionRoutes.slice(0, 3) : regionRoutes)];
       pathParams.push([':regionId', regionId], [':tenantId', regionTenantId]);
     }
     if (accountId && accountTenantId) {
-      choosenRoutes = [...(role === APPCONSTANTS.ROLES.ACCOUNT_ADMIN ? accountRoutes.slice(0, 2) : accountRoutes)];
+      choosenRoutes = [...(role === APPCONSTANTS.ROLES.ACCOUNT_ADMIN ? accountRoutes.slice(0, 1) : accountRoutes)];
       pathParams.push([':accountId', accountId], [':tenantId', accountTenantId]);
     }
     if (ouId && ouTenantId) {

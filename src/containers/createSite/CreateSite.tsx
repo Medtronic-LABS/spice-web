@@ -126,7 +126,6 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
           } as ISiteUserCreatePayload)
       )
     };
-    console.log('--dddd', data);
 
     dispatch(createSiteRequest({ data, successCb: onCreateSuccess, failureCb: onCreateFailure }));
   };

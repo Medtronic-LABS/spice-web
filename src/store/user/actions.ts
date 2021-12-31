@@ -201,13 +201,15 @@ export const fetchDefaultRoleFailure = () => ({
   type: USER_TYPES.FETCH_DEFAULT_ROLE_FAILURE
 });
 
-export const fetchUserByEmail = (
-  email: string,
-  successCb?: (data: IUser) => void,
-  failureCb?: (error: Error) => void
-): IFetchUserByEmail => ({
+export const fetchUserByEmail = ({
+  email,
+  parentOrgId,
+  successCb,
+  failureCb
+}: Omit<IFetchUserByEmail, 'type'>): IFetchUserByEmail => ({
   type: USER_TYPES.FETCH_USER_BY_EMAIL,
   email,
+  parentOrgId,
   successCb,
   failureCb
 });

@@ -71,7 +71,8 @@ function* fetchOperatingUnitDetail(action: IFetchOperatingUnitDetailReq): SagaIt
             },
             account: {
               _id: operatingUnitDetail.account?._id || operatingUnitDetail.account,
-              name: operatingUnitDetail.account?.name
+              name: operatingUnitDetail.account?.name,
+              tenant_id: operatingUnitDetail.account?.tenant_id
             }
           },
           operatingUnitAdmins

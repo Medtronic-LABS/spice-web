@@ -42,6 +42,10 @@ interface IDispatchProps {
   createOperatingUnit: (data: Omit<ICreateOperatingUnitRequest, 'type'>) => void;
 }
 
+interface ICreateOperatingUnitState {
+  selectedAccountTenantId: string;
+}
+
 type Props = IStateProps &
   IDispatchProps &
   RouteComponentProps<{ regionId: string; tenantId: string; accountId: string }>;
@@ -49,10 +53,25 @@ type Props = IStateProps &
 /**
  * Renders the form for Operating Unit creation
  */
-class CreateOperatingUnit extends React.Component<Props> {
+class CreateOperatingUnit extends React.Component<Props, ICreateOperatingUnitState> {
+  public state = {
+    selectedAccountTenantId: ''
+  };
   private formInstance?: FormApi<IOuFormValues>;
+  public componentDidMount() {
+    this.formInstance?.subscribe(
+      (formState) => {
+        const nextAccoutTenantId = formState?.values?.operatingUnit?.account?.tenant_id || '';
+        if (nextAccoutTenantId !== this.state.selectedAccountTenantId) {
+          this.setState({ selectedAccountTenantId: nextAccoutTenantId });
+        }
+      },
+      { values: true }
+    );
+  }
   public render() {
     const { loading } = this.props;
+    const { selectedAccountTenantId } = this.state;
     return (
       <>
         {loading && <Loader />}
@@ -74,7 +93,12 @@ class CreateOperatingUnit extends React.Component<Props> {
                   </div>
                   <div className='col-lg-6 col-12'>
                     <FormContainer label='Operating Unit Admin' icon={OuAdminFormIcon}>
-                      <UserForm form={this.formInstance} />
+                      <UserForm
+                        form={this.formInstance}
+                        parentOrgId={selectedAccountTenantId}
+                        entityName='operatingunit'
+                        enableAutopupulate={true}
+                      />
                     </FormContainer>
                   </div>
                 </div>
@@ -151,9 +175,10 @@ class CreateOperatingUnit extends React.Component<Props> {
         ...operatingUnit,
         users: users.map((user) => ({
           ...user,
+          first_name: user.first_name.trim(),
+          last_name: user.last_name.trim(),
           timezone: user.timezone?._id,
           username: user.email,
-          tenant_id: (accountId ? tenantId : account?.tenant_id) as string,
           country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
           country_code: user.country.country_code
         })),

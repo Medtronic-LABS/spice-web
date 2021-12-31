@@ -94,12 +94,15 @@ export const getDefaultRoles = () =>
     url: '/role/default-roles'
   });
 
-export const fetchUserByEmail = (email: string) =>
+export const fetchUserByEmail = (email: string, parentOrgId?: string, ignoreTenantId?: string, form?: string) =>
   axios({
     method: 'POST',
     url: 'validate-user',
     data: {
-      email
+      email,
+      parent_organization_id: parentOrgId,
+      ignore_tenant: ignoreTenantId,
+      form
     }
   });
 

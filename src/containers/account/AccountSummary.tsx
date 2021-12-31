@@ -333,6 +333,8 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
       this.props.createAccountAdmin({
         data: {
           ...admin,
+          first_name: admin.first_name.trim(),
+          last_name: admin.last_name.trim(),
           username: admin.email,
           tenant_id,
           timezone: admin.timezone._id,
@@ -349,7 +351,11 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
     } else {
       admin.tenant_id = tenant_id;
       this.props.updateAccountAdmin({
-        data: admin as IAccountAdmin,
+        data: {
+          ...(admin as IAccountAdmin),
+          first_name: admin.first_name.trim(),
+          last_name: admin.last_name.trim()
+        },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_SUCCESS);
           this.handleCancelClick();
@@ -385,7 +391,24 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
   };
   private editModalRender = (form: any) => {
     const { adminInitialValues, isAdd } = this.state;
-    return <UserForm form={form} initialEditValue={adminInitialValues} disableOptions={true} isEdit={!isAdd} />;
+    const {
+      match: {
+        params: { tenantId }
+      },
+      account
+    } = this.props;
+    return (
+      <UserForm
+        form={form}
+        initialEditValue={adminInitialValues}
+        disableOptions={true}
+        isEdit={!isAdd}
+        tenantId={tenantId}
+        parentOrgId={account.country?.tenant_id}
+        entityName='account'
+        enableAutopupulate={true}
+      />
+    );
   };
 
   /**

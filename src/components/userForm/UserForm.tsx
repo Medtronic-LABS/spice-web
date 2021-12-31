@@ -1,5 +1,5 @@
 import { FormApi } from 'final-form';
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Field } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
 import { useDispatch, useSelector } from 'react-redux';
@@ -25,6 +25,7 @@ import APPCONSTANTS from '../../constants/appConstants';
 import PlusIcon from '../../assets/images/plus_blue.svg';
 import { IAdminsFormValues } from '../../typings/global';
 import EmailField from '../formFields/EmailField';
+import { IUser } from '../../store/user/types';
 
 export interface IUserFormValues {
   email: string;
@@ -44,6 +45,10 @@ interface IUserFormProps {
   isEdit?: boolean;
   isShowRole?: boolean;
   isDropdownDisable?: boolean;
+  parentOrgId?: string;
+  tenantId?: string;
+  entityName?: string;
+  enableAutopupulate?: boolean;
 }
 
 /**
@@ -57,8 +62,13 @@ const UserForm = ({
   disableOptions = false,
   isEdit,
   isShowRole = false,
-  isDropdownDisable = false
+  isDropdownDisable = false,
+  parentOrgId,
+  tenantId,
+  entityName,
+  enableAutopupulate
 }: IUserFormProps): React.ReactElement => {
+  const idRefs = useRef([new Date().getTime()]);
   const formName = 'users';
   const dispatch = useDispatch();
   const initialValue = useMemo<Array<Partial<IAdminsFormValues>>>(
@@ -102,6 +112,18 @@ const UserForm = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const autoPopulateUserData = (user: any, index: number) => {
+    form.batch(() => {
+      form.change(`${formName}[${index}]._id`, user._id);
+      form.change(`${formName}[${index}].first_name`, user.first_name);
+      form.change(`${formName}[${index}].last_name`, user.last_name);
+      form.change(`${formName}[${index}].gender`, user.gender);
+      form.change(`${formName}[${index}].timezone`, user.timezone);
+      form.change(`${formName}[${index}].phone_number`, user.phone_number);
+      form.change(`${formName}[${index}].country`, user.country);
+    });
+  };
+
   return (
     <>
       <FieldArray name={formName} initialValue={isEdit ? initialEditData : initialValue}>
@@ -109,11 +131,26 @@ const UserForm = ({
           fields.map((name, index) => {
             const isLastChild = (fields?.length || 0) === index + 1;
             const isFirstChild = !index;
+            const emailFieldRef = React.createRef<{ resetEmailField?: () => void }>();
             return (
-              <span key={`form_${name}`}>
+              <span key={`form_${idRefs.current[index]}`}>
                 <div className='row gx-1dot25'>
+                  <Field name={`${name}._id`} render={() => null} />{' '}
+                  {/** A hidden field to store user' id if user is auto populated */}
                   <div className={`col-12 ${isFirstChild ? '' : 'mt-1dot5'}`}>
-                    <EmailField formName={formName} index={index} name={name} isEdit={isEdit} form={form} />
+                    <EmailField
+                      ref={emailFieldRef}
+                      formName={formName}
+                      index={index}
+                      name={name}
+                      isEdit={isEdit}
+                      form={form}
+                      parentOrgId={parentOrgId}
+                      tenantId={tenantId}
+                      entityName={entityName}
+                      enableAutopupulate={enableAutopupulate}
+                      onFindExistingUser={(user: IUser) => autoPopulateUserData(user, index)}
+                    />
                   </div>
                   <div className='col-sm-6 col-12'>
                     <Field
@@ -263,19 +300,38 @@ const UserForm = ({
                           className={`theme-text lh-1dot25 pointer d-flex align-items-center ${
                             isFormInvalid ? 'not-allowed' : ''
                           }`}
-                          onClick={isFormInvalid ? undefined : () => fields.push({ ...initialValue[0] })}
+                          onClick={
+                            isFormInvalid
+                              ? undefined
+                              : () => {
+                                  idRefs.current.push(new Date().getTime());
+                                  fields.push({ ...initialValue[0] });
+                                }
+                          }
                         >
                           <img className='me-dot5' src={PlusIcon} alt='' />
                           Add Another Admin
                         </div>
                       )}
                       {Number(fields?.length) > 1 && (
-                        <div className='danger-text lh-1dot25 pointer' onClick={() => fields.remove(index)}>
+                        <div
+                          className='danger-text lh-1dot25 pointer'
+                          onClick={() => {
+                            idRefs.current = idRefs.current.filter((id) => idRefs.current[index] !== id);
+                            fields.remove(index);
+                          }}
+                        >
                           <img className='me-dot5' src={BinIcon} alt='' />
                           Remove Admin
                         </div>
                       )}
-                      <div className='theme-text lh-1dot25 pointer' onClick={() => resetAdminForm(fields, index)}>
+                      <div
+                        className='theme-text lh-1dot25 pointer'
+                        onClick={() => {
+                          emailFieldRef.current?.resetEmailField?.();
+                          resetAdminForm(fields, index);
+                        }}
+                      >
                         <img className='me-dot5' src={ResetIcon} alt='' />
                         Reset Fields
                       </div>

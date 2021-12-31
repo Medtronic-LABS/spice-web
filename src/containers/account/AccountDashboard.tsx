@@ -89,7 +89,7 @@ const AccountDashboard = () => {
           {
             type: 'number',
             value: Number(ou_count) ? appendZeroBefore(ou_count, 2) : '-',
-            label: 'Operating Units',
+            label: 'Operating Unit',
             disableEllipsis: true,
             route: PROTECTED_ROUTES.ouByAccount.replace(':accountId', form_data_id).replace(':tenantId', _id),
             onClick: () => {

@@ -60,7 +60,7 @@ export interface IOperatingUnitDetail {
   tenant_id: string;
   contact_phone_number?: string;
   contact_manager_name?: string;
-  account: { _id: string; name: string };
+  account: { _id: string; name: string; tenant_id?: string };
   county: { _id: string; name: string };
 }
 

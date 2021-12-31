@@ -20,6 +20,7 @@ import localStorageServices from '../../global/localStorageServices';
 import { encryptData } from '../../utils/commonUtils';
 import { success, error } from '../../utils/toastCenter';
 import { roleType } from './types';
+import ApiError from '../../global/ApiError';
 
 /*
   Worker Saga: Fired on LOGIN_REQUEST action
@@ -207,13 +208,13 @@ export function* fetchDefaultRoles() {
   }
 }
 
-export function* getUserByEmail({ email, successCb, failureCb }: IFetchUserByEmail): SagaIterator {
+export function* getUserByEmail({ email, parentOrgId, successCb, failureCb }: IFetchUserByEmail): SagaIterator {
   try {
-    const { data } = yield call(userService.fetchUserByEmail, email);
+    const { data } = yield call(userService.fetchUserByEmail, email, parentOrgId);
     successCb?.(data);
     yield put(userActions.fetchUserByEmailSuccess());
   } catch (error) {
-    if (error instanceof Error) {
+    if (error instanceof ApiError) {
       failureCb?.(error);
     }
     yield put(userActions.fetchUserByEmailFail());

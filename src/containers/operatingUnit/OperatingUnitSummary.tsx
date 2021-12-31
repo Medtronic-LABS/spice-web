@@ -20,7 +20,11 @@ import {
   getOuAdminsSelector,
   operatingUnitLoadingSelector
 } from '../../store/operatingUnit/selectors';
-import { IOperatingUnitAdmin, IOperatingUnitDetail } from '../../store/operatingUnit/types';
+import {
+  IOpeatingUnitAdminFormvalue,
+  IOperatingUnitAdmin,
+  IOperatingUnitDetail
+} from '../../store/operatingUnit/types';
 import OperatingUnitForm from '../../components/operatingUnitForm/OperatingUnitForm';
 import UserForm from '../../components/userForm/UserForm';
 import APPCONSTANTS from '../../constants/appConstants';
@@ -116,8 +120,8 @@ const OperatingUnitSummary = () => {
     dispatch(
       updateOperatingUnitAdminReq({
         payload: {
-          first_name,
-          last_name,
+          first_name: first_name.trim(),
+          last_name: last_name.trim(),
           timezone: timezone?._id,
           gender,
           email,
@@ -139,22 +143,26 @@ const OperatingUnitSummary = () => {
     );
   };
   const handleOuAdminCreate = ({
-    users: [{ first_name, last_name, phone_number, timezone, gender, email, country }]
+    users: [{ first_name, last_name, phone_number, timezone, gender, email, _id, country }]
   }: typeof ouAdminForEdit.current) => {
+    const payload: IOpeatingUnitAdminFormvalue = {
+      first_name: first_name.trim(),
+      last_name: last_name.trim(),
+      timezone: timezone?._id,
+      gender,
+      email,
+      username: email,
+      phone_number,
+      tenant_id: ouDetail.tenant_id,
+      country_code: country.country_code,
+      country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+    };
+    if (_id) {
+      payload._id = _id;
+    }
     dispatch(
       createOperatingUnitAdminReq({
-        payload: {
-          first_name,
-          last_name,
-          timezone: timezone?._id,
-          gender,
-          email,
-          username: email,
-          phone_number,
-          tenant_id: ouDetail.tenant_id,
-          country_code: country.country_code,
-          country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
-        },
+        payload,
         successCb: () => {
           setShowOuAdminModal(false);
           getOperatingUnitDetails(searchTerm);
@@ -234,16 +242,20 @@ const OperatingUnitSummary = () => {
     { id: 5, name: 'phone_number', label: 'CONTACT NUMBER', cellFormatter: formatPhone }
   ];
 
-  const renderOuForm = useCallback(
+  const renderOuAdminForm = useCallback(
     (form) => (
       <UserForm
         form={form as FormApi<any>}
         initialEditValue={ouAdminForEdit.current.users[0]}
         disableOptions={true}
         isEdit={isOuAdminEdit}
+        parentOrgId={ouDetail.account.tenant_id}
+        tenantId={tenantId}
+        entityName='operatingunit'
+        enableAutopupulate={true}
       />
     ),
-    [isOuAdminEdit]
+    [isOuAdminEdit, ouDetail, tenantId]
   );
 
   return (
@@ -313,7 +325,7 @@ const OperatingUnitSummary = () => {
         handleFormSubmit={isOuAdminEdit ? handleOuAdminEdit : handleOuAdminCreate}
         initialValues={ouAdminForEdit.current}
         mutators={arrayMutators}
-        render={renderOuForm}
+        render={renderOuAdminForm}
       />
     </>
   );

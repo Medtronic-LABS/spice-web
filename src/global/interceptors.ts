@@ -28,28 +28,28 @@ export const setupInterceptors = (store: any) => {
         switch (status) {
           case 500:
           case 502:
-            throw new ApiError(ERRORS.SERVER_ERROR);
+            throw new ApiError(ERRORS.SERVER_ERROR, 500);
           case 403:
-            throw new ApiError(ERRORS.UNAUTHORIZED);
+            throw new ApiError(ERRORS.UNAUTHORIZED, 403);
           case 401:
             if (response.config.url === '/login') {
-              throw new ApiError({ name: APPCONSTANTS.LOGIN_FAILED_TITLE, message: response.data.message });
+              throw new ApiError({ name: APPCONSTANTS.LOGIN_FAILED_TITLE, message: response.data.message }, 401);
             } else {
               store.dispatch(sessionTimedout(response.data.message || APPCONSTANTS.SESSION_EXPIRED));
               store.dispatch(resetStore());
               toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.SESSION_EXPIRED);
-              throw new ApiError({ name: APPCONSTANTS.ERROR, message: APPCONSTANTS.SESSION_EXPIRED });
+              throw new ApiError({ name: APPCONSTANTS.ERROR, message: APPCONSTANTS.SESSION_EXPIRED }, 401);
             }
           case 409:
-            throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS });
+            throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS }, 409);
           case 406:
-            throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS });
+            throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS }, 406);
           case 400:
-            throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS });
+            throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS }, 400);
           case 432:
-            throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS });
+            throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS }, 432);
           case 408:
-            throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS });
+            throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS }, 408);
           default:
             throw new ApiError(response);
         }
