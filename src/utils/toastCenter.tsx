@@ -16,6 +16,7 @@ export const error = async (
   body?: string,
   { preventDuplicate = true, animateIfActive = true }: any = {}
 ) => {
+  dismissAllToast();
   const toastId = `${brief}_${body || ''}`;
   if (preventDuplicate && animateIfActive && toast.isActive(toastId)) {
     toast.update(toastId, {
@@ -45,6 +46,7 @@ export const error = async (
  * @param body description
  */
 export const success = (brief: string, body?: string) => {
+  dismissAllToast();
   toast.success(messageFormatter(brief, body), {
     icon: <img src={SuccessIcon} alt='' />,
     closeButton: false,
@@ -59,6 +61,7 @@ export const success = (brief: string, body?: string) => {
  * @param body description
  */
 export const info = (brief: string, body?: string) => {
+  dismissAllToast();
   toast.info(messageFormatter(brief, body), {
     icon: <img src={InfoIcon} alt='' />,
     closeButton: false,

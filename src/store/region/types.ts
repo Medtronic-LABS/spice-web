@@ -186,7 +186,7 @@ export interface ICreateRegionAdminFail {
 
 export interface IUpdateRegionAdminReq {
   type: typeof ACTION_TYPES.UPDATE_REGION_ADMIN_REQUEST;
-  data: IRegionAdmin;
+  data: IRegionAdminAddPayload;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }

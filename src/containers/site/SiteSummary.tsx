@@ -342,6 +342,8 @@ const SiteSummary = (): React.ReactElement => {
   const formatSiteUserData = (user: IAddUserFormValues): ISiteUser => {
     return {
       ...user,
+      first_name: user.first_name.trim(),
+      last_name: user.last_name.trim(),
       username: user.email,
       timezone: user.timezone._id,
       role_name: user.role_name.value,

@@ -70,6 +70,8 @@ const MyProfile = (): React.ReactElement => {
   const handleEdit = ({ users: [user] }: { users: IEditUserDetail[] }) => {
     user.country_code =
       user.country && Object.keys(user.country).length > 1 ? user.country?.country_code : user.country_code;
+    user.first_name = user.first_name.trim();
+    user.last_name = user.last_name.trim();
     delete user.country;
     setLoading(true);
     dispatch(

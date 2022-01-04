@@ -101,6 +101,8 @@ class CreateSuperAdmin extends React.Component<Props> {
       (superAdmin) =>
         ({
           ...superAdmin,
+          first_name: superAdmin.first_name.trim(),
+          last_name: superAdmin.last_name.trim(),
           timezone: superAdmin.timezone._id,
           username: superAdmin.email,
           roles: {

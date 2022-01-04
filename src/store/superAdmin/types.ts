@@ -112,7 +112,7 @@ export interface IDeleteSuperAdminFail {
 
 export interface IUpdateSuperAdminReq {
   type: typeof ACTION_TYPES.UPDATE_SUPER_ADMIN_REQUEST;
-  data: ISuperAdminFormValues;
+  data: ICreateSuperAdmin;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }

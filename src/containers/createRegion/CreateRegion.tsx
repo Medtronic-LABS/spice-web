@@ -133,6 +133,8 @@ class CreateRegion extends React.Component<Props> {
       ...region,
       users: users.map((user) => ({
         ...user,
+        first_name: user.first_name.trim(),
+        last_name: user.last_name.trim(),
         username: user.email,
         timezone: user.timezone._id
       }))

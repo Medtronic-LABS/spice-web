@@ -175,7 +175,7 @@ export function normalizePhone(value: any) {
 }
 
 export function validateCheckbox(value: Array<number | string>) {
-  if ( (!value?.length) || !value) {
+  if (!value?.length) {
     return 'Please enter';
   }
 }

@@ -105,7 +105,7 @@ export const updateSuperAdmin = ({
   successCb,
   failureCb
 }: {
-  data: ISuperAdminFormValues;
+  data: ICreateSuperAdmin;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }): IUpdateSuperAdminReq => ({

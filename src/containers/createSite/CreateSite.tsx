@@ -116,6 +116,8 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
         (user) =>
           ({
             ...user,
+            first_name: user.first_name.trim(),
+            last_name: user.last_name.trim(),
             username: user.email,
             timezone: user.timezone._id,
             role_name: user.role_name.value,
@@ -126,7 +128,6 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
           } as ISiteUserCreatePayload)
       )
     };
-
     dispatch(createSiteRequest({ data, successCb: onCreateSuccess, failureCb: onCreateFailure }));
   };
 

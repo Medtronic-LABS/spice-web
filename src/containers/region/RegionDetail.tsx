@@ -62,7 +62,7 @@ interface IDispatchProps {
     successCb,
     failureCb
   }: {
-    data: IRegionAdmin;
+    data: IRegionAdminAddPayload;
     successCb?: () => void;
     failureCb?: (error: Error) => void;
   }) => void;
@@ -385,9 +385,18 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
     const { isAdd } = this.state;
     const { tenant_id, _id } = this.props.detail;
     const values = users[0];
+    const data = {
+      ...values,
+      first_name: values.first_name.trim(),
+      last_name: values.last_name.trim(),
+      username: values.email,
+      tenant_id,
+      timezone: values.timezone._id,
+      country: _id
+    };
     if (isAdd) {
       this.props.createRegionAdmin({
-        data: { ...values, username: values.email, tenant_id, timezone: values.timezone._id, country: _id },
+        data,
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_ADMIN_CREATE_SUCCESS);
           this.handleCancelClick();
@@ -399,7 +408,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
     } else {
       values.tenant_id = tenant_id;
       this.props.updateRegionAdmin({
-        data: { ...values, country: _id },
+        data,
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_ADMIN_UPDATE_SUCCESS);
           this.handleCancelClick();
@@ -489,7 +498,7 @@ const mapDispatchToProps = (dispatch: Dispatch) => ({
     successCb,
     failureCb
   }: {
-    data: IRegionAdmin;
+    data: IRegionAdminAddPayload;
     successCb?: () => void;
     failureCb?: (error: Error) => void;
   }) => dispatch(updateRegionAdmin({ data, successCb, failureCb })),

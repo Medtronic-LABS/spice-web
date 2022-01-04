@@ -141,7 +141,7 @@ export const updateRegionAdmin = ({
   successCb,
   failureCb
 }: {
-  data: IRegionAdmin;
+  data: IRegionAdminAddPayload;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }): IUpdateRegionAdminReq => ({

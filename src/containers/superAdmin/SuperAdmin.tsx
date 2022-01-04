@@ -143,7 +143,12 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
       // values.is_report_admin = values.is_report_admin === APPCONSTANTS.YES;
       dispatch(
         updateSuperAdmin({
-          data: values,
+          data: {
+            ...values,
+            first_name: values.first_name.trim(),
+            last_name: values.last_name.trim(),
+            timezone: values.timezone._id
+          },
           successCb: () => {
             setIsOpenAdminModal(false);
             getSuperAdminList(page, rowsPerPage);
