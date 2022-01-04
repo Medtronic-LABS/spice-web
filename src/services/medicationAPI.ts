@@ -14,7 +14,7 @@ export const getMedicationList = (
     method: 'POST',
     data: {
       tenant_id: tenantId,
-      country_id: countryId,
+      country: countryId,
       limit,
       skip,
       sortField: 'medication',

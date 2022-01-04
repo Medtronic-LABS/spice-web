@@ -19,7 +19,9 @@ import {
   IDeleteMedicationRequestPayload,
   IDeleteMedicationRequest,
   IDeleteMedicationSuccess,
-  IDeleteMedicationFailure
+  IDeleteMedicationFailure,
+  IValidateMedication,
+  IFetchBrandReq
 } from './types';
 
 export const fetchMedicationListReq = ({
@@ -71,14 +73,13 @@ export const fetchClassificationsFailure = () => ({
 
 export const fetchMedicationBrands = ({
   countryId,
-  classificationId
-}: {
-  countryId: string;
-  classificationId: string;
-}) => ({
+  classificationId,
+  successCb
+}: Omit<IFetchBrandReq, 'type'>): IFetchBrandReq => ({
   type: MEDICATION_TYPES.FETCH_MEDICATION_BRANDS,
   countryId,
-  classificationId
+  classificationId,
+  successCb
 });
 
 export const fetchMedicationBrandsSuccess = (payload: IFetchBrandsSuccessPayload) => ({
@@ -173,4 +174,15 @@ export const deleteMedicationSuccess = (): IDeleteMedicationSuccess => ({
 export const deleteMedicationFail = (error: Error): IDeleteMedicationFailure => ({
   type: MEDICATION_TYPES.DELETE_MEDICATION_FAILURE,
   error
+});
+
+export const validateMedication = ({
+  data,
+  successCb,
+  failureCb
+}: Omit<IValidateMedication, 'type'>): IValidateMedication => ({
+  type: MEDICATION_TYPES.VALIDATE_MEDICATION,
+  data,
+  successCb,
+  failureCb
 });

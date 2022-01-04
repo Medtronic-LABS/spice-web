@@ -46,6 +46,7 @@ const medicationReducer = (state = initialState, action: MedicationActions): IMe
     case MEDICATION_TYPES.CREATE_MEDICATION_SUCCESS:
     case MEDICATION_TYPES.UPDATE_MEDICATION_SUCCESS:
     case MEDICATION_TYPES.DELETE_MEDICATION_SUCCESS:
+    case MEDICATION_TYPES.VALIDATE_MEDICATION:
       return {
         ...state,
         loading: false,

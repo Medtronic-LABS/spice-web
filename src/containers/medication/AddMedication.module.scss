@@ -26,7 +26,7 @@ $divider-background-color: rgba(#b1b3b3, 0.5);
         }
       }
     }
-    .actionIcons {
+    .icon {
       display: flex;
       justify-content: center;
       align-items: center;
@@ -38,8 +38,23 @@ $divider-background-color: rgba(#b1b3b3, 0.5);
         justify-content: space-between !important;
       }
       @media (min-width: 992px) {
-        top: 2.3rem;
         right: 0.5rem;
+      }
+    }
+    .actionIcons {
+      @extend .icon;
+      @media (min-width: 992px) {
+        top: 2.3rem;
+      }
+    }
+    .updateIcons {
+      @extend .icon;
+      @media (max-width: 991.98px) {
+        flex-flow: row;
+      }
+      @media (min-width: 992px) {
+        flex-flow: column;
+        top: 1rem;
       }
     }
   }

@@ -1,12 +1,15 @@
 import { FormApi } from 'final-form';
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Field } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
 
 import { IMedicationFormValues } from './AddMedication';
 import TextInput from '../../components/formFields/TextInput';
 import { composeValidators, required, validateEntityName } from '../../utils/validation';
+import PlusIcon from '../../assets/images/plus_blue.svg';
 import BinIcon from '../../assets/images/bin.svg';
+import CloseIcon from '../../assets/images/close-red.svg';
+import TickIcon from '../../assets/images/tick.svg';
 import SelectInput from '../../components/formFields/SelectInput';
 
 import styles from './AddMedication.module.scss';
@@ -21,7 +24,6 @@ import {
   getBrandsLoadingSelector,
   getClassificationsLoadingSelector,
   getDosageFormsLoadingSelector,
-  getMedicationBrandsSelector,
   getMedicationClassificationsSelector,
   getMedicationDosageFormsSelector,
   getMedicationLoadingSelector
@@ -39,10 +41,29 @@ export interface IMedicationDataFormValues {
   country: string | IList;
 }
 
+export interface ICheckDuplicateValidation {
+  fields: any;
+  index: number;
+  isFirstChild: boolean;
+  initialValue?: Partial<IMedicationDataFormValues>;
+  isUpdate?: boolean;
+  isSubmitted?: boolean;
+  submitCb?: () => void;
+}
+
 interface IMedicationFormProps {
   form: FormApi<IMedicationFormValues>;
   initialEditValue?: any;
-  disableOptions?: any;
+  disableOptions?: boolean;
+  checkDuplicateValidation?: (data: ICheckDuplicateValidation) => void;
+  previousFieldValue?: IMedicationDataFormValues[];
+  internalFormState?: Array<{ isValueChanged: boolean; isValid: boolean }>;
+  setPreviousFieldValue?: (value: IMedicationDataFormValues | null, index: number, isRemove?: boolean) => void;
+  setInternalFormState?: (
+    value: { isValueChanged: boolean; isValid: boolean } | null,
+    index: number,
+    isRemove?: boolean
+  ) => void;
 }
 
 /**
@@ -50,13 +71,22 @@ interface IMedicationFormProps {
  * @param param0
  * @returns {React.ReactElement}
  */
-const MedicationForm = ({ form, initialEditValue, disableOptions }: IMedicationFormProps): React.ReactElement => {
+const MedicationForm = ({
+  form,
+  initialEditValue,
+  disableOptions,
+  checkDuplicateValidation,
+  previousFieldValue,
+  internalFormState,
+  setPreviousFieldValue,
+  setInternalFormState
+}: IMedicationFormProps): React.ReactElement => {
   const formName = 'medication';
   const { regionId: countryId }: { regionId: string } = useParams();
+  const [brandOptions, setBrandOptions] = useState([] as IList[][]);
 
   const dispatch = useDispatch();
   const classificationOptions = useSelector(getMedicationClassificationsSelector);
-  const brandOptions = useSelector(getMedicationBrandsSelector);
   const dosageFormOptions = useSelector(getMedicationDosageFormsSelector);
   const isLoading = useSelector(getMedicationLoadingSelector);
   const isClassificationsLoading = useSelector(getClassificationsLoadingSelector);
@@ -94,31 +124,88 @@ const MedicationForm = ({ form, initialEditValue, disableOptions }: IMedicationF
     }
     const classificationId = initialEditData[0]?.classification?.classification?._id;
     if (classificationId && disableOptions) {
-      dispatch(fetchMedicationBrands({ countryId, classificationId }));
+      dispatch(
+        fetchMedicationBrands({ countryId, classificationId, successCb: (brands) => setBrandOptionsToState(brands) })
+      );
     }
 
     /**
      * to remove the existing brand options when the component unmounts.
      */
     return () => {
+      setBrandOptions([]);
       dispatch(removeMedicationBrands());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, countryId]);
 
+  const setBrandOptionsToState = useCallback(
+    (brands: IList[], index = 0) => {
+      const brandValues = [...brandOptions];
+      brandValues[index] = brands;
+      setBrandOptions(brandValues);
+    },
+    [brandOptions]
+  );
+
   const loadBrands = useCallback(
-    (value: any, fields: any, index: number) => {
-      if (fields.value[index].brand) {
+    (value: any, fields: any, index: number, isReset = false) => {
+      if (fields.value[index].brand && !isReset) {
         resetBrandField(fields, index);
       }
       dispatch(
         fetchMedicationBrands({
           countryId,
-          classificationId: value.classification._id
+          classificationId: value.classification._id,
+          successCb: (brands) => setBrandOptionsToState(brands, index)
         })
       );
     },
-    [countryId, dispatch, resetBrandField]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [countryId, dispatch, setBrandOptionsToState]
+  );
+
+  /**
+   * Detects the existing field value changes and updates the internal form state accordingly
+   */
+  const detectFieldChange = useCallback(
+    (value: any, index: number) => {
+      if (previousFieldValue?.[index] !== undefined) {
+        const isValueChanged = !Object.values(previousFieldValue[index]).includes(value);
+        setInternalFormState?.({ isValueChanged, isValid: !isValueChanged }, index);
+      } else {
+        setInternalFormState?.({ isValueChanged: false, isValid: false }, index);
+      }
+    },
+    [previousFieldValue, setInternalFormState]
+  );
+
+  // checks if current row has any form validation errors
+  const checkIfFieldValid = (index: number) => form.getState().errors?.medication?.[index] === undefined;
+
+  /**
+   * Removes the current row by index
+   */
+  const onRemoveFormRow = useCallback(
+    (fields: any, index: number) => {
+      setPreviousFieldValue?.(null, index, true);
+      setInternalFormState?.(null, index, true);
+      fields.remove(index);
+    },
+    [setInternalFormState, setPreviousFieldValue]
+  );
+
+  /**
+   * Reverts the changes made on the existing field values
+   */
+  const onResetEditChanges = useCallback(
+    (fields: any, index: number) => {
+      form.mutators?.resetFields?.(`${formName}[${index}]`);
+      fields.update(index, { ...previousFieldValue?.[index] });
+      loadBrands(previousFieldValue?.[index]?.classification, fields, index, true);
+      setInternalFormState?.({ isValueChanged: false, isValid: true }, index);
+    },
+    [form.mutators, loadBrands, previousFieldValue, setInternalFormState]
   );
 
   return (
@@ -129,6 +216,8 @@ const MedicationForm = ({ form, initialEditValue, disableOptions }: IMedicationF
           fields.map((name, index) => {
             const isLastChild = (fields?.length || 0) === index + 1;
             const isFirstChild = !index;
+            const isFieldValueChanged = internalFormState?.[index] && internalFormState[index]?.isValueChanged;
+            const addNewRowEnabled = form.getState().valid && !isFieldValueChanged;
             return (
               <span key={`form_${name}`}>
                 <div className={`position-relative w-100  ${isLastChild ? '' : styles.borderBottom}`}>
@@ -149,6 +238,12 @@ const MedicationForm = ({ form, initialEditValue, disableOptions }: IMedicationF
                             errorLabel='medication name'
                             disabled={disableOptions}
                             error={(meta.touched && meta.error) || undefined}
+                            onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                              input.onChange(event);
+                              let timerId = 0;
+                              clearTimeout(timerId);
+                              timerId = setTimeout(() => detectFieldChange(event.target.value, index), 500) as any;
+                            }}
                           />
                         )}
                       />
@@ -169,7 +264,10 @@ const MedicationForm = ({ form, initialEditValue, disableOptions }: IMedicationF
                             options={classificationOptions}
                             loadingOptions={isClassificationsLoading}
                             error={(props.meta.touched && props.meta.error) || undefined}
-                            onChange={(value) => loadBrands(value, fields, index)}
+                            onChange={(value) => {
+                              detectFieldChange(value, index);
+                              loadBrands(value, fields, index);
+                            }}
                           />
                         )}
                       />
@@ -179,17 +277,18 @@ const MedicationForm = ({ form, initialEditValue, disableOptions }: IMedicationF
                         name={`${name}.brand`}
                         type='text'
                         validate={required}
-                        render={({ input, meta }) => (
+                        render={(props) => (
                           <SelectInput
-                            {...(input as any)}
+                            {...(props as any)}
                             label='Brand'
                             errorLabel='brand'
                             labelKey={['brand', 'name']}
                             valueKey={['brand', '_id']}
                             nestedObject={true}
-                            options={brandOptions}
-                            loadingOptions={isBrandsLoading}
-                            error={(meta.touched && meta.error) || undefined}
+                            options={brandOptions[index]}
+                            loadingOptions={isBrandsLoading && internalFormState?.[index]?.isValueChanged}
+                            error={(props.meta.touched && props.meta.error) || undefined}
+                            onChange={(value) => detectFieldChange(value, index)}
                           />
                         )}
                       />
@@ -199,46 +298,96 @@ const MedicationForm = ({ form, initialEditValue, disableOptions }: IMedicationF
                         name={`${name}.dosage_form`}
                         type='text'
                         validate={required}
-                        render={({ input, meta }) => (
+                        render={(props) => (
                           <SelectInput
-                            {...(input as any)}
+                            {...(props as any)}
                             label='Dosage Form'
                             errorLabel='dosage form'
                             labelKey='name'
                             valueKey='_id'
                             options={dosageFormOptions}
                             loadingOptions={isDosageFormsLoading}
-                            error={(meta.touched && meta.error) || undefined}
+                            error={(props.meta.touched && props.meta.error) || undefined}
+                            onChange={(value) => detectFieldChange(value, index)}
                           />
                         )}
                       />
                     </div>
                   </div>
                   {!disableOptions && (
-                    <div className={`d-flex justify-content-center flex-row flex-lg-column ${styles.actionIcons} `}>
+                    <div className='d-flex justify-content-center flex-row flex-lg-column'>
+                      {/* plus icon to add a new field row and checks for duplicate validation */}
                       {isLastChild ? (
                         <div
-                          className={`theme-text lh-1dot25 pb-lg-1 ${
-                            form.getState().invalid ? 'not-allowed' : 'pointer'
+                          className={`theme-text lh-1dot25 pb-lg-1 ${styles.actionIcons} ${
+                            addNewRowEnabled ? 'pointer' : 'not-allowed'
                           }`}
+                          onClick={() => {
+                            if (addNewRowEnabled && checkDuplicateValidation) {
+                              checkDuplicateValidation({
+                                fields,
+                                index,
+                                isFirstChild,
+                                initialValue: initialValue[0],
+                                isUpdate: false
+                              });
+                            }
+                          }}
                         >
-                          <CustomTooltip title={'Add'}>
-                            <div
-                              className={`me-dot5 fs-1dot5 fw-bold pb-1px  ${
-                                form.getState().invalid ? 'no-pointer-events' : ''
-                              }`}
-                              onClick={() => {
-                                fields.push({ ...initialValue[0] });
-                                dispatch(removeMedicationBrands());
-                              }}
-                            >
-                              +
-                            </div>
+                          <CustomTooltip title='Add'>
+                            <img
+                              className={`me-dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`}
+                              src={PlusIcon}
+                              alt='plus-icon'
+                            />
                           </CustomTooltip>
                         </div>
+                      ) : isFieldValueChanged ? (
+                        // shows update and reset action icons if existing field value changes
+                        <div className={`${styles.updateIcons}`}>
+                          {/* Reset icon: resets the existing field value changes */}
+                          <div
+                            className='danger-text lh-1dot25 pb-lg-1 pointer'
+                            onClick={() => onResetEditChanges(fields, index)}
+                          >
+                            <CustomTooltip title='Reset'>
+                              <img className='me-dot5 no-pointer-events' src={CloseIcon} alt='close-icon' />
+                            </CustomTooltip>
+                          </div>
+
+                          {/* Update icon: updates the existing field value changes */}
+                          <div
+                            className={`danger-text lh-1dot25 pb-lg-1 ${
+                              checkIfFieldValid(index) ? 'pointer' : 'not-allowed'
+                            }`}
+                            onClick={() => {
+                              if (checkIfFieldValid(index) && checkDuplicateValidation) {
+                                checkDuplicateValidation({
+                                  fields,
+                                  index,
+                                  isFirstChild,
+                                  initialValue: initialValue[0],
+                                  isUpdate: true
+                                });
+                              }
+                            }}
+                          >
+                            <CustomTooltip title='Update'>
+                              <img
+                                className={`me-dot5  ${checkIfFieldValid(index) ? '' : 'no-pointer-events'}`}
+                                src={TickIcon}
+                                alt='tick-icon'
+                              />
+                            </CustomTooltip>
+                          </div>
+                        </div>
                       ) : (
-                        <div className='danger-text lh-1dot25 pointer pb-lg-1' onClick={() => fields.remove(index)}>
-                          <CustomTooltip title={'Delete'}>
+                        // Delete icon: removes the current field row
+                        <div
+                          className={`danger-text lh-1dot25 pointer pb-lg-1 ${styles.actionIcons}`}
+                          onClick={() => onRemoveFormRow(fields, index)}
+                        >
+                          <CustomTooltip title='Delete'>
                             <img className='me-dot5' src={BinIcon} alt='delete-icon' />
                           </CustomTooltip>
                         </div>

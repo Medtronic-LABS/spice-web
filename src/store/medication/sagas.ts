@@ -6,7 +6,8 @@ import {
   IFetchBrandReq,
   IFetchClassificationsReq,
   IFetchMedicationListReq,
-  IUpdateMedicationReq
+  IUpdateMedicationReq,
+  IValidateMedication
 } from './types';
 import * as medicationService from '../../services/medicationAPI';
 import {
@@ -32,7 +33,8 @@ import {
   FETCH_MEDICATION_BRANDS,
   FETCH_MEDICATION_CLASSIFICATIONS,
   FETCH_MEDICATION_DOSAGE_FORM,
-  UPDATE_MEDICATION_REQUEST
+  UPDATE_MEDICATION_REQUEST,
+  VALIDATE_MEDICATION
 } from './actionTypes';
 
 function* fetchMedicationList({
@@ -65,10 +67,11 @@ function* fetchMedicationClassifications({ countryId }: IFetchClassificationsReq
     yield put(fetchClassificationsFailure());
   }
 }
-function* fetchMedicationBrands({ countryId, classificationId }: IFetchBrandReq): SagaIterator {
+function* fetchMedicationBrands({ countryId, classificationId, successCb }: IFetchBrandReq): SagaIterator {
   try {
     const { data } = yield call(medicationService.getMedicationBrands as any, countryId, classificationId);
     const payload = { brands: data };
+    successCb?.(data);
     yield put(fetchMedicationBrandsSuccess(payload));
   } catch {
     yield put(fetchMedicationBrandsFailure());
@@ -138,6 +141,22 @@ function* deleteMedication({ data, successCb, failureCb }: IDeleteMedicationRequ
 }
 
 /*
+  Worker Saga: Fired on VALIDATE_MEDICATION action
+*/
+function* validateMedication({ data, successCb, failureCb }: IValidateMedication): SagaIterator {
+  try {
+    const response = yield call(medicationService.validateMedication, data);
+    if (response?.data?.success) {
+      successCb?.();
+    }
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+    }
+  }
+}
+
+/*
   Starts worker saga on latest dispatched specific action.
   Allows concurrent increments.
 */
@@ -149,6 +168,7 @@ function* medicationSaga() {
   yield all([takeLatest(CREATE_MEDICATION_REQUEST, createMedication)]);
   yield all([takeLatest(UPDATE_MEDICATION_REQUEST, updateMedication)]);
   yield all([takeLatest(DELETE_MEDICATION_REQUEST, deleteMedication)]);
+  yield all([takeLatest(VALIDATE_MEDICATION, validateMedication)]);
 }
 
 export default medicationSaga;

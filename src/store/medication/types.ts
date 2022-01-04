@@ -82,6 +82,7 @@ export interface IFetchBrandReq {
   type: typeof ACTION_TYPES.FETCH_MEDICATION_BRANDS;
   countryId: string;
   classificationId: string;
+  successCb?: (brands: IList[]) => void;
 }
 
 export interface IFetchBrandSuccess {
@@ -184,6 +185,13 @@ export interface IDeleteMedicationFailure {
   error: Error;
 }
 
+export interface IValidateMedication {
+  type: typeof ACTION_TYPES.VALIDATE_MEDICATION;
+  data: IMedicationPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
 export type MedicationActions =
   | IFetchMedicationListReq
   | IFetchMedicationListSuccess
@@ -206,4 +214,5 @@ export type MedicationActions =
   | IUpdateMedicationFailure
   | IDeleteMedicationRequest
   | IDeleteMedicationSuccess
-  | IDeleteMedicationFailure;
+  | IDeleteMedicationFailure
+  | IValidateMedication;
