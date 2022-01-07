@@ -347,7 +347,6 @@ const SiteSummary = (): React.ReactElement => {
       username: user.email,
       timezone: user.timezone._id,
       role_name: user.role_name.value,
-      company_name: '',
       country_code: user.country.country_code,
       country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
     };
@@ -381,6 +380,10 @@ const SiteSummary = (): React.ReactElement => {
         disableOptions={true}
         isEdit={isSiteUserEdit}
         isShowRole={true}
+        parentOrgId={summaryDetails?.operatingunit.tenant_id}
+        entityName='site'
+        enableAutopupulate={true}
+        tenantId={tenantId}
       />
     );
   };

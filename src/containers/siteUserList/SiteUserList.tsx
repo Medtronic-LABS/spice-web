@@ -177,8 +177,7 @@ const UserList = (props: IMatchProps): React.ReactElement => {
       timezone: user.timezone._id,
       role_name: user.role_name.value,
       country_code: user.country.country_code,
-      is_updated: true,
-      company_name: ''
+      is_updated: true
     };
   };
 

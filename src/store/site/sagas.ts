@@ -2,8 +2,6 @@ import { SagaIterator } from 'redux-saga';
 import { all, call, delay, put, takeLatest, select } from 'redux-saga/effects';
 import { AppState } from '../rootReducer';
 
-import { fetchOperatingUnitList } from '../../services/operatingUnitAPI';
-
 import * as siteListService from '../../services/siteAPI';
 import {
   IFetchSiteListRequest,
@@ -112,7 +110,7 @@ function* fetchSiteOperatingUnitList({ tenantId }: IFetchOperatingUnitDropdownRe
   try {
     const {
       data: { data: operatingUnitList, total, limit }
-    } = yield call(fetchOperatingUnitList as any, tenantId);
+    } = yield call(siteListService.fetchSiteOperatingUnit as any, { tenantId });
     const payload = { operatingUnitList, total, limit };
     yield put(fetchSiteOperatingUnitDropdownSuccess(payload));
   } catch (e) {

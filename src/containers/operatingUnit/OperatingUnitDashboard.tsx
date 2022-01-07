@@ -75,7 +75,7 @@ const OperatingUnitDashboard = () => {
 
   const parsedData: ISummaryCardProps[] = useMemo(
     () =>
-      operatingUnitDashboardList.map(({ siteCount, groupCount, name, _id, formDataId }: IOperatingUnitSummary) => ({
+      operatingUnitDashboardList.map(({ siteCount, name, _id, formDataId }: IOperatingUnitSummary) => ({
         title: name,
         detailRoute: PROTECTED_ROUTES.ouSummary.replace(':ouId', formDataId).replace(':tenantId', _id),
         data: [
@@ -85,15 +85,6 @@ const OperatingUnitDashboard = () => {
             label: 'Site',
             disableEllipsis: true,
             route: PROTECTED_ROUTES.siteByOu.replace(':ouId', formDataId).replace(':tenantId', _id),
-            onClick: () => {
-              dispatch(setOperatingUnitDetails({ _id: formDataId, name, tenant_id: _id }));
-            }
-          },
-          {
-            type: 'number',
-            value: Number(groupCount) ? appendZeroBefore(groupCount, 2) : '-',
-            label: 'Group',
-            route: PROTECTED_ROUTES.groupByOu.replace(':ouId', formDataId).replace(':tenantId', _id),
             onClick: () => {
               dispatch(setOperatingUnitDetails({ _id: formDataId, name, tenant_id: _id }));
             }

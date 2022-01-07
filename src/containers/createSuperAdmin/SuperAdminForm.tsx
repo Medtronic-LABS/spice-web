@@ -141,6 +141,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         type='text'
                         validate={required}
                         parse={convertToNumber}
+                        format={(value: string) => (value ? `+${value}` : '')}
                         render={({ input, meta }) => (
                           <TextInput
                             {...input}

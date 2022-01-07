@@ -29,6 +29,7 @@ interface ISelectBoxProps {
   disabled?: boolean;
   input: any;
   loadInputOptions?: (value: string) => Promise<any>;
+  appendPlus?: boolean;
 }
 
 /**
@@ -53,13 +54,14 @@ const SelectInput = ({
   required = true,
   input,
   disabled = false,
+  appendPlus = false,
   ...rest
 }: ISelectBoxProps): React.ReactElement => {
   const getOptionLabel = (option: any) => {
     if (labelKey && nestedObject) {
       return option[labelKey[0]][labelKey[1]];
     } else if (labelKey && typeof labelKey === 'string') {
-      return option[labelKey];
+      return appendPlus ? `+${option[labelKey]}` : option[labelKey];
     } else {
       return option.label;
     }

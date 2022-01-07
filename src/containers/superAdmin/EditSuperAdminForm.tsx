@@ -97,6 +97,7 @@ const EditSuperAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => 
           type='text'
           validate={required}
           parse={convertToNumber}
+          format={(value: string) => `+${value}`}
           render={({ input, meta }) => (
             <TextInput
               {...input}

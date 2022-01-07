@@ -29,7 +29,8 @@ export const fetchSiteAccount = (parms: IFetchAcccountDropdownRequest) =>
     method: 'POST',
     url: '/account-list',
     data: {
-      tenant_id: parms.tenantId
+      tenant_id: parms.tenantId,
+      is_paginated: false
     }
   });
 
@@ -59,7 +60,8 @@ export const fetchSiteOperatingUnit = (parms: IFetchOperatingUnitDropdownRequest
     method: 'POST',
     url: '/operating-unit-list',
     data: {
-      tenant_id: parms.tenantId
+      tenant_id: parms.tenantId,
+      is_paginated: false
     }
   });
 

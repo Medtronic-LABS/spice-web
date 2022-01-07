@@ -106,9 +106,7 @@ const UserForm = ({
     if (!timezoneList.length) {
       dispatch(fetchTimezoneListRequest());
     }
-    if (!countryList.length) {
-      dispatch(fetchCountryListRequest());
-    }
+    dispatch(fetchCountryListRequest());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -120,7 +118,7 @@ const UserForm = ({
       form.change(`${formName}[${index}].gender`, user.gender);
       form.change(`${formName}[${index}].timezone`, user.timezone);
       form.change(`${formName}[${index}].phone_number`, user.phone_number);
-      form.change(`${formName}[${index}].country`, user.country);
+      form.change(`${formName}[${index}].country`, { country_code: user.country_code });
     });
   };
 
@@ -208,6 +206,7 @@ const UserForm = ({
                         type='text'
                         validate={required}
                         parse={convertToNumber}
+                        format={(value: string) => (value ? `+${value}` : '')}
                         render={({ input, meta }) => (
                           <TextInput
                             {...input}
@@ -231,6 +230,7 @@ const UserForm = ({
                             errorLabel='country code'
                             labelKey='country_code'
                             valueKey='country_code'
+                            appendPlus={true}
                             options={countryList}
                             loadingOptions={isCountryListLoading}
                             error={(meta.touched && meta.error) || undefined}

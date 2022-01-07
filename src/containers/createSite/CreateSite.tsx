@@ -1,5 +1,5 @@
 import { FormApi, Tools } from 'final-form';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RouteComponentProps, useHistory } from 'react-router-dom';
 import { Form, FormRenderProps } from 'react-final-form';
@@ -55,8 +55,22 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
   const loading = useSelector(siteLoadingSelector);
   const countryId = useSelector(countryIdSelector);
   const role = useSelector(roleSelector);
+  const [OUTenantId, setSelectedOUTenantId] = useState<string>('');
 
   const { regionId, tenantId, accountId, ouId } = props.match.params;
+
+  useEffect(() => {
+    formInstance?.subscribe(
+      (formState) => {
+        const nextOUTenantId = formState?.values?.site?.operatingunit?.tenant_id || '';
+        if (nextOUTenantId !== OUTenantId) {
+          setSelectedOUTenantId(nextOUTenantId);
+        }
+      },
+      { values: true }
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /**
    * Handler for form cancel
@@ -122,7 +136,6 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
             timezone: user.timezone._id,
             role_name: user.role_name.value,
             is_added: true,
-            company_name: '',
             country_code: user.country.country_code,
             country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
           } as ISiteUserCreatePayload)
@@ -152,7 +165,13 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
                 </div>
                 <div className='col-lg-6 col-12'>
                   <FormContainer label='Add User' icon={SiteAddUserIcon}>
-                    <UserForm form={form} isShowRole={true} />
+                    <UserForm
+                      form={form}
+                      isShowRole={true}
+                      enableAutopupulate={true}
+                      parentOrgId={OUTenantId}
+                      entityName='site'
+                    />
                   </FormContainer>
                 </div>
               </div>

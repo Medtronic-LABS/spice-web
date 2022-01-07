@@ -107,7 +107,7 @@ const DeactivatedRecords = (): React.ReactElement => {
   return (
     <div className='row g-dot625'>
       <div className='col-12'>
-        <DetailCard header='Deactivated Records' isSearch={true} onSearch={handleSearch}>
+        <DetailCard header='Deactivated Account' isSearch={true} onSearch={handleSearch}>
           <CustomTable
             loading={loading}
             rowData={deactivatedRecords}
