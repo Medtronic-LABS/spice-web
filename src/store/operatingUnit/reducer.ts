@@ -92,6 +92,12 @@ const operatingUnitReducer = (
         listTotal: action.payload.total,
         loading: false
       };
+    case ACTION_TYPES.CLEAR_OPERATING_UNIT_LIST:
+      return {
+        ...state,
+        operatingUnitList: [],
+        listTotal: 0
+      };
     case ACTION_TYPES.UPDATE_OPERATING_UNIT_SUCCESS:
       return {
         ...state,
@@ -131,6 +137,12 @@ const operatingUnitReducer = (
         total: action.payload.total,
         error: null
       };
+    case ACTION_TYPES.CLEAR_OPERATING_UNIT_ADMIN_LIST:
+      return {
+        ...state,
+        operatingUnitAdmins: [],
+        total: 0
+      };
     case ACTION_TYPES.FETCH_OPERATING_UNIT_ADMIN_LIST_FAILURE:
       return {
         ...state,
@@ -138,7 +150,7 @@ const operatingUnitReducer = (
         error: action.error
       };
     case ACTION_TYPES.CLEAR_OPERATING_UNIT_DETAIL:
-      return { ...state, operatingUnitDetail: initialState.operatingUnitDetail };
+      return { ...state, operatingUnitDetail: initialState.operatingUnitDetail, admins: [] };
     case ACTION_TYPES.SET_OPERATING_UNIT_DETAILS:
       return {
         ...state,

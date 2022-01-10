@@ -123,6 +123,10 @@ export interface IFetchRegionDetailFail {
   error: Error;
 }
 
+export interface IClearRegionDetail {
+  type: typeof ACTION_TYPES.CLEAR_REGION_DETAIL;
+}
+
 export interface ISearchRegionAdminSuccess {
   type: typeof ACTION_TYPES.SEACRH_REGION_USER_SUCCESS;
   payload: IRegionAdmin[];
@@ -264,4 +268,5 @@ export type RegionActions =
   | IDeactivateRegionReq
   | IDeactivateRegionSuccess
   | IDeactivateRegionFail
-  | ISetRegionDetails;
+  | ISetRegionDetails
+  | IClearRegionDetail;

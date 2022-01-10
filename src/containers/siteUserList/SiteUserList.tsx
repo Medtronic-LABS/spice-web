@@ -9,7 +9,7 @@ import CustomTable from '../../components/customtable/CustomTable';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import Loader from '../../components/loader/Loader';
 import { IEditUserFormValues, ISiteUserFormValues, ISiteUserList } from '../../store/site/types';
-import { deleteSiteUserRequest, fetchSiteUserListRequest } from '../../store/site/actions';
+import { clearSiteUserList, deleteSiteUserRequest, fetchSiteUserListRequest } from '../../store/site/actions';
 import { siteListTotalSelector, siteUserListSelector } from '../../store/site/selectors';
 import APPCONSTANTS from '../../constants/appConstants';
 import ModalForm from '../../components/modal/ModalForm';
@@ -56,6 +56,16 @@ const UserList = (props: IMatchProps): React.ReactElement => {
       })
     );
   }, [dispatch, listParams, tenantId]);
+
+  /**
+   * To remove Site User List cache in store
+   */
+  useEffect(() => {
+    return () => {
+      dispatch(clearSiteUserList());
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSearch = (searchString: string) => {
     setListReqParams((prevstate) => ({

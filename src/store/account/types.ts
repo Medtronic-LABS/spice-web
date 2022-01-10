@@ -365,6 +365,14 @@ export interface ISetAccountDetails {
   data?: Partial<IAccount>;
 }
 
+export interface IClearAccounts {
+  type: typeof ACTION_TYPES.CLEAR_ACCOUNTS;
+}
+
+export interface IClearAccountAdmin {
+  type: typeof ACTION_TYPES.CLEAR_ACCOUNT_ADMIN;
+}
+
 export type AccountActions =
   | IFetchAccountsRequest
   | IFetchAccountsSuccess
@@ -405,4 +413,6 @@ export type AccountActions =
   | IFetchAccountAdminSuccess
   | IFetchAccountAdminFailure
   | IClearAccountDetail
-  | ISetAccountDetails;
+  | ISetAccountDetails
+  | IClearAccounts
+  | IClearAccountAdmin;

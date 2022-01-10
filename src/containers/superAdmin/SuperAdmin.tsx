@@ -198,7 +198,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
     <div className='row g-dot625'>
       <div className='col-12'>
         <DetailCard
-          header='Super Admin'
+          header='Administrator List'
           buttonLabel='Add Super Admin'
           isSearch={true}
           onSearch={handleSearch}

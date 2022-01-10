@@ -20,7 +20,13 @@ import {
   ISiteUpdateReqPayload,
   ISiteFormValues
 } from '../../store/site/types';
-import { fetchSiteListRequest, fetchSiteSummaryRequest, updateSiteDetailsRequest } from '../../store/site/actions';
+import {
+  clearSiteList,
+  fetchSiteListRequest,
+  fetchSiteSummaryRequest,
+  updateSiteDetailsRequest,
+  clearSiteSummary
+} from '../../store/site/actions';
 import SiteDetailsForm from '../createSite/SiteDetailsForm';
 import { FormApi } from 'final-form';
 import sessionStorageServices from '../../global/sessionStorageServices';
@@ -77,6 +83,17 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
   useEffect(() => {
     fetchList();
   }, [listParams, tenantId, dispatch, fetchList]);
+
+  /**
+   * To remove Site List, Site Details cache in store
+   */
+  useEffect(() => {
+    return () => {
+      dispatch(clearSiteList());
+      dispatch(clearSiteSummary());
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSearch = (searchString: string) => {
     setListReqParams((prevstate) => {
@@ -220,7 +237,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
               {
                 id: 3,
                 name: 'operatingunit',
-                label: 'Operating unit',
+                label: 'Operating Unit',
                 width: '140px',
                 cellFormatter: formatOperatingUnit
               },

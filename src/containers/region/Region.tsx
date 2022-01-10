@@ -7,7 +7,7 @@ import Loader from '../../components/loader/Loader';
 import Dropdown from '../../components/dropdown/Dropdown';
 import APPCONSTANTS from '../../constants/appConstants';
 import { useLoadMorePagination } from '../../hooks/pagination';
-import { fetchRegionsRequest, setRegionDetails } from '../../store/region/actions';
+import { clearRegionDetail, fetchRegionsRequest, setRegionDetails } from '../../store/region/actions';
 import {
   getRegionsCountSelector,
   getRegionsLoadingMoreSelector,
@@ -74,6 +74,16 @@ const Region = (): React.ReactElement => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch]);
+
+  /**
+   * To remove Region Detail cache in store
+   */
+  useEffect(() => {
+    return () => {
+      dispatch(clearRegionDetail());
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const searchText = useRef<string>('');
   const onSearch = useCallback(

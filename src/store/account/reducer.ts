@@ -40,6 +40,12 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
         total: action.payload.total,
         error: null
       };
+    case ACCOUNT_TYPES.CLEAR_ACCOUNTS:
+      return {
+        ...state,
+        accounts: [],
+        total: 0
+      };
     case ACCOUNT_TYPES.FETCH_ACCOUNTS_FAILURE:
     case ACCOUNT_TYPES.FETCH_ACCOUNT_ADMIN_FAILURE:
       return {
@@ -160,6 +166,12 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
         admins: action.payload.admins,
         total: action.payload.total,
         error: null
+      };
+    case ACCOUNT_TYPES.CLEAR_ACCOUNT_ADMIN:
+      return {
+        ...state,
+        admins: [],
+        total: 0
       };
     case ACCOUNT_TYPES.CLEAR_ACCOUNT_DETAILS:
       return {

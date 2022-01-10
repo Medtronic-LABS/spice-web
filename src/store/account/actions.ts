@@ -50,7 +50,9 @@ import {
   IActivateAccountReq,
   IActivateAccountSuccess,
   IActivateAccountFail,
-  ISetAccountDetails
+  ISetAccountDetails,
+  IClearAccounts,
+  IClearAccountAdmin
 } from './types';
 
 export const fetchAccountsRequest = ({
@@ -335,4 +337,12 @@ export const clearAccountDetails = () => ({
 export const setAccountDetails = (data?: Partial<IAccount>): ISetAccountDetails => ({
   type: ACCOUNT_TYPES.SET_ACCOUNT_DETAILS,
   data
+});
+
+export const clearAccounts = (): IClearAccounts => ({
+  type: ACCOUNT_TYPES.CLEAR_ACCOUNTS
+});
+
+export const clearAccountAdmin = (): IClearAccountAdmin => ({
+  type: ACCOUNT_TYPES.CLEAR_ACCOUNT_ADMIN
 });

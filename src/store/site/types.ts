@@ -531,6 +531,18 @@ export interface IFetchSiteDashboardListSuccessPayload {
   isLoadMore?: boolean;
 }
 
+export interface IClearSiteList {
+  type: typeof ACTION_TYPES.CLEAR_SITE_LIST;
+}
+
+export interface IClearSiteUserList {
+  type: typeof ACTION_TYPES.CLEAR_SITE_USER_LIST;
+}
+
+export interface IClearSiteSummary {
+  type: typeof ACTION_TYPES.CLEAR_SITE_SUMMARY;
+}
+
 export type SiteActions =
   | IFetchSiteListRequest
   | IFetchSiteListSuccess
@@ -577,4 +589,7 @@ export type SiteActions =
   | IDeleteSiteUserFailure
   | IFetchSiteDashboardListRequest
   | IFetchSiteDashboardListSuccess
-  | IFetchSiteDashboardListFailure;
+  | IFetchSiteDashboardListFailure
+  | IClearSiteSummary
+  | IClearSiteList
+  | IClearSiteUserList;

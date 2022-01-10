@@ -73,12 +73,24 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
         total: action.payload.total || 0,
         siteList: action.payload.sites || []
       };
+    case SITE_ACTION_TYPES.CLEAR_SITE_LIST:
+      return {
+        ...state,
+        total: 0,
+        siteList: []
+      };
     case SITE_ACTION_TYPES.FETCH_SITE_USER_LIST_SUCCESS:
       return {
         ...state,
         loading: false,
         total: action.payload.total || 0,
         siteUserList: action.payload.siteUsers || []
+      };
+    case SITE_ACTION_TYPES.CLEAR_SITE_USER_LIST:
+      return {
+        ...state,
+        total: 0,
+        siteUserList: []
       };
     case SITE_ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_SUCCESS:
       return {
@@ -123,6 +135,12 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
       return {
         ...state,
         site: action.payload,
+        loading: false
+      };
+    case SITE_ACTION_TYPES.CLEAR_SITE_SUMMARY:
+      return {
+        ...state,
+        site: undefined,
         loading: false
       };
     case SITE_ACTION_TYPES.FETCH_SITE_LIST_REQUEST:

@@ -8,7 +8,7 @@ import SummaryCard, { ISummaryCardProps } from '../../components/summaryCard/Sum
 import APPCONSTANTS from '../../constants/appConstants';
 import { useLoadMorePagination } from '../../hooks/pagination';
 import { PROTECTED_ROUTES } from '../../constants/route';
-import { fetchSiteDashboardListRequest } from '../../store/site/actions';
+import { clearSiteSummary, fetchSiteDashboardListRequest } from '../../store/site/actions';
 import { ISiteDashboard } from '../../store/site/types';
 import {
   siteDashboardListSelector,
@@ -69,6 +69,16 @@ const SteDashboard = () => {
   useEffect(() => {
     fetchDetails(0, APPCONSTANTS.SITES_PER_PAGE);
   }, [dispatch, fetchDetails]);
+
+  /**
+   * To remove Site Detail cache in store
+   */
+  useEffect(() => {
+    return () => {
+      dispatch(clearSiteSummary());
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onSearch = useCallback(
     (search: string) => {

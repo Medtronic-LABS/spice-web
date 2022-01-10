@@ -34,7 +34,8 @@ import {
   IDeactivateRegionSuccess,
   IDeactivateReqPayload,
   ISetRegionDetails,
-  IRegionAdminAddPayload
+  IRegionAdminAddPayload,
+  IClearRegionDetail
 } from './types';
 
 export const fetchRegionsRequest = ({
@@ -104,6 +105,10 @@ export const fetchRegionDetailSuccess = (payload: IRegionDetail): IFetchRegionDe
 export const fetchRegionDetailFail = (error: Error): IFetchRegionDetailFail => ({
   type: REGION_TYPES.FETCH_REGION_DETAIL_FAILURE,
   error
+});
+
+export const clearRegionDetail = (): IClearRegionDetail => ({
+  type: REGION_TYPES.CLEAR_REGION_DETAIL
 });
 
 export const searchUserSuccess = (payload: IRegionAdmin[]): ISearchRegionAdminSuccess => ({

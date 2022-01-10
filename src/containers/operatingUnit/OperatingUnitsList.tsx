@@ -12,6 +12,8 @@ import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
 import Loader from '../../components/loader/Loader';
 import {
+  clearOperatingUnitDetail,
+  clearOperatingUnitList,
   fetchOperatingUnitByIdReq,
   fetchOperatingUnitListRequest,
   updateOperatingUnitReq
@@ -80,6 +82,17 @@ const OperatingUnitsList = (): React.ReactElement => {
   useEffect(() => {
     fetchList(page, rowsPerPage);
   }, [dispatch, fetchList, page, rowsPerPage]);
+
+  /**
+   * To remove OU List and OU Detail cache in store
+   */
+  useEffect(() => {
+    return () => {
+      dispatch(clearOperatingUnitList());
+      dispatch(clearOperatingUnitDetail());
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSearch = useCallback((search: string) => {
     setPage(APPCONSTANTS.INITIAL_PAGE);

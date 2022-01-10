@@ -303,6 +303,14 @@ export interface ISetOperatingUnitDetails {
   data?: Partial<IOperatingUnitDetail>;
 }
 
+export interface IClearOperatingUnitList {
+  type: typeof ACTION_TYPES.CLEAR_OPERATING_UNIT_LIST;
+}
+
+export interface IClearOperatingUnitAdminList {
+  type: typeof ACTION_TYPES.CLEAR_OPERATING_UNIT_ADMIN_LIST;
+}
+
 export type OperatingUnitActions =
   | IFetchOUDashboardListRequest
   | IFetchOUDashboardListSuccess
@@ -336,4 +344,6 @@ export type OperatingUnitActions =
   | IFetchOperaingUnitAdminsSuccess
   | IFetchOperaingUnitAdminsFailure
   | IClearOperatingUnitDetail
-  | ISetOperatingUnitDetails;
+  | ISetOperatingUnitDetails
+  | IClearOperatingUnitList
+  | IClearOperatingUnitAdminList;

@@ -6,6 +6,8 @@ import styles from './Account.module.scss';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import {
+  clearAccountDetails,
+  clearAccounts,
   decactivateAccountReq,
   fetchAccountDetailReq,
   fetchAccountsRequest,
@@ -74,6 +76,17 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
   useEffect(() => {
     fetchDetails(page, rowsPerPage, searchTerm);
   }, [dispatch, fetchDetails, props.match.params.tenantId, page, rowsPerPage, searchTerm]);
+
+  /**
+   * To remove Account List cache in store
+   */
+  useEffect(() => {
+    return () => {
+      dispatch(clearAccounts());
+      dispatch(clearAccountDetails());
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSearch = (search: string) => {
     setPage(APPCONSTANTS.INITIAL_PAGE);

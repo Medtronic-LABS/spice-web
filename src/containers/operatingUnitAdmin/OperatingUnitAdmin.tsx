@@ -6,6 +6,7 @@ import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import APPCONSTANTS from '../../constants/appConstants';
 import {
+  clearOperatingUnitAdminList,
   deleteOperatingUnitAdminReq,
   fetchOperatingUnitAdminRequest,
   updateOperatingUnitAdminReq
@@ -20,6 +21,7 @@ import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import UserForm from '../../components/userForm/UserForm';
 import arrayMutators from 'final-form-arrays';
 import { fetchUserByIdReq } from '../../store/user/actions';
+import Loader from '../../components/loader/Loader';
 
 const OperatingUnitAdmin = (): React.ReactElement => {
   const dispatch = useDispatch();
@@ -57,6 +59,16 @@ const OperatingUnitAdmin = (): React.ReactElement => {
   useEffect(() => {
     getOperatingUnitAdminList(page, rowsPerPage, searchTerm);
   }, [dispatch, getOperatingUnitAdminList, page, searchTerm, rowsPerPage]);
+
+  /**
+   * To remove OU Admin list cache in store
+   */
+  useEffect(() => {
+    return () => {
+      dispatch(clearOperatingUnitAdminList());
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSearch = useCallback(
     (search: string = searchTerm) => {
@@ -181,6 +193,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
 
   return (
     <div className='row g-dot625'>
+      {loading && <Loader />}
       <div className='col-12'>
         <DetailCard
           header='Operating Unit Admin'
@@ -189,7 +202,6 @@ const OperatingUnitAdmin = (): React.ReactElement => {
           searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
         >
           <CustomTable
-            loading={loading}
             rowData={operatingUnitAdmins}
             columnsDef={columnDefs}
             isEdit={true}

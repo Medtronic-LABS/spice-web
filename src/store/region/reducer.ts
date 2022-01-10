@@ -44,6 +44,11 @@ const regionReducer = (state = initialState, action: RegionActions): IRegionStat
         error: action.error,
         detail: initialState.detail
       };
+    case REGION_TYPES.CLEAR_REGION_DETAIL:
+      return {
+        ...state,
+        detail: initialState.detail
+      };
     case REGION_TYPES.FETCH_REGION_DETAIL_SUCCESS:
       return {
         ...state,

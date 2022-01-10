@@ -86,7 +86,7 @@ const DeactivatedRecords = (): React.ReactElement => {
       {
         id: 2,
         name: 'updated_at',
-        label: 'Date Activated',
+        label: 'Deactivated Date',
         cellFormatter: (data: IAccount) => {
           if (data?.updated_at) {
             return formatDate(data.updated_at, { month: 'short', format: 'DD MM, YYYY' });

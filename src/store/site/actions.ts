@@ -57,7 +57,10 @@ import {
   IFetchSiteDashboardListRequest,
   IFetchSiteDashboardListSuccessPayload,
   IFetchSiteDashboardListSuccess,
-  IFetchSiteDashboardListFailure
+  IFetchSiteDashboardListFailure,
+  IClearSiteSummary,
+  IClearSiteList,
+  IClearSiteUserList
 } from '../site/types';
 
 export const fetchSiteListRequest = ({
@@ -422,4 +425,16 @@ export const fetchSiteDashboardListSuccess = (
 export const fetchSiteDashboardListFailure = (error: Error): IFetchSiteDashboardListFailure => ({
   type: SITE_TYPES.FETCH_SITE_DASHBOARD_LIST_FAILURE,
   error
+});
+
+export const clearSiteList = (): IClearSiteList => ({
+  type: SITE_TYPES.CLEAR_SITE_LIST
+});
+
+export const clearSiteUserList = (): IClearSiteUserList => ({
+  type: SITE_TYPES.CLEAR_SITE_USER_LIST
+});
+
+export const clearSiteSummary = (): IClearSiteSummary => ({
+  type: SITE_TYPES.CLEAR_SITE_SUMMARY
 });

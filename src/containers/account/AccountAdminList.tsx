@@ -5,7 +5,12 @@ import { useDispatch, useSelector } from 'react-redux';
 import styles from './Account.module.scss';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
-import { fetchAccountAdminsRequest, deleteAccountAdmin, updateAccountAdmin } from '../../store/account/actions';
+import {
+  fetchAccountAdminsRequest,
+  deleteAccountAdmin,
+  updateAccountAdmin,
+  clearAccountAdmin
+} from '../../store/account/actions';
 import { fetchUserByIdReq } from '../../store/user/actions';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
@@ -67,6 +72,16 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
   useEffect(() => {
     fetchList(page, rowsPerPage, searchTerm);
   }, [dispatch, fetchList, props.match.params.tenantId, page, rowsPerPage, searchTerm]);
+
+  /**
+   * To remove Account Admin list cache in store
+   */
+  useEffect(() => {
+    return () => {
+      dispatch(clearAccountAdmin());
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSearch = (search: string) => {
     setPage(APPCONSTANTS.INITIAL_PAGE);

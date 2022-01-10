@@ -16,7 +16,7 @@ import {
   accountsLoadingSelector
 } from '../../store/account/selectors';
 import { IDashboardAccounts } from '../../store/account/types';
-import { fetchAccountsDashboardList, setAccountDetails } from '../../store/account/actions';
+import { clearAccountDetails, fetchAccountsDashboardList, setAccountDetails } from '../../store/account/actions';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { formDataIdSelector, tenantIdSelector } from '../../store/user/selectors';
 
@@ -59,6 +59,16 @@ const AccountDashboard = () => {
       })
     );
   }, [dispatch]);
+
+  /**
+   * To remove Account Details cache in store
+   */
+  useEffect(() => {
+    return () => {
+      dispatch(clearAccountDetails());
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const searchText = useRef<string>('');
   const onSearch = useCallback(

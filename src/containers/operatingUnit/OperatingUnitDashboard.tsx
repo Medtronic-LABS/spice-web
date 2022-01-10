@@ -16,7 +16,11 @@ import {
   operatingUnitLoadingSelector
 } from '../../store/operatingUnit/selectors';
 import { IOperatingUnitSummary } from '../../store/operatingUnit/types';
-import { fetchOUDashboardListRequest, setOperatingUnitDetails } from '../../store/operatingUnit/actions';
+import {
+  clearOperatingUnitDetail,
+  fetchOUDashboardListRequest,
+  setOperatingUnitDetails
+} from '../../store/operatingUnit/actions';
 import { formDataIdSelector, tenantIdSelector } from '../../store/user/selectors';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 
@@ -55,6 +59,16 @@ const OperatingUnitDashboard = () => {
       })
     );
   }, [dispatch]);
+
+  /**
+   * To remove OU Detail cache in store
+   */
+  useEffect(() => {
+    return () => {
+      dispatch(clearOperatingUnitDetail());
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const searchText = useRef<string>('');
   const onSearch = useCallback(
