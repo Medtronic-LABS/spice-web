@@ -125,7 +125,6 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
 
   public render() {
     const { loading, account, role } = this.props;
-    account.isRestrict = account.is_users_restricted ? APPCONSTANTS.YES : APPCONSTANTS.NO;
     const { isOpenAdminModal, adminInitialValues, isOpenAccountModal, isAdd, isOpenDeactivateModal } = this.state;
     const isReadOnly = role === APPCONSTANTS.ROLES.ACCOUNT_ADMIN;
     return (
@@ -175,7 +174,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
                   width: '110px'
                 },
                 {
-                  id: 5,
+                  id: 4,
                   name: 'phone_number',
                   label: 'Contact Number',
                   width: '140px',
@@ -241,15 +240,11 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    */
   private getSummaryDetails = () => {
     const {
-      account: { name, email, max_no_of_users, is_users_restricted, contact_manager_name, contact_phone_number }
+      account: { name, max_no_of_users }
     } = this.props;
     return [
       { label: 'Account Name', value: name },
-      { label: 'Account Email ID', value: email },
-      { label: 'Restrict the number of users?', value: is_users_restricted ? APPCONSTANTS.YES : APPCONSTANTS.NO },
-      { label: 'Maximum No. of Users', value: max_no_of_users },
-      { label: 'Contact Name', value: contact_manager_name },
-      { label: 'Contact Number', value: contact_phone_number }
+      { label: 'Maximum No. of Users', value: max_no_of_users }
     ];
   };
 
@@ -302,8 +297,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
   private handleAccountFormSubmit = (values?: IAccountDetail) => {
     const { tenantId } = this.props.match.params;
     const data = JSON.parse(JSON.stringify(values));
-    data.account.is_users_restricted = data.account.isRestrict === APPCONSTANTS.YES;
-    data.account.max_no_of_users = data.account.is_users_restricted ? Number(data.account.max_no_of_users) : 0;
+    data.account.max_no_of_users = data.account.max_no_of_users ? Number(data.account.max_no_of_users) : 0;
     data.account.tenant_id = tenantId;
     data.account.country = sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
     delete data.account.users;

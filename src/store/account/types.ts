@@ -6,14 +6,8 @@ export interface IAccount {
   users: IAccountAdmin[];
   name: string;
   country_code: string;
-  is_users_restricted: boolean;
   max_no_of_users: string;
-  email: string;
-  phone_number: string;
   tenant_id: string;
-  isRestrict?: string;
-  contact_phone_number: string;
-  contact_manager_name: string;
   updated_at?: string;
   country?: {
     tenant_id?: string;
@@ -25,12 +19,8 @@ export interface IAccountDetail {
   users: IAccountAdmin[];
   name: string;
   country_code: string;
-  is_users_restricted: boolean;
   max_no_of_users: string;
-  email: string;
-  phone_number: string;
   tenant_id: string;
-  isRestrict?: string;
 }
 
 export interface IAccountOption {
@@ -61,10 +51,7 @@ export interface IAccountState {
 export interface IAccountInfo {
   _id: string;
   name: string;
-  is_users_restricted: boolean;
   max_no_of_users: string;
-  email: string;
-  phone_number: string;
   tenant_id: string;
 }
 
@@ -99,10 +86,7 @@ export interface IFetchAccountDetailFail {
 
 export interface IAccountPayload {
   name: string;
-  phone_number: string;
-  email: string;
-  is_users_restricted: boolean;
-  max_no_of_users: number;
+  max_no_of_users?: number;
   parent_organization_id: string;
   workfolws: string[];
   users: Array<{

@@ -24,13 +24,8 @@ import sessionStorageServices from '../../global/sessionStorageServices';
 export interface IAccountFormValues {
   account: {
     name: string;
-    phone_number: string;
-    email: string;
-    isRestrict: string;
-    max_no_of_users: number;
+    max_no_of_users?: number;
     workflow: string[];
-    contact_manager_name: string;
-    contact_phone_number: string;
   };
   users: IUserFormValues[];
 }
@@ -155,16 +150,11 @@ class CreateAccount extends React.PureComponent<Props> {
 
     const data = {
       name: account.name,
-      phone_number: account.phone_number,
-      email: account.email,
-      is_users_restricted: account.isRestrict === APPCONSTANTS.YES ? true : false,
-      max_no_of_users: account.max_no_of_users ? Number(account.max_no_of_users) : 0,
+      max_no_of_users: account.max_no_of_users ? Number(account.max_no_of_users) : undefined,
       workfolws: account.workflow,
       country: regionId,
       parent_organization_id: tenantId,
       tenant_id: tenantId,
-      contact_manager_name: account.contact_manager_name,
-      contact_phone_number: account.contact_phone_number,
       users: users.map((user) => {
         return {
           ...user,

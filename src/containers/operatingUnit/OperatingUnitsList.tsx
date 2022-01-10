@@ -116,24 +116,13 @@ const OperatingUnitsList = (): React.ReactElement => {
     },
     [dispatch]
   );
-  const handleOuEdit = ({
-    name,
-    account,
-    tenant_id,
-    _id,
-    email,
-    contact_manager_name,
-    contact_phone_number
-  }: IOperatingUnitDetail) => {
+  const handleOuEdit = ({ name, account, tenant_id, _id }: IOperatingUnitDetail) => {
     dispatch(
       updateOperatingUnitReq({
         payload: {
           name,
-          email,
           country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
           account: account?._id,
-          contact_manager_name,
-          contact_phone_number,
           _id,
           tenant_id
         },
@@ -167,15 +156,14 @@ const OperatingUnitsList = (): React.ReactElement => {
             <CustomTable
               rowData={operatingUnitsList}
               columnsDef={[
-                { id: 1, name: 'name', label: 'NAME', width: '260px' },
+                { id: 1, name: 'name', label: 'NAME', width: '200px' },
                 {
                   id: 2,
                   name: 'account',
                   label: 'ACCOUNT',
                   width: '200px',
                   cellFormatter: (ouList: IOperatingUnitList) => ouList.account?.name
-                },
-                { id: 3, name: 'email', label: 'EMAIL', width: '270px' }
+                }
               ]}
               isEdit={true}
               isDelete={false}

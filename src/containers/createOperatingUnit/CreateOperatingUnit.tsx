@@ -25,9 +25,6 @@ import sessionStorageServices from '../../global/sessionStorageServices';
 export interface IOuFormValues {
   operatingUnit: {
     name: string;
-    email: string;
-    contact_manager_name: string;
-    contact_phone_number: string;
     account?: IAccountOption;
   };
   users: IUserFormValues[];

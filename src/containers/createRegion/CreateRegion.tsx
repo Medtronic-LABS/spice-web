@@ -23,9 +23,7 @@ import UserForm, { IUserFormValues } from '../../components/userForm/UserForm';
 export interface IRegionFormValues {
   region: {
     name: string;
-    phone_number: string;
     country_code: string;
-    email: string;
     geographicFields: ISelectOption;
     unitMeasurements: ISelectOption;
     algorithms: ISelectOption;

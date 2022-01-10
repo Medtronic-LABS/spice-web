@@ -56,10 +56,7 @@ export interface IOperatingUnitAdmin {
 export interface IOperatingUnitDetail {
   _id: string;
   name: string;
-  email: string;
   tenant_id: string;
-  contact_phone_number?: string;
-  contact_manager_name?: string;
   account: { _id: string; name: string; tenant_id?: string };
   county: { _id: string; name: string };
 }
@@ -89,9 +86,6 @@ export type IOuAdminApiData = Omit<IOpeatingUnitAdminFormvalue, 'timezone'> & { 
 export interface IOperatingUnitFormData {
   _id?: string;
   name: string;
-  email: string;
-  contact_manager_name?: string;
-  contact_phone_number?: string;
   account: string;
   country: string;
   parent_organization_id: string;

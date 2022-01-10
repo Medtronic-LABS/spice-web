@@ -12,9 +12,6 @@ const initialState: IRegionState = {
     _id: '',
     name: '',
     country_code: '',
-    contact_phone_number: '',
-    contact_manager_name: '',
-    email: '',
     users: [],
     tenant_id: ''
   }

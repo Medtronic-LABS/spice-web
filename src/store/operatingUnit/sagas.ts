@@ -130,10 +130,7 @@ function* updateOperatingUnit(action: IUpdateOperatingUnitRequest) {
     let newOuDetail;
     if (action.isSuccessPayloadNeeded) {
       newOuDetail = {
-        name: payload.name,
-        email: payload.email,
-        contact_manager_name: payload.contact_manager_name,
-        contact_phone_number: payload.contact_phone_number
+        name: payload.name
       };
     }
     yield put(operatinUnitActions.updateOperatingUnitSuccess(newOuDetail));

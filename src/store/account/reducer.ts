@@ -8,12 +8,7 @@ const initialState: IAccountState = {
     _id: '',
     tenant_id: '',
     country_code: '',
-    is_users_restricted: false,
     max_no_of_users: '',
-    phone_number: '',
-    email: '',
-    contact_phone_number: '',
-    contact_manager_name: '',
     users: [],
     updated_at: ''
   },

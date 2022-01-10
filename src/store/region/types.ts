@@ -28,9 +28,7 @@ export interface IFetchRegionsSuccessPayload {
 
 export interface IRegionPayload {
   name: string;
-  phone_number: string;
   country_code: string;
-  email: string;
   users: Array<{
     first_name: string;
     last_name: string;
@@ -102,9 +100,6 @@ export interface IRegionDetail {
   users: IRegionAdmin[];
   name: string;
   country_code: string;
-  email: string;
-  contact_phone_number: string;
-  contact_manager_name: string;
   tenant_id: string;
 }
 
@@ -112,8 +107,6 @@ export interface IRegionInfo {
   _id: string;
   name: string;
   country_code: string;
-  email: string;
-  phone_number: string;
 }
 
 export interface IFetchRegionDetailFailurePayload {

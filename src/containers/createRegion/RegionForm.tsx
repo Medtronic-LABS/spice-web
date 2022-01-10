@@ -7,11 +7,9 @@ import {
   convertToCaptilize,
   convertToNumber,
   required,
-  validateEmail,
   validateText,
   minLength,
-  validateCountryCode,
-  normalizePhone
+  validateCountryCode
 } from '../../utils/validation';
 
 /**
@@ -48,54 +46,6 @@ const RegionForm = (): React.ReactElement => {
               {...input}
               label='Country Code'
               errorLabel='country code'
-              error={(meta.touched && meta.error) || undefined}
-            />
-          )}
-        />
-      </div>
-      <div className='col-sm-12 col-12'>
-        <Field
-          name='region.email'
-          type='text'
-          validate={validateEmail}
-          parse={(value: string) => value}
-          render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              label='Email ID'
-              errorLabel='email ID'
-              required={false}
-              error={(meta.touched && meta.error) || undefined}
-            />
-          )}
-        />
-      </div>
-      <div className='col-sm-6 col-12'>
-        <Field
-          name='region.contact_manager_name'
-          type='text'
-          render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              required={false}
-              label='Contact Name'
-              errorLabel='contact name'
-              error={(meta.touched && meta.error) || undefined}
-            />
-          )}
-        />
-      </div>
-      <div className='col-sm-6 col-12'>
-        <Field
-          name='region.contact_phone_number'
-          type='text'
-          parse={normalizePhone}
-          render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              required={false}
-              label='Contact Number'
-              errorLabel='phone number'
               error={(meta.touched && meta.error) || undefined}
             />
           )}

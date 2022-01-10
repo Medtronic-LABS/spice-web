@@ -32,7 +32,6 @@ import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import { countryIdSelector, roleSelector } from '../../store/user/selectors';
 
-import styles from './OperatingUnit.module.scss';
 import { ITimezone } from '../../store/user/types';
 
 export interface IAdminEditFormValues {
@@ -65,24 +64,13 @@ const OperatingUnitSummary = () => {
   const openOuEditModal = useCallback(() => {
     setShowOuEditModal(true);
   }, []);
-  const handleOuEdit = ({
-    name,
-    account,
-    tenant_id,
-    _id,
-    email,
-    contact_manager_name,
-    contact_phone_number
-  }: IOperatingUnitDetail) => {
+  const handleOuEdit = ({ name, account, tenant_id, _id }: IOperatingUnitDetail) => {
     dispatch(
       updateOperatingUnitReq({
         payload: {
           name,
-          email,
           country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
           account: account?._id,
-          contact_manager_name,
-          contact_phone_number,
           _id,
           tenant_id
         },
@@ -222,10 +210,7 @@ const OperatingUnitSummary = () => {
   const data = useMemo(
     () => [
       { label: 'Operating Unit Name', value: ouDetail.name },
-      { label: 'Email ID', value: ouDetail.email },
-      { label: 'Account', value: ouDetail.account?.name },
-      { label: 'Contact Name', value: ouDetail.contact_manager_name },
-      { label: 'Contact Number', value: ouDetail.contact_phone_number }
+      { label: 'Account', value: ouDetail.account?.name }
     ],
     [ouDetail]
   );
@@ -268,17 +253,14 @@ const OperatingUnitSummary = () => {
             isEdit={true}
             header='Operating Unit Summary'
             onButtonClick={openOuEditModal}
-            className={styles.detailCard}
           >
-            <div className='p-1dot25'>
-              <div className='row gy-2'>
-                {data.map(({ label, value }) => (
-                  <div key={label} className={'col-lg-4 col-sm-6'}>
-                    <div className='fs-dot875 charcoal-grey-text'>{label}</div>
-                    <div className='primary-title text-ellipsis'>{value || '--'}</div>
-                  </div>
-                ))}
-              </div>
+            <div className='row gy-2 p-1dot25'>
+              {data.map(({ label, value }) => (
+                <div key={label} className={'col-lg-4 col-sm-6'}>
+                  <div className='fs-dot875 charcoal-grey-text'>{label}</div>
+                  <div className='primary-title text-ellipsis'>{value || '--'}</div>
+                </div>
+              ))}
             </div>
           </DetailCard>
         </div>
@@ -290,7 +272,6 @@ const OperatingUnitSummary = () => {
             onSearch={handleSearch}
             searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
             onButtonClick={handleAddOuAdminClick}
-            className={styles.detailCard}
           >
             <CustomTable
               columnsDef={columnsDef}

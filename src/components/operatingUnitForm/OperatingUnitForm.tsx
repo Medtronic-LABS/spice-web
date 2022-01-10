@@ -13,16 +13,7 @@ import {
   accountSelector,
   accountsLoadingSelector
 } from '../../store/account/selectors';
-import {
-  composeValidators,
-  convertToCaptilize,
-  normalizePhone,
-  required,
-  validateEmail,
-  validateEntityName,
-  validateFullName,
-  validateMobile
-} from '../../utils/validation';
+import { composeValidators, convertToCaptilize, required, validateEntityName } from '../../utils/validation';
 import { roleSelector } from '../../store/user/selectors';
 import APPCONSTANTS from '../../constants/appConstants';
 
@@ -119,55 +110,6 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
           />
         </div>
       )}
-      <div className='col-sm-6 col-12'>
-        <Field
-          name={`${nestingKey ? `${nestingKey}.` : ''}email`}
-          type='text'
-          validate={validateEmail}
-          render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              required={false}
-              label='Email ID'
-              errorLabel='email ID'
-              error={(meta.touched && meta.error) || undefined}
-            />
-          )}
-        />
-      </div>
-      <div className='col-sm-6 col-12'>
-        <Field
-          name={`${nestingKey ? `${nestingKey}.` : ''}contact_manager_name`}
-          type='text'
-          validate={validateFullName}
-          render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              required={false}
-              label='Contact Name'
-              errorLabel='contact name'
-              error={(meta.touched && meta.error) || undefined}
-            />
-          )}
-        />
-      </div>
-      <div className='col-sm-6 col-12'>
-        <Field
-          name={`${nestingKey ? `${nestingKey}.` : ''}contact_phone_number`}
-          type='text'
-          validate={validateMobile}
-          parse={normalizePhone}
-          render={({ input, meta }) => (
-            <TextInput
-              {...input}
-              required={false}
-              label='Contact Number'
-              errorLabel='contact number'
-              error={(meta.touched && meta.error) || undefined}
-            />
-          )}
-        />
-      </div>
     </div>
   );
 };

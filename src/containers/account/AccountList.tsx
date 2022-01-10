@@ -114,7 +114,6 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
         _id: value._id,
         is_user_not_required: true,
         successCb: (accountData) => {
-          accountData.isRestrict = accountData.is_users_restricted ? APPCONSTANTS.YES : APPCONSTANTS.NO;
           accountToBeEdited.current = accountData;
           setOpenAccountModal(true);
         },
@@ -130,8 +129,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
    */
   const handleAccountFormSubmit = (values?: IAccountDetail) => {
     const data = JSON.parse(JSON.stringify(values));
-    data.account.is_users_restricted = data.account.isRestrict === APPCONSTANTS.YES;
-    data.account.max_no_of_users = data.account.is_users_restricted ? Number(data.account.max_no_of_users) : 0;
+    data.account.max_no_of_users = data.account.max_no_of_users ? Number(data.account.max_no_of_users) : 0;
     data.account.country = sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
     delete data.account.users;
     dispatch(
@@ -172,6 +170,10 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
     );
   };
 
+  const formatUsers = (accountList: IAccount) => {
+    return accountList.max_no_of_users || '--';
+  };
+
   return (
     <div className={`${styles.accountContainer} row g-dot625`}>
       {loading && <Loader />}
@@ -190,21 +192,14 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
                 id: 1,
                 name: 'name',
                 label: 'Name',
-                width: '200px'
+                width: '300px'
               },
               {
                 id: 2,
-                name: 'email',
-                label: 'Email ID',
-                width: '220px',
-                cellFormatter: (account: IAccount) => account.email || '--'
-              },
-              {
-                id: 3,
-                name: 'is_users_restricted',
-                label: 'User Restricted',
-                width: '120px',
-                cellFormatter: (account: IAccount) => (account.is_users_restricted ? APPCONSTANTS.YES : APPCONSTANTS.NO)
+                name: 'max_no_of_users',
+                label: 'Maximum No. of Users',
+                width: '300px',
+                cellFormatter: formatUsers
               }
             ]}
             isEdit={true}
