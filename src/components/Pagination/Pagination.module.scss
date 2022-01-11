@@ -29,6 +29,11 @@ $text-color: #001e46;
     margin-right: 0;
     display: inline-flex;
     align-items: center;
+    @media (max-width: 991px) {
+      width: 100%;
+      margin-left: 0;
+      justify-content: space-between;
+    }
     .paginationButton:hover {
       background: $hover-background;
     }

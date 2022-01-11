@@ -210,7 +210,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
 
   return (
     <div className='row gx-1dot25'>
-      <div className={`${isEdit ? 'col-sm-4' : 'col-sm-6'} col-12`}>
+      <div className={`${isEdit ? 'col-sm-6 col-md-4' : 'col-sm-6'} col-12`}>
         <Field
           name='site.name'
           type='text'
@@ -226,7 +226,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           )}
         />
       </div>
-      <div className={`${isEdit ? 'col-sm-4' : 'col-sm-6'} col-12`}>
+      <div className={`${isEdit ? 'col-sm-6 col-md-4' : 'col-sm-6'} col-12`}>
         <Field
           name='site.site_type'
           type='text'
@@ -243,7 +243,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
         />
       </div>
       {showAccountField && (
-        <div className={`${isEdit ? 'col-sm-4' : 'col-sm-6'} col-12`}>
+        <div className={`${isEdit ? 'col-sm-6 col-md-4' : 'col-sm-6'} col-12`}>
           <Field
             name='site.account'
             type='text'
@@ -279,7 +279,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
         </div>
       )}
       {showOuField && (
-        <div className={`${showAccountField ? 'col-sm-4' : ''} ${isEdit ? 'col-sm-4' : 'col-sm-6'} col-12`}>
+        <div className={`${showAccountField ? 'col-sm-6' : ''} ${isEdit ? 'col-sm-6 col-md-4' : 'col-sm-6'} col-12`}>
           <Field
             name='site.operatingunit'
             type='text'
@@ -300,7 +300,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           />
         </div>
       )}
-      <div className={`${isEdit ? 'col-sm-4' : 'col-sm-6'} col-12`}>
+      <div className={`${isEdit ? 'col-sm-6 col-md-4' : 'col-sm-6'} col-12`}>
         <Field
           name='site.email'
           type='text'
@@ -317,7 +317,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           )}
         />
       </div>
-      <div className={`${isEdit ? 'col-sm-4' : 'col-sm-6'} col-12`}>
+      <div className={`${isEdit ? 'col-sm-6 col-md-4' : 'col-sm-6'} col-12`}>
         <Field
           name='site.phone_number'
           type='text'
@@ -333,7 +333,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           )}
         />
       </div>
-      <div className={`${isEdit ? 'col-sm-4' : 'col-sm-6'} col-12`}>
+      <div className={`${isEdit ? 'col-sm-6 col-md-4' : 'col-sm-6'} col-12`}>
         <FieldArray
           name='site.address_type'
           type='checkbox'
@@ -350,7 +350,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           )}
         />
       </div>
-      <div className={`${isEdit ? 'col-sm-4' : 'col-sm-6'} col-12`}>
+      <div className={`${isEdit ? 'col-sm-6 col-md-4' : 'col-sm-6'} col-12`}>
         <Field
           name='site.address_use'
           type='text'
@@ -366,7 +366,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           )}
         />
       </div>
-      <div className={`${isEdit ? 'col-sm-4' : ''} col-12`}>
+      <div className={`${isEdit ? 'col-sm-6 col-md-4' : ''} col-12`}>
         <Field
           name='site.address_1'
           type='text'
@@ -382,7 +382,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           )}
         />
       </div>
-      <div className={`${isEdit ? 'col-sm-4' : ''} col-12`}>
+      <div className={`${isEdit ? 'col-sm-6 col-md-4' : ''} col-12`}>
         <Field
           name='site.address_2'
           type='text'
@@ -397,7 +397,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           )}
         />
       </div>
-      <div className={`${isEdit ? 'col-sm-4' : 'col-sm-6'} col-12`}>
+      <div className={`${isEdit ? 'col-sm-6 col-md-4' : 'col-sm-6'} col-12`}>
         <Field
           name='site.county'
           type='text'
@@ -417,7 +417,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           )}
         />
       </div>
-      <div className={`${isEdit ? 'col-sm-4' : 'col-sm-6'} col-12`}>
+      <div className={`${isEdit ? 'col-sm-6 col-md-4' : 'col-sm-6'} col-12`}>
         <Field
           name='site.subcounty'
           type='text'
@@ -436,7 +436,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           )}
         />
       </div>
-      <div className={`${isEdit ? 'col-sm-4' : 'col-sm-6'} col-12`}>
+      <div className={`${isEdit ? 'col-sm-6 col-md-4' : 'col-sm-6'} col-12`}>
         <Field
           required={true}
           name='site.city'
@@ -456,7 +456,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           )}
         />
       </div>
-      <div className={`${isEdit ? 'col-sm-4' : 'col-sm-6'} col-12`}>
+      <div className={`${isEdit ? 'col-sm-6 col-md-4' : 'col-sm-6'} col-12`}>
         <Field
           name='site.postal_code'
           type='text'
@@ -472,7 +472,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           )}
         />
       </div>
-      <div className={`${isEdit ? 'col-sm-4' : 'col-sm-6'} col-12`}>
+      <div className={`${isEdit ? 'col-sm-6 col-md-4' : 'col-sm-6'} col-12`}>
         <Field
           name='site.culture'
           type='text'
@@ -491,7 +491,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           )}
         />
       </div>
-      <div className={`${isEdit ? 'col-sm-4' : 'col-sm-6'} col-12`}>
+      <div className={`${isEdit ? 'col-sm-6 col-md-4' : 'col-sm-6'} col-12`}>
         <Field
           name='site.site_level'
           type='text'

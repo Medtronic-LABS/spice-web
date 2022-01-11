@@ -184,7 +184,7 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
     const currentOption = paginationLengthOptions.find(({ value }) => Number(value) === length);
     return (
       <div className={styles.pagination}>
-        <div className={`d-flex align-items-center ${styles.totalPage}`}>
+        <div className={`d-none d-lg-flex align-items-center ${styles.totalPage}`}>
           <span className='pr-4 me-1'>Rows per page</span>
           <Select
             menuPlacement='top'
@@ -201,15 +201,17 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
               isEndPage ? total : currentPage * length
             } of ${total}`}
           </div>
-          <div className='mx-1 me-dot5'>Go to page</div>
-          <PaginationInput
-            onPagination={(page: number) => {
-              this.setPage(length, total, page, true);
-            }}
-            maxNumber={Math.ceil(total / length)}
-            type={'text'}
-            placeholder='#page'
-          />
+          <div className='d-flex align-items-center'>
+            <div className='mx-1 me-dot5'>Go to page</div>
+            <PaginationInput
+              onPagination={(page: number) => {
+                this.setPage(length, total, page, true);
+              }}
+              maxNumber={Math.ceil(total / length)}
+              type={'text'}
+              placeholder='#page'
+            />
+          </div>
           <ul className='m-0'>
             <li>
               <div

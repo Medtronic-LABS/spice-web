@@ -35,18 +35,26 @@ const DetailCard = ({
 }: IDetailCardProps): React.ReactElement => {
   return (
     <div className={`card ${styles.detail} ${className}`}>
-      <div className={`card-header bg-transparent ${styles.header}`}>
-        <div className={styles.headerLabel}>
-          <span>{header}</span>
-        </div>
-        <div className='d-flex align-items-center'>
-          {isSearch && onSearch && (
-            <div className={`${buttonLabel && onButtonClick ? 'me-1' : ''}`}>
+      <div className={`card-header bg-transparent flex-wrap flex-lg-nowrap ${styles.header}`}>
+        <span className={`${styles.headerLabel} ${isSearch && buttonLabel && onButtonClick ? '' : 'w-auto'}`}>
+          {header}
+        </span>
+        <div
+          className={`d-flex justify-content-between  ${
+            buttonLabel && onButtonClick ? 'justify-content-lg-end' : ''
+          }  ${isSearch && buttonLabel ? 'flex-grow-1' : 'flex-grow-0'} flex-grow-md-0`}
+        >
+          {isSearch && onSearch ? (
+            <div className={`${buttonLabel && onButtonClick ? 'me-1 mt-1' : 'mt-0'} mt-lg-0`}>
               <Searchbar placeholder={searchPlaceholder} onSearch={onSearch} />
             </div>
+          ) : (
+            <span />
           )}
           {buttonLabel && onButtonClick ? (
-            <IconButton label={buttonLabel} isEdit={isEdit} handleClick={onButtonClick} />
+            <div className={`${isSearch ? 'mt-1' : ''}  mt-lg-0`}>
+              <IconButton label={buttonLabel} isEdit={isEdit} handleClick={onButtonClick} />
+            </div>
           ) : null}
         </div>
       </div>

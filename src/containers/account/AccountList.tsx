@@ -170,8 +170,8 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
     );
   };
 
-  const formatUsers = (accountList: IAccount) => {
-    return accountList.max_no_of_users || '--';
+  const formatUsers = (accounts: IAccount) => {
+    return accounts.max_no_of_users || '--';
   };
 
   return (
