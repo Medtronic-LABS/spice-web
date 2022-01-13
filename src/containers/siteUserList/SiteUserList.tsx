@@ -19,6 +19,8 @@ import { updateSiteUserRequest } from '../../store/site/actions';
 import { siteLoadingSelector } from '../../store/site/selectors';
 import { fetchUserByIdReq } from '../../store/user/actions';
 import { IUpdateUserDetail } from '../../store/user/types';
+import sessionStorageServices from '../../global/sessionStorageServices';
+import { countryIdSelector } from '../../store/user/selectors';
 
 interface IMatchParams {
   regionId: string;
@@ -41,6 +43,7 @@ const UserList = (props: IMatchProps): React.ReactElement => {
   const siteUsers = useSelector(siteUserListSelector);
   const loading = useSelector(siteLoadingSelector);
   const userCount = useSelector(siteListTotalSelector);
+  const countryId = useSelector(countryIdSelector);
 
   const { tenantId } = props.match.params;
 
@@ -159,7 +162,7 @@ const UserList = (props: IMatchProps): React.ReactElement => {
       const userObj = formatSiteUserData(users[0]);
       userObj.is_updated = true;
       const data: ISiteUserPayLoad = { _id: users[0].site_id, user: userObj, tenant_id: users[0].tenant_id } as any;
-
+      data.user.country = countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
       dispatch(
         updateSiteUserRequest({
           data,
@@ -177,7 +180,7 @@ const UserList = (props: IMatchProps): React.ReactElement => {
         })
       );
     },
-    [dispatch, listParams]
+    [countryId, dispatch, listParams]
   );
 
   const formatSiteUserData = (user: IEditUserFormValues): IUpdateUserDetail => {

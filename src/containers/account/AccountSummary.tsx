@@ -348,7 +348,8 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
         data: {
           ...(admin as IAccountAdmin),
           first_name: admin.first_name.trim(),
-          last_name: admin.last_name.trim()
+          last_name: admin.last_name.trim(),
+          country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
         },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_SUCCESS);

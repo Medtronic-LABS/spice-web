@@ -10,17 +10,14 @@ import { useLoadMorePagination } from '../../hooks/pagination';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import { appendZeroBefore } from '../../utils/commonUtils';
 import {
+  getOperatingUnitDetailSelector,
   operatingUnitCountSelector,
   operatingUnitDashboardListSelector,
   operatingUnitLoadingMoreSelector,
   operatingUnitLoadingSelector
 } from '../../store/operatingUnit/selectors';
 import { IOperatingUnitSummary } from '../../store/operatingUnit/types';
-import {
-  clearOperatingUnitDetail,
-  fetchOUDashboardListRequest,
-  setOperatingUnitDetails
-} from '../../store/operatingUnit/actions';
+import { fetchOUDashboardListRequest, fetchOperatingUnitDetail } from '../../store/operatingUnit/actions';
 import { formDataIdSelector, tenantIdSelector } from '../../store/user/selectors';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 
@@ -32,6 +29,7 @@ const OperatingUnitDashboard = () => {
   const operatingUnitCount = useSelector(operatingUnitCountSelector);
   const loading = useSelector(operatingUnitLoadingSelector);
   const loadingMore = useSelector(operatingUnitLoadingMoreSelector);
+  const operatingUnitDetail = useSelector(getOperatingUnitDetailSelector);
   const { isLastPage, loadMore, resetPage } = useLoadMorePagination({
     total: operatingUnitCount,
     itemsPerPage: APPCONSTANTS.OPERATING_UNIT_PER_PAGE,
@@ -59,16 +57,6 @@ const OperatingUnitDashboard = () => {
       })
     );
   }, [dispatch]);
-
-  /**
-   * To remove OU Detail cache in store
-   */
-  useEffect(() => {
-    return () => {
-      dispatch(clearOperatingUnitDetail());
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const searchText = useRef<string>('');
   const onSearch = useCallback(
@@ -100,12 +88,19 @@ const OperatingUnitDashboard = () => {
             disableEllipsis: true,
             route: PROTECTED_ROUTES.siteByOu.replace(':ouId', formDataId).replace(':tenantId', _id),
             onClick: () => {
-              dispatch(setOperatingUnitDetails({ _id: formDataId, name, tenant_id: _id }));
+              if (!operatingUnitDetail._id || operatingUnitDetail._id !== formDataId) {
+                dispatch(
+                  fetchOperatingUnitDetail({
+                    tenantId: _id,
+                    _id: formDataId
+                  })
+                );
+              }
             }
           }
         ]
       })),
-    [operatingUnitDashboardList, dispatch]
+    [operatingUnitDashboardList, operatingUnitDetail._id, dispatch]
   );
 
   const noOperatingUnitsAvailable = !(searchText.current || parsedData.length);

@@ -22,6 +22,8 @@ import UserForm from '../../components/userForm/UserForm';
 import arrayMutators from 'final-form-arrays';
 import { fetchUserByIdReq } from '../../store/user/actions';
 import Loader from '../../components/loader/Loader';
+import { countryIdSelector } from '../../store/user/selectors';
+import sessionStorageServices from '../../global/sessionStorageServices';
 
 const OperatingUnitAdmin = (): React.ReactElement => {
   const dispatch = useDispatch();
@@ -34,6 +36,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
   const { tenantId }: { regionId: string; tenantId: string } = useParams();
   const [searchTerm, setSearchTerm] = useState('');
   const operatingUnitAdminToBeEdited = useRef<IOperatingUnitAdmin | {}>({});
+  const countryId = useSelector(countryIdSelector);
 
   /**
    * To get list of operating unit admins for provided limit
@@ -144,6 +147,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
       const admin: any = users[0];
       admin.username = admin.email;
       admin.country_code = admin.country.country_code;
+      admin.country = countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
       dispatch(
         updateOperatingUnitAdminReq({
           payload: admin as IOpeatingUnitAdminFormvalue,
@@ -160,7 +164,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
         })
       );
     },
-    [dispatch, getOperatingUnitAdminList, searchTerm, rowsPerPage]
+    [countryId, dispatch, getOperatingUnitAdminList, rowsPerPage, searchTerm]
   );
 
   const columnDefs = useMemo(

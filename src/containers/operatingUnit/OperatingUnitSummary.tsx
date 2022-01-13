@@ -9,6 +9,7 @@ import DetailCard from '../../components/detailCard/DetailCard';
 import Loader from '../../components/loader/Loader';
 import ModalForm from '../../components/modal/ModalForm';
 import {
+  clearOperatingUnitDetail,
   createOperatingUnitAdminReq,
   deleteOperatingUnitAdminReq,
   fetchOperatingUnitDetail,
@@ -197,7 +198,10 @@ const OperatingUnitSummary = () => {
 
   useEffect(() => {
     getOperatingUnitDetails();
-  }, [getOperatingUnitDetails]);
+    return () => {
+      dispatch(clearOperatingUnitDetail());
+    };
+  }, [dispatch, getOperatingUnitDetails]);
 
   const handleSearch = useCallback(
     (search: string) => {
