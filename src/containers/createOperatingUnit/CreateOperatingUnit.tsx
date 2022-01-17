@@ -10,8 +10,8 @@ import OperatingUnitForm from '../../components/operatingUnitForm/OperatingUnitF
 import FormContainer from '../../components/formContainer/FormContainer';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import { AppState } from '../../store/rootReducer';
-import OuFormIcon from '../../assets/images/info-grey.svg';
-import OuAdminFormIcon from '../../assets/images/avatar-o.svg';
+import OUFormIcon from '../../assets/images/info-grey.svg';
+import OUAdminFormIcon from '../../assets/images/avatar-o.svg';
 import Loader from '../../components/loader/Loader';
 import UserForm, { IUserFormValues } from '../../components/userForm/UserForm';
 import { createOperatingUnitRequest } from '../../store/operatingUnit/actions';
@@ -22,7 +22,7 @@ import { IAccountOption } from '../../store/account/types';
 import { roleType } from '../../store/user/types';
 import sessionStorageServices from '../../global/sessionStorageServices';
 
-export interface IOuFormValues {
+export interface IOUFormValues {
   operatingUnit: {
     name: string;
     account?: IAccountOption;
@@ -39,10 +39,6 @@ interface IDispatchProps {
   createOperatingUnit: (data: Omit<ICreateOperatingUnitRequest, 'type'>) => void;
 }
 
-interface ICreateOperatingUnitState {
-  selectedAccountTenantId: string;
-}
-
 type Props = IStateProps &
   IDispatchProps &
   RouteComponentProps<{ regionId: string; tenantId: string; accountId: string }>;
@@ -50,25 +46,10 @@ type Props = IStateProps &
 /**
  * Renders the form for Operating Unit creation
  */
-class CreateOperatingUnit extends React.Component<Props, ICreateOperatingUnitState> {
-  public state = {
-    selectedAccountTenantId: ''
-  };
-  private formInstance?: FormApi<IOuFormValues>;
-  public componentDidMount() {
-    this.formInstance?.subscribe(
-      (formState) => {
-        const nextAccoutTenantId = formState?.values?.operatingUnit?.account?.tenant_id || '';
-        if (nextAccoutTenantId !== this.state.selectedAccountTenantId) {
-          this.setState({ selectedAccountTenantId: nextAccoutTenantId });
-        }
-      },
-      { values: true }
-    );
-  }
+class CreateOperatingUnit extends React.Component<Props> {
+  private formInstance?: FormApi<IOUFormValues>;
   public render() {
     const { loading } = this.props;
-    const { selectedAccountTenantId } = this.state;
     return (
       <>
         {loading && <Loader />}
@@ -78,24 +59,19 @@ class CreateOperatingUnit extends React.Component<Props, ICreateOperatingUnitSta
             ...arrayMutators,
             resetFields: this.resetFields
           }}
-          render={({ handleSubmit, form }: FormRenderProps<IOuFormValues>) => {
+          render={({ handleSubmit, form }: FormRenderProps<IOUFormValues>) => {
             this.formInstance = form;
             return (
               <form onSubmit={handleSubmit}>
                 <div className='row g-1dot25'>
                   <div className='col-lg-6 col-12'>
-                    <FormContainer label='Operating Unit Details' icon={OuFormIcon}>
+                    <FormContainer label='Operating Unit Details' icon={OUFormIcon}>
                       <OperatingUnitForm form={this.formInstance} nestingKey='operatingUnit' />
                     </FormContainer>
                   </div>
                   <div className='col-lg-6 col-12'>
-                    <FormContainer label='Operating Unit Admin' icon={OuAdminFormIcon}>
-                      <UserForm
-                        form={this.formInstance}
-                        parentOrgId={selectedAccountTenantId}
-                        entityName='operatingunit'
-                        enableAutopupulate={true}
-                      />
+                    <FormContainer label='Operating Unit Admin' icon={OUAdminFormIcon}>
+                      <UserForm form={this.formInstance} />
                     </FormContainer>
                   </div>
                 </div>
@@ -125,7 +101,7 @@ class CreateOperatingUnit extends React.Component<Props, ICreateOperatingUnitSta
    * @param state
    * @param utils
    */
-  private resetFields = ([subStrOfKey]: [string], state: any, utils: Tools<IOuFormValues>) => {
+  private resetFields = ([subStrOfKey]: [string], state: any, utils: Tools<IOUFormValues>) => {
     try {
       Object.keys(state.fields).forEach((key: string) => {
         if (key.includes(subStrOfKey)) {
@@ -145,7 +121,7 @@ class CreateOperatingUnit extends React.Component<Props, ICreateOperatingUnitSta
     const { accountId, tenantId, regionId } = this.props.match.params;
     let redirectTo: string = '/';
     if (regionId && tenantId) {
-      redirectTo = PROTECTED_ROUTES.ouByRegion.replace(':regionId', regionId).replace(':tenantId', tenantId);
+      redirectTo = PROTECTED_ROUTES.OUByRegion.replace(':regionId', regionId).replace(':tenantId', tenantId);
     } else if (
       accountId &&
       tenantId &&
@@ -153,9 +129,9 @@ class CreateOperatingUnit extends React.Component<Props, ICreateOperatingUnitSta
         role === APPCONSTANTS.ROLES.SUPER_ADMIN ||
         role === APPCONSTANTS.ROLES.SUPER_USER)
     ) {
-      redirectTo = PROTECTED_ROUTES.ouByAccount.replace(':accountId', accountId).replace(':tenantId', tenantId);
+      redirectTo = PROTECTED_ROUTES.OUByAccount.replace(':accountId', accountId).replace(':tenantId', tenantId);
     } else {
-      redirectTo = PROTECTED_ROUTES.ouDashboard;
+      redirectTo = PROTECTED_ROUTES.OUDashboard;
     }
     this.props.history.push(redirectTo);
   };
@@ -164,7 +140,7 @@ class CreateOperatingUnit extends React.Component<Props, ICreateOperatingUnitSta
    * Handler for form submition action
    * @param values
    */
-  private onSubmit = ({ operatingUnit: { account, ...operatingUnit }, users }: IOuFormValues) => {
+  private onSubmit = ({ operatingUnit: { account, ...operatingUnit }, users }: IOUFormValues) => {
     const { accountId, tenantId } = this.props.match.params;
     const { countryId } = this.props;
     this.props.createOperatingUnit({

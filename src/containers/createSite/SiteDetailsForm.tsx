@@ -57,7 +57,7 @@ interface IAddUserFormProps {
 
 interface IMatchParams {
   regionId?: string;
-  ouId?: string;
+  OUId?: string;
   accountId?: string;
 }
 
@@ -69,7 +69,7 @@ interface IMatchParams {
 const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps & IMatchParams): React.ReactElement => {
   const dispatch = useDispatch();
 
-  const { accountId, ouId } = useParams<IMatchParams>();
+  const { accountId, OUId } = useParams<IMatchParams>();
 
   const accountList = useSelector(siteAccountDropdownSelector);
   const operatingUnitList = useSelector(siteOperatingUnitDropdownSelector);
@@ -84,43 +84,43 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
   const cityOptions = useRef<ISelectOption[]>([]);
 
   useEffect(() => {
-    if (!(accountId || ouId) && !isEdit) {
+    if (!(accountId || OUId) && !isEdit) {
       dispatch(fetchSiteAccountDropdownRequest({ tenantId }));
     }
     dispatch(fetchSiteCountyDropdownRequest());
     dispatch(fetchCultureDropdownRequest());
-    if (accountId && !ouId) {
+    if (accountId && !OUId) {
       dispatch(fetchSiteOperatingUnitDropdownRequest({ tenantId }));
     }
     return () => {
       dispatch(clearDropdownValues());
     };
-  }, [dispatch, tenantId, accountId, ouId, isEdit]);
+  }, [dispatch, tenantId, accountId, OUId, isEdit]);
 
   // Logic for ou and account autoselecting when the route is createSiteByOu
-  // route is createSiteByOu, if isEdit = false and the route contains ouId param
+  // route is createSiteByOu, if isEdit = false and the route contains OUId param
   const role = useSelector(roleSelector);
   const { ROLES } = APPCONSTANTS;
   const showAccountField = ROLES.SUPER_ADMIN === role || ROLES.SUPER_USER === role || ROLES.REGION_ADMIN === role;
-  const showOuField = showAccountField || ROLES.ACCOUNT_ADMIN === role;
+  const showOUField = showAccountField || ROLES.ACCOUNT_ADMIN === role;
   const operatingUnit = useSelector(getOperatingUnitDetailSelector);
   const operatingUnitLoading = useSelector(operatingUnitLoadingSelector);
   useEffect(() => {
-    if (!isEdit && ouId && operatingUnit?._id !== ouId) {
+    if (!isEdit && OUId && operatingUnit?._id !== OUId) {
       dispatch(
         fetchOperatingUnitDetail({
           tenantId,
-          _id: ouId
+          _id: OUId
         })
       );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!isEdit && ouId) {
+  if (!isEdit && OUId) {
     const { values: formValues = {} } = form?.getState?.() || {};
     const accountsFormValue = (formValues as any)?.site?.operatingunit;
-    if (!accountsFormValue && operatingUnit?._id === ouId) {
+    if (!accountsFormValue && operatingUnit?._id === OUId) {
       form?.change('site.account' as any, operatingUnit.account);
       form?.change('site.operatingunit' as any, operatingUnit);
     }
@@ -255,7 +255,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
                 errorLabel='account'
                 valueKey={isEdit ? '_id' : 'tenant_id'}
                 labelKey='name'
-                disabled={isEdit || accountId || ouId}
+                disabled={isEdit || accountId || OUId}
                 options={accountList}
                 loadingOptions={accountListLoading}
                 error={(meta.touched && meta.error) || undefined}
@@ -278,7 +278,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           </OnChange>
         </div>
       )}
-      {showOuField && (
+      {showOUField && (
         <div className={`${showAccountField ? 'col-sm-6' : ''} ${isEdit ? 'col-sm-6 col-md-4' : 'col-sm-6'} col-12`}>
           <Field
             name='site.operatingunit'
@@ -291,7 +291,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
                 errorLabel='operating unit'
                 valueKey={isEdit ? '_id' : 'tenant_id'}
                 labelKey='name'
-                disabled={isEdit || ouId}
+                disabled={isEdit || OUId}
                 options={operatingUnitList}
                 loadingOptions={operatingUnitListLoading || operatingUnitLoading}
                 error={(meta.touched && meta.error) || undefined}

@@ -18,28 +18,28 @@ const routesWithSideMenu = [
 
   { route: PROTECTED_ROUTES.accountAdminByRegion },
 
-  { route: PROTECTED_ROUTES.ouByRegion },
-  { route: PROTECTED_ROUTES.ouByAccount },
+  { route: PROTECTED_ROUTES.OUByRegion },
+  { route: PROTECTED_ROUTES.OUByAccount },
 
-  { route: PROTECTED_ROUTES.ouAdminByRegion },
-  { route: PROTECTED_ROUTES.ouAdminByAccount },
+  { route: PROTECTED_ROUTES.OUAdminByRegion },
+  { route: PROTECTED_ROUTES.OUAdminByAccount },
 
   { route: PROTECTED_ROUTES.siteByRegion },
   { route: PROTECTED_ROUTES.siteByAccount },
-  { route: PROTECTED_ROUTES.siteByOu },
+  { route: PROTECTED_ROUTES.siteByOU },
 
   { route: PROTECTED_ROUTES.groupByRegion },
   { route: PROTECTED_ROUTES.groupByAccount },
-  { route: PROTECTED_ROUTES.groupByOu },
+  { route: PROTECTED_ROUTES.groupByOU },
   { route: PROTECTED_ROUTES.groupBySite },
 
   { route: PROTECTED_ROUTES.userByRegion },
   { route: PROTECTED_ROUTES.userByAccount },
-  { route: PROTECTED_ROUTES.userByOu },
+  { route: PROTECTED_ROUTES.userByOU },
 
   { route: PROTECTED_ROUTES.regionSummary },
   { route: PROTECTED_ROUTES.accountSummary },
-  { route: PROTECTED_ROUTES.ouSummary, disabledRoles: [APPCONSTANTS.ROLES.OPERATING_UNIT_ADMIN] },
+  { route: PROTECTED_ROUTES.OUSummary, disabledRoles: [APPCONSTANTS.ROLES.OPERATING_UNIT_ADMIN] },
   { route: PROTECTED_ROUTES.siteSummary },
 
   { route: PROTECTED_ROUTES.workflowByRegion },
@@ -53,7 +53,7 @@ const routesWithSideMenu = [
 const routesWithoutBreadcrumb = [
   PROTECTED_ROUTES.regionDashboard,
   PROTECTED_ROUTES.accountDashboard,
-  PROTECTED_ROUTES.ouDashboard,
+  PROTECTED_ROUTES.OUDashboard,
   PROTECTED_ROUTES.siteDashboard
 ];
 

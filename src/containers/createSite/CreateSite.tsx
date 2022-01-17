@@ -38,7 +38,7 @@ export interface IAddUserFormValues {
 interface IMatchParams {
   regionId?: string;
   tenantId: string;
-  ouId?: string;
+  OUId?: string;
   accountId?: string;
 }
 
@@ -57,7 +57,7 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
   const role = useSelector(roleSelector);
   const [OUTenantId, setSelectedOUTenantId] = useState<string>('');
 
-  const { regionId, tenantId, accountId, ouId } = props.match.params;
+  const { regionId, tenantId, accountId, OUId } = props.match.params;
 
   useEffect(() => {
     formInstance?.subscribe(
@@ -78,12 +78,12 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
   const onCancel = () => {
     const url = ((regionId && PROTECTED_ROUTES.siteByRegion) ||
       (accountId && PROTECTED_ROUTES.siteByAccount) ||
-      (ouId && role === APPCONSTANTS.ROLES.OPERATING_UNIT_ADMIN && PROTECTED_ROUTES.siteDashboard) ||
-      (ouId && PROTECTED_ROUTES.siteByOu)) as string;
+      (OUId && role === APPCONSTANTS.ROLES.OPERATING_UNIT_ADMIN && PROTECTED_ROUTES.siteDashboard) ||
+      (OUId && PROTECTED_ROUTES.siteByOU)) as string;
     history.push(
       url
         .replace(':tenantId', tenantId)
-        .replace(/(:regionId)|(:accountId)|(:ouId)/, (regionId || ouId || accountId) as string)
+        .replace(/(:regionId)|(:accountId)|(:OUId)/, (regionId || OUId || accountId) as string)
     );
   };
 
@@ -122,9 +122,9 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
       ...site,
       ...formatSite(site),
       account: accountId || site.account._id,
-      parent_organization_id: ouId ? tenantId : site.operatingunit.tenant_id,
-      tenant_id: ouId ? tenantId : site.operatingunit.tenant_id,
-      operatingunit: ouId || site.operatingunit._id,
+      parent_organization_id: OUId ? tenantId : site.operatingunit.tenant_id,
+      tenant_id: OUId ? tenantId : site.operatingunit.tenant_id,
+      operatingunit: OUId || site.operatingunit._id,
       country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
       users: users.map(
         (user) =>

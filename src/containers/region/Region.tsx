@@ -125,7 +125,7 @@ const Region = (): React.ReactElement => {
             type: 'number',
             value: Number(OUcount) ? appendZeroBefore(OUcount, 2) : '-',
             label: 'Operating Unit',
-            route: PROTECTED_ROUTES.ouByRegion.replace(':regionId', form_data_id).replace(':tenantId', _id),
+            route: PROTECTED_ROUTES.OUByRegion.replace(':regionId', form_data_id).replace(':tenantId', _id),
             onClick: () => {
               dispatch(setRegionDetails({ _id: form_data_id, name, tenant_id: _id }));
             }

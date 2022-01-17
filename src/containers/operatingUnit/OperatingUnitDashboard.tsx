@@ -79,14 +79,14 @@ const OperatingUnitDashboard = () => {
     () =>
       operatingUnitDashboardList.map(({ siteCount, name, _id, formDataId }: IOperatingUnitSummary) => ({
         title: name,
-        detailRoute: PROTECTED_ROUTES.ouSummary.replace(':ouId', formDataId).replace(':tenantId', _id),
+        detailRoute: PROTECTED_ROUTES.OUSummary.replace(':OUId', formDataId).replace(':tenantId', _id),
         data: [
           {
             type: 'number',
             value: Number(siteCount) ? appendZeroBefore(siteCount, 2) : '-',
             label: 'Site',
             disableEllipsis: true,
-            route: PROTECTED_ROUTES.siteByOu.replace(':ouId', formDataId).replace(':tenantId', _id),
+            route: PROTECTED_ROUTES.siteByOU.replace(':OUId', formDataId).replace(':tenantId', _id),
             onClick: () => {
               if (!operatingUnitDetail._id || operatingUnitDetail._id !== formDataId) {
                 dispatch(
@@ -108,7 +108,7 @@ const OperatingUnitDashboard = () => {
 
   const accountId = useSelector(formDataIdSelector);
   const accountTentantId = useSelector(tenantIdSelector);
-  const createOuRoute = PROTECTED_ROUTES.createOuByAccount
+  const createOURoute = PROTECTED_ROUTES.createOUByAccount
     .replace(':accountId', accountId)
     .replace(':tenantId', accountTentantId);
   return (
@@ -123,7 +123,7 @@ const OperatingUnitDashboard = () => {
               <span className='ms-sm-auto mb-sm-0 mb-1'>
                 <Searchbar placeholder='Search Operating Unit' onSearch={onSearch} isOutlined={false} />
               </span>
-              <Link to={createOuRoute} className='ms-sm-1dot5' tabIndex={-1}>
+              <Link to={createOURoute} className='ms-sm-1dot5' tabIndex={-1}>
                 <button className='btn primary-btn'>Create Operating Unit</button>
               </Link>
             </>
@@ -132,7 +132,7 @@ const OperatingUnitDashboard = () => {
         <div className='col-12'>
           <div className='row gx-1dot25 gy-1dot25'>
             {parsedData.map((summaryProps: ISummaryCardProps, i: number) => (
-              <div key={`ou${i}`} className='col-lg-4 col-md-6 col-12 mx-md-0 mx-auto'>
+              <div key={`OU${i}`} className='col-lg-4 col-md-6 col-12 mx-md-0 mx-auto'>
                 <SummaryCard disableImg={true} titleClassName={styles.ouSummaryTitle} {...summaryProps} />
               </div>
             ))}
@@ -142,7 +142,7 @@ const OperatingUnitDashboard = () => {
           <div className={`col-12 text-center mt-1 py-3dot75 ${styles.noData}`}>
             <div className='fw-bold highlight-text'>Let’s Get Started!</div>
             <div className='subtle-color fs-dot875 lh-1dot25 mb-1'>Create an operating unit</div>
-            <Link to={createOuRoute} className='mx-auto' tabIndex={-1}>
+            <Link to={createOURoute} className='mx-auto' tabIndex={-1}>
               <button className='btn primary-btn'>Create Operating Unit</button>
             </Link>
           </div>

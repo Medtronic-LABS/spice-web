@@ -101,7 +101,7 @@ const AccountDashboard = () => {
             value: Number(ou_count) ? appendZeroBefore(ou_count, 2) : '-',
             label: 'Operating Unit',
             disableEllipsis: true,
-            route: PROTECTED_ROUTES.ouByAccount.replace(':accountId', form_data_id).replace(':tenantId', _id),
+            route: PROTECTED_ROUTES.OUByAccount.replace(':accountId', form_data_id).replace(':tenantId', _id),
             onClick: () => {
               dispatch(setAccountDetails({ _id: form_data_id, name, tenant_id: _id }));
             }

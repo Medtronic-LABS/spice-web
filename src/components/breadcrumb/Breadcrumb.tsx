@@ -22,22 +22,22 @@ interface ISection {
   appendParent?: boolean;
 }
 
-const ouRoutes = [
-  PROTECTED_ROUTES.ouSummary,
-  PROTECTED_ROUTES.siteByOu,
-  PROTECTED_ROUTES.userByOu,
-  PROTECTED_ROUTES.groupByOu,
+const OURoutes = [
+  PROTECTED_ROUTES.OUSummary,
+  PROTECTED_ROUTES.siteByOU,
+  PROTECTED_ROUTES.userByOU,
+  PROTECTED_ROUTES.groupByOU,
   PROTECTED_ROUTES.createSiteByOU
 ];
 
 const accountRoutes = [
   PROTECTED_ROUTES.accountSummary,
-  PROTECTED_ROUTES.ouByAccount,
-  PROTECTED_ROUTES.ouAdminByAccount,
+  PROTECTED_ROUTES.OUByAccount,
+  PROTECTED_ROUTES.OUAdminByAccount,
   PROTECTED_ROUTES.siteByAccount,
   PROTECTED_ROUTES.userByAccount,
   PROTECTED_ROUTES.groupByAccount,
-  PROTECTED_ROUTES.createOuByAccount,
+  PROTECTED_ROUTES.createOUByAccount,
   PROTECTED_ROUTES.createSiteByAccount
 ];
 
@@ -45,13 +45,13 @@ const regionRoutes = [
   PROTECTED_ROUTES.regionSummary,
   PROTECTED_ROUTES.accountByRegion,
   PROTECTED_ROUTES.accountAdminByRegion,
-  PROTECTED_ROUTES.ouByRegion,
-  PROTECTED_ROUTES.ouAdminByRegion,
+  PROTECTED_ROUTES.OUByRegion,
+  PROTECTED_ROUTES.OUAdminByRegion,
   PROTECTED_ROUTES.siteByRegion,
   PROTECTED_ROUTES.userByRegion,
   PROTECTED_ROUTES.groupByRegion,
   PROTECTED_ROUTES.createAccountByRegion,
-  PROTECTED_ROUTES.createOuByRegion,
+  PROTECTED_ROUTES.createOUByRegion,
   PROTECTED_ROUTES.createSiteByRegion,
   PROTECTED_ROUTES.createMedication,
   PROTECTED_ROUTES.createLabTest,
@@ -64,7 +64,7 @@ const siteRoutes = [PROTECTED_ROUTES.siteSummary, PROTECTED_ROUTES.siteByRegion,
 const dashboardRoutes = [
   PROTECTED_ROUTES.regionDashboard,
   PROTECTED_ROUTES.accountDashboard,
-  PROTECTED_ROUTES.ouDashboard,
+  PROTECTED_ROUTES.OUDashboard,
   PROTECTED_ROUTES.siteDashboard
 ];
 
@@ -73,8 +73,8 @@ const customBreadcrumbs = [
   { route: PROTECTED_ROUTES.createLabTest, label: 'Add Lab Test', appendParent: true },
   { route: PROTECTED_ROUTES.createRegion, label: 'Create Region', appendParent: true },
   { route: PROTECTED_ROUTES.createAccountByRegion, label: 'Create Account', appendParent: true },
-  { route: PROTECTED_ROUTES.createOuByRegion, label: 'Create Operating Unit', appendParent: true },
-  { route: PROTECTED_ROUTES.createOuByAccount, label: 'Create Operating Unit', appendParent: true },
+  { route: PROTECTED_ROUTES.createOUByRegion, label: 'Create Operating Unit', appendParent: true },
+  { route: PROTECTED_ROUTES.createOUByAccount, label: 'Create Operating Unit', appendParent: true },
   { route: PROTECTED_ROUTES.createSiteByRegion, label: 'Create Site', appendParent: true },
   { route: PROTECTED_ROUTES.createSiteByAccount, label: 'Create Site', appendParent: true },
   { route: PROTECTED_ROUTES.createSiteByOU, label: 'Create Site', appendParent: true },
@@ -121,12 +121,12 @@ const Breadcrumb = (): React.ReactElement => {
       return result; // function execution ends here
     }
     const showSite = activeRoute.includes(':siteId');
-    const showOu =
-      (role !== APPCONSTANTS.ROLES.OPERATING_UNIT_ADMIN || ouRoutes.includes(activeRoute)) &&
-      (showSite || activeRoute.includes(':ouId'));
+    const showOU =
+      (role !== APPCONSTANTS.ROLES.OPERATING_UNIT_ADMIN || OURoutes.includes(activeRoute)) &&
+      (showSite || activeRoute.includes(':OUId'));
     const showAccount =
       (role !== APPCONSTANTS.ROLES.ACCOUNT_ADMIN || accountRoutes.includes(activeRoute)) &&
-      (showOu || activeRoute.includes(':accountId'));
+      (showOU || activeRoute.includes(':accountId'));
     const showRegion =
       (role !== APPCONSTANTS.ROLES.REGION_ADMIN || regionRoutes.includes(activeRoute)) &&
       (showAccount || activeRoute.includes(':regionId'));
@@ -144,12 +144,13 @@ const Breadcrumb = (): React.ReactElement => {
           .replace(':tenantId', account.tenant_id)
       });
     }
-    if (operatingUnit?.name && showOu) {
+    if (operatingUnit?.name && showOU) {
       result.push({
         label: operatingUnit.name,
-        route: PROTECTED_ROUTES.ouSummary
-          .replace(':ouId', operatingUnit._id)
-          .replace(':tenantId', operatingUnit.tenant_id)
+        route: PROTECTED_ROUTES.OUSummary.replace(':OUId', operatingUnit._id).replace(
+          ':tenantId',
+          operatingUnit.tenant_id
+        )
       });
     }
     if (site?.name && showSite) {
@@ -196,8 +197,8 @@ const Breadcrumb = (): React.ReactElement => {
         isSiteRoute: Boolean(
           siteRoutes.find((route) => Boolean(matchPath(prevPathname.current, { path: route, exact: true })))
         ),
-        isOuRoute: Boolean(
-          ouRoutes.find((route) => Boolean(matchPath(prevPathname.current, { path: route, exact: true })))
+        isOURoute: Boolean(
+          OURoutes.find((route) => Boolean(matchPath(prevPathname.current, { path: route, exact: true })))
         ),
         isAccountRoute: Boolean(
           accountRoutes.find((route) => Boolean(matchPath(prevPathname.current, { path: route, exact: true })))
@@ -211,7 +212,7 @@ const Breadcrumb = (): React.ReactElement => {
       };
       const currRoute = {
         isSiteRoute: Boolean(siteRoutes.find((route) => Boolean(matchPath(pathname, { path: route, exact: true })))),
-        isOuRoute: Boolean(ouRoutes.find((route) => Boolean(matchPath(pathname, { path: route, exact: true })))),
+        isOURoute: Boolean(OURoutes.find((route) => Boolean(matchPath(pathname, { path: route, exact: true })))),
         isAccountRoute: Boolean(
           accountRoutes.find((route) => Boolean(matchPath(pathname, { path: route, exact: true })))
         ),
@@ -226,12 +227,12 @@ const Breadcrumb = (): React.ReactElement => {
         dispatch(clearAccountDetails());
         dispatch(clearOperatingUnitDetail());
       }
-      if ((prevRoute.isOuRoute || prevRoute.isSiteRoute) && !currRoute.isOuRoute && !currRoute.isSiteRoute) {
+      if ((prevRoute.isOURoute || prevRoute.isSiteRoute) && !currRoute.isOURoute && !currRoute.isSiteRoute) {
         dispatch(clearOperatingUnitDetail());
       }
       if (
-        (prevRoute.isOuRoute || prevRoute.isSiteRoute || prevRoute.isAccountRoute) &&
-        !currRoute.isOuRoute &&
+        (prevRoute.isOURoute || prevRoute.isSiteRoute || prevRoute.isAccountRoute) &&
+        !currRoute.isOURoute &&
         !currRoute.isSiteRoute &&
         !currRoute.isAccountRoute
       ) {

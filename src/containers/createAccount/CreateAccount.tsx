@@ -41,8 +41,6 @@ interface IDispatchProps {
 interface IStateProps {
   loading: boolean;
   countryId: string;
-  userTenantId: string;
-  role: string;
 }
 
 interface IRouteProps extends RouteComponentProps<{ regionId: string; tenantId: string }> {}
@@ -54,9 +52,7 @@ type Props = IStateProps & IDispatchProps & IRouteProps;
 class CreateAccount extends React.PureComponent<Props> {
   private formInstance?: FormApi<IAccountFormValues>;
   public render() {
-    const { loading, userTenantId, role } = this.props;
-    const regionTenantId =
-      APPCONSTANTS.ROLES.REGION_ADMIN === role ? userTenantId : sessionStorageServices.getItem(APPCONSTANTS.ID);
+    const { loading } = this.props;
     return (
       <>
         {loading && <Loader />}
@@ -78,12 +74,7 @@ class CreateAccount extends React.PureComponent<Props> {
                   </div>
                   <div className='col-lg-6 col-12'>
                     <FormContainer label='Account Admin' icon={AccountAdminFormIcon}>
-                      <UserForm
-                        form={this.formInstance}
-                        parentOrgId={regionTenantId}
-                        entityName='account'
-                        enableAutopupulate={true}
-                      />
+                      <UserForm form={this.formInstance} />
                     </FormContainer>
                   </div>
                 </div>
@@ -181,9 +172,7 @@ class CreateAccount extends React.PureComponent<Props> {
 
 const mapStateToProps = (state: AppState) => ({
   loading: state.account.loading,
-  countryId: state.user.user.countryId,
-  userTenantId: state.user.user.tenantId,
-  role: state.user.user.role
+  countryId: state.user.user.countryId
 });
 
 const mapDispatchToProps = (dispatch: Dispatch) => ({

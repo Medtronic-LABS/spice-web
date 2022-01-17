@@ -40,7 +40,7 @@ interface IModalState {
 interface IMatchParams {
   regionId?: string;
   tenantId: string;
-  ouId?: string;
+  OUId?: string;
   accountId?: string;
 }
 
@@ -62,7 +62,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
   const siteCount = useSelector(siteListTotalSelector);
   const countryId = useSelector(countryIdSelector);
 
-  const { regionId, tenantId, accountId, ouId } = useParams<IMatchParams>();
+  const { regionId, tenantId, accountId, OUId } = useParams<IMatchParams>();
 
   /**
    * to load Site List data.
@@ -192,11 +192,11 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
   const openCreateSite = () => {
     const url = ((regionId && PROTECTED_ROUTES.createSiteByRegion) ||
       (accountId && PROTECTED_ROUTES.createSiteByAccount) ||
-      (ouId && PROTECTED_ROUTES.createSiteByOU)) as string;
+      (OUId && PROTECTED_ROUTES.createSiteByOU)) as string;
     history.push(
       url
         .replace(':tenantId', tenantId)
-        .replace(/(:regionId)|(:accountId)|(:ouId)/, (regionId || ouId || accountId) as string)
+        .replace(/(:regionId)|(:accountId)|(:OUId)/, (regionId || OUId || accountId) as string)
     );
   };
 

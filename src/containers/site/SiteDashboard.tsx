@@ -101,9 +101,9 @@ const SteDashboard = () => {
   const noSitesAvailable = !(searchText.current || parsedData.length);
   const noSearchResultAvailable = Boolean(searchText.current && !parsedData.length);
 
-  const ouId = useSelector(formDataIdSelector);
+  const OUId = useSelector(formDataIdSelector);
   const ouTentantId = useSelector(tenantIdSelector);
-  const createSiteRoute = PROTECTED_ROUTES.createSiteByOU.replace(':ouId', ouId).replace(':tenantId', ouTentantId);
+  const createSiteRoute = PROTECTED_ROUTES.createSiteByOU.replace(':OUId', OUId).replace(':tenantId', ouTentantId);
   return (
     <div className='py-1dot5'>
       <div className='row'>

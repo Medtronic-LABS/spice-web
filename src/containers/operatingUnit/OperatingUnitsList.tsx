@@ -100,7 +100,7 @@ const OperatingUnitsList = (): React.ReactElement => {
   }, []);
 
   const openAddOperatingUnit = useCallback(() => {
-    const pathname = regionId ? PROTECTED_ROUTES.createOuByRegion : PROTECTED_ROUTES.createOuByAccount;
+    const pathname = regionId ? PROTECTED_ROUTES.createOUByRegion : PROTECTED_ROUTES.createOUByAccount;
     history.push(
       pathname.replace(':regionId', regionId).replace(':accountId', accountId).replace(':tenantId', tenantId)
     );
@@ -111,16 +111,16 @@ const OperatingUnitsList = (): React.ReactElement => {
     setRowsPerPage(rowPerPage);
   };
 
-  const [showOuEditModal, setShowOuEditModal] = useState(false);
-  const ouToBeEdited = useRef<IOperatingUnitFormValue | {}>({});
-  const openOuEditModal = useCallback(
+  const [showOUEditModal, setShowOUEditModal] = useState(false);
+  const OUToBeEdited = useRef<IOperatingUnitFormValue | {}>({});
+  const openOUEditModal = useCallback(
     ({ _id, tenant_id }: IOperatingUnitDetail) => {
       dispatch(
         fetchOperatingUnitByIdReq({
           payload: { _id, tenant_id },
           successCb: (payload: IOperatingUnitDetail) => {
-            ouToBeEdited.current = payload;
-            setShowOuEditModal(true);
+            OUToBeEdited.current = payload;
+            setShowOUEditModal(true);
           },
           failureCb: (e) =>
             toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_UPDATE_FAIL))
@@ -129,7 +129,7 @@ const OperatingUnitsList = (): React.ReactElement => {
     },
     [dispatch]
   );
-  const handleOuEdit = ({ name, account, tenant_id, _id }: IOperatingUnitDetail) => {
+  const handleOUEdit = ({ name, account, tenant_id, _id }: IOperatingUnitDetail) => {
     dispatch(
       updateOperatingUnitReq({
         payload: {
@@ -140,7 +140,7 @@ const OperatingUnitsList = (): React.ReactElement => {
           tenant_id
         },
         successCb: () => {
-          setShowOuEditModal(false);
+          setShowOUEditModal(false);
           setPage(APPCONSTANTS.INITIAL_PAGE);
           fetchList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_UPDATE_SUCCESS);
@@ -152,7 +152,7 @@ const OperatingUnitsList = (): React.ReactElement => {
   };
 
   const handleRowClick = ({ _id, tenant_id }: IOperatingUnitList) => {
-    history.push(PROTECTED_ROUTES.ouSummary.replace(':ouId', _id).replace(':tenantId', tenant_id));
+    history.push(PROTECTED_ROUTES.OUSummary.replace(':OUId', _id).replace(':tenantId', tenant_id));
   };
   return (
     <>
@@ -185,7 +185,7 @@ const OperatingUnitsList = (): React.ReactElement => {
               count={listCount}
               handlePageChange={handlePageChange}
               isRowEdit={true}
-              onRowEdit={openOuEditModal}
+              onRowEdit={openOUEditModal}
               handleRowClick={handleRowClick as any}
               confirmationTitle={APPCONSTANTS.OPERATING_UNIT_DELETE_CONFIRMATION}
               deleteTitle={APPCONSTANTS.OPERATING_UNIT_DELETE_TITLE}
@@ -197,10 +197,10 @@ const OperatingUnitsList = (): React.ReactElement => {
         title='Edit Operating Unit'
         cancelText='Cancel'
         submitText='Submit'
-        show={showOuEditModal}
-        handleCancel={() => setShowOuEditModal(false)}
-        handleFormSubmit={handleOuEdit}
-        initialValues={ouToBeEdited.current}
+        show={showOUEditModal}
+        handleCancel={() => setShowOUEditModal(false)}
+        handleFormSubmit={handleOUEdit}
+        initialValues={OUToBeEdited.current}
       >
         <OperatingUnitForm isEdit={true} />
       </ModalForm>

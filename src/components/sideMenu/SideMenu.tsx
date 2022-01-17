@@ -56,13 +56,13 @@ const regionRoutes = [
   },
   {
     label: 'Operating Unit',
-    route: PROTECTED_ROUTES.ouByRegion,
+    route: PROTECTED_ROUTES.OUByRegion,
     collapsible: true,
     disabled: false
   },
   {
     label: 'OU Admin',
-    route: PROTECTED_ROUTES.ouAdminByRegion,
+    route: PROTECTED_ROUTES.OUAdminByRegion,
     collapsible: true
   },
   {
@@ -97,11 +97,11 @@ const accountRoutes = [
   // },
   {
     label: 'Operating Unit',
-    route: PROTECTED_ROUTES.ouByAccount
+    route: PROTECTED_ROUTES.OUByAccount
   },
   {
     label: 'OU Admin',
-    route: PROTECTED_ROUTES.ouAdminByAccount
+    route: PROTECTED_ROUTES.OUAdminByAccount
   },
   { label: 'Site', route: PROTECTED_ROUTES.siteByAccount, collapsible: true },
   { label: 'User', route: PROTECTED_ROUTES.userByAccount, collapsible: true }
@@ -111,11 +111,11 @@ const accountRoutes = [
 const ouRoutes = [
   {
     label: 'Summary & Admin',
-    route: PROTECTED_ROUTES.ouSummary
+    route: PROTECTED_ROUTES.OUSummary
   },
-  { label: 'Site', route: PROTECTED_ROUTES.siteByOu },
-  { label: 'User', route: PROTECTED_ROUTES.userByOu }
-  // { label: 'Group', route: PROTECTED_ROUTES.groupByOu, disabled: true }
+  { label: 'Site', route: PROTECTED_ROUTES.siteByOU },
+  { label: 'User', route: PROTECTED_ROUTES.userByOU }
+  // { label: 'Group', route: PROTECTED_ROUTES.groupByOU, disabled: true }
 ];
 
 const siteRoutes = [
@@ -163,11 +163,11 @@ const SideMenu = ({ className }: ISideMenuProps) => {
     return {};
   }, [pathname]);
 
-  const { ouId, ouTenantId } = useMemo(() => {
+  const { OUId, OUTenantId } = useMemo(() => {
     const matchedRoute = ouRoutes.find(({ route }) => matchPath(pathname, { path: route, exact: true }));
     if (matchedRoute) {
       const params = matchPath(pathname, { path: matchedRoute.route, exact: true })?.params as any;
-      return { ouId: params?.ouId, ouTenantId: params?.tenantId };
+      return { OUId: params?.OUId, OUTenantId: params?.tenantId };
     }
     return {};
   }, [pathname]);
@@ -185,9 +185,9 @@ const SideMenu = ({ className }: ISideMenuProps) => {
       choosenRoutes = [...(role === APPCONSTANTS.ROLES.ACCOUNT_ADMIN ? accountRoutes.slice(0, 1) : accountRoutes)];
       pathParams.push([':accountId', accountId], [':tenantId', accountTenantId]);
     }
-    if (ouId && ouTenantId) {
+    if (OUId && OUTenantId) {
       choosenRoutes = [...ouRoutes];
-      pathParams.push([':ouId', ouId], [':tenantId', ouTenantId]);
+      pathParams.push([':OUId', OUId], [':tenantId', OUTenantId]);
     }
     if (siteId && siteTenantId) {
       choosenRoutes = [...siteRoutes];
@@ -205,7 +205,7 @@ const SideMenu = ({ className }: ISideMenuProps) => {
       }
     });
     return [collapsibleItems, nonCollapsibleItems];
-  }, [regionId, regionTenantId, accountId, accountTenantId, siteId, siteTenantId, ouId, ouTenantId, role]);
+  }, [regionId, regionTenantId, accountId, accountTenantId, siteId, siteTenantId, OUId, OUTenantId, role]);
 
   return (
     <div className={`${styles.sideMenu} py-dot25 ${className}`}>

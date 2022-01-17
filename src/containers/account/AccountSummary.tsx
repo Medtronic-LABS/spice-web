@@ -386,24 +386,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
   };
   private editModalRender = (form: any) => {
     const { adminInitialValues, isAdd } = this.state;
-    const {
-      match: {
-        params: { tenantId }
-      },
-      account
-    } = this.props;
-    return (
-      <UserForm
-        form={form}
-        initialEditValue={adminInitialValues}
-        disableOptions={true}
-        isEdit={!isAdd}
-        tenantId={tenantId}
-        parentOrgId={account.country?.tenant_id}
-        entityName='account'
-        enableAutopupulate={true}
-      />
-    );
+    return <UserForm form={form} initialEditValue={adminInitialValues} disableOptions={true} isEdit={!isAdd} />;
   };
 
   /**

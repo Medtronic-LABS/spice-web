@@ -81,7 +81,7 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {
-      path: PROTECTED_ROUTES.ouDashboard,
+      path: PROTECTED_ROUTES.OUDashboard,
       exact: true,
       component: OperatingUnitDashboard,
       authorisedRoles: [ACCOUNT_ADMIN]
@@ -141,7 +141,7 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN]
     },
     {
-      path: PROTECTED_ROUTES.siteByOu,
+      path: PROTECTED_ROUTES.siteByOU,
       exact: true,
       component: SiteList,
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN, OPERATING_UNIT_ADMIN]
@@ -159,19 +159,19 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {
-      path: PROTECTED_ROUTES.ouSummary,
+      path: PROTECTED_ROUTES.OUSummary,
       exact: true,
       component: OperatingUnitSummary,
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN, OPERATING_UNIT_ADMIN]
     },
     {
-      path: PROTECTED_ROUTES.ouAdminByRegion,
+      path: PROTECTED_ROUTES.OUAdminByRegion,
       exact: true,
       component: OperatingUnitAdmin,
       authorisedRoles: [SUPER_USER, SUPER_ADMIN]
     },
     {
-      path: PROTECTED_ROUTES.ouAdminByAccount,
+      path: PROTECTED_ROUTES.OUAdminByAccount,
       exact: true,
       component: OperatingUnitAdmin,
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
@@ -183,13 +183,13 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN]
     },
     {
-      path: PROTECTED_ROUTES.createOuByRegion,
+      path: PROTECTED_ROUTES.createOUByRegion,
       exact: true,
       component: CreateOperatingUnit,
       authorisedRoles: [SUPER_USER, SUPER_ADMIN]
     },
     {
-      path: PROTECTED_ROUTES.createOuByAccount,
+      path: PROTECTED_ROUTES.createOUByAccount,
       exact: true,
       component: CreateOperatingUnit,
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN]
@@ -201,13 +201,13 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       authorisedRoles: [REGION_ADMIN]
     },
     {
-      path: PROTECTED_ROUTES.ouByRegion,
+      path: PROTECTED_ROUTES.OUByRegion,
       exact: true,
       component: OperatingUnitsList,
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {
-      path: PROTECTED_ROUTES.ouByAccount,
+      path: PROTECTED_ROUTES.OUByAccount,
       exact: true,
       component: OperatingUnitsList,
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN]
@@ -237,7 +237,7 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {
-      path: PROTECTED_ROUTES.userByOu,
+      path: PROTECTED_ROUTES.userByOU,
       exact: true,
       component: SiteUserList,
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN]

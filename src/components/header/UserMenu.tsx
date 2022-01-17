@@ -57,7 +57,7 @@ const UserMenu = ({ role }: IUserMenuProps) => {
     {
       label: 'Operating Unit Details',
       icon: IconGlobal,
-      route: PROTECTED_ROUTES.ouSummary.replace(':ouId', formDataId).replace(':tenantId', tenantId),
+      route: PROTECTED_ROUTES.OUSummary.replace(':OUId', formDataId).replace(':tenantId', tenantId),
       roles: [ROLES.OPERATING_UNIT_ADMIN]
     },
     // {
