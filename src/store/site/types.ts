@@ -10,7 +10,7 @@ export interface ISite {
 }
 
 export interface ISiteState {
-  site?: ISiteSummary;
+  site: ISiteSummary;
   loading: boolean;
   siteList: ISiteList[];
   siteUserList: ISiteUserList[];
@@ -543,6 +543,11 @@ export interface IClearSiteSummary {
   type: typeof ACTION_TYPES.CLEAR_SITE_SUMMARY;
 }
 
+export interface ISetSiteSummary {
+  type: typeof ACTION_TYPES.SET_SITE_SUMMARY;
+  data?: Partial<ISiteSummary>;
+}
+
 export type SiteActions =
   | IFetchSiteListRequest
   | IFetchSiteListSuccess
@@ -592,4 +597,5 @@ export type SiteActions =
   | IFetchSiteDashboardListFailure
   | IClearSiteSummary
   | IClearSiteList
-  | IClearSiteUserList;
+  | IClearSiteUserList
+  | ISetSiteSummary;

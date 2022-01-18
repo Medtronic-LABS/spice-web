@@ -16,6 +16,7 @@ import {
   clearOperatingUnitList,
   fetchOperatingUnitByIdReq,
   fetchOperatingUnitListRequest,
+  setOperatingUnitDetails,
   updateOperatingUnitReq
 } from '../../store/operatingUnit/actions';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
@@ -89,7 +90,6 @@ const OperatingUnitsList = (): React.ReactElement => {
   useEffect(() => {
     return () => {
       dispatch(clearOperatingUnitList());
-      dispatch(clearOperatingUnitDetail());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -151,7 +151,9 @@ const OperatingUnitsList = (): React.ReactElement => {
     );
   };
 
-  const handleRowClick = ({ _id, tenant_id }: IOperatingUnitList) => {
+  const handleRowClick = ({ _id, tenant_id, name }: IOperatingUnitList) => {
+    dispatch(clearOperatingUnitDetail());
+    dispatch(setOperatingUnitDetails({ _id, tenant_id, name }));
     history.push(PROTECTED_ROUTES.OUSummary.replace(':OUId', _id).replace(':tenantId', tenant_id));
   };
   return (

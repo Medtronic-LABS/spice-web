@@ -4,6 +4,42 @@ import { SiteActions, ISiteState } from './types';
 
 const initialState: ISiteState = {
   total: 0,
+  site: {
+    name: '',
+    site_type: '',
+    email: '',
+    account: { _id: '', name: '', email: '', tenant_id: '' },
+    operatingunit: { _id: '', name: '', email: '', tenant_id: '' },
+    address_1: '',
+    address_2: '',
+    county: {
+      _id: '',
+      name: ''
+    },
+    postal_code: '',
+    phone_number: '',
+    location: '',
+    culture: {
+      _id: '',
+      name: '',
+      is_deleted: true,
+      code: ''
+    },
+    address_use: '',
+    address_type: '',
+    subcounty: {
+      _id: '',
+      name: ''
+    },
+    city: { label: '', value: { Latitude: 0, Longitude: 0 } },
+    country: '',
+    site_level: {
+      label: '',
+      value: ''
+    },
+    _id: '',
+    tenant_id: ''
+  },
   siteList: [
     {
       _id: '',
@@ -140,7 +176,12 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
     case SITE_ACTION_TYPES.CLEAR_SITE_SUMMARY:
       return {
         ...state,
-        site: undefined,
+        site: initialState.site
+      };
+    case SITE_ACTION_TYPES.SET_SITE_SUMMARY:
+      return {
+        ...state,
+        site: { ...state.site, ...action.data },
         loading: false
       };
     case SITE_ACTION_TYPES.FETCH_SITE_LIST_REQUEST:

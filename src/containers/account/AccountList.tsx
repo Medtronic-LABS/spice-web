@@ -11,6 +11,7 @@ import {
   decactivateAccountReq,
   fetchAccountDetailReq,
   fetchAccountsRequest,
+  setAccountDetails,
   updateAccountDetail
 } from '../../store/account/actions';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
@@ -83,7 +84,6 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
   useEffect(() => {
     return () => {
       dispatch(clearAccounts());
-      dispatch(clearAccountDetails());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -106,9 +106,13 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
     setrowsPerPage(rowPerPage);
   };
 
-  const handleRowClick = (data: any) => {
+  const handleRowClick = (data: Partial<IAccount>) => {
+    dispatch(clearAccountDetails());
+    dispatch(setAccountDetails(data));
     props.history.push(
-      PROTECTED_ROUTES.accountSummary.replace(':accountId', data._id).replace(':tenantId', data.tenant_id)
+      PROTECTED_ROUTES.accountSummary
+        .replace(':accountId', data._id as string)
+        .replace(':tenantId', data.tenant_id as string)
     );
   };
 

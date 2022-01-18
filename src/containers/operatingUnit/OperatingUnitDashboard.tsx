@@ -17,7 +17,12 @@ import {
   operatingUnitLoadingSelector
 } from '../../store/operatingUnit/selectors';
 import { IOperatingUnitSummary } from '../../store/operatingUnit/types';
-import { fetchOUDashboardListRequest, fetchOperatingUnitDetail } from '../../store/operatingUnit/actions';
+import {
+  fetchOUDashboardListRequest,
+  fetchOperatingUnitDetail,
+  clearOperatingUnitDetail,
+  setOperatingUnitDetails
+} from '../../store/operatingUnit/actions';
 import { formDataIdSelector, tenantIdSelector } from '../../store/user/selectors';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 
@@ -58,6 +63,17 @@ const OperatingUnitDashboard = () => {
     );
   }, [dispatch]);
 
+  /**
+   * To clear cache and set current OperatingUnit details
+   */
+  const onDashboardExit = useCallback(
+    (id: string, formDataId: string, name: string) => {
+      dispatch(clearOperatingUnitDetail());
+      dispatch(setOperatingUnitDetails({ _id: formDataId, name, tenant_id: id }));
+    },
+    [dispatch]
+  );
+
   const searchText = useRef<string>('');
   const onSearch = useCallback(
     (search: string) => {
@@ -80,6 +96,7 @@ const OperatingUnitDashboard = () => {
       operatingUnitDashboardList.map(({ siteCount, name, _id, formDataId }: IOperatingUnitSummary) => ({
         title: name,
         detailRoute: PROTECTED_ROUTES.OUSummary.replace(':OUId', formDataId).replace(':tenantId', _id),
+        setBreadcrumbDetails: () => onDashboardExit(_id, formDataId, name),
         data: [
           {
             type: 'number',
@@ -89,6 +106,7 @@ const OperatingUnitDashboard = () => {
             route: PROTECTED_ROUTES.siteByOU.replace(':OUId', formDataId).replace(':tenantId', _id),
             onClick: () => {
               if (!operatingUnitDetail._id || operatingUnitDetail._id !== formDataId) {
+                onDashboardExit(_id, formDataId, name);
                 dispatch(
                   fetchOperatingUnitDetail({
                     tenantId: _id,
@@ -100,7 +118,7 @@ const OperatingUnitDashboard = () => {
           }
         ]
       })),
-    [operatingUnitDashboardList, operatingUnitDetail._id, dispatch]
+    [operatingUnitDashboardList, onDashboardExit, operatingUnitDetail._id, dispatch]
   );
 
   const noOperatingUnitsAvailable = !(searchText.current || parsedData.length);

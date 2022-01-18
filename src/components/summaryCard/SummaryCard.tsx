@@ -28,6 +28,7 @@ export interface ISummaryCardProps {
   titleClassName?: string;
   formId?: string;
   _id?: string;
+  setBreadcrumbDetails: () => void;
 }
 
 const SummaryCard = ({
@@ -36,6 +37,7 @@ const SummaryCard = ({
   title = '',
   img,
   detailRoute,
+  setBreadcrumbDetails,
   disableImg,
   titleClassName,
   _id,
@@ -56,6 +58,7 @@ const SummaryCard = ({
   const handleNavigation = () => {
     sessionStorageServices.setItem(APPCONSTANTS.ID, _id);
     sessionStorageServices.setItem(APPCONSTANTS.FORM_ID, formId);
+    setBreadcrumbDetails?.();
     history.push({ pathname: detailRoute });
   };
 

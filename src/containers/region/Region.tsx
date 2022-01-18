@@ -21,6 +21,10 @@ import styles from './Region.module.scss';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import { fetchTimezoneListRequest } from '../../store/user/actions';
 import { timezoneListSelector } from '../../store/user/selectors';
+import { clearSiteSummary } from '../../store/site/actions';
+import { clearAccountDetails } from '../../store/account/actions';
+import { clearOperatingUnitDetail } from '../../store/operatingUnit/actions';
+import { IRegionDetail } from '../../store/region/types';
 
 const regionDropdownMenuItems = [
   {
@@ -76,14 +80,26 @@ const Region = (): React.ReactElement => {
   }, [dispatch]);
 
   /**
-   * To remove Region Detail cache in store
+   * To remove Region, Account, OU, Site Details cache in store
    */
   useEffect(() => {
-    return () => {
-      dispatch(clearRegionDetail());
-    };
+    dispatch(clearRegionDetail());
+    dispatch(clearAccountDetails());
+    dispatch(clearOperatingUnitDetail());
+    dispatch(clearSiteSummary());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /**
+   * To clear cached region details data and set current region name
+   */
+  const onDashboardExit = useCallback(
+    (partialRegionDetail: Partial<IRegionDetail>) => {
+      dispatch(clearRegionDetail());
+      dispatch(setRegionDetails(partialRegionDetail));
+    },
+    [dispatch]
+  );
 
   const searchText = useRef<string>('');
   const onSearch = useCallback(
@@ -108,6 +124,7 @@ const Region = (): React.ReactElement => {
       regions.map(({ OUcount, sitecount, accountscount, name, _id, form_data_id }) => ({
         title: name,
         detailRoute: PROTECTED_ROUTES.regionSummary.replace(':regionId', form_data_id).replace(':tenantId', _id),
+        setBreadcrumbDetails: () => onDashboardExit({ _id: form_data_id, name, tenant_id: _id }),
         _id,
         formId: form_data_id,
         data: [
@@ -117,18 +134,14 @@ const Region = (): React.ReactElement => {
             label: 'Account',
             disableEllipsis: true,
             route: PROTECTED_ROUTES.accountByRegion.replace(':regionId', form_data_id).replace(':tenantId', _id),
-            onClick: () => {
-              dispatch(setRegionDetails({ _id: form_data_id, name, tenant_id: _id }));
-            }
+            onClick: () => onDashboardExit({ _id: form_data_id, name, tenant_id: _id })
           },
           {
             type: 'number',
             value: Number(OUcount) ? appendZeroBefore(OUcount, 2) : '-',
             label: 'Operating Unit',
             route: PROTECTED_ROUTES.OUByRegion.replace(':regionId', form_data_id).replace(':tenantId', _id),
-            onClick: () => {
-              dispatch(setRegionDetails({ _id: form_data_id, name, tenant_id: _id }));
-            }
+            onClick: () => onDashboardExit({ _id: form_data_id, name, tenant_id: _id })
           },
           {
             type: 'number',
@@ -136,13 +149,11 @@ const Region = (): React.ReactElement => {
             label: 'Site',
             disableEllipsis: true,
             route: PROTECTED_ROUTES.siteByRegion.replace(':regionId', form_data_id).replace(':tenantId', _id),
-            onClick: () => {
-              dispatch(setRegionDetails({ _id: form_data_id, name, tenant_id: _id }));
-            }
+            onClick: () => onDashboardExit({ _id: form_data_id, name, tenant_id: _id })
           }
         ]
       })),
-    [regions, dispatch]
+    [regions, onDashboardExit]
   );
 
   const noRegionsAvailable = !(searchText.current || parsedData.length);

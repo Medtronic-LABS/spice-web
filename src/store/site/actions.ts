@@ -60,7 +60,8 @@ import {
   IFetchSiteDashboardListFailure,
   IClearSiteSummary,
   IClearSiteList,
-  IClearSiteUserList
+  IClearSiteUserList,
+  ISetSiteSummary
 } from '../site/types';
 
 export const fetchSiteListRequest = ({
@@ -437,4 +438,9 @@ export const clearSiteUserList = (): IClearSiteUserList => ({
 
 export const clearSiteSummary = (): IClearSiteSummary => ({
   type: SITE_TYPES.CLEAR_SITE_SUMMARY
+});
+
+export const setSiteSummary = (data: Partial<ISiteSummary>): ISetSiteSummary => ({
+  type: SITE_TYPES.SET_SITE_SUMMARY,
+  data
 });

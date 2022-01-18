@@ -15,7 +15,7 @@ import {
   accDashboardLoadingMoreSelector,
   accountsLoadingSelector
 } from '../../store/account/selectors';
-import { IDashboardAccounts } from '../../store/account/types';
+import { IAccountDetail, IDashboardAccounts } from '../../store/account/types';
 import { clearAccountDetails, fetchAccountsDashboardList, setAccountDetails } from '../../store/account/actions';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { formDataIdSelector, tenantIdSelector } from '../../store/user/selectors';
@@ -49,6 +49,17 @@ const AccountDashboard = () => {
     }
   });
 
+  /**
+   * To clear cache and set current Account name
+   */
+  const onDashboardExit = useCallback(
+    (partialAccountDetail: Partial<IAccountDetail>) => {
+      dispatch(clearAccountDetails());
+      dispatch(setAccountDetails(partialAccountDetail));
+    },
+    [dispatch]
+  );
+
   useEffect(() => {
     dispatch(
       fetchAccountsDashboardList({
@@ -59,16 +70,6 @@ const AccountDashboard = () => {
       })
     );
   }, [dispatch]);
-
-  /**
-   * To remove Account Details cache in store
-   */
-  useEffect(() => {
-    return () => {
-      dispatch(clearAccountDetails());
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const searchText = useRef<string>('');
   const onSearch = useCallback(
@@ -95,6 +96,7 @@ const AccountDashboard = () => {
         _id,
         formId: form_data_id,
         detailRoute: PROTECTED_ROUTES.accountSummary.replace(':accountId', form_data_id).replace(':tenantId', _id),
+        setBreadcrumbDetails: () => onDashboardExit({ _id: form_data_id, name, tenant_id: _id }),
         data: [
           {
             type: 'number',
@@ -102,22 +104,18 @@ const AccountDashboard = () => {
             label: 'Operating Unit',
             disableEllipsis: true,
             route: PROTECTED_ROUTES.OUByAccount.replace(':accountId', form_data_id).replace(':tenantId', _id),
-            onClick: () => {
-              dispatch(setAccountDetails({ _id: form_data_id, name, tenant_id: _id }));
-            }
+            onClick: () => onDashboardExit({ _id: form_data_id, name, tenant_id: _id })
           },
           {
             type: 'number',
             value: Number(site_count) ? appendZeroBefore(site_count, 2) : '-',
             label: 'Site',
             route: PROTECTED_ROUTES.siteByAccount.replace(':accountId', form_data_id).replace(':tenantId', _id),
-            onClick: () => {
-              dispatch(setAccountDetails({ _id: form_data_id, name, tenant_id: _id }));
-            }
+            onClick: () => onDashboardExit({ _id: form_data_id, name, tenant_id: _id })
           }
         ]
       })),
-    [accountList, dispatch]
+    [accountList, onDashboardExit]
   );
 
   const noAccountsAvailable = !(searchText.current || parsedData.length);

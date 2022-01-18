@@ -8,7 +8,7 @@ import SummaryCard, { ISummaryCardProps } from '../../components/summaryCard/Sum
 import APPCONSTANTS from '../../constants/appConstants';
 import { useLoadMorePagination } from '../../hooks/pagination';
 import { PROTECTED_ROUTES } from '../../constants/route';
-import { clearSiteSummary, fetchSiteDashboardListRequest } from '../../store/site/actions';
+import { clearSiteSummary, fetchSiteDashboardListRequest, setSiteSummary } from '../../store/site/actions';
 import { ISiteDashboard } from '../../store/site/types';
 import {
   siteDashboardListSelector,
@@ -70,16 +70,6 @@ const SteDashboard = () => {
     fetchDetails(0, APPCONSTANTS.SITES_PER_PAGE);
   }, [dispatch, fetchDetails]);
 
-  /**
-   * To remove Site Detail cache in store
-   */
-  useEffect(() => {
-    return () => {
-      dispatch(clearSiteSummary());
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const onSearch = useCallback(
     (search: string) => {
       searchText.current = search;
@@ -87,15 +77,21 @@ const SteDashboard = () => {
     },
     [fetchDetails, resetPage]
   );
+
   const parsedData: ISummaryCardProps[] = useMemo(
     () =>
       siteDashboardList.map(({ name, _id, site_type, tenant_id }: ISiteDashboard) => ({
         title: name,
         subTitle: site_type,
+        // To remove Site Detail cache in store
+        setBreadcrumbDetails: () => {
+          dispatch(clearSiteSummary());
+          dispatch(setSiteSummary({ name, _id, tenant_id }));
+        },
         detailRoute: PROTECTED_ROUTES.siteSummary.replace(':siteId', _id).replace(':tenantId', tenant_id),
         data: []
       })),
-    [siteDashboardList]
+    [dispatch, siteDashboardList]
   );
 
   const noSitesAvailable = !(searchText.current || parsedData.length);

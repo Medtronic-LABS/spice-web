@@ -25,7 +25,8 @@ import {
   fetchSiteListRequest,
   fetchSiteSummaryRequest,
   updateSiteDetailsRequest,
-  clearSiteSummary
+  clearSiteSummary,
+  setSiteSummary
 } from '../../store/site/actions';
 import SiteDetailsForm from '../createSite/SiteDetailsForm';
 import { FormApi } from 'final-form';
@@ -88,9 +89,9 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
    * To remove Site List, Site Details cache in store
    */
   useEffect(() => {
+    dispatch(clearSiteSummary());
     return () => {
       dispatch(clearSiteList());
-      dispatch(clearSiteSummary());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -205,6 +206,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
   };
 
   const handleRowClick = (data: any) => {
+    dispatch(setSiteSummary({ name: data.name }));
     history.push(PROTECTED_ROUTES.siteSummary.replace(':siteId', data._id).replace(':tenantId', data.tenant_id));
   };
 
