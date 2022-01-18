@@ -21,6 +21,7 @@ import { encryptData } from '../../utils/commonUtils';
 import { success, error } from '../../utils/toastCenter';
 import { roleType } from './types';
 import ApiError from '../../global/ApiError';
+import ERRORS from '../../constants/error';
 
 /*
   Worker Saga: Fired on LOGIN_REQUEST action
@@ -51,6 +52,9 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
     if (!filteredRoles?.length) {
       sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
       throw new Error(APPCONSTANTS.LOGIN_GENERAL_ERROR);
+    } else if (APPCONSTANTS.SITE_ROLE_NAMES.includes(filteredRoles[0])) {
+      yield call(logout);
+      throw new Error(ERRORS.UNAUTHORIZED.message);
     }
     sessionStorageServices.setItem(APPCONSTANTS.TENANT_ID, tenantId);
     updateRememberMe(username, password, rememberMe);

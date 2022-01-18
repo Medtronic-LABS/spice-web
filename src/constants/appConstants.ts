@@ -240,7 +240,16 @@ const APPCONSTANTS = {
   LABTEST_DELETE_CONFIRMATION: 'Are you sure want to delete the lab test?',
   EMAIL_ALREADY_EXISTS_ERR_MSG: 'Email ID already exists',
   // tslint:disable-next-line: quotemark
-  EMAIL_DUPLICATION_ERR_MSG: "Multiple users can't have same"
+  EMAIL_DUPLICATION_ERR_MSG: "Multiple users can't have same",
+  SITE_ROLE_NAMES: [
+    'HEALTH_COACH',
+    'HEALTH_SCREENER',
+    'HRIO',
+    'LAB_TECHNICIAN',
+    'NUTRITIONIST',
+    'PHARMACIST',
+    'PROVIDER'
+  ]
 };
 
 export const ROLE_LABELS = {
