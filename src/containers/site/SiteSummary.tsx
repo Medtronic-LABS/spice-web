@@ -379,7 +379,7 @@ const SiteSummary = (): React.ReactElement => {
         initialEditValue={siteUserForEdit.current.users[0]}
         disableOptions={true}
         isEdit={isSiteUserEdit}
-        isShowRole={true}
+        isSiteUser={true}
         parentOrgId={summaryDetails?.operatingunit.tenant_id}
         entityName='site'
         enableAutopupulate={true}

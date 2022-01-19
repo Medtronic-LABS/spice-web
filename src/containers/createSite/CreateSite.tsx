@@ -167,7 +167,7 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
                   <FormContainer label='Add User' icon={SiteAddUserIcon}>
                     <UserForm
                       form={form}
-                      isShowRole={true}
+                      isSiteUser={true}
                       enableAutopupulate={true}
                       parentOrgId={OUTenantId}
                       entityName='site'

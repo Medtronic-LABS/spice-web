@@ -43,7 +43,7 @@ interface IUserFormProps {
   initialEditValue?: any;
   disableOptions?: boolean;
   isEdit?: boolean;
-  isShowRole?: boolean;
+  isSiteUser?: boolean;
   isDropdownDisable?: boolean;
   parentOrgId?: string;
   tenantId?: string;
@@ -61,7 +61,7 @@ const UserForm = ({
   initialEditValue,
   disableOptions = false,
   isEdit,
-  isShowRole = false,
+  isSiteUser = false,
   isDropdownDisable = false,
   parentOrgId,
   tenantId,
@@ -274,8 +274,8 @@ const UserForm = ({
                       )}
                     />
                   </div>
-                  {isShowRole && (
-                    <div className='col-12'>
+                  {isSiteUser && (
+                    <div className='col-6'>
                       <Field
                         name={`${name}.role_name`}
                         type='text'
@@ -310,7 +310,7 @@ const UserForm = ({
                           }
                         >
                           <img className='me-dot5' src={PlusIcon} alt='' />
-                          Add Another Admin
+                          {isSiteUser ? 'Add Another User' : 'Add Another Admin'}
                         </div>
                       )}
                       {Number(fields?.length) > 1 && (
@@ -322,7 +322,7 @@ const UserForm = ({
                           }}
                         >
                           <img className='me-dot5' src={BinIcon} alt='' />
-                          Remove Admin
+                          {isSiteUser ? 'Remove User' : 'Remove Admin'}
                         </div>
                       )}
                       <div

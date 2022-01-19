@@ -203,7 +203,7 @@ const UserList = (props: IMatchProps): React.ReactElement => {
         initialEditValue={siteUserForEdit.current}
         disableOptions={true}
         isEdit={true}
-        isShowRole={true}
+        isSiteUser={true}
       />
     );
   };
