@@ -8,6 +8,7 @@ import siteReducer from './site/reducer';
 import medicationReducer from './medication/reducer';
 import superAdminReducer from './superAdmin/reducer';
 import labtestReducer from './labTest/reducer';
+import groupReducer from './group/reducer';
 
 const appReducer = combineReducers({
   user: userReducer,
@@ -17,7 +18,8 @@ const appReducer = combineReducers({
   operatingUnit: operatingUnitReducer,
   site: siteReducer,
   superAdmin: superAdminReducer,
-  labtest: labtestReducer
+  labtest: labtestReducer,
+  group: groupReducer
 });
 
 const rootReducer = (state: any, action: any) => {

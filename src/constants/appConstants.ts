@@ -56,6 +56,7 @@ const APPCONSTANTS = {
   USER_DETAILS_UPDATE_SUCCESS: 'User details updated successfully.',
   USER_DETAILS_UPDATE_ERROR: 'Unable to update user. Please try after sometime.',
   SITE_FETCH_ERROR: 'Unable to load sites. Please try after sometime.',
+  GROUP_FETCH_ERROR: 'Unable to load groups. Please try after sometime.',
   SITE_USERS_FETCH_ERROR: 'Unable to load site users. Please try after sometime.',
   SITE_DETAILS_UPDATE_ERROR: 'Unable to update site details. Please try after sometime.',
   SITE_DETAILS_UPDATE_SUCCESS: 'Site details updated successfully.',

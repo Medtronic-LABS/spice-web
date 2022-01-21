@@ -72,17 +72,15 @@ const regionRoutes = [
     disabled: false
   },
   {
+    label: 'Group',
+    route: PROTECTED_ROUTES.groupByRegion,
+    collapsible: true
+  },
+  {
     label: 'User',
     route: PROTECTED_ROUTES.userByRegion,
     collapsible: true
   }
-  // todo: need to work on this functionality later
-  // {
-  //   label: 'Group',
-  //   route: PROTECTED_ROUTES.groupByRegion,
-  //   collapsible: true,
-  //   disabled: true
-  // }
 ];
 
 const accountRoutes = [
@@ -104,8 +102,8 @@ const accountRoutes = [
     route: PROTECTED_ROUTES.OUAdminByAccount
   },
   { label: 'Site', route: PROTECTED_ROUTES.siteByAccount, collapsible: true },
+  { label: 'Group', route: PROTECTED_ROUTES.groupByAccount, collapsible: true },
   { label: 'User', route: PROTECTED_ROUTES.userByAccount, collapsible: true }
-  // { label: 'Group', route: PROTECTED_ROUTES.groupByAccount, disabled: true, collapsible: true }
 ];
 
 const ouRoutes = [
@@ -114,13 +112,13 @@ const ouRoutes = [
     route: PROTECTED_ROUTES.OUSummary
   },
   { label: 'Site', route: PROTECTED_ROUTES.siteByOU },
+  { label: 'Group', route: PROTECTED_ROUTES.groupByOU },
   { label: 'User', route: PROTECTED_ROUTES.userByOU }
-  // { label: 'Group', route: PROTECTED_ROUTES.groupByOU, disabled: true }
 ];
 
 const siteRoutes = [
-  { label: 'Summary & Admin', route: PROTECTED_ROUTES.siteSummary }
-  // { label: 'Group', route: PROTECTED_ROUTES.groupBySite, disabled: true }
+  { label: 'Summary & Admin', route: PROTECTED_ROUTES.siteSummary },
+  { label: 'Group', route: PROTECTED_ROUTES.groupBySite }
 ];
 
 const SideMenu = ({ className }: ISideMenuProps) => {
