@@ -38,6 +38,10 @@ export const PROTECTED_ROUTES = {
   groupByAccount: '/account/:accountId/:tenantId/group',
   groupByOU: '/ou/:OUId/:tenantId/group',
   groupBySite: '/site/:siteId/:tenantId/group',
+  createGroupByRegion: '/region/:regionId/:tenantId/group/create',
+  createGroupByOU: '/ou/:OUId/:tenantId/group/create',
+  createGroupByAccount: '/account/:accountId/:tenantId/group/create',
+  createGroupBySite: '/site/:siteId/:tenantId/group/create',
 
   userByRegion: '/region/:regionId/:tenantId/user',
   userByAccount: '/account/:accountId/:tenantId/user',

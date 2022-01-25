@@ -37,6 +37,7 @@ import AddLabTest from './containers/labTest/AddLabTest';
 import MyProfile from './containers/myProfile/MyProfile';
 import DeactivatedRecords from './containers/deactivatedRecords/DeactivatedRecords';
 import GroupList from './containers/group/GroupList';
+import CreateGroup from './containers/createGroup/CreateGroup';
 
 interface IRoute {
   path: string;
@@ -110,6 +111,30 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       exact: true,
       component: CreateSuperAdmin,
       authorisedRoles: [SUPER_USER, SUPER_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.createGroupByRegion,
+      exact: true,
+      component: CreateGroup,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.createGroupByAccount,
+      exact: true,
+      component: CreateGroup,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.createGroupByOU,
+      exact: true,
+      component: CreateGroup,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN, OPERATING_UNIT_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.createGroupBySite,
+      exact: true,
+      component: CreateGroup,
+      authorisedRoles: Object.values(APPCONSTANTS.ROLES)
     },
     {
       path: PROTECTED_ROUTES.createSiteByRegion,

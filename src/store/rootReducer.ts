@@ -17,9 +17,9 @@ const appReducer = combineReducers({
   account: accountReducer,
   operatingUnit: operatingUnitReducer,
   site: siteReducer,
+  group: groupReducer,
   superAdmin: superAdminReducer,
-  labtest: labtestReducer,
-  group: groupReducer
+  labtest: labtestReducer
 });
 
 const rootReducer = (state: any, action: any) => {

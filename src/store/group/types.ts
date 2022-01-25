@@ -1,4 +1,5 @@
 import * as ACTION_TYPES from './actionTypes';
+import { ISelectOption } from '../../components/formFields/SelectInput';
 
 export interface IFetchGroupListSuccessPayload {
   total: number;
@@ -15,7 +16,7 @@ export interface IFetchGroupListRequest {
 export interface IFetchPayload {
   country?: string | undefined;
   account?: string | undefined;
-  operatingunit?: string | undefined;
+  operating_unit?: string | undefined;
   site?: string | undefined;
   skip: number;
   limit: number | null;
@@ -38,10 +39,77 @@ export interface IFetchGroupListFailure {
   error: Error;
 }
 
+export interface IGroupDropdownList {
+  _id: string;
+  name: string;
+  email: string;
+  tenant_id: string;
+}
+
+export interface ICreateGroupFormValues {
+  group: IGroupFormValues;
+}
+
+export interface IGroupLanguageList {
+  _id: string;
+  name: string;
+  is_deleted: boolean;
+  code: string;
+}
+
+export interface IGroupFormValues {
+  name: string;
+  groupType: ISelectOption;
+  account: IGroupDropdownList;
+  operating_unit: IGroupDropdownList;
+  site: IGroupDropdownList;
+  location: string;
+  primary_language: IGroupLanguageList;
+  primary_disease: ISelectOption;
+  tenant_id?: string;
+}
+
+export interface ICreateGroupRequestValues {
+  name: string;
+  group_type: ISelectOption;
+  account: IGroupDropdownList;
+  operating_unit: IGroupDropdownList;
+  site: IGroupDropdownList;
+  location: string;
+  primary_language: IGroupLanguageList;
+  primary_disease: ISelectOption;
+  tenant_id?: string;
+}
+
+export interface ICreateGroupRequestPayload {
+  name: string;
+  type: string;
+  location: string;
+  primary_language: {
+    _id: string;
+    name: string;
+  };
+  primary_disease: string;
+  country: string;
+  account: string;
+  operating_unit: string;
+  site: string;
+  tenant_id: string;
+}
+
 export interface IGroupState {
   loading: boolean;
   groupList: IGroupList[];
   total: number;
+  accountList?: IGroupDropdownList[];
+  accountDropdownLoading?: boolean;
+  operatingUnitList?: IGroupDropdownList[];
+  operatingUnitDropdownLoading?: boolean;
+  siteList?: IGroupDropdownList[];
+  siteDropdownLoading?: boolean;
+  languageList: IGroupLanguageList[];
+  languageDropdownLoading: boolean;
+  cultureListLoading?: boolean;
   error: string | null | Error;
 }
 
@@ -54,11 +122,126 @@ export interface IGroupList {
   created_at: string;
 }
 
-export interface IQuery {
-  country?: string | undefined;
-  account?: string | undefined;
-  operatingunit?: string | undefined;
-  site?: string | undefined;
+export interface IFetchAcccountDropdownSuccessPayload {
+  total: number;
+  accountList: IGroupDropdownList[];
+  limit: number | null;
 }
 
-export type GroupActions = IFetchGroupListRequest | IFetchGroupListSuccess | IFetchGroupListFailure;
+export interface IFetchAcccountDropdownRequest {
+  type: typeof ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_REQUEST;
+  tenantId: string;
+}
+
+export interface IFetchAcccountDropdownSuccess {
+  type: typeof ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_SUCCESS;
+  payload: IFetchAcccountDropdownSuccessPayload;
+}
+
+export interface IFetchAcccountDropdownFailure {
+  type: typeof ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_FAILURE;
+  error: Error;
+}
+
+export interface IFetchOperatingUnitDropdownSuccessPayload {
+  total: number;
+  operatingUnitList: IGroupDropdownList[];
+  limit: number | null;
+}
+
+export interface IFetchOperatingUnitDropdownRequest {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_REQUEST;
+  tenantId: string;
+}
+
+export interface IFetchOperatingUnitDropdownSuccess {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_SUCCESS;
+  payload: IFetchOperatingUnitDropdownSuccessPayload;
+}
+
+export interface IFetchOperatingUnitDropdownFailure {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_FAILURE;
+  error: Error;
+}
+
+export interface IFetchSiteDropdownSuccessPayload {
+  total: number;
+  siteList: IGroupDropdownList[];
+  limit: number | null;
+}
+
+export interface IFetchSiteDropdownRequest {
+  type: typeof ACTION_TYPES.FETCH_SITE_DROPDOWN_REQUEST;
+  tenantId: string;
+}
+
+export interface IFetchSiteDropdownSuccess {
+  type: typeof ACTION_TYPES.FETCH_SITE_DROPDOWN_SUCCESS;
+  payload: IFetchSiteDropdownSuccessPayload;
+}
+
+export interface IFetchSiteDropdownFailure {
+  type: typeof ACTION_TYPES.FETCH_SITE_DROPDOWN_FAILURE;
+  error: Error;
+}
+
+export interface IFetchLanguageDropdownSuccessPayload {
+  total: number;
+  languageList: IGroupLanguageList[];
+  limit: number | null;
+}
+
+export interface IFetchLanguageDropdownRequest {
+  type: typeof ACTION_TYPES.FETCH_LANGUAGE_DROPDOWN_REQUEST;
+}
+
+export interface IFetchLanguageDropdownSuccess {
+  type: typeof ACTION_TYPES.FETCH_LANGUAGE_DROPDOWN_SUCCESS;
+  payload: IFetchLanguageDropdownSuccessPayload;
+}
+
+export interface IFetchLanguageDropdownFailure {
+  type: typeof ACTION_TYPES.FETCH_LANGUAGE_DROPDOWN_FAILURE;
+  error: Error;
+}
+
+export interface IClearDropdownValues {
+  type: typeof ACTION_TYPES.CLEAR_DROPDOWN_VALUES;
+}
+
+export interface ICreateGroupRequest {
+  type: typeof ACTION_TYPES.CREATE_GROUP_REQUEST;
+  data: ICreateGroupRequestPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface ICreateGroupSuccess {
+  type: typeof ACTION_TYPES.CREATE_GROUP_SUCCESS;
+}
+
+export interface ICreateGroupFailure {
+  type: typeof ACTION_TYPES.CREATE_GROUP_FAILURE;
+  error: Error;
+}
+
+export type GroupActions =
+  | IFetchGroupListRequest
+  | IFetchGroupListSuccess
+  | IFetchGroupListFailure
+  | ICreateGroupRequest
+  | ICreateGroupSuccess
+  | ICreateGroupFailure
+  | IFetchAcccountDropdownRequest
+  | IFetchAcccountDropdownSuccess
+  | IFetchAcccountDropdownFailure
+  | IFetchOperatingUnitDropdownRequest
+  | IFetchOperatingUnitDropdownSuccess
+  | IFetchOperatingUnitDropdownFailure
+  | IFetchSiteDropdownRequest
+  | IFetchSiteDropdownSuccess
+  | IFetchSiteDropdownFailure
+  | IFetchLanguageDropdownRequest
+  | IFetchLanguageDropdownSuccess
+  | IFetchLanguageDropdownFailure
+  | IClearDropdownValues;

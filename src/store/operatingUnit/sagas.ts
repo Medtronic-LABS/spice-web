@@ -47,7 +47,7 @@ function* fetchOperatingUnitDashboardList({
 }
 
 function* fetchOperatingUnitDetail(action: IFetchOperatingUnitDetailReq): SagaIterator {
-  const { tenantId, _id, failureCb, searchParams } = action.payload;
+  const { tenantId, _id, successCb, failureCb, searchParams } = action.payload;
   try {
     if (searchParams) {
       const {
@@ -78,6 +78,7 @@ function* fetchOperatingUnitDetail(action: IFetchOperatingUnitDetailReq): SagaIt
           operatingUnitAdmins
         })
       );
+      successCb?.();
     }
   } catch (e) {
     if (e instanceof Error) {

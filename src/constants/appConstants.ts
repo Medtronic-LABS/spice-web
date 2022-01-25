@@ -74,6 +74,8 @@ const APPCONSTANTS = {
   PROFILE_DETAIL_ERROR: 'Unable to fetch user details.  Please try after sometime.',
   SITE_CREATION_SUCCESS: 'Site created successfully',
   SITE_CREATION_ERROR: 'Unable to create site. Please try after sometime.',
+  GROUP_CREATION_SUCCESS: 'Group created successfully',
+  GROUP_CREATION_ERROR: 'Unable to create group. Please try after sometime.',
   MEDICATION_CREATION_SUCCESS: 'Medication created successfully.',
   MEDICATION_CREATION_ERROR: 'Unable to create medication. Please try after sometime.',
   MEDICATION_FETCH_ERROR: 'Unable to load medications. Please try after sometime.',
@@ -83,7 +85,7 @@ const APPCONSTANTS = {
   OU_CREATION_SUCCESS: 'Operating Unit created successfully.',
   OU_CREATION_FAIL: 'Unable to create operating unit. Please try after sometime.',
   OU_FETCH_ERROR: 'Unable to load operating units. Please try after sometime.',
-  OU_REST_ERROR: 'unable to reset operatingunit.',
+  OU_REST_ERROR: 'unable to reset Operating Unit.',
   NETWORK_ERROR: 'Network Error',
   LOGIN_FAILED_TITLE: 'Login failed',
   LOGIN_FAILED_MESSAGE: 'Unable to login. Please try after sometime.',
@@ -235,6 +237,17 @@ const APPCONSTANTS = {
   ACCOUNT_ADMIN_FETCH_ERROR: 'Unable to load account admins. Please try after sometime.',
   ACCOUNT_ADMIN_DETAIL_FETCH_ERROR: 'Unable to load account admin details. Please try after sometime.',
   OPERATING_UNIT_ADMIN_FETCH_ERROR: 'Unable to load operating unit admins. Please try after sometime.',
+  PRIMARY_DISEASE_MANAGED: [
+    { value: 'HTN', label: 'HTN' },
+    { value: 'Diabetes', label: 'Diabetes' }
+  ],
+  GROUP_TYPE: [
+    { value: 'Virtual Group', label: 'Virtual Group' },
+    { value: 'Support Group', label: 'Support Group' },
+    { value: 'Intensive Group', label: 'Intensive Group' },
+    { value: 'Hybrid Group', label: 'Hybrid Group' },
+    { value: 'Mental Health Group', label: 'Mental Health Group' }
+  ],
   LABTEST_CREATION_SUCCESS: 'Lab test created successfully.',
   LABTEST_CREATION_ERROR: 'Unable to create lab tests. Please try after sometime.',
   LABTEST_FETCH_ERROR: 'Unable to load lab tests. Please try after sometime.',

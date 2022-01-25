@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useParams } from 'react-router-dom';
+import { useHistory, useParams } from 'react-router-dom';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import APPCONSTANTS from '../../constants/appConstants';
@@ -10,6 +10,7 @@ import { groupListSelector, groupListTotalSelector, groupLoadingSelector } from 
 import { IGroupList } from '../../store/group/types';
 import { formatDate } from '../../utils/validation';
 import Loader from '../../components/loader/Loader';
+import { PROTECTED_ROUTES } from '../../constants/route';
 
 interface IMatchParams {
   regionId?: string;
@@ -26,6 +27,7 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
     searchTerm: ''
   });
 
+  const history = useHistory();
   const dispatch = useDispatch();
 
   const groupCount = useSelector(groupListTotalSelector);
@@ -41,7 +43,7 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
     const query = {
       country: regionId,
       account: accountId,
-      operatingunit: OUId,
+      operating_unit: OUId,
       site: siteId
     };
     Object.keys(query).forEach((key) => {
@@ -92,7 +94,15 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
   };
 
   const openCreateGroup = () => {
-    // open create function
+    const url = ((regionId && PROTECTED_ROUTES.createGroupByRegion) ||
+      (accountId && PROTECTED_ROUTES.createGroupByAccount) ||
+      (OUId && PROTECTED_ROUTES.createGroupByOU) ||
+      (siteId && PROTECTED_ROUTES.createGroupBySite)) as string;
+    history.push(
+      url
+        .replace(':tenantId', tenantId)
+        .replace(/(:regionId)|(:accountId)|(:OUId)|(:siteId)/, (regionId || OUId || accountId || siteId) as string)
+    );
   };
 
   return (

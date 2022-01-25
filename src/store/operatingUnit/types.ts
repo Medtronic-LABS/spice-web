@@ -117,6 +117,7 @@ export interface IFetchOperatingUnitDetailReqPayload {
   tenantId: string;
   _id: string;
   searchParams?: string;
+  successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
 
