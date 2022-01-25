@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { matchPath, useLocation } from 'react-router';
 
@@ -11,10 +11,14 @@ import { getOperatingUnitDetailSelector } from '../../store/operatingUnit/select
 import { siteSelector } from '../../store/site/selectors';
 import { roleSelector } from '../../store/user/selectors';
 import { clearAccountDetails } from '../../store/account/actions';
-import { clearOperatingUnitDetail } from '../../store/operatingUnit/actions';
+import { clearOperatingUnitDetail, setOperatingUnitDetails } from '../../store/operatingUnit/actions';
 import APPCONSTANTS from '../../constants/appConstants';
 
 import styles from './Breadcrumb.module.scss';
+import sessionStorageServices from '../../global/sessionStorageServices';
+import { setRegionDetails } from '../../store/region/actions';
+import { setAccountDetails } from '../../store/account/actions';
+import { setSiteSummary } from '../../store/site/actions';
 
 interface ISection {
   route: string;
@@ -189,6 +193,14 @@ const Breadcrumb = (): React.ReactElement => {
     site?.tenant_id
   ]);
 
+  const dispatchData = useCallback((routeObject: any, name: string) => {
+    return {
+      _id: routeObject[`:${routeObject.name}Id`],
+      tenant_id: routeObject[':tenantId'],
+      name
+    };
+  }, []);
+
   const prevPathname = useRef(pathname);
   // Clearing the region/account/ou/site data in reducer, to prevent showing wrong data in breadcrumb
   useEffect(() => {
@@ -240,12 +252,54 @@ const Breadcrumb = (): React.ReactElement => {
       }
       prevPathname.current = pathname;
     }
-  }, [dispatch, pathname]);
+    const storedBC = sessionStorageServices.getItem('breadCrumbs');
+    if (storedBC) {
+      const breadCrumbs = JSON.parse(storedBC);
+      breadCrumbs.forEach((bc: ISection, index: number) => {
+        const routeMatch = Object.values(PROTECTED_ROUTES).find((route) =>
+          Boolean(matchPath(bc.route, { path: route, exact: true }))
+        );
+        const routeInitArray = routeMatch?.split('/');
+        const currentRouteArr = bc.route?.split('/');
+        let routeObject: any = {};
+        if (routeInitArray && currentRouteArr && routeInitArray.length === currentRouteArr.length) {
+          routeInitArray?.forEach((route: string, i: number) => {
+            routeObject = { ...routeObject, [i === 1 ? 'name' : route]: currentRouteArr[i] };
+          });
+          if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.REGION) {
+            dispatch(setRegionDetails(dispatchData(routeObject, bc.label)));
+          }
+          if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.ACCOUNT) {
+            dispatch(setAccountDetails(dispatchData(routeObject, bc.label)));
+          }
+          if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.OU) {
+            dispatch(setOperatingUnitDetails(dispatchData(routeObject, bc.label)));
+          }
+          if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.SITE) {
+            dispatch(setSiteSummary(dispatchData(routeObject, bc.label)));
+          }
+        }
+      });
+      sessionStorageServices.deleteItem('breadCrumbs');
+    }
+  }, [account, dispatch, dispatchData, operatingUnit, pathname, region, site]);
+
+  const sessionStoreEvent = useCallback(() => {
+    sessionStorageServices.setItem(`breadCrumbs`, `${JSON.stringify(sections)}`);
+  }, [sections]);
+
+  useEffect(() => {
+    window.addEventListener('beforeunload', sessionStoreEvent);
+    return () => {
+      window.removeEventListener('beforeunload', sessionStoreEvent);
+    };
+  }, [sessionStoreEvent]);
 
   return (
     <div className={`${styles.breadcrumb} d-flex align-items-center`}>
       <Link
         className={`${styles.homeIcon} d-inline-flex align-items-center justify-content-center me-dot75 lh-0`}
+        onClick={sessionStoreEvent}
         to={HOME_PAGE_BY_ROLE[role]}
       >
         <img className='d-inline-block' src={HomeIcon} alt='Home' />
@@ -256,6 +310,7 @@ const Breadcrumb = (): React.ReactElement => {
             {!!i && <span className='subtle-color mx-dot25 align-baseline'>/</span>}
             <NavLink
               to={route}
+              onClick={sessionStoreEvent}
               activeClassName={`fs-1dot5 fw-bold no-pointer-events ${styles.active}`}
               className={`align-baseline ${styles.breadcrumbLink}`}
               isActive={() => i === sections.length - 1}

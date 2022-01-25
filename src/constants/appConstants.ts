@@ -33,6 +33,12 @@ const APPCONSTANTS = {
     PROVIDER: 'PROVIDER',
     REPORT_ADMIN: 'REPORT_ADMIN'
   },
+  ROUTE_NAMES: {
+    REGION: 'region',
+    ACCOUNT: 'account',
+    OU: 'ou',
+    SITE: 'site'
+  },
   IS_SIDEMENU_COLLAPSED: 'isSmCollapsed',
   REGIONS_PER_PAGE: 10,
   MEDICATION_LIST_PER_PAGE: 10,
