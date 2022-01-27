@@ -88,7 +88,7 @@ const SiteSummary = (): React.ReactElement => {
       { label: 'Email ID', value: summaryDetails?.email },
       { label: 'Type', value: summaryDetails?.site_type },
       { label: 'Account', value: summaryDetails?.account?.name },
-      { label: 'Operating Unit', value: summaryDetails?.operatingunit?.name },
+      { label: 'Operating Unit', value: summaryDetails?.operating_unit?.name },
       { label: 'Phone Number', value: summaryDetails?.phone_number },
       { label: 'Address Type', value: summaryDetails?.address_type?.split('|').join(', ') },
       { label: 'Address Use', value: summaryDetails?.address_use },
@@ -97,7 +97,7 @@ const SiteSummary = (): React.ReactElement => {
       { label: 'Culture', value: summaryDetails?.culture?.name },
       { label: 'Site Level', value: summaryDetails?.site_level?.label },
       { label: 'State', value: summaryDetails?.county?.name },
-      { label: 'District', value: summaryDetails?.subcounty?.name },
+      { label: 'District', value: summaryDetails?.sub_county?.name },
       { label: 'City', value: summaryDetails?.city?.label },
       { label: 'Pin code', value: summaryDetails?.postal_code }
     ],
@@ -225,8 +225,9 @@ const SiteSummary = (): React.ReactElement => {
     const data: ISiteUpdateReqPayload = {
       ...site,
       ...formatSite(site),
+      _id: siteId,
       account: site.account._id,
-      operatingunit: site.operatingunit._id,
+      operating_unit: site.operating_unit._id,
       tenant_id: tenantId,
       country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
     } as ISiteUpdateReqPayload;
@@ -380,7 +381,7 @@ const SiteSummary = (): React.ReactElement => {
         disableOptions={true}
         isEdit={isSiteUserEdit}
         isSiteUser={true}
-        parentOrgId={summaryDetails?.operatingunit.tenant_id}
+        parentOrgId={summaryDetails?.operating_unit.tenant_id}
         entityName='site'
         enableAutopupulate={true}
         tenantId={tenantId}

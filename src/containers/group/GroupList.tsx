@@ -92,7 +92,7 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
   };
 
   const openCreateGroup = () => {
-    //open create function
+    // open create function
   };
 
   return (

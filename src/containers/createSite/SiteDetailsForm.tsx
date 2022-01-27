@@ -122,7 +122,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
     const accountsFormValue = (formValues as any)?.site?.operatingunit;
     if (!accountsFormValue && operatingUnit?._id === OUId) {
       form?.change('site.account' as any, operatingUnit.account);
-      form?.change('site.operatingunit' as any, operatingUnit);
+      form?.change('site.operating_unit' as any, operatingUnit);
     }
   }
 
@@ -150,7 +150,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
   }
 
   const loadSubCounty = (value: ISiteCountyList) => {
-    form.change('site.subcounty' as keyof ICreateSiteFormValues, undefined);
+    form.change('site.sub_county' as keyof ICreateSiteFormValues, undefined);
     if (value?._id) {
       dispatch(fetchSubCountyDropdownRequest({ countyId: value._id }));
     }
@@ -268,7 +268,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
                 if (value?.tenant_id) {
                   dispatch(fetchSiteOperatingUnitDropdownRequest({ tenantId: value.tenant_id }));
                 }
-                form.change('site.operatingunit' as keyof ICreateSiteFormValues, undefined);
+                form.change('site.operating_unit' as keyof ICreateSiteFormValues, undefined);
               } catch (e) {
                 if (e instanceof Error) {
                   console.error(e);
@@ -281,7 +281,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
       {showOUField && (
         <div className={`${showAccountField ? 'col-sm-6' : ''} ${isEdit ? 'col-sm-6 col-md-4' : 'col-sm-6'} col-12`}>
           <Field
-            name='site.operatingunit'
+            name='site.operating_unit'
             type='text'
             validate={required}
             render={({ input, meta }) => (
@@ -419,7 +419,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
       </div>
       <div className={`${isEdit ? 'col-sm-6 col-md-4' : 'col-sm-6'} col-12`}>
         <Field
-          name='site.subcounty'
+          name='site.sub_county'
           type='text'
           validate={required}
           render={({ input, meta }) => (

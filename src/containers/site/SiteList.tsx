@@ -165,10 +165,10 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
 
   const handleSiteDetailsSubmit = ({ site }: ICreateSiteFormValues) => {
     const data: ISiteUpdateReqPayload = {
-      ...site,
+      ...(site as any),
       ...formatSite(site),
       account: site.account._id,
-      operatingunit: site.operatingunit._id,
+      operating_unit: site.operating_unit._id,
       tenant_id: (site as any).tenant_id,
       country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
     } as ISiteUpdateReqPayload;
@@ -202,7 +202,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
   };
 
   const formatOperatingUnit = (site: ISiteList) => {
-    return site?.operatingunit?.name;
+    return site?.operating_unit?.name;
   };
 
   const handleRowClick = (data: any) => {
@@ -238,7 +238,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
               },
               {
                 id: 3,
-                name: 'operatingunit',
+                name: 'operating_unit',
                 label: 'Operating Unit',
                 width: '140px',
                 cellFormatter: formatOperatingUnit

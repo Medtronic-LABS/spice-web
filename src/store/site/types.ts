@@ -37,7 +37,7 @@ export interface ISiteList {
   tenant_id: string;
   email: string;
   address1: string;
-  operatingunit: {
+  operating_unit: {
     name: string;
     _id: string;
   };
@@ -232,7 +232,7 @@ export interface ISiteFormValues {
   site_type: ISelectOption;
   email: string;
   account: ISiteDropdownList;
-  operatingunit: ISiteDropdownList;
+  operating_unit: ISiteDropdownList;
   address_1: string;
   address_2: string;
   county: ISiteCountyList;
@@ -242,7 +242,7 @@ export interface ISiteFormValues {
   culture: ISiteCultureList;
   address_use: ISelectOption;
   address_type: string[];
-  subcounty: ISubCountyList;
+  sub_county: ISubCountyList;
   city: { label: string; value: { Latitude: number; Longitude: number } };
   latitude: number;
   longitude: number;
@@ -265,7 +265,7 @@ export interface ICreateSiteRequestPayload {
   site_type: string;
   email: string;
   account: string;
-  operatingunit: string;
+  operating_unit: string;
   address_1: string;
   address_2: string;
   county: string;
@@ -275,7 +275,7 @@ export interface ICreateSiteRequestPayload {
   culture: string;
   address_use: string;
   address_type: string;
-  subcounty: string;
+  sub_county: string;
   city: string;
   latitude: string;
   longitude: string;
@@ -296,7 +296,7 @@ export interface ISiteSummary {
   site_type: string;
   email: string;
   account: ISiteDropdownList;
-  operatingunit: ISiteDropdownList;
+  operating_unit: ISiteDropdownList;
   address_1: string;
   address_2: string;
   county: ISiteCountyList;
@@ -306,7 +306,7 @@ export interface ISiteSummary {
   culture: ISiteCultureList;
   address_use: string;
   address_type: string;
-  subcounty: ISubCountyList;
+  sub_county: ISubCountyList;
   city: { label: string; value: { Latitude: number; Longitude: number } };
   country: string;
   site_level: ISelectOption;
@@ -513,7 +513,7 @@ export interface ISiteDashboard {
   name: string;
   site_type: string;
   tenant_id: string;
-  subcounty: string;
+  sub_county: string;
 }
 export interface IFetchSiteDashboardListSuccess {
   type: typeof ACTION_TYPES.FETCH_SITE_DASHBOARD_LIST_SUCCESS;

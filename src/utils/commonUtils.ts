@@ -74,10 +74,10 @@ export const formatSite = (site: ISiteFormValues) => {
     address_use: site.address_use.value,
     address_type: site.address_type.join('|'),
     county: site.county._id,
-    subcounty: site.subcounty._id,
+    sub_county: site.sub_county._id,
     culture: site.culture._id,
-    latitude: site.city.value?.Latitude.toString(),
-    longitude: site.city.value?.Longitude.toString(),
+    latitude: site.city.value?.Latitude?.toString(),
+    longitude: site.city.value?.Longitude?.toString(),
     city: site.city.label,
     site_level: site.site_level.value
   };

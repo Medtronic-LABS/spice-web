@@ -62,7 +62,7 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
   useEffect(() => {
     formInstance?.subscribe(
       (formState) => {
-        const nextOUTenantId = formState?.values?.site?.operatingunit?.tenant_id || '';
+        const nextOUTenantId = formState?.values?.site?.operating_unit?.tenant_id || '';
         if (nextOUTenantId !== OUTenantId) {
           setSelectedOUTenantId(nextOUTenantId);
         }
@@ -122,9 +122,9 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
       ...site,
       ...formatSite(site),
       account: accountId || site.account._id,
-      parent_organization_id: OUId ? tenantId : site.operatingunit.tenant_id,
-      tenant_id: OUId ? tenantId : site.operatingunit.tenant_id,
-      operatingunit: OUId || site.operatingunit._id,
+      parent_organization_id: OUId ? tenantId : site.operating_unit.tenant_id,
+      tenant_id: OUId ? tenantId : site.operating_unit.tenant_id,
+      operating_unit: OUId || site.operating_unit._id,
       country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
       users: users.map(
         (user) =>

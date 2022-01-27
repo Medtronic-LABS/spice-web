@@ -9,7 +9,7 @@ const initialState: ISiteState = {
     site_type: '',
     email: '',
     account: { _id: '', name: '', email: '', tenant_id: '' },
-    operatingunit: { _id: '', name: '', email: '', tenant_id: '' },
+    operating_unit: { _id: '', name: '', email: '', tenant_id: '' },
     address_1: '',
     address_2: '',
     county: {
@@ -27,7 +27,7 @@ const initialState: ISiteState = {
     },
     address_use: '',
     address_type: '',
-    subcounty: {
+    sub_county: {
       _id: '',
       name: ''
     },
@@ -48,7 +48,7 @@ const initialState: ISiteState = {
       tenant_id: '',
       email: '',
       address1: '',
-      operatingunit: {
+      operating_unit: {
         _id: '',
         name: ''
       }
@@ -60,7 +60,7 @@ const initialState: ISiteState = {
       name: '',
       site_type: '',
       tenant_id: '',
-      subcounty: ''
+      sub_county: ''
     }
   ],
   siteUserList: [],

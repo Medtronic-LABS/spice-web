@@ -97,7 +97,7 @@ const EmailField = forwardRef(
         try {
           if (email && !validateEmail(email) && (lastCheckedEmail.current !== email || checkSameEmailAgain)) {
             setLoading(true);
-            const { data } = await fetchUserByEmail(email, parentOrgId, tenantId, entityName);
+            const { data } = await fetchUserByEmail(email, parentOrgId, tenantId);
             if (enableAutopupulate && data?.email === email) {
               onFindExistingUser?.(data);
               setDisabled(true);
@@ -122,7 +122,7 @@ const EmailField = forwardRef(
           lastCheckedEmail.current = email;
         }
       },
-      [alreadyExistError, form, entityName, parentOrgId, tenantId, onFindExistingUser, name, enableAutopupulate]
+      [alreadyExistError, form, parentOrgId, tenantId, onFindExistingUser, name, enableAutopupulate]
     );
 
     useEffect(() => {
