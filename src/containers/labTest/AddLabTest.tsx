@@ -10,6 +10,7 @@ import { PROTECTED_ROUTES } from '../../constants/route';
 import BinIcon from '../../assets/images/bin.svg';
 import LabTestForm from './LabTestForm';
 import AddLabTestIcon from '../../assets/images/info-grey.svg';
+import PlusIcon from '../../assets/images/plus_blue.svg';
 
 import styles from './AddLabTest.module.scss';
 import APPCONSTANTS from '../../constants/appConstants';
@@ -110,28 +111,32 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
                         {({ fields }) =>
                           fields.map((name, index) => {
                             const isLastChild = (fields?.length || 0) === index + 1;
+                            const isFirstChild = !index;
                             return (
                               <Fragment key={name}>
                                 <LabTestForm name={name} editLabTestForm={false}>
-                                  {isLastChild ? (
-                                    <span
-                                      className='theme-text lh-1dot25 pointer me-dot5 fs-1dot5 fw-bold pb-1px'
-                                      onClick={() =>
-                                        fields.push({
-                                          ...initialValue[0]
-                                        })
-                                      }
-                                    >
-                                      +
-                                    </span>
-                                  ) : (
-                                    <img
-                                      className='me-dot5 danger-text lh-1dot25 pointer'
-                                      onClick={() => fields.remove(index)}
-                                      src={BinIcon}
-                                      alt=''
-                                    />
-                                  )}
+                                  <div className='d-flex flex-column'>
+                                    {isLastChild && (
+                                      <img
+                                        src={PlusIcon}
+                                        className='theme-text lh-1dot25 pointer me-dot5 fs-1dot5 fw-bold pb-lg-1'
+                                        onClick={() =>
+                                          fields.push({
+                                            ...initialValue[0]
+                                          })
+                                        }
+                                        alt='plus-icon'
+                                      />
+                                    )}
+                                    {(!isFirstChild || Number(fields?.length) > 1) && (
+                                      <img
+                                        className='me-dot5 danger-text lh-1dot25 pointer'
+                                        onClick={() => fields.remove(index)}
+                                        src={BinIcon}
+                                        alt=''
+                                      />
+                                    )}
+                                  </div>
                                 </LabTestForm>
                                 {isLastChild ? null : <div className={styles.divider} />}
                               </Fragment>

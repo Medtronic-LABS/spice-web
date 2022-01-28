@@ -32,7 +32,7 @@ $divider-background-color: rgba(#b1b3b3, 0.5);
       align-items: center;
       width: auto;
       position: absolute;
-      @media (max-width: 991.98px) {
+      @media (max-width: 991px) {
         bottom: 1rem;
         width: 100%;
         justify-content: space-between !important;
@@ -43,13 +43,24 @@ $divider-background-color: rgba(#b1b3b3, 0.5);
     }
     .actionIcons {
       @extend .icon;
-      @media (min-width: 992px) {
+    }
+    @media (min-width: 992px) {
+      .actionIcons {
+        top: 1.3rem;
+        flex-flow: column;
+      }
+      .actionIconTop {
         top: 2.3rem;
+      }
+    }
+    @media (max-width: 991px) {
+      .actionIcons {
+        flex-flow: row;
       }
     }
     .updateIcons {
       @extend .icon;
-      @media (max-width: 991.98px) {
+      @media (max-width: 991px) {
         flex-flow: row;
       }
       @media (min-width: 992px) {

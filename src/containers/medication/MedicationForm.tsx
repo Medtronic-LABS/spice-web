@@ -318,29 +318,39 @@ const MedicationForm = ({
                     <div className='d-flex justify-content-center flex-row flex-lg-column'>
                       {/* plus icon to add a new field row and checks for duplicate validation */}
                       {isLastChild ? (
-                        <div
-                          className={`theme-text lh-1dot25 pb-lg-1 ${styles.actionIcons} ${
-                            addNewRowEnabled ? 'pointer' : 'not-allowed'
-                          }`}
-                          onClick={() => {
-                            if (addNewRowEnabled && checkDuplicateValidation) {
-                              checkDuplicateValidation({
-                                fields,
-                                index,
-                                isFirstChild,
-                                initialValue: initialValue[0],
-                                isUpdate: false
-                              });
-                            }
-                          }}
-                        >
-                          <CustomTooltip title='Add'>
-                            <img
-                              className={`me-dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`}
-                              src={PlusIcon}
-                              alt='plus-icon'
-                            />
-                          </CustomTooltip>
+                        <div className={`${styles.actionIcons} ${isFirstChild ? styles.actionIconTop : ''}`}>
+                          <div
+                            className={`theme-text lh-1dot25 pb-lg-1 ${addNewRowEnabled ? 'pointer' : 'not-allowed'}`}
+                            onClick={() => {
+                              if (addNewRowEnabled && checkDuplicateValidation) {
+                                checkDuplicateValidation({
+                                  fields,
+                                  index,
+                                  isFirstChild,
+                                  initialValue: initialValue[0],
+                                  isUpdate: false
+                                });
+                              }
+                            }}
+                          >
+                            <CustomTooltip title='Add'>
+                              <img
+                                className={`me-dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`}
+                                src={PlusIcon}
+                                alt='plus-icon'
+                              />
+                            </CustomTooltip>
+                          </div>
+                          {!isFirstChild && (
+                            <div
+                              className={`danger-text lh-1dot25 pointer pb-lg-1`}
+                              onClick={() => onRemoveFormRow(fields, index)}
+                            >
+                              <CustomTooltip title='Delete'>
+                                <img className='me-dot5' src={BinIcon} alt='delete-icon' />
+                              </CustomTooltip>
+                            </div>
+                          )}
                         </div>
                       ) : isFieldValueChanged ? (
                         // shows update and reset action icons if existing field value changes
@@ -384,7 +394,7 @@ const MedicationForm = ({
                       ) : (
                         // Delete icon: removes the current field row
                         <div
-                          className={`danger-text lh-1dot25 pointer pb-lg-1 ${styles.actionIcons}`}
+                          className={`danger-text lh-1dot25 pointer pb-lg-1 ${styles.actionIcons} ${styles.actionIconTop}`}
                           onClick={() => onRemoveFormRow(fields, index)}
                         >
                           <CustomTooltip title='Delete'>
