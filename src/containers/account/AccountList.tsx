@@ -191,6 +191,10 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
     return accounts.max_no_of_users || '--';
   };
 
+  const editModalRender = (form: any) => {
+    return isOpenDeactivateModal ? <Deactivation formName='account' /> : <AccountForm form={form} />;
+  };
+
   return (
     <div className={`${styles.accountContainer} row g-dot625`}>
       {loading && <Loader />}
@@ -242,9 +246,8 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
         deactivateLabel={!isOpenDeactivateModal ? 'Deactivate Account' : ''}
         handleDeactivate={showDeactivateModal}
         isDeactivateModal={isOpenDeactivateModal}
-      >
-        {isOpenDeactivateModal ? <Deactivation formName='account' /> : <AccountForm />}
-      </Modal>
+        render={editModalRender}
+      />
     </div>
   );
 };

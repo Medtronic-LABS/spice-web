@@ -18,6 +18,7 @@ const initialState: IAccountState = {
   total: 0,
   loading: false,
   dashboardList: [],
+  clinicalWorkflows: [],
   loadingMore: false,
   loadingOptions: false,
   error: null
@@ -28,6 +29,7 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
     case ACCOUNT_TYPES.FETCH_ACCOUNTS_REQUEST:
     case ACCOUNT_TYPES.FETCH_ACCOUNT_ADMIN_REQUEST:
     case ACCOUNT_TYPES.FETCH_ACCOUNT_DETAIL_REQUEST:
+    case ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_REQUEST:
       return {
         ...state,
         loading: true
@@ -78,6 +80,7 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
     case ACCOUNT_TYPES.ACTIVATE_ACCOUNT_FAIL:
     case ACCOUNT_TYPES.DEACTIVATE_ACCOUNT_SUCCESS:
     case ACCOUNT_TYPES.DEACTIVATE_ACCOUNT_FAIL:
+    case ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_FAILURE:
       return {
         ...state,
         loading: false,
@@ -183,6 +186,13 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
         ...state,
         account: { ...state.account, ...action.data }
       };
+    case ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_SUCCESS:
+      return {
+        ...state,
+        clinicalWorkflows: action.payload,
+        loading: false
+      };
+
     default:
       return {
         ...state

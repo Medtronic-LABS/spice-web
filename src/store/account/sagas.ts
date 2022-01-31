@@ -30,7 +30,8 @@ import {
   DEACTIVATE_ACCOUNT_REQUEST,
   FETCH_ACCOUNT_OPTIONS_REQUEST,
   FETCH_ACCOUNT_ADMIN_REQUEST,
-  ACTIVATE_ACCOUNT_REQUEST
+  ACTIVATE_ACCOUNT_REQUEST,
+  FETCH_CLINICAL_WORKFLOW_REQUEST
 } from './actionTypes';
 import { fetchUser } from '../../services/userAPI';
 import { AppState } from '../rootReducer';
@@ -246,6 +247,17 @@ function* fetchAccountAdmins({ data, successCb, failureCb }: IFetchAccountAdminR
   }
 }
 
+function* fetchClinicalWorkflows(): SagaIterator {
+  try {
+    const { data } = yield call(accountService.fetchClinicalWorkflows);
+    yield put(accountActions.fetchClinicalWorkflowSuccess(data));
+  } catch (e) {
+    if (e instanceof Error) {
+      yield put(accountActions.fetchClinicalWorkflowFailure());
+    }
+  }
+}
+
 /*
   Starts worker saga on latest dispatched specific action.
 */
@@ -262,6 +274,7 @@ function* accountSaga() {
   yield all([takeLatest(DEACTIVATE_ACCOUNT_REQUEST, deactivateAccount)]);
   yield all([takeLatest(FETCH_ACCOUNT_OPTIONS_REQUEST, fetchAccountOptions)]);
   yield all([takeLatest(FETCH_ACCOUNT_ADMIN_REQUEST, fetchAccountAdmins)]);
+  yield all([takeLatest(FETCH_CLINICAL_WORKFLOW_REQUEST, fetchClinicalWorkflows)]);
 }
 
 export default accountSaga;

@@ -132,3 +132,9 @@ export const fetchAccountAdmins = (data: IFetchAccounts) =>
       ...(data.searchName ? { searchName: data.searchName } : {})
     }
   });
+
+export const fetchClinicalWorkflows = () =>
+  axios({
+    method: 'POST',
+    url: '/workflow/details'
+  });

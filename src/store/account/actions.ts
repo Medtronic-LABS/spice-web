@@ -52,7 +52,11 @@ import {
   IActivateAccountFail,
   ISetAccountDetails,
   IClearAccounts,
-  IClearAccountAdmin
+  IClearAccountAdmin,
+  IFetchClinicalWorkflowReq,
+  IFetchClinicalWorkflowSuccess,
+  IFetchClinicalWorkflowFailure,
+  IClinicalWorkflow
 } from './types';
 
 export const fetchAccountsRequest = ({
@@ -345,4 +349,17 @@ export const clearAccounts = (): IClearAccounts => ({
 
 export const clearAccountAdmin = (): IClearAccountAdmin => ({
   type: ACCOUNT_TYPES.CLEAR_ACCOUNT_ADMIN
+});
+
+export const fetchClinicalWorkflow = (): IFetchClinicalWorkflowReq => ({
+  type: ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_REQUEST
+});
+
+export const fetchClinicalWorkflowSuccess = (payload: IClinicalWorkflow[]): IFetchClinicalWorkflowSuccess => ({
+  type: ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_SUCCESS,
+  payload
+});
+
+export const fetchClinicalWorkflowFailure = (): IFetchClinicalWorkflowFailure => ({
+  type: ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_FAILURE
 });

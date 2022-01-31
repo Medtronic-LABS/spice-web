@@ -25,7 +25,8 @@ import {
   IAccountDetail,
   IAdminEditFormValues,
   IDeactivateReqPayload,
-  IAccountDeactivateFormValues
+  IAccountDeactivateFormValues,
+  IClinicalWorkflow
 } from '../../store/account/types';
 import { AppState } from '../../store/rootReducer';
 import { ITimezone } from '../../store/user/types';
@@ -36,6 +37,7 @@ import sessionStorageServices from '../../global/sessionStorageServices';
 import Deactivation from '../../components/deactivate/Deactivate';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import UserForm from '../../components/userForm/UserForm';
+import { convertToCaptilize } from '../../utils/validation';
 
 interface IMatchParams {
   accountId: string;
@@ -122,6 +124,10 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
   componentDidMount() {
     this.getAccountDetail();
   }
+
+  editDeactivateModalRender = (form: any) => {
+    return this.state.isOpenDeactivateModal ? <Deactivation formName='account' /> : <AccountForm form={form} />;
+  };
 
   public render() {
     const { loading, account, role } = this.props;
@@ -212,9 +218,8 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
           deactivateLabel={!isOpenDeactivateModal ? 'Deactivate Account' : ''}
           handleDeactivate={this.showDeactivateModal}
           isDeactivateModal={isOpenDeactivateModal}
-        >
-          {isOpenDeactivateModal ? <Deactivation formName='account' /> : <AccountForm />}
-        </Modal>
+          render={this.editDeactivateModalRender}
+        />
       </div>
     );
   }
@@ -240,11 +245,20 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    */
   private getSummaryDetails = () => {
     const {
-      account: { name, max_no_of_users }
+      account: { name, max_no_of_users, clinicalworkflow }
     } = this.props;
+    const workflowValues = clinicalworkflow
+      ? clinicalworkflow
+          ?.map((workflow: IClinicalWorkflow | string) => {
+            return typeof workflow !== 'string' ? convertToCaptilize(workflow?.name) : null;
+          })
+          .filter(Boolean)
+          .join(', ')
+      : '';
     return [
       { label: 'Account Name', value: name },
-      { label: 'Maximum No. of Users', value: max_no_of_users }
+      { label: 'Maximum No. of Users', value: max_no_of_users },
+      { label: 'Clinical Workflows', value: workflowValues }
     ];
   };
 
@@ -305,6 +319,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
       data: data.account,
       successCb: () => {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_UPDATE_SUCCESS);
+        this.getAccountDetail();
         this.handleCancelClick();
       },
       failureCb: (e) => toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_UPDATE_FAIL))

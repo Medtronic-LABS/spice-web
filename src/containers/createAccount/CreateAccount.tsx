@@ -25,7 +25,7 @@ export interface IAccountFormValues {
   account: {
     name: string;
     max_no_of_users?: number;
-    workflow: string[];
+    clinicalworkflow: string[];
   };
   users: IUserFormValues[];
 }
@@ -69,7 +69,7 @@ class CreateAccount extends React.PureComponent<Props> {
                 <div className='row g-1dot25'>
                   <div className='col-lg-6 col-12'>
                     <FormContainer label='Account Details' icon={AccountFormIcon}>
-                      <AccountForm />
+                      <AccountForm form={this.formInstance} />
                     </FormContainer>
                   </div>
                   <div className='col-lg-6 col-12'>
@@ -142,7 +142,7 @@ class CreateAccount extends React.PureComponent<Props> {
     const data = {
       name: account.name,
       max_no_of_users: account.max_no_of_users ? Number(account.max_no_of_users) : undefined,
-      workfolws: account.workflow,
+      clinicalworkflow: account.clinicalworkflow,
       country: regionId,
       parent_organization_id: tenantId,
       tenant_id: tenantId,

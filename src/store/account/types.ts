@@ -9,6 +9,7 @@ export interface IAccount {
   max_no_of_users: string;
   tenant_id: string;
   updated_at?: string;
+  clinicalworkflow?: IClinicalWorkflow[] | string[];
   country?: {
     tenant_id?: string;
     _id?: string;
@@ -21,6 +22,7 @@ export interface IAccountDetail {
   country_code: string;
   max_no_of_users: string;
   tenant_id: string;
+  clinicalworkflow: string[];
 }
 
 export interface IAccountOption {
@@ -45,6 +47,7 @@ export interface IAccountState {
   total: number;
   error: string | null | Error;
   dashboardList: IDashboardAccounts[];
+  clinicalWorkflows: IClinicalWorkflow[];
   loadingMore: boolean;
 }
 
@@ -88,7 +91,7 @@ export interface IAccountPayload {
   name: string;
   max_no_of_users?: number;
   parent_organization_id: string;
-  workfolws: string[];
+  clinicalworkflow: string[];
   users: Array<{
     first_name: string;
     last_name: string;
@@ -373,6 +376,33 @@ export interface IClearAccountAdmin {
   type: typeof ACTION_TYPES.CLEAR_ACCOUNT_ADMIN;
 }
 
+export interface IClinicalWorkflow {
+  _id: string;
+  name: string;
+  is_active?: true;
+  is_default?: boolean;
+  is_deleted?: boolean;
+  core_type?: string;
+  workflow_id?: string;
+  created_by?: string;
+  updated_by?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface IFetchClinicalWorkflowReq {
+  type: typeof ACTION_TYPES.FETCH_CLINICAL_WORKFLOW_REQUEST;
+}
+
+export interface IFetchClinicalWorkflowSuccess {
+  type: typeof ACTION_TYPES.FETCH_CLINICAL_WORKFLOW_SUCCESS;
+  payload: IClinicalWorkflow[];
+}
+
+export interface IFetchClinicalWorkflowFailure {
+  type: typeof ACTION_TYPES.FETCH_CLINICAL_WORKFLOW_FAILURE;
+}
+
 export type AccountActions =
   | IFetchAccountsRequest
   | IFetchAccountsSuccess
@@ -415,4 +445,7 @@ export type AccountActions =
   | IClearAccountDetail
   | ISetAccountDetails
   | IClearAccounts
-  | IClearAccountAdmin;
+  | IClearAccountAdmin
+  | IFetchClinicalWorkflowReq
+  | IFetchClinicalWorkflowSuccess
+  | IFetchClinicalWorkflowFailure;

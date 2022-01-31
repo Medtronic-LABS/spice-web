@@ -1,7 +1,13 @@
-import React from 'react';
+import { FormApi } from 'final-form';
+import React, { useEffect } from 'react';
 import { Field } from 'react-final-form';
+import { useDispatch, useSelector } from 'react-redux';
+import Checkbox from '../../components/formFields/Checkbox';
 
 import TextInput from '../../components/formFields/TextInput';
+import { fetchClinicalWorkflow } from '../../store/account/actions';
+import { getClinicalWorkflowSelector } from '../../store/account/selectors';
+import { IClinicalWorkflow } from '../../store/account/types';
 import {
   convertToNumber,
   required,
@@ -14,7 +20,34 @@ import {
  * Renders the fields for account form
  * @returns {React.ReactElement}
  */
-const AccountForm = (): React.ReactElement => {
+const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
+  const dispatch = useDispatch();
+  const clinicalWorkflows = useSelector(getClinicalWorkflowSelector);
+
+  useEffect(() => {
+    if (!clinicalWorkflows.length) {
+      dispatch(fetchClinicalWorkflow());
+    } else {
+      form.initialize((data) => {
+        const accountWorkflow = data?.account?.clinicalworkflow || [];
+        const clinicalWorkflow = accountWorkflow.length ? accountWorkflow : clinicalWorkflows;
+        const newClinicalWorkflow = clinicalWorkflow
+          .map((workflow: IClinicalWorkflow) => {
+            if (accountWorkflow.length) {
+              return workflow._id;
+            } else {
+              if (workflow?.is_default) {
+                return workflow._id;
+              }
+            }
+            return null;
+          })
+          .filter(Boolean);
+        return { account: { ...data?.account, clinicalworkflow: newClinicalWorkflow } };
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clinicalWorkflows]);
   return (
     <div className='row gx-1dot25'>
       <div className='col-sm-6 col-12'>
@@ -49,43 +82,26 @@ const AccountForm = (): React.ReactElement => {
           )}
         />
       </div>
-      {/* <div className='col-12'>
+      <div className='col-12'>
         <div className='mb-dot5 input-field-label'>Clinical Workflows involved</div>
         <div className='row'>
-          <div className='col-sm-6 col-12'>
-            <Field
-              name={'account.workflow'}
-              type='checkbox'
-              value='Hypertension'
-              render={({ input }) => <Checkbox label='Hypertension' {...input} />}
-            />
-          </div>
-          <div className='col-sm-6 col-12'>
-            <Field
-              name={'account.workflow'}
-              type='checkbox'
-              value='Diabetes'
-              render={({ input }) => <Checkbox label='Diabetes' {...input} />}
-            />
-          </div>
-          <div className='col-sm-6 col-12'>
-            <Field
-              name={'account.workflow'}
-              type='checkbox'
-              value='Mental Health'
-              render={({ input }) => <Checkbox label='Mental Health' {...input} />}
-            />
-          </div>
-          <div className='col-sm-6 col-12'>
-            <Field
-              name={'account.workflow'}
-              type='checkbox'
-              value='Pregnancy'
-              render={({ input }) => <Checkbox label='Pregnancy' {...input} />}
-            />
-          </div>
+          {clinicalWorkflows.map((workflow) => {
+            return (
+              <div key={workflow.name} className='col-sm-6 col-12'>
+                <Field
+                  name={'account.clinicalworkflow'}
+                  key={workflow.name}
+                  type='checkbox'
+                  value={workflow._id}
+                  render={({ input }) => (
+                    <Checkbox label={convertToCaptilize(workflow.name)} disabled={workflow.is_default} {...input} />
+                  )}
+                />
+              </div>
+            );
+          })}
         </div>
-      </div> */}
+      </div>
     </div>
   );
 };
