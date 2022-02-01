@@ -225,6 +225,27 @@ export interface ICreateGroupFailure {
   error: Error;
 }
 
+export interface IDeleteGroupRequestPayload {
+  _id: string;
+  tenant_id: string;
+}
+
+export interface IDeleteGroupRequest {
+  type: typeof ACTION_TYPES.DELETE_GROUP_REQUEST;
+  data: IDeleteGroupRequestPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IDeleteGroupSuccess {
+  type: typeof ACTION_TYPES.DELETE_GROUP_SUCCESS;
+}
+
+export interface IDeleteGroupFailure {
+  type: typeof ACTION_TYPES.DELETE_GROUP_FAILURE;
+  error: Error;
+}
+
 export type GroupActions =
   | IFetchGroupListRequest
   | IFetchGroupListSuccess
@@ -244,4 +265,7 @@ export type GroupActions =
   | IFetchLanguageDropdownRequest
   | IFetchLanguageDropdownSuccess
   | IFetchLanguageDropdownFailure
-  | IClearDropdownValues;
+  | IClearDropdownValues
+  | IFetchGroupListRequest
+  | IFetchGroupListSuccess
+  | IFetchGroupListFailure;

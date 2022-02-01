@@ -1,6 +1,10 @@
 import * as GROUP_TYPES from './actionTypes';
 
 import {
+  IDeleteGroupFailure,
+  IDeleteGroupRequest,
+  IDeleteGroupRequestPayload,
+  IDeleteGroupSuccess,
   IFetchGroupListFailure,
   IFetchGroupListPayload,
   IFetchGroupListRequest,
@@ -132,6 +136,20 @@ export const createGroupRequest = ({
   successCb,
   failureCb
 });
+export const deleteGroup = ({
+  data,
+  successCb,
+  failureCb
+}: {
+  data: IDeleteGroupRequestPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}): IDeleteGroupRequest => ({
+  type: GROUP_TYPES.DELETE_GROUP_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
 
 export const createGroupSuccess = (): ICreateGroupSuccess => ({
   type: GROUP_TYPES.CREATE_GROUP_SUCCESS
@@ -139,5 +157,14 @@ export const createGroupSuccess = (): ICreateGroupSuccess => ({
 
 export const createGroupFailure = (error: Error): ICreateGroupFailure => ({
   type: GROUP_TYPES.CREATE_GROUP_FAILURE,
+  error
+});
+
+export const deleteGroupSuccess = (): IDeleteGroupSuccess => ({
+  type: GROUP_TYPES.DELETE_GROUP_SUCCESS
+});
+
+export const deleteGroupFail = (error: Error): IDeleteGroupFailure => ({
+  type: GROUP_TYPES.DELETE_GROUP_FAILURE,
   error
 });

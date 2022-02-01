@@ -2,9 +2,6 @@ import { SagaIterator } from 'redux-saga';
 
 import * as groupService from '../../services/groupAPI';
 import { all, call, put, takeLatest } from 'redux-saga/effects';
-import { fetchGroupListFailure, fetchGroupListSuccess } from './actions';
-import { FETCH_GROUP_LIST_REQUEST } from './actionTypes';
-import { IFetchGroupListRequest } from './types';
 import { fetchSiteOperatingUnitDropdownFailure } from '../site/actions';
 import {
   createGroupFailure,
@@ -15,20 +12,28 @@ import {
   fetchLanguageDropdownSuccess,
   fetchOperatingUnitDropdownSuccess,
   fetchSiteDropdownFailure,
-  fetchSiteDropdownSuccess
+  fetchSiteDropdownSuccess,
+  deleteGroupFail,
+  deleteGroupSuccess,
+  fetchGroupListFailure,
+  fetchGroupListSuccess
 } from './actions';
 import {
   CREATE_GROUP_REQUEST,
   FETCH_ACCOUNT_DROPDOWN_REQUEST,
   FETCH_LANGUAGE_DROPDOWN_REQUEST,
   FETCH_OPERATING_UNIT_DROPDOWN_REQUEST,
-  FETCH_SITE_DROPDOWN_REQUEST
+  FETCH_SITE_DROPDOWN_REQUEST,
+  DELETE_GROUP_REQUEST,
+  FETCH_GROUP_LIST_REQUEST
 } from './actionTypes';
 import {
   ICreateGroupRequest,
   IFetchAcccountDropdownRequest,
   IFetchOperatingUnitDropdownRequest,
-  IFetchSiteDropdownRequest
+  IFetchSiteDropdownRequest,
+  IDeleteGroupRequest,
+  IFetchGroupListRequest
 } from './types';
 
 function* fetchGroupList({ data, failureCb }: IFetchGroupListRequest): SagaIterator {
@@ -129,6 +134,18 @@ function* createGroup({ data, successCb, failureCb }: ICreateGroupRequest): Saga
     }
   }
 }
+function* deleteGroup({ data, successCb, failureCb }: IDeleteGroupRequest): SagaIterator {
+  try {
+    yield call(groupService.deleteGroup, data);
+    successCb?.();
+    yield put(deleteGroupSuccess());
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(deleteGroupFail(e));
+    }
+  }
+}
 
 function* groupSaga() {
   yield all([takeLatest(FETCH_GROUP_LIST_REQUEST, fetchGroupList)]);
@@ -137,6 +154,7 @@ function* groupSaga() {
   yield all([takeLatest(FETCH_SITE_DROPDOWN_REQUEST, fetchSiteList)]);
   yield all([takeLatest(FETCH_LANGUAGE_DROPDOWN_REQUEST, fetchLanguageList)]);
   yield all([takeLatest(CREATE_GROUP_REQUEST, createGroup)]);
+  yield all([takeLatest(DELETE_GROUP_REQUEST, deleteGroup)]);
 }
 
 export default groupSaga;

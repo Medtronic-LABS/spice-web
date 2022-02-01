@@ -1,6 +1,6 @@
 import axios from 'axios';
-import { IFetchPayload } from '../store/group/types';
 import { constructUrl } from '../utils/constructURL';
+import { IDeleteGroupRequestPayload, IFetchPayload } from '../store/group/types';
 
 export const fetchGroupList = (parms: IFetchPayload) => {
   const { limit, skip, search, ...data } = parms;
@@ -59,5 +59,12 @@ export const createGroup = (data: any) =>
   axios({
     method: 'POST',
     url: '/group/create',
+    data
+  });
+
+export const deleteGroup = (data: IDeleteGroupRequestPayload) =>
+  axios({
+    method: 'POST',
+    url: '/group/remove',
     data
   });

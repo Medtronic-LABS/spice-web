@@ -5,7 +5,7 @@ import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import APPCONSTANTS from '../../constants/appConstants';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
-import { fetchGroupListRequest } from '../../store/group/actions';
+import { deleteGroup, fetchGroupListRequest } from '../../store/group/actions';
 import { groupListSelector, groupListTotalSelector, groupLoadingSelector } from '../../store/group/selectors';
 import { IGroupList } from '../../store/group/types';
 import { formatDate } from '../../utils/validation';
@@ -29,7 +29,6 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
 
   const history = useHistory();
   const dispatch = useDispatch();
-
   const groupCount = useSelector(groupListTotalSelector);
   const { regionId, tenantId, accountId, OUId, siteId } = useParams<IMatchParams>();
   const groups = useSelector(groupListSelector);
@@ -105,6 +104,19 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
     );
   };
 
+  const handleGroupDelete = (values: { data: IGroupList; index: number }) => {
+    dispatch(
+      deleteGroup({
+        data: { _id: values?.data?._id, tenant_id: values?.data?.tenant_id },
+        successCb: () => {
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.GROUP_DELETE_SUCCESS);
+          fetchList();
+        },
+        failureCb: (e) => toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.GROUP_DELETE_FAIL))
+      })
+    );
+  };
+
   return (
     <>
       {loading && <Loader />}
@@ -164,6 +176,9 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
             rowsPerPage={listParams.rowsPerPage}
             count={groupCount}
             handlePageChange={handlePage}
+            onDeleteClick={handleGroupDelete}
+            confirmationTitle={APPCONSTANTS.GROUP_DELETE_CONFIRMATION}
+            deleteTitle={APPCONSTANTS.GROUP_DELETE_TITLE}
           />
         </DetailCard>
       </div>
