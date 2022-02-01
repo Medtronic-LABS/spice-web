@@ -102,3 +102,18 @@ $gutters: (
 .modal-footer > * {
   margin: 0 !important;
 }
+
+[class='form-check form-switch'] {
+  display: flex;
+  align-items: center;
+}
+[class='form-check-input'] {
+  display: block;
+}
+[class='form-check-input']:checked {
+  background-color: var(--checkbox-selection-color);
+  border-color: var(--checkbox-selection-color);
+}
+[class='form-check-input']:focus {
+  box-shadow: 0 0 0 0.25rem var(--checkbox-box-shadow);
+}

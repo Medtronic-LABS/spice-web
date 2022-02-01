@@ -34,6 +34,7 @@ import { accountSelector } from '../../store/account/selectors';
 import { fetchAccountDetailReq } from '../../store/account/actions';
 import { siteLoadingSelector, siteSelector } from '../../store/site/selectors';
 import { fetchSiteSummaryRequest } from '../../store/site/actions';
+import Checkbox from '../../components/formFields/Checkbox';
 
 interface IAddUserFormProps {
   form: FormApi<ICreateGroupFormValues>;
@@ -209,6 +210,7 @@ const GroupDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps 
             <TextInput
               {...input}
               label='Group Name'
+              disabled={isEdit}
               errorLabel='group name'
               error={(meta.touched && meta.error) || undefined}
             />
@@ -348,6 +350,15 @@ const GroupDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps 
           )}
         />
       </div>
+      {isEdit && (
+        <div className='col-6'>
+          <Field
+            name='group.is_active'
+            type='checkbox'
+            render={({ input }) => <Checkbox switchCheckbox={true} label='Status' {...input} />}
+          />
+        </div>
+      )}
     </div>
   );
 };

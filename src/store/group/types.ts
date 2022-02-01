@@ -83,13 +83,13 @@ export interface ICreateGroupRequestValues {
 
 export interface ICreateGroupRequestPayload {
   name: string;
-  type: string;
-  location: string;
-  primary_language: {
+  type?: string;
+  location?: string;
+  primary_language?: {
     _id: string;
     name: string;
   };
-  primary_disease: string;
+  primary_disease?: string;
   country: string;
   account: string;
   operating_unit: string;

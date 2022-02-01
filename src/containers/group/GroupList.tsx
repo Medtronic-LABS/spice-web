@@ -1,17 +1,25 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useParams } from 'react-router-dom';
+import { FormApi } from 'final-form';
+
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import APPCONSTANTS from '../../constants/appConstants';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
-import { deleteGroup, fetchGroupListRequest } from '../../store/group/actions';
-import { groupListSelector, groupListTotalSelector, groupLoadingSelector } from '../../store/group/selectors';
-import { IGroupList } from '../../store/group/types';
+import ModalForm from '../../components/modal/ModalForm';
 import { formatDate } from '../../utils/validation';
 import Loader from '../../components/loader/Loader';
 import { PROTECTED_ROUTES } from '../../constants/route';
 
+import { deleteGroup, fetchGroupListRequest } from '../../store/group/actions';
+import { groupListSelector, groupListTotalSelector, groupLoadingSelector } from '../../store/group/selectors';
+import { IGroupList } from '../../store/group/types';
+import GroupDetailsForm from '../createGroup/GroupDetails';
+
+interface IModalState {
+  isOpen: boolean;
+}
 interface IMatchParams {
   regionId?: string;
   tenantId: string;
@@ -25,6 +33,9 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
     page: 1,
     rowsPerPage: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
     searchTerm: ''
+  });
+  const [editGroupDetailsModal, setEditGroupDetailsModal] = useState<IModalState>({
+    isOpen: false
   });
 
   const history = useHistory();
@@ -90,6 +101,27 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
       };
       return newObj;
     });
+  };
+
+  const openGroupEditModal = () => {
+    setEditGroupDetailsModal({
+      isOpen: true
+    });
+  };
+
+  const closeGroupEditModal = () => {
+    setEditGroupDetailsModal({
+      isOpen: false
+    });
+  };
+
+  const editGroupDetailsModalRender = (form: any) => {
+    const regionTenantId = '';
+    return <GroupDetailsForm form={form as FormApi<any>} tenantId={regionTenantId} isEdit={true} />;
+  };
+
+  const handleGroupDetailsSubmit = () => {
+    // To handle group details submit
   };
 
   const openCreateGroup = () => {
@@ -175,6 +207,7 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
             page={listParams.page}
             rowsPerPage={listParams.rowsPerPage}
             count={groupCount}
+            onRowEdit={openGroupEditModal}
             handlePageChange={handlePage}
             onDeleteClick={handleGroupDelete}
             confirmationTitle={APPCONSTANTS.GROUP_DELETE_CONFIRMATION}
@@ -182,6 +215,17 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
           />
         </DetailCard>
       </div>
+      <ModalForm
+        show={editGroupDetailsModal.isOpen}
+        title='Edit Group'
+        cancelText='Cancel'
+        submitText='Submit'
+        handleCancel={closeGroupEditModal}
+        handleFormSubmit={handleGroupDetailsSubmit}
+        initialValues={{ group: editGroupDetailsModal }}
+        render={editGroupDetailsModalRender}
+        size='modal-lg'
+      />
     </>
   );
 };
