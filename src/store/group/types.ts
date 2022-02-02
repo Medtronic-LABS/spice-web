@@ -23,12 +23,6 @@ export interface IFetchPayload {
   search?: string;
 }
 
-export interface IFetchGroupListPayload {
-  isLoadMore?: boolean;
-  data: IFetchPayload;
-  failureCb?: (error: Error) => void;
-}
-
 export interface IFetchGroupListSuccess {
   type: typeof ACTION_TYPES.FETCH_GROUP_LIST_SUCCESS;
   payload: IFetchGroupListSuccessPayload;
@@ -47,7 +41,11 @@ export interface IGroupDropdownList {
 }
 
 export interface ICreateGroupFormValues {
-  group: IGroupFormValues;
+  group: ICreateGroupValues;
+}
+
+export interface IUpdateGroupFormValues {
+  group: IUpdateGroupValues;
 }
 
 export interface IGroupLanguageList {
@@ -57,9 +55,9 @@ export interface IGroupLanguageList {
   code: string;
 }
 
-export interface IGroupFormValues {
+export interface ICreateGroupValues {
   name: string;
-  groupType: ISelectOption;
+  type: ISelectOption;
   account: IGroupDropdownList;
   operating_unit: IGroupDropdownList;
   site: IGroupDropdownList;
@@ -69,16 +67,8 @@ export interface IGroupFormValues {
   tenant_id?: string;
 }
 
-export interface ICreateGroupRequestValues {
-  name: string;
-  group_type: ISelectOption;
-  account: IGroupDropdownList;
-  operating_unit: IGroupDropdownList;
-  site: IGroupDropdownList;
-  location: string;
-  primary_language: IGroupLanguageList;
-  primary_disease: ISelectOption;
-  tenant_id?: string;
+export interface IUpdateGroupValues extends ICreateGroupValues {
+  is_active: boolean;
 }
 
 export interface ICreateGroupRequestPayload {
@@ -97,10 +87,15 @@ export interface ICreateGroupRequestPayload {
   tenant_id: string;
 }
 
+export interface IUpdateGroupRequestPayload extends ICreateGroupRequestPayload {
+  is_active: boolean;
+}
+
 export interface IGroupState {
   loading: boolean;
   groupList: IGroupList[];
   total: number;
+  group?: ICreateGroupRequestPayload;
   accountList?: IGroupDropdownList[];
   accountDropdownLoading?: boolean;
   operatingUnitList?: IGroupDropdownList[];
@@ -237,6 +232,34 @@ export interface IDeleteGroupRequest {
   failureCb?: (error: Error) => void;
 }
 
+export interface IFetchGroupDetailPayload {
+  _id: string;
+}
+
+export interface IFetchGroupDetailRequest {
+  type: typeof ACTION_TYPES.FETCH_GROUP_DETAIL_REQUEST;
+  data: IFetchGroupDetailPayload;
+  successCb?: (groupDetails: IUpdateGroupRequestPayload) => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchGroupDetailSuccess {
+  type: typeof ACTION_TYPES.FETCH_GROUP_DETAIL_SUCCESS;
+  groupDetails: IUpdateGroupRequestPayload;
+}
+
+export interface IFetchGroupDetailFailure {
+  type: typeof ACTION_TYPES.FETCH_GROUP_DETAIL_FAILURE;
+  error: Error;
+}
+
+export interface IUpdateGroupDetailRequest {
+  type: typeof ACTION_TYPES.UPDATE_GROUP_DETAIL_REQUEST;
+  data: IUpdateGroupRequestPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
 export interface IDeleteGroupSuccess {
   type: typeof ACTION_TYPES.DELETE_GROUP_SUCCESS;
 }
@@ -244,6 +267,18 @@ export interface IDeleteGroupSuccess {
 export interface IDeleteGroupFailure {
   type: typeof ACTION_TYPES.DELETE_GROUP_FAILURE;
   error: Error;
+}
+export interface IUpdateGroupDetailSuccess {
+  type: typeof ACTION_TYPES.UPDATE_GROUP_DETAIL_SUCCESS;
+}
+
+export interface IUpdateGroupDetailFailure {
+  type: typeof ACTION_TYPES.UPDATE_GROUP_DETAIL_FAILURE;
+  error: Error;
+}
+
+export interface IClearGroupList {
+  type: typeof ACTION_TYPES.CLEAR_GROUP_LIST;
 }
 
 export type GroupActions =
@@ -268,4 +303,11 @@ export type GroupActions =
   | IClearDropdownValues
   | IFetchGroupListRequest
   | IFetchGroupListSuccess
-  | IFetchGroupListFailure;
+  | IFetchGroupListFailure
+  | IFetchGroupDetailRequest
+  | IFetchGroupDetailSuccess
+  | IFetchGroupDetailFailure
+  | IUpdateGroupDetailRequest
+  | IUpdateGroupDetailSuccess
+  | IUpdateGroupDetailFailure
+  | IClearGroupList;

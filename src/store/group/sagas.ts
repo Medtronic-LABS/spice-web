@@ -8,6 +8,8 @@ import {
   createGroupSuccess,
   fetchAccountDropdownFailure,
   fetchAccountDropdownSuccess,
+  fetchGroupDetailFailure,
+  fetchGroupDetailSuccess,
   fetchLanguageDropdownFailure,
   fetchLanguageDropdownSuccess,
   fetchOperatingUnitDropdownSuccess,
@@ -16,24 +18,30 @@ import {
   deleteGroupFail,
   deleteGroupSuccess,
   fetchGroupListFailure,
-  fetchGroupListSuccess
+  fetchGroupListSuccess,
+  updateGroupDetailFailure,
+  updateGroupDetailSuccess
 } from './actions';
 import {
   CREATE_GROUP_REQUEST,
   FETCH_ACCOUNT_DROPDOWN_REQUEST,
+  FETCH_GROUP_DETAIL_REQUEST,
   FETCH_LANGUAGE_DROPDOWN_REQUEST,
   FETCH_OPERATING_UNIT_DROPDOWN_REQUEST,
   FETCH_SITE_DROPDOWN_REQUEST,
   DELETE_GROUP_REQUEST,
-  FETCH_GROUP_LIST_REQUEST
+  FETCH_GROUP_LIST_REQUEST,
+  UPDATE_GROUP_DETAIL_REQUEST
 } from './actionTypes';
 import {
   ICreateGroupRequest,
   IFetchAcccountDropdownRequest,
+  IFetchGroupDetailRequest,
   IFetchOperatingUnitDropdownRequest,
   IFetchSiteDropdownRequest,
   IDeleteGroupRequest,
-  IFetchGroupListRequest
+  IFetchGroupListRequest,
+  IUpdateGroupDetailRequest
 } from './types';
 
 function* fetchGroupList({ data, failureCb }: IFetchGroupListRequest): SagaIterator {
@@ -147,6 +155,38 @@ function* deleteGroup({ data, successCb, failureCb }: IDeleteGroupRequest): Saga
   }
 }
 
+/*
+  Worker Saga: Fired on FETCH_GROUP_DETAIL_REQUEST action
+*/
+function* fetchGroupDetails({ data, successCb, failureCb }: IFetchGroupDetailRequest): SagaIterator {
+  try {
+    const { data: groupDetails } = yield call(groupService.fetchGroupDetails as any, data);
+    successCb?.(groupDetails);
+    yield put(fetchGroupDetailSuccess(groupDetails));
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(fetchGroupDetailFailure(e));
+    }
+  }
+}
+
+/*
+  Worker Saga: Fired on UPDATE_GROUP_DETAIL_REQUEST action
+*/
+function* updateGroupDetails({ data, successCb, failureCb }: IUpdateGroupDetailRequest): SagaIterator {
+  try {
+    yield call(groupService.updateGroupDetails as any, data);
+    successCb?.();
+    yield put(updateGroupDetailSuccess());
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(updateGroupDetailFailure(e));
+    }
+  }
+}
+
 function* groupSaga() {
   yield all([takeLatest(FETCH_GROUP_LIST_REQUEST, fetchGroupList)]);
   yield all([takeLatest(FETCH_ACCOUNT_DROPDOWN_REQUEST, fetchSiteAccountList)]);
@@ -155,6 +195,8 @@ function* groupSaga() {
   yield all([takeLatest(FETCH_LANGUAGE_DROPDOWN_REQUEST, fetchLanguageList)]);
   yield all([takeLatest(CREATE_GROUP_REQUEST, createGroup)]);
   yield all([takeLatest(DELETE_GROUP_REQUEST, deleteGroup)]);
+  yield all([takeLatest(FETCH_GROUP_DETAIL_REQUEST, fetchGroupDetails)]);
+  yield all([takeLatest(UPDATE_GROUP_DETAIL_REQUEST, updateGroupDetails)]);
 }
 
 export default groupSaga;

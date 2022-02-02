@@ -29,6 +29,9 @@ const initialState: IGroupState = {
 const groupReducer = (state: IGroupState = initialState, action: GroupActions) => {
   switch (action.type) {
     case GROUP_ACTION_TYPES.FETCH_GROUP_LIST_REQUEST:
+    case GROUP_ACTION_TYPES.FETCH_GROUP_DETAIL_REQUEST:
+    case GROUP_ACTION_TYPES.UPDATE_GROUP_DETAIL_REQUEST:
+    case GROUP_ACTION_TYPES.CREATE_GROUP_REQUEST:
       return {
         ...state,
         loading: true
@@ -69,6 +72,19 @@ const groupReducer = (state: IGroupState = initialState, action: GroupActions) =
         ...state,
         languageDropdownLoading: false,
         languageList: action.payload.languageList || []
+      };
+    case GROUP_ACTION_TYPES.FETCH_GROUP_DETAIL_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        group: action.groupDetails
+      };
+    case GROUP_ACTION_TYPES.UPDATE_GROUP_DETAIL_SUCCESS:
+    case GROUP_ACTION_TYPES.CREATE_GROUP_SUCCESS:
+    case GROUP_ACTION_TYPES.UPDATE_GROUP_DETAIL_FAILURE:
+      return {
+        ...state,
+        loading: false
       };
     case GROUP_ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_REQUEST:
       return {
@@ -118,15 +134,11 @@ const groupReducer = (state: IGroupState = initialState, action: GroupActions) =
         languageDropdownLoading: false,
         error: action.error
       };
-    case GROUP_ACTION_TYPES.CREATE_GROUP_SUCCESS:
+    case GROUP_ACTION_TYPES.FETCH_GROUP_DETAIL_FAILURE:
       return {
         ...state,
-        loading: false
-      };
-    case GROUP_ACTION_TYPES.CREATE_GROUP_REQUEST:
-      return {
-        ...state,
-        loading: true
+        loading: false,
+        error: action.error
       };
     case GROUP_ACTION_TYPES.CREATE_GROUP_FAILURE:
       return {
@@ -134,7 +146,6 @@ const groupReducer = (state: IGroupState = initialState, action: GroupActions) =
         loading: false,
         error: action.error
       };
-
     case GROUP_ACTION_TYPES.CLEAR_DROPDOWN_VALUES:
       return {
         ...state,
@@ -142,6 +153,11 @@ const groupReducer = (state: IGroupState = initialState, action: GroupActions) =
         accountList: [],
         languageList: [],
         siteList: []
+      };
+    case GROUP_ACTION_TYPES.CLEAR_GROUP_LIST:
+      return {
+        ...state,
+        groupList: []
       };
     default:
       return state;

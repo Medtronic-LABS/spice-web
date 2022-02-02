@@ -17,6 +17,7 @@ import { groupLoadingSelector } from '../../store/group/selectors';
 import GroupDetailsForm from './GroupDetails';
 import { createGroupRequest } from '../../store/group/actions';
 import { countryIdSelector } from '../../store/user/selectors';
+import { formatGroup } from '../../utils/commonUtils';
 
 interface IMatchParams {
   regionId?: string;
@@ -69,12 +70,8 @@ const CreateGroup = (props: IRouteProps): React.ReactElement => {
    */
   const onSubmit = ({ group }: ICreateGroupFormValues) => {
     const data: ICreateGroupRequestPayload = {
+      ...formatGroup(group),
       name: group.name,
-      type: group.groupType?.value,
-      location: group.location,
-      primary_language: { _id: group.primary_language._id, name: group.primary_language.name },
-      primary_disease: group.primary_disease.value,
-      account: accountId || group.account._id,
       tenant_id: OUId ? tenantId : group.operating_unit.tenant_id,
       operating_unit: OUId || group.operating_unit._id,
       site: siteId || group.site._id,

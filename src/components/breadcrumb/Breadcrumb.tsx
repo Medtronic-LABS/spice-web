@@ -31,7 +31,8 @@ const OURoutes = [
   PROTECTED_ROUTES.siteByOU,
   PROTECTED_ROUTES.userByOU,
   PROTECTED_ROUTES.groupByOU,
-  PROTECTED_ROUTES.createSiteByOU
+  PROTECTED_ROUTES.createSiteByOU,
+  PROTECTED_ROUTES.createGroupByOU
 ];
 
 const accountRoutes = [
@@ -42,7 +43,8 @@ const accountRoutes = [
   PROTECTED_ROUTES.userByAccount,
   PROTECTED_ROUTES.groupByAccount,
   PROTECTED_ROUTES.createOUByAccount,
-  PROTECTED_ROUTES.createSiteByAccount
+  PROTECTED_ROUTES.createSiteByAccount,
+  PROTECTED_ROUTES.createGroupByAccount
 ];
 
 const regionRoutes = [
@@ -60,10 +62,16 @@ const regionRoutes = [
   PROTECTED_ROUTES.createMedication,
   PROTECTED_ROUTES.createLabTest,
   PROTECTED_ROUTES.medicationByRegion,
-  PROTECTED_ROUTES.labTestByRegion
+  PROTECTED_ROUTES.labTestByRegion,
+  PROTECTED_ROUTES.createGroupByRegion
 ];
 
-const siteRoutes = [PROTECTED_ROUTES.siteSummary, PROTECTED_ROUTES.siteByRegion, PROTECTED_ROUTES.groupBySite];
+const siteRoutes = [
+  PROTECTED_ROUTES.siteSummary,
+  PROTECTED_ROUTES.siteByRegion,
+  PROTECTED_ROUTES.groupBySite,
+  PROTECTED_ROUTES.createGroupBySite
+];
 
 const dashboardRoutes = [
   PROTECTED_ROUTES.regionDashboard,

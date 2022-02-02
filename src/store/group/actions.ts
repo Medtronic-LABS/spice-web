@@ -3,22 +3,22 @@ import * as GROUP_TYPES from './actionTypes';
 import {
   IDeleteGroupFailure,
   IDeleteGroupRequest,
-  IDeleteGroupRequestPayload,
   IDeleteGroupSuccess,
   IFetchGroupListFailure,
-  IFetchGroupListPayload,
   IFetchGroupListRequest,
   IFetchGroupListSuccess,
   IFetchGroupListSuccessPayload,
   IClearDropdownValues,
   ICreateGroupFailure,
   ICreateGroupRequest,
-  ICreateGroupRequestPayload,
   ICreateGroupSuccess,
   IFetchAcccountDropdownFailure,
   IFetchAcccountDropdownRequest,
   IFetchAcccountDropdownSuccess,
   IFetchAcccountDropdownSuccessPayload,
+  IFetchGroupDetailFailure,
+  IFetchGroupDetailRequest,
+  IFetchGroupDetailSuccess,
   IFetchLanguageDropdownFailure,
   IFetchLanguageDropdownRequest,
   IFetchLanguageDropdownSuccess,
@@ -30,10 +30,18 @@ import {
   IFetchSiteDropdownFailure,
   IFetchSiteDropdownRequest,
   IFetchSiteDropdownSuccess,
-  IFetchSiteDropdownSuccessPayload
+  IFetchSiteDropdownSuccessPayload,
+  IUpdateGroupDetailFailure,
+  IUpdateGroupDetailRequest,
+  IUpdateGroupDetailSuccess,
+  IUpdateGroupRequestPayload,
+  IClearGroupList
 } from './types';
 
-export const fetchGroupListRequest = ({ data, failureCb }: IFetchGroupListPayload): IFetchGroupListRequest => ({
+export const fetchGroupListRequest = ({
+  data,
+  failureCb
+}: Omit<IFetchGroupListRequest, 'type'>): IFetchGroupListRequest => ({
   type: GROUP_TYPES.FETCH_GROUP_LIST_REQUEST,
   data,
   failureCb
@@ -126,11 +134,7 @@ export const createGroupRequest = ({
   failureCb,
   successCb,
   data
-}: {
-  data: ICreateGroupRequestPayload;
-  successCb?: () => void;
-  failureCb?: (error: Error) => void;
-}): ICreateGroupRequest => ({
+}: Omit<ICreateGroupRequest, 'type'>): ICreateGroupRequest => ({
   type: GROUP_TYPES.CREATE_GROUP_REQUEST,
   data,
   successCb,
@@ -140,11 +144,7 @@ export const deleteGroup = ({
   data,
   successCb,
   failureCb
-}: {
-  data: IDeleteGroupRequestPayload;
-  successCb?: () => void;
-  failureCb?: (error: Error) => void;
-}): IDeleteGroupRequest => ({
+}: Omit<IDeleteGroupRequest, 'type'>): IDeleteGroupRequest => ({
   type: GROUP_TYPES.DELETE_GROUP_REQUEST,
   data,
   successCb,
@@ -167,4 +167,49 @@ export const deleteGroupSuccess = (): IDeleteGroupSuccess => ({
 export const deleteGroupFail = (error: Error): IDeleteGroupFailure => ({
   type: GROUP_TYPES.DELETE_GROUP_FAILURE,
   error
+});
+
+export const fetchGroupDetailRequest = ({
+  failureCb,
+  successCb,
+  data
+}: Omit<IFetchGroupDetailRequest, 'type'>): IFetchGroupDetailRequest => ({
+  type: GROUP_TYPES.FETCH_GROUP_DETAIL_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const fetchGroupDetailSuccess = (groupDetails: IUpdateGroupRequestPayload): IFetchGroupDetailSuccess => ({
+  type: GROUP_TYPES.FETCH_GROUP_DETAIL_SUCCESS,
+  groupDetails
+});
+
+export const fetchGroupDetailFailure = (error: Error): IFetchGroupDetailFailure => ({
+  type: GROUP_TYPES.FETCH_GROUP_DETAIL_FAILURE,
+  error
+});
+
+export const updateGroupDetailRequest = ({
+  failureCb,
+  successCb,
+  data
+}: Omit<IUpdateGroupDetailRequest, 'type'>): IUpdateGroupDetailRequest => ({
+  type: GROUP_TYPES.UPDATE_GROUP_DETAIL_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const updateGroupDetailSuccess = (): IUpdateGroupDetailSuccess => ({
+  type: GROUP_TYPES.UPDATE_GROUP_DETAIL_SUCCESS
+});
+
+export const updateGroupDetailFailure = (error: Error): IUpdateGroupDetailFailure => ({
+  type: GROUP_TYPES.UPDATE_GROUP_DETAIL_FAILURE,
+  error
+});
+
+export const clearGroupList = (): IClearGroupList => ({
+  type: GROUP_TYPES.CLEAR_GROUP_LIST
 });

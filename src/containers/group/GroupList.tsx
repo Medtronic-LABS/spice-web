@@ -9,15 +9,30 @@ import APPCONSTANTS from '../../constants/appConstants';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import ModalForm from '../../components/modal/ModalForm';
 import { formatDate } from '../../utils/validation';
+import { formatGroup } from '../../utils/commonUtils';
 import Loader from '../../components/loader/Loader';
 import { PROTECTED_ROUTES } from '../../constants/route';
+import sessionStorageServices from '../../global/sessionStorageServices';
 
-import { deleteGroup, fetchGroupListRequest } from '../../store/group/actions';
+import {
+  clearGroupList,
+  deleteGroup,
+  fetchGroupDetailRequest,
+  fetchGroupListRequest,
+  updateGroupDetailRequest
+} from '../../store/group/actions';
 import { groupListSelector, groupListTotalSelector, groupLoadingSelector } from '../../store/group/selectors';
-import { IGroupList } from '../../store/group/types';
+import {
+  IUpdateGroupFormValues,
+  IGroupList,
+  IUpdateGroupRequestPayload,
+  IUpdateGroupValues
+} from '../../store/group/types';
 import GroupDetailsForm from '../createGroup/GroupDetails';
+import { countryIdSelector } from '../../store/user/selectors';
 
 interface IModalState {
+  data?: IUpdateGroupValues;
   isOpen: boolean;
 }
 interface IMatchParams {
@@ -44,6 +59,16 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
   const { regionId, tenantId, accountId, OUId, siteId } = useParams<IMatchParams>();
   const groups = useSelector(groupListSelector);
   const loading = useSelector(groupLoadingSelector);
+  const countryId = useSelector(countryIdSelector);
+
+  /**
+   * To remove Group List cache in store
+   */
+  useEffect(() => {
+    return () => {
+      dispatch(clearGroupList());
+    };
+  }, [dispatch]);
 
   /**
    * to load Group List data.
@@ -103,10 +128,38 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
     });
   };
 
-  const openGroupEditModal = () => {
-    setEditGroupDetailsModal({
-      isOpen: true
-    });
+  const openEditDialogue = (groupData: IGroupList) => {
+    dispatch(
+      fetchGroupDetailRequest({
+        data: { _id: groupData._id },
+        successCb: openGroupEditModal,
+        failureCb: (e) => {
+          requestFailure(e, APPCONSTANTS.SITE_SUMMARY_FETCH_ERROR);
+        }
+      })
+    );
+  };
+
+  const openGroupEditModal = (groupDetails: IUpdateGroupRequestPayload) => {
+    if (groupDetails) {
+      const [type] = APPCONSTANTS.GROUP_TYPE.filter((data) => groupDetails.type === data.value);
+      const [primaryDiseaseManaged] = APPCONSTANTS.PRIMARY_DISEASE_MANAGED.filter(
+        (data) => groupDetails.primary_disease === data.value
+      );
+      setEditGroupDetailsModal({
+        isOpen: true,
+        data: {
+          ...groupDetails,
+          operating_unit: groupDetails.operating_unit,
+          primary_disease: primaryDiseaseManaged,
+          primary_language: groupDetails.primary_language,
+          type,
+          is_active: groupDetails.is_active
+        } as unknown as IUpdateGroupValues
+      });
+    } else {
+      toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.SITE_SUMMARY_UPDATE_ERROR);
+    }
   };
 
   const closeGroupEditModal = () => {
@@ -116,12 +169,34 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
   };
 
   const editGroupDetailsModalRender = (form: any) => {
-    const regionTenantId = '';
+    const regionTenantId = editGroupDetailsModal.data?.tenant_id || '';
     return <GroupDetailsForm form={form as FormApi<any>} tenantId={regionTenantId} isEdit={true} />;
   };
 
-  const handleGroupDetailsSubmit = () => {
-    // To handle group details submit
+  const handleGroupDetailsSubmit = ({ group }: IUpdateGroupFormValues) => {
+    const data: IUpdateGroupRequestPayload = {
+      ...group,
+      ...formatGroup(group),
+      is_active: group.is_active,
+      tenant_id: (group as any).tenant_id,
+      country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+    };
+    dispatch(
+      updateGroupDetailRequest({
+        data,
+        successCb: groupUpdateSuccess,
+        failureCb: (e) => {
+          closeGroupEditModal();
+          requestFailure(e, APPCONSTANTS.SITE_DETAILS_UPDATE_ERROR);
+        }
+      })
+    );
+  };
+
+  const groupUpdateSuccess = () => {
+    toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_UPDATE_SUCCESS);
+    handleSearch('');
+    closeGroupEditModal();
   };
 
   const openCreateGroup = () => {
@@ -207,7 +282,7 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
             page={listParams.page}
             rowsPerPage={listParams.rowsPerPage}
             count={groupCount}
-            onRowEdit={openGroupEditModal}
+            onRowEdit={openEditDialogue}
             handlePageChange={handlePage}
             onDeleteClick={handleGroupDelete}
             confirmationTitle={APPCONSTANTS.GROUP_DELETE_CONFIRMATION}
@@ -222,7 +297,7 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
         submitText='Submit'
         handleCancel={closeGroupEditModal}
         handleFormSubmit={handleGroupDetailsSubmit}
-        initialValues={{ group: editGroupDetailsModal }}
+        initialValues={{ group: editGroupDetailsModal.data }}
         render={editGroupDetailsModalRender}
         size='modal-lg'
       />

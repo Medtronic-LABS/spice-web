@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import React from 'react';
 
 import APPCONSTANTS from '../constants/appConstants';
+import { ICreateGroupValues, IUpdateGroupValues } from '../store/group/types';
 import { ISiteFormValues } from '../store/site/types';
 
 const getEncryptionKey = () => {
@@ -80,5 +81,22 @@ export const formatSite = (site: ISiteFormValues) => {
     longitude: site.city.value?.Longitude?.toString(),
     city: site.city.label,
     site_level: site.site_level.value
+  };
+};
+
+export const formatGroup = (group: ICreateGroupValues | IUpdateGroupValues) => {
+  return {
+    type: group.type?.value,
+    location: group.location,
+    primary_language: group.primary_language
+      ? {
+          _id: group.primary_language._id,
+          name: group.primary_language.name
+        }
+      : undefined,
+    primary_disease: group.primary_disease?.value,
+    account: group.account._id,
+    operating_unit: group.operating_unit._id,
+    site: group.site._id
   };
 };
