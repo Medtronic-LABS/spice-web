@@ -11,14 +11,14 @@ import { getOperatingUnitDetailSelector } from '../../store/operatingUnit/select
 import { siteSelector } from '../../store/site/selectors';
 import { roleSelector } from '../../store/user/selectors';
 import { clearAccountDetails } from '../../store/account/actions';
-import { clearOperatingUnitDetail, setOperatingUnitDetails } from '../../store/operatingUnit/actions';
 import APPCONSTANTS from '../../constants/appConstants';
 
 import styles from './Breadcrumb.module.scss';
 import sessionStorageServices from '../../global/sessionStorageServices';
-import { setRegionDetails } from '../../store/region/actions';
+import { clearRegionDetail, setRegionDetails } from '../../store/region/actions';
 import { setAccountDetails } from '../../store/account/actions';
-import { setSiteSummary } from '../../store/site/actions';
+import { clearOperatingUnitDetail, setOperatingUnitDetails } from '../../store/operatingUnit/actions';
+import { clearSiteSummary, setSiteSummary } from '../../store/site/actions';
 
 interface ISection {
   route: string;
@@ -268,27 +268,32 @@ const Breadcrumb = (): React.ReactElement => {
     if (storedBC) {
       const breadCrumbs = JSON.parse(storedBC);
       breadCrumbs.forEach((bc: ISection, index: number) => {
-        const routeMatch = Object.values(PROTECTED_ROUTES).find((route) =>
-          Boolean(matchPath(bc.route, { path: route, exact: true }))
+        const isCustomPath = Boolean(
+          customBreadcrumbs.find(({ route }) => Boolean(matchPath(bc.route, { path: route, exact: true })))
         );
-        const routeInitArray = routeMatch?.split('/');
-        const currentRouteArr = bc.route?.split('/');
-        let routeObject: any = {};
-        if (routeInitArray && currentRouteArr && routeInitArray.length === currentRouteArr.length) {
-          routeInitArray?.forEach((route: string, i: number) => {
-            routeObject = { ...routeObject, [i === 1 ? 'name' : route]: currentRouteArr[i] };
-          });
-          if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.REGION) {
-            dispatch(setRegionDetails(dispatchData(routeObject, bc.label)));
-          }
-          if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.ACCOUNT) {
-            dispatch(setAccountDetails(dispatchData(routeObject, bc.label)));
-          }
-          if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.OU) {
-            dispatch(setOperatingUnitDetails(dispatchData(routeObject, bc.label)));
-          }
-          if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.SITE) {
-            dispatch(setSiteSummary(dispatchData(routeObject, bc.label)));
+        if (!isCustomPath) {
+          const routeMatch = Object.values(PROTECTED_ROUTES).find((route) =>
+            Boolean(matchPath(bc.route, { path: route, exact: true }))
+          );
+          const routeInitArray = routeMatch?.split('/');
+          const currentRouteArr = bc.route?.split('/');
+          let routeObject: any = {};
+          if (routeInitArray && currentRouteArr && routeInitArray.length === currentRouteArr.length) {
+            routeInitArray?.forEach((route: string, i: number) => {
+              routeObject = { ...routeObject, [i === 1 ? 'name' : route]: currentRouteArr[i] };
+            });
+            if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.REGION) {
+              dispatch(setRegionDetails(dispatchData(routeObject, bc.label)));
+            }
+            if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.ACCOUNT) {
+              dispatch(setAccountDetails(dispatchData(routeObject, bc.label)));
+            }
+            if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.OU) {
+              dispatch(setOperatingUnitDetails(dispatchData(routeObject, bc.label)));
+            }
+            if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.SITE) {
+              dispatch(setSiteSummary(dispatchData(routeObject, bc.label)));
+            }
           }
         }
       });
@@ -307,11 +312,19 @@ const Breadcrumb = (): React.ReactElement => {
     };
   }, [sessionStoreEvent]);
 
+  const clearData = useCallback(() => {
+    dispatch(clearRegionDetail());
+    dispatch(clearAccountDetails());
+    dispatch(clearOperatingUnitDetail());
+    dispatch(clearSiteSummary());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <div className={`${styles.breadcrumb} d-flex align-items-center`}>
       <Link
         className={`${styles.homeIcon} d-inline-flex align-items-center justify-content-center me-dot75 lh-0`}
-        onClick={sessionStoreEvent}
+        onClick={clearData}
         to={HOME_PAGE_BY_ROLE[role]}
       >
         <img className='d-inline-block' src={HomeIcon} alt='Home' />

@@ -36,7 +36,7 @@ const APPCONSTANTS = {
   ROUTE_NAMES: {
     REGION: 'region',
     ACCOUNT: 'account',
-    OU: 'ou',
+    OU: 'OU',
     SITE: 'site'
   },
   IS_SIDEMENU_COLLAPSED: 'isSmCollapsed',

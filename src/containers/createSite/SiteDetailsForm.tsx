@@ -114,17 +114,17 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
         })
       );
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
-  if (!isEdit && OUId) {
-    const { values: formValues = {} } = form?.getState?.() || {};
-    const accountsFormValue = (formValues as any)?.site?.operatingunit;
-    if (!accountsFormValue && operatingUnit?._id === OUId) {
-      form?.change('site.account' as any, operatingUnit.account);
-      form?.change('site.operating_unit' as any, operatingUnit);
+    if (!isEdit && OUId) {
+      const { values: formValues = {} } = form?.getState?.() || {};
+      const accountsFormValue = (formValues as any)?.site?.operatingunit;
+      if (!accountsFormValue && operatingUnit?._id === OUId) {
+        form?.change('site.account' as any, operatingUnit.account);
+        form?.change('site.operating_unit' as any, operatingUnit);
+      }
     }
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [OUId, form, isEdit, operatingUnit]);
 
   // Logic for account autoselecting when the route is createSiteByAccount
   // route is createSiteByAccount, if isEdit = false and the route contains accountId param

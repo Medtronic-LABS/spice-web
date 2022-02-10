@@ -249,8 +249,10 @@ function* fetchAccountAdmins({ data, successCb, failureCb }: IFetchAccountAdminR
 
 function* fetchClinicalWorkflows(): SagaIterator {
   try {
-    const { data } = yield call(accountService.fetchClinicalWorkflows);
-    yield put(accountActions.fetchClinicalWorkflowSuccess(data));
+    const {
+      data: { items: workflows }
+    } = yield call(accountService.fetchClinicalWorkflows);
+    yield put(accountActions.fetchClinicalWorkflowSuccess(workflows));
   } catch (e) {
     if (e instanceof Error) {
       yield put(accountActions.fetchClinicalWorkflowFailure());

@@ -79,8 +79,7 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
 function* logout(): SagaIterator {
   try {
     yield call(userService.logout);
-    sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
-    sessionStorageServices.deleteItem(APPCONSTANTS.TENANT_ID);
+    sessionStorageServices.clearAllItem();
     yield put(userActions.logoutSuccess());
     yield put(userActions.resetStore());
   } catch (e) {

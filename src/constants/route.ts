@@ -9,47 +9,47 @@ export const PUBLIC_ROUTES = {
 export const PROTECTED_ROUTES = {
   regionDashboard: '/region',
   accountDashboard: '/account',
-  OUDashboard: '/ou',
+  OUDashboard: '/OU',
   siteDashboard: '/site',
   createRegion: '/region/create',
   createAccountByRegion: '/region/:regionId/:tenantId/account/create',
   createSuperAdmin: '/super-admin/create',
-  createOUByRegion: '/region/:regionId/:tenantId/ou/create',
-  createOUByAccount: '/account/:accountId/:tenantId/ou/create',
+  createOUByRegion: '/region/:regionId/:tenantId/OU/create',
+  createOUByAccount: '/account/:accountId/:tenantId/OU/create',
 
   accountByRegion: '/region/:regionId/:tenantId/account',
 
   accountAdminByRegion: '/region/:regionId/:tenantId/account-admin',
 
-  OUByRegion: '/region/:regionId/:tenantId/ou',
-  OUByAccount: '/account/:accountId/:tenantId/ou',
+  OUByRegion: '/region/:regionId/:tenantId/OU',
+  OUByAccount: '/account/:accountId/:tenantId/OU',
 
   OUAdminByRegion: '/region/:regionId/:tenantId/ouAdmin',
   OUAdminByAccount: '/account/:accountId/:tenantId/ou-admin',
 
   siteByRegion: '/region/:regionId/:tenantId/site',
   siteByAccount: '/account/:accountId/:tenantId/site',
-  siteByOU: '/ou/:OUId/:tenantId/site',
+  siteByOU: '/OU/:OUId/:tenantId/site',
   createSiteByRegion: '/region/:regionId/:tenantId/site/create',
-  createSiteByOU: '/ou/:OUId/:tenantId/site/create',
+  createSiteByOU: '/OU/:OUId/:tenantId/site/create',
   createSiteByAccount: '/account/:accountId/:tenantId/site/create',
 
   groupByRegion: '/region/:regionId/:tenantId/group',
   groupByAccount: '/account/:accountId/:tenantId/group',
-  groupByOU: '/ou/:OUId/:tenantId/group',
+  groupByOU: '/OU/:OUId/:tenantId/group',
   groupBySite: '/site/:siteId/:tenantId/group',
   createGroupByRegion: '/region/:regionId/:tenantId/group/create',
-  createGroupByOU: '/ou/:OUId/:tenantId/group/create',
+  createGroupByOU: '/OU/:OUId/:tenantId/group/create',
   createGroupByAccount: '/account/:accountId/:tenantId/group/create',
   createGroupBySite: '/site/:siteId/:tenantId/group/create',
 
   userByRegion: '/region/:regionId/:tenantId/user',
   userByAccount: '/account/:accountId/:tenantId/user',
-  userByOU: '/ou/:OUId/:tenantId/user',
+  userByOU: '/OU/:OUId/:tenantId/user',
 
   regionSummary: '/region/:regionId/:tenantId',
   accountSummary: '/account/:accountId/:tenantId',
-  OUSummary: '/ou/:OUId/:tenantId',
+  OUSummary: '/OU/:OUId/:tenantId',
   siteSummary: '/site/:siteId/:tenantId',
 
   workflowByRegion: '/region/:regionId/:tenantId/workflow',

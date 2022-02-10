@@ -55,20 +55,21 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
         })
       );
     }
+
+    if (!isEdit && accountId) {
+      const { values: formValues = {} } = form?.getState?.() || {};
+      let accountsFormValue = '';
+      if (nestingKey) {
+        accountsFormValue = (nestingKey.split('.').reduce((a, b: string) => (a as any)[b], formValues) || {}).accounts;
+      } else {
+        accountsFormValue = formValues.accounts;
+      }
+      if (!accountsFormValue && account?._id === accountId) {
+        form?.change(`${nestingKey ? nestingKey + '.' : ''}account`, account);
+      }
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  if (!isEdit && accountId) {
-    const { values: formValues = {} } = form?.getState?.() || {};
-    let accountsFormValue = '';
-    if (nestingKey) {
-      accountsFormValue = (nestingKey.split('.').reduce((a, b: string) => (a as any)[b], formValues) || {}).accounts;
-    } else {
-      accountsFormValue = formValues.accounts;
-    }
-    if (!accountsFormValue && account?._id === accountId) {
-      form?.change(`${nestingKey ? `${nestingKey}.` : ''}account`, account);
-    }
-  }
+  }, [account, accountId, form, isEdit, nestingKey]);
 
   return (
     <div className='row gx-1dot25'>
