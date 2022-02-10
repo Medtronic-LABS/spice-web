@@ -142,7 +142,7 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
               })
             : openGroupEditModal(data),
         failureCb: (e) => {
-          requestFailure(e, APPCONSTANTS.SITE_SUMMARY_FETCH_ERROR);
+          requestFailure(e, APPCONSTANTS.GROUP_SUMMARY_FETCH_ERROR);
         }
       })
     );
@@ -166,7 +166,7 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
         } as unknown as IUpdateGroupValues
       });
     } else {
-      toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.SITE_SUMMARY_UPDATE_ERROR);
+      toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.GROUP_SUMMARY_UPDATE_ERROR);
     }
   };
 
@@ -207,7 +207,7 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
   };
 
   const groupUpdateSuccess = () => {
-    toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_UPDATE_SUCCESS);
+    toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.GROUP_UPDATE_SUCCESS);
     handleSearch('');
     closeGroupDetailsModal();
   };

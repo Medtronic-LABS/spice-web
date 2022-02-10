@@ -20,20 +20,22 @@ const Checkbox = ({ label, switchCheckbox, ...inputProps }: ICheckboxProps) => {
     <label
       className={`d-inline-flex align-items-center ${styles.checkboxLabel} ${
         switchCheckbox && 'pt-1dot75 pb-1dot5 h-100'
-      }`}
+      } ${switchCheckbox && styles.clSwitch}`}
     >
       <div className={`${switchCheckbox && 'd-inline-flex align-items-center'}`}>
-        <div className={switchCheckbox ? 'form-check form-switch' : styles.checkboxWrapper}>
+        {switchCheckbox && <span className={styles.checkboxLabelText}>{label}</span>}
+        <div className={switchCheckbox ? '' : styles.checkboxWrapper}>
           <input
             type='checkbox'
             name={inputProps.name || label}
             {...inputProps}
-            className={switchCheckbox ? `form-check-input` : styles.checkbox}
+            className={switchCheckbox ? '' : styles.checkbox}
             ref={checkboxRef}
             onKeyPress={onKeyPress}
           />
+          {switchCheckbox && <span className={styles.switcher} />}
         </div>
-        {<span>{label}</span>}
+        {!switchCheckbox && <span>{label}</span>}
       </div>
     </label>
   );
