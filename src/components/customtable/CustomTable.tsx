@@ -37,7 +37,7 @@ interface ICustomTableProps {
   rowsPerPage?: number;
   deleteTitle?: string;
   activateTitle?: string;
-  handleRowClick?: (data: IAnyObject) => void;
+  handleRowClick?: (data: any) => void;
 }
 
 export interface IColumns {

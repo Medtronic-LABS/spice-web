@@ -1,5 +1,6 @@
 import * as ACTION_TYPES from './actionTypes';
 import { ISelectOption } from '../../components/formFields/SelectInput';
+import { IList } from '../medication/types';
 
 export interface IFetchGroupListSuccessPayload {
   total: number;
@@ -75,15 +76,12 @@ export interface ICreateGroupRequestPayload {
   name: string;
   type?: string;
   location?: string;
-  primary_language?: {
-    _id: string;
-    name: string;
-  };
+  primary_language?: IList;
   primary_disease?: string;
-  country: string;
-  account: string;
-  operating_unit: string;
-  site: string;
+  country: string | IList;
+  account: string | IList;
+  operating_unit: string | IList;
+  site: string | IList;
   tenant_id: string;
 }
 
@@ -234,6 +232,7 @@ export interface IDeleteGroupRequest {
 
 export interface IFetchGroupDetailPayload {
   _id: string;
+  tenant_id?: string;
 }
 
 export interface IFetchGroupDetailRequest {

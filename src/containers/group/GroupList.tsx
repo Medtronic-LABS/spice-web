@@ -30,10 +30,12 @@ import {
 } from '../../store/group/types';
 import GroupDetailsForm from '../createGroup/GroupDetails';
 import { countryIdSelector } from '../../store/user/selectors';
+import GroupSummary from './GroupSummary';
 
 interface IModalState {
   data?: IUpdateGroupValues;
   isOpen: boolean;
+  isSummary?: boolean;
 }
 interface IMatchParams {
   regionId?: string;
@@ -49,7 +51,7 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
     rowsPerPage: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
     searchTerm: ''
   });
-  const [editGroupDetailsModal, setEditGroupDetailsModal] = useState<IModalState>({
+  const [groupDetailsModal, setGroupDetailsModal] = useState<IModalState>({
     isOpen: false
   });
 
@@ -128,11 +130,17 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
     });
   };
 
-  const openEditDialogue = (groupData: IGroupList) => {
+  const openGroupDetailsDialogue = (groupData: IGroupList, isSummary = false) => {
     dispatch(
       fetchGroupDetailRequest({
-        data: { _id: groupData._id },
-        successCb: openGroupEditModal,
+        data: { _id: groupData._id, tenant_id: groupData.tenant_id },
+        successCb: (data) =>
+          isSummary
+            ? setGroupDetailsModal({
+                isOpen: true,
+                isSummary
+              })
+            : openGroupEditModal(data),
         failureCb: (e) => {
           requestFailure(e, APPCONSTANTS.SITE_SUMMARY_FETCH_ERROR);
         }
@@ -146,7 +154,7 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
       const [primaryDiseaseManaged] = APPCONSTANTS.PRIMARY_DISEASE_MANAGED.filter(
         (data) => groupDetails.primary_disease === data.value
       );
-      setEditGroupDetailsModal({
+      setGroupDetailsModal({
         isOpen: true,
         data: {
           ...groupDetails,
@@ -162,41 +170,46 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
     }
   };
 
-  const closeGroupEditModal = () => {
-    setEditGroupDetailsModal({
-      isOpen: false
+  const closeGroupDetailsModal = () => {
+    setGroupDetailsModal({
+      isOpen: false,
+      isSummary: false
     });
   };
 
   const editGroupDetailsModalRender = (form: any) => {
-    const regionTenantId = editGroupDetailsModal.data?.tenant_id || '';
+    const regionTenantId = groupDetailsModal.data?.tenant_id || '';
     return <GroupDetailsForm form={form as FormApi<any>} tenantId={regionTenantId} isEdit={true} />;
   };
 
   const handleGroupDetailsSubmit = ({ group }: IUpdateGroupFormValues) => {
-    const data: IUpdateGroupRequestPayload = {
-      ...group,
-      ...formatGroup(group),
-      is_active: group.is_active,
-      tenant_id: (group as any).tenant_id,
-      country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
-    };
-    dispatch(
-      updateGroupDetailRequest({
-        data,
-        successCb: groupUpdateSuccess,
-        failureCb: (e) => {
-          closeGroupEditModal();
-          requestFailure(e, APPCONSTANTS.SITE_DETAILS_UPDATE_ERROR);
-        }
-      })
-    );
+    if (groupDetailsModal.isSummary) {
+      closeGroupDetailsModal();
+    } else {
+      const data: IUpdateGroupRequestPayload = {
+        ...group,
+        ...formatGroup(group),
+        is_active: group.is_active,
+        tenant_id: (group as any).tenant_id,
+        country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+      };
+      dispatch(
+        updateGroupDetailRequest({
+          data,
+          successCb: groupUpdateSuccess,
+          failureCb: (e) => {
+            closeGroupDetailsModal();
+            requestFailure(e, APPCONSTANTS.SITE_DETAILS_UPDATE_ERROR);
+          }
+        })
+      );
+    }
   };
 
   const groupUpdateSuccess = () => {
     toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_UPDATE_SUCCESS);
     handleSearch('');
-    closeGroupEditModal();
+    closeGroupDetailsModal();
   };
 
   const openCreateGroup = () => {
@@ -282,8 +295,9 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
             page={listParams.page}
             rowsPerPage={listParams.rowsPerPage}
             count={groupCount}
-            onRowEdit={openEditDialogue}
+            onRowEdit={openGroupDetailsDialogue}
             handlePageChange={handlePage}
+            handleRowClick={(groupData: IGroupList) => openGroupDetailsDialogue(groupData, true)}
             onDeleteClick={handleGroupDelete}
             confirmationTitle={APPCONSTANTS.GROUP_DELETE_CONFIRMATION}
             deleteTitle={APPCONSTANTS.GROUP_DELETE_TITLE}
@@ -291,14 +305,14 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
         </DetailCard>
       </div>
       <ModalForm
-        show={editGroupDetailsModal.isOpen}
-        title='Edit Group'
-        cancelText='Cancel'
-        submitText='Submit'
-        handleCancel={closeGroupEditModal}
+        show={groupDetailsModal.isOpen}
+        title={groupDetailsModal.isSummary ? 'Group Summary' : 'Edit Group'}
+        cancelText={groupDetailsModal.isSummary ? '' : 'Cancel'}
+        submitText={groupDetailsModal.isSummary ? 'Ok' : 'Submit'}
+        handleCancel={closeGroupDetailsModal}
         handleFormSubmit={handleGroupDetailsSubmit}
-        initialValues={{ group: editGroupDetailsModal.data }}
-        render={editGroupDetailsModalRender}
+        initialValues={groupDetailsModal.isSummary ? {} : { group: groupDetailsModal.data }}
+        render={groupDetailsModal.isSummary ? () => <GroupSummary /> : editGroupDetailsModalRender}
         size='modal-lg'
       />
     </>

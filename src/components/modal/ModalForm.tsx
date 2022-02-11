@@ -9,7 +9,7 @@ import styles from './ModalForm.module.scss';
 
 interface IModalProps {
   title: string;
-  cancelText: string;
+  cancelText?: string;
   submitText: string;
   children?: React.ReactElement;
   show: boolean;
@@ -78,14 +78,16 @@ const ModalForm = React.memo(
                           {deactivateLabel}
                         </button>
                       ) : null}
-                      <button
-                        type='button'
-                        className='btn secondary-btn me-dot5'
-                        data-dismiss='modal'
-                        onClick={handleCancel}
-                      >
-                        {cancelText}
-                      </button>
+                      {cancelText && (
+                        <button
+                          type='button'
+                          className='btn secondary-btn me-dot5'
+                          data-dismiss='modal'
+                          onClick={handleCancel}
+                        >
+                          {cancelText}
+                        </button>
+                      )}
                       <button type='submit' className='btn primary-btn'>
                         {submitText}
                       </button>

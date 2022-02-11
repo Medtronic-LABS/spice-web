@@ -43,7 +43,7 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
             return null;
           })
           .filter(Boolean);
-        return { account: { ...data?.account, clinicalworkflow: newClinicalWorkflow } };
+        return { ...data, account: { ...data?.account, clinicalworkflow: newClinicalWorkflow } };
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
