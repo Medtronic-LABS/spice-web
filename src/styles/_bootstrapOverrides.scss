@@ -102,3 +102,11 @@ $gutters: (
 .modal-footer > * {
   margin: 0 !important;
 }
+
+.accordion-button {
+  color: var(--primary-title-text-color) !important;
+  &:focus {
+    border-color: none !important;
+    box-shadow: none !important;
+  }
+}

@@ -1,0 +1,71 @@
+import ViewTypeBaseClass, { IBaseFields } from './baseClass';
+
+interface IBpFields extends IBaseFields {
+  maxLength?: number;
+  maxValue?: number;
+  minValue?: number;
+  pulseMaxValue?: number;
+  pulseMinValue?: number;
+  instructions?: string[];
+}
+
+type ICustomizableFields = { [key in keyof Omit<IBpFields, 'viewType' | 'id'>]: boolean };
+
+export default class BP extends ViewTypeBaseClass {
+  public static getEmptyData = () =>
+    new BP({
+      id: new Date().getTime().toString(),
+      title: '',
+      family: 'pressureParticipants',
+      isMandatory: true,
+      isSummary: true,
+      customizableFields: {
+        title: true,
+        isSummary: true,
+        isMandatory: true,
+        maxLength: true,
+        instructions: true,
+        minValue: true,
+        maxValue: true,
+        pulseMinValue: true,
+        pulseMaxValue: true
+      }
+    });
+
+  public maxLength: number;
+  public maxValue?: number;
+  public minValue?: number;
+  public pulseMaxValue?: number;
+  public pulseMinValue?: number;
+  public instructions?: string[];
+
+  public customizableFields: ICustomizableFields;
+
+  public constructor(initObj: Omit<IBpFields, 'viewType'> & { customizableFields: Partial<ICustomizableFields> }) {
+    super({ ...initObj, viewType: 'BP' });
+    this.maxLength = initObj.maxLength || 3;
+    this.maxValue = initObj.maxValue;
+    this.minValue = initObj.minValue;
+    this.pulseMinValue = initObj.pulseMinValue;
+    this.pulseMaxValue = initObj.pulseMaxValue;
+    this.instructions = initObj.instructions;
+    this.customizableFields = {
+      title: false,
+      isSummary: false,
+      isMandatory: false,
+      instructions: false,
+      minValue: false,
+      maxValue: false,
+      pulseMinValue: false,
+      pulseMaxValue: false,
+      ...initObj.customizableFields
+    };
+  }
+
+  public getJSON = () => {
+    const result: Partial<BP> = { ...this };
+    delete result.customizableFields;
+    delete result.getJSON;
+    return result as IBpFields;
+  };
+}

@@ -40,6 +40,8 @@ import GroupList from './containers/group/GroupList';
 import CreateGroup from './containers/createGroup/CreateGroup';
 import ProgramList from './containers/program/ProgramList';
 import CreateProgram from './containers/program/CreateProgram';
+import ScreeningFormSideMenuView from './containers/formBuilder/SideMenuView';
+import ScreeningFormCustomization from './containers/formBuilder/screeningFormCustomization';
 
 interface IRoute {
   path: string;
@@ -359,6 +361,18 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       exact: true,
       component: CreateProgram,
       authorisedRoles: Object.values(APPCONSTANTS.ROLES)
+    },
+    {
+      path: PROTECTED_ROUTES.sidemenuViewSceeningForm,
+      exact: true,
+      component: ScreeningFormSideMenuView,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.accordianViewSceeningForm,
+      exact: true,
+      component: ScreeningFormCustomization,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
     }
   ];
 })();

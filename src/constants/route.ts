@@ -7,6 +7,9 @@ export const PUBLIC_ROUTES = {
 };
 
 export const PROTECTED_ROUTES = {
+  screen: '/screening-form',
+  sidemenuViewSceeningForm: '/screening/customize/sidemenu-view',
+  accordianViewSceeningForm: '/screening/customize',
   regionDashboard: '/region',
   accountDashboard: '/account',
   OUDashboard: '/OU',

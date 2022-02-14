@@ -1,0 +1,60 @@
+import ViewTypeBaseClass, { IBaseFields } from './baseClass';
+
+type ICustomizableFields = { [key in keyof Omit<IAgeFields, 'viewType' | 'id'>]: boolean };
+
+interface IAgeFields extends IBaseFields {
+  hint?: string;
+  disableFutureDate?: boolean;
+  maxValue?: number;
+  defaultValue?: number;
+}
+export default class Age extends ViewTypeBaseClass {
+  public static getEmptyData = () =>
+    new Age({
+      id: new Date().getTime().toString(),
+      isMandatory: true,
+      isSummary: true,
+      disableFutureDate: true,
+      family: '',
+      title: '',
+      customizableFields: {
+        title: true,
+        family: true,
+        isSummary: true,
+        isMandatory: true,
+        maxValue: true,
+        defaultValue: true,
+        disableFutureDate: true
+      }
+    });
+
+  public hint?: string;
+  public disableFutureDate?: boolean;
+  public maxValue?: number;
+
+  public customizableFields: ICustomizableFields;
+
+  public constructor(initObj: Omit<IAgeFields, 'viewType'> & { customizableFields: Partial<ICustomizableFields> }) {
+    super({ ...initObj, viewType: 'Age' });
+    this.disableFutureDate = initObj.disableFutureDate;
+    this.hint = initObj.hint;
+    this.maxValue = initObj.maxValue;
+    this.customizableFields = {
+      title: false,
+      isSummary: false,
+      isMandatory: false,
+      maxValue: false,
+      defaultValue: false,
+      disableFutureDate: false,
+      family: false,
+      ...initObj.customizableFields
+    };
+  }
+
+  public getJSON = () => {
+    const result: Partial<Age> = { ...this };
+    delete result.customizableFields;
+    delete result.getJSON;
+    return result as IAgeFields;
+  };
+}

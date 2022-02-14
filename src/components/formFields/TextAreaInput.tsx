@@ -5,12 +5,13 @@ interface ITextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElemen
   label: string;
   error?: string;
   errorLabel?: string;
+  isShowLabel?: boolean;
 }
 
-const TextAreaInput = ({ label, error = '', errorLabel = '', ...props }: ITextAreaProps) => {
+const TextAreaInput = ({ label, isShowLabel = true, error = '', errorLabel = '', ...props }: ITextAreaProps) => {
   return (
     <div className={`${styles.textInput} ${error ? styles.danger : ''}`}>
-      <label htmlFor={props.name}>{label}</label>
+      {isShowLabel && <label htmlFor={props.name}>{label}</label>}
       <br />
       <textarea {...props} className='w-100' maxLength={300} />
       <div className={styles.error}>

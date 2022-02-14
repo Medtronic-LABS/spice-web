@@ -1,0 +1,64 @@
+interface IEnableOnLeangthGreaterThan {
+  lengthGreaterThan: number;
+  targetId: string;
+  enabled: boolean;
+}
+
+interface IVisibleOnEqual {
+  eq: string;
+  targetId: string;
+  visibility: string;
+}
+
+interface IEnableOnEqual {
+  eq: string;
+  targetId: string;
+  enabled: boolean;
+}
+
+type ICondition = IEnableOnLeangthGreaterThan | IEnableOnEqual | IVisibleOnEqual;
+
+export interface IBaseFields {
+  id: string;
+  viewType: string;
+  title: string;
+  family?: string;
+  isSummary?: boolean;
+  isEnabled?: boolean;
+  isMandatory?: boolean;
+  condition?: ICondition[];
+}
+
+/**
+ * This class containns all the non optional field properties
+ */
+export default class ViewTypeBaseClass {
+  public id: string;
+  public viewType: string;
+  public title: string;
+  public family?: string;
+  public isSummary: boolean;
+  public isMandatory: boolean;
+  public isEnabled: boolean;
+  public condition?: ICondition[];
+
+  constructor({
+    id,
+    viewType,
+    title,
+    family,
+    isSummary = true,
+    isMandatory = false,
+    isEnabled = true,
+    condition
+  }: IBaseFields) {
+    this.id = id;
+    this.viewType = viewType;
+    this.title = title;
+    this.family = family;
+    this.isSummary = isSummary;
+    this.isMandatory = isMandatory;
+    this.isEnabled = isEnabled;
+    this.condition = condition;
+  }
+}

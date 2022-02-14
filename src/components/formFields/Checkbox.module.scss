@@ -59,6 +59,14 @@
   .checkboxLabelText {
     margin-right: 0.875rem;
   }
+  &.disabled {
+    pointer-events: none;
+    .checkbox {
+      &::after {
+        background-color: var(--disabled-btn-color);
+      }
+    }
+  }
 }
 .error {
   padding-left: 0.063rem;

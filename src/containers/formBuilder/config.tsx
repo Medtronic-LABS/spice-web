@@ -1,0 +1,302 @@
+import { useState } from 'react';
+
+import Checkbox from '../../components/formFields/Checkbox';
+import SelectInput, { ISelectOption } from '../../components/formFields/SelectInput';
+import TextAreaInput from '../../components/formFields/TextAreaInput';
+import TextInput from '../../components/formFields/TextInput';
+import Questionnaire from '../../components/inputArray/Questionnaire';
+import TextInputArray from '../../components/inputArray/TextInputArray';
+import TagInput from './tagInput';
+import Age from './views/age';
+import BP from './views/bp';
+import CardView from './views/cardView';
+import EditText from './views/editText';
+import MentalHealthView from './views/mentalHealthView';
+import RadioGroup from './views/radioGroup';
+import { Spinner } from './views/spinner';
+import TextLabel from './views/textLabel';
+import TimeView from './views/timeView';
+import { CustomizableFieldsKey, IViewType } from './views/view';
+
+export const creatableViews = [
+  { label: 'Questionnaire', value: 'MentalHealthView' },
+  { label: 'BP Input', value: 'BP' },
+  { label: 'Radio Input', value: 'RadioGroup' },
+  { label: 'Age Input', value: 'Age' },
+  { label: 'Time View', value: 'TimeView' },
+  { label: 'Text Input', value: 'EditText' },
+  { label: 'Select Input', value: 'Spinner' }
+];
+
+interface IFieldMeta {
+  type: string | ((view: IViewType) => string);
+  options?: Array<{ value: string | number; label: string }>;
+  label: string;
+  order: number;
+}
+
+export const familyTypes = [
+  { label: 'BioData', value: 'bioDataParticipants' },
+  { label: 'Biometrics', value: 'biometricsParticipants' },
+  { label: 'Pressure', value: 'pressureParticipants' },
+  { label: 'Glucose', value: 'glucoseParticipants' },
+  { label: 'Mental Health', value: 'healthParticipants' }
+];
+
+export const orientationOptions: ISelectOption[] = [
+  { label: 'Horizantal', value: '0' },
+  { label: 'Vertical', value: '1' }
+];
+
+export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
+  family: { order: 1.0, type: 'family', label: 'Family' },
+  title: { order: 1.2, type: 'string', label: 'Title' },
+  hint: { order: 1.3, type: 'string', label: 'Hint' },
+  defaultValue: { order: 1.4, type: 'string', label: 'Default Value' },
+  errorMessage: { order: 1.5, type: 'string', label: 'Error Message' },
+  action: { order: 1.6, type: 'string', label: 'Action' },
+  blockedCharacterSet: { order: 1.7, type: 'string', label: 'Blocked Character Set' },
+  minValue: { order: 2.0, type: 'number', label: 'Min Value' },
+  maxValue: { order: 2.1, type: 'number', label: 'Max Value' },
+  maxLength: { order: 2.2, type: 'number', label: 'Max Length' },
+  minLength: { order: 2.3, type: 'number', label: 'Min Length' },
+  pulseMaxValue: { order: 2.4, type: 'number', label: 'Max Pulse Value' },
+  pulseMinValue: { order: 2.5, type: 'number', label: 'Min Pulse Length' },
+  inputType: {
+    order: 2.6,
+    type: 'select',
+    label: 'Input type',
+    options: [
+      { value: 3, label: 'Phone number' },
+      { value: 2, label: 'Number' },
+      { value: 8192, label: 'Decimal values' },
+      { value: 0, label: 'Default' }
+    ]
+  },
+  isMandatory: { order: 3.0, type: 'boolean', label: 'Is Mandatory' },
+  isEnabled: { order: 3.1, type: 'boolean', label: 'Is Enabled' },
+  disableFutureDate: { order: 3.2, type: 'boolean', label: 'Disable Future Dates' },
+  isSummary: { order: 3.3, type: 'boolean', label: 'Shown In Summary' },
+  orientation: { order: 4.0, type: 'orientation', label: 'Orientation' },
+  instructions: { order: 4.1, type: 'string[]', label: 'Instructions' },
+  optionsList: {
+    order: 5.0,
+    type: (view: IViewType) => (view.viewType === 'MentalHealthView' ? 'mentalHealthOptionsList' : 'keyval'),
+    label: 'Options'
+  },
+  condition: { order: 6.0, type: 'json', label: 'Condition' }
+};
+
+export const SelectWrapper = ({
+  label = '',
+  onChange,
+  defaultValue,
+  options,
+  disabled
+}: {
+  label?: string;
+  onChange: (option: ISelectOption) => void;
+  defaultValue?: ISelectOption;
+  options: ISelectOption[];
+  disabled?: boolean;
+}) => {
+  const [value, setValue] = useState(defaultValue);
+  return (
+    <SelectInput
+      label={label}
+      required={false}
+      disabled={disabled}
+      input={{
+        value,
+        onChange: (nxtvalue: ISelectOption) => {
+          setValue(nxtvalue);
+          onChange(nxtvalue);
+        }
+      }}
+      options={options}
+    />
+  );
+};
+
+/**
+ * Renderer for fields
+ * @param field
+ * @param obj
+ * @returns
+ */
+export const renderField = (
+  field: CustomizableFieldsKey,
+  obj: IViewType,
+  showLabel: boolean = false,
+  onChange?: (key: string, val: any) => void
+) => {
+  let type = fieldMeta[field]?.type;
+  if (type instanceof Function) {
+    type = type(obj);
+  }
+  switch (type) {
+    case 'json':
+      return (
+        <TextAreaInput
+          label={fieldMeta[field]?.label || (field as string)}
+          disabled={!(obj.customizableFields as any)?.[field]}
+          defaultValue={(() => {
+            try {
+              return JSON.stringify((obj as any)[field]);
+            } catch (e) {
+              console.error(e);
+              return '';
+            }
+          })()}
+          readOnly={!((obj as any).customizableFields as any)?.[field]}
+          isShowLabel={showLabel}
+          required={false}
+          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
+            try {
+              (obj as any)[field] = JSON.parse(e.target.value);
+              onChange?.(field, (obj as any)[field]);
+            } catch (e) {
+              // on json is not valid
+            }
+          }}
+        />
+      );
+    case 'string[]':
+      return (
+        <TextInputArray
+          label={showLabel ? fieldMeta[field]?.label || (field as string) : undefined}
+          disabled={!(obj as any).customizableFields?.[field]}
+          defaultValue={(obj as any)[field] as unknown as string[]}
+          required={false}
+          onChange={(value: string[]) => {
+            (obj as any)[field] = value;
+            onChange?.(field, (obj as any)[field]);
+          }}
+        />
+      );
+    case 'keyval':
+      return (
+        <TagInput
+          defaultValue={(obj as any)[field]?.map((value: { name: string }) => value.name) || []}
+          onChange={(value: string[]) => {
+            (obj as any)[field] = value.map((option: string) => ({
+              name: option,
+              id: option.split(' ').join('_').toLowerCase()
+            }));
+            onChange?.(field, (obj as any)[field]);
+          }}
+          label={showLabel ? fieldMeta[field]?.label || (field as string) : undefined}
+          disabled={!(obj as any).customizableFields?.[field]}
+        />
+      );
+    case 'boolean':
+      return (
+        <Checkbox
+          label={showLabel ? fieldMeta[field]?.label || (field as string) : undefined}
+          disabled={!(obj as any).customizableFields?.[field]}
+          value={(obj as any)[field]}
+          required={false}
+          defaultChecked={(obj as any)[field]}
+          readOnly={!(obj as any).customizableFields?.[field]}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+            (obj as any)[field] = e.target.checked;
+            onChange?.(field, (obj as any)[field]);
+          }}
+        />
+      );
+    case 'mentalHealthOptionsList':
+      return (
+        <Questionnaire
+          label={showLabel ? 'Questionnaire' : undefined}
+          disabled={!(obj as any).customizableFields?.[field]}
+          defaultValue={(obj as any)[field]}
+          required={false}
+          onChange={(value: any) => {
+            (obj as any)[field] = value;
+            onChange?.(field, (obj as any)[field]);
+          }}
+        />
+      );
+    case 'family':
+      return (
+        <SelectWrapper
+          label={showLabel ? fieldMeta[field]?.label : undefined}
+          defaultValue={familyTypes.find(({ value }) => (obj as any)[field] === value)}
+          disabled={!(obj as any).customizableFields?.[field]}
+          onChange={(value: { label: string; value: string }) => {
+            (obj as any)[field] = value?.value || value;
+            onChange?.(field, (obj as any)[field]);
+          }}
+          options={familyTypes}
+        />
+      );
+    case 'select':
+      return (
+        <SelectWrapper
+          label={showLabel ? fieldMeta[field]?.label : undefined}
+          defaultValue={
+            (fieldMeta[field]?.options || []).find(({ value }) => (obj as any)[field] === value) as ISelectOption
+          }
+          disabled={!(obj as any).customizableFields?.[field]}
+          onChange={(value: { label: string; value: string }) => {
+            (obj as any)[field] = value?.value || value;
+            onChange?.(field, (obj as any)[field]);
+          }}
+          options={(fieldMeta[field]?.options || []) as ISelectOption[]}
+        />
+      );
+    case 'orientation':
+      return (
+        <SelectWrapper
+          label={showLabel ? fieldMeta[field]?.label : undefined}
+          defaultValue={orientationOptions.find(({ value }) => (obj as any)[field] === value)}
+          onChange={({ value }: { label: string; value: string }) => {
+            (obj as any)[field] = Number(value);
+            onChange?.(field, (obj as any)[field]);
+          }}
+          options={orientationOptions}
+        />
+      );
+    case 'string':
+    case 'number':
+    default:
+      return (
+        <TextInput
+          label={fieldMeta[field]?.label || (field as string)}
+          disabled={!(obj as any).customizableFields?.[field]}
+          isShowLabel={showLabel}
+          required={false}
+          defaultValue={(obj as any)[field]}
+          readOnly={!(obj as any).customizableFields?.[field]}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+            obj[field as keyof typeof obj] = e.target.value as any;
+            onChange?.(field, (obj as any)[field]);
+          }}
+        />
+      );
+  }
+};
+
+export const getEmptyField = (family: string) => {
+  switch (family) {
+    case 'CardView':
+      return CardView.getEmptyData();
+    case 'MentalHealthView':
+      return MentalHealthView.getEmptyData();
+    case 'TextLabel':
+      return TextLabel.getEmptyData();
+    case 'BP':
+      return BP.getEmptyData();
+    case 'RadioGroup':
+      return RadioGroup.getEmptyData();
+    case 'Age':
+      return Age.getEmptyData();
+    case 'TimeView':
+      return TimeView.getEmptyData();
+    case 'Spinner':
+      return Spinner.getEmptyData();
+    case 'EditText':
+    default:
+      return EditText.getEmptyData();
+  }
+};

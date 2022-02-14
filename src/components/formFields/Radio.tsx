@@ -1,7 +1,7 @@
 import styles from './Radio.module.scss';
 
 interface IRadioProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  errorLabel: string;
+  errorLabel?: string;
   options: Array<{ value: string | boolean; label: string }>;
   input: { [key: string]: any };
   meta?: { [key: string]: any };
@@ -9,7 +9,7 @@ interface IRadioProps extends React.InputHTMLAttributes<HTMLInputElement> {
   fieldLabel?: string;
 }
 
-const Radio = ({ options, meta, input, errorLabel, required = false, fieldLabel }: IRadioProps) => {
+const Radio = ({ options, meta, input, errorLabel = '', required = false, fieldLabel }: IRadioProps) => {
   return (
     <div className={styles.radioInputEnclosure}>
       <div className='input-field-label'>

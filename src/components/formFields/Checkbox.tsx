@@ -4,9 +4,10 @@ import styles from './Checkbox.module.scss';
 interface ICheckboxProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   switchCheckbox?: boolean;
+  readOnly?: boolean;
 }
 
-const Checkbox = ({ label, switchCheckbox, ...inputProps }: ICheckboxProps) => {
+const Checkbox = ({ label, readOnly, switchCheckbox, ...inputProps }: ICheckboxProps) => {
   const checkboxRef = useRef<HTMLInputElement>(null);
   const onKeyPress = useCallback((e: React.KeyboardEvent) => {
     e.preventDefault();
@@ -20,7 +21,7 @@ const Checkbox = ({ label, switchCheckbox, ...inputProps }: ICheckboxProps) => {
     <label
       className={`d-inline-flex align-items-center ${styles.checkboxLabel} ${
         switchCheckbox && 'pt-1dot75 pb-1dot5 h-100'
-      } ${switchCheckbox && styles.clSwitch}`}
+      } ${switchCheckbox && styles.clSwitch} ${readOnly ? styles.disabled : ''}`}
     >
       <div className={`${switchCheckbox && 'd-inline-flex align-items-center'}`}>
         {switchCheckbox && <span className={styles.checkboxLabelText}>{label}</span>}

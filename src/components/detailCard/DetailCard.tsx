@@ -15,6 +15,7 @@ interface IDetailCardProps {
   isSearch?: boolean;
   onButtonClick?: () => void;
   className?: string;
+  bodyClassName?: string;
 }
 
 /**
@@ -31,7 +32,8 @@ const DetailCard = ({
   searchPlaceholder = APPCONSTANTS.SEARCH_BY_NAME,
   isSearch = false,
   onButtonClick,
-  className = ''
+  className = '',
+  bodyClassName = ''
 }: IDetailCardProps): React.ReactElement => {
   return (
     <div className={`card ${styles.detail} ${className}`}>
@@ -58,7 +60,7 @@ const DetailCard = ({
           ) : null}
         </div>
       </div>
-      <div className='card-body p-0'>{children}</div>
+      <div className={`card-body p-0 ${bodyClassName}`}>{children}</div>
     </div>
   );
 };

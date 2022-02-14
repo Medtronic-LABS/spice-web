@@ -1,0 +1,114 @@
+@import '../../styles/variables';
+
+.fieldContainer {
+  background-color: #fff;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.body {
+  height: calc(100vh - #{$app-navbar-height} - 7.375em);
+}
+
+.label {
+  margin-bottom: 0.5rem;
+  color: $field-label-color;
+  line-height: 1.25rem;
+  font-size: 0.875rem;
+  padding-left: 1px;
+}
+
+.sideMenu {
+  width: 240px;
+  background-color: $white;
+  border-radius: 0.75rem;
+  border-style: solid;
+  border-color: $side-menu-border;
+  border-width: 1px;
+  max-height: calc(100vh - #{$app-navbar-height} - 7.375em - 2.875rem);
+  overflow: auto;
+  .menuItem {
+    border-inline-start: 0.25rem solid $white;
+    &:hover {
+      border-inline-start-color: $menu-item-hover-background;
+      background-color: $menu-item-hover-background;
+      color: $menu-item-active-color;
+    }
+    &:active {
+      color: $white;
+      background-color: $menu-item-active-color;
+      border-inline-start-color: $menu-item-active-color;
+    }
+    &.selected {
+      font-weight: 700;
+      pointer-events: none;
+      border-inline-start: 0.25rem solid $menu-item-active-color !important;
+      color: $menu-item-active-color;
+    }
+  }
+}
+
+.addNew {
+  color: $menu-item-active-color;
+  border-style: solid;
+  border-color: $side-menu-border;
+  border-width: 1px;
+  border-radius: 0.75rem;
+  &:hover {
+    background-color: $menu-item-hover-background;
+    color: $menu-item-active-color;
+  }
+}
+
+.taginputContainer {
+  border: 1px solid $field-border-color;
+  padding: 5px;
+  border-radius: 5px;
+  .items {
+    display: inline-block;
+    padding: 2px 5px;
+    border-radius: 0.25rem;
+    box-sizing: border-box;
+    margin: 2px;
+    cursor: pointer;
+    background-color: $field-deactivate-color;
+    font-size: 0.875rem;
+  }
+  .disabledItems {
+    border: 1px solid $field-border-color;
+  }
+
+  input {
+    outline: none;
+    border: none;
+    font-size: 0.875rem;
+  }
+}
+.disabledContainer {
+  cursor: not-allowed;
+  background-color: $field-deactivate-color;
+  &:hover {
+    border-color: $field-border-color;
+  }
+}
+.remove {
+  font-weight: bold;
+  &:hover {
+    color: red;
+  }
+}
+.label {
+  margin-bottom: 0.5rem;
+  color: $field-label-color;
+  line-height: 1.25rem;
+  padding-left: 1px;
+  font-size: 0.875rem;
+}
+
+.formBuilderViewTwo {
+  .deleteIcon {
+    right: 1rem;
+    bottom: 1rem;
+    transform: translateX(50%);
+  }
+}
