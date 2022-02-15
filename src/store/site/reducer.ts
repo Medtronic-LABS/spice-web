@@ -47,6 +47,8 @@ const initialState: ISiteState = {
       site_type: '',
       tenant_id: '',
       email: '',
+      culture: '',
+      site_level: '',
       address1: '',
       operating_unit: {
         _id: '',

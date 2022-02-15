@@ -138,13 +138,16 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
     if (siteDetails) {
       const [typeObj] = APPCONSTANTS.SITE_TYPE.filter((data) => siteDetails.site_type === data.value);
       const [addressUseObj] = APPCONSTANTS.ADDRESS_USE.filter((data) => siteDetails.address_use === data.value);
+      const siteLabel =
+        APPCONSTANTS.SITE_LEVEL_LABELS[siteDetails.site_level.value as keyof typeof APPCONSTANTS.SITE_LEVEL_LABELS];
       setEditSiteDetailsModal({
         isOpen: true,
         data: {
           ...siteDetails,
           site_type: typeObj,
           address_use: addressUseObj,
-          address_type: siteDetails.address_type.split('|') as any
+          address_type: siteDetails.address_type.split('|') as any,
+          site_level: { ...siteDetails.site_level, label: siteLabel }
         } as unknown as ISiteFormValues
       });
     } else {
@@ -205,6 +208,9 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
     return site?.operating_unit?.name;
   };
 
+  const formatSiteLevelLabel = (site: ISiteList) =>
+    site ? APPCONSTANTS.SITE_LEVEL_LABELS[site.site_level as keyof typeof APPCONSTANTS.SITE_LEVEL_LABELS] : '';
+
   const handleRowClick = (data: any) => {
     dispatch(setSiteSummary({ name: data.name }));
     history.push(PROTECTED_ROUTES.siteSummary.replace(':siteId', data._id).replace(':tenantId', data.tenant_id));
@@ -245,9 +251,16 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
               },
               {
                 id: 4,
-                name: 'email',
-                label: 'Email',
+                name: 'culture',
+                label: 'Culture',
                 width: '140px'
+              },
+              {
+                id: 5,
+                name: 'site_level',
+                label: 'Level',
+                width: '140px',
+                cellFormatter: formatSiteLevelLabel
               }
             ]}
             isDelete={false}

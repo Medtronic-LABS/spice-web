@@ -501,7 +501,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
               {...(input as any)}
               label='Site Level'
               errorLabel='site level'
-              options={[{ label: 'Other', value: 'Other' }]}
+              options={APPCONSTANTS.SITE_LEVEL}
               error={(meta.touched && meta.error) || undefined}
             />
           )}
