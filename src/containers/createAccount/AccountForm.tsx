@@ -47,7 +47,7 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clinicalWorkflows]);
+  }, []);
   return (
     <div className='row gx-1dot25'>
       <div className='col-sm-6 col-12'>

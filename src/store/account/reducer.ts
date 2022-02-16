@@ -189,7 +189,7 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
     case ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_SUCCESS:
       return {
         ...state,
-        clinicalWorkflows: action.payload,
+        clinicalWorkflows: action.payload || [],
         loading: false
       };
 
