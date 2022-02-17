@@ -1,3 +1,6 @@
+import { useEffect } from 'react';
+import ReactGa from 'react-ga';
+import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { ToastContainer } from 'react-toastify';
 
@@ -17,6 +20,18 @@ const App = () => {
   const loggedIn = useSelector(getIsLoggedInSelector);
   const loggingOut = useSelector(getIsLoggingOutSelector);
   const loading = useSelector(loadingSelector);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    ReactGa.initialize(process.env.REACT_APP_GA_TRACKING_ID as string);
+
+    /**
+     * to report the page view
+     * pathname is the current url location pathname
+     */
+    ReactGa.pageview(pathname);
+  }, [pathname]);
+
   return (
     <div className='app-container'>
       {loggedIn ? <Header /> : null}
