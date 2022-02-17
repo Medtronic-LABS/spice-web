@@ -14,6 +14,7 @@ import {
   loadingSelector
 } from './store/user/selectors';
 import './App.scss';
+import ErrorBoundary from './components/errorBoundary/ErrorBoundary';
 
 const App = () => {
   const loggingIn = useSelector(getIsLoggingInSelector);
@@ -37,7 +38,9 @@ const App = () => {
       {loggedIn ? <Header /> : null}
       <div className={`app-body ${loggedIn ? 'logged-in' : ''}`}>
         {loggingIn || loggingOut || loading ? <Loader /> : null}
-        <AppRoutes />
+        <ErrorBoundary pathname={pathname}>
+          <AppRoutes />
+        </ErrorBoundary>
       </div>
       <ToastContainer />
     </div>

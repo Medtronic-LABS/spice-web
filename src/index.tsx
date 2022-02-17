@@ -9,6 +9,7 @@ import App from './App';
 import store from './store';
 import * as serviceWorker from './serviceWorker';
 import { setupInterceptors } from './global/interceptors';
+import ErrorBoundary from './components/errorBoundary/ErrorBoundary';
 
 setupInterceptors(store);
 
@@ -16,7 +17,9 @@ ReactDOM.render(
   <React.StrictMode>
     <Provider store={store}>
       <BrowserRouter>
-        <App />
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
       </BrowserRouter>
     </Provider>
   </React.StrictMode>,

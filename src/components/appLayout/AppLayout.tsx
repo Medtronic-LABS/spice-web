@@ -6,6 +6,7 @@ import { PROTECTED_ROUTES } from '../../constants/route';
 import { initializingSelector, roleSelector } from '../../store/user/selectors';
 import { stopPropogation } from '../../utils/commonUtils';
 import Breadcrumb from '../breadcrumb/Breadcrumb';
+import ErrorBoundary from '../errorBoundary/ErrorBoundary';
 import SideMenu from '../sideMenu/SideMenu';
 import styles from './AppLayout.module.scss';
 
@@ -140,7 +141,9 @@ export const AppLayout = ({ children }: IAppLayout) => {
                 <SideMenu className={styles.customSidemenuClass} />
               </div>
             )}
-            <div className={`col ${isSideMenuDisabled ? 'w-100' : ''}`}>{children}</div>
+            <div className={`col ${isSideMenuDisabled ? 'w-100' : ''}`}>
+              <ErrorBoundary pathname={pathname}>{children}</ErrorBoundary>
+            </div>
           </div>
         </div>
       )}
