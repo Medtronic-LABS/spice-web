@@ -31,6 +31,8 @@ export const setupInterceptors = (store: any) => {
             throw new ApiError(ERRORS.SERVER_ERROR, 500);
           case 403:
             throw new ApiError(ERRORS.UNAUTHORIZED, 403);
+          case 404:
+            throw new ApiError(ERRORS.SERVER_ERROR, 404);
           case 401:
             if (response.config.url === '/login') {
               throw new ApiError({ name: APPCONSTANTS.LOGIN_FAILED_TITLE, message: response.data.message }, 401);
