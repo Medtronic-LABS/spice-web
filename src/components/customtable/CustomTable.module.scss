@@ -33,6 +33,12 @@ $arrow-border-color: #178acb;
     tbody {
       tr {
         height: 3.25rem;
+        &.showRowHover:hover {
+          background-color: $menu-item-hover-background;
+          td {
+            color: $menu-item-hover-color;
+          }
+        }
       }
     }
     td {

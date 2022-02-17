@@ -34,6 +34,7 @@ interface ICustomTableProps {
   noDataText?: string;
   orderBy?: string;
   order?: number;
+  showRowHover?: boolean;
   rowsPerPage?: number;
   deleteTitle?: string;
   activateTitle?: string;
@@ -166,6 +167,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
       isDelete,
       isActivate,
       loading,
+      showRowHover = false,
       confirmationTitle,
       activateConfirmationTitle,
       deleteTitle,
@@ -202,7 +204,11 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
             {rowData.length && !loading ? (
               <>
                 {rowData.map((data: IAnyObject, idx: number) => (
-                  <tr key={idx} onClick={() => this.navigateToDetail(data)}>
+                  <tr
+                    key={idx}
+                    onClick={() => this.navigateToDetail(data)}
+                    className={(showRowHover ? showRowHover : handleRowClick) ? styles.showRowHover : ''}
+                  >
                     {columnsDef &&
                       columnsDef.map((column: IColumns) => (
                         <td key={column.id}>
