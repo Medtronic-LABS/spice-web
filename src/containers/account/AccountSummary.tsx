@@ -134,93 +134,95 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
     const { isOpenAdminModal, adminInitialValues, isOpenAccountModal, isAdd, isOpenDeactivateModal } = this.state;
     const isReadOnly = role === APPCONSTANTS.ROLES.ACCOUNT_ADMIN;
     return (
-      <div className='row g-dot625'>
+      <>
         {loading && <Loader />}
-        <div className='col-12'>
-          <DetailCard
-            buttonLabel={isReadOnly ? undefined : 'Edit Account'}
-            isEdit={true}
-            header='Account Summary'
-            onButtonClick={this.openAccountEditModal}
-          >
-            <div className='row gy-1 p-1dot25'>
-              {this.getSummaryDetails().map(({ label, value }) => (
-                <div key={label} className='col-lg-4 col-sm-6'>
-                  <div className='fs-dot875 charcoal-grey-text'>{label}</div>
-                  <div className='primary-title text-ellipsis'>{value || '--'}</div>
-                </div>
-              ))}
-            </div>
-          </DetailCard>
+        <div className='row g-dot625'>
+          <div className='col-12'>
+            <DetailCard
+              buttonLabel={isReadOnly ? undefined : 'Edit Account'}
+              isEdit={true}
+              header='Account Summary'
+              onButtonClick={this.openAccountEditModal}
+            >
+              <div className='row gy-1 p-1dot25'>
+                {this.getSummaryDetails().map(({ label, value }) => (
+                  <div key={label} className='col-lg-4 col-sm-6'>
+                    <div className='fs-dot875 charcoal-grey-text'>{label}</div>
+                    <div className='primary-title text-ellipsis'>{value || '--'}</div>
+                  </div>
+                ))}
+              </div>
+            </DetailCard>
+          </div>
+          <div className='col-12'>
+            <DetailCard
+              buttonLabel={isReadOnly ? undefined : 'Add Account Admin'}
+              header='Account Admin'
+              searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
+              isSearch={true}
+              onSearch={this.handleSearch}
+              onButtonClick={this.openAddModal}
+            >
+              <CustomTable
+                rowData={account.users || []}
+                columnsDef={[
+                  {
+                    id: 1,
+                    name: 'first_name',
+                    label: 'Name',
+                    width: '125px',
+                    cellFormatter: this.formatName
+                  },
+                  { id: 2, name: 'email', label: 'Email ID', width: '220px' },
+                  {
+                    id: 3,
+                    name: 'gender',
+                    label: 'Gender',
+                    width: '110px'
+                  },
+                  {
+                    id: 4,
+                    name: 'phone_number',
+                    label: 'Contact Number',
+                    width: '140px',
+                    cellFormatter: this.formatPhone
+                  }
+                ]}
+                isEdit={!isReadOnly}
+                isDelete={!isReadOnly}
+                onRowEdit={this.openEditModal}
+                onDeleteClick={this.handleAdminDeleteClick}
+                confirmationTitle={APPCONSTANTS.ACCOUNT_ADMIN_DELETE_CONFIRMATION}
+                deleteTitle={APPCONSTANTS.ACCOUNT_ADMIN_DELETE_TITLE}
+              />
+            </DetailCard>
+          </div>
+          <Modal
+            show={isOpenAdminModal}
+            title={`${isAdd ? 'Add' : 'Edit'} Account Admin`}
+            cancelText='Cancel'
+            submitText='Submit'
+            handleCancel={this.handleCancelClick}
+            handleFormSubmit={this.handleAdminSubmit}
+            initialValues={{ users: adminInitialValues }}
+            mutators={arrayMutators}
+            render={this.editModalRender}
+          />
+          <Modal
+            show={isOpenAccountModal}
+            title={isOpenDeactivateModal ? 'Deactivate Account' : 'Edit Account'}
+            cancelText='Cancel'
+            submitText='Submit'
+            handleCancel={this.handleCancelClick}
+            handleFormSubmit={!isOpenDeactivateModal ? this.handleAccountFormSubmit : this.handleDeactivate}
+            initialValues={!isOpenDeactivateModal ? { account } : {}}
+            deactivateLabel={!isOpenDeactivateModal ? 'Deactivate Account' : ''}
+            handleDeactivate={this.showDeactivateModal}
+            isDeactivateModal={isOpenDeactivateModal}
+            render={this.editDeactivateModalRender}
+          />
         </div>
-        <div className='col-12'>
-          <DetailCard
-            buttonLabel={isReadOnly ? undefined : 'Add Account Admin'}
-            header='Account Admin'
-            searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
-            isSearch={true}
-            onSearch={this.handleSearch}
-            onButtonClick={this.openAddModal}
-          >
-            <CustomTable
-              rowData={account.users || []}
-              columnsDef={[
-                {
-                  id: 1,
-                  name: 'first_name',
-                  label: 'Name',
-                  width: '125px',
-                  cellFormatter: this.formatName
-                },
-                { id: 2, name: 'email', label: 'Email ID', width: '220px' },
-                {
-                  id: 3,
-                  name: 'gender',
-                  label: 'Gender',
-                  width: '110px'
-                },
-                {
-                  id: 4,
-                  name: 'phone_number',
-                  label: 'Contact Number',
-                  width: '140px',
-                  cellFormatter: this.formatPhone
-                }
-              ]}
-              isEdit={!isReadOnly}
-              isDelete={!isReadOnly}
-              onRowEdit={this.openEditModal}
-              onDeleteClick={this.handleAdminDeleteClick}
-              confirmationTitle={APPCONSTANTS.ACCOUNT_ADMIN_DELETE_CONFIRMATION}
-              deleteTitle={APPCONSTANTS.ACCOUNT_ADMIN_DELETE_TITLE}
-            />
-          </DetailCard>
-        </div>
-        <Modal
-          show={isOpenAdminModal}
-          title={`${isAdd ? 'Add' : 'Edit'} Account Admin`}
-          cancelText='Cancel'
-          submitText='Submit'
-          handleCancel={this.handleCancelClick}
-          handleFormSubmit={this.handleAdminSubmit}
-          initialValues={{ users: adminInitialValues }}
-          mutators={arrayMutators}
-          render={this.editModalRender}
-        />
-        <Modal
-          show={isOpenAccountModal}
-          title={isOpenDeactivateModal ? 'Deactivate Account' : 'Edit Account'}
-          cancelText='Cancel'
-          submitText='Submit'
-          handleCancel={this.handleCancelClick}
-          handleFormSubmit={!isOpenDeactivateModal ? this.handleAccountFormSubmit : this.handleDeactivate}
-          initialValues={!isOpenDeactivateModal ? { account } : {}}
-          deactivateLabel={!isOpenDeactivateModal ? 'Deactivate Account' : ''}
-          handleDeactivate={this.showDeactivateModal}
-          isDeactivateModal={isOpenDeactivateModal}
-          render={this.editDeactivateModalRender}
-        />
-      </div>
+      </>
     );
   }
 

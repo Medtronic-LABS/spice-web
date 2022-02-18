@@ -196,59 +196,61 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
   };
 
   return (
-    <div className={`${styles.accountContainer} row g-dot625`}>
+    <>
       {loading && <Loader />}
-      <div className='col-12'>
-        <DetailCard
-          buttonLabel='Add Account'
-          header='Account'
-          isSearch={true}
-          onSearch={handleSearch}
-          onButtonClick={openAddModal}
-        >
-          <CustomTable
-            rowData={accountList}
-            columnsDef={[
-              {
-                id: 1,
-                name: 'name',
-                label: 'Name',
-                width: '300px'
-              },
-              {
-                id: 2,
-                name: 'max_no_of_users',
-                label: 'Maximum No. of Users',
-                width: '300px',
-                cellFormatter: formatUsers
-              }
-            ]}
-            isEdit={true}
-            isDelete={false}
-            page={accountsCount > 10 ? page : 0}
-            rowsPerPage={rowsPerPage}
-            count={accountsCount}
-            onRowEdit={openAccountEditModal}
-            handlePageChange={handlePageChange}
-            isRowEdit={true}
-            handleRowClick={handleRowClick}
-          />
-        </DetailCard>
+      <div className={`${styles.accountContainer} row g-dot625`}>
+        <div className='col-12'>
+          <DetailCard
+            buttonLabel='Add Account'
+            header='Account'
+            isSearch={true}
+            onSearch={handleSearch}
+            onButtonClick={openAddModal}
+          >
+            <CustomTable
+              rowData={accountList}
+              columnsDef={[
+                {
+                  id: 1,
+                  name: 'name',
+                  label: 'Name',
+                  width: '300px'
+                },
+                {
+                  id: 2,
+                  name: 'max_no_of_users',
+                  label: 'Maximum No. of Users',
+                  width: '300px',
+                  cellFormatter: formatUsers
+                }
+              ]}
+              isEdit={true}
+              isDelete={false}
+              page={accountsCount > 10 ? page : 0}
+              rowsPerPage={rowsPerPage}
+              count={accountsCount}
+              onRowEdit={openAccountEditModal}
+              handlePageChange={handlePageChange}
+              isRowEdit={true}
+              handleRowClick={handleRowClick}
+            />
+          </DetailCard>
+        </div>
+        <Modal
+          show={isOpenAccountModal}
+          title={isOpenDeactivateModal ? 'Deactivate Account' : 'Edit Account'}
+          cancelText='Cancel'
+          submitText='Submit'
+          handleCancel={handleCancelClick}
+          handleFormSubmit={!isOpenDeactivateModal ? handleAccountFormSubmit : handleDeactivate}
+          initialValues={!isOpenDeactivateModal ? { account: accountToBeEdited.current } : {}}
+          deactivateLabel={!isOpenDeactivateModal ? 'Deactivate Account' : ''}
+          handleDeactivate={showDeactivateModal}
+          isDeactivateModal={isOpenDeactivateModal}
+          render={editModalRender}
+        />
       </div>
-      <Modal
-        show={isOpenAccountModal}
-        title={isOpenDeactivateModal ? 'Deactivate Account' : 'Edit Account'}
-        cancelText='Cancel'
-        submitText='Submit'
-        handleCancel={handleCancelClick}
-        handleFormSubmit={!isOpenDeactivateModal ? handleAccountFormSubmit : handleDeactivate}
-        initialValues={!isOpenDeactivateModal ? { account: accountToBeEdited.current } : {}}
-        deactivateLabel={!isOpenDeactivateModal ? 'Deactivate Account' : ''}
-        handleDeactivate={showDeactivateModal}
-        isDeactivateModal={isOpenDeactivateModal}
-        render={editModalRender}
-      />
-    </div>
+    </>
   );
 };
 

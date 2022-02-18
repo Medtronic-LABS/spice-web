@@ -129,139 +129,141 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
     const { isOpenAdminModal, adminInitialValues, isOpenRegionModal, isAdd, isOpenDeactivateModal } = this.state;
     const isReadOnly = role !== APPCONSTANTS.ROLES.SUPER_ADMIN && role !== APPCONSTANTS.ROLES.SUPER_USER;
     return (
-      <div className='row g-dot625'>
+      <>
         {loading && <Loader />}
-        <div className='col-12'>
-          <DetailCard
-            buttonLabel={isReadOnly ? undefined : 'Edit Region'}
-            isEdit={true}
-            header='Region Summary'
-            onButtonClick={this.openRegionEditModal}
+        <div className='row g-dot625'>
+          <div className='col-12'>
+            <DetailCard
+              buttonLabel={isReadOnly ? undefined : 'Edit Region'}
+              isEdit={true}
+              header='Region Summary'
+              onButtonClick={this.openRegionEditModal}
+            >
+              <div className='row gy-1 p-1dot25'>
+                {this.getSummaryDetails().map(({ label, value }) => (
+                  <div key={label} className='col-lg-4 col-sm-6'>
+                    <div className='fs-dot875 charcoal-grey-text'>{label}</div>
+                    <div className='primary-title text-ellipsis'>{value || '--'}</div>
+                  </div>
+                ))}
+              </div>
+            </DetailCard>
+          </div>
+          <div className='col-12'>
+            <DetailCard
+              buttonLabel={isReadOnly ? undefined : 'Add Region Admin'}
+              header='Region Admin'
+              isSearch={true}
+              onSearch={this.handleSearch}
+              searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
+              onButtonClick={this.openAddModal}
+            >
+              <CustomTable
+                rowData={detail.users || []}
+                columnsDef={[
+                  {
+                    id: 1,
+                    name: 'first_name',
+                    label: 'Name',
+                    width: '125px',
+                    cellFormatter: this.formatName
+                  },
+                  { id: 2, name: 'email', label: 'Email ID', width: '220px' },
+                  {
+                    id: 3,
+                    name: 'gender',
+                    label: 'Gender',
+                    width: '110px'
+                  },
+                  {
+                    id: 5,
+                    name: 'phone_number',
+                    label: 'Contact Number',
+                    width: '140px',
+                    cellFormatter: this.formatPhone
+                  }
+                ]}
+                isEdit={!isReadOnly}
+                isDelete={!isReadOnly}
+                onRowEdit={this.openEditModal}
+                onDeleteClick={this.handleAdminDeleteClick}
+                confirmationTitle={APPCONSTANTS.REGION_ADMIN_DELETE_CONFIRMATION}
+                deleteTitle={APPCONSTANTS.REGION_ADMIN_DELETE_TITLE}
+              />
+            </DetailCard>
+          </div>
+          <Modal
+            show={isOpenAdminModal}
+            title={`${isAdd ? 'Add' : 'Edit'} Region Admin`}
+            cancelText='Cancel'
+            submitText='Submit'
+            handleCancel={this.handleCancelClick}
+            handleFormSubmit={this.handleAdminSubmit}
+            initialValues={adminInitialValues}
+            render={this.regionAdminFormRederer}
+            mutators={{ ...arrayMutators }}
+          />
+          <Modal
+            show={isOpenRegionModal}
+            title={isOpenDeactivateModal ? 'Deactivate Region' : 'Edit Region'}
+            cancelText='Cancel'
+            submitText={isOpenDeactivateModal ? 'Confirm Deactivation' : 'Submit'}
+            handleCancel={this.handleCancelClick}
+            handleFormSubmit={!isOpenDeactivateModal ? this.handleRegionFormSubmit : this.handleDeactivate}
+            initialValues={!isOpenDeactivateModal ? { region: detail } : {}}
+            /* Need to enable for region deactivate option */
+            // deactivateLabel={!isOpenDeactivateModal ? 'Deactivate Region' : ''}
+            // handleDeactivate={this.showDeactivateModal}
+            // isDeactivateModal={isOpenDeactivateModal}
           >
-            <div className='row gy-1 p-1dot25'>
-              {this.getSummaryDetails().map(({ label, value }) => (
-                <div key={label} className='col-lg-4 col-sm-6'>
-                  <div className='fs-dot875 charcoal-grey-text'>{label}</div>
-                  <div className='primary-title text-ellipsis'>{value || '--'}</div>
+            {isOpenDeactivateModal ? (
+              <div className='row gx-1dot25'>
+                <div className='col-sm-6 col-12'>
+                  <Field
+                    name='reason'
+                    type='text'
+                    validate={composeValidators(required)}
+                    render={({ input, meta }) => (
+                      <SelectInput
+                        {...(input as any)}
+                        label='Reason'
+                        errorLabel='reason'
+                        options={APPCONSTANTS.DEACTIVATE_REASON}
+                        error={(meta.touched && meta.error) || undefined}
+                      />
+                    )}
+                  />
                 </div>
-              ))}
-            </div>
-          </DetailCard>
+                <div className='col-12'>
+                  <Field
+                    name='reason_description'
+                    type='text'
+                    render={({ input, meta }) => (
+                      <TextAreaInput
+                        {...input}
+                        label='Describe the reason in detail'
+                        error={(meta.touched && meta.error) || undefined}
+                        rows={3}
+                      />
+                    )}
+                  />
+                </div>
+                <div className='d-inline-flex'>
+                  <span className='pe-dot75'>
+                    <img src={InfoIcon} alt='info-icon' />
+                  </span>
+                  <span className='deactivateInfo'>
+                    Deactivating the region will no longer let the region admin and their subordinates access the region
+                    and its data but you can reactivate the region anytime back from the profile menu.{' '}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <RegionForm />
+            )}
+          </Modal>
         </div>
-        <div className='col-12'>
-          <DetailCard
-            buttonLabel={isReadOnly ? undefined : 'Add Region Admin'}
-            header='Region Admin'
-            isSearch={true}
-            onSearch={this.handleSearch}
-            searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
-            onButtonClick={this.openAddModal}
-          >
-            <CustomTable
-              rowData={detail.users || []}
-              columnsDef={[
-                {
-                  id: 1,
-                  name: 'first_name',
-                  label: 'Name',
-                  width: '125px',
-                  cellFormatter: this.formatName
-                },
-                { id: 2, name: 'email', label: 'Email ID', width: '220px' },
-                {
-                  id: 3,
-                  name: 'gender',
-                  label: 'Gender',
-                  width: '110px'
-                },
-                {
-                  id: 5,
-                  name: 'phone_number',
-                  label: 'Contact Number',
-                  width: '140px',
-                  cellFormatter: this.formatPhone
-                }
-              ]}
-              isEdit={!isReadOnly}
-              isDelete={!isReadOnly}
-              onRowEdit={this.openEditModal}
-              onDeleteClick={this.handleAdminDeleteClick}
-              confirmationTitle={APPCONSTANTS.REGION_ADMIN_DELETE_CONFIRMATION}
-              deleteTitle={APPCONSTANTS.REGION_ADMIN_DELETE_TITLE}
-            />
-          </DetailCard>
-        </div>
-        <Modal
-          show={isOpenAdminModal}
-          title={`${isAdd ? 'Add' : 'Edit'} Region Admin`}
-          cancelText='Cancel'
-          submitText='Submit'
-          handleCancel={this.handleCancelClick}
-          handleFormSubmit={this.handleAdminSubmit}
-          initialValues={adminInitialValues}
-          render={this.regionAdminFormRederer}
-          mutators={{ ...arrayMutators }}
-        />
-        <Modal
-          show={isOpenRegionModal}
-          title={isOpenDeactivateModal ? 'Deactivate Region' : 'Edit Region'}
-          cancelText='Cancel'
-          submitText={isOpenDeactivateModal ? 'Confirm Deactivation' : 'Submit'}
-          handleCancel={this.handleCancelClick}
-          handleFormSubmit={!isOpenDeactivateModal ? this.handleRegionFormSubmit : this.handleDeactivate}
-          initialValues={!isOpenDeactivateModal ? { region: detail } : {}}
-          /* Need to enable for region deactivate option */
-          // deactivateLabel={!isOpenDeactivateModal ? 'Deactivate Region' : ''}
-          // handleDeactivate={this.showDeactivateModal}
-          // isDeactivateModal={isOpenDeactivateModal}
-        >
-          {isOpenDeactivateModal ? (
-            <div className='row gx-1dot25'>
-              <div className='col-sm-6 col-12'>
-                <Field
-                  name='reason'
-                  type='text'
-                  validate={composeValidators(required)}
-                  render={({ input, meta }) => (
-                    <SelectInput
-                      {...(input as any)}
-                      label='Reason'
-                      errorLabel='reason'
-                      options={APPCONSTANTS.DEACTIVATE_REASON}
-                      error={(meta.touched && meta.error) || undefined}
-                    />
-                  )}
-                />
-              </div>
-              <div className='col-12'>
-                <Field
-                  name='reason_description'
-                  type='text'
-                  render={({ input, meta }) => (
-                    <TextAreaInput
-                      {...input}
-                      label='Describe the reason in detail'
-                      error={(meta.touched && meta.error) || undefined}
-                      rows={3}
-                    />
-                  )}
-                />
-              </div>
-              <div className='d-inline-flex'>
-                <span className='pe-dot75'>
-                  <img src={InfoIcon} alt='info-icon' />
-                </span>
-                <span className='deactivateInfo'>
-                  Deactivating the region will no longer let the region admin and their subordinates access the region
-                  and its data but you can reactivate the region anytime back from the profile menu.{' '}
-                </span>
-              </div>
-            </div>
-          ) : (
-            <RegionForm />
-          )}
-        </Modal>
-      </div>
+      </>
     );
   }
 

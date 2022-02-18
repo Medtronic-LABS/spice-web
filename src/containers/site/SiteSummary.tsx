@@ -396,87 +396,89 @@ const SiteSummary = (): React.ReactElement => {
   };
 
   return (
-    <div className='row g-dot625'>
-      <div className='col-12'>
-        <DetailCard buttonLabel='Edit Site' isEdit={true} header='Site Summary' onButtonClick={openSiteEditModal}>
-          <div className='row gy-1 p-1dot25'>
-            {loading && <Loader />}
-            {lableData.map(({ label, value }) => (
-              <div key={label} className={'col-lg-4 col-sm-6'}>
-                <div className='fs-dot875 charcoal-grey-text'>{label}</div>
-                <div className='primary-title text-ellipsis'>{value || '--'}</div>
-              </div>
-            ))}
-          </div>
-        </DetailCard>
+    <>
+      {loading && <Loader />}
+      <div className='row g-dot625'>
+        <div className='col-12'>
+          <DetailCard buttonLabel='Edit Site' isEdit={true} header='Site Summary' onButtonClick={openSiteEditModal}>
+            <div className='row gy-1 p-1dot25'>
+              {lableData.map(({ label, value }) => (
+                <div key={label} className={'col-lg-4 col-sm-6'}>
+                  <div className='fs-dot875 charcoal-grey-text'>{label}</div>
+                  <div className='primary-title text-ellipsis'>{value || '--'}</div>
+                </div>
+              ))}
+            </div>
+          </DetailCard>
+        </div>
+        <div className='col-12'>
+          <DetailCard
+            buttonLabel='Add User'
+            header='Site Users'
+            isSearch={true}
+            onSearch={handleSearch}
+            searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
+            onButtonClick={handleAddSiteUserClick}
+          >
+            <CustomTable
+              rowData={summaryUsers.data || []}
+              loading={summaryUsers.loading}
+              columnsDef={[
+                {
+                  id: 1,
+                  name: 'name',
+                  label: 'Name',
+                  width: '125px',
+                  cellFormatter: formatName
+                },
+                { id: 2, name: 'role_name', label: 'ROLE', width: '130px', cellFormatter: formatRole },
+                { id: 3, name: 'email', label: 'Email ID', width: '220px' },
+                {
+                  id: 4,
+                  name: 'phone_number',
+                  label: 'Contact Number',
+                  width: '140px',
+                  cellFormatter: formatPhone
+                }
+              ]}
+              isEdit={true}
+              isDelete={true}
+              page={listParams.page}
+              rowsPerPage={listParams.rowsPerPage}
+              count={summaryUsers.total}
+              onRowEdit={handleEditSiteUserClick}
+              onDeleteClick={handleSiteUserDelete}
+              handlePageChange={handlePage}
+              confirmationTitle={APPCONSTANTS.SITE_USER_DELETE_CONFIRMATION}
+              deleteTitle={APPCONSTANTS.SITE_USER_DELETE_TITLE}
+            />
+          </DetailCard>
+        </div>
+        <ModalForm
+          show={editSiteDetailsModal.isOpen}
+          title='Edit Site'
+          cancelText='Cancel'
+          submitText='Submit'
+          handleCancel={closeSiteEditModal}
+          handleFormSubmit={handleSiteDetailsSubmit}
+          initialValues={{ site: editSiteDetailsModal.data }}
+          render={editSiteDetailsModalRender}
+          size='modal-lg'
+          mutators={arrayMutators}
+        />
+        <ModalForm
+          show={showSiteUserModal}
+          title={`${isSiteUserEdit ? 'Edit' : 'Add'} User`}
+          cancelText='Cancel'
+          submitText='Submit'
+          handleCancel={() => setSiteUserModal(false)}
+          handleFormSubmit={isSiteUserEdit ? handleEditUserSubmit : handleAddSiteUserSubmit}
+          initialValues={siteUserForEdit.current}
+          render={siteUserFormRederer}
+          mutators={{ ...arrayMutators }}
+        />
       </div>
-      <div className='col-12'>
-        <DetailCard
-          buttonLabel='Add User'
-          header='Site Users'
-          isSearch={true}
-          onSearch={handleSearch}
-          searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
-          onButtonClick={handleAddSiteUserClick}
-        >
-          <CustomTable
-            rowData={summaryUsers.data || []}
-            loading={summaryUsers.loading}
-            columnsDef={[
-              {
-                id: 1,
-                name: 'name',
-                label: 'Name',
-                width: '125px',
-                cellFormatter: formatName
-              },
-              { id: 2, name: 'role_name', label: 'ROLE', width: '130px', cellFormatter: formatRole },
-              { id: 3, name: 'email', label: 'Email ID', width: '220px' },
-              {
-                id: 4,
-                name: 'phone_number',
-                label: 'Contact Number',
-                width: '140px',
-                cellFormatter: formatPhone
-              }
-            ]}
-            isEdit={true}
-            isDelete={true}
-            page={listParams.page}
-            rowsPerPage={listParams.rowsPerPage}
-            count={summaryUsers.total}
-            onRowEdit={handleEditSiteUserClick}
-            onDeleteClick={handleSiteUserDelete}
-            handlePageChange={handlePage}
-            confirmationTitle={APPCONSTANTS.SITE_USER_DELETE_CONFIRMATION}
-            deleteTitle={APPCONSTANTS.SITE_USER_DELETE_TITLE}
-          />
-        </DetailCard>
-      </div>
-      <ModalForm
-        show={editSiteDetailsModal.isOpen}
-        title='Edit Site'
-        cancelText='Cancel'
-        submitText='Submit'
-        handleCancel={closeSiteEditModal}
-        handleFormSubmit={handleSiteDetailsSubmit}
-        initialValues={{ site: editSiteDetailsModal.data }}
-        render={editSiteDetailsModalRender}
-        size='modal-lg'
-        mutators={arrayMutators}
-      />
-      <ModalForm
-        show={showSiteUserModal}
-        title={`${isSiteUserEdit ? 'Edit' : 'Add'} User`}
-        cancelText='Cancel'
-        submitText='Submit'
-        handleCancel={() => setSiteUserModal(false)}
-        handleFormSubmit={isSiteUserEdit ? handleEditUserSubmit : handleAddSiteUserSubmit}
-        initialValues={siteUserForEdit.current}
-        render={siteUserFormRederer}
-        mutators={{ ...arrayMutators }}
-      />
-    </div>
+    </>
   );
 };
 

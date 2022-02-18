@@ -11,6 +11,7 @@ import {
   getIsLoggedInSelector,
   getIsLoggingInSelector,
   getIsLoggingOutSelector,
+  initializingSelector,
   loadingSelector
 } from './store/user/selectors';
 import './App.scss';
@@ -21,6 +22,7 @@ const App = () => {
   const loggedIn = useSelector(getIsLoggedInSelector);
   const loggingOut = useSelector(getIsLoggingOutSelector);
   const loading = useSelector(loadingSelector);
+  const initializingApp = useSelector(initializingSelector);
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -37,7 +39,7 @@ const App = () => {
     <div className='app-container'>
       {loggedIn ? <Header /> : null}
       <div className={`app-body ${loggedIn ? 'logged-in' : ''}`}>
-        {loggingIn || loggingOut || loading ? <Loader /> : null}
+        {loggingIn || loggingOut || loading || initializingApp ? <Loader /> : null}
         <ErrorBoundary pathname={pathname}>
           <AppRoutes />
         </ErrorBoundary>

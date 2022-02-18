@@ -185,65 +185,67 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
   };
 
   return (
-    <div className={`${styles.accountContainer} row g-dot625`}>
+    <>
       {loading && <Loader />}
-      <div className='col-12'>
-        <DetailCard
-          header='Account Admin'
-          isSearch={true}
-          searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
-          onSearch={handleSearch}
-        >
-          <CustomTable
-            rowData={accountAdminList}
-            columnsDef={[
-              {
-                id: 1,
-                name: 'first_name',
-                label: 'Name',
-                width: '125px',
-                cellFormatter: formatName
-              },
-              { id: 2, name: 'email', label: 'Email ID', width: '220px' },
-              {
-                id: 3,
-                name: 'model_org_Name',
-                label: 'Account',
-                width: '110px'
-              },
-              {
-                id: 5,
-                name: 'phone_number',
-                label: 'Contact Number',
-                width: '140px',
-                cellFormatter: formatPhone
-              }
-            ]}
-            isEdit={true}
-            isDelete={true}
-            page={accountadminsCount > 10 ? page : 0}
-            rowsPerPage={rowsPerPage}
-            count={accountadminsCount}
-            onDeleteClick={handleAdminDeleteClick}
-            onRowEdit={openEditModal}
-            handlePageChange={handlePageChange}
-            confirmationTitle={APPCONSTANTS.ACCOUNT_ADMIN_DELETE_CONFIRMATION}
-            deleteTitle={APPCONSTANTS.ACCOUNT_ADMIN_DELETE_TITLE}
-          />
-        </DetailCard>
+      <div className={`${styles.accountContainer} row g-dot625`}>
+        <div className='col-12'>
+          <DetailCard
+            header='Account Admin'
+            isSearch={true}
+            searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
+            onSearch={handleSearch}
+          >
+            <CustomTable
+              rowData={accountAdminList}
+              columnsDef={[
+                {
+                  id: 1,
+                  name: 'first_name',
+                  label: 'Name',
+                  width: '125px',
+                  cellFormatter: formatName
+                },
+                { id: 2, name: 'email', label: 'Email ID', width: '220px' },
+                {
+                  id: 3,
+                  name: 'model_org_Name',
+                  label: 'Account',
+                  width: '110px'
+                },
+                {
+                  id: 5,
+                  name: 'phone_number',
+                  label: 'Contact Number',
+                  width: '140px',
+                  cellFormatter: formatPhone
+                }
+              ]}
+              isEdit={true}
+              isDelete={true}
+              page={accountadminsCount > 10 ? page : 0}
+              rowsPerPage={rowsPerPage}
+              count={accountadminsCount}
+              onDeleteClick={handleAdminDeleteClick}
+              onRowEdit={openEditModal}
+              handlePageChange={handlePageChange}
+              confirmationTitle={APPCONSTANTS.ACCOUNT_ADMIN_DELETE_CONFIRMATION}
+              deleteTitle={APPCONSTANTS.ACCOUNT_ADMIN_DELETE_TITLE}
+            />
+          </DetailCard>
+        </div>
+        <Modal
+          show={isOpenEditModal}
+          title='Edit Account Admin'
+          cancelText='Cancel'
+          submitText='Submit'
+          handleCancel={handleCancelClick}
+          handleFormSubmit={handleAdminSubmit}
+          initialValues={{ users: accountAdminToBeEdited.current }}
+          mutators={arrayMutators}
+          render={editModalRender}
+        />
       </div>
-      <Modal
-        show={isOpenEditModal}
-        title='Edit Account Admin'
-        cancelText='Cancel'
-        submitText='Submit'
-        handleCancel={handleCancelClick}
-        handleFormSubmit={handleAdminSubmit}
-        initialValues={{ users: accountAdminToBeEdited.current }}
-        mutators={arrayMutators}
-        render={editModalRender}
-      />
-    </div>
+    </>
   );
 };
 

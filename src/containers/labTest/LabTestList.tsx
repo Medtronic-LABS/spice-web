@@ -134,70 +134,72 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
   };
 
   return (
-    <div className={`row g-dot625`}>
+    <>
       {loading && <Loader />}
-      <div className='col-12'>
-        <DetailCard
-          buttonLabel='Add Lab Test'
-          header='Lab Test List'
-          isSearch={true}
-          onSearch={handleSearch}
-          onButtonClick={openAddLabTest}
+      <div className={`row g-dot625`}>
+        <div className='col-12'>
+          <DetailCard
+            buttonLabel='Add Lab Test'
+            header='Lab Test List'
+            isSearch={true}
+            onSearch={handleSearch}
+            onButtonClick={openAddLabTest}
+          >
+            <CustomTable
+              rowData={labTestList}
+              columnsDef={[
+                {
+                  id: 1,
+                  name: 'name',
+                  label: 'name',
+                  width: '140px'
+                },
+                {
+                  id: 2,
+                  name: 'unit',
+                  label: 'UNIT OF TEST VALUE',
+                  width: '125px'
+                },
+                {
+                  id: 3,
+                  name: 'gender',
+                  label: 'GENDER',
+                  width: '125px'
+                },
+                {
+                  id: 5,
+                  name: 'minimum_value',
+                  label: 'MIN - MAX VALUE',
+                  width: '110px',
+                  cellFormatter: (labtest: ILabTest) => `${labtest.minimum_value} - ${labtest.maximum_value}`
+                }
+              ]}
+              isEdit={true}
+              isDelete={true}
+              page={page}
+              rowsPerPage={rowsPerPage}
+              count={labTestCount}
+              onRowEdit={openEditModal}
+              onDeleteClick={handleLabTestDelete}
+              confirmationTitle={APPCONSTANTS.LABTEST_DELETE_CONFIRMATION}
+              deleteTitle={APPCONSTANTS.LABTEST_DELETE_TITLE}
+              handlePageChange={handlePage}
+            />
+          </DetailCard>
+        </div>
+        <Modal
+          show={isOpenEditModal}
+          title='Edit Lab Test'
+          cancelText='Cancel'
+          submitText='Submit'
+          handleCancel={handleCancelClick}
+          initialValues={{ labTest: labtestToBeEdited.current }}
+          handleFormSubmit={handleLabTestEditFormSubmit}
         >
-          <CustomTable
-            rowData={labTestList}
-            columnsDef={[
-              {
-                id: 1,
-                name: 'name',
-                label: 'name',
-                width: '140px'
-              },
-              {
-                id: 2,
-                name: 'unit',
-                label: 'UNIT OF TEST VALUE',
-                width: '125px'
-              },
-              {
-                id: 3,
-                name: 'gender',
-                label: 'GENDER',
-                width: '125px'
-              },
-              {
-                id: 5,
-                name: 'minimum_value',
-                label: 'MIN - MAX VALUE',
-                width: '110px',
-                cellFormatter: (labtest: ILabTest) => `${labtest.minimum_value} - ${labtest.maximum_value}`
-              }
-            ]}
-            isEdit={true}
-            isDelete={true}
-            page={page}
-            rowsPerPage={rowsPerPage}
-            count={labTestCount}
-            onRowEdit={openEditModal}
-            onDeleteClick={handleLabTestDelete}
-            confirmationTitle={APPCONSTANTS.LABTEST_DELETE_CONFIRMATION}
-            deleteTitle={APPCONSTANTS.LABTEST_DELETE_TITLE}
-            handlePageChange={handlePage}
-          />
-        </DetailCard>
+          <LabTestForm name='labTest' editLabTestForm={true} isEdit={true} />
+        </Modal>
       </div>
-      <Modal
-        show={isOpenEditModal}
-        title='Edit Lab Test'
-        cancelText='Cancel'
-        submitText='Submit'
-        handleCancel={handleCancelClick}
-        initialValues={{ labTest: labtestToBeEdited.current }}
-        handleFormSubmit={handleLabTestEditFormSubmit}
-      >
-        <LabTestForm name='labTest' editLabTestForm={true} isEdit={true} />
-      </Modal>
-    </div>
+    </>
   );
 };
 

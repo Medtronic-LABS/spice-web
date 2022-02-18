@@ -196,43 +196,45 @@ const OperatingUnitAdmin = (): React.ReactElement => {
   );
 
   return (
-    <div className='row g-dot625'>
+    <>
       {loading && <Loader />}
-      <div className='col-12'>
-        <DetailCard
-          header='Operating Unit Admin'
-          isSearch={true}
-          onSearch={handleSearch}
-          searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
-        >
-          <CustomTable
-            rowData={operatingUnitAdmins}
-            columnsDef={columnDefs}
-            isEdit={true}
-            isDelete={true}
-            page={page}
-            rowsPerPage={rowsPerPage}
-            count={listCount}
-            handlePageChange={handlePageChange}
-            onRowEdit={openEditModal}
-            onDeleteClick={handleAdminDeleteClick}
-            confirmationTitle={APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_CONFIRMATION}
-            deleteTitle={APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_TITLE}
+      <div className='row g-dot625'>
+        <div className='col-12'>
+          <DetailCard
+            header='Operating Unit Admin'
+            isSearch={true}
+            onSearch={handleSearch}
+            searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
+          >
+            <CustomTable
+              rowData={operatingUnitAdmins}
+              columnsDef={columnDefs}
+              isEdit={true}
+              isDelete={true}
+              page={page}
+              rowsPerPage={rowsPerPage}
+              count={listCount}
+              handlePageChange={handlePageChange}
+              onRowEdit={openEditModal}
+              onDeleteClick={handleAdminDeleteClick}
+              confirmationTitle={APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_CONFIRMATION}
+              deleteTitle={APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_TITLE}
+            />
+          </DetailCard>
+          <Modal
+            show={isOpenAdminModal}
+            title={'Edit Operating Unit Admin'}
+            cancelText='Cancel'
+            submitText='Submit'
+            handleCancel={() => setIsOpenAdminModal(false)}
+            handleFormSubmit={handleAdminSubmit}
+            mutators={arrayMutators}
+            initialValues={{ users: operatingUnitAdminToBeEdited.current }}
+            render={editModalRender}
           />
-        </DetailCard>
-        <Modal
-          show={isOpenAdminModal}
-          title={'Edit Operating Unit Admin'}
-          cancelText='Cancel'
-          submitText='Submit'
-          handleCancel={() => setIsOpenAdminModal(false)}
-          handleFormSubmit={handleAdminSubmit}
-          mutators={arrayMutators}
-          initialValues={{ users: operatingUnitAdminToBeEdited.current }}
-          render={editModalRender}
-        />
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 
