@@ -95,13 +95,7 @@ const SiteSummary = (): React.ReactElement => {
       { label: 'Address 1', value: summaryDetails?.address_1 },
       { label: 'Address 2', value: summaryDetails?.address_2 },
       { label: 'Culture', value: summaryDetails?.culture?.name },
-      {
-        label: 'Site Level',
-        value:
-          APPCONSTANTS.SITE_LEVEL_LABELS[
-            summaryDetails?.site_level.value as keyof typeof APPCONSTANTS.SITE_LEVEL_LABELS
-          ]
-      },
+      { label: 'Site Level', value: summaryDetails?.site_level?.label },
       { label: 'State', value: summaryDetails?.county?.name },
       { label: 'District', value: summaryDetails?.sub_county?.name },
       { label: 'City', value: summaryDetails?.city?.label },

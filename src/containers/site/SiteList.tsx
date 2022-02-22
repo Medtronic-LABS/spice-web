@@ -138,16 +138,13 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
     if (siteDetails) {
       const [typeObj] = APPCONSTANTS.SITE_TYPE.filter((data) => siteDetails.site_type === data.value);
       const [addressUseObj] = APPCONSTANTS.ADDRESS_USE.filter((data) => siteDetails.address_use === data.value);
-      const siteLabel =
-        APPCONSTANTS.SITE_LEVEL_LABELS[siteDetails.site_level.value as keyof typeof APPCONSTANTS.SITE_LEVEL_LABELS];
       setEditSiteDetailsModal({
         isOpen: true,
         data: {
           ...siteDetails,
           site_type: typeObj,
           address_use: addressUseObj,
-          address_type: siteDetails.address_type.split('|') as any,
-          site_level: { ...siteDetails.site_level, label: siteLabel }
+          address_type: siteDetails.address_type.split('|')
         } as unknown as ISiteFormValues
       });
     } else {
@@ -204,12 +201,9 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
     );
   };
 
-  const formatOperatingUnit = (site: ISiteList) => {
-    return site?.operating_unit?.name;
-  };
+  const formatOperatingUnit = (site: ISiteList) => site?.operating_unit?.name;
 
-  const formatSiteLevelLabel = (site: ISiteList) =>
-    site ? APPCONSTANTS.SITE_LEVEL_LABELS[site.site_level as keyof typeof APPCONSTANTS.SITE_LEVEL_LABELS] : '';
+  const formatSiteLevel = (site: ISiteList) => site?.site_level;
 
   const handleRowClick = (data: any) => {
     dispatch(setSiteSummary({ name: data.name }));
@@ -260,7 +254,7 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
                 name: 'site_level',
                 label: 'Level',
                 width: '140px',
-                cellFormatter: formatSiteLevelLabel
+                cellFormatter: formatSiteLevel
               }
             ]}
             isDelete={false}

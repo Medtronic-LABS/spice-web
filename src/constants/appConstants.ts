@@ -151,15 +151,10 @@ const APPCONSTANTS = {
     { value: 'PHARMACIST', label: 'Pharmacist' },
     { value: 'PROVIDER', label: 'Provider' }
   ],
-  SITE_LEVEL_LABELS: {
-    level_1: 'Level 1',
-    level_2: 'Level 2',
-    level_3: 'Level 3'
-  },
   SITE_LEVEL: [
-    { label: 'Level 1', value: 'level_1' },
-    { label: 'Level 2', value: 'level_2' },
-    { label: 'Level 3', value: 'level_3' }
+    { label: 'Level 1', value: 'Level 1' },
+    { label: 'Level 2', value: 'Level 2' },
+    { label: 'Level 3', value: 'Level 3' }
   ],
   SEARCH_BY_NAME_EMAIL: 'Search Name/Email',
   SEARCH_BY_NAME: 'Search Name',
