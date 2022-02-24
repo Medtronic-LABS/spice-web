@@ -35,6 +35,10 @@ interface IStateProps {
   countryId?: string;
 }
 
+interface ICreateOUState {
+  startProgress: boolean;
+}
+
 interface IDispatchProps {
   createOperatingUnit: (data: Omit<ICreateOperatingUnitRequest, 'type'>) => void;
 }
@@ -46,13 +50,20 @@ type Props = IStateProps &
 /**
  * Renders the form for Operating Unit creation
  */
-class CreateOperatingUnit extends React.Component<Props> {
+class CreateOperatingUnit extends React.Component<Props, ICreateOUState> {
+  public state: ICreateOUState = {
+    startProgress: false
+  };
   private formInstance?: FormApi<IOUFormValues>;
+
   public render() {
     const { loading } = this.props;
+    const { startProgress } = this.state;
     return (
       <>
-        {loading && <Loader />}
+        {(loading || startProgress) && (
+          <Loader isProgressVisible={startProgress} callBack={this.stopProgressIndicator} />
+        )}
         <Form
           onSubmit={this.onSubmit}
           mutators={{
@@ -161,12 +172,16 @@ class CreateOperatingUnit extends React.Component<Props> {
         tenant_id: (accountId ? tenantId : account?.tenant_id) as string
       },
       successCb: () => {
-        this.navigateBack();
-        toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OU_CREATION_SUCCESS);
+        this.setState({ startProgress: true });
       },
       failureCb: (e: Error) =>
         toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OU_CREATION_FAIL))
     });
+  };
+  private stopProgressIndicator = () => {
+    this.setState({ startProgress: false });
+    this.navigateBack();
+    toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OU_CREATION_SUCCESS);
   };
 }
 

@@ -1,5 +1,5 @@
 import { SagaIterator } from 'redux-saga';
-import { all, call, delay, put, takeLatest } from 'redux-saga/effects';
+import { all, call, put, takeLatest } from 'redux-saga/effects';
 
 import * as regionService from '../../services/regionAPI';
 import {
@@ -91,7 +91,6 @@ function* fetchRegionDetail(action: IFetchRegionDetailReq): SagaIterator {
 function* createRegion({ data, successCb, failureCb }: ICreateRegionRequest): SagaIterator {
   try {
     yield call(regionService.createRegion as any, data);
-    yield delay(Number(process.env.REACT_APP_ORG_SUCCESS_DELAY_TIME));
     successCb?.();
     yield put(createRegionSuccess());
   } catch (e) {

@@ -1,5 +1,5 @@
 import { SagaIterator } from 'redux-saga';
-import { all, call, delay, put, takeLatest, select } from 'redux-saga/effects';
+import { all, call, put, takeLatest, select } from 'redux-saga/effects';
 import { AppState } from '../rootReducer';
 
 import * as siteListService from '../../services/siteAPI';
@@ -177,7 +177,6 @@ function* fetchSiteCultureList(): SagaIterator {
 function* createSiteRequest({ data, successCb, failureCb }: ICreateSiteRequest): SagaIterator {
   try {
     yield call(siteListService.createSite as any, data);
-    yield delay(Number(process.env.REACT_APP_ORG_SUCCESS_DELAY_TIME));
     successCb?.();
     yield put(createSiteSuccess());
   } catch (e) {

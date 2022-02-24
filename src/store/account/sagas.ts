@@ -82,7 +82,6 @@ function* fetchAccounts({
 function* createAccount({ data, successCb, failureCb }: ICreateAccountRequest): SagaIterator {
   try {
     yield call(accountService.createAccount, data);
-    yield delay(Number(process.env.REACT_APP_ORG_SUCCESS_DELAY_TIME));
     successCb?.();
     yield put(accountActions.createAccountSuccess());
   } catch (e) {

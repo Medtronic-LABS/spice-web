@@ -1,5 +1,5 @@
 import { SagaIterator } from 'redux-saga';
-import { all, call, delay, put, takeLatest, select } from 'redux-saga/effects';
+import { all, call, put, takeLatest, select } from 'redux-saga/effects';
 
 import * as operatingUnitAPI from '../../services/operatingUnitAPI';
 import * as operatinUnitActions from './actions';
@@ -112,7 +112,6 @@ function* fetchOperatingUnitList({
 function* createOperatingUnit(action: ICreateOperatingUnitRequest) {
   try {
     yield call(operatingUnitAPI.createOperatingUnit, action.payload);
-    yield delay(Number(process.env.REACT_APP_ORG_SUCCESS_DELAY_TIME) || 0);
     action.successCb?.();
     yield put(operatinUnitActions.createOperatingUnitSuccess());
   } catch (e) {

@@ -43,18 +43,28 @@ interface IStateProps {
   loading: boolean;
 }
 
+interface ICreateRegionState {
+  startProgress: boolean;
+}
+
 type Props = IStateProps & IDispatchProps & IRouteProps;
 
 /**
  * Renders the form for region creation
  */
-class CreateRegion extends React.Component<Props> {
+class CreateRegion extends React.Component<Props, ICreateRegionState> {
+  public state: ICreateRegionState = {
+    startProgress: false
+  };
   private formInstance?: FormApi<IRegionFormValues>;
   public render() {
     const { loading } = this.props;
+    const { startProgress } = this.state;
     return (
       <>
-        {loading && <Loader />}
+        {(loading || startProgress) && (
+          <Loader isProgressVisible={startProgress} callBack={this.stopProgressIndicator} />
+        )}
         <Form
           onSubmit={this.onSubmit}
           mutators={{
@@ -140,12 +150,16 @@ class CreateRegion extends React.Component<Props> {
     this.props.createRegionRequest({
       data,
       successCb: () => {
-        this.props.history.push(PROTECTED_ROUTES.regionDashboard);
-        toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_CREATION_SUCCESS);
+        this.setState({ startProgress: true });
       },
       failureCb: (e) =>
         toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.REGION_CREATION_ERROR))
     });
+  };
+  private stopProgressIndicator = () => {
+    this.setState({ startProgress: false });
+    this.props.history.push(PROTECTED_ROUTES.regionDashboard);
+    toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_CREATION_SUCCESS);
   };
 }
 

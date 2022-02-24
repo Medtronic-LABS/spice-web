@@ -31,15 +31,31 @@
   .loaderPosition {
     position: relative;
     left: 50%;
+    .loaderPositionTime {
+      font-size: 13px;
+      font-weight: 600;
+      position: absolute;
+      color: $white;
+      display: block;
+      z-index: 1;
+    }
     .loader {
+      position: absolute;
       border: 6px solid $white;
       border-radius: 50%;
       border-top: 6px solid $loader-color;
       width: 30px;
       height: 30px;
-      -webkit-animation: spin 1.5s linear infinite;
+      text-align: center;
       /* Safari */
       animation: spin 1.5s linear infinite;
+      -webkit-animation: spin 1.5s linear infinite;
+      .loaderPositionView {
+        display: none;
+      }
+    }
+    .loaderBackground {
+      background-color: black;
     }
   }
   @-webkit-keyframes spin {
@@ -58,31 +74,20 @@
       transform: rotate(360deg);
     }
   }
-}
-
-.patient-loader {
-  z-index: 1300;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  top: 0;
-  left: 0;
-  opacity: 0.7;
-  background: $white;
-  .loader-position {
-    position: relative;
-    left: 50%;
-    .loader {
-      border: 6px solid $white;
-      border-radius: 50%;
-      border-top: 6px solid $loader-color;
-      width: 30px;
-      height: 30px;
-      -webkit-animation: spin 1.5s linear infinite;
-      /* Safari */
-      animation: spin 1.5s linear infinite;
+  @-webkit-keyframes no-spin {
+    0% {
+      -webkit-transform: rotate(360deg);
+    }
+    100% {
+      -webkit-transform: rotate(0deg);
+    }
+  }
+  @keyframes no-spin {
+    0% {
+      transform: rotate(360deg);
+    }
+    100% {
+      transform: rotate(0deg);
     }
   }
 }

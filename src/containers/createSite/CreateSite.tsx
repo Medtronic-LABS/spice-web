@@ -52,6 +52,7 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
   const history = useHistory();
   const dispatch = useDispatch();
 
+  const [startProgress, setStartProgress] = useState(false);
   const loading = useSelector(siteLoadingSelector);
   const countryId = useSelector(countryIdSelector);
   const role = useSelector(roleSelector);
@@ -105,8 +106,9 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
     }
   };
 
-  const onCreateSuccess = () => {
+  const stopProgressIndicator = () => {
     toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_CREATION_SUCCESS);
+    setStartProgress(false);
     onCancel();
   };
 
@@ -141,12 +143,12 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
           } as ISiteUserCreatePayload)
       )
     };
-    dispatch(createSiteRequest({ data, successCb: onCreateSuccess, failureCb: onCreateFailure }));
+    dispatch(createSiteRequest({ data, successCb: () => setStartProgress(true), failureCb: onCreateFailure }));
   };
 
   return (
     <>
-      {loading && <Loader />}
+      {(loading || startProgress) && <Loader isProgressVisible={startProgress} callBack={stopProgressIndicator} />}
       <Form
         onSubmit={onSubmit}
         mutators={{
