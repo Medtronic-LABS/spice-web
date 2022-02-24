@@ -14,8 +14,8 @@ import {
 function* addLabTest({ data, successCb, failureCb }: ICreateLabtestRequest): SagaIterator {
   try {
     yield call(labtestService.addLabTest, data);
-    successCb?.();
     yield put(labtestActions.createLabtestSuccess());
+    successCb?.();
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
@@ -42,8 +42,8 @@ function* fetchLabTest({ data, successCb, failureCb }: IFetchLabtestsRequest): S
 function* updateLabTest({ data, successCb, failureCb }: IUpdateLabtestRequest): SagaIterator {
   try {
     yield call(labtestService.updateLabTest, data);
-    successCb?.();
     yield put(labtestActions.updateLabtestSuccess());
+    successCb?.();
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
@@ -55,8 +55,8 @@ function* updateLabTest({ data, successCb, failureCb }: IUpdateLabtestRequest): 
 function* deleteLabtest({ data, successCb, failureCb }: IDeleteLabtestRequest): SagaIterator {
   try {
     yield call(labtestService.deleteLabtest, data);
-    successCb?.();
     yield put(labtestActions.deleteLabtestSuccess());
+    successCb?.();
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);

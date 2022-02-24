@@ -197,7 +197,7 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
           initialValues={{ labTest: labtestToBeEdited.current }}
           handleFormSubmit={handleLabTestEditFormSubmit}
         >
-          <LabTestForm name='labTest' editLabTestForm={true} isEdit={true} />
+          <LabTestForm name='labTest' isEdit={true} />
         </Modal>
       </div>
     </>

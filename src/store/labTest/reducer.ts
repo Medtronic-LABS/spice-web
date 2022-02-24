@@ -7,15 +7,13 @@ const initialState: ILabtestState = {
     {
       _id: '',
       name: '',
-      unit: '',
-      gender: '',
-      minimum_value: '',
-      maximum_value: '',
-      tenant_id: ''
+      is_active: true,
+      tenant_id: '',
+      country: ''
     }
   ],
   total: 0,
-  loading: true,
+  loading: false,
   error: null
 };
 

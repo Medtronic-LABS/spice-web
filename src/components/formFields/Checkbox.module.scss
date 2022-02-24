@@ -131,6 +131,7 @@
 
   & [disabled]:not([disabled='false']) + .switcher {
     background: var(--checkbox-un-selected-bar-color);
+    cursor: not-allowed;
 
     &:active:before {
       box-shadow: 0 0.063rem 0.125rem 0 rgba(0, 0, 0, 0.2);

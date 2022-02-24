@@ -28,3 +28,10 @@ export const deleteLabtest = (data: { tenant_id: string; _id: string }) =>
     url: '/labtest/remove',
     data
   });
+
+export const validateLabTest = (data: { name: string; tenant_id: string; country: string }) =>
+  axios({
+    method: 'POST',
+    url: 'labtest/validation',
+    data
+  });

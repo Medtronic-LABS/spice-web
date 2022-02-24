@@ -258,7 +258,7 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
     // checks if any existing field value changed and not saved
     const isChangesNotConfirmed = oldInternalFormState.some((value) => value?.isValueChanged);
     if (isChangesNotConfirmed) {
-      toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.MEDICATION_CHANGES_NOT_CONFIRMED);
+      toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.UNSAVED_CHANGES_MESSAGE);
       return;
     }
     if (!internalFormState?.[lastChildIndex]?.isValid) {

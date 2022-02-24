@@ -82,7 +82,7 @@ const APPCONSTANTS = {
   MEDICATION_CREATION_ERROR: 'Unable to create medication. Please try after sometime.',
   MEDICATION_FETCH_ERROR: 'Unable to load medications. Please try after sometime.',
   MEDICATION_REENTERED_ERROR: 'You have already entered this medication in the form.',
-  MEDICATION_CHANGES_NOT_CONFIRMED: 'Please save your edited changes before submitting.',
+  UNSAVED_CHANGES_MESSAGE: 'Please save your edited changes before submitting.',
   MEDICATION_EXISTS_ERROR: 'This medication is already available in the regional database.',
   OU_CREATION_SUCCESS: 'Operating Unit created successfully.',
   OU_CREATION_FAIL: 'Unable to create operating unit. Please try after sometime.',
@@ -283,7 +283,9 @@ const APPCONSTANTS = {
     'PROVIDER'
   ],
   ACTIVE: 'Active',
-  INACTIVE: 'Inactive'
+  INACTIVE: 'Inactive',
+  LABTEST_REENTERED_ERROR: 'You have already entered this lab test in the form.',
+  LABTEST_EXISTS_ERROR: 'This lab test is already available in the regional database.'
 };
 
 export const ROLE_LABELS = {
