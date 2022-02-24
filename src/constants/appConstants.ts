@@ -281,7 +281,9 @@ const APPCONSTANTS = {
     'NUTRITIONIST',
     'PHARMACIST',
     'PROVIDER'
-  ]
+  ],
+  ACTIVE: 'Active',
+  INACTIVE: 'Inactive'
 };
 
 export const ROLE_LABELS = {

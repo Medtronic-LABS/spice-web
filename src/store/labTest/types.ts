@@ -3,20 +3,15 @@ import * as ACTION_TYPES from './actionTypes';
 export interface ILabTest {
   _id: string;
   name: string;
-  unit: string;
-  gender: string;
-  minimum_value: string;
-  maximum_value: string;
+  is_active: boolean;
   tenant_id: string;
+  country: string;
+  updated_at?: string;
 }
 
 export interface ILabTestForm extends Omit<ILabTest, '_id'> {}
-export interface ILabTestFormValues extends Omit<ILabTest, '_id' | 'gender'> {
-  gender: { value: string; label: string };
-}
-export interface ILabTestEditFormValue extends Omit<ILabTest, 'gender'> {
-  gender: { value: string; label: string };
-}
+
+export interface ILabTestFormValues extends Omit<ILabTest, '_id'> {}
 export interface ILabtestState {
   lab_tests: ILabTest[];
   loading: boolean;

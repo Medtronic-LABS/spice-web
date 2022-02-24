@@ -12,8 +12,8 @@ import APPCONSTANTS from '../../constants/appConstants';
 import { fetchLabtestsRequest, updateLabtestRequest, deleteLabtestRequest } from '../../store/labTest/actions';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { labtestLoadingSelector, labtestsSelector, labtestCountSelector } from '../../store/labTest/selectors';
-import { ILabTest, ILabTestEditFormValue } from '../../store/labTest/types';
-import { genderDropdownMenuItems } from './LabTestForm';
+import { ILabTest } from '../../store/labTest/types';
+import { formatDate } from '../../utils/validation';
 
 interface IMatchParams {
   regionId: string;
@@ -21,7 +21,7 @@ interface IMatchParams {
 }
 
 export interface ILabTestsEditFormValues {
-  labTest: ILabTestEditFormValue;
+  labTest: ILabTest;
 }
 interface IMatchProps extends RouteComponentProps<IMatchParams> {}
 
@@ -37,7 +37,7 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
   const labTestList = useSelector(labtestsSelector);
   const labTestCount = useSelector(labtestCountSelector);
   const [searchTerm, setSearchTerm] = useState('');
-  const labtestToBeEdited = useRef<ILabTestEditFormValue>({} as ILabTestEditFormValue);
+  const labtestToBeEdited = useRef<ILabTest>({} as ILabTest);
   const [isOpenEditModal, setOpenEditModal] = useState(false);
 
   const fetchDetails = useCallback(
@@ -96,11 +96,8 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
   };
 
   const openEditModal = (editData: ILabTest) => {
-    const data: ILabTestEditFormValue = {
-      ...editData,
-      gender: genderDropdownMenuItems.find((gender) => {
-        return gender.value === editData.gender;
-      }) || { value: '', label: '' }
+    const data: ILabTest = {
+      ...editData
     };
     labtestToBeEdited.current = data;
     setOpenEditModal(true);
@@ -113,7 +110,6 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
   const handleLabTestEditFormSubmit = ({ labTest }: ILabTestsEditFormValues) => {
     const data = {
       ...labTest,
-      gender: labTest.gender.value,
       country: props.match.params.regionId
     };
     dispatch(
@@ -132,6 +128,16 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
       })
     );
   };
+
+  const formatUpdatedAt = (data: ILabTest) => {
+    if (data?.updated_at) {
+      return formatDate(data.updated_at, { month: 'short', format: 'YYYY-MM-DD' });
+    } else {
+      return '';
+    }
+  };
+
+  const formatStatus = (rowData: ILabTest) => (rowData.is_active ? APPCONSTANTS.ACTIVE : APPCONSTANTS.INACTIVE);
 
   return (
     <>
@@ -156,22 +162,17 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
                 },
                 {
                   id: 2,
-                  name: 'unit',
-                  label: 'UNIT OF TEST VALUE',
-                  width: '125px'
+                  name: 'status',
+                  label: 'STATUS',
+                  width: '125px',
+                  cellFormatter: formatStatus
                 },
                 {
                   id: 3,
-                  name: 'gender',
-                  label: 'GENDER',
-                  width: '125px'
-                },
-                {
-                  id: 5,
-                  name: 'minimum_value',
-                  label: 'MIN - MAX VALUE',
-                  width: '110px',
-                  cellFormatter: (labtest: ILabTest) => `${labtest.minimum_value} - ${labtest.maximum_value}`
+                  name: 'updated_at',
+                  label: 'UPDATED ON',
+                  width: '125px',
+                  cellFormatter: formatUpdatedAt
                 }
               ]}
               isEdit={true}
