@@ -270,7 +270,6 @@ const SiteSummary = (): React.ReactElement => {
 
   const handleEditUserSubmit = ({ users }: { users: IAddUserFormValues[] }) => {
     const userObj = formatSiteUserData(users[0]);
-    userObj.is_updated = true;
     const data: ISiteUserPayLoad = { _id: siteId, user: userObj, tenant_id: tenantId };
     dispatch(
       updateSiteUserRequest({
@@ -292,7 +291,6 @@ const SiteSummary = (): React.ReactElement => {
 
   const handleAddSiteUserSubmit = ({ users }: { users: IAddUserFormValues[] }) => {
     const userObj = formatSiteUserData(users[0]);
-    userObj.is_added = true;
     const data: ISiteUserPayLoad = { _id: siteId, user: userObj, tenant_id: tenantId };
     dispatch(
       createSiteUserRequest({
@@ -314,10 +312,7 @@ const SiteSummary = (): React.ReactElement => {
           tenant_id: tenantId,
           user: {
             _id: user._id ? user._id : '',
-            first_name: user.first_name,
-            last_name: user.last_name,
-            username: user.email,
-            is_removed: true
+            email: user.email
           }
         },
         successCb: () => {
@@ -345,7 +340,6 @@ const SiteSummary = (): React.ReactElement => {
       ...user,
       first_name: user.first_name.trim(),
       last_name: user.last_name.trim(),
-      username: user.email,
       timezone: user.timezone._id,
       role_name: user.role_name.value,
       country_code: user.country.country_code,

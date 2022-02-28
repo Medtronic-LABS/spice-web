@@ -204,13 +204,10 @@ export interface ISiteUser {
   _id?: string;
   first_name: string;
   last_name: string;
-  username?: string;
   email: string;
   gender: string;
   phone_number: string;
   timezone: string;
-  is_added?: boolean;
-  is_updated?: boolean;
   role_name?: string | ISelectOption;
   country?: string;
   country_code?: string;
@@ -440,7 +437,6 @@ export interface ISiteUserList {
   last_name: string;
   tenant_id: string;
   email: string;
-  username: string;
   gender: string;
   phone_number: string;
   model_org_Name: string;
@@ -481,7 +477,7 @@ export interface IFetchSiteUserListFailure {
 export interface IDeleteUserSuccessPayload {
   _id: string;
   tenant_id: string;
-  user: { _id: string; first_name: string; last_name: string; username: string; is_removed: boolean };
+  user: { _id: string; email: string };
 }
 
 export interface IDeleteSiteUserRequest {

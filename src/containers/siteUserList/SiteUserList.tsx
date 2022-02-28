@@ -95,10 +95,7 @@ const UserList = (props: IMatchProps): React.ReactElement => {
             tenant_id: data.tenant_id,
             user: {
               _id: data._id,
-              first_name: data.first_name,
-              last_name: data.last_name,
-              username: data.username,
-              is_removed: true
+              email: data.email
             }
           },
           successCb: () => {
@@ -160,7 +157,6 @@ const UserList = (props: IMatchProps): React.ReactElement => {
   const handleEditSubmit = useCallback(
     ({ users }: { users: IEditUserFormValues[] }) => {
       const userObj = formatSiteUserData(users[0]);
-      userObj.is_updated = true;
       const data: ISiteUserPayLoad = { _id: users[0].site_id, user: userObj, tenant_id: users[0].tenant_id } as any;
       data.user.country = countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
       dispatch(
@@ -186,11 +182,9 @@ const UserList = (props: IMatchProps): React.ReactElement => {
   const formatSiteUserData = (user: IEditUserFormValues): IUpdateUserDetail => {
     return {
       ...user,
-      username: user.email,
       timezone: user.timezone._id,
       role_name: user.role_name.value,
-      country_code: user.country.country_code,
-      is_updated: true
+      country_code: user.country.country_code
     };
   };
 
