@@ -77,6 +77,11 @@ const regionRoutes = [
     collapsible: true
   },
   {
+    label: 'Program',
+    route: PROTECTED_ROUTES.programByRegion,
+    collapsible: true
+  },
+  {
     label: 'User',
     route: PROTECTED_ROUTES.userByRegion,
     collapsible: true
@@ -103,22 +108,26 @@ const accountRoutes = [
   },
   { label: 'Site', route: PROTECTED_ROUTES.siteByAccount, collapsible: true },
   { label: 'Group', route: PROTECTED_ROUTES.groupByAccount, collapsible: true },
+  {
+    label: 'Program',
+    route: PROTECTED_ROUTES.programByAccount,
+    collapsible: true
+  },
   { label: 'User', route: PROTECTED_ROUTES.userByAccount, collapsible: true }
 ];
 
 const ouRoutes = [
-  {
-    label: 'Summary & Admin',
-    route: PROTECTED_ROUTES.OUSummary
-  },
+  { label: 'Summary & Admin', route: PROTECTED_ROUTES.OUSummary },
   { label: 'Site', route: PROTECTED_ROUTES.siteByOU },
   { label: 'Group', route: PROTECTED_ROUTES.groupByOU },
+  { label: 'Program', route: PROTECTED_ROUTES.programByOU },
   { label: 'User', route: PROTECTED_ROUTES.userByOU }
 ];
 
 const siteRoutes = [
   { label: 'Summary & Admin', route: PROTECTED_ROUTES.siteSummary },
-  { label: 'Group', route: PROTECTED_ROUTES.groupBySite }
+  { label: 'Group', route: PROTECTED_ROUTES.groupBySite },
+  { label: 'Program', route: PROTECTED_ROUTES.programBySite }
 ];
 
 const SideMenu = ({ className }: ISideMenuProps) => {

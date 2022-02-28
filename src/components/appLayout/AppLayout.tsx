@@ -34,6 +34,11 @@ const routesWithSideMenu = [
   { route: PROTECTED_ROUTES.groupByOU },
   { route: PROTECTED_ROUTES.groupBySite },
 
+  { route: PROTECTED_ROUTES.programByRegion },
+  { route: PROTECTED_ROUTES.programByAccount },
+  { route: PROTECTED_ROUTES.programByOU },
+  { route: PROTECTED_ROUTES.programBySite },
+
   { route: PROTECTED_ROUTES.userByRegion },
   { route: PROTECTED_ROUTES.userByAccount },
   { route: PROTECTED_ROUTES.userByOU },

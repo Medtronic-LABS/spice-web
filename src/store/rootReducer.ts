@@ -9,6 +9,7 @@ import medicationReducer from './medication/reducer';
 import superAdminReducer from './superAdmin/reducer';
 import labtestReducer from './labTest/reducer';
 import groupReducer from './group/reducer';
+import programReducer from './program/reducer';
 
 const appReducer = combineReducers({
   user: userReducer,
@@ -18,6 +19,7 @@ const appReducer = combineReducers({
   operatingUnit: operatingUnitReducer,
   site: siteReducer,
   group: groupReducer,
+  program: programReducer,
   superAdmin: superAdminReducer,
   labtest: labtestReducer
 });

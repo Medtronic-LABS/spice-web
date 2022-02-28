@@ -38,6 +38,7 @@ import MyProfile from './containers/myProfile/MyProfile';
 import DeactivatedRecords from './containers/deactivatedRecords/DeactivatedRecords';
 import GroupList from './containers/group/GroupList';
 import CreateGroup from './containers/createGroup/CreateGroup';
+import ProgramList from './containers/program/ProgramList';
 
 interface IRoute {
   path: string;
@@ -194,6 +195,30 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.groupBySite,
       exact: true,
       component: GroupList,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN, OPERATING_UNIT_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.programByRegion,
+      exact: true,
+      component: ProgramList,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.programByAccount,
+      exact: true,
+      component: ProgramList,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.programByOU,
+      exact: true,
+      component: ProgramList,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN, OPERATING_UNIT_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.programBySite,
+      exact: true,
+      component: ProgramList,
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN, OPERATING_UNIT_ADMIN]
     },
     {

@@ -43,6 +43,11 @@ export const PROTECTED_ROUTES = {
   createGroupByAccount: '/account/:accountId/:tenantId/group/create',
   createGroupBySite: '/site/:siteId/:tenantId/group/create',
 
+  programByRegion: '/region/:regionId/:tenantId/program',
+  programByAccount: '/account/:accountId/:tenantId/program',
+  programByOU: '/OU/:OUId/:tenantId/program',
+  programBySite: '/site/:siteId/:tenantId/program',
+
   userByRegion: '/region/:regionId/:tenantId/user',
   userByAccount: '/account/:accountId/:tenantId/user',
   userByOU: '/OU/:OUId/:tenantId/user',
