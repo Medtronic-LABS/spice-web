@@ -270,6 +270,7 @@ const APPCONSTANTS = {
   GROUP_DELETE_FAIL: 'Unable to delete the group. Please try after sometime.',
   GROUP_DELETE_TITLE: 'Delete Group',
   GROUP_DELETE_CONFIRMATION: 'Are you sure want to delete the group?',
+  PROGRAM_FETCH_ERROR: 'Unable to load programs. Please try after sometime.',
   EMAIL_ALREADY_EXISTS_ERR_MSG: 'Email ID already exists',
   // tslint:disable-next-line: quotemark
   EMAIL_DUPLICATION_ERR_MSG: "Multiple users can't have same",

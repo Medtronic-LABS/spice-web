@@ -1,16 +1,18 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useParams, useHistory } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
 
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import APPCONSTANTS from '../../constants/appConstants';
 import { formatDate } from '../../utils/validation';
 import Loader from '../../components/loader/Loader';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 
-import { programListSelector, programLoadingSelector } from '../../store/program/selectors';
+import { programListSelector, programListTotalSelector, programLoadingSelector } from '../../store/program/selectors';
 import { IProgramList } from '../../store/program/types';
 import { PROTECTED_ROUTES } from '../../constants/route';
-import { useParams, useHistory } from 'react-router-dom';
+import { clearProgramList, fetchProgramListRequest } from '../../store/program/actions';
 
 interface IMatchParams {
   regionId?: string;
@@ -29,20 +31,55 @@ const ProgramList = (props: IMatchParams): React.ReactElement => {
     searchTerm: ''
   });
 
+  const dispatch = useDispatch();
+  const programCount = useSelector(programListTotalSelector);
   const programs = useSelector(programListSelector);
   const loading = useSelector(programLoadingSelector);
+
+  /**
+   * To remove Program List cache in store
+   */
+  useEffect(() => {
+    return () => {
+      dispatch(clearProgramList());
+    };
+  }, [dispatch]);
 
   /**
    * to load Program List data.
    * @param program List
    */
   const fetchList = useCallback(() => {
-    // fetch list dispatch
-  }, []);
+    const query = {
+      country: regionId,
+      account: accountId,
+      operating_unit: OUId,
+      site: siteId
+    };
+    Object.keys(query).forEach((key) => {
+      if (!query[key as keyof typeof query]) {
+        delete query[key as keyof typeof query];
+      }
+    });
+    dispatch(
+      fetchProgramListRequest({
+        data: {
+          ...query,
+          skip: (listParams.page - 1) * listParams.rowsPerPage,
+          limit: listParams.rowsPerPage,
+          search: listParams.searchTerm
+        },
+        failureCb: (e) => requestFailure(e, APPCONSTANTS.PROGRAM_FETCH_ERROR)
+      })
+    );
+  }, [dispatch, accountId, OUId, regionId, siteId, listParams]);
 
   useEffect(() => {
     fetchList();
-  }, [fetchList]);
+  }, [dispatch, listParams, tenantId, fetchList]);
+
+  const requestFailure = (e: Error, errorMessage: string) =>
+    toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, errorMessage));
 
   const handlePage = (pageNo: number, rowsPerPage: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
     setListReqParams((prevstate) => {
@@ -122,6 +159,7 @@ const ProgramList = (props: IMatchParams): React.ReactElement => {
             ]}
             isDelete={false}
             isEdit={false}
+            count={programCount}
             page={listParams.page}
             rowsPerPage={listParams.rowsPerPage}
             handlePageChange={handlePage}
