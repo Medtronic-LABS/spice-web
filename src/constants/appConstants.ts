@@ -285,7 +285,9 @@ const APPCONSTANTS = {
   ACTIVE: 'Active',
   INACTIVE: 'Inactive',
   LABTEST_REENTERED_ERROR: 'You have already entered this lab test in the form.',
-  LABTEST_EXISTS_ERROR: 'This lab test is already available in the regional database.'
+  LABTEST_EXISTS_ERROR: 'This lab test is already available in the regional database.',
+  PROGRAM_CREATION_SUCCESS: 'Program created successfully.',
+  PROGRAM_CREATION_ERROR: 'Unable to create program. Please try after sometime.'
 };
 
 export const ROLE_LABELS = {

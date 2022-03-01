@@ -48,6 +48,11 @@ export const PROTECTED_ROUTES = {
   programByOU: '/OU/:OUId/:tenantId/program',
   programBySite: '/site/:siteId/:tenantId/program',
 
+  createProgramByRegion: '/region/:regionId/:tenantId/program/create',
+  createProgramByAccount: '/account/:accountId/:tenantId/program/create',
+  createProgramByOU: '/OU/:OUId/:tenantId/program/create',
+  createProgramBySite: '/site/:siteId/:tenantId/program/create',
+
   userByRegion: '/region/:regionId/:tenantId/user',
   userByAccount: '/account/:accountId/:tenantId/user',
   userByOU: '/OU/:OUId/:tenantId/user',

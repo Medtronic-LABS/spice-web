@@ -33,7 +33,8 @@ const OURoutes = [
   PROTECTED_ROUTES.groupByOU,
   PROTECTED_ROUTES.createSiteByOU,
   PROTECTED_ROUTES.createGroupByOU,
-  PROTECTED_ROUTES.programByOU
+  PROTECTED_ROUTES.programByOU,
+  PROTECTED_ROUTES.createProgramByOU
 ];
 
 const accountRoutes = [
@@ -46,7 +47,8 @@ const accountRoutes = [
   PROTECTED_ROUTES.createOUByAccount,
   PROTECTED_ROUTES.createSiteByAccount,
   PROTECTED_ROUTES.createGroupByAccount,
-  PROTECTED_ROUTES.programByAccount
+  PROTECTED_ROUTES.programByAccount,
+  PROTECTED_ROUTES.createProgramByAccount
 ];
 
 const regionRoutes = [
@@ -66,7 +68,8 @@ const regionRoutes = [
   PROTECTED_ROUTES.medicationByRegion,
   PROTECTED_ROUTES.labTestByRegion,
   PROTECTED_ROUTES.createGroupByRegion,
-  PROTECTED_ROUTES.programByRegion
+  PROTECTED_ROUTES.programByRegion,
+  PROTECTED_ROUTES.createProgramByRegion
 ];
 
 const siteRoutes = [
@@ -74,7 +77,8 @@ const siteRoutes = [
   PROTECTED_ROUTES.siteByRegion,
   PROTECTED_ROUTES.groupBySite,
   PROTECTED_ROUTES.createGroupBySite,
-  PROTECTED_ROUTES.programBySite
+  PROTECTED_ROUTES.programBySite,
+  PROTECTED_ROUTES.createProgramBySite
 ];
 
 const dashboardRoutes = [
@@ -102,7 +106,11 @@ const customBreadcrumbs = [
   { route: PROTECTED_ROUTES.profile, label: 'Settings' },
   { route: PROTECTED_ROUTES.superAdmin, label: 'Super Admin' },
   { route: PROTECTED_ROUTES.deactivatedRecords, label: 'Deactivated Records' },
-  { route: PROTECTED_ROUTES.legalTerms, label: 'Legal Terms' }
+  { route: PROTECTED_ROUTES.legalTerms, label: 'Legal Terms' },
+  { route: PROTECTED_ROUTES.createProgramByRegion, label: 'Create Program', appendParent: true },
+  { route: PROTECTED_ROUTES.createProgramByOU, label: 'Create Program', appendParent: true },
+  { route: PROTECTED_ROUTES.createProgramByAccount, label: 'Create Program', appendParent: true },
+  { route: PROTECTED_ROUTES.createProgramBySite, label: 'Create Program', appendParent: true }
 ];
 
 /**

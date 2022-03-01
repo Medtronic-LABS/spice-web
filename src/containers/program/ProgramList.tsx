@@ -9,6 +9,8 @@ import Loader from '../../components/loader/Loader';
 
 import { programListSelector, programLoadingSelector } from '../../store/program/selectors';
 import { IProgramList } from '../../store/program/types';
+import { PROTECTED_ROUTES } from '../../constants/route';
+import { useParams, useHistory } from 'react-router-dom';
 
 interface IMatchParams {
   regionId?: string;
@@ -19,6 +21,8 @@ interface IMatchParams {
 }
 
 const ProgramList = (props: IMatchParams): React.ReactElement => {
+  const { regionId, tenantId, accountId, OUId, siteId } = useParams<IMatchParams>();
+  const history = useHistory();
   const [listParams, setListReqParams] = useState({
     page: 1,
     rowsPerPage: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
@@ -63,7 +67,15 @@ const ProgramList = (props: IMatchParams): React.ReactElement => {
   };
 
   const openCreateProgram = () => {
-    // create program code
+    const url = ((regionId && PROTECTED_ROUTES.createProgramByRegion) ||
+      (accountId && PROTECTED_ROUTES.createProgramByAccount) ||
+      (OUId && PROTECTED_ROUTES.createProgramByOU) ||
+      (siteId && PROTECTED_ROUTES.createProgramBySite)) as string;
+    history.push(
+      url
+        .replace(':tenantId', tenantId)
+        .replace(/(:regionId)|(:accountId)|(:OUId)|(:siteId)/, (regionId || OUId || accountId || siteId) as string)
+    );
   };
 
   return (
