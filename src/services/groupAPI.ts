@@ -41,16 +41,6 @@ export const fetchAccount = (parms: any) =>
     }
   });
 
-export const fetchOperatingUnit = (parms: any) =>
-  axios({
-    method: 'POST',
-    url: '/operating-unit-list',
-    data: {
-      tenant_id: parms.tenantId,
-      is_paginated: false
-    }
-  });
-
 export const fetchLanguage = () =>
   axios({
     method: 'GET',

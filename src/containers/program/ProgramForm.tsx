@@ -5,7 +5,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 
 import TextInput from '../../components/formFields/TextInput';
-import { composeValidators, required, minLength, convertToCaptilize } from '../../utils/validation';
 import SelectInput from '../../components/formFields/SelectInput';
 import Checkbox from '../../components/formFields/Checkbox';
 
@@ -16,7 +15,12 @@ import {
   siteListDropdownLoadingSelector,
   siteListDropdownSelector
 } from '../../store/group/selectors';
+import {
+  operatingUnitDropdownSelector,
+  operatingUnitDropdownLoadingSelector
+} from '../../store/operatingUnit/selectors';
 import { clearDropdownValues, fetchAccountDropdownRequest, fetchSiteDropdownRequest } from '../../store/group/actions';
+import { clearOUDropdown, fetchOperatingUnitDropdownRequest } from '../../store/operatingUnit/actions';
 import { roleSelector } from '../../store/user/selectors';
 import { getOperatingUnitDetailSelector, operatingUnitLoadingSelector } from '../../store/operatingUnit/selectors';
 import { fetchOperatingUnitDetail } from '../../store/operatingUnit/actions';
@@ -24,13 +28,9 @@ import { accountSelector } from '../../store/account/selectors';
 import { fetchAccountDetailReq } from '../../store/account/actions';
 import { siteLoadingSelector, siteSelector } from '../../store/site/selectors';
 import { fetchSiteSummaryRequest } from '../../store/site/actions';
-import { IGroupDropdownList } from '../../store/group/types';
-interface IProgramFormValues {
-  name: string;
-  account: { name: string; _id: string };
-  operating_unit: { name: string; _id: string };
-  site: { name: string; _id: string };
-}
+import { IProgramFormValues } from '../../store/program/types';
+import { composeValidators, required, minLength, convertToCaptilize } from '../../utils/validation';
+
 interface IProgramFormProps {
   form: FormApi<{ program: IProgramFormValues }>;
   tenantId: string;
@@ -56,23 +56,29 @@ const ProgramForm = ({ form, tenantId, isEdit = false }: IProgramFormProps & IMa
   const isValueUpdated = useRef(false);
 
   const accountList = useSelector(accountDropdownSelector);
+  const operatingUnitList = useSelector(operatingUnitDropdownSelector);
   const siteList = useSelector(siteListDropdownSelector);
   const accountListLoading = useSelector(accountDropdownLoadingSelector);
+  const operatingUnitListLoading = useSelector(operatingUnitDropdownLoadingSelector);
   const siteListLoading = useSelector(siteListDropdownLoadingSelector);
 
   useEffect(() => {
     if (!(accountId || OUId || siteId) && !isEdit) {
       dispatch(fetchAccountDropdownRequest({ tenantId }));
     }
+    if (accountId && !OUId && !siteId && !isEdit) {
+      dispatch(fetchOperatingUnitDropdownRequest({ tenantId }));
+    }
     if (!accountId && OUId && !siteId && !isEdit) {
       dispatch(fetchSiteDropdownRequest({ tenantId }));
     }
     return () => {
       dispatch(clearDropdownValues());
+      dispatch(clearOUDropdown());
     };
   }, [dispatch, tenantId, accountId, OUId, siteId, isEdit]);
 
-  // Logic for ou, account and site autoselecting when the route is create programBySite
+  // Logic for ou, account and site autoselecting when the route is createProgramBySite
   // route is createProgramBySite, if isEdit = false and the route contains OUId param
   const role = useSelector(roleSelector);
   const { ROLES } = APPCONSTANTS;
@@ -92,15 +98,22 @@ const ProgramForm = ({ form, tenantId, isEdit = false }: IProgramFormProps & IMa
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /**
+   * It handles the automatic prepopulation of field values with site module while refresh
+   * the screen.
+   */
   useEffect(() => {
     if (!isEdit && siteId && !isValueUpdated.current) {
       const { values: formValues = {} } = form?.getState?.() || {};
       const siteFormValue = (formValues as any)?.program?.site;
-      if (form && !siteFormValue && site?._id === siteId) {
+      if (form && !siteFormValue && site?._id === siteId && site?.account?.name) {
         isValueUpdated.current = true;
-        form?.change('program.account' as any, site?.account);
-        form?.change('program.operating_unit' as any, site?.operating_unit);
-        form?.change('program.site' as any, site);
+        form.batch(() => {
+          form?.change('program.account' as any, site?.account);
+          form?.change('program.operating_unit' as any, site?.operating_unit);
+          form?.change('program.site' as any, site);
+        });
       }
     }
   });
@@ -120,14 +133,22 @@ const ProgramForm = ({ form, tenantId, isEdit = false }: IProgramFormProps & IMa
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /**
+   * It handles the prepopulation of fields while refresh. The field values are prepopulated
+   * when drilldown the modules. The same field values are sets while refresh with drilldown
+   * untill operating unit module.
+   */
   useEffect(() => {
     if (!isEdit && OUId && !isValueUpdated.current) {
       const { values: formValues = {} } = form?.getState?.() || {};
       const oUFormValue = (formValues as any)?.program?.operating_unit;
-      if (form && !oUFormValue && operatingUnit?._id !== '' && operatingUnit?._id === OUId) {
+      if (form && !oUFormValue && operatingUnit?._id && operatingUnit?._id === OUId && operatingUnit?.account?.name) {
         isValueUpdated.current = true;
-        form?.change('program.account' as any, operatingUnit.account);
-        form?.change('program.operating_unit' as any, operatingUnit);
+        form.batch(() => {
+          form?.change('program.account' as any, operatingUnit.account);
+          form?.change('program.operating_unit' as any, operatingUnit);
+        });
       }
     }
   });
@@ -153,14 +174,17 @@ const ProgramForm = ({ form, tenantId, isEdit = false }: IProgramFormProps & IMa
       const accountsFormValue = (formValues as any)?.program?.accounts;
       if (form && !accountsFormValue && account?._id === accountId) {
         isValueUpdated.current = true;
-        form?.change('program.account' as any, account);
+        form.batch(() => {
+          form?.change('program.account' as any, account);
+        });
       }
     }
   });
 
-  const loadOU = (value: IGroupDropdownList) => {
+  const loadOU = (value: { tenant_id: string }) => {
     try {
       if (value?.tenant_id && !(OUId || siteId)) {
+        dispatch(fetchOperatingUnitDropdownRequest({ tenantId: value.tenant_id }));
         form.change('program.operating_unit' as keyof { program: IProgramFormValues }, undefined);
         form.change('program.site' as keyof { program: IProgramFormValues }, undefined);
       }
@@ -171,7 +195,7 @@ const ProgramForm = ({ form, tenantId, isEdit = false }: IProgramFormProps & IMa
     }
   };
 
-  const loadSite = (value: IGroupDropdownList) => {
+  const loadSite = (value: { tenant_id: string }) => {
     try {
       if (value?.tenant_id && !siteId) {
         dispatch(fetchSiteDropdownRequest({ tenantId: value.tenant_id }));
@@ -239,8 +263,8 @@ const ProgramForm = ({ form, tenantId, isEdit = false }: IProgramFormProps & IMa
                 errorLabel='operating unit'
                 valueKey={isEdit ? '_id' : 'tenant_id'}
                 labelKey='name'
-                options={[]}
-                loadingOptions={operatingUnitLoading}
+                options={operatingUnitList}
+                loadingOptions={operatingUnitListLoading || operatingUnitLoading}
                 disabled={isEdit || Boolean(OUId) || Boolean(siteId)}
                 onChange={loadSite}
                 error={(meta.touched && meta.error) || undefined}

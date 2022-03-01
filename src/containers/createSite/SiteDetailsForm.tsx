@@ -21,11 +21,9 @@ import APPCONSTANTS from '../../constants/appConstants';
 
 import {
   siteAccountDropdownSelector,
-  siteOperatingUnitDropdownSelector,
   siteCountyDropdownSelector,
   siteCountyDropdownLoadingSelector,
   accountDropdownLoadingSelector,
-  operatingUnitDropdownLoadingSelector,
   cultureDropdownSelector,
   cultureDropdownLoadingSelector,
   subCountyDropdownSelector,
@@ -34,11 +32,15 @@ import {
 import {
   fetchSiteAccountDropdownRequest,
   fetchSiteCountyDropdownRequest,
-  fetchSiteOperatingUnitDropdownRequest,
   clearDropdownValues,
   fetchCultureDropdownRequest,
   fetchSubCountyDropdownRequest
 } from '../../store/site/actions';
+import {
+  operatingUnitDropdownSelector,
+  operatingUnitDropdownLoadingSelector
+} from '../../store/operatingUnit/selectors';
+import { fetchOperatingUnitDropdownRequest } from '../../store/operatingUnit/actions';
 import { ISiteDropdownList, ICreateSiteFormValues, ISiteCountyList } from '../../store/site/types';
 import { useParams } from 'react-router-dom';
 import { accountSelector } from '../../store/account/selectors';
@@ -72,7 +74,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
   const { accountId, OUId } = useParams<IMatchParams>();
 
   const accountList = useSelector(siteAccountDropdownSelector);
-  const operatingUnitList = useSelector(siteOperatingUnitDropdownSelector);
+  const operatingUnitList = useSelector(operatingUnitDropdownSelector);
   const stateList = useSelector(siteCountyDropdownSelector);
   const districtList = useSelector(subCountyDropdownSelector);
   const cultureList = useSelector(cultureDropdownSelector);
@@ -90,7 +92,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
     dispatch(fetchSiteCountyDropdownRequest());
     dispatch(fetchCultureDropdownRequest());
     if (accountId && !OUId) {
-      dispatch(fetchSiteOperatingUnitDropdownRequest({ tenantId }));
+      dispatch(fetchOperatingUnitDropdownRequest({ tenantId }));
     }
     return () => {
       dispatch(clearDropdownValues());
@@ -266,7 +268,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
             {(value: ISiteDropdownList) => {
               try {
                 if (value?.tenant_id) {
-                  dispatch(fetchSiteOperatingUnitDropdownRequest({ tenantId: value.tenant_id }));
+                  dispatch(fetchOperatingUnitDropdownRequest({ tenantId: value.tenant_id }));
                 }
                 form.change('site.operating_unit' as keyof ICreateSiteFormValues, undefined);
               } catch (e) {

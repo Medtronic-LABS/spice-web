@@ -12,10 +12,6 @@ import {
   IFetchCountyDropdownSuccess,
   IFetchCountyDropdownSuccessPayload,
   IFetchCountyDropdownFailure,
-  IFetchOperatingUnitDropdownRequest,
-  IFetchOperatingUnitDropdownSuccess,
-  IFetchOperatingUnitDropdownSuccessPayload,
-  IFetchOperatingUnitDropdownFailure,
   ICreateSiteRequest,
   ICreateSiteSuccess,
   ICreateSiteFailure,
@@ -61,7 +57,8 @@ import {
   IClearSiteSummary,
   IClearSiteList,
   IClearSiteUserList,
-  ISetSiteSummary
+  ISetSiteSummary,
+  ICultureDropdownFailure
 } from '../site/types';
 
 export const fetchSiteListRequest = ({
@@ -145,27 +142,6 @@ export const fetchSubCountyDropdownFailure = (error: Error): IFetchSubCountyDrop
   error
 });
 
-export const fetchSiteOperatingUnitDropdownRequest = ({
-  tenantId
-}: {
-  tenantId: string;
-}): IFetchOperatingUnitDropdownRequest => ({
-  type: SITE_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_REQUEST,
-  tenantId
-});
-
-export const fetchSiteOperatingUnitDropdownSuccess = (
-  payload: IFetchOperatingUnitDropdownSuccessPayload
-): IFetchOperatingUnitDropdownSuccess => ({
-  type: SITE_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_SUCCESS,
-  payload
-});
-
-export const fetchSiteOperatingUnitDropdownFailure = (error: Error): IFetchOperatingUnitDropdownFailure => ({
-  type: SITE_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_FAILURE,
-  error
-});
-
 export const fetchCultureDropdownRequest = (): IFetchCultureDropdownRequest => ({
   type: SITE_TYPES.FETCH_CULTURE_DROPDOWN_REQUEST
 });
@@ -177,8 +153,8 @@ export const fetchCultureDropdownSuccess = (
   payload
 });
 
-export const fetchCultureDropdownFailure = (error: Error): IFetchOperatingUnitDropdownFailure => ({
-  type: SITE_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_FAILURE,
+export const fetchCultureDropdownFailure = (error: Error): ICultureDropdownFailure => ({
+  type: SITE_TYPES.FETCH_CULTURE_DROPDOWN_FAILURE,
   error
 });
 

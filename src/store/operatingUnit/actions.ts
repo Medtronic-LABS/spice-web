@@ -37,7 +37,11 @@ import {
   IFetchOperaingUnitAdminsFailure,
   ISetOperatingUnitDetails,
   IClearOperatingUnitAdminList,
-  IClearOperatingUnitList
+  IClearOperatingUnitList,
+  IOperatingUnitDropdownRequest,
+  IOperatingUnitDropdownFailure,
+  IOperatingUnitDropdownSuccess,
+  IOperatingUnitDropdownSuccessPayload
 } from './types';
 import * as ACTION_TYPES from './actionTypes';
 
@@ -286,4 +290,29 @@ export const clearOperatingUnitList = (): IClearOperatingUnitList => ({
 
 export const clearOperatingUnitAdminList = (): IClearOperatingUnitAdminList => ({
   type: ACTION_TYPES.CLEAR_OPERATING_UNIT_ADMIN_LIST
+});
+
+export const fetchOperatingUnitDropdownRequest = ({
+  tenantId
+}: {
+  tenantId: string;
+}): IOperatingUnitDropdownRequest => ({
+  type: ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_REQUEST,
+  tenantId
+});
+
+export const fetchOperatingUnitDropdownSuccess = (
+  payload: IOperatingUnitDropdownSuccessPayload
+): IOperatingUnitDropdownSuccess => ({
+  type: ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_SUCCESS,
+  payload
+});
+
+export const fetchOperatingUnitDropdownFailure = (error: Error): IOperatingUnitDropdownFailure => ({
+  type: ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_FAIL,
+  error
+});
+
+export const clearOUDropdown = () => ({
+  type: ACTION_TYPES.CLEAR_DROPDOWN_VALUES
 });

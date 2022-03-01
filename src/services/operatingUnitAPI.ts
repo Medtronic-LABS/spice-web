@@ -101,3 +101,13 @@ export const fetchOperatingUnitAdmins = (data: IFetchOperatingUnitAdminsRequest[
     url: '/operating-unit/admin-users',
     data: { ...data, tenant_id: data.tenant_id, searchName: data.searchName }
   });
+
+export const fetchOperatingUnitForDropdown = (params: { tenantId: string }) =>
+  axios({
+    method: 'POST',
+    url: '/operating-unit-list',
+    data: {
+      tenant_id: params.tenantId,
+      is_paginated: false
+    }
+  });

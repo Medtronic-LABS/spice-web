@@ -4,7 +4,6 @@ import { constructUrl } from '../utils/constructURL';
 import {
   IFetchSiteListRequest,
   IFetchAcccountDropdownRequest,
-  IFetchOperatingUnitDropdownRequest,
   ISiteUserPayLoad,
   IFetchSiteUserListRequest,
   IDeleteUserSuccessPayload,
@@ -53,16 +52,6 @@ export const fetchSubCounty = (countyId: string) =>
         filters: `county=${countyId}&is_tenant_not_required=true`
       }
     })
-  });
-
-export const fetchSiteOperatingUnit = (parms: IFetchOperatingUnitDropdownRequest) =>
-  axios({
-    method: 'POST',
-    url: '/operating-unit-list',
-    data: {
-      tenant_id: parms.tenantId,
-      is_paginated: false
-    }
   });
 
 export const fetchSiteCulture = () =>

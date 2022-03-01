@@ -2,7 +2,6 @@ import { SagaIterator } from 'redux-saga';
 
 import * as groupService from '../../services/groupAPI';
 import { all, call, put, takeLatest } from 'redux-saga/effects';
-import { fetchSiteOperatingUnitDropdownFailure } from '../site/actions';
 import {
   createGroupFailure,
   createGroupSuccess,
@@ -12,7 +11,6 @@ import {
   fetchGroupDetailSuccess,
   fetchLanguageDropdownFailure,
   fetchLanguageDropdownSuccess,
-  fetchOperatingUnitDropdownSuccess,
   fetchSiteDropdownFailure,
   fetchSiteDropdownSuccess,
   deleteGroupFail,
@@ -27,7 +25,6 @@ import {
   FETCH_ACCOUNT_DROPDOWN_REQUEST,
   FETCH_GROUP_DETAIL_REQUEST,
   FETCH_LANGUAGE_DROPDOWN_REQUEST,
-  FETCH_OPERATING_UNIT_DROPDOWN_REQUEST,
   FETCH_SITE_DROPDOWN_REQUEST,
   DELETE_GROUP_REQUEST,
   FETCH_GROUP_LIST_REQUEST,
@@ -37,7 +34,6 @@ import {
   ICreateGroupRequest,
   IFetchAcccountDropdownRequest,
   IFetchGroupDetailRequest,
-  IFetchOperatingUnitDropdownRequest,
   IFetchSiteDropdownRequest,
   IDeleteGroupRequest,
   IFetchGroupListRequest,
@@ -72,23 +68,6 @@ function* fetchSiteAccountList({ tenantId }: IFetchAcccountDropdownRequest): Sag
   } catch (e) {
     if (e instanceof Error) {
       yield put(fetchAccountDropdownFailure(e));
-    }
-  }
-}
-
-/*
-  Worker Saga: Fired on FETCH_OPERATING_UNIT_DROPDOWN_REQUEST action
-*/
-function* fetchOperatingUnitList({ tenantId }: IFetchOperatingUnitDropdownRequest): SagaIterator {
-  try {
-    const {
-      data: { data: operatingUnitList, total, limit }
-    } = yield call(groupService.fetchOperatingUnit as any, { tenantId });
-    const payload = { operatingUnitList, total, limit };
-    yield put(fetchOperatingUnitDropdownSuccess(payload));
-  } catch (e) {
-    if (e instanceof Error) {
-      yield put(fetchSiteOperatingUnitDropdownFailure(e));
     }
   }
 }
@@ -190,7 +169,6 @@ function* updateGroupDetails({ data, successCb, failureCb }: IUpdateGroupDetailR
 function* groupSaga() {
   yield all([takeLatest(FETCH_GROUP_LIST_REQUEST, fetchGroupList)]);
   yield all([takeLatest(FETCH_ACCOUNT_DROPDOWN_REQUEST, fetchSiteAccountList)]);
-  yield all([takeLatest(FETCH_OPERATING_UNIT_DROPDOWN_REQUEST, fetchOperatingUnitList)]);
   yield all([takeLatest(FETCH_SITE_DROPDOWN_REQUEST, fetchSiteList)]);
   yield all([takeLatest(FETCH_LANGUAGE_DROPDOWN_REQUEST, fetchLanguageList)]);
   yield all([takeLatest(CREATE_GROUP_REQUEST, createGroup)]);

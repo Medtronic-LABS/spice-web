@@ -105,24 +105,8 @@ export interface IFetchAcccountDropdownFailure {
   error: Error;
 }
 
-export interface IFetchOperatingUnitDropdownSuccessPayload {
-  total: number;
-  operatingUnitList: ISiteDropdownList[];
-  limit: number | null;
-}
-
-export interface IFetchOperatingUnitDropdownRequest {
-  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_REQUEST;
-  tenantId: string;
-}
-
-export interface IFetchOperatingUnitDropdownSuccess {
-  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_SUCCESS;
-  payload: IFetchOperatingUnitDropdownSuccessPayload;
-}
-
-export interface IFetchOperatingUnitDropdownFailure {
-  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_FAILURE;
+export interface ICultureDropdownFailure {
+  type: typeof ACTION_TYPES.FETCH_CULTURE_DROPDOWN_FAILURE;
   error: Error;
 }
 
@@ -553,9 +537,7 @@ export type SiteActions =
   | IFetchAcccountDropdownRequest
   | IFetchAcccountDropdownSuccess
   | IFetchAcccountDropdownFailure
-  | IFetchOperatingUnitDropdownRequest
-  | IFetchOperatingUnitDropdownSuccess
-  | IFetchOperatingUnitDropdownFailure
+  | ICultureDropdownFailure
   | IFetchCountyDropdownRequest
   | IFetchCountyDropdownSuccess
   | IFetchCountyDropdownFailure

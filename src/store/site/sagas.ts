@@ -6,7 +6,6 @@ import * as siteListService from '../../services/siteAPI';
 import {
   IFetchSiteListRequest,
   IFetchAcccountDropdownRequest,
-  IFetchOperatingUnitDropdownRequest,
   ICreateSiteRequest,
   IFetchSiteSummaryRequest,
   IFetchSiteSummaryUsersRequest,
@@ -23,8 +22,6 @@ import {
   fetchSiteListFailure,
   fetchSiteAccountDropdownSuccess,
   fetchSiteAccountDropdownFailure,
-  fetchSiteOperatingUnitDropdownSuccess,
-  fetchSiteOperatingUnitDropdownFailure,
   fetchSiteCountyDropdownSuccess,
   fetchSiteCountyDropdownFailure,
   createSiteSuccess,
@@ -53,7 +50,6 @@ import {
 import {
   FETCH_SITE_LIST_REQUEST,
   FETCH_ACCOUNT_DROPDOWN_REQUEST,
-  FETCH_OPERATING_UNIT_DROPDOWN_REQUEST,
   FETCH_COUNTY_DROPDOWN_REQUEST,
   CREATE_SITE_REQUEST,
   FETCH_SITE_SUMMARY_REQUEST,
@@ -99,23 +95,6 @@ function* fetchSiteAccountList({ tenantId }: IFetchAcccountDropdownRequest): Sag
   } catch (e) {
     if (e instanceof Error) {
       yield put(fetchSiteAccountDropdownFailure(e));
-    }
-  }
-}
-
-/*
-  Worker Saga: Fired on FETCH_OPERATING_UNIT_DROPDOWN_REQUEST action
-*/
-function* fetchSiteOperatingUnitList({ tenantId }: IFetchOperatingUnitDropdownRequest): SagaIterator {
-  try {
-    const {
-      data: { data: operatingUnitList, total, limit }
-    } = yield call(siteListService.fetchSiteOperatingUnit as any, { tenantId });
-    const payload = { operatingUnitList, total, limit };
-    yield put(fetchSiteOperatingUnitDropdownSuccess(payload));
-  } catch (e) {
-    if (e instanceof Error) {
-      yield put(fetchSiteOperatingUnitDropdownFailure(e));
     }
   }
 }
@@ -345,7 +324,6 @@ function* fetchSiteDashboardList({
 function* siteSaga() {
   yield all([takeLatest(FETCH_SITE_LIST_REQUEST, fetchSiteList)]);
   yield all([takeLatest(FETCH_ACCOUNT_DROPDOWN_REQUEST, fetchSiteAccountList)]);
-  yield all([takeLatest(FETCH_OPERATING_UNIT_DROPDOWN_REQUEST, fetchSiteOperatingUnitList)]);
   yield all([takeLatest(FETCH_COUNTY_DROPDOWN_REQUEST, fetchSiteCountyList)]);
   yield all([takeLatest(FETCH_SUB_COUNTY_DROPDOWN_REQUEST, fetchSubCountyList)]);
   yield all([takeLatest(CREATE_SITE_REQUEST, createSiteRequest)]);

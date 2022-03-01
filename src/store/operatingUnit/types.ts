@@ -36,6 +36,8 @@ export interface IOperatingUnitState {
   loading: boolean;
   loadingMore: boolean;
   operatingUnitAdmins: IOperatingUnitAdmin[];
+  dropdownOUList: IOperatingUnitList[];
+  dropdownOUListLoading: boolean;
 }
 
 export interface IOperatingUnitAdmin {
@@ -312,6 +314,30 @@ export interface IClearOperatingUnitAdminList {
   type: typeof ACTION_TYPES.CLEAR_OPERATING_UNIT_ADMIN_LIST;
 }
 
+export interface IOperatingUnitDropdownRequest {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_REQUEST;
+  tenantId: string;
+}
+
+export interface IOperatingUnitDropdownSuccessPayload {
+  total: number;
+  operatingUnitList: IOperatingUnitList[];
+  limit: number | null;
+}
+export interface IOperatingUnitDropdownSuccess {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_SUCCESS;
+  payload: IOperatingUnitDropdownSuccessPayload;
+}
+
+export interface IOperatingUnitDropdownFailure {
+  type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_FAIL;
+  error: Error;
+}
+
+export interface IClearOUDropdown {
+  type: typeof ACTION_TYPES.CLEAR_DROPDOWN_VALUES;
+}
+
 export type OperatingUnitActions =
   | IFetchOUDashboardListRequest
   | IFetchOUDashboardListSuccess
@@ -347,4 +373,8 @@ export type OperatingUnitActions =
   | IClearOperatingUnitDetail
   | ISetOperatingUnitDetails
   | IClearOperatingUnitList
-  | IClearOperatingUnitAdminList;
+  | IClearOperatingUnitAdminList
+  | IOperatingUnitDropdownRequest
+  | IOperatingUnitDropdownSuccess
+  | IOperatingUnitDropdownFailure
+  | IClearOUDropdown;

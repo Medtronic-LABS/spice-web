@@ -12,6 +12,7 @@ const initialState: IProgramState = {
 const programReducer = (state: IProgramState = initialState, action: ProgramActions) => {
   switch (action.type) {
     case PROGRAM_ACTION_TYPES.FETCH_PROGRAM_LIST_REQUEST:
+    case PROGRAM_ACTION_TYPES.CREATE_PROGRAM_REQUEST:
       return {
         ...state,
         loading: true
@@ -23,7 +24,13 @@ const programReducer = (state: IProgramState = initialState, action: ProgramActi
         total: action.payload.total || 0,
         programList: action.payload.programs || []
       };
+    case PROGRAM_ACTION_TYPES.CREATE_PROGRAM_REQUEST_SUCCESS:
+      return {
+        ...state,
+        loading: false
+      };
     case PROGRAM_ACTION_TYPES.FETCH_PROGRAM_LIST_FAILURE:
+    case PROGRAM_ACTION_TYPES.CREATE_PROGRAM_REQUEST_FAIL:
       return {
         ...state,
         loading: false,

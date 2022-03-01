@@ -10,6 +10,8 @@ const getOperatingUnitLoadingMore = (state: AppState) => state.operatingUnit.loa
 const getOperatingUnitDetail = (state: AppState) => state.operatingUnit.operatingUnitDetail;
 const getOuAdmins = (state: AppState) => state.operatingUnit.admins;
 const getOperatingUnitAdminList = (state: AppState) => state.operatingUnit.operatingUnitAdmins;
+const getOperatingUnitForDropdown = (state: AppState) => state.operatingUnit.dropdownOUList;
+const getOperatingUnitDropdownLoading = (state: AppState) => state.operatingUnit.dropdownOUListLoading;
 
 export const operatingUnitDashboardListSelector = createSelector(
   getOperatingUnitDashboardList,
@@ -43,4 +45,12 @@ export const getOuAdminsSelector = createSelector(getOuAdmins, (ouAdmins) => ouA
 export const operatingUnitAdminListSelector = createSelector(
   getOperatingUnitAdminList,
   (operatingUnitAdminList) => operatingUnitAdminList
+);
+export const operatingUnitDropdownSelector = createSelector(
+  getOperatingUnitForDropdown,
+  (operatingUnitDropdown) => operatingUnitDropdown
+);
+export const operatingUnitDropdownLoadingSelector = createSelector(
+  getOperatingUnitDropdownLoading,
+  (operatingUnitDropdownLoading) => operatingUnitDropdownLoading
 );

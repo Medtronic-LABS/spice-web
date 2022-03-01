@@ -5,7 +5,11 @@ import {
   IFetchProgramListFailure,
   IFetchProgramListRequest,
   IFetchProgramListSuccess,
-  IFetchProgramListSuccessPayload
+  IFetchProgramListSuccessPayload,
+  ICreateProgramFail,
+  ICreateProgramRequest,
+  ICreateProgramSuccess,
+  ICreateProgramPayload
 } from './types';
 
 export const fetchProgramListRequest = ({
@@ -29,4 +33,20 @@ export const fetchProgramListFailure = (error: Error): IFetchProgramListFailure 
 
 export const clearProgramList = (): IClearProgramList => ({
   type: PROGRAM_TYPES.CLEAR_PROGRAM_LIST
+});
+
+export const createProgram = ({ data, successCb, failureCb }: ICreateProgramPayload): ICreateProgramRequest => ({
+  type: PROGRAM_TYPES.CREATE_PROGRAM_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const createProgramSuccess = (): ICreateProgramSuccess => ({
+  type: PROGRAM_TYPES.CREATE_PROGRAM_REQUEST_SUCCESS
+});
+
+export const createProgramFail = (error: Error): ICreateProgramFail => ({
+  type: PROGRAM_TYPES.CREATE_PROGRAM_REQUEST_FAIL,
+  error
 });

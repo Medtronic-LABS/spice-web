@@ -23,7 +23,9 @@ const initialState: IOperatingUnitState = {
   total: 0,
   loading: false,
   loadingMore: false,
-  operatingUnitAdmins: []
+  operatingUnitAdmins: [],
+  dropdownOUList: [],
+  dropdownOUListLoading: false
 };
 
 const operatingUnitReducer = (
@@ -155,6 +157,30 @@ const operatingUnitReducer = (
       return {
         ...state,
         operatingUnitDetail: { ...state.operatingUnitDetail, ...action.data }
+      };
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_REQUEST:
+      return {
+        ...state,
+        dropdownOUList: [],
+        dropdownOUListLoading: true
+      };
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_SUCCESS:
+      return {
+        ...state,
+        dropdownOUListLoading: false,
+        dropdownOUList: action.payload.operatingUnitList || []
+      };
+    case ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_FAIL:
+      return {
+        ...state,
+        dropdownOUListLoading: false,
+        error: action.error
+      };
+    case ACTION_TYPES.CLEAR_DROPDOWN_VALUES:
+      return {
+        ...state,
+        dropdownOUListLoading: false,
+        dropdownOUList: []
       };
     default:
       return state;

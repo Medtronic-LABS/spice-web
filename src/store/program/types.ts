@@ -21,6 +21,13 @@ export interface IFetchProgramListSuccessPayload {
   programs: IProgramList[];
   limit: number | null;
 }
+export interface IProgramFormValues {
+  name: string;
+  site: { name: string; _id: string };
+  operating_unit: { name: string; _id: string; tenant_id: string };
+  account: { name: string; _id: string };
+  status: boolean;
+}
 
 export interface IFetchProgramListRequest {
   type: typeof ACTION_TYPES.FETCH_PROGRAM_LIST_REQUEST;
@@ -51,9 +58,41 @@ export interface IFetchProgramListFailure {
 export interface IClearProgramList {
   type: typeof ACTION_TYPES.CLEAR_PROGRAM_LIST;
 }
+export interface ICreateProgramReqPayload {
+  name: string;
+  country: string;
+  account: string;
+  operating_unit: string;
+  site: string;
+  tenant_id: string;
+}
+
+export interface ICreateProgramPayload {
+  data: ICreateProgramReqPayload;
+  successCb: () => void;
+  failureCb: (e: Error) => void;
+}
+export interface ICreateProgramRequest {
+  type: typeof ACTION_TYPES.CREATE_PROGRAM_REQUEST;
+  data: ICreateProgramReqPayload;
+  successCb: () => void;
+  failureCb: (e: Error) => void;
+}
+
+export interface ICreateProgramSuccess {
+  type: typeof ACTION_TYPES.CREATE_PROGRAM_REQUEST_SUCCESS;
+}
+
+export interface ICreateProgramFail {
+  type: typeof ACTION_TYPES.CREATE_PROGRAM_REQUEST_FAIL;
+  error: Error;
+}
 
 export type ProgramActions =
   | IFetchProgramListRequest
   | IFetchProgramListSuccess
   | IFetchProgramListFailure
-  | IClearProgramList;
+  | IClearProgramList
+  | ICreateProgramRequest
+  | ICreateProgramSuccess
+  | ICreateProgramFail;

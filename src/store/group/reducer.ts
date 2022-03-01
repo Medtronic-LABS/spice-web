@@ -17,8 +17,6 @@ const initialState: IGroupState = {
   ],
   accountList: [],
   accountDropdownLoading: false,
-  operatingUnitList: [],
-  operatingUnitDropdownLoading: false,
   siteList: [],
   siteDropdownLoading: false,
   languageList: [],
@@ -55,12 +53,6 @@ const groupReducer = (state: IGroupState = initialState, action: GroupActions) =
         accountDropdownLoading: false,
         accountList: action.payload.accountList || []
       };
-    case GROUP_ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_SUCCESS:
-      return {
-        ...state,
-        operatingUnitDropdownLoading: false,
-        operatingUnitList: action.payload.operatingUnitList || []
-      };
     case GROUP_ACTION_TYPES.FETCH_SITE_DROPDOWN_SUCCESS:
       return {
         ...state,
@@ -92,12 +84,6 @@ const groupReducer = (state: IGroupState = initialState, action: GroupActions) =
         accountList: [],
         accountDropdownLoading: true
       };
-    case GROUP_ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_REQUEST:
-      return {
-        ...state,
-        operatingUnitList: [],
-        operatingUnitDropdownLoading: true
-      };
     case GROUP_ACTION_TYPES.FETCH_SITE_DROPDOWN_REQUEST:
       return {
         ...state,
@@ -114,12 +100,6 @@ const groupReducer = (state: IGroupState = initialState, action: GroupActions) =
       return {
         ...state,
         accountDropdownLoading: false,
-        error: action.error
-      };
-    case GROUP_ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_FAILURE:
-      return {
-        ...state,
-        operatingUnitDropdownLoading: false,
         error: action.error
       };
     case GROUP_ACTION_TYPES.FETCH_SITE_DROPDOWN_FAILURE:

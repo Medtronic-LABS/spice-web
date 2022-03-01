@@ -23,10 +23,6 @@ import {
   IFetchLanguageDropdownRequest,
   IFetchLanguageDropdownSuccess,
   IFetchLanguageDropdownSuccessPayload,
-  IFetchOperatingUnitDropdownFailure,
-  IFetchOperatingUnitDropdownRequest,
-  IFetchOperatingUnitDropdownSuccess,
-  IFetchOperatingUnitDropdownSuccessPayload,
   IFetchSiteDropdownFailure,
   IFetchSiteDropdownRequest,
   IFetchSiteDropdownSuccess,
@@ -71,27 +67,6 @@ export const fetchAccountDropdownSuccess = (
 
 export const fetchAccountDropdownFailure = (error: Error): IFetchAcccountDropdownFailure => ({
   type: GROUP_TYPES.FETCH_ACCOUNT_DROPDOWN_FAILURE,
-  error
-});
-
-export const fetchOperatingUnitDropdownRequest = ({
-  tenantId
-}: {
-  tenantId: string;
-}): IFetchOperatingUnitDropdownRequest => ({
-  type: GROUP_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_REQUEST,
-  tenantId
-});
-
-export const fetchOperatingUnitDropdownSuccess = (
-  payload: IFetchOperatingUnitDropdownSuccessPayload
-): IFetchOperatingUnitDropdownSuccess => ({
-  type: GROUP_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_SUCCESS,
-  payload
-});
-
-export const fetchOperatingUnitDropdownFailure = (error: Error): IFetchOperatingUnitDropdownFailure => ({
-  type: GROUP_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_FAILURE,
   error
 });
 

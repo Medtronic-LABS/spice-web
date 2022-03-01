@@ -15,18 +15,20 @@ import {
   accountDropdownSelector,
   languageDropdownLoadingSelector,
   languageDropdownSelector,
-  operatingUnitDropdownLoadingSelector,
-  operatingUnitDropdownSelector,
   siteListDropdownLoadingSelector,
   siteListDropdownSelector
 } from '../../store/group/selectors';
 import {
+  operatingUnitDropdownSelector,
+  operatingUnitDropdownLoadingSelector
+} from '../../store/operatingUnit/selectors';
+import {
   clearDropdownValues,
   fetchAccountDropdownRequest,
   fetchLanguageDropdownRequest,
-  fetchOperatingUnitDropdownRequest,
   fetchSiteDropdownRequest
 } from '../../store/group/actions';
+import { fetchOperatingUnitDropdownRequest } from '../../store/operatingUnit/actions';
 import { roleSelector } from '../../store/user/selectors';
 import { getOperatingUnitDetailSelector, operatingUnitLoadingSelector } from '../../store/operatingUnit/selectors';
 import { fetchOperatingUnitDetail } from '../../store/operatingUnit/actions';
@@ -109,7 +111,7 @@ const GroupDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps 
     if (!isEdit && siteId && !isValueUpdated.current) {
       const { values: formValues = {} } = form?.getState?.() || {};
       const siteFormValue = (formValues as any)?.group?.site;
-      if (form && !siteFormValue && site?._id === siteId) {
+      if (form && !siteFormValue && site?._id === siteId && site?.account?.name) {
         isValueUpdated.current = true;
         form?.change('group.account' as any, site?.account);
         form?.change('group.operating_unit' as any, site?.operating_unit);
@@ -137,7 +139,7 @@ const GroupDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps 
     if (!isEdit && OUId && !isValueUpdated.current) {
       const { values: formValues = {} } = form?.getState?.() || {};
       const oUFormValue = (formValues as any)?.group?.operating_unit;
-      if (form && !oUFormValue && operatingUnit?._id !== '' && operatingUnit?._id === OUId) {
+      if (form && !oUFormValue && operatingUnit?._id && operatingUnit?._id === OUId && operatingUnit?.account?.name) {
         isValueUpdated.current = true;
         form?.change('group.account' as any, operatingUnit.account);
         form?.change('group.operating_unit' as any, operatingUnit);
