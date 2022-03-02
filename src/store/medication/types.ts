@@ -4,6 +4,18 @@ export interface IList {
   _id: string;
   name: string;
 }
+
+export interface IDosageUnit {
+  core_type: string;
+  created_at: string;
+  created_by: string;
+  display_order: number;
+  is_deleted: boolean;
+  unit: string;
+  updated_at: string;
+  updated_by: string;
+  _id: string;
+}
 export interface IMedicationList {
   _id: string;
   medication: IList;
@@ -23,6 +35,8 @@ export interface IMedicationState {
   classifications: IList[];
   brands: IList[];
   dosageForms: IList[];
+  dosageUnits: IDosageUnit[];
+  dosageUnitsLoading: boolean;
   error: string | null | Error;
 }
 
@@ -65,7 +79,7 @@ export interface IFetchBrandsSuccessPayload {
   brands: IList[];
 }
 export interface IFetchClassificationsReq {
-  type: typeof ACTION_TYPES.FETCH_MEDICATION_CLASSIFICATIONS;
+  type: typeof ACTION_TYPES.FETCH_MEDICATION_CLASSIFICATIONS_REQUEST;
   countryId: string;
 }
 
@@ -117,11 +131,16 @@ export interface IFetchDosageFormFailure {
 }
 
 export interface IMedicationPayload {
-  medication: string;
+  medication_name: string;
   country: string;
   classification: string;
+  classification_name: string;
   brand: string;
+  brand_name: string;
   dosage_form: string;
+  dosage_name: string;
+  dosage_unit: string;
+  dosage_unit_value: string;
   tenant_id?: string;
   _id?: string;
 }
@@ -192,6 +211,25 @@ export interface IValidateMedication {
   failureCb?: (error: Error) => void;
 }
 
+export interface IFetchDosageUnitsRequest {
+  type: typeof ACTION_TYPES.FETCH_MEDICATION_DOSAGE_UNIT_REQUEST;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchDosageUnitsSuccessPayload {
+  dosageUnits: IDosageUnit[];
+}
+
+export interface IFetchDosageUnitsSuccess {
+  type: typeof ACTION_TYPES.FETCH_MEDICATION_DOSAGE_UNIT_SUCCESS;
+  payload: IFetchDosageUnitsSuccessPayload;
+}
+
+export interface IFetchDosageUnitsFailure {
+  type: typeof ACTION_TYPES.FETCH_MEDICATION_DOSAGE_UNIT_FAILURE;
+}
+
 export type MedicationActions =
   | IFetchMedicationListReq
   | IFetchMedicationListSuccess
@@ -215,4 +253,7 @@ export type MedicationActions =
   | IDeleteMedicationRequest
   | IDeleteMedicationSuccess
   | IDeleteMedicationFailure
-  | IValidateMedication;
+  | IValidateMedication
+  | IFetchDosageUnitsRequest
+  | IFetchDosageUnitsSuccess
+  | IFetchDosageUnitsFailure;

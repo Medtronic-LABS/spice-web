@@ -21,7 +21,11 @@ import {
   IDeleteMedicationSuccess,
   IDeleteMedicationFailure,
   IValidateMedication,
-  IFetchBrandReq
+  IFetchBrandReq,
+  IFetchDosageUnitsRequest,
+  IFetchDosageUnitsSuccess,
+  IFetchDosageUnitsFailure,
+  IFetchDosageUnitsSuccessPayload
 } from './types';
 
 export const fetchMedicationListReq = ({
@@ -58,7 +62,7 @@ export const fetchMedicationlistFail = (error: Error): IFetchMedicationListFailu
 });
 
 export const fetchClassifications = ({ countryId }: { countryId: string }) => ({
-  type: MEDICATION_TYPES.FETCH_MEDICATION_CLASSIFICATIONS,
+  type: MEDICATION_TYPES.FETCH_MEDICATION_CLASSIFICATIONS_REQUEST,
   countryId
 });
 
@@ -185,4 +189,22 @@ export const validateMedication = ({
   data,
   successCb,
   failureCb
+});
+
+export const fetchDosageUnits = ({
+  successCb,
+  failureCb
+}: Omit<IFetchDosageUnitsRequest, 'type'>): IFetchDosageUnitsRequest => ({
+  type: MEDICATION_TYPES.FETCH_MEDICATION_DOSAGE_UNIT_REQUEST,
+  successCb,
+  failureCb
+});
+
+export const fetchDosageUnitsSuccess = (payload: IFetchDosageUnitsSuccessPayload): IFetchDosageUnitsSuccess => ({
+  type: MEDICATION_TYPES.FETCH_MEDICATION_DOSAGE_UNIT_SUCCESS,
+  payload
+});
+
+export const fetchDosageUnitsFailure = (): IFetchDosageUnitsFailure => ({
+  type: MEDICATION_TYPES.FETCH_MEDICATION_DOSAGE_UNIT_FAILURE
 });

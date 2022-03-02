@@ -91,9 +91,14 @@ const MedicationList = (): React.ReactElement => {
     const postData = {
       country: data?.country._id,
       classification: data?.classification.classification._id,
+      classification_name: data?.classification.classification.name,
       brand: data?.brand.brand._id,
+      brand_name: data?.brand.brand.name,
       dosage_form: data?.dosage_form._id,
-      medication: data?.name,
+      dosage_name: data?.dosage_form.name,
+      dosage_unit: data?.dosage_unit.name,
+      dosage_unit_value: data?.dosage_unit._id,
+      medication_name: data?.name,
       _id: data?._id,
       tenant_id: tenantId
     };

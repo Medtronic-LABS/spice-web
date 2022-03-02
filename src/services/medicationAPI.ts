@@ -60,6 +60,15 @@ export const getMedicationDosageForm = () =>
     })
   });
 
+export const getMedicationDosageUnits = () =>
+  axios({
+    method: 'GET',
+    url: constructUrl({
+      resource: '/forms/dosageunit',
+      query: { limit: 'all', sortField: 'name', sortOrder: 1, filters: `paginate=false` }
+    })
+  });
+
 export const createMedication = (data: IMedicationPayload) =>
   axios({
     method: 'POST',

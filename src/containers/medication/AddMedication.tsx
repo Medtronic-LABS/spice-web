@@ -190,9 +190,14 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
       const postData = {
         country: currentRecord?.country._id,
         classification: currentRecord?.classification.classification._id,
+        classification_name: currentRecord?.classification.classification.name,
         brand: currentRecord?.brand.brand._id,
+        brand_name: currentRecord?.brand.brand.name,
+        medication_name: currentRecord?.name,
         dosage_form: currentRecord?.dosage_form._id,
-        medication: currentRecord?.name
+        dosage_name: currentRecord?.dosage_form.name,
+        dosage_unit: currentRecord?.dosage_unit._id,
+        dosage_unit_value: currentRecord?.dosage_unit.unit
       };
       this.props.validateMedication({
         data: postData,
@@ -282,9 +287,14 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
     const data = medication.map((medicationData: IMedicationDataFormValues) => ({
       country: regionId,
       classification: medicationData.classification.classification._id,
+      classification_name: medicationData.classification.classification.name,
       brand: medicationData.brand.brand._id,
-      medication: medicationData.name,
+      brand_name: medicationData.brand.brand.name,
+      medication_name: medicationData.name,
       dosage_form: medicationData.dosage_form._id,
+      dosage_name: medicationData.dosage_form.name,
+      dosage_unit: medicationData.dosage_unit._id,
+      dosage_unit_value: medicationData.dosage_unit.unit,
       tenant_id: tenantId
     }));
 
