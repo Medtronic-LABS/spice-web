@@ -2,20 +2,20 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
+import ProgramForm from './ProgramForm';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import APPCONSTANTS from '../../constants/appConstants';
 import { formatDate } from '../../utils/validation';
 import Loader from '../../components/loader/Loader';
-
+import ModalForm from '../../components/modal/ModalForm';
+import { PROTECTED_ROUTES } from '../../constants/route';
 import { programListSelector, programListTotalSelector, programLoadingSelector } from '../../store/program/selectors';
 import { IProgramDetails, IProgramList } from '../../store/program/types';
-import { PROTECTED_ROUTES } from '../../constants/route';
-import ModalForm from '../../components/modal/ModalForm';
-import ProgramForm from './ProgramForm';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import {
   clearProgramList,
+  deleteProgramRequest,
   fetchProgramDetailsRequest,
   fetchProgramListRequest,
   updateProgram
@@ -182,6 +182,33 @@ const ProgramList = (props: IMatchParams): React.ReactElement => {
 
   const editProgramModalRender = (form: any) => <ProgramForm tenantId={tenantId} form={form} isEdit={true} />;
 
+  /**
+   * To delete program
+   */
+  const handleProgramDelete = useCallback(
+    ({ data: { _id, tenant_id }, pageNo }: { data: IProgramList; index: number; pageNo: number }) => {
+      dispatch(
+        deleteProgramRequest({
+          id: _id,
+          tenantId: tenant_id,
+          successCb: () => {
+            toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PROGRAM_DELETE_SUCCESS);
+            setListReqParams((prevstate) => {
+              const newObj = {
+                ...prevstate,
+                page: pageNo
+              };
+              return newObj;
+            });
+          },
+          failureCb: (e) =>
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.PROGRAM_DELETE_ERROR))
+        })
+      );
+    },
+    [dispatch]
+  );
+
   return (
     <>
       {loading && <Loader />}
@@ -224,13 +251,16 @@ const ProgramList = (props: IMatchParams): React.ReactElement => {
                 cellFormatter: (data: IProgramList) => (data?.is_active ? 'Active' : 'In-Active')
               }
             ]}
-            isDelete={false}
             isEdit={true}
+            isDelete={true}
             count={programCount}
             onRowEdit={openEditDialogue}
             page={listParams.page}
             rowsPerPage={listParams.rowsPerPage}
             handlePageChange={handlePage}
+            onDeleteClick={handleProgramDelete}
+            confirmationTitle={APPCONSTANTS.PROGRAM_DELETE_CONFIRMATION}
+            deleteTitle={APPCONSTANTS.PROGRAM_DELETE_TITLE}
           />
         </DetailCard>
       </div>

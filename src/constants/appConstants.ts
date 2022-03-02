@@ -271,8 +271,7 @@ const APPCONSTANTS = {
   GROUP_DELETE_TITLE: 'Delete Group',
   GROUP_DELETE_CONFIRMATION: 'Are you sure want to delete the group?',
   EMAIL_ALREADY_EXISTS_ERR_MSG: 'Email ID already exists',
-  // tslint:disable-next-line: quotemark
-  EMAIL_DUPLICATION_ERR_MSG: "Multiple users can't have same",
+  EMAIL_DUPLICATION_ERR_MSG: `Multiple users can't have same`,
   SITE_ROLE_NAMES: [
     'HEALTH_COACH',
     'HEALTH_SCREENER',
@@ -289,9 +288,13 @@ const APPCONSTANTS = {
   PROGRAM_CREATION_SUCCESS: 'Program created successfully.',
   PROGRAM_CREATION_ERROR: 'Unable to create program. Please try after sometime.',
   PROGRAM_DETAILS_ERROR: 'Unable to fetch program details. Please try after sometime.',
-  PROGRAM_FETCH_ERROR: 'Unable to load programs. Please try after sometime.',
   PROGRAM_UPDATE_SUCCESS: 'Program updated successfully.',
-  PROGRAM_UPDATE_ERROR: 'Unable to update program. Please try after sometime.'
+  PROGRAM_UPDATE_ERROR: 'Unable to update program. Please try after sometime.',
+  PROGRAM_DELETE_TITLE: 'Delete Program',
+  PROGRAM_DELETE_CONFIRMATION: 'Are you sure want to delete the program?',
+  PROGRAM_FETCH_ERROR: 'Unable to load programs. Please try after sometime.',
+  PROGRAM_DELETE_SUCCESS: 'Program deleted successfully.',
+  PROGRAM_DELETE_ERROR: 'Unable to delete the program. Please try after sometime.'
 };
 
 export const ROLE_LABELS = {

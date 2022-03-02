@@ -1,28 +1,21 @@
 import { SagaIterator } from 'redux-saga';
-import { all, call, takeLatest, put } from 'redux-saga/effects';
+import { all, call, put, takeLatest } from 'redux-saga/effects';
 import * as programService from '../../services/programAPI';
 import {
   CREATE_PROGRAM_REQUEST,
   FETCH_PROGRAM_DETAILS_REQUEST,
   FETCH_PROGRAM_LIST_REQUEST,
-  UPDATE_PROGRAM_REQUEST
+  UPDATE_PROGRAM_REQUEST,
+  DELETE_PROGRAM_REQUEST
 } from './actionTypes';
 import {
   ICreateProgramRequest,
   IFetchProgramDetailsRequest,
   IFetchProgramListRequest,
-  IUpdateProgramRequest
+  IUpdateProgramRequest,
+  IDeleteProgramRequest
 } from './types';
-import {
-  fetchProgramListFailure,
-  fetchProgramListSuccess,
-  createProgramFail,
-  createProgramSuccess,
-  fetchProgramDetailsFailure,
-  fetchProgramDetailsSuccess,
-  updateProgramFail,
-  updateProgramSuccess
-} from './actions';
+import * as programActions from './actions';
 
 function* fetchProgramList({ data, failureCb }: IFetchProgramListRequest): SagaIterator {
   try {
@@ -30,24 +23,37 @@ function* fetchProgramList({ data, failureCb }: IFetchProgramListRequest): SagaI
       data: { data: programs, total, limit }
     } = yield call(programService.fetchProgramList as any, data);
     const payload = { programs, total, limit };
-    yield put(fetchProgramListSuccess(payload));
+    yield put(programActions.fetchProgramListSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
-      yield put(fetchProgramListFailure(e));
+      yield put(programActions.fetchProgramListFailure(e));
     }
+  }
+}
+
+function* deleteProgram({ id, tenantId, successCb, failureCb }: IDeleteProgramRequest): SagaIterator {
+  try {
+    yield call(programService.deletProgram as any, id, tenantId);
+    successCb?.();
+    yield put(programActions.deleteProgramSuccess());
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+    }
+    yield put(programActions.deleteProgramFailure());
   }
 }
 
 function* createProgram({ data, successCb, failureCb }: ICreateProgramRequest): SagaIterator {
   try {
     yield call(programService.saveProgram as any, data);
-    yield put(createProgramSuccess());
+    yield put(programActions.createProgramSuccess());
     successCb?.();
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
-      yield put(createProgramFail(e));
+      yield put(programActions.createProgramFail(e));
     }
   }
 }
@@ -67,12 +73,12 @@ function* fetchProgramDetailsRequest({
       _id: id
     });
     successCb?.(programDetails);
-    yield put(fetchProgramDetailsSuccess(programDetails));
+    yield put(programActions.fetchProgramDetailsSuccess(programDetails));
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
-      yield put(fetchProgramDetailsFailure());
     }
+    yield put(programActions.fetchProgramDetailsFailure());
   }
 }
 
@@ -83,12 +89,12 @@ function* updateProgramDetailsRequest({ data, successCb, failureCb }: IUpdatePro
   try {
     yield call(programService.updateProgramDetails as any, data);
     successCb?.();
-    yield put(updateProgramSuccess());
+    yield put(programActions.updateProgramSuccess());
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
-      yield put(updateProgramFail());
     }
+    yield put(programActions.updateProgramFail());
   }
 }
 
@@ -97,6 +103,7 @@ function* programSaga() {
   yield all([takeLatest(CREATE_PROGRAM_REQUEST, createProgram)]);
   yield all([takeLatest(FETCH_PROGRAM_DETAILS_REQUEST, fetchProgramDetailsRequest)]);
   yield all([takeLatest(UPDATE_PROGRAM_REQUEST, updateProgramDetailsRequest)]);
+  yield all([takeLatest(DELETE_PROGRAM_REQUEST, deleteProgram)]);
 }
 
 export default programSaga;

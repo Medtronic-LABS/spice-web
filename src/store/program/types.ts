@@ -132,6 +132,22 @@ export interface IUpdateProgramFail {
   type: typeof ACTION_TYPES.UPDATE_PROGRAM_FAILURE;
 }
 
+export interface IDeleteProgramRequest {
+  type: typeof ACTION_TYPES.DELETE_PROGRAM_REQUEST;
+  id: string;
+  tenantId: string;
+  successCb?: () => void;
+  failureCb?: (e: Error) => void;
+}
+
+export interface IDeleteProgramSuccess {
+  type: typeof ACTION_TYPES.DELETE_PROGRAM_SUCCESS;
+}
+
+export interface IDeleteProgramFailure {
+  type: typeof ACTION_TYPES.DELETE_PROGRAM_FAILURE;
+}
+
 export type ProgramActions =
   | IFetchProgramListRequest
   | IFetchProgramListSuccess
@@ -145,4 +161,7 @@ export type ProgramActions =
   | IFetchProgramDetailsFailure
   | IUpdateProgramRequest
   | IUpdateProgramSuccess
-  | IUpdateProgramFail;
+  | IUpdateProgramFail
+  | IDeleteProgramRequest
+  | IDeleteProgramSuccess
+  | IDeleteProgramFailure;

@@ -25,6 +25,7 @@ const programReducer = (state: IProgramState = initialState, action: ProgramActi
     case PROGRAM_ACTION_TYPES.CREATE_PROGRAM_REQUEST:
     case PROGRAM_ACTION_TYPES.FETCH_PROGRAM_DETAILS_REQUEST:
     case PROGRAM_ACTION_TYPES.UPDATE_PROGRAM_REQUEST:
+    case PROGRAM_ACTION_TYPES.DELETE_PROGRAM_REQUEST:
       return {
         ...state,
         loading: true
@@ -53,6 +54,8 @@ const programReducer = (state: IProgramState = initialState, action: ProgramActi
     case PROGRAM_ACTION_TYPES.UPDATE_PROGRAM_SUCCESS:
     case PROGRAM_ACTION_TYPES.FETCH_PROGRAM_DETAILS_FAILURE:
     case PROGRAM_ACTION_TYPES.UPDATE_PROGRAM_FAILURE:
+    case PROGRAM_ACTION_TYPES.DELETE_PROGRAM_SUCCESS:
+    case PROGRAM_ACTION_TYPES.DELETE_PROGRAM_FAILURE:
       return {
         ...state,
         loading: false

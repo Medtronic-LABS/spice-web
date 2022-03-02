@@ -35,3 +35,10 @@ export const updateProgramDetails = (data: IUpdateProgramDetails) =>
     url: '/program/update',
     data
   });
+
+export const deletProgram = (id: string, tenantId: string) =>
+  axios({
+    method: 'POST',
+    url: '/program/remove',
+    data: { _id: id, tenant_id: tenantId }
+  });

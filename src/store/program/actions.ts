@@ -16,7 +16,10 @@ import {
   IProgramDetails,
   IUpdateProgramFail,
   IUpdateProgramRequest,
-  IUpdateProgramSuccess
+  IUpdateProgramSuccess,
+  IDeleteProgramFailure,
+  IDeleteProgramRequest,
+  IDeleteProgramSuccess
 } from './types';
 
 export const fetchProgramListRequest = ({
@@ -97,4 +100,25 @@ export const updateProgramSuccess = (): IUpdateProgramSuccess => ({
 
 export const updateProgramFail = (): IUpdateProgramFail => ({
   type: PROGRAM_TYPES.UPDATE_PROGRAM_FAILURE
+});
+
+export const deleteProgramRequest = ({
+  id,
+  tenantId,
+  successCb,
+  failureCb
+}: Omit<IDeleteProgramRequest, 'type'>): IDeleteProgramRequest => ({
+  type: PROGRAM_TYPES.DELETE_PROGRAM_REQUEST,
+  id,
+  tenantId,
+  successCb,
+  failureCb
+});
+
+export const deleteProgramSuccess = (): IDeleteProgramSuccess => ({
+  type: PROGRAM_TYPES.DELETE_PROGRAM_SUCCESS
+});
+
+export const deleteProgramFailure = (): IDeleteProgramFailure => ({
+  type: PROGRAM_TYPES.DELETE_PROGRAM_FAILURE
 });
