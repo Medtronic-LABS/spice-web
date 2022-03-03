@@ -15,10 +15,6 @@ const initialState: IGroupState = {
       created_at: ''
     }
   ],
-  accountList: [],
-  accountDropdownLoading: false,
-  siteList: [],
-  siteDropdownLoading: false,
   languageList: [],
   languageDropdownLoading: false,
   error: null
@@ -47,18 +43,6 @@ const groupReducer = (state: IGroupState = initialState, action: GroupActions) =
         loading: false,
         error: action.error
       };
-    case GROUP_ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_SUCCESS:
-      return {
-        ...state,
-        accountDropdownLoading: false,
-        accountList: action.payload.accountList || []
-      };
-    case GROUP_ACTION_TYPES.FETCH_SITE_DROPDOWN_SUCCESS:
-      return {
-        ...state,
-        siteDropdownLoading: false,
-        siteList: action.payload.siteList || []
-      };
     case GROUP_ACTION_TYPES.FETCH_LANGUAGE_DROPDOWN_SUCCESS:
       return {
         ...state,
@@ -78,35 +62,11 @@ const groupReducer = (state: IGroupState = initialState, action: GroupActions) =
         ...state,
         loading: false
       };
-    case GROUP_ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_REQUEST:
-      return {
-        ...state,
-        accountList: [],
-        accountDropdownLoading: true
-      };
-    case GROUP_ACTION_TYPES.FETCH_SITE_DROPDOWN_REQUEST:
-      return {
-        ...state,
-        siteDropdownLoading: true,
-        siteList: []
-      };
     case GROUP_ACTION_TYPES.FETCH_LANGUAGE_DROPDOWN_REQUEST:
       return {
         ...state,
         languageDropdownLoading: true,
         languageList: []
-      };
-    case GROUP_ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_FAILURE:
-      return {
-        ...state,
-        accountDropdownLoading: false,
-        error: action.error
-      };
-    case GROUP_ACTION_TYPES.FETCH_SITE_DROPDOWN_FAILURE:
-      return {
-        ...state,
-        siteDropdownLoading: false,
-        error: action.error
       };
     case GROUP_ACTION_TYPES.FETCH_LANGUAGE_DROPDOWN_FAILURE:
       return {
@@ -129,10 +89,7 @@ const groupReducer = (state: IGroupState = initialState, action: GroupActions) =
     case GROUP_ACTION_TYPES.CLEAR_DROPDOWN_VALUES:
       return {
         ...state,
-        operatingUnitList: [],
-        accountList: [],
-        languageList: [],
-        siteList: []
+        languageList: []
       };
     case GROUP_ACTION_TYPES.CLEAR_GROUP_LIST:
       return {

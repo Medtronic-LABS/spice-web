@@ -68,15 +68,15 @@ const initialState: ISiteState = {
   siteUserList: [],
   loading: false,
   error: null,
-  accountList: [],
-  accountDropdownLoading: false,
   countyList: [],
   countyDropdownLoading: false,
   subCountyList: [],
   subCountyDropdownLoading: false,
   cultureList: [],
   cultureListLoading: false,
-  loadingMore: false
+  loadingMore: false,
+  siteDropdownLoading: false,
+  siteDropdownOptions: []
 };
 
 const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
@@ -127,12 +127,6 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
         ...state,
         total: 0,
         siteUserList: []
-      };
-    case SITE_ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_SUCCESS:
-      return {
-        ...state,
-        accountDropdownLoading: false,
-        accountList: action.payload.accountList || []
       };
     case SITE_ACTION_TYPES.FETCH_COUNTY_DROPDOWN_SUCCESS:
       return {
@@ -190,12 +184,6 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
         ...state,
         loading: true
       };
-    case SITE_ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_REQUEST:
-      return {
-        ...state,
-        accountList: [],
-        accountDropdownLoading: true
-      };
     case SITE_ACTION_TYPES.FETCH_COUNTY_DROPDOWN_REQUEST:
       return {
         ...state,
@@ -232,12 +220,6 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
         ...state,
         error: action.error
       };
-    case SITE_ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_FAILURE:
-      return {
-        ...state,
-        accountDropdownLoading: false,
-        error: action.error
-      };
     case SITE_ACTION_TYPES.FETCH_COUNTY_DROPDOWN_FAILURE:
       return {
         ...state,
@@ -259,11 +241,33 @@ const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
     case SITE_ACTION_TYPES.CLEAR_DROPDOWN_VALUES:
       return {
         ...state,
-        operatingUnitList: [],
-        accountList: [],
         countyList: [],
         subCountyList: [],
         cultureList: []
+      };
+    case SITE_ACTION_TYPES.FETCH_SITE_DROPDOWN_SUCCESS:
+      return {
+        ...state,
+        siteDropdownLoading: false,
+        siteDropdownOptions: action.payload.siteList || []
+      };
+    case SITE_ACTION_TYPES.FETCH_SITE_DROPDOWN_REQUEST:
+      return {
+        ...state,
+        siteDropdownLoading: true,
+        siteDropdownOptions: []
+      };
+    case SITE_ACTION_TYPES.FETCH_SITE_DROPDOWN_FAILURE:
+      return {
+        ...state,
+        siteDropdownLoading: false,
+        error: action.error
+      };
+    case SITE_ACTION_TYPES.CLEAR_SITE_DROPDOWN_OPTIONS:
+      return {
+        ...state,
+        siteDropdownLoading: false,
+        siteDropdownOptions: []
       };
     default:
       return state;

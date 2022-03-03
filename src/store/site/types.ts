@@ -22,12 +22,12 @@ export interface ISiteState {
   countyDropdownLoading?: boolean;
   subCountyList?: ISubCountyList[];
   subCountyDropdownLoading?: boolean;
-  operatingUnitList?: ISiteDropdownList[];
-  operatingUnitDropdownLoading?: boolean;
   cultureList?: ISiteCultureList[];
   cultureListLoading?: boolean;
   loadingMore?: boolean;
   siteDashboardList: ISiteDashboard[];
+  siteDropdownLoading: boolean;
+  siteDropdownOptions: ISiteDropdownList[];
 }
 
 export interface ISiteList {
@@ -82,27 +82,6 @@ export interface ISiteDropdownList {
   name: string;
   email: string;
   tenant_id: string;
-}
-
-export interface IFetchAcccountDropdownSuccessPayload {
-  total: number;
-  accountList: ISiteDropdownList[];
-  limit: number | null;
-}
-
-export interface IFetchAcccountDropdownRequest {
-  type: typeof ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_REQUEST;
-  tenantId: string;
-}
-
-export interface IFetchAcccountDropdownSuccess {
-  type: typeof ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_SUCCESS;
-  payload: IFetchAcccountDropdownSuccessPayload;
-}
-
-export interface IFetchAcccountDropdownFailure {
-  type: typeof ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_FAILURE;
-  error: Error;
 }
 
 export interface ICultureDropdownFailure {
@@ -530,13 +509,40 @@ export interface ISetSiteSummary {
   data?: Partial<ISiteSummary>;
 }
 
+export interface IFetchSiteDropdownSuccessPayload {
+  total: number;
+  siteList: Array<{
+    _id: string;
+    name: string;
+    email: string;
+    tenant_id: string;
+  }>;
+  limit: number | null;
+}
+
+export interface IFetchSiteDropdownRequest {
+  type: typeof ACTION_TYPES.FETCH_SITE_DROPDOWN_REQUEST;
+  tenantId: string;
+}
+
+export interface IFetchSiteDropdownSuccess {
+  type: typeof ACTION_TYPES.FETCH_SITE_DROPDOWN_SUCCESS;
+  payload: IFetchSiteDropdownSuccessPayload;
+}
+
+export interface IFetchSiteDropdownFailure {
+  type: typeof ACTION_TYPES.FETCH_SITE_DROPDOWN_FAILURE;
+  error: Error;
+}
+
+export interface IClearSiteDropdown {
+  type: typeof ACTION_TYPES.CLEAR_SITE_DROPDOWN_OPTIONS;
+}
+
 export type SiteActions =
   | IFetchSiteListRequest
   | IFetchSiteListSuccess
   | IFetchSiteListFailure
-  | IFetchAcccountDropdownRequest
-  | IFetchAcccountDropdownSuccess
-  | IFetchAcccountDropdownFailure
   | ICultureDropdownFailure
   | IFetchCountyDropdownRequest
   | IFetchCountyDropdownSuccess
@@ -578,4 +584,8 @@ export type SiteActions =
   | IClearSiteSummary
   | IClearSiteList
   | IClearSiteUserList
-  | ISetSiteSummary;
+  | ISetSiteSummary
+  | IFetchSiteDropdownRequest
+  | IFetchSiteDropdownSuccess
+  | IFetchSiteDropdownFailure
+  | IClearSiteDropdown;

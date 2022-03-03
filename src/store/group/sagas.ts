@@ -5,14 +5,10 @@ import { all, call, put, takeLatest } from 'redux-saga/effects';
 import {
   createGroupFailure,
   createGroupSuccess,
-  fetchAccountDropdownFailure,
-  fetchAccountDropdownSuccess,
   fetchGroupDetailFailure,
   fetchGroupDetailSuccess,
   fetchLanguageDropdownFailure,
   fetchLanguageDropdownSuccess,
-  fetchSiteDropdownFailure,
-  fetchSiteDropdownSuccess,
   deleteGroupFail,
   deleteGroupSuccess,
   fetchGroupListFailure,
@@ -22,19 +18,15 @@ import {
 } from './actions';
 import {
   CREATE_GROUP_REQUEST,
-  FETCH_ACCOUNT_DROPDOWN_REQUEST,
   FETCH_GROUP_DETAIL_REQUEST,
   FETCH_LANGUAGE_DROPDOWN_REQUEST,
-  FETCH_SITE_DROPDOWN_REQUEST,
   DELETE_GROUP_REQUEST,
   FETCH_GROUP_LIST_REQUEST,
   UPDATE_GROUP_DETAIL_REQUEST
 } from './actionTypes';
 import {
   ICreateGroupRequest,
-  IFetchAcccountDropdownRequest,
   IFetchGroupDetailRequest,
-  IFetchSiteDropdownRequest,
   IDeleteGroupRequest,
   IFetchGroupListRequest,
   IUpdateGroupDetailRequest
@@ -51,40 +43,6 @@ function* fetchGroupList({ data, failureCb }: IFetchGroupListRequest): SagaItera
     if (e instanceof Error) {
       failureCb?.(e);
       yield put(fetchGroupListFailure(e));
-    }
-  }
-}
-
-/*
-  Worker Saga: Fired on FETCH_ACCOUNT_DROPDOWN_REQUEST action
-*/
-function* fetchSiteAccountList({ tenantId }: IFetchAcccountDropdownRequest): SagaIterator {
-  try {
-    const {
-      data: { data: accountList, total, limit }
-    } = yield call(groupService.fetchAccount as any, { tenantId });
-    const payload = { accountList, total, limit };
-    yield put(fetchAccountDropdownSuccess(payload));
-  } catch (e) {
-    if (e instanceof Error) {
-      yield put(fetchAccountDropdownFailure(e));
-    }
-  }
-}
-
-/*
-  Worker Saga: Fired on FETCH_SITE_DROPDOWN_REQUEST action
-*/
-function* fetchSiteList({ tenantId }: IFetchSiteDropdownRequest): SagaIterator {
-  try {
-    const {
-      data: { data: siteList, total, limit }
-    } = yield call(groupService.fetchSite as any, { tenantId });
-    const payload = { siteList, total, limit };
-    yield put(fetchSiteDropdownSuccess(payload));
-  } catch (e) {
-    if (e instanceof Error) {
-      yield put(fetchSiteDropdownFailure(e));
     }
   }
 }
@@ -168,8 +126,6 @@ function* updateGroupDetails({ data, successCb, failureCb }: IUpdateGroupDetailR
 
 function* groupSaga() {
   yield all([takeLatest(FETCH_GROUP_LIST_REQUEST, fetchGroupList)]);
-  yield all([takeLatest(FETCH_ACCOUNT_DROPDOWN_REQUEST, fetchSiteAccountList)]);
-  yield all([takeLatest(FETCH_SITE_DROPDOWN_REQUEST, fetchSiteList)]);
   yield all([takeLatest(FETCH_LANGUAGE_DROPDOWN_REQUEST, fetchLanguageList)]);
   yield all([takeLatest(CREATE_GROUP_REQUEST, createGroup)]);
   yield all([takeLatest(DELETE_GROUP_REQUEST, deleteGroup)]);

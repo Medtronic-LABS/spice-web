@@ -21,26 +21,6 @@ export const fetchGroupList = (parms: IFetchPayload) => {
   });
 };
 
-export const fetchSite = (parms: any) =>
-  axios({
-    method: 'POST',
-    url: '/site/list',
-    data: {
-      tenant_id: parms.tenantId,
-      is_paginated: false
-    }
-  });
-
-export const fetchAccount = (parms: any) =>
-  axios({
-    method: 'POST',
-    url: '/account-list',
-    data: {
-      tenant_id: parms.tenantId,
-      is_paginated: false
-    }
-  });
-
 export const fetchLanguage = () =>
   axios({
     method: 'GET',

@@ -12,10 +12,6 @@ import {
   ICreateGroupFailure,
   ICreateGroupRequest,
   ICreateGroupSuccess,
-  IFetchAcccountDropdownFailure,
-  IFetchAcccountDropdownRequest,
-  IFetchAcccountDropdownSuccess,
-  IFetchAcccountDropdownSuccessPayload,
   IFetchGroupDetailFailure,
   IFetchGroupDetailRequest,
   IFetchGroupDetailSuccess,
@@ -23,10 +19,6 @@ import {
   IFetchLanguageDropdownRequest,
   IFetchLanguageDropdownSuccess,
   IFetchLanguageDropdownSuccessPayload,
-  IFetchSiteDropdownFailure,
-  IFetchSiteDropdownRequest,
-  IFetchSiteDropdownSuccess,
-  IFetchSiteDropdownSuccessPayload,
   IUpdateGroupDetailFailure,
   IUpdateGroupDetailRequest,
   IUpdateGroupDetailSuccess,
@@ -50,38 +42,6 @@ export const fetchGroupListSuccess = (payload: IFetchGroupListSuccessPayload): I
 
 export const fetchGroupListFailure = (error: Error): IFetchGroupListFailure => ({
   type: GROUP_TYPES.FETCH_GROUP_LIST_FAILURE,
-  error
-});
-
-export const fetchAccountDropdownRequest = ({ tenantId }: { tenantId: string }): IFetchAcccountDropdownRequest => ({
-  type: GROUP_TYPES.FETCH_ACCOUNT_DROPDOWN_REQUEST,
-  tenantId
-});
-
-export const fetchAccountDropdownSuccess = (
-  payload: IFetchAcccountDropdownSuccessPayload
-): IFetchAcccountDropdownSuccess => ({
-  type: GROUP_TYPES.FETCH_ACCOUNT_DROPDOWN_SUCCESS,
-  payload
-});
-
-export const fetchAccountDropdownFailure = (error: Error): IFetchAcccountDropdownFailure => ({
-  type: GROUP_TYPES.FETCH_ACCOUNT_DROPDOWN_FAILURE,
-  error
-});
-
-export const fetchSiteDropdownRequest = ({ tenantId }: { tenantId: string }): IFetchSiteDropdownRequest => ({
-  type: GROUP_TYPES.FETCH_SITE_DROPDOWN_REQUEST,
-  tenantId
-});
-
-export const fetchSiteDropdownSuccess = (payload: IFetchSiteDropdownSuccessPayload): IFetchSiteDropdownSuccess => ({
-  type: GROUP_TYPES.FETCH_SITE_DROPDOWN_SUCCESS,
-  payload
-});
-
-export const fetchSiteDropdownFailure = (error: Error): IFetchSiteDropdownFailure => ({
-  type: GROUP_TYPES.FETCH_SITE_DROPDOWN_FAILURE,
   error
 });
 

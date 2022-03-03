@@ -10,24 +10,22 @@ import Checkbox from '../../components/formFields/Checkbox';
 
 import APPCONSTANTS from '../../constants/appConstants';
 import {
-  accountDropdownLoadingSelector,
-  accountDropdownSelector,
-  siteListDropdownLoadingSelector,
-  siteListDropdownSelector
-} from '../../store/group/selectors';
-import {
   operatingUnitDropdownSelector,
   operatingUnitDropdownLoadingSelector
 } from '../../store/operatingUnit/selectors';
-import { clearDropdownValues, fetchAccountDropdownRequest, fetchSiteDropdownRequest } from '../../store/group/actions';
 import { clearOUDropdown, fetchOperatingUnitDropdownRequest } from '../../store/operatingUnit/actions';
 import { roleSelector } from '../../store/user/selectors';
 import { getOperatingUnitDetailSelector, operatingUnitLoadingSelector } from '../../store/operatingUnit/selectors';
 import { fetchOperatingUnitDetail } from '../../store/operatingUnit/actions';
-import { accountSelector } from '../../store/account/selectors';
-import { fetchAccountDetailReq } from '../../store/account/actions';
-import { siteLoadingSelector, siteSelector } from '../../store/site/selectors';
-import { fetchSiteSummaryRequest } from '../../store/site/actions';
+import { accountOptionsLoadingSelector, accountOptionsSelector, accountSelector } from '../../store/account/selectors';
+import { fetchAccountDetailReq, fetchAccountOptionsRequest } from '../../store/account/actions';
+import {
+  siteListDropdownLoadingSelector,
+  siteListDropdownSelector,
+  siteLoadingSelector,
+  siteSelector
+} from '../../store/site/selectors';
+import { clearSiteDropdown, fetchSiteDropdownRequest, fetchSiteSummaryRequest } from '../../store/site/actions';
 import { IProgramFormValues } from '../../store/program/types';
 import { composeValidators, required, minLength, convertToCaptilize } from '../../utils/validation';
 
@@ -55,16 +53,16 @@ const ProgramForm = ({ form, tenantId, isEdit = false }: IProgramFormProps & IMa
   const { accountId, OUId, siteId } = useParams<IMatchParams>();
   const isValueUpdated = useRef(false);
 
-  const accountList = useSelector(accountDropdownSelector);
+  const accountList = useSelector(accountOptionsSelector);
   const operatingUnitList = useSelector(operatingUnitDropdownSelector);
   const siteList = useSelector(siteListDropdownSelector);
-  const accountListLoading = useSelector(accountDropdownLoadingSelector);
+  const accountListLoading = useSelector(accountOptionsLoadingSelector);
   const operatingUnitListLoading = useSelector(operatingUnitDropdownLoadingSelector);
   const siteListLoading = useSelector(siteListDropdownLoadingSelector);
 
   useEffect(() => {
     if (!(accountId || OUId || siteId) && !isEdit) {
-      dispatch(fetchAccountDropdownRequest({ tenantId }));
+      dispatch(fetchAccountOptionsRequest(tenantId));
     }
     if (accountId && !OUId && !siteId && !isEdit) {
       dispatch(fetchOperatingUnitDropdownRequest({ tenantId }));
@@ -73,7 +71,7 @@ const ProgramForm = ({ form, tenantId, isEdit = false }: IProgramFormProps & IMa
       dispatch(fetchSiteDropdownRequest({ tenantId }));
     }
     return () => {
-      dispatch(clearDropdownValues());
+      dispatch(clearSiteDropdown());
       dispatch(clearOUDropdown());
     };
   }, [dispatch, tenantId, accountId, OUId, siteId, isEdit]);

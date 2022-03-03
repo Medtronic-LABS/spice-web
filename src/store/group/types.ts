@@ -94,12 +94,6 @@ export interface IGroupState {
   groupList: IGroupList[];
   total: number;
   group?: ICreateGroupRequestPayload;
-  accountList?: IGroupDropdownList[];
-  accountDropdownLoading?: boolean;
-  operatingUnitList?: IGroupDropdownList[];
-  operatingUnitDropdownLoading?: boolean;
-  siteList?: IGroupDropdownList[];
-  siteDropdownLoading?: boolean;
   languageList: IGroupLanguageList[];
   languageDropdownLoading: boolean;
   cultureListLoading?: boolean;
@@ -119,42 +113,6 @@ export interface IFetchAcccountDropdownSuccessPayload {
   total: number;
   accountList: IGroupDropdownList[];
   limit: number | null;
-}
-
-export interface IFetchAcccountDropdownRequest {
-  type: typeof ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_REQUEST;
-  tenantId: string;
-}
-
-export interface IFetchAcccountDropdownSuccess {
-  type: typeof ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_SUCCESS;
-  payload: IFetchAcccountDropdownSuccessPayload;
-}
-
-export interface IFetchAcccountDropdownFailure {
-  type: typeof ACTION_TYPES.FETCH_ACCOUNT_DROPDOWN_FAILURE;
-  error: Error;
-}
-
-export interface IFetchSiteDropdownSuccessPayload {
-  total: number;
-  siteList: IGroupDropdownList[];
-  limit: number | null;
-}
-
-export interface IFetchSiteDropdownRequest {
-  type: typeof ACTION_TYPES.FETCH_SITE_DROPDOWN_REQUEST;
-  tenantId: string;
-}
-
-export interface IFetchSiteDropdownSuccess {
-  type: typeof ACTION_TYPES.FETCH_SITE_DROPDOWN_SUCCESS;
-  payload: IFetchSiteDropdownSuccessPayload;
-}
-
-export interface IFetchSiteDropdownFailure {
-  type: typeof ACTION_TYPES.FETCH_SITE_DROPDOWN_FAILURE;
-  error: Error;
 }
 
 export interface IFetchLanguageDropdownSuccessPayload {
@@ -266,12 +224,6 @@ export type GroupActions =
   | ICreateGroupRequest
   | ICreateGroupSuccess
   | ICreateGroupFailure
-  | IFetchAcccountDropdownRequest
-  | IFetchAcccountDropdownSuccess
-  | IFetchAcccountDropdownFailure
-  | IFetchSiteDropdownRequest
-  | IFetchSiteDropdownSuccess
-  | IFetchSiteDropdownFailure
   | IFetchLanguageDropdownRequest
   | IFetchLanguageDropdownSuccess
   | IFetchLanguageDropdownFailure

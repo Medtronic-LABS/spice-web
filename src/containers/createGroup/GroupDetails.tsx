@@ -10,32 +10,25 @@ import SelectInput from '../../components/formFields/SelectInput';
 import { ICreateGroupFormValues, IGroupDropdownList } from '../../store/group/types';
 import { useParams } from 'react-router-dom';
 import APPCONSTANTS from '../../constants/appConstants';
-import {
-  accountDropdownLoadingSelector,
-  accountDropdownSelector,
-  languageDropdownLoadingSelector,
-  languageDropdownSelector,
-  siteListDropdownLoadingSelector,
-  siteListDropdownSelector
-} from '../../store/group/selectors';
+import { languageDropdownLoadingSelector, languageDropdownSelector } from '../../store/group/selectors';
 import {
   operatingUnitDropdownSelector,
   operatingUnitDropdownLoadingSelector
 } from '../../store/operatingUnit/selectors';
-import {
-  clearDropdownValues,
-  fetchAccountDropdownRequest,
-  fetchLanguageDropdownRequest,
-  fetchSiteDropdownRequest
-} from '../../store/group/actions';
-import { fetchOperatingUnitDropdownRequest } from '../../store/operatingUnit/actions';
+import { clearDropdownValues, fetchLanguageDropdownRequest } from '../../store/group/actions';
+import { clearOUDropdown, fetchOperatingUnitDropdownRequest } from '../../store/operatingUnit/actions';
 import { roleSelector } from '../../store/user/selectors';
 import { getOperatingUnitDetailSelector, operatingUnitLoadingSelector } from '../../store/operatingUnit/selectors';
 import { fetchOperatingUnitDetail } from '../../store/operatingUnit/actions';
-import { accountSelector } from '../../store/account/selectors';
-import { fetchAccountDetailReq } from '../../store/account/actions';
-import { siteLoadingSelector, siteSelector } from '../../store/site/selectors';
-import { fetchSiteSummaryRequest } from '../../store/site/actions';
+import { accountOptionsLoadingSelector, accountOptionsSelector, accountSelector } from '../../store/account/selectors';
+import { fetchAccountDetailReq, fetchAccountOptionsRequest } from '../../store/account/actions';
+import {
+  siteListDropdownLoadingSelector,
+  siteListDropdownSelector,
+  siteLoadingSelector,
+  siteSelector
+} from '../../store/site/selectors';
+import { clearSiteDropdown, fetchSiteDropdownRequest, fetchSiteSummaryRequest } from '../../store/site/actions';
 import Checkbox from '../../components/formFields/Checkbox';
 
 interface IAddUserFormProps {
@@ -62,18 +55,18 @@ const GroupDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps 
   const { accountId, OUId, siteId } = useParams<IMatchParams>();
   const isValueUpdated = useRef(false);
 
-  const accountList = useSelector(accountDropdownSelector);
+  const accountList = useSelector(accountOptionsSelector);
   const operatingUnitList = useSelector(operatingUnitDropdownSelector);
   const siteList = useSelector(siteListDropdownSelector);
   const languageList = useSelector(languageDropdownSelector);
-  const accountListLoading = useSelector(accountDropdownLoadingSelector);
+  const accountListLoading = useSelector(accountOptionsLoadingSelector);
   const operatingUnitListLoading = useSelector(operatingUnitDropdownLoadingSelector);
   const siteListLoading = useSelector(siteListDropdownLoadingSelector);
   const languageListLoading = useSelector(languageDropdownLoadingSelector);
 
   useEffect(() => {
     if (!(accountId || OUId || siteId) && !isEdit) {
-      dispatch(fetchAccountDropdownRequest({ tenantId }));
+      dispatch(fetchAccountOptionsRequest(tenantId));
     }
     if (accountId && !OUId && !siteId && !isEdit) {
       dispatch(fetchOperatingUnitDropdownRequest({ tenantId }));
@@ -84,6 +77,8 @@ const GroupDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps 
     dispatch(fetchLanguageDropdownRequest());
     return () => {
       dispatch(clearDropdownValues());
+      dispatch(clearSiteDropdown());
+      dispatch(clearOUDropdown());
     };
   }, [dispatch, tenantId, accountId, OUId, siteId, isEdit]);
 

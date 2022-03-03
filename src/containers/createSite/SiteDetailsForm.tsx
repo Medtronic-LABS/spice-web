@@ -20,17 +20,14 @@ import SelectInput, { AsyncSelectInput, ISelectOption } from '../../components/f
 import APPCONSTANTS from '../../constants/appConstants';
 
 import {
-  siteAccountDropdownSelector,
   siteCountyDropdownSelector,
   siteCountyDropdownLoadingSelector,
-  accountDropdownLoadingSelector,
   cultureDropdownSelector,
   cultureDropdownLoadingSelector,
   subCountyDropdownSelector,
   subCountyDropdownLoadingSelector
 } from '../../store/site/selectors';
 import {
-  fetchSiteAccountDropdownRequest,
   fetchSiteCountyDropdownRequest,
   clearDropdownValues,
   fetchCultureDropdownRequest,
@@ -43,8 +40,8 @@ import {
 import { fetchOperatingUnitDropdownRequest } from '../../store/operatingUnit/actions';
 import { ISiteDropdownList, ICreateSiteFormValues, ISiteCountyList } from '../../store/site/types';
 import { useParams } from 'react-router-dom';
-import { accountSelector } from '../../store/account/selectors';
-import { fetchAccountDetailReq } from '../../store/account/actions';
+import { accountOptionsLoadingSelector, accountOptionsSelector, accountSelector } from '../../store/account/selectors';
+import { fetchAccountDetailReq, fetchAccountOptionsRequest } from '../../store/account/actions';
 import { fetchOperatingUnitDetail } from '../../store/operatingUnit/actions';
 import { getOperatingUnitDetailSelector, operatingUnitLoadingSelector } from '../../store/operatingUnit/selectors';
 import { roleSelector } from '../../store/user/selectors';
@@ -73,21 +70,21 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
 
   const { accountId, OUId } = useParams<IMatchParams>();
 
-  const accountList = useSelector(siteAccountDropdownSelector);
+  const accountList = useSelector(accountOptionsSelector);
   const operatingUnitList = useSelector(operatingUnitDropdownSelector);
   const stateList = useSelector(siteCountyDropdownSelector);
   const districtList = useSelector(subCountyDropdownSelector);
   const cultureList = useSelector(cultureDropdownSelector);
   const stateListLoading = useSelector(siteCountyDropdownLoadingSelector);
   const districtListLoading = useSelector(subCountyDropdownLoadingSelector);
-  const accountListLoading = useSelector(accountDropdownLoadingSelector);
+  const accountListLoading = useSelector(accountOptionsLoadingSelector);
   const operatingUnitListLoading = useSelector(operatingUnitDropdownLoadingSelector);
   const cultureListLoading = useSelector(cultureDropdownLoadingSelector);
   const cityOptions = useRef<ISelectOption[]>([]);
 
   useEffect(() => {
     if (!(accountId || OUId) && !isEdit) {
-      dispatch(fetchSiteAccountDropdownRequest({ tenantId }));
+      dispatch(fetchAccountOptionsRequest(tenantId));
     }
     dispatch(fetchSiteCountyDropdownRequest());
     dispatch(fetchCultureDropdownRequest());

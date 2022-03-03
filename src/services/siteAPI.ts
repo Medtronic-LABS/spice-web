@@ -3,7 +3,6 @@ import axios from 'axios';
 import { constructUrl } from '../utils/constructURL';
 import {
   IFetchSiteListRequest,
-  IFetchAcccountDropdownRequest,
   ISiteUserPayLoad,
   IFetchSiteUserListRequest,
   IDeleteUserSuccessPayload,
@@ -20,16 +19,6 @@ export const fetchSiteList = (parms: IFetchSiteListRequest) =>
       skip: parms.skip,
       tenant_id: parms.tenantId,
       ...(parms.search ? { searchName: parms.search } : {})
-    }
-  });
-
-export const fetchSiteAccount = (parms: IFetchAcccountDropdownRequest) =>
-  axios({
-    method: 'POST',
-    url: '/account-list',
-    data: {
-      tenant_id: parms.tenantId,
-      is_paginated: false
     }
   });
 
@@ -147,5 +136,15 @@ export const getCoordinates = (locationId: string) =>
     method: 'post',
     data: {
       locationId
+    }
+  });
+
+export const getSitesForDropdown = (parms: { tenantId: string }) =>
+  axios({
+    method: 'POST',
+    url: '/site/list',
+    data: {
+      tenant_id: parms.tenantId,
+      is_paginated: false
     }
   });

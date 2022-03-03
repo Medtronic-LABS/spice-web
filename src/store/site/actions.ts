@@ -4,10 +4,6 @@ import {
   IFetchSiteListRequest,
   IFetchSiteListSuccess,
   IFetchSiteListSuccessPayload,
-  IFetchAcccountDropdownRequest,
-  IFetchAcccountDropdownSuccess,
-  IFetchAcccountDropdownSuccessPayload,
-  IFetchAcccountDropdownFailure,
   IFetchCountyDropdownRequest,
   IFetchCountyDropdownSuccess,
   IFetchCountyDropdownSuccessPayload,
@@ -58,7 +54,11 @@ import {
   IClearSiteList,
   IClearSiteUserList,
   ISetSiteSummary,
-  ICultureDropdownFailure
+  ICultureDropdownFailure,
+  IFetchSiteDropdownFailure,
+  IFetchSiteDropdownRequest,
+  IFetchSiteDropdownSuccess,
+  IFetchSiteDropdownSuccessPayload
 } from '../site/types';
 
 export const fetchSiteListRequest = ({
@@ -89,23 +89,6 @@ export const fetchSiteListSuccess = (payload: IFetchSiteListSuccessPayload): IFe
 
 export const fetchSiteListFailure = (error: Error): IFetchSiteListFailure => ({
   type: SITE_TYPES.FETCH_SITE_LIST_FAILURE,
-  error
-});
-
-export const fetchSiteAccountDropdownRequest = ({ tenantId }: { tenantId: string }): IFetchAcccountDropdownRequest => ({
-  type: SITE_TYPES.FETCH_ACCOUNT_DROPDOWN_REQUEST,
-  tenantId
-});
-
-export const fetchSiteAccountDropdownSuccess = (
-  payload: IFetchAcccountDropdownSuccessPayload
-): IFetchAcccountDropdownSuccess => ({
-  type: SITE_TYPES.FETCH_ACCOUNT_DROPDOWN_SUCCESS,
-  payload
-});
-
-export const fetchSiteAccountDropdownFailure = (error: Error): IFetchAcccountDropdownFailure => ({
-  type: SITE_TYPES.FETCH_ACCOUNT_DROPDOWN_FAILURE,
   error
 });
 
@@ -419,4 +402,23 @@ export const clearSiteSummary = (): IClearSiteSummary => ({
 export const setSiteSummary = (data: Partial<ISiteSummary>): ISetSiteSummary => ({
   type: SITE_TYPES.SET_SITE_SUMMARY,
   data
+});
+
+export const fetchSiteDropdownRequest = ({ tenantId }: { tenantId: string }): IFetchSiteDropdownRequest => ({
+  type: SITE_TYPES.FETCH_SITE_DROPDOWN_REQUEST,
+  tenantId
+});
+
+export const fetchSiteDropdownSuccess = (payload: IFetchSiteDropdownSuccessPayload): IFetchSiteDropdownSuccess => ({
+  type: SITE_TYPES.FETCH_SITE_DROPDOWN_SUCCESS,
+  payload
+});
+
+export const fetchSiteDropdownFailure = (error: Error): IFetchSiteDropdownFailure => ({
+  type: SITE_TYPES.FETCH_SITE_DROPDOWN_FAILURE,
+  error
+});
+
+export const clearSiteDropdown = () => ({
+  type: SITE_TYPES.CLEAR_SITE_DROPDOWN_OPTIONS
 });

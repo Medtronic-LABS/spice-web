@@ -5,7 +5,6 @@ import { AppState } from '../rootReducer';
 import * as siteListService from '../../services/siteAPI';
 import {
   IFetchSiteListRequest,
-  IFetchAcccountDropdownRequest,
   ICreateSiteRequest,
   IFetchSiteSummaryRequest,
   IFetchSiteSummaryUsersRequest,
@@ -15,13 +14,12 @@ import {
   IDeleteSiteUserRequest,
   IFetchSiteUserListRequest,
   ISubCountyRequest,
-  IFetchSiteDashboardListRequest
+  IFetchSiteDashboardListRequest,
+  IFetchSiteDropdownRequest
 } from '../site/types';
 import {
   fetchSiteListSuccess,
   fetchSiteListFailure,
-  fetchSiteAccountDropdownSuccess,
-  fetchSiteAccountDropdownFailure,
   fetchSiteCountyDropdownSuccess,
   fetchSiteCountyDropdownFailure,
   createSiteSuccess,
@@ -45,11 +43,12 @@ import {
   fetchSubCountyDropdownSuccess,
   fetchSubCountyDropdownFailure,
   fetchSiteDashboardListSuccess,
-  fetchSiteDashboardListFailure
+  fetchSiteDashboardListFailure,
+  fetchSiteDropdownFailure,
+  fetchSiteDropdownSuccess
 } from './actions';
 import {
   FETCH_SITE_LIST_REQUEST,
-  FETCH_ACCOUNT_DROPDOWN_REQUEST,
   FETCH_COUNTY_DROPDOWN_REQUEST,
   CREATE_SITE_REQUEST,
   FETCH_SITE_SUMMARY_REQUEST,
@@ -61,7 +60,8 @@ import {
   FETCH_SITE_USER_LIST_REQUEST,
   DELETE_SITE_USER_REQUEST,
   FETCH_SUB_COUNTY_DROPDOWN_REQUEST,
-  FETCH_SITE_DASHBOARD_LIST_REQUEST
+  FETCH_SITE_DASHBOARD_LIST_REQUEST,
+  FETCH_SITE_DROPDOWN_REQUEST
 } from './actionTypes';
 
 /*
@@ -78,23 +78,6 @@ function* fetchSiteList({ tenantId, skip, limit, search, failureCb }: IFetchSite
     if (e instanceof Error) {
       failureCb?.(e);
       yield put(fetchSiteListFailure(e));
-    }
-  }
-}
-
-/*
-  Worker Saga: Fired on FETCH_ACCOUNT_DROPDOWN_REQUEST action
-*/
-function* fetchSiteAccountList({ tenantId }: IFetchAcccountDropdownRequest): SagaIterator {
-  try {
-    const {
-      data: { data: accountList, total, limit }
-    } = yield call(siteListService.fetchSiteAccount as any, { tenantId });
-    const payload = { accountList, total, limit };
-    yield put(fetchSiteAccountDropdownSuccess(payload));
-  } catch (e) {
-    if (e instanceof Error) {
-      yield put(fetchSiteAccountDropdownFailure(e));
     }
   }
 }
@@ -317,13 +300,26 @@ function* fetchSiteDashboardList({
   }
 }
 
+function* fetchSitesForDropdown({ tenantId }: IFetchSiteDropdownRequest): SagaIterator {
+  try {
+    const {
+      data: { data: siteList, total, limit }
+    } = yield call(siteListService.getSitesForDropdown as any, { tenantId });
+    const payload = { siteList, total, limit };
+    yield put(fetchSiteDropdownSuccess(payload));
+  } catch (e) {
+    if (e instanceof Error) {
+      yield put(fetchSiteDropdownFailure(e));
+    }
+  }
+}
+
 /*
   Starts worker saga on latest dispatched specific action.
   Allows concurrent increments.
 */
 function* siteSaga() {
   yield all([takeLatest(FETCH_SITE_LIST_REQUEST, fetchSiteList)]);
-  yield all([takeLatest(FETCH_ACCOUNT_DROPDOWN_REQUEST, fetchSiteAccountList)]);
   yield all([takeLatest(FETCH_COUNTY_DROPDOWN_REQUEST, fetchSiteCountyList)]);
   yield all([takeLatest(FETCH_SUB_COUNTY_DROPDOWN_REQUEST, fetchSubCountyList)]);
   yield all([takeLatest(CREATE_SITE_REQUEST, createSiteRequest)]);
@@ -336,6 +332,7 @@ function* siteSaga() {
   yield all([takeLatest(CREATE_SITE_USER_REQUEST, createSiteUserRequest)]);
   yield all([takeLatest(FETCH_CULTURE_DROPDOWN_REQUEST, fetchSiteCultureList)]);
   yield all([takeLatest(FETCH_SITE_DASHBOARD_LIST_REQUEST, fetchSiteDashboardList)]);
+  yield all([takeLatest(FETCH_SITE_DROPDOWN_REQUEST, fetchSitesForDropdown)]);
 }
 
 export default siteSaga;
