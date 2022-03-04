@@ -193,6 +193,12 @@ const MedicationList = (): React.ReactElement => {
                   name: 'dosage_name',
                   label: 'Dosage Form',
                   width: '150px'
+                },
+                {
+                  id: 5,
+                  name: 'dosage_unit_value',
+                  label: 'Dosage Unit',
+                  width: '150px'
                 }
               ]}
               isEdit={true}
