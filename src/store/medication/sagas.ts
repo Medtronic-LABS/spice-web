@@ -113,7 +113,6 @@ function* createMedication({ data, successCb, failureCb }: ICreateMedicationRequ
 function* updateMedication({ data, successCb, failureCb }: IUpdateMedicationReq): SagaIterator {
   try {
     const validationData = JSON.parse(JSON.stringify(data));
-    delete validationData._id;
     const response = yield call(medicationService.validateMedication, validationData);
     if (response?.data?.success) {
       yield call(medicationService.updateMedication, data);

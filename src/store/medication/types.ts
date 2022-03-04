@@ -18,11 +18,17 @@ export interface IDosageUnit {
 }
 export interface IMedicationList {
   _id: string;
-  medication: IList;
-  classification: IList;
-  country: IList;
-  brand: IList;
-  dosage_form: IList;
+  medication_name: string;
+  country: string;
+  brand: string;
+  brand_name: string;
+  classification: string;
+  classification_name: string;
+  dosage_form: string;
+  dosage_name: string;
+  dosage_unit: string;
+  dosage_unit_value: string;
+  tenant_id: string;
 }
 
 export interface IMedicationState {

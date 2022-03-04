@@ -67,9 +67,11 @@ const MedicationList = (): React.ReactElement => {
     setOpenMedicationModal(true);
     const editValue = {
       ...value,
-      name: value?.medication?.name,
-      brand: { brand: value?.brand },
-      classification: { classification: value?.classification }
+      name: value?.medication_name,
+      brand: { brand: { _id: value.brand, name: value.brand_name } },
+      classification: { classification: { _id: value.classification, name: value.classification_name } },
+      dosage_form: { _id: value.dosage_form, name: value.dosage_name },
+      dosage_unit: { _id: value.dosage_unit, unit: value.dosage_unit_value }
     };
     setMedicationInitialValues(editValue);
   };
@@ -89,15 +91,15 @@ const MedicationList = (): React.ReactElement => {
   const handleMedicationEditSubmit = ({ medication }: { medication: IMedicationDataFormValues[] }) => {
     const data = JSON.parse(JSON.stringify(medication[0]));
     const postData = {
-      country: data?.country._id,
+      country: data?.country,
       classification: data?.classification.classification._id,
       classification_name: data?.classification.classification.name,
       brand: data?.brand.brand._id,
       brand_name: data?.brand.brand.name,
       dosage_form: data?.dosage_form._id,
       dosage_name: data?.dosage_form.name,
-      dosage_unit: data?.dosage_unit.name,
-      dosage_unit_value: data?.dosage_unit._id,
+      dosage_unit: data?.dosage_unit._id,
+      dosage_unit_value: data?.dosage_unit.unit,
       medication_name: data?.name,
       _id: data?._id,
       tenant_id: tenantId
@@ -154,22 +156,6 @@ const MedicationList = (): React.ReactElement => {
     fetchList(page, rowsPerPage);
   }, [dispatch, fetchList, page, regionId, rowsPerPage]);
 
-  const formatName = useCallback((medication: IMedicationList) => {
-    return medication.medication.name;
-  }, []);
-
-  const formatBrand = useCallback((medication: IMedicationList) => {
-    return medication.brand.name;
-  }, []);
-
-  const formatClassification = useCallback((medication: IMedicationList) => {
-    return medication.classification.name;
-  }, []);
-
-  const formatDosageForm = useCallback((medication: IMedicationList) => {
-    return medication.dosage_form.name;
-  }, []);
-
   const editModalRender = (form: any) => {
     return <MedicationForm form={form} initialEditValue={medicationInitialValues} disableOptions={true} />;
   };
@@ -189,27 +175,24 @@ const MedicationList = (): React.ReactElement => {
             <CustomTable
               rowData={medicationList}
               columnsDef={[
-                { id: 1, name: 'medication', label: 'Name', width: '125px', cellFormatter: formatName },
+                { id: 1, name: 'medication_name', label: 'Name', width: '125px' },
                 {
                   id: 2,
-                  name: 'classification.name',
+                  name: 'classification_name',
                   label: 'Classification',
-                  width: '150px',
-                  cellFormatter: formatClassification
+                  width: '150px'
                 },
                 {
                   id: 3,
-                  name: 'brand.name',
+                  name: 'brand_name',
                   label: 'Brand Name',
-                  width: '150px',
-                  cellFormatter: formatBrand
+                  width: '150px'
                 },
                 {
                   id: 4,
-                  name: 'dosage_form.name',
+                  name: 'dosage_name',
                   label: 'Dosage Form',
-                  width: '150px',
-                  cellFormatter: formatDosageForm
+                  width: '150px'
                 }
               ]}
               isEdit={true}
