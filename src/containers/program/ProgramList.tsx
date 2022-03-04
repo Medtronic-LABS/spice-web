@@ -7,12 +7,24 @@ import DetailCard from '../../components/detailCard/DetailCard';
 import APPCONSTANTS from '../../constants/appConstants';
 import { formatDate } from '../../utils/validation';
 import Loader from '../../components/loader/Loader';
-import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 
 import { programListSelector, programListTotalSelector, programLoadingSelector } from '../../store/program/selectors';
-import { IProgramList } from '../../store/program/types';
+import { IProgramDetails, IProgramList } from '../../store/program/types';
 import { PROTECTED_ROUTES } from '../../constants/route';
-import { clearProgramList, fetchProgramListRequest } from '../../store/program/actions';
+import ModalForm from '../../components/modal/ModalForm';
+import ProgramForm from './ProgramForm';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
+import {
+  clearProgramList,
+  fetchProgramDetailsRequest,
+  fetchProgramListRequest,
+  updateProgram
+} from '../../store/program/actions';
+
+interface IModalState {
+  data?: IProgramDetails;
+  isOpen: boolean;
+}
 
 interface IMatchParams {
   regionId?: string;
@@ -29,6 +41,9 @@ const ProgramList = (props: IMatchParams): React.ReactElement => {
     page: 1,
     rowsPerPage: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
     searchTerm: ''
+  });
+  const [editProgramDetailsModal, setEditProgramDetailsModal] = useState<IModalState>({
+    isOpen: false
   });
 
   const dispatch = useDispatch();
@@ -115,6 +130,58 @@ const ProgramList = (props: IMatchParams): React.ReactElement => {
     );
   };
 
+  const openEditDialogue = (data: IProgramList) => {
+    dispatch(
+      fetchProgramDetailsRequest({
+        tenantId: data.tenant_id,
+        id: data._id,
+        successCb: openProgramEditModal,
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.PROGRAM_DETAILS_ERROR))
+      })
+    );
+  };
+
+  const openProgramEditModal = (programDetails: IProgramDetails) => {
+    if (programDetails) {
+      setEditProgramDetailsModal({
+        isOpen: true,
+        data: {
+          ...programDetails
+        } as IProgramDetails
+      });
+    } else {
+      toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.PROGRAM_DETAILS_ERROR);
+    }
+  };
+
+  const handleProgramEditSubmit = ({ program }: { program: IProgramDetails }) => {
+    const data = {
+      _id: program._id,
+      tenant_id: program.operating_unit.tenant_id,
+      is_active: program.is_active
+    };
+    dispatch(updateProgram({ data, successCb: onUpdateSuccess, failureCb: onUpdateFail }));
+  };
+
+  const onUpdateSuccess = () => {
+    fetchList();
+    toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PROGRAM_UPDATE_SUCCESS);
+    closeProgramEditModal();
+  };
+
+  const onUpdateFail = (e: Error) =>
+    toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.PROGRAM_UPDATE_ERROR));
+
+  const closeProgramEditModal = () => {
+    setEditProgramDetailsModal({
+      isOpen: false,
+      data: {} as IProgramDetails
+    });
+  };
+
+  const editProgramModalRender = (form: any) => <ProgramForm tenantId={tenantId} form={form} isEdit={true} />;
+
   return (
     <>
       {loading && <Loader />}
@@ -158,14 +225,26 @@ const ProgramList = (props: IMatchParams): React.ReactElement => {
               }
             ]}
             isDelete={false}
-            isEdit={false}
+            isEdit={true}
             count={programCount}
+            onRowEdit={openEditDialogue}
             page={listParams.page}
             rowsPerPage={listParams.rowsPerPage}
             handlePageChange={handlePage}
           />
         </DetailCard>
       </div>
+      <ModalForm
+        show={editProgramDetailsModal.isOpen}
+        title={`Edit Program`}
+        cancelText='Cancel'
+        submitText='Submit'
+        handleCancel={closeProgramEditModal}
+        handleFormSubmit={handleProgramEditSubmit}
+        initialValues={{ program: editProgramDetailsModal.data }}
+        render={editProgramModalRender}
+        size='modal-lg'
+      />
     </>
   );
 };

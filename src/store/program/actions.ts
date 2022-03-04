@@ -9,7 +9,14 @@ import {
   ICreateProgramFail,
   ICreateProgramRequest,
   ICreateProgramSuccess,
-  ICreateProgramPayload
+  ICreateProgramPayload,
+  IFetchProgramDetailsFailure,
+  IFetchProgramDetailsRequest,
+  IFetchProgramDetailsSuccess,
+  IProgramDetails,
+  IUpdateProgramFail,
+  IUpdateProgramRequest,
+  IUpdateProgramSuccess
 } from './types';
 
 export const fetchProgramListRequest = ({
@@ -35,6 +42,28 @@ export const clearProgramList = (): IClearProgramList => ({
   type: PROGRAM_TYPES.CLEAR_PROGRAM_LIST
 });
 
+export const fetchProgramDetailsRequest = ({
+  tenantId,
+  id,
+  failureCb,
+  successCb
+}: Omit<IFetchProgramDetailsRequest, 'type'>): IFetchProgramDetailsRequest => ({
+  type: PROGRAM_TYPES.FETCH_PROGRAM_DETAILS_REQUEST,
+  tenantId,
+  id,
+  failureCb,
+  successCb
+});
+
+export const fetchProgramDetailsSuccess = (payload: IProgramDetails): IFetchProgramDetailsSuccess => ({
+  type: PROGRAM_TYPES.FETCH_PROGRAM_DETAILS_SUCCESS,
+  payload
+});
+
+export const fetchProgramDetailsFailure = (): IFetchProgramDetailsFailure => ({
+  type: PROGRAM_TYPES.FETCH_PROGRAM_DETAILS_FAILURE
+});
+
 export const createProgram = ({ data, successCb, failureCb }: ICreateProgramPayload): ICreateProgramRequest => ({
   type: PROGRAM_TYPES.CREATE_PROGRAM_REQUEST,
   data,
@@ -49,4 +78,23 @@ export const createProgramSuccess = (): ICreateProgramSuccess => ({
 export const createProgramFail = (error: Error): ICreateProgramFail => ({
   type: PROGRAM_TYPES.CREATE_PROGRAM_REQUEST_FAIL,
   error
+});
+
+export const updateProgram = ({
+  data,
+  successCb,
+  failureCb
+}: Omit<IUpdateProgramRequest, 'type'>): IUpdateProgramRequest => ({
+  type: PROGRAM_TYPES.UPDATE_PROGRAM_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const updateProgramSuccess = (): IUpdateProgramSuccess => ({
+  type: PROGRAM_TYPES.UPDATE_PROGRAM_SUCCESS
+});
+
+export const updateProgramFail = (): IUpdateProgramFail => ({
+  type: PROGRAM_TYPES.UPDATE_PROGRAM_FAILURE
 });

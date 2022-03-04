@@ -4,6 +4,7 @@ export interface IProgramState {
   loading: boolean;
   total: number;
   programList: IProgramList[] | [];
+  program: IProgramDetails;
   error: string | null | Error;
 }
 
@@ -26,7 +27,6 @@ export interface IProgramFormValues {
   site: { name: string; _id: string };
   operating_unit: { name: string; _id: string; tenant_id: string };
   account: { name: string; _id: string };
-  status: boolean;
 }
 
 export interface IFetchProgramListRequest {
@@ -58,6 +58,29 @@ export interface IFetchProgramListFailure {
 export interface IClearProgramList {
   type: typeof ACTION_TYPES.CLEAR_PROGRAM_LIST;
 }
+export interface IProgramDetails extends IProgramFormValues {
+  _id: string;
+  country: { name: string; _id: string };
+  tenant_id: string;
+  is_active: boolean;
+}
+export interface IFetchProgramDetailsRequest {
+  type: typeof ACTION_TYPES.FETCH_PROGRAM_DETAILS_REQUEST;
+  tenantId: string;
+  id: string;
+  successCb?: (data: IProgramDetails) => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchProgramDetailsSuccess {
+  type: typeof ACTION_TYPES.FETCH_PROGRAM_DETAILS_SUCCESS;
+  payload: IProgramDetails;
+}
+
+export interface IFetchProgramDetailsFailure {
+  type: typeof ACTION_TYPES.FETCH_PROGRAM_DETAILS_FAILURE;
+}
+
 export interface ICreateProgramReqPayload {
   name: string;
   country: string;
@@ -88,6 +111,27 @@ export interface ICreateProgramFail {
   error: Error;
 }
 
+export interface IUpdateProgramDetails {
+  _id: string;
+  tenant_id: string;
+  is_active: boolean;
+}
+
+export interface IUpdateProgramRequest {
+  type: typeof ACTION_TYPES.UPDATE_PROGRAM_REQUEST;
+  data: IUpdateProgramDetails;
+  successCb: () => void;
+  failureCb: (e: Error) => void;
+}
+
+export interface IUpdateProgramSuccess {
+  type: typeof ACTION_TYPES.UPDATE_PROGRAM_SUCCESS;
+}
+
+export interface IUpdateProgramFail {
+  type: typeof ACTION_TYPES.UPDATE_PROGRAM_FAILURE;
+}
+
 export type ProgramActions =
   | IFetchProgramListRequest
   | IFetchProgramListSuccess
@@ -95,4 +139,10 @@ export type ProgramActions =
   | IClearProgramList
   | ICreateProgramRequest
   | ICreateProgramSuccess
-  | ICreateProgramFail;
+  | ICreateProgramFail
+  | IFetchProgramDetailsRequest
+  | IFetchProgramDetailsSuccess
+  | IFetchProgramDetailsFailure
+  | IUpdateProgramRequest
+  | IUpdateProgramSuccess
+  | IUpdateProgramFail;

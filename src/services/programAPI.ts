@@ -1,6 +1,5 @@
 import axios from 'axios';
-import { IFetchPayload } from '../store/program/types';
-import { ICreateProgramReqPayload } from '../store/program/types';
+import { IUpdateProgramDetails, ICreateProgramReqPayload, IFetchPayload } from '../store/program/types';
 
 export const fetchProgramList = (parms: IFetchPayload) => {
   const { limit, skip, search, ...data } = parms;
@@ -20,5 +19,19 @@ export const saveProgram = (data: ICreateProgramReqPayload) =>
   axios({
     method: 'POST',
     url: '/program/create',
+    data
+  });
+
+export const fetchProgramDetails = (data: { tenant_id: string; _id: string }) =>
+  axios({
+    method: 'POST',
+    url: '/program/details',
+    data
+  });
+
+export const updateProgramDetails = (data: IUpdateProgramDetails) =>
+  axios({
+    method: 'POST',
+    url: '/program/update',
     data
   });

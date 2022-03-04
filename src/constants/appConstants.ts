@@ -270,7 +270,6 @@ const APPCONSTANTS = {
   GROUP_DELETE_FAIL: 'Unable to delete the group. Please try after sometime.',
   GROUP_DELETE_TITLE: 'Delete Group',
   GROUP_DELETE_CONFIRMATION: 'Are you sure want to delete the group?',
-  PROGRAM_FETCH_ERROR: 'Unable to load programs. Please try after sometime.',
   EMAIL_ALREADY_EXISTS_ERR_MSG: 'Email ID already exists',
   // tslint:disable-next-line: quotemark
   EMAIL_DUPLICATION_ERR_MSG: "Multiple users can't have same",
@@ -288,7 +287,11 @@ const APPCONSTANTS = {
   LABTEST_REENTERED_ERROR: 'You have already entered this lab test in the form.',
   LABTEST_EXISTS_ERROR: 'This lab test is already available in the regional database.',
   PROGRAM_CREATION_SUCCESS: 'Program created successfully.',
-  PROGRAM_CREATION_ERROR: 'Unable to create program. Please try after sometime.'
+  PROGRAM_CREATION_ERROR: 'Unable to create program. Please try after sometime.',
+  PROGRAM_DETAILS_ERROR: 'Unable to fetch program details. Please try after sometime.',
+  PROGRAM_FETCH_ERROR: 'Unable to load programs. Please try after sometime.',
+  PROGRAM_UPDATE_SUCCESS: 'Program updated successfully.',
+  PROGRAM_UPDATE_ERROR: 'Unable to update program. Please try after sometime.'
 };
 
 export const ROLE_LABELS = {
