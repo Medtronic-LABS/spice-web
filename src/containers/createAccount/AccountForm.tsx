@@ -27,7 +27,12 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
   useEffect(() => {
     if (!clinicalWorkflows.length) {
       dispatch(fetchClinicalWorkflow());
-    } else {
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (clinicalWorkflows.length) {
       form.initialize((data) => {
         const accountWorkflow = data?.account?.clinicalworkflow || [];
         const clinicalWorkflow = accountWorkflow.length ? accountWorkflow : clinicalWorkflows;
@@ -47,7 +52,7 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [clinicalWorkflows]);
   return (
     <div className='row gx-1dot25'>
       <div className='col-sm-6 col-12'>
