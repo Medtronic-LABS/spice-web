@@ -311,11 +311,16 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    * @param values
    */
   private handleAccountFormSubmit = (values?: IAccountDetail) => {
-    const { tenantId } = this.props.match.params;
+    const {
+      countryId,
+      match: {
+        params: { tenantId }
+      }
+    } = this.props;
     const data = JSON.parse(JSON.stringify(values));
     data.account.max_no_of_users = data.account.max_no_of_users ? Number(data.account.max_no_of_users) : 0;
     data.account.tenant_id = tenantId;
-    data.account.country = sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
+    data.account.country = countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
     delete data.account.users;
     this.props.updateAccountDetail({
       data: data.account,
