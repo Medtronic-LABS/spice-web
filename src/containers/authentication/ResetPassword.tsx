@@ -6,7 +6,7 @@ import { RouteComponentProps } from 'react-router-dom';
 import { Dispatch } from 'redux';
 import { Link } from 'react-router-dom';
 
-import logo from '../../assets/images/app-logo.jpg';
+import logo from '../../assets/images/app-logo.svg';
 import TextInput from '../../components/formFields/TextInput';
 import { AppState } from '../../store/rootReducer';
 import { composeValidators, validatePassword, isEmpty } from '../../utils/validation';

@@ -4,7 +4,7 @@ import { Dispatch } from 'redux';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 
-import logo from '../../assets/images/app-logo.jpg';
+import logo from '../../assets/images/app-logo.svg';
 import showPass from '../../assets/images/showPass.svg';
 import hidePass from '../../assets/images/hidePass.svg';
 import TextInput from '../../components/formFields/TextInput';

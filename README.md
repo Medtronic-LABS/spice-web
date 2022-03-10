@@ -1,7 +1,7 @@
 
-# NCD
+# SPICE
 
-> Project NCD
+> Project SPICE
 
 This project was bootstrapped with [Create React App](https://github.com/facebookincubator/create-react-app).
 

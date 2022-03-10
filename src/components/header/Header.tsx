@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 import { firstNameSelector, lastNameSelector, roleSelector } from '../../store/user/selectors';
 import { logoutRequest } from '../../store/user/actions';
-import AppLogo from '../../assets/images/app-logo.png';
+import NavBarLogo from '../../assets/images/nav-bar-logo.svg';
 import LogoutIcon from '../../assets/images/power-switch.svg';
 import CaretDownIcon from '../../assets/images/caret-down-grey.svg';
 import UserMenu from './UserMenu';
@@ -21,8 +21,8 @@ export default function Header() {
       <nav
         className={`navbar navbar-expand navbar-light bg-light ps-sm-3dot125 ps-1 pe-sm-1dot5 pe-1 ${styles.appNavbar}`}
       >
-        <Link to='/' className='navbar-brand'>
-          <img src={AppLogo} alt='logo' width={60} height={60} />
+        <Link to='/' className={`${styles.navbarLogo} navbar-brand`}>
+          <img src={NavBarLogo} alt='logo' width={108} height={40} />
         </Link>
         <div className={`nav-item dropdown ms-auto`}>
           <div

@@ -8,6 +8,9 @@ $dropdown-item-hover-background: #f8f9fb;
   height: $app-navbar-height;
   padding-top: 0.1875rem;
   padding-bottom: 0.1875rem;
+  .navbarLogo {
+    margin-top: 0.25rem;
+  }
   .userOptions {
     border-radius: 0.5rem;
     &:hover {
