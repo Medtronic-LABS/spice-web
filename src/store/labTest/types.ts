@@ -7,11 +7,14 @@ export interface ILabTest {
   tenant_id: string;
   country: string;
   updated_at?: string;
+  lab_results?: ILabResult[];
 }
 
-export interface ILabTestForm extends Omit<ILabTest, '_id'> {}
-
-export interface ILabTestFormValues extends Omit<ILabTest, '_id'> {}
+export interface ILabTestFormValues {
+  name: string;
+  is_active: boolean;
+  lab_results: ILabResult[];
+}
 export interface ILabtestState {
   lab_tests: ILabTest[];
   loading: boolean;
@@ -19,25 +22,29 @@ export interface ILabtestState {
   error: string | null | Error;
 }
 
-export interface ILabTestPayload {
-  lab_test: ILabTestForm[];
+export interface ILabResult {
+  _id?: string;
+  is_deleted?: boolean;
+  display_order: number;
+  name: string;
 }
-
-export interface IAddLabTestRequestPayload {
-  data: ILabTestForm[];
-  successCb: () => void;
-  failureCb: (error: Error) => void;
+export interface ILabTestCreateReqPayload {
+  lab_results: ILabResult[];
+  name: string;
+  is_active: boolean;
+  country: string;
+  tenant_id: string;
 }
 
 export interface ICreateLabtestRequest {
   type: typeof ACTION_TYPES.CREATE_LABTEST_REQUEST;
-  data: ILabTestForm[];
+  data: ILabTestCreateReqPayload;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
 
 export interface ICreateLabtestRequestPayload {
-  data: ILabTestForm[];
+  data: ILabTestCreateReqPayload;
   successCb: () => void;
   failureCb: (error: Error) => void;
 }

@@ -1,58 +1,14 @@
 @import '../../styles/variables';
 
-.addLabtestContainer {
-  background-color: $primary-background;
-  min-height: 100%;
-  .addLabtestWrapper {
-    max-width: $main-content-max-width;
-    .icon {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      width: auto;
-      position: absolute;
-      @media (max-width: 991px) {
-        bottom: 1rem;
-        width: 100%;
-        justify-content: space-between !important;
-      }
-      @media (min-width: 992px) {
-        right: 0.5rem;
-      }
-    }
-    .actionIcons {
-      @extend .icon;
-    }
-    @media (min-width: 992px) {
-      .actionIcons {
-        top: 1.3rem;
-        flex-flow: column;
-      }
-      .actionIconTop {
-        top: 2.3rem;
-      }
-    }
-    @media (max-width: 991px) {
-      .actionIcons {
-        flex-flow: row;
-      }
-    }
-    .updateIcons {
-      @extend .icon;
-      @media (max-width: 991px) {
-        flex-flow: row;
-      }
-      @media (min-width: 992px) {
-        flex-flow: column;
-        top: 1rem;
-      }
-    }
-  }
+.label {
+  margin-bottom: 0.5rem;
+  color: $field-label-color;
+  line-height: 1.25rem;
+  padding-left: 1px;
 }
 
-.divider {
-  background-color: $divider-background-color;
-  height: 1px;
-  margin-left: -1.25rem;
-  margin-right: -1.25rem;
+.deleteIcon {
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
 }

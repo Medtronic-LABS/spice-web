@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -6,10 +6,8 @@ import { PROTECTED_ROUTES } from '../../constants/route';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import Loader from '../../components/loader/Loader';
-import Modal from '../../components/modal/ModalForm';
-import LabTestForm from './LabTestForm';
 import APPCONSTANTS from '../../constants/appConstants';
-import { fetchLabtestsRequest, updateLabtestRequest, deleteLabtestRequest } from '../../store/labTest/actions';
+import { fetchLabtestsRequest, deleteLabtestRequest } from '../../store/labTest/actions';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { labtestLoadingSelector, labtestsSelector, labtestCountSelector } from '../../store/labTest/selectors';
 import { ILabTest } from '../../store/labTest/types';
@@ -37,8 +35,6 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
   const labTestList = useSelector(labtestsSelector);
   const labTestCount = useSelector(labtestCountSelector);
   const [searchTerm, setSearchTerm] = useState('');
-  const labtestToBeEdited = useRef<ILabTest>({} as ILabTest);
-  const [isOpenEditModal, setOpenEditModal] = useState(false);
 
   const fetchDetails = useCallback(
     (pageNo: number, rowPerPage: number, searchString: string = searchTerm) => {
@@ -95,40 +91,6 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
     );
   };
 
-  const openEditModal = (editData: ILabTest) => {
-    const data: ILabTest = {
-      ...editData
-    };
-    labtestToBeEdited.current = data;
-    setOpenEditModal(true);
-  };
-
-  const handleCancelClick = () => {
-    setOpenEditModal(false);
-  };
-
-  const handleLabTestEditFormSubmit = ({ labTest }: ILabTestsEditFormValues) => {
-    const data = {
-      ...labTest,
-      country: props.match.params.regionId
-    };
-    dispatch(
-      updateLabtestRequest({
-        data,
-        successCb: () => {
-          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.LABTEST_UPDATE_SUCCESS);
-          props.history.push(
-            PROTECTED_ROUTES.labTestByRegion
-              .replace(':regionId', props.match.params.regionId)
-              .replace(':tenantId', props.match.params.tenantId)
-          );
-        },
-        failureCb: (e) =>
-          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.LABTEST_UPDATE_FAIL))
-      })
-    );
-  };
-
   const formatUpdatedAt = (data: ILabTest) => {
     if (data?.updated_at) {
       return formatDate(data.updated_at, { month: 'short', format: 'YYYY-MM-DD' });
@@ -180,7 +142,7 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
               page={page}
               rowsPerPage={rowsPerPage}
               count={labTestCount}
-              onRowEdit={openEditModal}
+              // onRowEdit={openEditModal}
               onDeleteClick={handleLabTestDelete}
               confirmationTitle={APPCONSTANTS.LABTEST_DELETE_CONFIRMATION}
               deleteTitle={APPCONSTANTS.LABTEST_DELETE_TITLE}
@@ -188,17 +150,6 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
             />
           </DetailCard>
         </div>
-        <Modal
-          show={isOpenEditModal}
-          title='Edit Lab Test'
-          cancelText='Cancel'
-          submitText='Submit'
-          handleCancel={handleCancelClick}
-          initialValues={{ labTest: labtestToBeEdited.current }}
-          handleFormSubmit={handleLabTestEditFormSubmit}
-        >
-          <LabTestForm name='labTest' isEdit={true} />
-        </Modal>
       </div>
     </>
   );

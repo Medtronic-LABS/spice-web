@@ -60,6 +60,13 @@
 
   //error
   --primary-error-color: #e35205 !important;
+
+  // reorder
+
+  --drag-handle-background-color: rgb(228, 228, 228);
+  --reorerableItem-border-color: rgba(177, 179, 179, 0.5);
+  --reorerableItem-background-color: #fff;
+  --box-shadow-color-when-drag: rgba(0, 0, 0, 0.12);
 }
 
 .primary-btn {
