@@ -1,72 +1,89 @@
 :root {
-  // text
-  --primary-title-text-color: #001e46;
-  --secondary-title-text-color: #021f45;
+  --red: #e31b28;
+  --red-5: #fef4f4;
+  --black: #000000;
+  --black-65: #595959;
+  --black-45: #8c8c8c;
+  --black-30: #b3b3b3;
+  --black-rgb: 0, 0, 0;
+  --white: #fff;
+  --medium-blue: #2514be;
+  --medium-blue-3: #f8f8fd;
+  --medium-blue-20: #2514be36;
+  --medium-blue-60: #6165de;
+  --medium-blue-120: #1e1098;
+  --medium-blue-140: #160c72;
+  --grey: #deddd8;
+  --green: #00a372;
+  --off-white: #fcfbf8;
+  --burnt-orange: #c35721;
 
-  --theme-color: #178acb;
-  --danger-color: #e35205;
+  // text
+  --primary-title-text-color: var(--black);
+  --secondary-title-text-color: var(--black);
+
+  --theme-color: var(--medium-blue);
+  --danger-color: var(--red);
 
   //
-  --highlight-color: #001e46;
-  --subtle-text-color: #5b7f95;
+  --highlight-color: var(--black);
+  --subtle-text-color: var(--black-65);
 
   // background
-  --primary-background-color: #3984c4;
+  --primary-background-color: var(--medium-blue);
 
   // primary btn
-  --primary-btn-background: #178acb;
-  --primary-btn-hover-background: #0e71b0;
-  --primary-btn-active-background: #004b87;
-  --primary-btn-text-color: #fff;
-  --primary-btn-hover-text-color: #fff;
-  --primary-btn-active-text-color: #fff;
-  --primary-btn-outline: #004b87;
+  --primary-btn-background: var(--medium-blue);
+  --primary-btn-hover-background: var(--medium-blue-120);
+  --primary-btn-active-background: var(--medium-blue-140);
+  --primary-btn-text-color: var(--white);
+  --primary-btn-hover-text-color: var(--white);
+  --primary-btn-active-text-color: var(--white);
+  --primary-btn-outline: var(--medium-blue);
 
   // secondary-btn
-  --secondary-btn-background: #fff;
-  --secondary-btn-hover-background: #fff;
-  --secondary-btn-active-background: #004b87;
-  --secondary-btn-text-color: #0085ca;
-  --secondary-btn-active-text-color: #fff;
-  --secondary-btn-border-color: #0085ca;
-  --secondary-btn-active-border-color: #004b87;
+  --secondary-btn-background: var(--white);
+  --secondary-btn-hover-background: var(--medium-blue-3);
+  --secondary-btn-active-background: var(--medium-blue);
+  --secondary-btn-text-color: var(--medium-blue);
+  --secondary-btn-active-text-color: var(--white);
+  --secondary-btn-border-color: var(--medium-blue);
+  --secondary-btn-active-border-color: var(--medium-blue-140);
 
   // load-more-btn
   --load-more-btn-background: transparent;
-  --load-more-btn-hover-background: #f2f9fc;
-  --load-more-btn-active-background: #0085ca;
-  --load-more-btn-text-color: #0085ca;
-  --load-more-btn-active-text-color: #fff;
-  --load-more-btn-border-color: #fff;
-  --load-more-btn-active-border-color: #0085ca;
+  --load-more-btn-hover-background: var(--medium-blue-3);
+  --load-more-btn-active-background: var(--medium-blue);
+  --load-more-btn-text-color: var(--medium-blue);
+  --load-more-btn-active-text-color: var(--white);
+  --load-more-btn-border-color: var(--white);
+  --load-more-btn-active-border-color: var(--medium-blue);
 
   // danger-btn
-  --danger-btn-background: #fff;
-  --danger-btn-hover-background: #fef6f2;
-  --danger-btn-active-background: #e35205;
-  --danger-btn-text-color: #e35205;
-  --danger-btn-active-text-color: #fff;
-  --danger-btn-border-color: #e35205;
-  --danger-btn-active-border-color: #e35205;
+  --danger-btn-background: var(--white);
+  --danger-btn-hover-background: var(--red-5);
+  --danger-btn-active-background: var(--red);
+  --danger-btn-text-color: var(--red);
+  --danger-btn-active-text-color: var(--white);
+  --danger-btn-border-color: var(--red);
+  --danger-btn-active-border-color: var(--red);
 
   // btn
-  --disabled-btn-color: #b1b3b3;
+  --disabled-btn-color: rgba(var(--black-rgb), 0.4);
 
-  // checkbox
-  --checkbox-selection-color: #178acb;
-  --checkbox-un-selected-bar-color: #ccc;
-  --checkbox-un-selected-circle-color: #fff;
-  --checkbox-box-shadow: #1789cb3a;
+  // switchbox
+  --checkbox-selection-color: var(--medium-blue);
+  --checkbox-un-selected-bar-color: var(--grey);
+  --checkbox-un-selected-circle-color: var(--white);
 
   //error
-  --primary-error-color: #e35205 !important;
+  --primary-error-color: var(--red) !important;
 
   // reorder
-
-  --drag-handle-background-color: rgb(228, 228, 228);
-  --reorerableItem-border-color: rgba(177, 179, 179, 0.5);
-  --reorerableItem-background-color: #fff;
-  --box-shadow-color-when-drag: rgba(0, 0, 0, 0.12);
+  --drag-handle-background-color: var(--off-white);
+  --reorerableItem-border-color: var(--black-30);
+  --reorerableItem-background-color: var(--white);
+  --box-shadow-color-when-drag: rgba(var(--black-rgb), 0.12);
 }
 
 .primary-btn {

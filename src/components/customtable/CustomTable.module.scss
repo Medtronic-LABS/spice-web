@@ -1,7 +1,5 @@
 @import '../../styles/variables';
 
-$arrow-border-color: #178acb;
-
 .customTable {
   overflow-x: auto;
   padding-bottom: 1.25rem;
@@ -49,7 +47,7 @@ $arrow-border-color: #178acb;
   }
   .iconHover {
     align-items: center;
-    background-color: $white;
+    background-color: var(--white);
     border: 1px solid var(--primary-error-color);
     border-radius: 50%;
     cursor: pointer;

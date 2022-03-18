@@ -1,16 +1,15 @@
 @import '../../styles/variables';
 
-$divider-background-color: rgba(#b1b3b3, 0.5);
+$divider-background-color: var(--black-30);
 
 .addMedicationContainer {
-  background-color: $primary-background;
   min-height: 100%;
   .addMedicationWrapper {
     max-width: $main-content-max-width;
     .homeIcon {
       width: 1.5rem;
       height: 1.5rem;
-      border: 1px solid $cobalt-blue;
+      border: 1px solid var(--medium-blue);
       border-radius: 50%;
       img {
         width: 0.875rem;
@@ -19,8 +18,11 @@ $divider-background-color: rgba(#b1b3b3, 0.5);
       &:hover {
         background-color: $icon-hover-background-color;
       }
+      &:clicked {
+        background: var(--medium-blue);
+      }
       &:active {
-        background: $cobalt-blue;
+        background: var(--medium-blue);
         img {
           filter: brightness(0) invert(1);
         }

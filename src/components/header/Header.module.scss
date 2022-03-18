@@ -1,8 +1,8 @@
 @import '../../styles/variables';
 
-$user-logo-background: linear-gradient(180deg, #b382f1 0%, #a56fea 100%);
-$user-options-hover-background-color: #f2f9fc;
-$dropdown-item-hover-background: #f8f9fb;
+$user-logo-background: var(--burnt-orange);
+$user-options-hover-background-color: var(--medium-blue-3);
+$dropdown-item-hover-background: var(--medium-blue-3);
 
 .appNavbar {
   height: $app-navbar-height;
@@ -21,7 +21,7 @@ $dropdown-item-hover-background: #f8f9fb;
       border-radius: 50%;
       width: 2.25rem;
       height: 2.25rem;
-      color: $white;
+      color: var(--white);
     }
   }
   .navbarDropdown {

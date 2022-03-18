@@ -10,7 +10,7 @@
 }
 
 .btn {
-  border-radius: 0.187rem;
+  border-radius: 0.25rem;
   font-size: 0.875rem;
   padding: 0.6rem 0.75rem;
   line-height: normal;
@@ -33,7 +33,7 @@
 .home-icon {
   width: 1.5rem;
   height: 1.5rem;
-  border: 1px solid $cobalt-blue;
+  border: 1px solid var(--medium-blue);
   border-radius: 50%;
   img {
     width: 0.875rem;
@@ -43,7 +43,7 @@
     background-color: $icon-hover-background-color;
   }
   &:active {
-    background: $cobalt-blue;
+    background: var(--medium-blue);
     img {
       filter: brightness(0) invert(1);
     }
@@ -192,7 +192,7 @@ a,
 }
 
 .charcoal-grey-text {
-  color: $charcoal-grey;
+  color: var(--black-65);
 }
 
 .translate-x-minus50 {

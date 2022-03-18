@@ -1,9 +1,9 @@
 @import '../../styles/variables';
 $disable-btn-clr: #777;
-$hover-background: rgba(#178acb, 0.1);
+$hover-background: var(--medium-blue-3);
 $border-btn: #ddd;
 $total-pages-color: #333;
-$text-color: #001e46;
+$text-color: var(--black);
 
 .pagination {
   display: flex;
@@ -16,7 +16,7 @@ $text-color: #001e46;
   .pageNo {
     padding: 5px 10px;
     background: var(--theme-color);
-    color: $white;
+    color: var(--white);
     font-weight: bold;
     border-radius: 4px;
   }
@@ -50,11 +50,11 @@ $text-color: #001e46;
       display: inline-block;
       border: 1px solid $border-btn;
       margin-left: -1px;
-      background-color: $white;
+      background-color: var(--white);
       &.active {
         border: 1px solid var(--theme-color);
         button {
-          color: $white;
+          color: var(--white);
           background-color: var(--theme-color);
           cursor: default;
         }
@@ -79,7 +79,7 @@ $text-color: #001e46;
       .paginationButton {
         cursor: not-allowed;
         &:hover {
-          background-color: $white;
+          background-color: var(--white);
         }
       }
     }
@@ -93,14 +93,14 @@ $text-color: #001e46;
     .active {
       .paginationButton {
         background: var(--theme-color);
-        color: $white !important;
+        color: var(--white) !important;
       }
     }
     .disabled {
       color: $disable-btn-clr !important;
       cursor: not-allowed;
       &:hover {
-        background-color: $white;
+        background-color: var(--white);
       }
     }
   }

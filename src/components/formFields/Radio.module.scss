@@ -1,6 +1,6 @@
 @import '../../styles/variables';
 
-$radio-color: #0085ca;
+$radio-color: var(--medium-blue-60);
 
 .radioContainer {
   line-height: 1.375rem;
@@ -28,12 +28,12 @@ $radio-color: #0085ca;
         height: 101%;
         border-radius: 50%;
         border: 1px solid $radio-color;
-        background-color: $white;
+        background-color: var(--white);
       }
       &:checked {
         &::after {
           border-width: 2px;
-          background: radial-gradient($radio-color 45%, $white 1%, $white 44%);
+          background: radial-gradient($radio-color 45%, var(--white) 1%, var(--white) 44%);
         }
       }
     }

@@ -1,8 +1,9 @@
 @import '../../styles/variables';
+@import '../../styles/theme';
 
 $load-more-btn-height: 2.678rem;
-$no-data-message-background-color: $white;
-$no-data-message-border-color: rgba(#b1b3b3, 0.5);
+$no-data-message-background-color: var(--white);
+$no-data-message-border-color: var(--black-30);
 
 .loaderWrapper {
   // height of loader and load more button should be same to prevent UI flickering

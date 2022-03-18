@@ -12,6 +12,14 @@
       border-color: $field-focus-border-color !important;
       box-shadow: inset 0px 4px 8px $field-focus-box-shadow-color !important;
     }
+    &.select-field__control--is-disabled {
+      pointer-events: auto;
+      cursor: not-allowed;
+      background-color: $field-deactivate-color;
+      &:hover {
+        border-color: $field-border-color;
+      }
+    }
     .select-field__input-container .select-field__input,
     .select-field__single-value {
       color: $field-text-color !important;
@@ -47,8 +55,8 @@
         color: $dropdown-item-hover-color !important;
       }
       &.select-field__option--is-selected {
-        background-color: $cobalt-blue !important;
-        color: $white !important;
+        background-color: var(--medium-blue) !important;
+        color: var(--white) !important;
       }
     }
   }

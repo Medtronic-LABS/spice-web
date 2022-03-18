@@ -1,7 +1,7 @@
 @import '../../styles/variables';
 
 .fieldContainer {
-  background-color: #fff;
+  background-color: var(--white);
   border-radius: 8px;
   margin-bottom: 1rem;
 }
@@ -20,7 +20,7 @@
 
 .sideMenu {
   width: 240px;
-  background-color: $white;
+  background-color: var(--white);
   border-radius: 0.75rem;
   border-style: solid;
   border-color: $side-menu-border;
@@ -28,14 +28,14 @@
   max-height: calc(100vh - #{$app-navbar-height} - 7.375em - 2.875rem);
   overflow: auto;
   .menuItem {
-    border-inline-start: 0.25rem solid $white;
+    border-inline-start: 0.25rem solid var(--white);
     &:hover {
       border-inline-start-color: $menu-item-hover-background;
       background-color: $menu-item-hover-background;
       color: $menu-item-active-color;
     }
     &:active {
-      color: $white;
+      color: var(--white);
       background-color: $menu-item-active-color;
       border-inline-start-color: $menu-item-active-color;
     }

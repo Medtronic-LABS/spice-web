@@ -7,7 +7,7 @@
   .homeIcon {
     width: 1.5rem;
     height: 1.5rem;
-    border: 1px solid $cobalt-blue;
+    border: 1px solid var(--medium-blue);
     border-radius: 50%;
     img {
       width: 0.875rem;
@@ -17,7 +17,7 @@
       background-color: $icon-hover-background-color;
     }
     &:active {
-      background: $cobalt-blue;
+      background: var(--medium-blue);
       img {
         filter: brightness(0) invert(1);
       }

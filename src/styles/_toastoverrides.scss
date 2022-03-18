@@ -1,10 +1,10 @@
-$toast-message-color: #001e46;
+$toast-message-color: var(--black);
 
 :root {
   --toastify-toast-min-height: 46px !important;
-  --toastify-color-warning: #e35205 !important;
-  --toastify-icon-color-success: #77bc1f !important;
-  --toastify-icon-color-info: #0085ca !important;
+  --toastify-color-warning: var(--red) !important;
+  --toastify-icon-color-success: var(--green) !important;
+  --toastify-icon-color-info: var(--medium-blue-60) !important;
   --toastify-toast-font-style: AppFont, sans-serif !important;
 }
 

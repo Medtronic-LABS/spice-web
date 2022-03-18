@@ -1,4 +1,4 @@
-$header-border-color: rgba(#b1b3b3, 0.5);
+$header-border-color: var(--black-30);
 
 .headerBorder {
   border-bottom: 1px solid $header-border-color;

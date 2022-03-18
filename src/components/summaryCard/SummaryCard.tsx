@@ -76,7 +76,7 @@ const SummaryCard = ({
           {img ? <img src={img} alt='more' className={`me-dot625 rounded-circle ${styles.countryLogo}`} /> : null}
           {!img && !disableImg ? (
             <div
-              className={`me-dot625 rounded-circle d-flex align-items-center justify-content-center fw-bold ${styles.countryLogo} ${styles.custom}`}
+              className={`me-dot625 rounded-circle d-flex align-items-center justify-content-center fw-bold ${styles.countryLogo}`}
             >
               {title.charAt(0).toUpperCase()}
             </div>
