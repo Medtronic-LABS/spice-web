@@ -91,6 +91,16 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
     );
   };
 
+  const handleEdit = ({ _id, tenant_id }: ILabTest) => {
+    props.history.push(
+      PROTECTED_ROUTES.editLabTest
+        .replace(':regionId', props.match.params.regionId)
+        .replace(':tenantId', props.match.params.tenantId)
+        .replace(':labTestId', _id)
+        .replace(':labTestTenantId', tenant_id)
+    );
+  };
+
   const formatUpdatedAt = (data: ILabTest) => {
     if (data?.updated_at) {
       return formatDate(data.updated_at, { month: 'short', format: 'YYYY-MM-DD' });
@@ -104,7 +114,7 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
   return (
     <>
       {loading && <Loader />}
-      <div className={`row g-dot625`}>
+      <div className='row g-dot625'>
         <div className='col-12'>
           <DetailCard
             buttonLabel='Add Lab Test'
@@ -142,7 +152,7 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
               page={page}
               rowsPerPage={rowsPerPage}
               count={labTestCount}
-              // onRowEdit={openEditModal}
+              onRowEdit={handleEdit}
               onDeleteClick={handleLabTestDelete}
               confirmationTitle={APPCONSTANTS.LABTEST_DELETE_CONFIRMATION}
               deleteTitle={APPCONSTANTS.LABTEST_DELETE_TITLE}

@@ -23,7 +23,8 @@ const ReorderItem = ({ itemId, initOrder, children }: IReorderItemProps) => {
     const { offsetHeight = 0 } = itemRef.current || {};
     initItem(itemId, initOrder, offsetHeight);
     return () => removeItem(itemId);
-  }, [initItem, itemId, initOrder, removeItem]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initItem, itemId, removeItem]);
 
   const top = useMemo(
     () =>

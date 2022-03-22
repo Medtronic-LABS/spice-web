@@ -8,6 +8,13 @@ export const fetchLabTest = (data: IFetchLabtest) =>
     data
   });
 
+export const fetchLabTestbyId = (data: { tenant_id: string; _id: string }) =>
+  axios({
+    method: 'POST',
+    url: '/labtest/details',
+    data
+  });
+
 export const addLabTest = (data: ILabTestCreateReqPayload) =>
   axios({
     method: 'POST',

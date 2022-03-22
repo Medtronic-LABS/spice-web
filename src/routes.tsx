@@ -327,6 +327,12 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {
+      path: PROTECTED_ROUTES.editLabTest,
+      exact: true,
+      component: AddLabTest,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
+    },
+    {
       path: PROTECTED_ROUTES.profile,
       exact: true,
       component: MyProfile,

@@ -70,7 +70,7 @@ function LabTestForm({ form, isEdit }: ILabTestFormProps): React.ReactElement {
           .slice(1)
           .reduce((acc: boolean, a: string) => acc && touched[`${formName}[${a}].name`], true)
       ) {
-        temp = `Two lab test results cannot be same`;
+        temp = `Duplicate lab test results found`;
       }
     }
     return temp;
@@ -93,7 +93,6 @@ function LabTestForm({ form, isEdit }: ILabTestFormProps): React.ReactElement {
   };
 
   const enableResult = !!form?.getState()?.values?.[formName]?.length;
-
   return (
     <>
       <div className='row gx-1dot25 pe-lg-3 pb-3 pb-lg-0 mt-1dot5'>
@@ -129,6 +128,9 @@ function LabTestForm({ form, isEdit }: ILabTestFormProps): React.ReactElement {
                 Boolean(fields && fields.value.length > 0) && (
                   <ReorderContainer onReorder={onReorder}>
                     {fields.map((name, index) => {
+                      if (!idRefs.current[index]) {
+                        idRefs.current[index] = Number(`${new Date().getTime()}${index}`);
+                      }
                       return (
                         <ReorderItem
                           initOrder={index}

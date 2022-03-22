@@ -84,6 +84,21 @@ export interface IFetchLabtestsFailure {
   error: Error;
 }
 
+export interface IFetchLabtestByIdRequest {
+  type: typeof ACTION_TYPES.FETCH_LABTEST_BY_ID_REQUEST;
+  payload: { _id: string; tenant_id: string };
+  successCb?: (payload: ILabTest) => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchLabtestByIdSuccess {
+  type: typeof ACTION_TYPES.FETCH_LABTEST_BY_ID_SUCCESS;
+  payload: ILabTest;
+}
+
+export interface IFetchLabtestByIdFailure {
+  type: typeof ACTION_TYPES.FETCH_LABTEST_BY_ID_FAILURE;
+}
 export interface IFetchLabtestDetailReqPayload {
   tenant_id: string;
   _id: string;
@@ -139,6 +154,9 @@ export type LabtestActions =
   | IFetchLabtestsRequest
   | IFetchLabtestsSuccess
   | IFetchLabtestsFailure
+  | IFetchLabtestByIdRequest
+  | IFetchLabtestByIdSuccess
+  | IFetchLabtestByIdFailure
   | IUpdateLabtestRequest
   | IUpdateLabtestSuccess
   | IUpdateLabtestFailure

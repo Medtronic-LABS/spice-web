@@ -110,7 +110,9 @@ const customBreadcrumbs = [
   { route: PROTECTED_ROUTES.createProgramByRegion, label: 'Create Program', appendParent: true },
   { route: PROTECTED_ROUTES.createProgramByOU, label: 'Create Program', appendParent: true },
   { route: PROTECTED_ROUTES.createProgramByAccount, label: 'Create Program', appendParent: true },
-  { route: PROTECTED_ROUTES.createProgramBySite, label: 'Create Program', appendParent: true }
+  { route: PROTECTED_ROUTES.createProgramBySite, label: 'Create Program', appendParent: true },
+  { route: PROTECTED_ROUTES.createLabTest, label: 'Create Lab Test', appendParent: true },
+  { route: PROTECTED_ROUTES.editLabTest, label: 'Edit Lab Test', appendParent: true }
 ];
 
 /**

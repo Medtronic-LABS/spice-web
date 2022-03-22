@@ -2,11 +2,18 @@ import { SagaIterator } from 'redux-saga';
 import { all, call, put, takeLatest } from 'redux-saga/effects';
 
 import * as labtestService from '../../services/labtestAPI';
-import { ICreateLabtestRequest, IDeleteLabtestRequest, IFetchLabtestsRequest, IUpdateLabtestRequest } from './types';
+import {
+  ICreateLabtestRequest,
+  IDeleteLabtestRequest,
+  IFetchLabtestByIdRequest,
+  IFetchLabtestsRequest,
+  IUpdateLabtestRequest
+} from './types';
 import * as labtestActions from './actions';
 import {
   CREATE_LABTEST_REQUEST,
   DELETE_LABTEST_REQUEST,
+  FETCH_LABTEST_BY_ID_REQUEST,
   FETCH_LABTEST_REQUEST,
   UPDATE_LABTEST_REQUEST
 } from './actionTypes';
@@ -36,6 +43,19 @@ function* fetchLabTest({ data, successCb, failureCb }: IFetchLabtestsRequest): S
       failureCb?.(e);
       yield put(labtestActions.fetchLabtestsFailure(e));
     }
+  }
+}
+
+function* fetchLabTestById({ payload, successCb, failureCb }: IFetchLabtestByIdRequest): SagaIterator {
+  try {
+    const { data } = yield call(labtestService.fetchLabTestbyId, payload);
+    yield put(labtestActions.fetchLabtestByIdSuccess(data));
+    successCb?.(data);
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+    }
+    yield put(labtestActions.fetchLabtestByIdFailure());
   }
 }
 
@@ -73,6 +93,7 @@ function* labtestSaga() {
   yield all([takeLatest(FETCH_LABTEST_REQUEST, fetchLabTest)]);
   yield all([takeLatest(UPDATE_LABTEST_REQUEST, updateLabTest)]);
   yield all([takeLatest(DELETE_LABTEST_REQUEST, deleteLabtest)]);
+  yield all([takeLatest(FETCH_LABTEST_BY_ID_REQUEST, fetchLabTestById)]);
 }
 
 export default labtestSaga;

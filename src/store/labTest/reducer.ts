@@ -23,6 +23,7 @@ const labtestReducer = (state = initialState, action: LabtestActions): ILabtestS
     case ACTION_TYPES.FETCH_LABTEST_REQUEST:
     case ACTION_TYPES.UPDATE_LABTEST_REQUEST:
     case ACTION_TYPES.DELETE_LABTEST_REQUEST:
+    case ACTION_TYPES.FETCH_LABTEST_BY_ID_REQUEST:
       return {
         ...state,
         loading: true
@@ -30,6 +31,8 @@ const labtestReducer = (state = initialState, action: LabtestActions): ILabtestS
     case ACTION_TYPES.CREATE_LABTEST_SUCCESS:
     case ACTION_TYPES.UPDATE_LABTEST_SUCCESS:
     case ACTION_TYPES.DELETE_LABTEST_SUCCESS:
+    case ACTION_TYPES.FETCH_LABTEST_BY_ID_SUCCESS:
+    case ACTION_TYPES.FETCH_LABTEST_BY_ID_FAILURE:
       return {
         ...state,
         loading: false,

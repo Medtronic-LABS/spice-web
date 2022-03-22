@@ -73,6 +73,7 @@ export const PROTECTED_ROUTES = {
 
   labTestByRegion: '/region/:regionId/:tenantId/lab-test',
   createLabTest: '/region/:regionId/:tenantId/lab-test/create',
+  editLabTest: '/region/:regionId/:tenantId/lab-test/:labTestId/:labTestTenantId',
 
   superAdmin: '/super-admin',
   profile: '/profile',
