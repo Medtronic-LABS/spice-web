@@ -67,6 +67,7 @@ const ProgramList = (props: IMatchParams): React.ReactElement => {
   const fetchList = useCallback(() => {
     const query = {
       country: regionId,
+      tenant_id: tenantId,
       account: accountId,
       operating_unit: OUId,
       site: siteId
@@ -87,7 +88,7 @@ const ProgramList = (props: IMatchParams): React.ReactElement => {
         failureCb: (e) => requestFailure(e, APPCONSTANTS.PROGRAM_FETCH_ERROR)
       })
     );
-  }, [dispatch, accountId, OUId, regionId, siteId, listParams]);
+  }, [dispatch, accountId, OUId, regionId, tenantId, siteId, listParams]);
 
   useEffect(() => {
     fetchList();
