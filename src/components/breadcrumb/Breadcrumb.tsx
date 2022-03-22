@@ -351,7 +351,6 @@ const Breadcrumb = (): React.ReactElement => {
             {!!i && <span className='subtle-color mx-dot25 align-baseline'>/</span>}
             <NavLink
               to={route}
-              onClick={sessionStoreEvent}
               activeClassName={`fs-1dot5 fw-bold no-pointer-events ${styles.active}`}
               className={`align-baseline ${styles.breadcrumbLink}`}
               isActive={() => i === sections.length - 1}
