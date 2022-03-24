@@ -26,9 +26,7 @@ const Accordian = ({ header, body, collapsed, defaultCollaped, onToggle: onToggl
     <div className='accordion'>
       <div className='accordion-item'>
         <div className={`accordion-header ${show ? styles.headerBorder : ''}`} onClick={handleToggle}>
-          <button className={`accordion-button bg-light ${show ? 'collapsed' : ''}`} type='button'>
-            {header}
-          </button>
+          <div className={`accordion-button bg-light ${show ? 'collapsed' : ''}`}>{header}</div>
         </div>
         <div className={`accordion-collapse collapse ${show ? 'show' : ''}`}>
           <div className='accordion-body'>{body}</div>

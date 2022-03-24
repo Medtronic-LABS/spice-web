@@ -69,7 +69,8 @@ const regionRoutes = [
   PROTECTED_ROUTES.labTestByRegion,
   PROTECTED_ROUTES.createGroupByRegion,
   PROTECTED_ROUTES.programByRegion,
-  PROTECTED_ROUTES.createProgramByRegion
+  PROTECTED_ROUTES.createProgramByRegion,
+  PROTECTED_ROUTES.accordianViewSceeningForm
 ];
 
 const siteRoutes = [
@@ -112,7 +113,8 @@ const customBreadcrumbs = [
   { route: PROTECTED_ROUTES.createProgramByAccount, label: 'Create Program', appendParent: true },
   { route: PROTECTED_ROUTES.createProgramBySite, label: 'Create Program', appendParent: true },
   { route: PROTECTED_ROUTES.createLabTest, label: 'Create Lab Test', appendParent: true },
-  { route: PROTECTED_ROUTES.editLabTest, label: 'Edit Lab Test', appendParent: true }
+  { route: PROTECTED_ROUTES.editLabTest, label: 'Edit Lab Test', appendParent: true },
+  { route: PROTECTED_ROUTES.accordianViewSceeningForm, label: 'Screening Form', appendParent: true }
 ];
 
 /**

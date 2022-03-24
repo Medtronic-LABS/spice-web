@@ -22,7 +22,7 @@ const groupOrder = {
   bioDataParticipants: 1,
   biometricsParticipants: 2,
   glucoseParticipants: 3,
-  healthParticipants: 4,
+  phq4: 4,
   pressureParticipants: 5
 };
 

@@ -9,7 +9,7 @@ export const PUBLIC_ROUTES = {
 export const PROTECTED_ROUTES = {
   screen: '/screening-form',
   sidemenuViewSceeningForm: '/screening/customize/sidemenu-view',
-  accordianViewSceeningForm: '/screening/customize',
+  accordianViewSceeningForm: '/region/:regionId/:tenantId/screening/customize',
   regionDashboard: '/region',
   accountDashboard: '/account',
   OUDashboard: '/OU',
@@ -19,6 +19,7 @@ export const PROTECTED_ROUTES = {
   createSuperAdmin: '/super-admin/create',
   createOUByRegion: '/region/:regionId/:tenantId/OU/create',
   createOUByAccount: '/account/:accountId/:tenantId/OU/create',
+  customizationByRegion: '/region/:regionId/:tenantId/customize',
 
   accountByRegion: '/region/:regionId/:tenantId/account',
 

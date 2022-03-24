@@ -10,7 +10,7 @@ type ICustomizableFields = { [key in keyof Omit<ITextLabelFields, 'viewType' | '
 export default class TextLabel {
   public static getEmptyData = () =>
     new TextLabel({
-      family: 'healthParticipants',
+      family: 'phq4',
       id: new Date().getTime().toString(),
       title: '',
       customizableFields: {

@@ -7,6 +7,7 @@ interface IBpFields extends IBaseFields {
   pulseMaxValue?: number;
   pulseMinValue?: number;
   instructions?: string[];
+  totalCount?: number;
 }
 
 type ICustomizableFields = { [key in keyof Omit<IBpFields, 'viewType' | 'id'>]: boolean };
@@ -28,7 +29,8 @@ export default class BP extends ViewTypeBaseClass {
         minValue: true,
         maxValue: true,
         pulseMinValue: true,
-        pulseMaxValue: true
+        pulseMaxValue: true,
+        totalCount: true
       }
     });
 
@@ -40,6 +42,7 @@ export default class BP extends ViewTypeBaseClass {
   public instructions?: string[];
 
   public customizableFields: ICustomizableFields;
+  totalCount: number;
 
   public constructor(initObj: Omit<IBpFields, 'viewType'> & { customizableFields: Partial<ICustomizableFields> }) {
     super({ ...initObj, viewType: 'BP' });
@@ -49,6 +52,7 @@ export default class BP extends ViewTypeBaseClass {
     this.pulseMinValue = initObj.pulseMinValue;
     this.pulseMaxValue = initObj.pulseMaxValue;
     this.instructions = initObj.instructions;
+    this.totalCount = 2;
     this.customizableFields = {
       title: false,
       isSummary: false,
@@ -58,6 +62,7 @@ export default class BP extends ViewTypeBaseClass {
       maxValue: false,
       pulseMinValue: false,
       pulseMaxValue: false,
+      totalCount: false,
       ...initObj.customizableFields
     };
   }

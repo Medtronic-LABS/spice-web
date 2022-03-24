@@ -42,6 +42,7 @@ import ProgramList from './containers/program/ProgramList';
 import CreateProgram from './containers/program/CreateProgram';
 import ScreeningFormSideMenuView from './containers/formBuilder/SideMenuView';
 import ScreeningFormCustomization from './containers/formBuilder/screeningFormCustomization';
+import RegionCustomization from './containers/region/RegionCustomization';
 
 interface IRoute {
   path: string;
@@ -379,6 +380,18 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       exact: true,
       component: ScreeningFormCustomization,
       authorisedRoles: [SUPER_USER, SUPER_ADMIN]
+    },
+    {
+      path: PROTECTED_ROUTES.editLabTest,
+      exact: true,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN],
+      component: AddLabTest
+    },
+    {
+      path: PROTECTED_ROUTES.customizationByRegion,
+      exact: true,
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN],
+      component: RegionCustomization
     }
   ];
 })();

@@ -11,6 +11,7 @@ import Age from './views/age';
 import BP from './views/bp';
 import CardView from './views/cardView';
 import EditText from './views/editText';
+import Instruction from './views/instruction';
 import MentalHealthView from './views/mentalHealthView';
 import RadioGroup from './views/radioGroup';
 import { Spinner } from './views/spinner';
@@ -25,7 +26,8 @@ export const creatableViews = [
   { label: 'Age Input', value: 'Age' },
   { label: 'Time View', value: 'TimeView' },
   { label: 'Text Input', value: 'EditText' },
-  { label: 'Select Input', value: 'Spinner' }
+  { label: 'Select Input', value: 'Spinner' },
+  { label: 'Instructions', value: 'Instruction' }
 ];
 
 interface IFieldMeta {
@@ -40,7 +42,7 @@ export const familyTypes = [
   { label: 'Biometrics', value: 'biometricsParticipants' },
   { label: 'Pressure', value: 'pressureParticipants' },
   { label: 'Glucose', value: 'glucoseParticipants' },
-  { label: 'Mental Health', value: 'healthParticipants' }
+  { label: 'Mental Health', value: 'phq4' }
 ];
 
 export const orientationOptions: ISelectOption[] = [
@@ -84,7 +86,16 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
     type: (view: IViewType) => (view.viewType === 'MentalHealthView' ? 'mentalHealthOptionsList' : 'keyval'),
     label: 'Options'
   },
-  condition: { order: 6.0, type: 'json', label: 'Condition' }
+  condition: { order: 6.0, type: 'json', label: 'Condition' },
+  totalCount: {
+    order: 2.6,
+    type: 'select',
+    label: 'Total Count',
+    options: [
+      { value: 2, label: '2' },
+      { value: 3, label: '3' }
+    ]
+  }
 };
 
 export const SelectWrapper = ({
@@ -295,6 +306,8 @@ export const getEmptyField = (family: string) => {
       return TimeView.getEmptyData();
     case 'Spinner':
       return Spinner.getEmptyData();
+    case 'Instruction':
+      return Instruction.getEmptyData();
     case 'EditText':
     default:
       return EditText.getEmptyData();

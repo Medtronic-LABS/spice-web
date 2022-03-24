@@ -1,11 +1,11 @@
-import { Fragment, useMemo, useRef, useState } from 'react';
-import { fieldMeta, getEmptyField, renderField } from './config';
+import { Fragment, useMemo, useState } from 'react';
+import { creatableViews, fieldMeta, getEmptyField, renderField } from './config';
 import { CustomizableFieldsKey, IFieldViews, IViewType } from './views/view';
 import Accordian from '../../components/accordian/Accordian';
 import BinIcon from '../../assets/images/bin.svg';
 
 import styles from './FormBuilder.module.scss';
-import AddFieldForm from './AddFieldForm';
+import plusIcon from '../../assets/images/plus.svg';
 
 interface IFormMeta {
   [key: string]: IViewType;
@@ -28,7 +28,7 @@ const groupOrder = {
   bioDataParticipants: 1,
   biometricsParticipants: 2,
   glucoseParticipants: 3,
-  healthParticipants: 4,
+  phq4: 4,
   pressureParticipants: 5
 };
 
@@ -46,7 +46,6 @@ const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaView
       return screeningFormObject;
     })()
   );
-
   const groupedFields = useMemo(() => groupViewsByFamily(formMeta), [formMeta]);
   const presentableJson = useMemo(
     () =>
@@ -63,7 +62,8 @@ const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaView
       ),
     [formMeta]
   );
-  const unAddedFields = useMemo(() => allowedFields.filter(({ key }) => !formMeta[key]), [allowedFields, formMeta]);
+  // TODO: Need to enable while implementing new fields
+  // const unAddedFields = useMemo(() => allowedFields.filter(({ key }) => !formMeta[key]), [allowedFields, formMeta]);
 
   const [collapsedGroup, setCollapsedGroup] = useState<{ [key in keyof typeof groupOrder]: boolean }>(
     ((keys) => {
@@ -82,21 +82,31 @@ const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaView
     setCollapsedGroup(prev);
   };
 
-  // new field creation logic
-  const formUtilRef = useRef<any>();
-  const handleAddNewField = ({ field, view, family }: any) => {
-    const nxtView: IFieldViews = getEmptyField(view.value) as IFieldViews;
-    nxtView.id = field.key;
-    nxtView.title = field.label;
-    nxtView.family = family.value;
-    setFormMeta({ ...formMeta, [nxtView.id]: nxtView });
-    formUtilRef.current?.resetForm();
-  };
+  // TODO: To enable while implementing new field creation logic
+  // const formUtilRef = useRef<any>();
+  // const handleAddNewField = ({ field, view, family }: any) => {
+  //   const nxtView: IFieldViews = getEmptyField(view.value) as IFieldViews;
+  //   nxtView.id = field.key;
+  //   nxtView.title = field.label;
+  //   nxtView.family = family;
+  //   setFormMeta({ ...formMeta, [nxtView.id]: nxtView });
+  //   formUtilRef.current?.resetForm();
+  // };
 
   const handleDelete = (view: IViewType) => {
     const nxtFormMeta = { ...formMeta };
     delete nxtFormMeta[view.id];
     setFormMeta(nxtFormMeta);
+  };
+
+  const addNewField = (family: string, view: string) => {
+    const element = document.getElementById('dropdownMenu');
+    element?.classList.remove('show');
+    const dropdownelement = document.getElementById('newfieldoptions');
+    dropdownelement?.classList.remove('show');
+    const nxtView: IFieldViews = getEmptyField(view) as IFieldViews;
+    nxtView.family = family;
+    setFormMeta({ ...formMeta, [nxtView.id]: nxtView });
   };
 
   return (
@@ -111,11 +121,49 @@ const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaView
             const groupedViews: IViewType[] = groupedFields[groupName] || [];
             const headerView = formMeta[groupName];
             return (
-              <div className='col-12' key={groupName}>
+              <div className={`${styles.viewContent}col-12`} key={groupName}>
                 <Accordian
                   collapsed={collapsedGroup[groupName as keyof typeof collapsedGroup]}
                   onToggle={() => onToggle(groupName as keyof typeof collapsedGroup)}
-                  header={headerView?.title}
+                  header={
+                    <div className='row g-0 w-100'>
+                      <div className='col-lg-9 col-8'>{headerView?.title}</div>
+                      {collapsedGroup[groupName as keyof typeof collapsedGroup] && (
+                        <div className='col-lg-3 col-4 d-flex justify-content-end'>
+                          <div className='dropdown me-1' onClick={(e) => e.stopPropagation()}>
+                            <button
+                              className='btn btn-secondary dropdown-toggle primary-btn'
+                              type='button'
+                              id='newfieldoptions'
+                              data-bs-toggle='dropdown'
+                              aria-expanded='false'
+                            >
+                              <img className='me-dot5' src={plusIcon} alt='plus-icon' />
+                              Add New Field
+                            </button>
+                            <ul className='dropdown-menu' aria-labelledby='newfieldoptions' id='dropdownMenu'>
+                              {creatableViews.map((view, index) => {
+                                return (
+                                  <li key={index}>
+                                    <button
+                                      className='dropdown-item'
+                                      type='button'
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        addNewField(groupName, view.value);
+                                      }}
+                                    >
+                                      {view.label}
+                                    </button>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  }
                   body={
                     <div className='row'>
                       {groupedViews.map((view, i) => (
@@ -144,10 +192,11 @@ const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaView
                                 })}
                             </div>
                             <div
-                              className={`${styles.deleteIcon} position-absolute ms-auto danger-text lh-1dot25 pointer`}
+                              className={`col-12 d-flex justify-content-end mt-dot5 danger-text lh-1dot25 pointer`}
                               onClick={() => handleDelete(view)}
                             >
                               <img className='me-dot5' title='Delete' src={BinIcon} alt='' />
+                              Delete Field
                             </div>
                           </div>
                           {groupedViews.length - 1 > i && <div className='col-12 divider' />}
@@ -159,17 +208,6 @@ const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaView
               </div>
             );
           })}
-        <div className='col-12'>
-          <div className='p-1dot5 bg-light rounded'>
-            <AddFieldForm
-              onSubmit={handleAddNewField}
-              fieldOptions={unAddedFields}
-              formRef={(formUtil) => {
-                formUtilRef.current = formUtil;
-              }}
-            />
-          </div>
-        </div>
       </div>
       <div className='mt-1 d-flex'>
         <button className='btn primary-btn ms-auto' onClick={() => onSubmit(JSON.parse(presentableJson))}>

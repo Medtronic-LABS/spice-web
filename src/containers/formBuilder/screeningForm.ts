@@ -225,7 +225,8 @@ const screeningFormData = [
       'Place the bottom of the cuff above the bend of the elbow.',
       'Take at lease 2 readings (on separate arms of the participant) with a gap/break of 1 minute between the two readings and record both results.'
     ],
-    customizableFields: { isMandatory: true, isSummary: true, instructions: true }
+    totalCount: 2,
+    customizableFields: { isMandatory: true, isSummary: true, instructions: true, totalCount: true }
   }),
   new CardView({
     id: 'glucoseParticipants',
@@ -273,132 +274,23 @@ const screeningFormData = [
     customizableFields: { isMandatory: true, isSummary: true }
   }),
   new CardView({
-    id: 'healthParticipants',
+    id: 'phq4',
     title: 'Mental Health'
   }),
   new TextLabel({
-    family: 'healthParticipants',
+    family: 'phq4',
     id: 'health_text',
     title: 'Over the last 2 weeks, how often have you been bothered by the following problems?'
   }),
   new MentalHealthView({
     title: 'Mental Health',
-    family: 'healthParticipants',
-    id: 'mental_health',
-    optionsList: [
-      {
-        name: 'Feeling nervous anxious or on edge',
-        isMandatory: true,
-        id: 'feeling_nervous_anxious_or_on_edge',
-        optionsList: [
-          {
-            name: 'Not at all',
-            value: '1',
-            id: 'not_at_all'
-          },
-          {
-            name: 'Several days',
-            value: '2',
-            id: 'several_days'
-          },
-          {
-            name: 'More than half the days',
-            value: '3',
-            id: 'more_than_half_the_days'
-          },
-          {
-            name: 'Nearly every day',
-            value: '4',
-            id: 'nearly_every_day'
-          }
-        ]
-      },
-      {
-        name: 'Not being able to stop or control worrying',
-        isMandatory: true,
-        id: 'not_being_able_to_stop_or_control_worrying',
-        optionsList: [
-          {
-            name: 'Not at all',
-            value: '1',
-            id: 'not_at_all'
-          },
-          {
-            name: 'Several days',
-            value: '2',
-            id: 'several_days'
-          },
-          {
-            name: 'More than half the days',
-            value: '3',
-            id: 'more_than_half_the_days'
-          },
-          {
-            name: 'Nearly every day',
-            value: '4',
-            id: 'nearly_every_day'
-          }
-        ]
-      },
-      {
-        name: 'Little interest or pleasure in doing things',
-        isMandatory: true,
-        id: 'little_interest_or_pleasure_in_doing_things',
-        optionsList: [
-          {
-            name: 'Not at all',
-            value: '1',
-            id: 'not_at_all'
-          },
-          {
-            name: 'Several days',
-            value: '2',
-            id: 'several_days'
-          },
-          {
-            name: 'More than half the days',
-            value: '3',
-            id: 'more_than_half_the_days'
-          },
-          {
-            name: 'Nearly every day',
-            value: '4',
-            id: 'nearly_every_day'
-          }
-        ]
-      },
-      {
-        name: 'Feeling down, depressed or hopeless',
-        isMandatory: true,
-        id: 'feeling_down_depressed_or_hopeless',
-        optionsList: [
-          {
-            name: 'Not at all',
-            value: '1',
-            id: 'not_at_all'
-          },
-          {
-            name: 'Several days',
-            value: '2',
-            id: 'several_days'
-          },
-          {
-            name: 'More than half the days',
-            value: '3',
-            id: 'more_than_half_the_days'
-          },
-          {
-            name: 'Nearly every day',
-            value: '4',
-            id: 'nearly_every_day'
-          }
-        ]
-      }
-    ],
+    family: 'phq4',
+    isMandatory: true,
+    id: 'phq4_mental_health',
+    localDataCache: 'PHQ4',
     customizableFields: {
       isMandatory: true,
-      isSummary: true,
-      optionsList: true
+      isSummary: true
     }
   }),
   new Button({

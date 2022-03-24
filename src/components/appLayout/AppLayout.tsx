@@ -53,7 +53,8 @@ const routesWithSideMenu = [
 
   { route: PROTECTED_ROUTES.medicationByRegion },
 
-  { route: PROTECTED_ROUTES.labTestByRegion }
+  { route: PROTECTED_ROUTES.labTestByRegion },
+  { route: PROTECTED_ROUTES.customizationByRegion }
 ];
 
 const routesWithoutBreadcrumb = [

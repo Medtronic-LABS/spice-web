@@ -110,3 +110,22 @@ $gutters: (
     box-shadow: none !important;
   }
 }
+.accordion {
+  .accordion-item {
+    border: 1px solid $field-border-color;
+    &:last-of-type {
+      border-bottom-right-radius: 12px;
+      border-bottom-left-radius: 12px;
+    }
+    &:first-of-type {
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+      .accordion-button {
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+        border-bottom-right-radius: 12px;
+        border-bottom-left-radius: 12px;
+      }
+    }
+  }
+}

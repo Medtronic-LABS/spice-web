@@ -33,6 +33,11 @@ const regionRoutes = [
   //   disabled: true
   // },
   {
+    label: 'Region Customization',
+    route: PROTECTED_ROUTES.customizationByRegion,
+    collapsible: false
+  },
+  {
     label: 'Medication Database',
     route: PROTECTED_ROUTES.medicationByRegion,
     collapsible: false,
@@ -185,7 +190,7 @@ const SideMenu = ({ className }: ISideMenuProps) => {
     let choosenRoutes: ISideMenuItem[] = [];
     const pathParams: Array<[string, string]> = [];
     if (regionId && regionTenantId) {
-      choosenRoutes = [...(role === APPCONSTANTS.ROLES.REGION_ADMIN ? regionRoutes.slice(0, 3) : regionRoutes)];
+      choosenRoutes = [...(role === APPCONSTANTS.ROLES.REGION_ADMIN ? regionRoutes.slice(0, 4) : regionRoutes)];
       pathParams.push([':regionId', regionId], [':tenantId', regionTenantId]);
     }
     if (accountId && accountTenantId) {

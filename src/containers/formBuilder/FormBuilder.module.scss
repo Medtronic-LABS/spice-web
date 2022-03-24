@@ -10,7 +10,7 @@
   height: calc(100vh - #{$app-navbar-height} - 7.375em);
 }
 
-.label {
+label {
   margin-bottom: 0.5rem;
   color: $field-label-color;
   line-height: 1.25rem;
@@ -59,29 +59,31 @@
     color: $menu-item-active-color;
   }
 }
-
-.taginputContainer {
-  border: 1px solid $field-border-color;
-  padding: 5px;
-  border-radius: 5px;
-  .items {
-    display: inline-block;
-    padding: 2px 5px;
-    border-radius: 0.25rem;
-    box-sizing: border-box;
-    margin: 2px;
-    cursor: pointer;
-    background-color: $field-deactivate-color;
-    font-size: 0.875rem;
-  }
-  .disabledItems {
+.tagInput {
+  height: 92px;
+  .taginputContainer {
     border: 1px solid $field-border-color;
-  }
+    padding: 5px;
+    border-radius: 5px;
+    .items {
+      display: inline-block;
+      padding: 2px 5px;
+      border-radius: 0.25rem;
+      box-sizing: border-box;
+      margin: 2px;
+      cursor: pointer;
+      background-color: $field-deactivate-color;
+      font-size: 0.875rem;
+    }
+    .disabledItems {
+      border: 1px solid $field-border-color;
+    }
 
-  input {
-    outline: none;
-    border: none;
-    font-size: 0.875rem;
+    input {
+      outline: none;
+      border: none;
+      font-size: 0.875rem;
+    }
   }
 }
 .disabledContainer {
@@ -106,9 +108,21 @@
 }
 
 .formBuilderViewTwo {
+  .viewContent {
+    border-radius: 12px;
+  }
   .deleteIcon {
-    right: 1rem;
+    right: 6.5rem;
     bottom: 1rem;
     transform: translateX(50%);
+  }
+  .addNewItem {
+    color: var(--theme-color);
+    line-height: 1.25rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    width: auto;
+    margin-right: 1rem;
   }
 }

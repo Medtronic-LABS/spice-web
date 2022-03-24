@@ -48,7 +48,7 @@ const TagInput = ({ defaultValue = [], onChange, label, disabled }: ITagInput) =
   };
 
   return (
-    <div>
+    <div className={styles.tagInput}>
       {label && (
         <>
           <label>

@@ -31,7 +31,7 @@ const TextInputArray = ({ onChange, defaultValue = [], label, required = true, d
   };
 
   const handleAdd = () => {
-    keys.current.push(Number(keys.current[0] || '') + 1);
+    keys.current.push(Number(keys.current[keys.current.length - 1] || 0) + 1);
     setValue([...value, '']);
   };
   return (
