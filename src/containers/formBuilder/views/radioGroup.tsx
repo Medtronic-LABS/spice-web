@@ -12,7 +12,7 @@ export default class RadioGroup extends ViewTypeBaseClass {
   public static getEmptyData = () =>
     new RadioGroup({
       id: new Date().getTime().toString(),
-      family: 'glucoseParticipants',
+      family: 'glucose_log',
       title: '',
       orientation: 0,
       optionsList: [],

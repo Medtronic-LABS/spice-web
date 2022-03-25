@@ -10,6 +10,8 @@ export const PROTECTED_ROUTES = {
   screen: '/screening-form',
   sidemenuViewSceeningForm: '/screening/customize/sidemenu-view',
   accordianViewSceeningForm: '/region/:regionId/:tenantId/screening/customize',
+  accordianViewEnrolmentForm: '/region/:regionId/:tenantId/enrolment/customize',
+  accordianViewAssessmentForm: '/region/:regionId/:tenantId/assessment/customize',
   regionDashboard: '/region',
   accountDashboard: '/account',
   OUDashboard: '/OU',

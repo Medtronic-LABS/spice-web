@@ -19,11 +19,11 @@ const getJson = (fields: any) => {
 };
 
 const groupOrder = {
-  bioDataParticipants: 1,
-  biometricsParticipants: 2,
-  glucoseParticipants: 3,
+  bio_data: 1,
+  bio_metrics: 2,
+  glucose_log: 3,
   phq4: 4,
-  pressureParticipants: 5
+  bp_log: 5
 };
 
 const groupByKey = (array: any, key: any) => {

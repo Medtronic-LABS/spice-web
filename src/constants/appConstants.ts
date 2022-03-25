@@ -294,7 +294,8 @@ const APPCONSTANTS = {
   PROGRAM_DELETE_CONFIRMATION: 'Are you sure want to delete the program?',
   PROGRAM_FETCH_ERROR: 'Unable to load programs. Please try after sometime.',
   PROGRAM_DELETE_SUCCESS: 'Program deleted successfully.',
-  PROGRAM_DELETE_ERROR: 'Unable to delete the program. Please try after sometime.'
+  PROGRAM_DELETE_ERROR: 'Unable to delete the program. Please try after sometime.',
+  REGION_CUSTOMIZATION_SCREENS: [{ name: 'Screening Form' }, { name: 'Enrollment Form' }, { name: 'Assessment Form' }]
 };
 
 export const ROLE_LABELS = {

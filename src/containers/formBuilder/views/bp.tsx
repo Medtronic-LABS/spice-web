@@ -17,20 +17,21 @@ export default class BP extends ViewTypeBaseClass {
     new BP({
       id: new Date().getTime().toString(),
       title: '',
-      family: 'pressureParticipants',
+      family: 'bp_log',
       isMandatory: true,
       isSummary: true,
+      totalCount: 2,
       customizableFields: {
         title: true,
         isSummary: true,
         isMandatory: true,
         maxLength: true,
         instructions: true,
+        totalCount: true,
         minValue: true,
         maxValue: true,
         pulseMinValue: true,
-        pulseMaxValue: true,
-        totalCount: true
+        pulseMaxValue: true
       }
     });
 
@@ -40,9 +41,9 @@ export default class BP extends ViewTypeBaseClass {
   public pulseMaxValue?: number;
   public pulseMinValue?: number;
   public instructions?: string[];
+  public totalCount?: number;
 
   public customizableFields: ICustomizableFields;
-  totalCount: number;
 
   public constructor(initObj: Omit<IBpFields, 'viewType'> & { customizableFields: Partial<ICustomizableFields> }) {
     super({ ...initObj, viewType: 'BP' });

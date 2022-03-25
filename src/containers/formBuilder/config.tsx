@@ -38,10 +38,10 @@ interface IFieldMeta {
 }
 
 export const familyTypes = [
-  { label: 'BioData', value: 'bioDataParticipants' },
-  { label: 'Biometrics', value: 'biometricsParticipants' },
-  { label: 'Pressure', value: 'pressureParticipants' },
-  { label: 'Glucose', value: 'glucoseParticipants' },
+  { label: 'Bio Data', value: 'bio_data' },
+  { label: 'Biometrics', value: 'bio_metrics' },
+  { label: 'Pressure', value: 'bp_log' },
+  { label: 'Glucose', value: 'glucose_log' },
   { label: 'Mental Health', value: 'phq4' }
 ];
 
@@ -95,6 +95,11 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
       { value: 2, label: '2' },
       { value: 3, label: '3' }
     ]
+  },
+  localDataCache: {
+    order: 7.0,
+    type: 'string',
+    label: 'location Data'
   }
 };
 
@@ -172,7 +177,7 @@ export const renderField = (
           }}
         />
       );
-    case 'string[]':
+    case 'string[]': {
       return (
         <TextInputArray
           label={showLabel ? fieldMeta[field]?.label || (field as string) : undefined}
@@ -185,6 +190,7 @@ export const renderField = (
           }}
         />
       );
+    }
     case 'keyval':
       return (
         <TagInput

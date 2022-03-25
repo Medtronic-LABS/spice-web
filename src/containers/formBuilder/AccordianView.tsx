@@ -25,11 +25,11 @@ const groupViewsByFamily = (obj: IFormMeta) => {
 };
 
 const groupOrder = {
-  bioDataParticipants: 1,
-  biometricsParticipants: 2,
-  glucoseParticipants: 3,
+  bio_data: 1,
+  bio_metrics: 2,
+  glucose_log: 3,
   phq4: 4,
-  pressureParticipants: 5
+  bp_log: 5
 };
 
 interface IAccordinaViewProps {
@@ -138,7 +138,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaView
                               data-bs-toggle='dropdown'
                               aria-expanded='false'
                             >
-                              <img className='me-dot5' src={plusIcon} alt='plus-icon' />
+                              <img className='me-dot5' width='14' height='14' src={plusIcon} alt='plus-icon' />
                               Add New Field
                             </button>
                             <ul className='dropdown-menu' aria-labelledby='newfieldoptions' id='dropdownMenu'>
