@@ -142,9 +142,10 @@ export const SelectWrapper = ({
  */
 export const renderField = (
   field: CustomizableFieldsKey,
-  obj: IViewType,
+  obj: any,
   showLabel: boolean = false,
-  onChange?: (key: string, val: any) => void
+  onChange?: (key: string, val: any) => void,
+  unAddedFields?: Array<{ value: string; label: string; type: string }>
 ) => {
   let type = fieldMeta[field]?.type;
   if (type instanceof Function) {
@@ -277,6 +278,22 @@ export const renderField = (
     case 'string':
     case 'number':
     default:
+      if (fieldMeta[field]?.label === 'Title' && obj.isNew) {
+        return (
+          <SelectWrapper
+            label={showLabel ? fieldMeta[field]?.label : undefined}
+            defaultValue={
+              (fieldMeta[field]?.options || []).find(({ value }) => (obj as any)[field] === value) as ISelectOption
+            }
+            disabled={!(obj as any).customizableFields?.[field]}
+            onChange={(value: { label: string; value: string; key?: string }) => {
+              (obj as any)[field] = value?.value || value?.key || value;
+              onChange?.(field, (obj as any)[field]);
+            }}
+            options={unAddedFields as ISelectOption[]}
+          />
+        );
+      }
       return (
         <TextInput
           label={fieldMeta[field]?.label || (field as string)}

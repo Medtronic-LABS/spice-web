@@ -4,9 +4,10 @@ interface ISpinnerFields extends IBaseFields {
   hint?: string;
   defaultValue?: string;
   optionsList: Array<{ name: string; id: string }>;
+  isNew?: boolean;
 }
 
-type ICustomizableFields = { [key in keyof Omit<ISpinnerFields, 'viewType' | 'id'>]: boolean };
+type ICustomizableFields = { [key in keyof Omit<ISpinnerFields, 'viewType' | 'id' | 'isNew'>]: boolean };
 
 export class Spinner extends ViewTypeBaseClass {
   public static getEmptyData = () =>
@@ -24,12 +25,14 @@ export class Spinner extends ViewTypeBaseClass {
         defaultValue: true,
         title: true,
         optionsList: true
-      }
+      },
+      isNew: false
     });
 
   public hint?: string;
   public defaultValue?: string;
   public optionsList?: Array<{ name: string; id: string }>;
+  public isNew?: boolean;
 
   public customizableFields: ICustomizableFields;
 
@@ -51,6 +54,7 @@ export class Spinner extends ViewTypeBaseClass {
       title: false,
       ...initObj.customizableFields
     };
+    this.isNew = false;
   }
 
   public getJSON = () => {

@@ -1,12 +1,13 @@
 import ViewTypeBaseClass, { IBaseFields } from './baseClass';
 
-type ICustomizableFields = { [key in keyof Omit<IAgeFields, 'viewType' | 'id'>]: boolean };
+type ICustomizableFields = { [key in keyof Omit<IAgeFields, 'viewType' | 'id' | 'isNew'>]: boolean };
 
 interface IAgeFields extends IBaseFields {
   hint?: string;
   disableFutureDate?: boolean;
   maxValue?: number;
   defaultValue?: number;
+  isNew?: boolean;
 }
 export default class Age extends ViewTypeBaseClass {
   public static getEmptyData = () =>
@@ -17,9 +18,9 @@ export default class Age extends ViewTypeBaseClass {
       disableFutureDate: true,
       family: '',
       title: '',
+      isNew: false,
       customizableFields: {
         title: true,
-        family: true,
         isSummary: true,
         isMandatory: true,
         maxValue: true,
@@ -33,6 +34,7 @@ export default class Age extends ViewTypeBaseClass {
   public maxValue?: number;
 
   public customizableFields: ICustomizableFields;
+  public isNew?: boolean;
 
   public constructor(initObj: Omit<IAgeFields, 'viewType'> & { customizableFields: Partial<ICustomizableFields> }) {
     super({ ...initObj, viewType: 'Age' });
@@ -46,7 +48,6 @@ export default class Age extends ViewTypeBaseClass {
       maxValue: false,
       defaultValue: false,
       disableFutureDate: false,
-      family: false,
       ...initObj.customizableFields
     };
   }

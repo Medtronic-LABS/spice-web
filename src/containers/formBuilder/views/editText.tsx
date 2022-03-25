@@ -10,9 +10,10 @@ interface IEditTextFields extends IBaseFields {
   blockedCharacterSet?: string;
   minValue?: number;
   maxValue?: number;
+  isNew?: boolean;
 }
 
-type ICustomizableFields = { [key in keyof Omit<IEditTextFields, 'viewType' | 'id'>]: boolean };
+type ICustomizableFields = { [key in keyof Omit<IEditTextFields, 'viewType' | 'id' | 'isNew'>]: boolean };
 
 export default class EditText extends ViewTypeBaseClass {
   public static getEmptyData = () =>
@@ -32,7 +33,8 @@ export default class EditText extends ViewTypeBaseClass {
         minValue: true,
         maxValue: true,
         isEnabled: true,
-        inputType: true
+        inputType: true,
+        title: true
       }
     });
 
@@ -47,6 +49,7 @@ export default class EditText extends ViewTypeBaseClass {
   public maxValue?: number;
 
   public customizableFields: ICustomizableFields;
+  public isNew?: boolean;
 
   public constructor(
     initObj: Omit<IEditTextFields, 'viewType'> & { customizableFields: Partial<ICustomizableFields> }
@@ -67,10 +70,10 @@ export default class EditText extends ViewTypeBaseClass {
       maxLength: false,
       minLength: false,
       defaultValue: false,
-      family: false,
       inputType: false,
       ...initObj.customizableFields
     };
+    this.isNew = false;
   }
 
   public getJSON = () => {

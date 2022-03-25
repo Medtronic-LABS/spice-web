@@ -36,7 +36,6 @@ export default class Instruction extends ViewTypeBaseClass {
       title: true,
       isSummary: false,
       isMandatory: false,
-      family: false,
       instructions: false,
       ...initObj.customizableFields
     };

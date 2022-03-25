@@ -79,7 +79,8 @@ const regionRoutes = [
   {
     label: 'Group',
     route: PROTECTED_ROUTES.groupByRegion,
-    collapsible: true
+    collapsible: true,
+    disabled: true
   },
   {
     label: 'Program',
@@ -112,7 +113,7 @@ const accountRoutes = [
     route: PROTECTED_ROUTES.OUAdminByAccount
   },
   { label: 'Site', route: PROTECTED_ROUTES.siteByAccount, collapsible: true },
-  { label: 'Group', route: PROTECTED_ROUTES.groupByAccount, collapsible: true },
+  { label: 'Group', route: PROTECTED_ROUTES.groupByAccount, collapsible: true, disabled: true },
   {
     label: 'Program',
     route: PROTECTED_ROUTES.programByAccount,
@@ -124,14 +125,14 @@ const accountRoutes = [
 const ouRoutes = [
   { label: 'Summary & Admin', route: PROTECTED_ROUTES.OUSummary },
   { label: 'Site', route: PROTECTED_ROUTES.siteByOU },
-  { label: 'Group', route: PROTECTED_ROUTES.groupByOU },
+  { label: 'Group', route: PROTECTED_ROUTES.groupByOU, disabled: true },
   { label: 'Program', route: PROTECTED_ROUTES.programByOU },
   { label: 'User', route: PROTECTED_ROUTES.userByOU }
 ];
 
 const siteRoutes = [
   { label: 'Summary & Admin', route: PROTECTED_ROUTES.siteSummary },
-  { label: 'Group', route: PROTECTED_ROUTES.groupBySite },
+  { label: 'Group', route: PROTECTED_ROUTES.groupBySite, disabled: true },
   { label: 'Program', route: PROTECTED_ROUTES.programBySite }
 ];
 

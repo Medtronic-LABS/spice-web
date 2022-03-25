@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useMemo, useRef, useState } from 'react';
 import { creatableViews, fieldMeta, getEmptyField, renderField } from './config';
 import { CustomizableFieldsKey, IFieldViews, IViewType } from './views/view';
 import Accordian from '../../components/accordian/Accordian';
@@ -34,7 +34,7 @@ const groupOrder = {
 
 interface IAccordinaViewProps {
   initialState?: IViewType[];
-  allowedFields: Array<{ key: string; label: string; type: string }>;
+  allowedFields: Array<{ value: string; label: string; type: string }>;
   onSubmit: (data: any) => void;
 }
 
@@ -62,9 +62,10 @@ const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaView
       ),
     [formMeta]
   );
-  // TODO: Need to enable while implementing new fields
-  // const unAddedFields = useMemo(() => allowedFields.filter(({ key }) => !formMeta[key]), [allowedFields, formMeta]);
 
+  const unAddedFields = useMemo(() => allowedFields.filter(({ value }) => !formMeta[value]), [allowedFields, formMeta]);
+
+  const accordianRef = useRef<any>([]);
   const [collapsedGroup, setCollapsedGroup] = useState<{ [key in keyof typeof groupOrder]: boolean }>(
     ((keys) => {
       const res: { [k: string]: boolean } = {};
@@ -80,18 +81,10 @@ const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaView
       prev[currKey as keyof typeof prev] = currKey === key ? !prev[currKey] : false;
     });
     setCollapsedGroup(prev);
+    setTimeout(() => {
+      accordianRef?.current[key].scrollIntoView({ behavior: 'smooth' });
+    }, 0);
   };
-
-  // TODO: To enable while implementing new field creation logic
-  // const formUtilRef = useRef<any>();
-  // const handleAddNewField = ({ field, view, family }: any) => {
-  //   const nxtView: IFieldViews = getEmptyField(view.value) as IFieldViews;
-  //   nxtView.id = field.key;
-  //   nxtView.title = field.label;
-  //   nxtView.family = family;
-  //   setFormMeta({ ...formMeta, [nxtView.id]: nxtView });
-  //   formUtilRef.current?.resetForm();
-  // };
 
   const handleDelete = (view: IViewType) => {
     const nxtFormMeta = { ...formMeta };
@@ -106,7 +99,11 @@ const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaView
     dropdownelement?.classList.remove('show');
     const nxtView: IFieldViews = getEmptyField(view) as IFieldViews;
     nxtView.family = family;
-    setFormMeta({ ...formMeta, [nxtView.id]: nxtView });
+    nxtView.isNew = true;
+    setFormMeta(() => ({ ...formMeta, [nxtView.id]: nxtView }));
+    setTimeout(() => {
+      accordianRef?.current[family].scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }, 0);
   };
 
   return (
@@ -121,7 +118,11 @@ const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaView
             const groupedViews: IViewType[] = groupedFields[groupName] || [];
             const headerView = formMeta[groupName];
             return (
-              <div className={`${styles.viewContent}col-12`} key={groupName}>
+              <div
+                className={`${styles.viewContent}col-12`}
+                key={groupName}
+                ref={(ref) => (accordianRef.current[groupName] = ref)}
+              >
                 <Accordian
                   collapsed={collapsedGroup[groupName as keyof typeof collapsedGroup]}
                   onToggle={() => onToggle(groupName as keyof typeof collapsedGroup)}
@@ -185,18 +186,30 @@ const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaView
                                     type = type(view);
                                   }
                                   return (
-                                    <div className={`col-4 ${type === 'boolean' ? 'pt-222 ' : ''}`} key={field}>
-                                      {renderField(field, view, true, () => setFormMeta({ ...formMeta }))}
+                                    <div
+                                      className={`${
+                                        type === 'boolean'
+                                          ? 'pt-222 col-4'
+                                          : `${type === 'string[]' ? 'col-8' : 'col-4'}`
+                                      }`}
+                                      key={field}
+                                    >
+                                      {renderField(
+                                        field,
+                                        view,
+                                        true,
+                                        () => setFormMeta({ ...formMeta }),
+                                        unAddedFields
+                                      )}
                                     </div>
                                   );
                                 })}
                             </div>
-                            <div
-                              className={`col-12 d-flex justify-content-end mt-dot5 danger-text lh-1dot25 pointer`}
-                              onClick={() => handleDelete(view)}
-                            >
-                              <img className='me-dot5' title='Delete' src={BinIcon} alt='' />
-                              Delete Field
+                            <div className={`col-12 d-flex justify-content-end mt-1 danger-text lh-1dot25`}>
+                              <div onClick={() => handleDelete(view)} className='pointer'>
+                                <img className='me-dot5' title='Delete' src={BinIcon} alt='' />
+                                Delete Field
+                              </div>
                             </div>
                           </div>
                           {groupedViews.length - 1 > i && <div className='col-12 divider' />}

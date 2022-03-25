@@ -6,7 +6,7 @@ interface IButtonFields {
   action: string;
 }
 
-type ICustomizableFields = { [key in keyof Omit<IButtonFields, 'viewType' | 'id'>]: boolean };
+type ICustomizableFields = { [key in keyof Omit<IButtonFields, 'viewType' | 'id' | 'isNew'>]: boolean };
 
 export default class Button {
   public viewType = 'Button';
@@ -14,7 +14,7 @@ export default class Button {
   public title: string;
   public family?: string;
   public action: string;
-
+  public isNew?: boolean;
   public customizableFields: ICustomizableFields;
 
   public constructor({

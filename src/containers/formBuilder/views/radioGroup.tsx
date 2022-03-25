@@ -4,9 +4,10 @@ interface IRadioGroupFields extends IBaseFields {
   orientation: number;
   defaultValue?: string;
   optionsList: Array<{ name: string; id: string }>;
+  isNew?: boolean;
 }
 
-type ICustomizableFields = { [key in keyof Omit<IRadioGroupFields, 'viewType' | 'id'>]: boolean };
+type ICustomizableFields = { [key in keyof Omit<IRadioGroupFields, 'viewType' | 'id' | 'isNew'>]: boolean };
 
 export default class RadioGroup extends ViewTypeBaseClass {
   public static getEmptyData = () =>
@@ -17,7 +18,6 @@ export default class RadioGroup extends ViewTypeBaseClass {
       orientation: 0,
       optionsList: [],
       customizableFields: {
-        family: true,
         orientation: true,
         title: true,
         isSummary: true,
@@ -25,7 +25,8 @@ export default class RadioGroup extends ViewTypeBaseClass {
         isMandatory: true,
         defaultValue: true,
         optionsList: true
-      }
+      },
+      isNew: false
     });
 
   public defaultValue?: string;
@@ -33,6 +34,7 @@ export default class RadioGroup extends ViewTypeBaseClass {
   public orientation: number;
 
   public customizableFields: ICustomizableFields;
+  public isNew?: boolean;
 
   public constructor(
     initObj: Omit<IRadioGroupFields, 'viewType'> & { customizableFields: Partial<ICustomizableFields> }

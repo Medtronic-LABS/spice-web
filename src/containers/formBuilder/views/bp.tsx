@@ -8,9 +8,10 @@ interface IBpFields extends IBaseFields {
   pulseMinValue?: number;
   instructions?: string[];
   totalCount?: number;
+  isNew?: boolean;
 }
 
-type ICustomizableFields = { [key in keyof Omit<IBpFields, 'viewType' | 'id'>]: boolean };
+type ICustomizableFields = { [key in keyof Omit<IBpFields, 'viewType' | 'id' | 'isNew'>]: boolean };
 
 export default class BP extends ViewTypeBaseClass {
   public static getEmptyData = () =>
@@ -21,6 +22,7 @@ export default class BP extends ViewTypeBaseClass {
       isMandatory: true,
       isSummary: true,
       totalCount: 2,
+      isNew: false,
       customizableFields: {
         title: true,
         isSummary: true,
@@ -44,6 +46,7 @@ export default class BP extends ViewTypeBaseClass {
   public totalCount?: number;
 
   public customizableFields: ICustomizableFields;
+  public isNew?: boolean;
 
   public constructor(initObj: Omit<IBpFields, 'viewType'> & { customizableFields: Partial<ICustomizableFields> }) {
     super({ ...initObj, viewType: 'BP' });

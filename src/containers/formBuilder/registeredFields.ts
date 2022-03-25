@@ -184,7 +184,7 @@ const registeredFields = [
     type: 'textfield'
   }
 ].map(({ key, type }) => ({
-  key,
+  value: key,
   type,
   label: key
     .split('_')

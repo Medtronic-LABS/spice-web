@@ -3,9 +3,10 @@ interface ITextLabelFields {
   id: string;
   title: string;
   family: string;
+  isNew?: boolean;
 }
 
-type ICustomizableFields = { [key in keyof Omit<ITextLabelFields, 'viewType' | 'id'>]: boolean };
+type ICustomizableFields = { [key in keyof Omit<ITextLabelFields, 'viewType' | 'id' | 'isNew' | 'family'>]: boolean };
 
 export default class TextLabel {
   public static getEmptyData = () =>
@@ -14,15 +15,16 @@ export default class TextLabel {
       id: new Date().getTime().toString(),
       title: '',
       customizableFields: {
-        title: true,
-        family: true
-      }
+        title: true
+      },
+      isNew: false
     });
 
   public viewType = 'TextLabel';
   public id: string;
   public title: string;
   public family: string;
+  public isNew?: boolean;
 
   public customizableFields: ICustomizableFields;
 
@@ -39,7 +41,6 @@ export default class TextLabel {
     this.family = family;
     this.customizableFields = {
       title: false,
-      family: false,
       ...customizableFields
     };
   }

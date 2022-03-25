@@ -35,7 +35,6 @@ const screeningFormData = [
     family: 'bio_data',
     isMandatory: true,
     customizableFields: {
-      title: true,
       isSummary: true,
       isMandatory: true,
       maxLength: true

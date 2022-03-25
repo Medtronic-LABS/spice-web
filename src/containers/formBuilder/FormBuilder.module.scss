@@ -65,6 +65,8 @@ label {
     border: 1px solid $field-border-color;
     padding: 5px;
     border-radius: 5px;
+    max-height: 100px;
+    overflow: auto;
     .items {
       display: inline-block;
       padding: 2px 5px;

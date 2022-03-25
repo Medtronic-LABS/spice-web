@@ -5,12 +5,12 @@ interface IAccordianProps {
   header: React.ReactElement[] | React.ReactElement | string;
   body: React.ReactElement[] | React.ReactElement | string;
   collapsed?: boolean;
-  defaultCollaped?: boolean;
+  defaultCollapsed?: boolean;
   onToggle?: () => void;
 }
 
-const Accordian = ({ header, body, collapsed, defaultCollaped, onToggle: onToggleProps }: IAccordianProps) => {
-  const [show, setShow] = useState(defaultCollaped || collapsed || false);
+const Accordian = ({ header, body, collapsed, defaultCollapsed, onToggle: onToggleProps }: IAccordianProps) => {
+  const [show, setShow] = useState(defaultCollapsed || collapsed || false);
   useLayoutEffect(() => {
     if (typeof collapsed === 'boolean' && collapsed !== show) {
       setShow(collapsed);
