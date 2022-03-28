@@ -70,7 +70,7 @@ const regionRoutes = [
   PROTECTED_ROUTES.createGroupByRegion,
   PROTECTED_ROUTES.programByRegion,
   PROTECTED_ROUTES.createProgramByRegion,
-  PROTECTED_ROUTES.accordianViewSceeningForm
+  PROTECTED_ROUTES.accordianViewCustomizationForm
 ];
 
 const siteRoutes = [
@@ -114,7 +114,7 @@ const customBreadcrumbs = [
   { route: PROTECTED_ROUTES.createProgramBySite, label: 'Create Program', appendParent: true },
   { route: PROTECTED_ROUTES.createLabTest, label: 'Create Lab Test', appendParent: true },
   { route: PROTECTED_ROUTES.editLabTest, label: 'Edit Lab Test', appendParent: true },
-  { route: PROTECTED_ROUTES.accordianViewSceeningForm, label: 'Screening Form', appendParent: true }
+  { route: PROTECTED_ROUTES.accordianViewCustomizationForm, label: 'Screening Form', appendParent: true }
 ];
 
 /**
@@ -140,7 +140,17 @@ const Breadcrumb = (): React.ReactElement => {
       Boolean(matchPath(pathname, { path: route, exact: true }))
     );
     if (breadCrumb) {
-      return { ...breadCrumb, route: pathname };
+      if (Boolean(matchPath(pathname, { path: PROTECTED_ROUTES.accordianViewCustomizationForm, exact: true }))) {
+        const pathArray = pathname.split('/');
+        const formName = pathArray[pathArray.length - 2];
+        return {
+          ...breadCrumb,
+          label: `${formName.charAt(0).toUpperCase() + formName.slice(1)} Form`,
+          route: pathname
+        };
+      } else {
+        return { ...breadCrumb, route: pathname };
+      }
     }
   }, [pathname]);
 

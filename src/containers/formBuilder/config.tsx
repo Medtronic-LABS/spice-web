@@ -79,7 +79,8 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   isEnabled: { order: 3.1, type: 'boolean', label: 'Is Enabled' },
   disableFutureDate: { order: 3.2, type: 'boolean', label: 'Disable Future Dates' },
   isSummary: { order: 3.3, type: 'boolean', label: 'Shown In Summary' },
-  orientation: { order: 4.0, type: 'orientation', label: 'Orientation' },
+  isNeedAction: { order: 3.4, type: 'boolean', label: 'Action Needed' },
+  orientation: { order: 4.0, type: 'number', label: 'Orientation' },
   instructions: { order: 4.1, type: 'string[]', label: 'Instructions' },
   optionsList: {
     order: 5.0,
@@ -100,7 +101,10 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
     order: 7.0,
     type: 'string',
     label: 'location Data'
-  }
+  },
+  dependentID: { order: 8.0, type: 'string', label: 'depepndent ID' },
+  contentLength: { order: 9.0, type: 'number', label: 'Content Length' },
+  visibility: { order: 10.0, type: 'string', label: 'Visibility' }
 };
 
 export const SelectWrapper = ({

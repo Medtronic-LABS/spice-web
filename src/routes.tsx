@@ -42,7 +42,6 @@ import ProgramList from './containers/program/ProgramList';
 import CreateProgram from './containers/program/CreateProgram';
 import ScreeningFormSideMenuView from './containers/formBuilder/SideMenuView';
 import ScreeningFormCustomization from './containers/formBuilder/screeningFormCustomization';
-import AssessmentFormCustomization from './containers/formBuilder/AssessmentFormCustomization';
 import RegionCustomization from './containers/region/RegionCustomization';
 
 interface IRoute {
@@ -371,27 +370,15 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       authorisedRoles: Object.values(APPCONSTANTS.ROLES)
     },
     {
-      path: PROTECTED_ROUTES.sidemenuViewSceeningForm,
+      path: PROTECTED_ROUTES.sidemenuViewScreeningForm,
       exact: true,
       component: ScreeningFormSideMenuView,
       authorisedRoles: [SUPER_USER, SUPER_ADMIN]
     },
     {
-      path: PROTECTED_ROUTES.accordianViewEnrolmentForm,
+      path: PROTECTED_ROUTES.accordianViewCustomizationForm,
       exact: true,
       component: ScreeningFormCustomization,
-      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
-    },
-    {
-      path: PROTECTED_ROUTES.accordianViewSceeningForm,
-      exact: true,
-      component: ScreeningFormCustomization,
-      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
-    },
-    {
-      path: PROTECTED_ROUTES.accordianViewAssessmentForm,
-      exact: true,
-      component: AssessmentFormCustomization,
       authorisedRoles: [SUPER_USER, SUPER_ADMIN]
     },
     {

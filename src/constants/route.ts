@@ -8,10 +8,8 @@ export const PUBLIC_ROUTES = {
 
 export const PROTECTED_ROUTES = {
   screen: '/screening-form',
-  sidemenuViewSceeningForm: '/screening/customize/sidemenu-view',
-  accordianViewSceeningForm: '/region/:regionId/:tenantId/screening/customize',
-  accordianViewEnrolmentForm: '/region/:regionId/:tenantId/enrolment/customize',
-  accordianViewAssessmentForm: '/region/:regionId/:tenantId/assessment/customize',
+  sidemenuViewScreeningForm: '/screening/customize/sidemenu-view',
+  accordianViewCustomizationForm: '/region/:regionId/:tenantId/:form/customize',
   regionDashboard: '/region',
   accountDashboard: '/account',
   OUDashboard: '/OU',

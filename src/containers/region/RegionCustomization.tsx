@@ -9,15 +9,37 @@ interface IMatchParams {
   tenantId: string;
 }
 
+export const FormType = {
+  Screening: 'screening',
+  Enrollment: 'enrollment',
+  Assessment: 'assessment'
+};
+
 const RegionCustomization = (): React.ReactElement => {
   const history = useHistory();
   const { regionId, tenantId } = useParams<IMatchParams>();
 
-  const handleRowEdit = (e: { name: string; index: number }) => {
-    const url = ((e.index === 0 && PROTECTED_ROUTES.accordianViewSceeningForm) ||
-      (e.index === 1 && PROTECTED_ROUTES.accordianViewEnrolmentForm) ||
-      (e.index === 2 && PROTECTED_ROUTES.accordianViewAssessmentForm)) as string;
-    history.push(url.replace(':tenantId', tenantId).replace(':regionId', regionId as string));
+  const handleRowEdit = ({ index }: { index: number }) => {
+    let formType = '';
+    switch (index) {
+      case 0:
+        formType = FormType.Screening;
+        break;
+      case 1:
+        formType = FormType.Enrollment;
+        break;
+      case 2:
+        formType = FormType.Assessment;
+        break;
+      default:
+        break;
+    }
+    history.push(
+      PROTECTED_ROUTES.accordianViewCustomizationForm
+        .replace(':tenantId', tenantId)
+        .replace(':regionId', regionId as string)
+        .replace(':form', formType as string)
+    );
   };
 
   return (

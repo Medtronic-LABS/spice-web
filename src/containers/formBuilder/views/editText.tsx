@@ -3,6 +3,7 @@ import ViewTypeBaseClass, { IBaseFields } from './baseClass';
 interface IEditTextFields extends IBaseFields {
   hint?: string;
   maxLength?: number;
+  contentLength?: number;
   minLength?: number;
   errorMessage?: string;
   inputType?: number;
@@ -11,6 +12,8 @@ interface IEditTextFields extends IBaseFields {
   minValue?: number;
   maxValue?: number;
   isNew?: boolean;
+  visibility?: string;
+  isNeedAction?: boolean;
 }
 
 type ICustomizableFields = { [key in keyof Omit<IEditTextFields, 'viewType' | 'id' | 'isNew'>]: boolean };
@@ -24,9 +27,12 @@ export default class EditText extends ViewTypeBaseClass {
       title: '',
       family: '',
       customizableFields: {
+        visibility: true,
         isSummary: true,
         isMandatory: true,
+        isNeedAction: false,
         maxLength: true,
+        contentLength: true,
         defaultValue: true,
         minLength: true,
         hint: true,
@@ -41,6 +47,8 @@ export default class EditText extends ViewTypeBaseClass {
   public hint?: string;
   public maxLength?: number;
   public minLength?: number;
+  public contentLength?: number;
+  public visibility?: string;
   public errorMessage?: string;
   public inputType?: number;
   public defaultValue?: string;
@@ -50,6 +58,7 @@ export default class EditText extends ViewTypeBaseClass {
 
   public customizableFields: ICustomizableFields;
   public isNew?: boolean;
+  public isNeedAction?: boolean;
 
   public constructor(
     initObj: Omit<IEditTextFields, 'viewType'> & { customizableFields: Partial<ICustomizableFields> }
@@ -63,12 +72,18 @@ export default class EditText extends ViewTypeBaseClass {
     this.blockedCharacterSet = initObj.blockedCharacterSet;
     this.minValue = initObj.minValue;
     this.maxValue = initObj.maxValue;
+    this.contentLength = initObj.contentLength;
+    this.visibility = initObj.visibility;
+    this.isNeedAction = initObj.isNeedAction;
     this.customizableFields = {
       title: false,
       isSummary: false,
       isMandatory: false,
+      isNeedAction: false,
       maxLength: false,
+      contentLength: false,
       minLength: false,
+      visibility: false,
       defaultValue: false,
       inputType: false,
       ...initObj.customizableFields
