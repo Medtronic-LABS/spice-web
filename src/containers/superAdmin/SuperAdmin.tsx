@@ -202,6 +202,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
           buttonLabel='Add Super Admin'
           isSearch={true}
           onSearch={handleSearch}
+          searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL}
           onButtonClick={openSuperAdminAddModal}
         >
           <CustomTable

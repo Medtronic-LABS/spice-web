@@ -193,7 +193,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
                     </th>
                   ))}
                 {actions && (
-                  <th className='text-center' style={{ width: '75px' }}>
+                  <th className='text-center' style={{ width: '80px' }}>
                     Actions
                   </th>
                 )}

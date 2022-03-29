@@ -76,12 +76,13 @@ const regionRoutes = [
     collapsible: true,
     disabled: false
   },
-  {
-    label: 'Group',
-    route: PROTECTED_ROUTES.groupByRegion,
-    collapsible: true,
-    disabled: true
-  },
+  // TODO: Need to enable while group module release
+  // {
+  //   label: 'Group',
+  //   route: PROTECTED_ROUTES.groupByRegion,
+  //   collapsible: true,
+  //   disabled: true
+  // },
   {
     label: 'Program',
     route: PROTECTED_ROUTES.programByRegion,
@@ -113,7 +114,7 @@ const accountRoutes = [
     route: PROTECTED_ROUTES.OUAdminByAccount
   },
   { label: 'Site', route: PROTECTED_ROUTES.siteByAccount, collapsible: true },
-  { label: 'Group', route: PROTECTED_ROUTES.groupByAccount, collapsible: true, disabled: true },
+  // { label: 'Group', route: PROTECTED_ROUTES.groupByAccount, collapsible: true, disabled: true },
   {
     label: 'Program',
     route: PROTECTED_ROUTES.programByAccount,
@@ -125,14 +126,14 @@ const accountRoutes = [
 const ouRoutes = [
   { label: 'Summary & Admin', route: PROTECTED_ROUTES.OUSummary },
   { label: 'Site', route: PROTECTED_ROUTES.siteByOU },
-  { label: 'Group', route: PROTECTED_ROUTES.groupByOU, disabled: true },
+  // { label: 'Group', route: PROTECTED_ROUTES.groupByOU, disabled: true },
   { label: 'Program', route: PROTECTED_ROUTES.programByOU },
   { label: 'User', route: PROTECTED_ROUTES.userByOU }
 ];
 
 const siteRoutes = [
   { label: 'Summary & Admin', route: PROTECTED_ROUTES.siteSummary },
-  { label: 'Group', route: PROTECTED_ROUTES.groupBySite, disabled: true },
+  // { label: 'Group', route: PROTECTED_ROUTES.groupBySite, disabled: true },
   { label: 'Program', route: PROTECTED_ROUTES.programBySite }
 ];
 

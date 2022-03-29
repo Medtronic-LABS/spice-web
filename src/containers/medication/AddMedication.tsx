@@ -158,6 +158,7 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
     isSubmitted = false,
     submitCb
   }: ICheckDuplicateValidation): void => {
+    const { regionId } = this.props.match.params;
     const currentRecord = fields.value[index];
     // contains all the field values except the value of current index to check for duplicates.
     const oldRecords = fields.value.filter(
@@ -188,7 +189,7 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
     } else if (isFirstChild || !isRecordExists) {
       // if all the form row values are unique then check if the current row values exists in the database
       const postData = {
-        country: currentRecord?.country._id,
+        country: regionId,
         classification: currentRecord?.classification.classification._id,
         classification_name: currentRecord?.classification.classification.name,
         brand: currentRecord?.brand.brand._id,

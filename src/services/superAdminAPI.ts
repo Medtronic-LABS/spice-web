@@ -13,7 +13,7 @@ export const fetchSuperAdmins = (limit: number = 10, pageNo: number, search?: st
         search: search
           ? [
               { field: 'first_name', value: search },
-              { field: 'last_name', value: search }
+              { field: 'email', value: search }
             ]
           : undefined
       }

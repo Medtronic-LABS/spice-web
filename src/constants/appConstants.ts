@@ -156,7 +156,7 @@ const APPCONSTANTS = {
     { label: 'Level 2', value: 'Level 2' },
     { label: 'Level 3', value: 'Level 3' }
   ],
-  SEARCH_BY_NAME_EMAIL: 'Search Name/Email',
+  SEARCH_BY_NAME_EMAIL: 'First Name / Email',
   SEARCH_BY_NAME: 'Search Name',
   OPERATING_UNIT_DELETE_CONFIRMATION: 'Are you sure want to delete the operating unit?',
   OPERATING_UNIT_DELETE_TITLE: 'Delete Operating Unit',
