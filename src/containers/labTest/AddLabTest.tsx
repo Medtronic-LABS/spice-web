@@ -173,12 +173,12 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
           ...arrayMutators
         }}
         initialValues={{ is_active: true }}
-        render={({ handleSubmit, form }: FormRenderProps<ILabTestFormValues>) => {
+        render={({ handleSubmit, valid, form }: FormRenderProps<ILabTestFormValues>) => {
           formRef.current = form;
           return (
             <form onSubmit={handleSubmit}>
-              <FormContainer label='Basic Details' icon={AddLabTestIcon}>
-                <LabTestForm form={form} isEdit={!!labTestId} />
+              <FormContainer label='Lab Test Details' icon={AddLabTestIcon}>
+                <LabTestForm form={form} isEdit={!!labTestId} isValid={valid} />
               </FormContainer>
               <div className='mt-1dot25 d-flex'>
                 <button type='button' className='btn secondary-btn me-dot625 px-1dot125 ms-auto' onClick={onCancel}>

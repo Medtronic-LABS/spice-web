@@ -18,13 +18,14 @@ import styles from './AddLabTest.module.scss';
 interface ILabTestFormProps {
   form: FormApi<ILabTestFormValues>;
   isEdit: boolean;
+  isValid: boolean;
 }
 
 /**
  * Renders the field for Lab test detail
  * @returns {React.ReactElement}
  */
-function LabTestForm({ form, isEdit }: ILabTestFormProps): React.ReactElement {
+function LabTestForm({ form, isEdit, isValid }: ILabTestFormProps): React.ReactElement {
   const formName = 'lab_results';
   const initialValue = useMemo<Array<Partial<{ name: string; display_order: null | number }>>>(
     // memoizing the initial value to prevent infinite render cycles
@@ -59,7 +60,7 @@ function LabTestForm({ form, isEdit }: ILabTestFormProps): React.ReactElement {
     let temp = '';
     for (const i of labtestErrors as any[]) {
       if (i?.name?.trim() === 'Please enter' && touched[`${formName}[${labtestErrors.indexOf(i)}].name`]) {
-        temp = `Please enter the lab test result`;
+        temp = `Please enter lab test result`;
         break;
       }
       if (
@@ -95,7 +96,7 @@ function LabTestForm({ form, isEdit }: ILabTestFormProps): React.ReactElement {
   const enableResult = !!form?.getState()?.values?.[formName]?.length;
   return (
     <>
-      <div className='row gx-1dot25 pe-lg-3 pb-3 pb-lg-0 mt-1dot5'>
+      <div className='row gx-1dot25 pe-lg-3 pb-3 pb-lg-0'>
         <div className='col-md-6 col-12'>
           <Field
             name='name'
@@ -104,7 +105,13 @@ function LabTestForm({ form, isEdit }: ILabTestFormProps): React.ReactElement {
             format={convertToCaptilize}
             parse={convertToCaptilize}
             render={({ input, meta }) => (
-              <TextInput {...input} label='Name' errorLabel='name' error={(meta.touched && meta.error) || undefined} />
+              <TextInput
+                {...input}
+                disabled={isEdit}
+                label='Lab Test Name'
+                errorLabel='lab test name'
+                error={(meta.touched && meta.error) || undefined}
+              />
             )}
           />
         </div>
@@ -181,9 +188,9 @@ function LabTestForm({ form, isEdit }: ILabTestFormProps): React.ReactElement {
           <div className={`fs-dot85 danger-text ${error ? '' : 'pt-1dot25'}`}>{error}</div>
         </div>
       </div>
-      <div className='col-12 lh-1dot25 mb-lg-1 mt-dot5'>
+      <div className={`col-sm-4 col-8 lh-1dot25 mb-lg-1 mt-dot5 ${isValid ? '' : 'not-allowed'}`}>
         <span
-          className='theme-text pointer'
+          className={`theme-text pointer ${isValid ? '' : 'no-pointer-events'}`}
           onClick={() => {
             idRefs.current.push(new Date().getTime());
             fieldsRef.current?.push?.({ name: '', display_order: idRefs.current.length - 1 });
