@@ -1,38 +1,69 @@
+import { useEffect, useRef } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
+
 import AccordianView from './AccordianView';
 import screeningFormData from './screeningForm';
 import enrollmentFormData from './enrollmentForm';
 import assessmentFormData from './assessmentForm';
-import registeredFields from './registeredFields';
-import { useParams } from 'react-router-dom';
-import { useRef } from 'react';
 import { IViewType } from './views/view';
-import { FormType } from '../region/RegionCustomization';
+import { FormType as FormTypes } from '../region/RegionCustomization';
+import { clearFormMeta, customizeFormRequest, fetchFormMetaRequest } from '../../store/workflow/actions';
+import { screeningFormMetaSelector } from '../../store/workflow/selectors';
+import { FormType } from '../../store/workflow/types';
 
 interface IMatchParams {
+  regionId: string;
+  tenantId: string;
   form: string;
 }
 
 const ScreeningFormCustomization = () => {
-  const { form } = useParams<IMatchParams>();
+  const dispatch = useDispatch();
+
+  const { tenantId, regionId, form } = useParams<IMatchParams>();
+  const screeningFormMeta = useSelector(screeningFormMetaSelector) || [];
+
   const formData = useRef([] as IViewType[]);
   switch (form) {
-    case FormType.Screening:
+    case FormTypes.Screening:
       formData.current = screeningFormData;
       break;
-    case FormType.Enrollment:
+    case FormTypes.Enrollment:
       formData.current = enrollmentFormData;
       break;
-    case FormType.Assessment:
+    case FormTypes.Assessment:
       formData.current = assessmentFormData;
       break;
     default:
       break;
   }
+
+  useEffect(() => {
+    dispatch(fetchFormMetaRequest({ formType: 'screeninglog' }));
+    return () => {
+      dispatch(clearFormMeta('screeninglog'));
+    };
+  }, [dispatch, form]);
+
   const onSubmit = (data: any) => {
-    // Handle submit
+    if (form === FormTypes.Screening) {
+      const newData = JSON.stringify({
+        time: Date.now(),
+        formLayout: data
+      }).toString();
+      dispatch(
+        customizeFormRequest({
+          formType: 'screening',
+          tenantId,
+          regionId,
+          payload: newData
+        })
+      );
+    }
   };
 
-  return <AccordianView initialState={formData.current} allowedFields={registeredFields} onSubmit={onSubmit} />;
+  return <AccordianView initialState={formData.current} allowedFields={screeningFormMeta} onSubmit={onSubmit} />;
 };
 
 export default ScreeningFormCustomization;

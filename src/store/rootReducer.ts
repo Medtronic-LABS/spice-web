@@ -10,6 +10,7 @@ import superAdminReducer from './superAdmin/reducer';
 import labtestReducer from './labTest/reducer';
 import groupReducer from './group/reducer';
 import programReducer from './program/reducer';
+import workflowReducer from './workflow/reducer';
 
 const appReducer = combineReducers({
   user: userReducer,
@@ -21,7 +22,8 @@ const appReducer = combineReducers({
   group: groupReducer,
   program: programReducer,
   superAdmin: superAdminReducer,
-  labtest: labtestReducer
+  labtest: labtestReducer,
+  workflow: workflowReducer
 });
 
 const rootReducer = (state: any, action: any) => {
