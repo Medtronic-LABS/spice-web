@@ -196,9 +196,9 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
         brand_name: currentRecord?.brand.brand.name,
         medication_name: currentRecord?.name,
         dosage_form: currentRecord?.dosage_form._id,
-        dosage_name: currentRecord?.dosage_form.name,
+        dosage_form_name: currentRecord?.dosage_form.name,
         dosage_unit: currentRecord?.dosage_unit._id,
-        dosage_unit_value: currentRecord?.dosage_unit.unit
+        dosage_unit_name: currentRecord?.dosage_unit.unit
       };
       this.props.validateMedication({
         data: postData,
@@ -293,9 +293,9 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
       brand_name: medicationData.brand.brand.name,
       medication_name: medicationData.name,
       dosage_form: medicationData.dosage_form._id,
-      dosage_name: medicationData.dosage_form.name,
+      dosage_form_name: medicationData.dosage_form.name,
       dosage_unit: medicationData.dosage_unit._id,
-      dosage_unit_value: medicationData.dosage_unit.unit,
+      dosage_unit_name: medicationData.dosage_unit.unit,
       tenant_id: tenantId
     }));
 

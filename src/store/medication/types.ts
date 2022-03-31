@@ -25,9 +25,9 @@ export interface IMedicationList {
   classification: string;
   classification_name: string;
   dosage_form: string;
-  dosage_name: string;
+  dosage_form_name: string;
   dosage_unit: string;
-  dosage_unit_value: string;
+  dosage_unit_name: string;
   tenant_id: string;
 }
 
@@ -144,9 +144,9 @@ export interface IMedicationPayload {
   brand: string;
   brand_name: string;
   dosage_form: string;
-  dosage_name: string;
+  dosage_form_name: string;
   dosage_unit: string;
-  dosage_unit_value: string;
+  dosage_unit_name: string;
   tenant_id?: string;
   _id?: string;
 }

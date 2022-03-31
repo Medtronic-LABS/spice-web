@@ -70,8 +70,8 @@ const MedicationList = (): React.ReactElement => {
       name: value?.medication_name,
       brand: { brand: { _id: value.brand, name: value.brand_name } },
       classification: { classification: { _id: value.classification, name: value.classification_name } },
-      dosage_form: { _id: value.dosage_form, name: value.dosage_name },
-      dosage_unit: { _id: value.dosage_unit, unit: value.dosage_unit_value }
+      dosage_form: { _id: value.dosage_form, name: value.dosage_form_name },
+      dosage_unit: { _id: value.dosage_unit, unit: value.dosage_unit_name }
     };
     setMedicationInitialValues(editValue);
   };
@@ -97,9 +97,9 @@ const MedicationList = (): React.ReactElement => {
       brand: data?.brand.brand._id,
       brand_name: data?.brand.brand.name,
       dosage_form: data?.dosage_form._id,
-      dosage_name: data?.dosage_form.name,
+      dosage_form_name: data?.dosage_form.name,
       dosage_unit: data?.dosage_unit._id,
-      dosage_unit_value: data?.dosage_unit.unit,
+      dosage_unit_name: data?.dosage_unit.unit,
       medication_name: data?.name,
       _id: data?._id,
       tenant_id: tenantId
@@ -190,13 +190,13 @@ const MedicationList = (): React.ReactElement => {
                 },
                 {
                   id: 4,
-                  name: 'dosage_name',
+                  name: 'dosage_form_name',
                   label: 'Dosage Form',
                   width: '150px'
                 },
                 {
                   id: 5,
-                  name: 'dosage_unit_value',
+                  name: 'dosage_unit_name',
                   label: 'Dosage Unit',
                   width: '150px'
                 }
