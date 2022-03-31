@@ -298,7 +298,14 @@ const APPCONSTANTS = {
   REGION_CUSTOMIZATION_SCREENS: [{ name: 'Screening Form' }, { name: 'Enrollment Form' }, { name: 'Assessment Form' }],
   FORM_CUSTOMIZATION_SUCCESS: 'Dynamic form customization created successfully.',
   FORM_CUSTOMIZATION_ERROR: 'Unable to create the dynamic form customization. Please try after sometime.',
-  FETCH_FORM_META_ERROR: 'Unable to fetch the form meta data. Please try after sometime.'
+  FETCH_FORM_META_ERROR: 'Unable to fetch the form meta data. Please try after sometime.',
+  GROUP_ORDER: {
+    bio_data: 1,
+    bio_metrics: 2,
+    glucose_log: 3,
+    phq4: 4,
+    bp_log: 5
+  }
 };
 
 export const ROLE_LABELS = {

@@ -8,9 +8,10 @@ interface IReorderItemProps {
   itemId: string;
   children: React.ReactNode;
   initOrder: number;
+  removeBorderClass?: string;
 }
 
-const ReorderItem = ({ itemId, initOrder, children }: IReorderItemProps) => {
+const ReorderItem = ({ itemId, initOrder, children, removeBorderClass }: IReorderItemProps) => {
   const { initItem, removeItem, order, height, swapItems, spaceBetweenItemsInPx } = useContext(ReorderContext);
   const dragStartPageY = useRef<number>(); // pageY when the dragStart event triggered
   const dragCheckPoint = useRef<number>(); // pageY during the last order swap
@@ -79,7 +80,9 @@ const ReorderItem = ({ itemId, initOrder, children }: IReorderItemProps) => {
   return (
     <div
       ref={itemRef}
-      className={`position-absolute d-flex w-100 ${styles.reorderItem} ${dragging ? styles.dragging : ''}`}
+      className={`position-absolute d-flex w-100 ${styles.reorderItem} ${dragging ? styles.dragging : ''} ${
+        styles[removeBorderClass as string]
+      }`}
       style={reorderItemStyle}
       onDragStart={onDragStart}
       onDrag={onDrag}
