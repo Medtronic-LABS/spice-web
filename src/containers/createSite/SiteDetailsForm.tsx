@@ -44,9 +44,10 @@ import { accountOptionsLoadingSelector, accountOptionsSelector, accountSelector 
 import { fetchAccountDetailReq, fetchAccountOptionsRequest } from '../../store/account/actions';
 import { fetchOperatingUnitDetail } from '../../store/operatingUnit/actions';
 import { getOperatingUnitDetailSelector, operatingUnitLoadingSelector } from '../../store/operatingUnit/selectors';
-import { roleSelector } from '../../store/user/selectors';
+import { countryIdSelector, roleSelector } from '../../store/user/selectors';
 import CheckboxGroup from '../../components/formFields/CheckboxGroup';
 import { getCoordinates, listCities } from '../../services/siteAPI';
+import sessionStorageServices from '../../global/sessionStorageServices';
 
 interface IAddUserFormProps {
   form: FormApi<ICreateSiteFormValues>;
@@ -81,12 +82,15 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
   const operatingUnitListLoading = useSelector(operatingUnitDropdownLoadingSelector);
   const cultureListLoading = useSelector(cultureDropdownLoadingSelector);
   const cityOptions = useRef<ISelectOption[]>([]);
+  const countryId = useSelector(countryIdSelector);
 
   useEffect(() => {
     if (!(accountId || OUId) && !isEdit) {
       dispatch(fetchAccountOptionsRequest(tenantId));
     }
-    dispatch(fetchSiteCountyDropdownRequest());
+    dispatch(
+      fetchSiteCountyDropdownRequest({ countryId: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) })
+    );
     dispatch(fetchCultureDropdownRequest());
     if (accountId && !OUId) {
       dispatch(fetchOperatingUnitDropdownRequest({ tenantId }));
@@ -94,7 +98,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
     return () => {
       dispatch(clearDropdownValues());
     };
-  }, [dispatch, tenantId, accountId, OUId, isEdit]);
+  }, [dispatch, tenantId, accountId, OUId, isEdit, countryId]);
 
   // Logic for ou and account autoselecting when the route is createSiteByOu
   // route is createSiteByOu, if isEdit = false and the route contains OUId param

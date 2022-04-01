@@ -15,7 +15,8 @@ import {
   IFetchSiteUserListRequest,
   ISubCountyRequest,
   IFetchSiteDashboardListRequest,
-  IFetchSiteDropdownRequest
+  IFetchSiteDropdownRequest,
+  IFetchCountyDropdownRequest
 } from '../site/types';
 import {
   fetchSiteListSuccess,
@@ -85,11 +86,11 @@ function* fetchSiteList({ tenantId, skip, limit, search, failureCb }: IFetchSite
 /*
   Worker Saga: Fired on FETCH_STATE_DROPDOWN_REQUEST action
 */
-function* fetchSiteCountyList(): SagaIterator {
+function* fetchSiteCountyList({ countryId }: IFetchCountyDropdownRequest): SagaIterator {
   try {
     const {
       data: { data: countyList }
-    } = yield call(siteListService.fetchSiteCounty as any);
+    } = yield call(siteListService.fetchSiteCounty as any, countryId);
     const payload = { countyList };
     yield put(fetchSiteCountyDropdownSuccess(payload));
   } catch (e) {

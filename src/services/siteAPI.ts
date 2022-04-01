@@ -22,12 +22,15 @@ export const fetchSiteList = (parms: IFetchSiteListRequest) =>
     }
   });
 
-export const fetchSiteCounty = () =>
+export const fetchSiteCounty = (countryId: string) =>
   axios({
     method: 'GET',
     url: constructUrl({
       resource: '/forms/county',
-      query: { limit: 'all', filters: 'is_tenant_not_required=true' }
+      query: {
+        limit: 'all',
+        filters: `country=${countryId}&is_tenant_not_required=true`
+      }
     })
   });
 

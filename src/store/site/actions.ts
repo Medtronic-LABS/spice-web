@@ -92,8 +92,9 @@ export const fetchSiteListFailure = (error: Error): IFetchSiteListFailure => ({
   error
 });
 
-export const fetchSiteCountyDropdownRequest = (): IFetchCountyDropdownRequest => ({
-  type: SITE_TYPES.FETCH_COUNTY_DROPDOWN_REQUEST
+export const fetchSiteCountyDropdownRequest = ({ countryId }: { countryId: string }): IFetchCountyDropdownRequest => ({
+  type: SITE_TYPES.FETCH_COUNTY_DROPDOWN_REQUEST,
+  countryId
 });
 
 export const fetchSiteCountyDropdownSuccess = (

@@ -110,6 +110,7 @@ export interface IFetchSubCountyDropdownSuccessPayload {
 
 export interface IFetchCountyDropdownRequest {
   type: typeof ACTION_TYPES.FETCH_COUNTY_DROPDOWN_REQUEST;
+  countryId: string;
 }
 
 export interface IFetchCountyDropdownSuccess {
