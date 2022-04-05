@@ -2,29 +2,55 @@ import { SagaIterator } from 'redux-saga';
 import { all, call, put, takeLatest } from 'redux-saga/effects';
 
 import * as workflowService from '../../services/workflowAPI';
-import { ICustomizeFormRequest, IFetchFormMetaRequest } from './types';
+import { FormLogType, ICustomizeFormRequest, IFetchFormMetaRequest } from './types';
 import * as workflowActions from './actions';
+import { FormTypes } from '../../containers/region/RegionCustomization';
 import { CUSTOMIZE_FORM_REQUEST, FETCH_FORM_META_REQUEST } from './actionTypes';
 
 /*
   Worker Saga: Fired on FETCH_AccountS_REQUEST action
 */
 function* fetchFormMeta({ formType, successCb, failureCb }: IFetchFormMetaRequest): SagaIterator {
+  let result = [];
   try {
-    const {
-      data: { components = [] }
-    } = yield call(workflowService.fetchFormMeta, formType);
-    components.forEach((obj: { key: string; type: string; label: string }) => {
+    switch (formType) {
+      case FormTypes.Screening:
+        const {
+          data: { components: screening = [] }
+        } = yield call(workflowService.fetchFormMeta, 'screeninglog' as FormLogType);
+        result = screening;
+        break;
+      case FormTypes.Enrollment:
+        const {
+          data: { components: enrollment = [] }
+        } = yield call(workflowService.fetchFormMeta, 'patient' as FormLogType);
+        result = enrollment;
+        break;
+      case FormTypes.Assessment:
+        const {
+          data: { components: bplog = [] }
+        } = yield call(workflowService.fetchFormMeta, 'bplog' as FormLogType);
+        const {
+          data: { components: glucoselog = [] }
+        } = yield call(workflowService.fetchFormMeta, `glucoselog` as FormLogType);
+        result = [...bplog, ...glucoselog].filter(
+          (value, index, self) => index === self.findIndex((t) => t.key === value.key && t.type === value.type)
+        );
+        break;
+      default:
+        break;
+    }
+    result.forEach((obj: { key: string; type: string; label: string }) => {
       obj.label = obj.key
         .split('_')
         .map((str: string) => `${str.charAt(0).toUpperCase()}${str.slice(1)}`)
         .join(' ');
     });
-    successCb?.(components);
+    successCb?.(result);
     yield put(
       workflowActions.fetchFormMetaSuccess({
         formType,
-        payload: components
+        payload: result
       })
     );
   } catch (e) {
@@ -35,7 +61,14 @@ function* fetchFormMeta({ formType, successCb, failureCb }: IFetchFormMetaReques
   }
 }
 
-function* customizeForm({ formType, payload, tenantId, regionId }: ICustomizeFormRequest): SagaIterator {
+function* customizeForm({
+  formType,
+  payload,
+  tenantId,
+  regionId,
+  successCb,
+  failureCb
+}: ICustomizeFormRequest): SagaIterator {
   try {
     yield call(workflowService.createRegionCustomization as any, {
       formType,
@@ -43,9 +76,13 @@ function* customizeForm({ formType, payload, tenantId, regionId }: ICustomizeFor
       tenantId,
       regionId
     });
+    successCb?.();
     yield put(workflowActions.customizeFormSuccess());
   } catch (e) {
-    yield put(workflowActions.customizeFormFailure());
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(workflowActions.customizeFormFailure());
+    }
   }
 }
 

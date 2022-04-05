@@ -9,7 +9,7 @@ interface IMatchParams {
   tenantId: string;
 }
 
-export const FormType = {
+export const FormTypes = {
   Screening: 'screening',
   Enrollment: 'enrollment',
   Assessment: 'assessment'
@@ -23,13 +23,13 @@ const RegionCustomization = (): React.ReactElement => {
     let formType = '';
     switch (index) {
       case 0:
-        formType = FormType.Screening;
+        formType = FormTypes.Screening;
         break;
       case 1:
-        formType = FormType.Enrollment;
+        formType = FormTypes.Enrollment;
         break;
       case 2:
-        formType = FormType.Assessment;
+        formType = FormTypes.Assessment;
         break;
       default:
         break;

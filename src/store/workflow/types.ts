@@ -1,17 +1,17 @@
 import * as ACTION_TYPES from './actionTypes';
 
-export type FormLogType = 'screeninglog';
+export type FormLogType = 'screeninglog' | 'bplog' | 'glucoselog' | 'patient';
 export type FormType = 'screening' | 'enrollment' | 'assessment';
 
 export interface IWorkflowState {
-  screeningFormMeta: null | any;
+  formMeta: null | any;
   loading: boolean;
   loadingMeta: boolean;
 }
 
 export interface IFetchFormMetaRequest {
   type: typeof ACTION_TYPES.FETCH_FORM_META_REQUEST;
-  formType: FormLogType;
+  formType: FormType;
   successCb?: (payload: any) => void;
   failureCb?: (error: Error) => void;
 }
@@ -19,7 +19,7 @@ export interface IFetchFormMetaRequest {
 export interface IFetchFormMetaSuccess {
   type: typeof ACTION_TYPES.FETCH_FORM_META_SUCCESS;
   payload: any;
-  formType: FormLogType;
+  formType: FormType;
 }
 export interface IFetchFormMetaFailure {
   type: typeof ACTION_TYPES.FETCH_FORM_META_FAILURE;
@@ -31,7 +31,7 @@ export interface ICustomizeFormRequest {
   tenantId: string;
   regionId: string;
   payload: any;
-  successCb?: (payload: any) => void;
+  successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
 
@@ -44,6 +44,7 @@ export interface ICustomizeFormFailure {
 
 export interface IClearFormMeta {
   type: typeof ACTION_TYPES.CLEAR_FORM_META;
+  formType: FormType;
 }
 
 export type WorkflowActions = IFetchFormMetaRequest | IFetchFormMetaSuccess | IFetchFormMetaFailure | IClearFormMeta;

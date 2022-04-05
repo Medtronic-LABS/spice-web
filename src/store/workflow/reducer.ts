@@ -1,15 +1,11 @@
 import * as WORKFLOW_TYPES from './actionTypes';
 
-import { WorkflowActions, IWorkflowState, FormLogType } from './types';
+import { WorkflowActions, IWorkflowState } from './types';
 
 const initialState: IWorkflowState = {
-  screeningFormMeta: null,
+  formMeta: null,
   loading: false,
   loadingMeta: false
-};
-
-const formTypeToMetaMap: { [k in FormLogType]: 'screeningFormMeta' } = {
-  screeninglog: 'screeningFormMeta'
 };
 
 const workflowReducer = (state = initialState, action: WorkflowActions): IWorkflowState => {
@@ -23,7 +19,7 @@ const workflowReducer = (state = initialState, action: WorkflowActions): IWorkfl
       return {
         ...state,
         loading: false,
-        [formTypeToMetaMap[action.formType]]: action.payload
+        formMeta: action.payload
       };
     case WORKFLOW_TYPES.FETCH_FORM_META_FAILURE:
       return {
@@ -33,7 +29,7 @@ const workflowReducer = (state = initialState, action: WorkflowActions): IWorkfl
     case WORKFLOW_TYPES.CLEAR_FORM_META:
       return {
         ...state,
-        screeningFormMeta: null
+        formMeta: null
       };
     default:
       return {

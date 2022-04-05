@@ -1,3 +1,3 @@
 import { AppState } from '../rootReducer';
 
-export const screeningFormMetaSelector = (state: AppState) => state.workflow.screeningFormMeta;
+export const formMetaSelector = (state: AppState) => state.workflow.formMeta;

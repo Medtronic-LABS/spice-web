@@ -3,10 +3,11 @@ import {
   IFetchFormMetaRequest,
   IFetchFormMetaSuccess,
   IFetchFormMetaFailure,
-  FormLogType,
   ICustomizeFormRequest,
   ICustomizeFormSuccess,
-  ICustomizeFormFailure
+  ICustomizeFormFailure,
+  IClearFormMeta,
+  FormType
 } from './types';
 
 export const fetchFormMetaRequest = ({
@@ -33,7 +34,7 @@ export const fetchFormMetaFailure = (): IFetchFormMetaFailure => ({
   type: WORKFLOW_TYPES.FETCH_FORM_META_FAILURE
 });
 
-export const clearFormMeta = (formType: FormLogType) => ({
+export const clearFormMeta = (formType: FormType): IClearFormMeta => ({
   type: WORKFLOW_TYPES.CLEAR_FORM_META,
   formType
 });
@@ -42,13 +43,17 @@ export const customizeFormRequest = ({
   formType,
   payload,
   tenantId,
-  regionId
+  regionId,
+  successCb,
+  failureCb
 }: Omit<ICustomizeFormRequest, 'type'>): ICustomizeFormRequest => ({
   type: WORKFLOW_TYPES.CUSTOMIZE_FORM_REQUEST,
   payload,
   tenantId,
   regionId,
-  formType
+  formType,
+  successCb,
+  failureCb
 });
 
 export const customizeFormSuccess = (): ICustomizeFormSuccess => ({
