@@ -7,8 +7,39 @@ import {
   ICustomizeFormSuccess,
   ICustomizeFormFailure,
   IClearFormMeta,
-  FormType
+  FormType,
+  IFetchCustomizationFormRequest,
+  IFetchCustomizationFormSuccess,
+  IFetchCustomizationFormFailure,
+  IClearFormJSON
 } from './types';
+
+export const fetchCustomizationFormRequest = ({
+  tenantId,
+  countryId,
+  formType,
+  successCb,
+  failureCb
+}: Omit<IFetchCustomizationFormRequest, 'type'>): IFetchCustomizationFormRequest => ({
+  type: WORKFLOW_TYPES.FETCH_CUSTOMIZATION_FORM_REQUEST,
+  tenantId,
+  countryId,
+  formType,
+  successCb,
+  failureCb
+});
+
+export const fetchCustomizationFormSuccess = ({
+  payload
+}: Omit<IFetchCustomizationFormSuccess, 'type'>): IFetchCustomizationFormSuccess => ({
+  type: WORKFLOW_TYPES.FETCH_CUSTOMIZATION_FORM_SUCCESS,
+  payload
+});
+
+export const fetchCustomizationFormFailure = (error: any): IFetchCustomizationFormFailure => ({
+  type: WORKFLOW_TYPES.FETCH_CUSTOMIZATION_FORM_FAILURE,
+  error
+});
 
 export const fetchFormMetaRequest = ({
   formType,
@@ -39,8 +70,13 @@ export const clearFormMeta = (formType: FormType): IClearFormMeta => ({
   formType
 });
 
+export const clearFormJSON = (): IClearFormJSON => ({
+  type: WORKFLOW_TYPES.CLEAR_FORM_JSON
+});
+
 export const customizeFormRequest = ({
   formType,
+  formId,
   payload,
   tenantId,
   regionId,
@@ -52,6 +88,7 @@ export const customizeFormRequest = ({
   tenantId,
   regionId,
   formType,
+  formId,
   successCb,
   failureCb
 });

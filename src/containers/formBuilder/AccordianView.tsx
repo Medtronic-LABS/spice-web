@@ -262,11 +262,11 @@ const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaView
           Submit
         </button>
       </div>
-      <div className='mt-1 bg-black p-2'>
+      {/* <div className='mt-1 bg-black p-2'>
         <code>
           <pre style={{ fontSize: '1rem' }}>{presentableJson}</pre>
         </code>
-      </div>
+      </div> */}
       {editGroupedFieldsOrder.isOpen && (
         <CustomizationReOrder
           selectedFields={editGroupedFieldsOrder.data}

@@ -4,9 +4,29 @@ export type FormLogType = 'screeninglog' | 'bplog' | 'glucoselog' | 'patient';
 export type FormType = 'screening' | 'enrollment' | 'assessment';
 
 export interface IWorkflowState {
+  formJSON: null | any;
   formMeta: null | any;
   loading: boolean;
   loadingMeta: boolean;
+}
+
+export interface IFetchCustomizationFormRequest {
+  type: typeof ACTION_TYPES.FETCH_CUSTOMIZATION_FORM_REQUEST;
+  tenantId: string;
+  formType: string;
+  countryId: string;
+  successCb?: (payload: any) => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchCustomizationFormSuccess {
+  type: typeof ACTION_TYPES.FETCH_CUSTOMIZATION_FORM_SUCCESS;
+  payload: any;
+}
+
+export interface IFetchCustomizationFormFailure {
+  type: typeof ACTION_TYPES.FETCH_CUSTOMIZATION_FORM_FAILURE;
+  error: any;
 }
 
 export interface IFetchFormMetaRequest {
@@ -28,6 +48,7 @@ export interface IFetchFormMetaFailure {
 export interface ICustomizeFormRequest {
   type: typeof ACTION_TYPES.CUSTOMIZE_FORM_REQUEST;
   formType: FormType;
+  formId: string;
   tenantId: string;
   regionId: string;
   payload: any;
@@ -47,4 +68,16 @@ export interface IClearFormMeta {
   formType: FormType;
 }
 
-export type WorkflowActions = IFetchFormMetaRequest | IFetchFormMetaSuccess | IFetchFormMetaFailure | IClearFormMeta;
+export interface IClearFormJSON {
+  type: typeof ACTION_TYPES.CLEAR_FORM_JSON;
+}
+
+export type WorkflowActions =
+  | IFetchCustomizationFormRequest
+  | IFetchCustomizationFormSuccess
+  | IFetchCustomizationFormFailure
+  | IFetchFormMetaRequest
+  | IFetchFormMetaSuccess
+  | IFetchFormMetaFailure
+  | IClearFormMeta
+  | IClearFormJSON;

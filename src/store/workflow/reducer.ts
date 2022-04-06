@@ -3,6 +3,7 @@ import * as WORKFLOW_TYPES from './actionTypes';
 import { WorkflowActions, IWorkflowState } from './types';
 
 const initialState: IWorkflowState = {
+  formJSON: null,
   formMeta: null,
   loading: false,
   loadingMeta: false
@@ -10,6 +11,13 @@ const initialState: IWorkflowState = {
 
 const workflowReducer = (state = initialState, action: WorkflowActions): IWorkflowState => {
   switch (action.type) {
+    case WORKFLOW_TYPES.FETCH_CUSTOMIZATION_FORM_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        formJSON: action.payload
+      };
+    case WORKFLOW_TYPES.FETCH_CUSTOMIZATION_FORM_REQUEST:
     case WORKFLOW_TYPES.FETCH_FORM_META_REQUEST:
       return {
         ...state,
@@ -22,6 +30,7 @@ const workflowReducer = (state = initialState, action: WorkflowActions): IWorkfl
         formMeta: action.payload
       };
     case WORKFLOW_TYPES.FETCH_FORM_META_FAILURE:
+    case WORKFLOW_TYPES.FETCH_CUSTOMIZATION_FORM_FAILURE:
       return {
         ...state,
         loading: false
@@ -30,6 +39,11 @@ const workflowReducer = (state = initialState, action: WorkflowActions): IWorkfl
       return {
         ...state,
         formMeta: null
+      };
+    case WORKFLOW_TYPES.CLEAR_FORM_JSON:
+      return {
+        ...state,
+        formJSON: null
       };
     default:
       return {

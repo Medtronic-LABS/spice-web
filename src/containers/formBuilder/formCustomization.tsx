@@ -1,18 +1,22 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 
 import AccordianView from './AccordianView';
-import screeningFormData from './screeningForm';
-import enrollmentFormData from './enrollmentForm';
-import assessmentFormData from './assessmentForm';
 import { IViewType } from './views/view';
-import { FormTypes } from '../region/RegionCustomization';
-import { clearFormMeta, customizeFormRequest, fetchFormMetaRequest } from '../../store/workflow/actions';
-import { formMetaSelector } from '../../store/workflow/selectors';
+import {
+  clearFormJSON,
+  clearFormMeta,
+  customizeFormRequest,
+  fetchFormMetaRequest,
+  fetchCustomizationFormRequest
+} from '../../store/workflow/actions';
+import { formJSONSelector, formMetaSelector, loadingSelector } from '../../store/workflow/selectors';
 import { FormType } from '../../store/workflow/types';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
+import { formatedData } from './dynamicJSONformatter';
+import Loader from '../../components/loader/Loader';
 
 interface IMatchParams {
   regionId: string;
@@ -24,24 +28,30 @@ const ScreeningFormCustomization = () => {
   const dispatch = useDispatch();
 
   const { tenantId, regionId, form } = useParams<IMatchParams>();
-  const formMeta = useSelector(formMetaSelector) || [];
+  const formGetMeta = useSelector(formMetaSelector) || [];
+  const { _id: formId } = useSelector(formJSONSelector) || {};
+  const loading = useSelector(loadingSelector);
 
-  const formData = useRef([] as IViewType[]);
-  switch (form) {
-    case FormTypes.Screening:
-      formData.current = screeningFormData;
-      break;
-    case FormTypes.Enrollment:
-      formData.current = enrollmentFormData;
-      break;
-    case FormTypes.Assessment:
-      formData.current = assessmentFormData;
-      break;
-    default:
-      break;
-  }
+  const [formData, setFormData] = useState([] as IViewType[]);
 
   useEffect(() => {
+    dispatch(
+      fetchCustomizationFormRequest({
+        tenantId,
+        countryId: regionId,
+        formType: form as FormType,
+        successCb: ({ form_input: { formLayout: formJSON } }) => {
+          setFormData(
+            formatedData(formJSON).map((item: any) => {
+              if (!!item.viewType) {
+                delete item.viewType;
+              }
+              return item;
+            })
+          );
+        }
+      })
+    );
     dispatch(
       fetchFormMetaRequest({
         formType: form as FormType,
@@ -51,9 +61,11 @@ const ScreeningFormCustomization = () => {
       })
     );
     return () => {
+      dispatch(clearFormJSON());
+      setFormData([] as IViewType[]);
       dispatch(clearFormMeta(form as FormType));
     };
-  }, [dispatch, form]);
+  }, [dispatch, form, regionId, tenantId]);
 
   const onSubmit = (data: any) => {
     const newData = JSON.stringify({
@@ -63,6 +75,7 @@ const ScreeningFormCustomization = () => {
     dispatch(
       customizeFormRequest({
         formType: form as FormType,
+        formId,
         tenantId,
         regionId,
         payload: newData,
@@ -80,8 +93,14 @@ const ScreeningFormCustomization = () => {
       })
     );
   };
-
-  return <AccordianView initialState={formData.current} allowedFields={formMeta} onSubmit={onSubmit} />;
+  return (
+    <>
+      {loading && <Loader />}
+      {formData.length && !loading ? (
+        <AccordianView initialState={formData} allowedFields={formGetMeta} onSubmit={onSubmit} />
+      ) : null}
+    </>
+  );
 };
 
 export default ScreeningFormCustomization;
