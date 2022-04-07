@@ -15,7 +15,6 @@ export default class TimeView extends ViewTypeBaseClass {
       customizableFields: {
         title: true,
         isEnabled: true,
-        isSummary: true,
         isMandatory: true
       },
       isNew: false
@@ -32,9 +31,8 @@ export default class TimeView extends ViewTypeBaseClass {
     super({ ...initObj, viewType: 'TimeView' });
     this.isNew = false;
     this.customizableFields = {
-      title: false,
-      isSummary: false,
-      isMandatory: false,
+      title: true,
+      isMandatory: true,
       ...initObj.customizableFields
     };
   }

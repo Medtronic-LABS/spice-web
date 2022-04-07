@@ -49,6 +49,11 @@ export const orientationOptions: ISelectOption[] = [
   { label: 'Horizantal', value: '0' },
   { label: 'Vertical', value: '1' }
 ];
+export const visibilityOptions: ISelectOption[] = [
+  { label: 'Gone', value: 'gone' },
+  { label: 'Visible', value: 'visible' },
+  { label: 'Invisible', value: 'invisible' }
+];
 
 export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   family: { order: 1.0, type: 'family', label: 'Family' },
@@ -61,7 +66,6 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   minValue: { order: 2.0, type: 'number', label: 'Min Value' },
   maxValue: { order: 2.1, type: 'number', label: 'Max Value' },
   maxLength: { order: 2.2, type: 'number', label: 'Max Length' },
-  minLength: { order: 2.3, type: 'number', label: 'Min Length' },
   pulseMaxValue: { order: 2.4, type: 'number', label: 'Max Pulse Value' },
   pulseMinValue: { order: 2.5, type: 'number', label: 'Min Pulse Length' },
   inputType: {
@@ -80,7 +84,7 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   disableFutureDate: { order: 3.2, type: 'boolean', label: 'Disable Future Dates' },
   isSummary: { order: 3.3, type: 'boolean', label: 'Shown In Summary' },
   isNeedAction: { order: 3.4, type: 'boolean', label: 'Action Needed' },
-  orientation: { order: 4.0, type: 'number', label: 'Orientation' },
+  orientation: { order: 4.0, type: 'orientation', label: 'Orientation' },
   instructions: { order: 4.1, type: 'string[]', label: 'Instructions' },
   optionsList: {
     order: 5.0,
@@ -102,9 +106,8 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
     type: 'string',
     label: 'location Data'
   },
-  dependentID: { order: 8.0, type: 'string', label: 'depepndent ID' },
   contentLength: { order: 9.0, type: 'number', label: 'Content Length' },
-  visibility: { order: 10.0, type: 'string', label: 'Visibility' }
+  visibility: { order: 10.0, type: 'visibility', label: 'Visibility' }
 };
 
 export const SelectWrapper = ({
@@ -279,6 +282,18 @@ export const renderField = (
           options={orientationOptions}
         />
       );
+    case 'visibility':
+      return (
+        <SelectWrapper
+          label={showLabel ? fieldMeta[field]?.label : undefined}
+          defaultValue={visibilityOptions.find(({ value }) => (obj as any)[field] === value)}
+          onChange={({ value }: { label: string; value: string }) => {
+            (obj as any)[field] = value;
+            onChange?.(field, (obj as any)[field]);
+          }}
+          options={visibilityOptions}
+        />
+      );
     case 'string':
     case 'number':
     default:
@@ -291,7 +306,7 @@ export const renderField = (
             }
             disabled={!(obj as any).customizableFields?.[field]}
             onChange={(value: { label: string; value: string; key?: string }) => {
-              (obj as any)[field] = value?.value || value?.key || value;
+              (obj as any)[field] = value?.value || value?.label || value;
               onChange?.(field, (obj as any)[field]);
             }}
             options={unAddedFields as ISelectOption[]}

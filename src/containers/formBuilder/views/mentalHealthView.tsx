@@ -17,7 +17,6 @@ export default class MentalHealthView extends ViewTypeBaseClass {
       id: new Date().getTime().toString(),
       customizableFields: {
         isMandatory: true,
-        isSummary: true,
         title: true,
         isEnabled: true
       },
@@ -36,9 +35,8 @@ export default class MentalHealthView extends ViewTypeBaseClass {
   ) {
     super({ ...initObj, viewType: 'MentalHealthView' });
     this.customizableFields = {
-      title: false,
-      isMandatory: false,
-      isSummary: false,
+      title: true,
+      isMandatory: true,
       ...initObj.customizableFields
     };
     this.localDataCache = initObj.localDataCache;

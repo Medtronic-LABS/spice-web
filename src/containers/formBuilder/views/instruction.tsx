@@ -15,7 +15,6 @@ export default class Instruction extends ViewTypeBaseClass {
       title: '',
       family: '',
       customizableFields: {
-        isSummary: false,
         isMandatory: true,
         instructions: true
       },
@@ -34,8 +33,7 @@ export default class Instruction extends ViewTypeBaseClass {
     this.inputType = initObj.inputType;
     this.customizableFields = {
       title: true,
-      isSummary: false,
-      isMandatory: false,
+      isMandatory: true,
       instructions: false,
       ...initObj.customizableFields
     };

@@ -24,8 +24,16 @@ const views = {
 
 export const formatedData = (rawData: any[]) => {
   const temp: any = [];
-  rawData.forEach(({ viewType, ...item }) => {
-    temp.push(new views[viewType as keyof typeof views](item));
+  rawData.forEach((item) => {
+    const newItems = new views[item.viewType as keyof typeof views](item);
+    const obj: any = {};
+    Object.keys(item).forEach((items: string) => {
+      if (newItems.customizableFields.hasOwnProperty(items)) {
+        obj[items] = newItems.customizableFields[items as keyof typeof newItems.customizableFields];
+      }
+    });
+    newItems.customizableFields = obj;
+    temp.push(newItems);
   });
   return temp;
 };

@@ -5,7 +5,7 @@ import { CustomizableFieldsKey, IFieldViews, IViewType } from './views/view';
 import Accordian from '../../components/accordian/Accordian';
 import BinIcon from '../../assets/images/bin.svg';
 import plusIcon from '../../assets/images/plus.svg';
-import IconButton from '../../components/button/IconButton';
+import editIcon from '../../assets/images/edit.svg';
 import CustomizationReOrder from './CustomizationReOrder';
 import APPCONSTANTS from '../../constants/appConstants';
 
@@ -161,12 +161,24 @@ const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaView
                       <div className='col-lg-8 col-7'>{headerView?.title}</div>
                       {collapsedGroup[groupName as keyof typeof collapsedGroup] && (
                         <div className='col-lg-4 col-5 d-flex justify-content-end'>
-                          <div className='dropdown me-1 d-flex' onClick={(e) => e.stopPropagation()}>
-                            <IconButton
-                              label='edit order'
-                              isEdit={true}
-                              handleClick={() => editOrderModal(groupedViews)}
-                            />
+                          <div className=' dropdown me-1 d-flex' onClick={(e) => e.stopPropagation()}>
+                            <button
+                              className='btn btn-secondary dropdown-toggle primary-btn ms-1'
+                              type='button'
+                              id='edit-field-order'
+                              data-bs-toggle='dropdown'
+                              aria-expanded='false'
+                              onClick={() => editOrderModal(groupedViews)}
+                            >
+                              <img
+                                className={`me-dot5 ${styles.editBtnImg}`}
+                                width='14'
+                                height='14'
+                                src={editIcon}
+                                alt='edit-icon'
+                              />
+                              Edit Order
+                            </button>
                             <button
                               className='btn btn-secondary dropdown-toggle primary-btn ms-1'
                               type='button'

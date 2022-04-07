@@ -4,7 +4,6 @@ interface ISpinnerFields extends IBaseFields {
   hint?: string;
   orientation?: number;
   visibility?: string;
-  dependentID?: string;
   defaultValue?: string;
   isNew?: boolean;
   optionsList?: Array<{ name: string; id: string }>;
@@ -21,18 +20,15 @@ export class Spinner extends ViewTypeBaseClass {
       family: '',
       orientation: 0,
       visibility: '',
-      dependentID: '',
       optionsList: [],
       customizableFields: {
         hint: true,
-        isSummary: true,
         isEnabled: true,
         isMandatory: true,
         defaultValue: true,
         title: true,
         optionsList: true,
-        orientation: true,
-        dependentID: true
+        orientation: true
       },
       isNew: false
     });
@@ -43,7 +39,6 @@ export class Spinner extends ViewTypeBaseClass {
   public isNew?: boolean;
   public orientation?: number;
   public visibility?: string;
-  public dependentID?: string;
 
   public customizableFields: ICustomizableFields;
 
@@ -58,17 +53,14 @@ export class Spinner extends ViewTypeBaseClass {
     this.optionsList = initObj.optionsList;
     this.orientation = initObj.orientation;
     this.visibility = initObj.visibility;
-    this.dependentID = initObj.dependentID;
     this.customizableFields = {
-      optionsList: false,
-      isSummary: false,
-      isEnabled: false,
-      isMandatory: false,
-      defaultValue: false,
-      orientation: false,
-      visibility: false,
-      dependentID: false,
-      title: false,
+      optionsList: true,
+      isEnabled: true,
+      isMandatory: true,
+      defaultValue: true,
+      orientation: true,
+      visibility: true,
+      title: true,
       ...initObj.customizableFields
     };
     this.isNew = false;

@@ -372,7 +372,7 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.accordianViewCustomizationForm,
       exact: true,
       component: formCustomization,
-      authorisedRoles: [SUPER_USER, SUPER_ADMIN]
+      authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {
       path: PROTECTED_ROUTES.editLabTest,

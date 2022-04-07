@@ -14,7 +14,6 @@ export default class Age extends ViewTypeBaseClass {
     new Age({
       id: new Date().getTime().toString(),
       isMandatory: true,
-      isSummary: true,
       disableFutureDate: true,
       family: '',
       title: '',
@@ -42,12 +41,11 @@ export default class Age extends ViewTypeBaseClass {
     this.hint = initObj.hint;
     this.maxValue = initObj.maxValue;
     this.customizableFields = {
-      title: false,
-      isSummary: false,
-      isMandatory: false,
+      title: true,
+      isMandatory: true,
       maxValue: false,
       defaultValue: false,
-      disableFutureDate: false,
+      disableFutureDate: true,
       ...initObj.customizableFields
     };
   }

@@ -40,7 +40,7 @@ export default class TextLabel {
     this.title = title;
     this.family = family;
     this.customizableFields = {
-      title: false,
+      title: true,
       ...customizableFields
     };
   }

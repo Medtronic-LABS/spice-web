@@ -25,7 +25,6 @@ export default class BP extends ViewTypeBaseClass {
       isNew: false,
       customizableFields: {
         title: true,
-        isSummary: true,
         isMandatory: true,
         maxLength: true,
         instructions: true,
@@ -58,9 +57,8 @@ export default class BP extends ViewTypeBaseClass {
     this.instructions = initObj.instructions;
     this.totalCount = 2;
     this.customizableFields = {
-      title: false,
-      isSummary: false,
-      isMandatory: false,
+      title: true,
+      isMandatory: true,
       instructions: false,
       minValue: false,
       maxValue: false,

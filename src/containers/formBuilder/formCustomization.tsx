@@ -41,14 +41,7 @@ const ScreeningFormCustomization = () => {
         countryId: regionId,
         formType: form as FormType,
         successCb: ({ form_input: { formLayout: formJSON } }) => {
-          setFormData(
-            formatedData(formJSON).map((item: any) => {
-              if (!!item.viewType) {
-                delete item.viewType;
-              }
-              return item;
-            })
-          );
+          setFormData(formatedData(formJSON));
         }
       })
     );
