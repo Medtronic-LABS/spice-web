@@ -296,8 +296,8 @@ const APPCONSTANTS = {
   PROGRAM_DELETE_SUCCESS: 'Program deleted successfully.',
   PROGRAM_DELETE_ERROR: 'Unable to delete the program. Please try after sometime.',
   REGION_CUSTOMIZATION_SCREENS: [{ name: 'Screening Form' }, { name: 'Enrollment Form' }, { name: 'Assessment Form' }],
-  FORM_CUSTOMIZATION_SUCCESS: 'Dynamic form customization created successfully.',
-  FORM_CUSTOMIZATION_ERROR: 'Unable to create the dynamic form customization. Please try after sometime.',
+  FORM_CUSTOMIZATION_SUCCESS: 'Dynamic form customization updated successfully.',
+  FORM_CUSTOMIZATION_ERROR: 'Unable to update the dynamic form customization. Please try after sometime.',
   FETCH_FORM_META_ERROR: 'Unable to fetch the form meta data. Please try after sometime.',
   GROUP_ORDER: {
     bio_data: 1,

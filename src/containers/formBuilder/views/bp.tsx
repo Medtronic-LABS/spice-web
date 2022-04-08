@@ -59,12 +59,12 @@ export default class BP extends ViewTypeBaseClass {
     this.customizableFields = {
       title: true,
       isMandatory: true,
-      instructions: false,
-      minValue: false,
-      maxValue: false,
-      pulseMinValue: false,
-      pulseMaxValue: false,
-      totalCount: false,
+      instructions: true,
+      minValue: true,
+      maxValue: true,
+      pulseMinValue: true,
+      pulseMaxValue: true,
+      totalCount: true,
       ...initObj.customizableFields
     };
   }

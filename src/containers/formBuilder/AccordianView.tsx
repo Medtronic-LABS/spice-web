@@ -3,13 +3,13 @@ import { Fragment, useMemo, useRef, useState } from 'react';
 import { creatableViews, fieldMeta, getEmptyField, renderField } from './config';
 import { CustomizableFieldsKey, IFieldViews, IViewType } from './views/view';
 import Accordian from '../../components/accordian/Accordian';
-import BinIcon from '../../assets/images/bin.svg';
+// import BinIcon from '../../assets/images/bin.svg';
 import plusIcon from '../../assets/images/plus.svg';
 import editIcon from '../../assets/images/edit.svg';
 import CustomizationReOrder from './CustomizationReOrder';
-import APPCONSTANTS from '../../constants/appConstants';
 
 import styles from './FormBuilder.module.scss';
+import APPCONSTANTS from '../../constants/appConstants';
 
 type IOrderViewType = IViewType & { orderId: number };
 
@@ -39,11 +39,12 @@ const groupViewsByFamily = (obj: IFormMeta) => {
 
 interface IAccordinaViewProps {
   initialState?: IViewType[];
+  groupOrder: { [key in keyof typeof APPCONSTANTS.GROUP_ORDER]: number };
   allowedFields: Array<{ value: string; label: string; type: string }>;
   onSubmit: (data: any) => void;
 }
 
-const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaViewProps) => {
+const AccordianView = ({ initialState, allowedFields, onSubmit, groupOrder }: IAccordinaViewProps) => {
   const [formMeta, setFormMeta] = useState(
     (() => {
       const screeningFormObject: { [k: string]: IViewType } = {};
@@ -62,27 +63,27 @@ const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaView
         Object.values(formMeta)
           .sort(
             (a, b) =>
-              APPCONSTANTS.GROUP_ORDER[((a as any).family || a.id) as keyof typeof APPCONSTANTS.GROUP_ORDER] -
-              APPCONSTANTS.GROUP_ORDER[((b as any).family || b.id) as keyof typeof APPCONSTANTS.GROUP_ORDER]
+              groupOrder[((a as any).family || a.id) as keyof typeof groupOrder] -
+              groupOrder[((b as any).family || b.id) as keyof typeof groupOrder]
           )
           .map((view) => view.getJSON()),
         null,
         4
       ),
-    [formMeta]
+    [formMeta, groupOrder]
   );
 
   const unAddedFields = useMemo(() => allowedFields.filter(({ value }) => !formMeta[value]), [allowedFields, formMeta]);
 
   const accordianRef = useRef<any>([]);
-  const [collapsedGroup, setCollapsedGroup] = useState<{ [key in keyof typeof APPCONSTANTS.GROUP_ORDER]: boolean }>(
+  const [collapsedGroup, setCollapsedGroup] = useState<{ [key in keyof typeof groupOrder]: boolean }>(
     ((keys) => {
       const res: { [k: string]: boolean } = {};
       keys.forEach((key: string) => {
         res[key] = false;
       });
-      return res as { [key in keyof typeof APPCONSTANTS.GROUP_ORDER]: boolean };
-    })(Object.keys(APPCONSTANTS.GROUP_ORDER))
+      return res as { [key in keyof typeof groupOrder]: boolean };
+    })(Object.keys(groupOrder))
   );
   const onToggle = (key: keyof typeof collapsedGroup) => {
     const prev = { ...collapsedGroup };
@@ -95,11 +96,11 @@ const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaView
     }, 0);
   };
 
-  const handleDelete = (view: IViewType) => {
-    const nxtFormMeta = { ...formMeta };
-    delete nxtFormMeta[view.id];
-    setFormMeta(nxtFormMeta);
-  };
+  // const handleDelete = (view: IViewType) => {
+  //   const nxtFormMeta = { ...formMeta };
+  //   delete nxtFormMeta[view.id];
+  //   setFormMeta(nxtFormMeta);
+  // };
 
   const addNewField = (family: string, view: string) => {
     const element = document.getElementById('dropdownMenu');
@@ -141,8 +142,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaView
         {Object.keys(groupedFields)
           .sort(
             (a: string, b: string) =>
-              (APPCONSTANTS.GROUP_ORDER[a as keyof typeof APPCONSTANTS.GROUP_ORDER] || 0) -
-              (APPCONSTANTS.GROUP_ORDER[b as keyof typeof APPCONSTANTS.GROUP_ORDER] || 0)
+              (groupOrder[a as keyof typeof groupOrder] || 0) - (groupOrder[b as keyof typeof groupOrder] || 0)
           )
           .map((groupName) => {
             const groupedViews: IViewType[] = groupedFields[groupName] || [];
@@ -252,12 +252,12 @@ const AccordianView = ({ initialState, allowedFields, onSubmit }: IAccordinaView
                                   );
                                 })}
                             </div>
-                            <div className={`col-12 d-flex justify-content-end mt-1 danger-text lh-1dot25`}>
+                            {/* <div className={`col-12 d-flex justify-content-end mt-1 danger-text lh-1dot25`}>
                               <div onClick={() => handleDelete(view)} className='pointer'>
                                 <img className='me-dot5' title='Delete' src={BinIcon} alt='' />
                                 Delete Field
                               </div>
-                            </div>
+                            </div> */}
                           </div>
                           {groupedViews.length - 1 > i && <div className='col-12 divider' />}
                         </Fragment>

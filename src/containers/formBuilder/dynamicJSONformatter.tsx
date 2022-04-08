@@ -8,6 +8,7 @@ import TimeView from './views/timeView';
 import Age from './views/age';
 import RadioGroup from './views/radioGroup';
 import { Spinner } from './views/spinner';
+import APPCONSTANTS from '../../constants/appConstants';
 
 const views = {
   BP,
@@ -24,7 +25,15 @@ const views = {
 
 export const formatedData = (rawData: any[]) => {
   const temp: any = [];
-  rawData.forEach((item) => {
+  const groupOrder: { [key in keyof typeof APPCONSTANTS.GROUP_ORDER]: number } = {
+    bio_data: 0,
+    bio_metrics: 0,
+    glucose_log: 0,
+    phq4: 0,
+    bp_log: 0
+  };
+  let count = 0;
+  rawData.forEach((item, index) => {
     const newItems = new views[item.viewType as keyof typeof views](item);
     const obj: any = {};
     Object.keys(item).forEach((items: string) => {
@@ -34,6 +43,9 @@ export const formatedData = (rawData: any[]) => {
     });
     newItems.customizableFields = obj;
     temp.push(newItems);
+    if (item.type === 'cardView') {
+      groupOrder[item.family as keyof typeof APPCONSTANTS.GROUP_ORDER] = count++;
+    }
   });
-  return temp;
+  return { data: temp, groupOrder };
 };

@@ -274,7 +274,7 @@ export const renderField = (
       return (
         <SelectWrapper
           label={showLabel ? fieldMeta[field]?.label : undefined}
-          defaultValue={orientationOptions.find(({ value }) => (obj as any)[field] === value)}
+          defaultValue={orientationOptions.find(({ value }) => (obj as any)[field] === Number(value))}
           onChange={({ value }: { label: string; value: string }) => {
             (obj as any)[field] = Number(value);
             onChange?.(field, (obj as any)[field]);

@@ -33,6 +33,7 @@ const ScreeningFormCustomization = () => {
   const loading = useSelector(loadingSelector);
 
   const [formData, setFormData] = useState([] as IViewType[]);
+  const [groupOrder, setGroupOrder] = useState<{ [key in keyof typeof APPCONSTANTS.GROUP_ORDER]: number }>();
 
   useEffect(() => {
     dispatch(
@@ -41,7 +42,9 @@ const ScreeningFormCustomization = () => {
         countryId: regionId,
         formType: form as FormType,
         successCb: ({ form_input: { formLayout: formJSON } }) => {
-          setFormData(formatedData(formJSON));
+          const formatedFormData = formatedData(formJSON);
+          setFormData(formatedFormData.data);
+          setGroupOrder(formatedFormData.groupOrder);
         }
       })
     );
@@ -89,8 +92,13 @@ const ScreeningFormCustomization = () => {
   return (
     <>
       {loading && <Loader />}
-      {formData.length && !loading ? (
-        <AccordianView initialState={formData} allowedFields={formGetMeta} onSubmit={onSubmit} />
+      {formData.length && groupOrder && !loading ? (
+        <AccordianView
+          initialState={formData}
+          groupOrder={groupOrder}
+          allowedFields={formGetMeta}
+          onSubmit={onSubmit}
+        />
       ) : null}
     </>
   );
