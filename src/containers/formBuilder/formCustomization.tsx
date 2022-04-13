@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useParams } from 'react-router-dom';
+import { useHistory, useParams } from 'react-router-dom';
 
 import AccordianView from './AccordianView';
 import { IViewType } from './views/view';
@@ -17,6 +17,7 @@ import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
 import { formatedData } from './dynamicJSONformatter';
 import Loader from '../../components/loader/Loader';
+import { PROTECTED_ROUTES } from '../../constants/route';
 
 interface IMatchParams {
   regionId: string;
@@ -24,9 +25,10 @@ interface IMatchParams {
   form: string;
 }
 
-const ScreeningFormCustomization = () => {
+const FormCustomization = () => {
   const dispatch = useDispatch();
 
+  const history = useHistory();
   const { tenantId, regionId, form } = useParams<IMatchParams>();
   const formGetMeta = useSelector(formMetaSelector) || [];
   const { _id: formId } = useSelector(formJSONSelector) || {};
@@ -80,6 +82,9 @@ const ScreeningFormCustomization = () => {
             APPCONSTANTS.SUCCESS,
             APPCONSTANTS.FORM_CUSTOMIZATION_SUCCESS.replace('Dynamic', form.charAt(0).toUpperCase() + form.slice(1))
           );
+          history.push(
+            PROTECTED_ROUTES.customizationByRegion.replace(':tenantId', tenantId).replace(':regionId', regionId)
+          );
         },
         failureCb: (e) => {
           toastCenter.error(
@@ -104,4 +109,4 @@ const ScreeningFormCustomization = () => {
   );
 };
 
-export default ScreeningFormCustomization;
+export default FormCustomization;

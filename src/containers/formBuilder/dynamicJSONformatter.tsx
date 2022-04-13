@@ -41,6 +41,9 @@ export const formatedData = (rawData: any[]) => {
         obj[items] = newItems.customizableFields[items as keyof typeof newItems.customizableFields];
       }
     });
+    if (item?.isMandatory) {
+      obj.isMandatory = false;
+    }
     newItems.customizableFields = obj;
     temp.push(newItems);
     if (item.type === 'cardView') {

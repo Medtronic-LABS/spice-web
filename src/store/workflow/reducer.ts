@@ -19,6 +19,7 @@ const workflowReducer = (state = initialState, action: WorkflowActions): IWorkfl
       };
     case WORKFLOW_TYPES.FETCH_CUSTOMIZATION_FORM_REQUEST:
     case WORKFLOW_TYPES.FETCH_FORM_META_REQUEST:
+    case WORKFLOW_TYPES.CUSTOMIZE_FORM_REQUEST:
       return {
         ...state,
         loading: true
@@ -29,6 +30,8 @@ const workflowReducer = (state = initialState, action: WorkflowActions): IWorkfl
         loading: false,
         formMeta: action.payload
       };
+    case WORKFLOW_TYPES.CUSTOMIZE_FORM_SUCCESS:
+    case WORKFLOW_TYPES.CUSTOMIZE_FORM_FAILURE:
     case WORKFLOW_TYPES.FETCH_FORM_META_FAILURE:
     case WORKFLOW_TYPES.FETCH_CUSTOMIZATION_FORM_FAILURE:
       return {

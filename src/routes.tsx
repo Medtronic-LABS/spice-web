@@ -40,7 +40,7 @@ import GroupList from './containers/group/GroupList';
 import CreateGroup from './containers/createGroup/CreateGroup';
 import ProgramList from './containers/program/ProgramList';
 import CreateProgram from './containers/program/CreateProgram';
-import formCustomization from './containers/formBuilder/formCustomization';
+import FormCustomization from './containers/formBuilder/formCustomization';
 import RegionCustomization from './containers/region/RegionCustomization';
 
 interface IRoute {
@@ -371,7 +371,7 @@ const protectedRoutes: IProtectedRoute[] = (() => {
     {
       path: PROTECTED_ROUTES.accordianViewCustomizationForm,
       exact: true,
-      component: formCustomization,
+      component: FormCustomization,
       authorisedRoles: [SUPER_USER, SUPER_ADMIN, REGION_ADMIN]
     },
     {

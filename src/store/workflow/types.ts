@@ -76,6 +76,9 @@ export type WorkflowActions =
   | IFetchCustomizationFormRequest
   | IFetchCustomizationFormSuccess
   | IFetchCustomizationFormFailure
+  | ICustomizeFormRequest
+  | ICustomizeFormSuccess
+  | ICustomizeFormFailure
   | IFetchFormMetaRequest
   | IFetchFormMetaSuccess
   | IFetchFormMetaFailure

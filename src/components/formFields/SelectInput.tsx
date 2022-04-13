@@ -11,6 +11,11 @@ export interface ISelectOption {
   value: string;
 }
 
+export interface IDefaultValueOption {
+  name: string;
+  id: string;
+}
+
 interface ISelectBoxProps {
   label: string;
   placeholder?: string;
