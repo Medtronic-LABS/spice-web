@@ -48,7 +48,7 @@ interface IUserFormProps {
   parentOrgId?: string;
   tenantId?: string;
   entityName?: string;
-  enableAutopupulate?: boolean;
+  enableAutoPopulate?: boolean;
 }
 
 /**
@@ -66,7 +66,7 @@ const UserForm = ({
   parentOrgId,
   tenantId,
   entityName,
-  enableAutopupulate
+  enableAutoPopulate
 }: IUserFormProps): React.ReactElement => {
   const idRefs = useRef([new Date().getTime()]);
   const formName = 'users';
@@ -146,7 +146,7 @@ const UserForm = ({
                       parentOrgId={parentOrgId}
                       tenantId={tenantId}
                       entityName={entityName}
-                      enableAutopupulate={enableAutopupulate}
+                      enableAutoPopulate={enableAutoPopulate}
                       onFindExistingUser={(user: IUser) => autoPopulateUserData(user, index)}
                     />
                   </div>

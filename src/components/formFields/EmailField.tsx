@@ -20,7 +20,7 @@ const EmailField = forwardRef(
       parentOrgId,
       tenantId,
       entityName,
-      enableAutopupulate,
+      enableAutoPopulate,
       onFindExistingUser
     }: {
       isEdit: boolean | undefined;
@@ -31,7 +31,7 @@ const EmailField = forwardRef(
       parentOrgId?: string;
       tenantId?: string;
       entityName?: string;
-      enableAutopupulate?: boolean;
+      enableAutoPopulate?: boolean;
       onFindExistingUser?: (user: any) => void;
     },
     ref
@@ -98,11 +98,11 @@ const EmailField = forwardRef(
           if (email && !validateEmail(email) && (lastCheckedEmail.current !== email || checkSameEmailAgain)) {
             setLoading(true);
             const { data } = await fetchUserByEmail(email, parentOrgId, tenantId);
-            if (enableAutopupulate && data?.email === email) {
+            if (enableAutoPopulate && data?.email === email) {
               onFindExistingUser?.(data);
               setDisabled(true);
               setError('');
-            } else if (!enableAutopupulate) {
+            } else if (!enableAutoPopulate) {
               setError('_id' in data ? alreadyExistError : '');
             } else if (!data?.email) {
               setError('');
@@ -122,7 +122,7 @@ const EmailField = forwardRef(
           lastCheckedEmail.current = email;
         }
       },
-      [alreadyExistError, form, parentOrgId, tenantId, onFindExistingUser, name, enableAutopupulate]
+      [alreadyExistError, form, parentOrgId, tenantId, onFindExistingUser, name, enableAutoPopulate]
     );
 
     useEffect(() => {

@@ -170,7 +170,7 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
                     <UserForm
                       form={form}
                       isSiteUser={true}
-                      enableAutopupulate={true}
+                      enableAutoPopulate={true}
                       parentOrgId={OUTenantId}
                       entityName='site'
                     />

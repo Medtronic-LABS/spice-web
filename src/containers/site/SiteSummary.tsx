@@ -377,7 +377,7 @@ const SiteSummary = (): React.ReactElement => {
         isSiteUser={true}
         parentOrgId={summaryDetails?.operating_unit.tenant_id}
         entityName='site'
-        enableAutopupulate={true}
+        enableAutoPopulate={true}
         tenantId={tenantId}
       />
     );

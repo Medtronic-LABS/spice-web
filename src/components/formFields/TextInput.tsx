@@ -2,7 +2,7 @@ import React from 'react';
 import styles from './TextInput.module.scss';
 
 interface ITextInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  label: string;
+  label?: string;
   isShowLabel?: boolean;
   error?: string;
   errorLabel?: string;
@@ -11,7 +11,7 @@ interface ITextInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 }
 
 const TextInput = ({
-  label,
+  label = '',
   isShowLabel = true,
   error = '',
   errorLabel = '',

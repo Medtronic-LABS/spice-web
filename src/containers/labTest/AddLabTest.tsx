@@ -15,6 +15,7 @@ import { createLabtestRequest, fetchLabtestByIdRequest, updateLabtestRequest } f
 import { labtestLoadingSelector } from '../../store/labTest/selectors';
 import { useEffect, useRef } from 'react';
 import { FormApi } from 'final-form';
+import LabTestResultForm from './LabTestResultForm';
 
 interface IMatchParams {
   regionId: string;
@@ -81,7 +82,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
   const onAdd = (labTests: ILabTestFormValues) => {
     labTests.lab_results = labTests.lab_results?.map((result) => ({
       ...result,
-      display_order: Number(result.display_order)
+      display_order: Number(result.display_order) ? Number(result.display_order) : 0
     }));
     const data = {
       ...labTests,
@@ -128,18 +129,22 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
         return {
           ...resultToNameMap[result.name],
           ...result,
-          display_order: Number(result.display_order),
+          display_order: Number(result.display_order) ? Number(result.display_order) : 0,
           is_deleted: false
         };
       }
-      return { ...result, display_order: Number(result.display_order), is_deleted: false };
+      return {
+        ...result,
+        display_order: Number(result.display_order) ? Number(result.display_order) : 0,
+        is_deleted: false
+      };
     });
     // Rmeaining delted results also pushed into the update payload with is_deleted=true
     Object.values(resultToIdMap).forEach((result: ILabResult) => {
       (labTest.lab_results as ILabResult[]).push({
         ...result,
         is_deleted: true,
-        display_order: Number(result.display_order || 0)
+        display_order: Number(result.display_order) ? Number(result.display_order) : 0
       });
     });
     const data = {
@@ -179,6 +184,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
             <form onSubmit={handleSubmit}>
               <FormContainer label='Lab Test Details' icon={AddLabTestIcon}>
                 <LabTestForm form={form} isEdit={!!labTestId} isValid={valid} />
+                <LabTestResultForm form={form} isSiteUser={true} enableAutoPopulate={true} entityName='site' />
               </FormContainer>
               <div className='mt-1dot25 d-flex'>
                 <button type='button' className='btn secondary-btn me-dot625 px-1dot125 ms-auto' onClick={onCancel}>
