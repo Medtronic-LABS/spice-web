@@ -5,7 +5,6 @@ import {
   IDeleteMedicationRequest,
   IFetchBrandReq,
   IFetchClassificationsReq,
-  IFetchDosageUnitsRequest,
   IFetchMedicationListReq,
   IUpdateMedicationReq,
   IValidateMedication
@@ -20,8 +19,6 @@ import {
   fetchClassificationsSuccess,
   fetchDosageFormsFailure,
   fetchDosageFormsSuccess,
-  fetchDosageUnitsFailure,
-  fetchDosageUnitsSuccess,
   fetchMedicationBrandsFailure,
   fetchMedicationBrandsSuccess,
   fetchMedicationlistFail,
@@ -36,7 +33,6 @@ import {
   FETCH_MEDICATION_BRANDS,
   FETCH_MEDICATION_CLASSIFICATIONS_REQUEST,
   FETCH_MEDICATION_DOSAGE_FORM,
-  FETCH_MEDICATION_DOSAGE_UNIT_REQUEST,
   UPDATE_MEDICATION_REQUEST,
   VALIDATE_MEDICATION
 } from './actionTypes';
@@ -160,23 +156,6 @@ function* validateMedication({ data, successCb, failureCb }: IValidateMedication
 }
 
 /*
-  Worker Saga: Fired on FETCH_MEDICATION_DOSAGE_UNIT_REQUEST action
-*/
-function* fetchMedicationDosageUnits({ failureCb, successCb }: IFetchDosageUnitsRequest): SagaIterator {
-  try {
-    const { data } = yield call(medicationService.getMedicationDosageUnits as any);
-    const payload = { dosageUnits: data };
-    successCb?.();
-    yield put(fetchDosageUnitsSuccess(payload));
-  } catch (e) {
-    if (e instanceof Error) {
-      failureCb?.(e);
-      yield put(fetchDosageUnitsFailure());
-    }
-  }
-}
-
-/*
   Starts worker saga on latest dispatched specific action.
   Allows concurrent increments.
 */
@@ -189,7 +168,6 @@ function* medicationSaga() {
   yield all([takeLatest(UPDATE_MEDICATION_REQUEST, updateMedication)]);
   yield all([takeLatest(DELETE_MEDICATION_REQUEST, deleteMedication)]);
   yield all([takeLatest(VALIDATE_MEDICATION, validateMedication)]);
-  yield all([takeLatest(FETCH_MEDICATION_DOSAGE_UNIT_REQUEST, fetchMedicationDosageUnits)]);
 }
 
 export default medicationSaga;

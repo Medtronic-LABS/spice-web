@@ -5,7 +5,7 @@ import { FieldArray } from 'react-final-form-arrays';
 
 import { IMedicationFormValues } from './AddMedication';
 import TextInput from '../../components/formFields/TextInput';
-import { composeValidators, required, validateEntityName } from '../../utils/validation';
+import { composeValidators, convertToCaptilize, required, validateEntityName } from '../../utils/validation';
 import PlusIcon from '../../assets/images/plus_blue.svg';
 import BinIcon from '../../assets/images/bin.svg';
 import CloseIcon from '../../assets/images/close-red.svg';
@@ -17,7 +17,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import {
   fetchClassifications,
   fetchDosageForms,
-  fetchDosageUnits,
   fetchMedicationBrands,
   removeMedicationBrands
 } from '../../store/medication/actions';
@@ -25,13 +24,11 @@ import {
   getBrandsLoadingSelector,
   getClassificationsLoadingSelector,
   getDosageFormsLoadingSelector,
-  getDosageUnitsLoadingSelector,
   getMedicationClassificationsSelector,
   getMedicationDosageFormsSelector,
-  getMedicationDosageUnitsSelector,
   getMedicationLoadingSelector
 } from '../../store/medication/selectors';
-import { IDosageUnit, IList } from '../../store/medication/types';
+import { IList } from '../../store/medication/types';
 import { useParams } from 'react-router';
 import CustomTooltip from '../../components/tooltip';
 import Loader from '../../components/loader/Loader';
@@ -42,7 +39,6 @@ export interface IMedicationDataFormValues {
   classification: { classification: IList };
   dosage_form: IList;
   country: string | IList;
-  dosage_unit: IDosageUnit;
 }
 
 export interface ICheckDuplicateValidation {
@@ -92,12 +88,10 @@ const MedicationForm = ({
   const dispatch = useDispatch();
   const classificationOptions = useSelector(getMedicationClassificationsSelector);
   const dosageFormOptions = useSelector(getMedicationDosageFormsSelector);
-  const dosageUnitOptions = useSelector(getMedicationDosageUnitsSelector);
   const isLoading = useSelector(getMedicationLoadingSelector);
   const isClassificationsLoading = useSelector(getClassificationsLoadingSelector);
   const isBrandsLoading = useSelector(getBrandsLoadingSelector);
   const isDosageFormsLoading = useSelector(getDosageFormsLoadingSelector);
-  const isDosageUnitsLoading = useSelector(getDosageUnitsLoadingSelector);
 
   const initialValue = useMemo<Array<Partial<IMedicationDataFormValues>>>(
     () => [
@@ -127,9 +121,6 @@ const MedicationForm = ({
     dispatch(fetchClassifications({ countryId }));
     if (!dosageFormOptions.length) {
       dispatch(fetchDosageForms());
-    }
-    if (!dosageUnitOptions.length) {
-      dispatch(fetchDosageUnits({}));
     }
     const classificationId = initialEditData[0]?.classification?.classification?._id;
     if (classificationId && disableOptions) {
@@ -240,6 +231,7 @@ const MedicationForm = ({
                         name={`${name}.name`}
                         type='text'
                         validate={composeValidators(required, validateEntityName)}
+                        format={convertToCaptilize}
                         render={({ input, meta }) => (
                           <TextInput
                             {...input}
@@ -316,26 +308,6 @@ const MedicationForm = ({
                             valueKey='_id'
                             options={dosageFormOptions}
                             loadingOptions={isDosageFormsLoading}
-                            error={(props.meta.touched && props.meta.error) || undefined}
-                            onChange={(value) => detectFieldChange(value, index)}
-                          />
-                        )}
-                      />
-                    </div>
-                    <div className={`${disableOptions ? 'col-6' : 'col-6 col-lg-3'}`}>
-                      <Field
-                        name={`${name}.dosage_unit`}
-                        type='text'
-                        validate={required}
-                        render={(props) => (
-                          <SelectInput
-                            {...(props as any)}
-                            label='Dosage Unit'
-                            errorLabel='dosage unit'
-                            labelKey='unit'
-                            valueKey='_id'
-                            options={dosageUnitOptions}
-                            loadingOptions={isDosageUnitsLoading}
                             error={(props.meta.touched && props.meta.error) || undefined}
                             onChange={(value) => detectFieldChange(value, index)}
                           />

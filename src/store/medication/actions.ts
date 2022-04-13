@@ -21,11 +21,7 @@ import {
   IDeleteMedicationSuccess,
   IDeleteMedicationFailure,
   IValidateMedication,
-  IFetchBrandReq,
-  IFetchDosageUnitsRequest,
-  IFetchDosageUnitsSuccess,
-  IFetchDosageUnitsFailure,
-  IFetchDosageUnitsSuccessPayload
+  IFetchBrandReq
 } from './types';
 
 export const fetchMedicationListReq = ({
@@ -189,22 +185,4 @@ export const validateMedication = ({
   data,
   successCb,
   failureCb
-});
-
-export const fetchDosageUnits = ({
-  successCb,
-  failureCb
-}: Omit<IFetchDosageUnitsRequest, 'type'>): IFetchDosageUnitsRequest => ({
-  type: MEDICATION_TYPES.FETCH_MEDICATION_DOSAGE_UNIT_REQUEST,
-  successCb,
-  failureCb
-});
-
-export const fetchDosageUnitsSuccess = (payload: IFetchDosageUnitsSuccessPayload): IFetchDosageUnitsSuccess => ({
-  type: MEDICATION_TYPES.FETCH_MEDICATION_DOSAGE_UNIT_SUCCESS,
-  payload
-});
-
-export const fetchDosageUnitsFailure = (): IFetchDosageUnitsFailure => ({
-  type: MEDICATION_TYPES.FETCH_MEDICATION_DOSAGE_UNIT_FAILURE
 });

@@ -17,7 +17,7 @@ export const getMedicationList = (
       country: countryId,
       limit,
       skip,
-      sortField: 'medication',
+      sortField: 'medication_name',
       sortOrder: 1,
       ...(search ? { searchTerm: search } : {})
     }
@@ -56,15 +56,6 @@ export const getMedicationDosageForm = () =>
     method: 'GET',
     url: constructUrl({
       resource: '/forms/dosageform',
-      query: { limit: 'all', sortField: 'name', sortOrder: 1, filters: `paginate=false` }
-    })
-  });
-
-export const getMedicationDosageUnits = () =>
-  axios({
-    method: 'GET',
-    url: constructUrl({
-      resource: '/forms/dosageunit',
       query: { limit: 'all', sortField: 'name', sortOrder: 1, filters: `paginate=false` }
     })
   });

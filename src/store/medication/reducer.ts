@@ -11,9 +11,7 @@ const initialState: IMedicationState = {
   list: [],
   classifications: [],
   brands: [],
-  dosageForms: [],
-  dosageUnits: [],
-  dosageUnitsLoading: false
+  dosageForms: []
 };
 
 const medicationReducer = (state = initialState, action: MedicationActions): IMedicationState => {
@@ -33,11 +31,6 @@ const medicationReducer = (state = initialState, action: MedicationActions): IMe
         total: action.payload.total,
         loading: false
       };
-    case MEDICATION_TYPES.FETCH_MEDICATION_DOSAGE_UNIT_REQUEST:
-      return {
-        ...state,
-        dosageUnitsLoading: true
-      };
     case MEDICATION_TYPES.FETCH_MEDICATIONS_LIST_FAILURE:
     case MEDICATION_TYPES.CREATE_MEDICATION_FAILURE:
     case MEDICATION_TYPES.UPDATE_MEDICATION_FAILURE:
@@ -46,11 +39,6 @@ const medicationReducer = (state = initialState, action: MedicationActions): IMe
         ...state,
         loading: false,
         error: action.error
-      };
-    case MEDICATION_TYPES.FETCH_MEDICATION_DOSAGE_UNIT_FAILURE:
-      return {
-        ...state,
-        dosageUnitsLoading: false
       };
     case MEDICATION_TYPES.FETCH_MEDICATION_CLASSIFICATIONS_FAILURE:
     case MEDICATION_TYPES.FETCH_MEDICATION_BRANDS_FAILURE:
@@ -102,12 +90,6 @@ const medicationReducer = (state = initialState, action: MedicationActions): IMe
         ...state,
         dosageForms: action.payload.dosageForms,
         dosageFormsLoading: false
-      };
-    case MEDICATION_TYPES.FETCH_MEDICATION_DOSAGE_UNIT_SUCCESS:
-      return {
-        ...state,
-        dosageUnitsLoading: false,
-        dosageUnits: action.payload.dosageUnits
       };
     default:
       return { ...state };
