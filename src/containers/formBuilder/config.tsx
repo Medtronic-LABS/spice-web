@@ -243,7 +243,7 @@ export const renderField = (
           onChange={(value: string[]) => {
             (obj as any)[field] = value.map((option: string) => ({
               name: option,
-              id: option.split(' ').join('_').toLowerCase()
+              id: option
             }));
             onChange?.(field, (obj as any)[field]);
           }}
@@ -355,9 +355,9 @@ export const renderField = (
           label={showLabel ? fieldMeta[field]?.label : undefined}
           labelKey='name'
           valueKey='id'
-          defaultValue={obj?.optionsList.find(({ id }: IDefaultValueOption) => (obj as any)[field] === id)}
-          onChange={(id: { name: string; id: string }) => {
-            (obj as any)[field] = id;
+          defaultValue={obj?.optionsList.find((options: IDefaultValueOption) => (obj as any)[field] === options?.id)}
+          onChange={(options: { name: string; id: string }) => {
+            (obj as any)[field] = options.id;
             onChange?.(field, (obj as any)[field]);
           }}
           options={obj?.optionsList}
@@ -388,7 +388,7 @@ export const renderField = (
           defaultValue={(obj as any)[field]}
           readOnly={!(obj as any).customizableFields?.[field]}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-            obj[field as keyof typeof obj] = (e.target.value ? Number(e.target.value) : undefined) as any;
+            obj[field as keyof typeof obj] = (e.target.value ? Number(e.target.value) : null) as any;
             onChange?.(field, (obj as any)[field]);
           }}
         />

@@ -39,7 +39,7 @@ export default class ViewTypeBaseClass {
   public viewType: string;
   public title: string;
   public family?: string;
-  public isSummary: boolean;
+  public isSummary?: boolean;
   public isMandatory: boolean;
   public isEnabled: boolean;
   public condition?: ICondition[];
@@ -50,7 +50,7 @@ export default class ViewTypeBaseClass {
     viewType,
     title,
     family,
-    isSummary = true,
+    isSummary,
     isMandatory = false,
     isEnabled = true,
     condition,

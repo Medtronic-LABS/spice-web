@@ -92,7 +92,7 @@ const ReorderItem = ({ itemId, initOrder, children, removeBorderClass }: IReorde
       <div className={styles.dragHandle} data-isdraghandle={true}>
         {(order[itemId] || 0) + 1}
       </div>
-      <div className='flex-grow-1'>{children}</div>
+      <div className={`flex-grow-1 ${styles.reorderText}`}>{children}</div>
     </div>
   );
 };

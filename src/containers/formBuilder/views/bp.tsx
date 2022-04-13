@@ -20,7 +20,6 @@ export default class BP extends ViewTypeBaseClass {
       title: '',
       family: 'bp_log',
       isMandatory: true,
-      isSummary: true,
       totalCount: 2,
       isNew: false,
       customizableFields: {

@@ -128,7 +128,6 @@ const CustomizationReOrder = ({
                               initOrder={index}
                               itemId={idRefs.current[index].toString()}
                               key={idRefs.current[index].toString()}
-                              removeBorderClass='removeBorder'
                             >
                               <div className='position-relative'>
                                 <Field
