@@ -106,6 +106,11 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
     type: 'string',
     label: 'location Data'
   },
+  dependentID: {
+    order: 8.0,
+    type: 'string',
+    label: 'Dependent ID'
+  },
   contentLength: { order: 9.0, type: 'number', label: 'Content Length' },
   visibility: { order: 10.0, type: 'visibility', label: 'Visibility' }
 };

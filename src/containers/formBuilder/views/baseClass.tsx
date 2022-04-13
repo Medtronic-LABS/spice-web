@@ -27,6 +27,7 @@ export interface IBaseFields {
   isEnabled?: boolean;
   isMandatory?: boolean;
   condition?: ICondition[];
+  dependentID?: string;
   localDataCache?: string;
   totalCount?: number;
 }
@@ -44,6 +45,7 @@ export default class ViewTypeBaseClass {
   public isEnabled: boolean;
   public condition?: ICondition[];
   public localDataCache?: string;
+  public dependentID?: string;
 
   constructor({
     id,
@@ -55,6 +57,7 @@ export default class ViewTypeBaseClass {
     isEnabled = true,
     condition,
     localDataCache,
+    dependentID,
     totalCount
   }: IBaseFields) {
     this.id = id;
@@ -65,6 +68,7 @@ export default class ViewTypeBaseClass {
     this.isMandatory = isMandatory;
     this.isEnabled = isEnabled;
     this.condition = condition;
+    this.dependentID = dependentID;
     this.localDataCache = localDataCache;
   }
 }
