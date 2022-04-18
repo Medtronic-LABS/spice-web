@@ -1,5 +1,8 @@
-import { useProgressiveIncrementorHook } from '../../hooks/progressiveIncrementor';
+import lottie from 'lottie-web';
+import { useEffect } from 'react';
 
+import mdtLogo from '../../assets/lottie/logo.json';
+import { useProgressiveIncrementorHook } from '../../hooks/progressiveIncrementor';
 import styles from './Loader.module.scss';
 
 interface IStateProps {
@@ -15,12 +18,23 @@ const Loader = ({
   isProgressVisible = false,
   callBack = (x: boolean) => x
 }: IStateProps) => {
+  useEffect(() => {
+    lottie.loadAnimation({
+      container: document.querySelector('#mdt-logo') as Element,
+      animationData: mdtLogo,
+      renderer: 'svg', // "canvas", "html"
+      loop: true, // boolean
+      autoplay: true // boolean
+    });
+  }, []);
   const count = useProgressiveIncrementorHook({ displayProgress: isProgressVisible, callBack });
   return (
     <div className={`${styles.loaderBackdrop} ${isFulllScreen ? styles.fullScreen : ''}`}>
-      <div className={`${styles.loaderPosition} ${className} d-flex justify-content-center align-items-center`}>
-        {isProgressVisible && <div className={styles.loaderPositionTime}>{count}%</div>}
-        <div className={`${styles.loader} ${isProgressVisible ? styles.loaderBackground : ''}`} />
+      <div className={`${className}`}>
+        <div id='mdt-logo' style={{ width: 75, height: 75 }}>
+          {isProgressVisible && <div className={styles.loaderContainer}>{count}%</div>}
+        </div>
+        <div className={`${isProgressVisible ? styles.loaderBackground : ''}`} />
       </div>
     </div>
   );

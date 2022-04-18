@@ -4,6 +4,7 @@
   z-index: 1300;
   display: flex;
   align-items: center;
+  justify-content: center;
   &.fullScreen {
     background: rgba(var(--black-rgb), 0.8);
     position: fixed;
@@ -11,83 +12,11 @@
     bottom: 0;
     left: 0;
     right: 0;
-    .loaderPosition {
-      position: fixed;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      .loader {
-        border: 8px solid var(--white);
-        border-radius: 50%;
-        border-top: 8px solid $loader-color;
-        width: 50px;
-        height: 50px;
-        -webkit-animation: spin 1.5s linear infinite;
-        /* Safari */
-        animation: spin 1.5s linear infinite;
-      }
-    }
   }
   background: transparent;
-  .loaderPosition {
-    position: relative;
-    left: 50%;
-    .loaderPositionTime {
-      font-size: 13px;
-      font-weight: 600;
-      position: absolute;
-      color: var(--white);
-      display: block;
-      z-index: 1;
-    }
-    .loader {
-      position: absolute;
-      border: 6px solid var(--white);
-      border-radius: 50%;
-      border-top: 6px solid $loader-color;
-      width: 30px;
-      height: 30px;
-      text-align: center;
-      /* Safari */
-      animation: spin 1.5s linear infinite;
-      -webkit-animation: spin 1.5s linear infinite;
-      .loaderPositionView {
-        display: none;
-      }
-    }
-    .loaderBackground {
-      background-color: black;
-    }
-  }
-  @-webkit-keyframes spin {
-    0% {
-      -webkit-transform: rotate(0deg);
-    }
-    100% {
-      -webkit-transform: rotate(360deg);
-    }
-  }
-  @keyframes spin {
-    0% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-  @-webkit-keyframes no-spin {
-    0% {
-      -webkit-transform: rotate(360deg);
-    }
-    100% {
-      -webkit-transform: rotate(0deg);
-    }
-  }
-  @keyframes no-spin {
-    0% {
-      transform: rotate(360deg);
-    }
-    100% {
-      transform: rotate(0deg);
-    }
+  .loaderContainer {
+    min-width: 100%;
+    color: white;
+    text-align: center;
   }
 }
