@@ -67,7 +67,7 @@ const TextInputArray = ({ onChange, defaultValue = [], label, required = true, d
           <li className='d-flex  align-items-center theme-text fw-bold fs-dot875'>
             <div onClick={handleAdd} className='pointer d-flex align-items-center mt-dot5'>
               <img className='me-dot25 pb-1px' src={PlusIcon} alt='' width={15} height={15} />
-              Add new option
+              Add new
             </div>
           </li>
         )}

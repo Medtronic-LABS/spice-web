@@ -83,7 +83,11 @@ const ReorderItem = ({ itemId, initOrder, children, removeBorderClass }: IReorde
       className={`position-absolute d-flex w-100 ${styles.reorderItem} ${dragging ? styles.dragging : ''} ${
         styles[removeBorderClass as string]
       }`}
-      style={reorderItemStyle}
+      style={{
+        backgroundImage: 'linear-gradient(10deg, var(--medium-blue), var(--medium-blue-3))',
+        minHeight: '1.8rem',
+        ...reorderItemStyle
+      }}
       onDragStart={onDragStart}
       onDrag={onDrag}
       onDragEnd={onDragEnd}
@@ -92,7 +96,7 @@ const ReorderItem = ({ itemId, initOrder, children, removeBorderClass }: IReorde
       <div className={styles.dragHandle} data-isdraghandle={true}>
         {(order[itemId] || 0) + 1}
       </div>
-      <div className={`flex-grow-1 ${styles.reorderText}`}>{children}</div>
+      <div className='flex align-self-center justify-content-center'>{children}</div>
     </div>
   );
 };

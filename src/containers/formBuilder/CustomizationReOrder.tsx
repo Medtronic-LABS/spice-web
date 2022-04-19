@@ -103,7 +103,7 @@ const CustomizationReOrder = ({
   };
 
   return (
-    <ModalViewer show={true} title={`Edit field order`} handleCancel={onCancel}>
+    <ModalViewer show={true} title={`Edit field order`} handleCancel={onCancel} size='modal-md'>
       <Form
         onSubmit={reorderSubmit}
         mutators={{
@@ -129,23 +129,21 @@ const CustomizationReOrder = ({
                               itemId={idRefs.current[index].toString()}
                               key={idRefs.current[index].toString()}
                             >
-                              <div className='position-relative'>
-                                <Field
-                                  name={`${name}.name`}
-                                  type='text'
-                                  validate={composeValidators(required, (value: string, values: any) =>
-                                    checkDuplication(value, values, index)
-                                  )}
-                                  format={convertToCaptilize}
-                                  parse={convertToCaptilize}
-                                  render={({ input, meta }) => {
-                                    return (
-                                      <div className={`${styles.customizationFont}`}>{fields.value[index].title}</div>
-                                    );
-                                  }}
-                                />
-                                <Field name={`${name}.display_order`} initialValue={index + 1} render={() => null} />
-                              </div>
+                              <Field
+                                name={`${name}.name`}
+                                type='text'
+                                validate={composeValidators(required, (value: string, values: any) =>
+                                  checkDuplication(value, values, index)
+                                )}
+                                format={convertToCaptilize}
+                                parse={convertToCaptilize}
+                                render={({ input, meta }) => {
+                                  return (
+                                    <div className={`${styles.customizationFont}`}>{fields.value[index].title}</div>
+                                  );
+                                }}
+                              />
+                              <Field name={`${name}.display_order`} initialValue={index + 1} render={() => null} />
                             </ReorderItem>
                           );
                         })}
