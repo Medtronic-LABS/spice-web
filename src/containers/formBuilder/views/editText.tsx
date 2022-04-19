@@ -11,11 +11,14 @@ interface IEditTextFields extends IBaseFields {
   minValue?: number;
   maxValue?: number;
   isNew?: boolean;
+  isNotDefault?: boolean;
   visibility?: string;
   isNeedAction?: boolean;
 }
 
-type ICustomizableFields = { [key in keyof Omit<IEditTextFields, 'viewType' | 'id' | 'isNew'>]: boolean };
+type ICustomizableFields = {
+  [key in keyof Omit<IEditTextFields, 'viewType' | 'id' | 'isNew' | 'isNotDefault'>]: boolean;
+};
 
 export default class EditText extends ViewTypeBaseClass {
   public static getEmptyData = () =>
@@ -53,6 +56,7 @@ export default class EditText extends ViewTypeBaseClass {
 
   public customizableFields: ICustomizableFields;
   public isNew?: boolean;
+  public isNotDefault?: boolean;
   public isNeedAction?: boolean;
 
   public constructor(
@@ -82,6 +86,7 @@ export default class EditText extends ViewTypeBaseClass {
       ...initObj.customizableFields
     };
     this.isNew = false;
+    this.isNotDefault = initObj.isNotDefault || false;
   }
 
   public getJSON = () => {

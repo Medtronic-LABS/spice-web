@@ -3,9 +3,13 @@ import ViewTypeBaseClass, { IBaseFields } from './baseClass';
 interface IInstructionFields extends IBaseFields {
   inputType?: number;
   instructions: string[];
+  isNew?: boolean;
+  isNotDefault?: boolean;
 }
 
-type ICustomizableFields = { [key in keyof Omit<IInstructionFields, 'viewType' | 'id'>]: boolean };
+type ICustomizableFields = {
+  [key in keyof Omit<IInstructionFields, 'viewType' | 'id' | 'isNew' | 'isNotDefault'>]: boolean;
+};
 
 export default class Instruction extends ViewTypeBaseClass {
   public static getEmptyData = () =>
@@ -23,7 +27,8 @@ export default class Instruction extends ViewTypeBaseClass {
 
   public inputType?: number;
   public defaultValue?: string;
-
+  public isNew?: boolean;
+  public isNotDefault: boolean;
   public customizableFields: ICustomizableFields;
 
   public constructor(
@@ -31,6 +36,8 @@ export default class Instruction extends ViewTypeBaseClass {
   ) {
     super({ ...initObj, viewType: 'Instruction' });
     this.inputType = initObj.inputType;
+    this.isNotDefault = initObj.isNotDefault as boolean;
+    this.isNew = false;
     this.customizableFields = {
       title: true,
       isMandatory: true,

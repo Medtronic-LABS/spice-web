@@ -3,10 +3,11 @@ import ViewTypeBaseClass, { IBaseFields } from './baseClass';
 interface IMentalHeathFields extends IBaseFields {
   localDataCache: string;
   isNew?: boolean;
+  isNotDefault?: boolean;
 }
 
 type ICustomizableFields = {
-  [key in keyof Omit<IMentalHeathFields, 'viewType' | 'id' | 'localDataCache' | 'isNew'>]: boolean;
+  [key in keyof Omit<IMentalHeathFields, 'viewType' | 'id' | 'localDataCache' | 'isNew' | 'isNotDefault'>]: boolean;
 };
 
 export default class MentalHealthView extends ViewTypeBaseClass {
@@ -21,12 +22,14 @@ export default class MentalHealthView extends ViewTypeBaseClass {
         isEnabled: true
       },
       localDataCache: 'PHQ4',
+      isNotDefault: false,
       isNew: false
     });
 
   public customizableFields: ICustomizableFields;
   public localDataCache: string;
   public isNew?: boolean;
+  public isNotDefault?: boolean;
 
   public constructor(
     initObj: Omit<IMentalHeathFields, 'viewType'> & {
@@ -34,6 +37,7 @@ export default class MentalHealthView extends ViewTypeBaseClass {
     }
   ) {
     super({ ...initObj, viewType: 'MentalHealthView' });
+    this.isNotDefault = initObj.isNotDefault;
     this.customizableFields = {
       title: true,
       isMandatory: true,

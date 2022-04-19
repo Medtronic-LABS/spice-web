@@ -65,13 +65,14 @@ label {
   }
 }
 .tagInput {
-  height: 120px;
+  max-height: 120px;
+  min-height: 92px;
   .taginputContainer {
     border: 1px solid $field-border-color;
     padding: 5px;
     border-radius: 5px;
     max-height: 100px;
-    overflow: auto;
+    overflow-y: auto;
     .items {
       display: inline-block;
       padding: 2px 5px;

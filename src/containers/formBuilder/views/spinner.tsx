@@ -6,10 +6,13 @@ interface ISpinnerFields extends IBaseFields {
   visibility?: string;
   defaultValue?: string;
   isNew?: boolean;
+  isNotDefault?: boolean;
   optionsList?: Array<{ name: string; id: string }>;
 }
 
-type ICustomizableFields = { [key in keyof Omit<ISpinnerFields, 'viewType' | 'id' | 'isNew'>]: boolean };
+type ICustomizableFields = {
+  [key in keyof Omit<ISpinnerFields, 'viewType' | 'id' | 'isNew' | 'isNotDefault'>]: boolean;
+};
 
 export class Spinner extends ViewTypeBaseClass {
   public static getEmptyData = () =>
@@ -30,13 +33,15 @@ export class Spinner extends ViewTypeBaseClass {
         optionsList: true,
         orientation: true
       },
-      isNew: false
+      isNew: false,
+      isNotDefault: false
     });
 
   public hint?: string;
   public defaultValue?: string;
   public optionsList?: Array<{ name: string; id: string }>;
   public isNew?: boolean;
+  public isNotDefault?: boolean;
   public orientation?: number;
   public visibility?: string;
 
@@ -64,6 +69,7 @@ export class Spinner extends ViewTypeBaseClass {
       ...initObj.customizableFields
     };
     this.isNew = false;
+    this.isNotDefault = initObj.isNotDefault || false;
   }
 
   public getJSON = () => {

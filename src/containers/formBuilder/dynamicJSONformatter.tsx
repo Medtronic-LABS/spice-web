@@ -8,6 +8,7 @@ import TimeView from './views/timeView';
 import Age from './views/age';
 import RadioGroup from './views/radioGroup';
 import { Spinner } from './views/spinner';
+import Instruction from './views/instruction';
 import APPCONSTANTS from '../../constants/appConstants';
 
 const views = {
@@ -20,7 +21,8 @@ const views = {
   TimeView,
   Age,
   RadioGroup,
-  Spinner
+  Spinner,
+  Instruction
 };
 
 export const formatedData = (rawData: any[]) => {

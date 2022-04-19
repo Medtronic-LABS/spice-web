@@ -2,9 +2,12 @@ import ViewTypeBaseClass, { IBaseFields } from './baseClass';
 
 interface ITimeViewFields extends IBaseFields {
   isNew?: boolean;
+  isNotDefault?: boolean;
 }
 
-type ICutomizableFields = { [key in keyof Omit<ITimeViewFields, 'viewType' | 'id' | 'isNew'>]: boolean };
+type ICutomizableFields = {
+  [key in keyof Omit<ITimeViewFields, 'viewType' | 'id' | 'isNew' | 'isNotDefault'>]: boolean;
+};
 
 export default class TimeView extends ViewTypeBaseClass {
   public static getEmptyData = () =>
@@ -17,11 +20,13 @@ export default class TimeView extends ViewTypeBaseClass {
         isEnabled: true,
         isMandatory: true
       },
-      isNew: false
+      isNew: false,
+      isNotDefault: false
     });
 
   public customizableFields: ICutomizableFields;
   public isNew?: boolean;
+  public isNotDefault?: boolean;
 
   public constructor(
     initObj: Omit<ITimeViewFields, 'viewType'> & {
@@ -30,6 +35,7 @@ export default class TimeView extends ViewTypeBaseClass {
   ) {
     super({ ...initObj, viewType: 'TimeView' });
     this.isNew = false;
+    this.isNotDefault = initObj.isNotDefault || false;
     this.customizableFields = {
       title: true,
       isMandatory: true,

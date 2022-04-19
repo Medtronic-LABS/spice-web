@@ -200,6 +200,22 @@ export const renderField = (
   if (type instanceof Function) {
     type = type(obj);
   }
+  const selectOptionWrapper = () => {
+    return (
+      <SelectWrapper
+        label={showLabel ? fieldMeta[field]?.label : undefined}
+        defaultValue={
+          (fieldMeta[field]?.options || []).find(({ value }) => (obj as any)[field] === value) as ISelectOption
+        }
+        disabled={!(obj as any).customizableFields?.[field]}
+        onChange={(value: { label: string; value: string; key?: string }) => {
+          (obj as any)[field] = value?.value || value?.label || value;
+          onChange?.(field, (obj as any)[field]);
+        }}
+        options={unAddedFields as ISelectOption[]}
+      />
+    );
+  };
   switch (type) {
     case 'json':
       return (
@@ -360,27 +376,12 @@ export const renderField = (
           label={showLabel ? fieldMeta[field]?.label : undefined}
           labelKey='name'
           valueKey='id'
-          defaultValue={obj?.optionsList.find((options: IDefaultValueOption) => (obj as any)[field] === options?.id)}
+          defaultValue={obj?.optionsList?.find((options: IDefaultValueOption) => (obj as any)[field] === options?.id)}
           onChange={(options: { name: string; id: string }) => {
             (obj as any)[field] = options.id;
             onChange?.(field, (obj as any)[field]);
           }}
           options={obj?.optionsList}
-        />
-      );
-    case 'string':
-      return (
-        <TextInput
-          label={fieldMeta[field]?.label || (field as string)}
-          disabled={!(obj as any).customizableFields?.[field]}
-          isShowLabel={showLabel}
-          required={false}
-          defaultValue={(obj as any)[field]}
-          readOnly={!(obj as any).customizableFields?.[field]}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-            obj[field as keyof typeof obj] = e.target.value as any;
-            onChange?.(field, (obj as any)[field]);
-          }}
         />
       );
     case 'number':
@@ -398,22 +399,28 @@ export const renderField = (
           }}
         />
       );
-    default:
-      if (fieldMeta[field]?.label === 'Title' && obj.isNew) {
+    case 'string':
+      if (!obj.isNew) {
         return (
-          <SelectWrapper
-            label={showLabel ? fieldMeta[field]?.label : undefined}
-            defaultValue={
-              (fieldMeta[field]?.options || []).find(({ value }) => (obj as any)[field] === value) as ISelectOption
-            }
+          <TextInput
+            label={fieldMeta[field]?.label || (field as string)}
             disabled={!(obj as any).customizableFields?.[field]}
-            onChange={(value: { label: string; value: string; key?: string }) => {
-              (obj as any)[field] = value?.value || value?.label || value;
+            isShowLabel={showLabel}
+            required={false}
+            defaultValue={(obj as any)[field]}
+            readOnly={!(obj as any).customizableFields?.[field]}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+              obj[field as keyof typeof obj] = e.target.value as any;
               onChange?.(field, (obj as any)[field]);
             }}
-            options={unAddedFields as ISelectOption[]}
           />
         );
+      } else {
+        return selectOptionWrapper();
+      }
+    default:
+      if (fieldMeta[field]?.label === 'Title' && obj.isNew) {
+        return selectOptionWrapper();
       }
       return (
         <TextInput

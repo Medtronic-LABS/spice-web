@@ -4,9 +4,12 @@ interface ITextLabelFields {
   title: string;
   family: string;
   isNew?: boolean;
+  isNotDefault?: boolean;
 }
 
-type ICustomizableFields = { [key in keyof Omit<ITextLabelFields, 'viewType' | 'id' | 'isNew' | 'family'>]: boolean };
+type ICustomizableFields = {
+  [key in keyof Omit<ITextLabelFields, 'viewType' | 'id' | 'isNew' | 'isNotDefault' | 'family'>]: boolean;
+};
 
 export default class TextLabel {
   public static getEmptyData = () =>
@@ -17,7 +20,8 @@ export default class TextLabel {
       customizableFields: {
         title: true
       },
-      isNew: false
+      isNew: false,
+      isNotDefault: false
     });
 
   public viewType = 'TextLabel';
@@ -25,6 +29,7 @@ export default class TextLabel {
   public title: string;
   public family: string;
   public isNew?: boolean;
+  public isNotDefault?: boolean;
 
   public customizableFields: ICustomizableFields;
 

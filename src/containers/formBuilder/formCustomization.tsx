@@ -66,9 +66,15 @@ const FormCustomization = () => {
   }, [dispatch, form, regionId, tenantId]);
 
   const onSubmit = (data: any) => {
+    const formatData = JSON.parse(data).map((item: any) => {
+      if (item?.hasOwnProperty('isNew')) {
+        delete item.isnew;
+      }
+      return item;
+    });
     const newData = JSON.stringify({
       time: Date.now(),
-      formLayout: data
+      formLayout: formatData
     }).toString();
     dispatch(
       customizeFormRequest({

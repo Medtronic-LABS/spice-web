@@ -3,7 +3,7 @@ import { Fragment, useMemo, useRef, useState } from 'react';
 import { creatableViews, fieldMeta, getEmptyField, renderField } from './config';
 import { CustomizableFieldsKey, IFieldViews, IViewType } from './views/view';
 import Accordian from '../../components/accordian/Accordian';
-// import BinIcon from '../../assets/images/bin.svg';
+import BinIcon from '../../assets/images/bin.svg';
 import plusIcon from '../../assets/images/plus.svg';
 import editIcon from '../../assets/images/edit.svg';
 import CustomizationReOrder from './CustomizationReOrder';
@@ -96,11 +96,11 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, groupOrder }: IA
     }, 0);
   };
 
-  // const handleDelete = (view: IViewType) => {
-  //   const nxtFormMeta = { ...formMeta };
-  //   delete nxtFormMeta[view.id];
-  //   setFormMeta(nxtFormMeta);
-  // };
+  const handleDelete = (view: IViewType) => {
+    const nxtFormMeta = { ...formMeta };
+    delete nxtFormMeta[view.id];
+    setFormMeta(nxtFormMeta);
+  };
 
   const addNewField = (family: string, view: string) => {
     const element = document.getElementById('dropdownMenu');
@@ -109,6 +109,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, groupOrder }: IA
     dropdownelement?.classList.remove('show');
     const nxtView: IFieldViews = getEmptyField(view) as IFieldViews;
     nxtView.family = family;
+    nxtView.isNotDefault = true;
     nxtView.isNew = true;
     setFormMeta(() => ({ ...formMeta, [nxtView.id]: nxtView }));
     setTimeout(() => {
@@ -252,12 +253,14 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, groupOrder }: IA
                                   );
                                 })}
                             </div>
-                            {/* <div className={`col-12 d-flex justify-content-end mt-1 danger-text lh-1dot25`}>
-                              <div onClick={() => handleDelete(view)} className='pointer'>
-                                <img className='me-dot5' title='Delete' src={BinIcon} alt='' />
-                                Delete Field
+                            {((view as IFieldViews).isNotDefault as boolean) && (
+                              <div className={`col-12 d-flex justify-content-end mt-1 danger-text lh-1dot25`}>
+                                <div onClick={() => handleDelete(view)} className='pointer'>
+                                  <img className='me-dot5' title='Delete' src={BinIcon} alt='' />
+                                  Delete Field
+                                </div>
                               </div>
-                            </div> */}
+                            )}
                           </div>
                           {groupedViews.length - 1 > i && <div className='col-12 divider' />}
                         </Fragment>
@@ -270,7 +273,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, groupOrder }: IA
           })}
       </div>
       <div className='mt-1 d-flex'>
-        <button className='btn primary-btn ms-auto' onClick={() => onSubmit(JSON.parse(presentableJson))}>
+        <button className='btn primary-btn ms-auto' onClick={() => onSubmit(presentableJson)}>
           Submit
         </button>
       </div>
