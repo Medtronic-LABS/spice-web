@@ -258,7 +258,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                               <div className={`col-12 d-flex justify-content-end mt-1 danger-text lh-1dot25`}>
                                 <div onClick={() => handleDelete(view)} className='pointer'>
                                   <img className='me-dot5' title='Delete' src={BinIcon} alt='' />
-                                  Delete Field
+                                  Delete
                                 </div>
                               </div>
                             )}

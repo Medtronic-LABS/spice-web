@@ -82,6 +82,7 @@ const APPCONSTANTS = {
   MEDICATION_CREATION_ERROR: 'Unable to create medication. Please try after sometime.',
   MEDICATION_FETCH_ERROR: 'Unable to load medications. Please try after sometime.',
   MEDICATION_REENTERED_ERROR: 'You have already entered this medication in the form.',
+  RESULT_NAME_REENTERED_ERROR: 'You have already entered this result name in the form.',
   UNSAVED_CHANGES_MESSAGE: 'Please save your edited changes before submitting.',
   MEDICATION_EXISTS_ERROR: 'This medication is already available in the regional database.',
   OU_CREATION_SUCCESS: 'Operating Unit created successfully.',

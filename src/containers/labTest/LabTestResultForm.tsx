@@ -1,5 +1,5 @@
 import { FormApi } from 'final-form';
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { Field } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
 import { useDispatch, useSelector } from 'react-redux';
@@ -9,9 +9,12 @@ import { composeValidators, convertToCaptilize, required, normalizePhone } from 
 import BinIcon from '../../assets/images/bin.svg';
 import { fetchTimezoneListRequest, fetchCountryListRequest } from '../../store/user/actions';
 import { timezoneListSelector } from '../../store/user/selectors';
-import APPCONSTANTS from '../../constants/appConstants';
 import PlusIcon from '../../assets/images/plus_blue.svg';
-import { IAdminsFormValues } from '../../typings/global';
+import CloseIcon from '../../assets/images/close-red.svg';
+import TickIcon from '../../assets/images/tick.svg';
+
+import { ILabResult, ILabTestFormValues } from '../../store/labTest/types';
+import CustomTooltip from '../../components/tooltip';
 
 export interface IUserFormValues {
   email: string;
@@ -24,17 +27,30 @@ export interface IUserFormValues {
   country: { country_code: string };
 }
 
-interface IUserFormProps {
+interface ILabtestResultFormProps {
   form: FormApi<any>;
   initialEditValue?: any;
   disableOptions?: boolean;
   isEdit?: boolean;
-  isSiteUser?: boolean;
-  isDropdownDisable?: boolean;
-  parentOrgId?: string;
-  tenantId?: string;
-  entityName?: string;
-  enableAutoPopulate?: boolean;
+  checkDuplicateValidation?: (data: ICheckDuplicateValidation) => void;
+  previousFieldValue?: ILabTestFormValues;
+  internalFormState?: Array<{ isValueChanged: boolean; isValid: boolean }>;
+  setPreviousFieldValue?: (value: ILabTestFormValues | null, index: number, isRemove?: boolean) => void;
+  setInternalFormState?: (
+    value: { isValueChanged: boolean; isValid: boolean } | null,
+    index: number,
+    isRemove?: boolean
+  ) => void;
+}
+
+export interface ICheckDuplicateValidation {
+  fields: any;
+  index: number;
+  isFirstChild: boolean;
+  initialValue?: Partial<ILabResult>;
+  isUpdate?: boolean;
+  isSubmitted?: boolean;
+  submitCb?: () => void;
 }
 
 /**
@@ -47,23 +63,19 @@ const LabTestResultForm = ({
   initialEditValue,
   disableOptions = false,
   isEdit,
-  isSiteUser = false,
-  isDropdownDisable = false,
-  parentOrgId,
-  tenantId,
-  entityName,
-  enableAutoPopulate
-}: IUserFormProps): React.ReactElement => {
-  const idRefs = useRef([new Date().getTime()]);
+  checkDuplicateValidation,
+  previousFieldValue,
+  internalFormState,
+  setPreviousFieldValue,
+  setInternalFormState
+}: ILabtestResultFormProps): React.ReactElement => {
   const formName = 'lab_results';
   const dispatch = useDispatch();
-  const initialValue = useMemo<Array<Partial<IAdminsFormValues>>>(
+  const initialValue = useMemo<Array<Partial<ILabResult>>>(
     // memoizing the initial value to prevent infinite render cycles
     () => [{}],
     []
   );
-
-  const isFormInvalid = form?.getState()?.errors?.[formName]?.length;
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const initialEditData = useMemo<Array<Partial<any>>>(() => [initialEditValue], []);
@@ -77,24 +89,72 @@ const LabTestResultForm = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /**
+   * Detects the existing field value changes and updates the internal form state accordingly
+   */
+  const detectFieldChange = useCallback(
+    (value: any, index: number) => {
+      if (previousFieldValue?.lab_results?.length && previousFieldValue?.lab_results[index] !== undefined) {
+        const isValueChanged = !Object.values(previousFieldValue?.lab_results[index].name).includes(value);
+        setInternalFormState?.({ isValueChanged, isValid: !isValueChanged }, index);
+      } else {
+        setInternalFormState?.({ isValueChanged: false, isValid: false }, index);
+      }
+    },
+    [previousFieldValue, setInternalFormState]
+  );
+
+  // checks if current row has any form validation errors
+  const checkIfFieldValid = (index: number) => {
+    return form.getState().errors?.lab_results?.[index] === undefined;
+  };
+
+  /**
+   * Removes the current row by index
+   */
+  const onRemoveFormRow = useCallback(
+    (fields: any, index: number) => {
+      setPreviousFieldValue?.(null, index, true);
+      setInternalFormState?.(null, index, true);
+      fields.remove(index);
+    },
+    [setInternalFormState, setPreviousFieldValue]
+  );
+
+  /**
+   * Reverts the changes made on the existing field values
+   */
+  const onResetEditChanges = useCallback(
+    (fields: any, index: number) => {
+      form.mutators?.resetFields?.(`${formName}[${index}]`);
+      fields.update(index, { ...previousFieldValue?.lab_results?.[index] });
+      setInternalFormState?.({ isValueChanged: false, isValid: true }, index);
+    },
+    [form.mutators, previousFieldValue, setInternalFormState]
+  );
   return (
     <>
       <div style={{ display: 'flex', flexDirection: 'row', minWidth: '100%' }} className='mb-1'>
-        <div className={`col-4`}>Result Name</div>
-        <div className={`col-2`} style={{ paddingLeft: 'calc(var(--bs-gutter-x) * .5)' }}>
-          Order
+        <div className='col-4'>
+          <label>Result Name*</label>
+        </div>
+        <div className='col-2' style={{ paddingLeft: 'calc(var(--bs-gutter-x) * .5)' }}>
+          <label>Order</label>
         </div>
       </div>
       <FieldArray name={formName} initialValue={isEdit ? initialEditData : initialValue}>
         {({ fields }) =>
           fields.map((name, index) => {
             const isLastChild = (fields?.length || 0) === index + 1;
+            const isFirstChild = !index;
+            const isFieldValueChanged = internalFormState?.[index] && internalFormState[index]?.isValueChanged;
+            const addNewRowEnabled = form.getState().valid && !isFieldValueChanged;
             return (
-              <span key={`form_${idRefs.current[index]}`}>
+              <span key={`form_${name}`}>
                 <div className='row'>
                   <Field name={`${name}._id`} render={() => null} />{' '}
                   {/** A hidden field to store user' id if user is auto populated */}
-                  <div className={`col-4`}>
+                  <div className='col-4'>
                     <Field
                       name={`${name}.name`}
                       type='text'
@@ -107,14 +167,19 @@ const LabTestResultForm = ({
                             {...input}
                             isShowLabel={false}
                             errorLabel='result name'
-                            maxLength={APPCONSTANTS.FIRST_NAME_LENGTH}
                             error={(meta.touched && meta.error) || undefined}
+                            onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                              input.onChange(event);
+                              let timerId = 0;
+                              clearTimeout(timerId);
+                              timerId = setTimeout(() => detectFieldChange(event.target.value, index), 500) as any;
+                            }}
                           />
                         </>
                       )}
                     />
                   </div>
-                  <div className={`col-2`}>
+                  <div className='col-2'>
                     <Field
                       name={`${name}.display_order`}
                       type='text'
@@ -131,37 +196,99 @@ const LabTestResultForm = ({
                       )}
                     />
                   </div>
-                  <div className={`col-1 d-flex justify-content-center`}>
-                    {!disableOptions && (
-                      <div className={`d-flex flex-row justify-content-center`}>
-                        {isLastChild && (
-                          <div
-                            className={`theme-text lh-1dot25 pointer ${isFormInvalid ? 'not-allowed' : ''}`}
-                            onClick={
-                              isFormInvalid
-                                ? undefined
-                                : () => {
-                                    idRefs.current.push(new Date().getTime());
-                                    fields.push({ ...initialValue[0] });
+                  <div className='col-1 d-flex'>
+                    <div style={{ height: '2.5rem', display: 'flex', alignItems: 'center' }}>
+                      {!disableOptions && (
+                        <div className='d-flex flex-row'>
+                          {/* plus icon to add a new field row and checks for duplicate validation */}
+                          {isLastChild ? (
+                            <>
+                              {!isFirstChild && (
+                                <div
+                                  className='danger-text lh-1dot25 pointer'
+                                  onClick={() => onRemoveFormRow(fields, index)}
+                                >
+                                  <CustomTooltip title='Delete'>
+                                    <img className='me-dot5' src={BinIcon} alt='delete-icon' />
+                                  </CustomTooltip>
+                                </div>
+                              )}
+                              <div
+                                className={`theme-text lh-1dot25 ${addNewRowEnabled ? 'pointer' : 'not-allowed'}`}
+                                onClick={() => {
+                                  if (addNewRowEnabled && checkDuplicateValidation) {
+                                    checkDuplicateValidation({
+                                      fields,
+                                      index,
+                                      isFirstChild,
+                                      initialValue: initialValue[0],
+                                      isUpdate: false
+                                    });
                                   }
-                            }
-                          >
-                            <img className='me-dot5' src={PlusIcon} alt='' />
-                          </div>
-                        )}
-                        {Number(fields?.length) > 1 && (
-                          <div
-                            className='danger-text lh-1dot25 pointer'
-                            onClick={() => {
-                              idRefs.current = idRefs.current.filter((id) => idRefs.current[index] !== id);
-                              fields.remove(index);
-                            }}
-                          >
-                            <img className='me-dot5' src={BinIcon} alt='' />
-                          </div>
-                        )}
-                      </div>
-                    )}
+                                }}
+                              >
+                                <CustomTooltip title='Add'>
+                                  <img
+                                    className={`me-dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`}
+                                    src={PlusIcon}
+                                    alt='plus-icon'
+                                  />
+                                </CustomTooltip>
+                              </div>
+                            </>
+                          ) : isFieldValueChanged ? (
+                            // shows update and reset action icons if existing field value changes
+                            <div className='d-flex'>
+                              {/* Reset icon: resets the existing field value changes */}
+                              <div
+                                className='danger-text lh-1dot25  pointer'
+                                onClick={() => onResetEditChanges(fields, index)}
+                              >
+                                <CustomTooltip title='Reset'>
+                                  <img className='me-dot5 no-pointer-events' src={CloseIcon} alt='close-icon' />
+                                </CustomTooltip>
+                              </div>
+
+                              {/* Update icon: updates the existing field value changes */}
+                              <div
+                                className={`danger-text lh-1dot25  ${
+                                  checkIfFieldValid(index) ? 'pointer' : 'not-allowed'
+                                }`}
+                                onClick={() => {
+                                  if (checkIfFieldValid(index) && checkDuplicateValidation) {
+                                    checkDuplicateValidation({
+                                      fields,
+                                      index,
+                                      isFirstChild,
+                                      initialValue: initialValue[0],
+                                      isUpdate: true
+                                    });
+                                  }
+                                }}
+                              >
+                                <CustomTooltip title='Update'>
+                                  <img
+                                    className={`me-dot5  ${checkIfFieldValid(index) ? '' : 'no-pointer-events'}`}
+                                    src={TickIcon}
+                                    alt='tick-icon'
+                                  />
+                                </CustomTooltip>
+                              </div>
+                            </div>
+                          ) : (
+                            // Delete icon: removes the current field row
+                            <div
+                              className='danger-text lh-1dot25 pointer '
+                              onClick={() => onRemoveFormRow(fields, index)}
+                            >
+                              <CustomTooltip title='Delete'>
+                                <img className='me-dot5' src={BinIcon} alt='delete-icon' />
+                              </CustomTooltip>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </span>

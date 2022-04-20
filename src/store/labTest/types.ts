@@ -7,6 +7,7 @@ export interface ILabTest {
   tenant_id: string;
   country: string;
   updated_at?: string;
+  display_order?: number;
   lab_results?: ILabResult[];
 }
 
@@ -14,6 +15,7 @@ export interface ILabTestFormValues {
   name: string;
   is_active: boolean;
   lab_results: ILabResult[];
+  display_order: number;
 }
 export interface ILabtestState {
   lab_tests: ILabTest[];

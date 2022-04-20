@@ -13,9 +13,9 @@ import APPCONSTANTS from '../../constants/appConstants';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { createLabtestRequest, fetchLabtestByIdRequest, updateLabtestRequest } from '../../store/labTest/actions';
 import { labtestLoadingSelector } from '../../store/labTest/selectors';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FormApi } from 'final-form';
-import LabTestResultForm from './LabTestResultForm';
+import LabTestResultForm, { ICheckDuplicateValidation } from './LabTestResultForm';
 
 interface IMatchParams {
   regionId: string;
@@ -38,6 +38,10 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
   const formRef = useRef<FormApi<any>>();
   const labTestTobeEdited = useRef<Partial<ILabTest>>({});
   const testResultcache = useRef<ILabResult[]>([]);
+  const [addLabtestForm, setAddLabtestForm] = useState({
+    previousFieldValue: {} as ILabTestFormValues,
+    internalFormState: [] as Array<{ isValueChanged: boolean; isValid: boolean }>
+  });
 
   useEffect(() => {
     if (labTestId && labTestTenantId) {
@@ -53,6 +57,13 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
               formRef.current?.change('name', labTest.name);
               formRef.current?.change('is_active', labTest.is_active);
               formRef.current?.change('lab_results', [...(labTest.lab_results || [])]);
+              if (labTest.lab_results) {
+                const valueUpdates = labTest.lab_results.map(() => ({ isValueChanged: false, isValid: true }));
+                setAddLabtestForm({
+                  previousFieldValue: labTest as ILabTestFormValues,
+                  internalFormState: valueUpdates
+                });
+              }
             } catch (e) {
               console.error(e);
             }
@@ -64,6 +75,51 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
       );
     }
   }, [dispatch, labTestId, labTestTenantId]);
+
+  /**
+   * This function checks for duplicate data validation with existing form values and existing values in database
+   */
+  const checkDuplicateValidation = ({
+    fields,
+    index,
+    isFirstChild,
+    initialValue,
+    isUpdate = false,
+    isSubmitted = false,
+    submitCb
+  }: ICheckDuplicateValidation): void => {
+    const currentRecord = fields.value[index];
+    // contains all the field values except the value of current index to check for duplicates.
+    const oldRecords = fields.value.filter((record: ILabTestFormValues, fieldIndex: number) => fieldIndex !== index);
+
+    // checks if current row values exists in the previous row values in the form
+    const isRecordExists = oldRecords.some((record: ILabTestFormValues) => {
+      let result: boolean;
+      try {
+        result = record.name.toLowerCase() === currentRecord.name.toLowerCase();
+      } catch {
+        result = false;
+      }
+      return result;
+    });
+    if (isRecordExists && !isFirstChild) {
+      // shows popup if duplicate values entered in the form
+      toastCenter.error(
+        APPCONSTANTS.OOPS,
+        APPCONSTANTS.RESULT_NAME_REENTERED_ERROR.replace('this result name', `"${currentRecord.name}"`)
+      );
+    } else if (isFirstChild || !isRecordExists) {
+      // no duplicates found in the database
+      if (!isUpdate && !isSubmitted && !isRecordExists) {
+        fields.push({ ...initialValue });
+      }
+      setPreviousFieldValue(fields.value[index], index);
+      setInternalFormState({ isValueChanged: false, isValid: true }, index);
+      // if submitted and no duplicates found then the below callback
+      submitCb?.();
+    }
+  };
+
   /**
    * Handler for form cancel
    */
@@ -76,7 +132,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
   };
 
   /**
-   * Handler for form submition action
+   * Handler for form submition action on create
    * @param values
    */
   const onAdd = (labTests: ILabTestFormValues) => {
@@ -106,6 +162,10 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
     );
   };
 
+  /**
+   * Handler for form submition action on edit
+   * @param values
+   */
   const onEdit = (labTest: ILabTestFormValues) => {
     labTest = { ...labTest };
     const resultToIdMap: { [k: string]: ILabResult } = {};
@@ -168,23 +228,111 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
       })
     );
   };
+  /**
+   * Sets the new field row value or Removes the specific field row values by index
+   */
+  const setPreviousFieldValue = (value: ILabResult | null, index: number, isRemove = false) => {
+    const newFieldValues = addLabtestForm.previousFieldValue.lab_results
+      ? [...addLabtestForm.previousFieldValue.lab_results]
+      : [];
+    if (isRemove) {
+      newFieldValues.splice(index, 1);
+    } else if (!isRemove && value) {
+      newFieldValues[index] = value;
+    }
+    setAddLabtestForm((previous) => ({
+      ...previous,
+      previousFieldValue: { ...previous.previousFieldValue, lab_results: newFieldValues }
+    }));
+  };
+
+  /**
+   * Sets the new form state for value changes and validation or Removes the specific state by index
+   */
+  const setInternalFormState = (
+    value: { isValueChanged: boolean; isValid: boolean } | null,
+    index: number,
+    isRemove = false
+  ) => {
+    const valueUpdates = [...addLabtestForm.internalFormState];
+    if (isRemove) {
+      valueUpdates.splice(index, 1);
+    } else if (!isRemove && value) {
+      valueUpdates[index] = value;
+    }
+    setAddLabtestForm((previous) => ({
+      ...previous,
+      internalFormState: [...valueUpdates]
+    }));
+  };
+
+  const onSubmit = (labTest: ILabTestFormValues) => {
+    const { internalFormState, previousFieldValue } = addLabtestForm;
+    const lastChildIndex = labTest.lab_results.length - 1;
+    // contains the form state of all field rows except the last child
+    const oldInternalFormState = internalFormState.filter((value, index) => index !== lastChildIndex);
+    // checks if any existing field value changed and not saved
+    const isChangesNotConfirmed = oldInternalFormState.some((value) => value?.isValueChanged);
+    if (isChangesNotConfirmed) {
+      toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.UNSAVED_CHANGES_MESSAGE);
+      return;
+    }
+    if (!internalFormState?.[lastChildIndex]?.isValid) {
+      checkDuplicateValidation({
+        fields: { value: labTest.lab_results },
+        index: lastChildIndex,
+        isFirstChild: labTest.lab_results.length === 1,
+        initialValue: {},
+        isUpdate: false,
+        isSubmitted: true,
+        submitCb: () => {
+          // no duplicate data found so save to database
+          labTestId ? onEdit(labTest) : onAdd(labTest);
+        }
+      });
+    } else if (
+      (labTestId && previousFieldValue.is_active !== labTest.is_active) ||
+      internalFormState?.[lastChildIndex]?.isValid
+    ) {
+      checkDuplicateValidation({
+        fields: { value: labTest.lab_results },
+        index: lastChildIndex,
+        isFirstChild: labTest.lab_results.length === 1,
+        initialValue: {},
+        isUpdate: false,
+        isSubmitted: true,
+        submitCb: () => {
+          // no duplicate data found so save to database
+          labTestId ? onEdit(labTest) : onAdd(labTest);
+        }
+      });
+    }
+  };
 
   return (
     <>
       {loading && <Loader />}
       <Form
-        onSubmit={labTestId ? onEdit : onAdd}
+        onSubmit={onSubmit}
         mutators={{
           ...arrayMutators
         }}
         initialValues={{ is_active: true }}
         render={({ handleSubmit, valid, form }: FormRenderProps<ILabTestFormValues>) => {
           formRef.current = form;
+          const { previousFieldValue, internalFormState } = addLabtestForm;
           return (
             <form onSubmit={handleSubmit}>
               <FormContainer label='Lab Test Details' icon={AddLabTestIcon}>
                 <LabTestForm form={form} isEdit={!!labTestId} isValid={valid} />
-                <LabTestResultForm form={form} isSiteUser={true} enableAutoPopulate={true} entityName='site' />
+                <LabTestResultForm
+                  form={form}
+                  checkDuplicateValidation={checkDuplicateValidation}
+                  previousFieldValue={previousFieldValue}
+                  internalFormState={internalFormState}
+                  setPreviousFieldValue={setPreviousFieldValue}
+                  setInternalFormState={setInternalFormState}
+                />
               </FormContainer>
               <div className='mt-1dot25 d-flex'>
                 <button type='button' className='btn secondary-btn me-dot625 px-1dot125 ms-auto' onClick={onCancel}>
