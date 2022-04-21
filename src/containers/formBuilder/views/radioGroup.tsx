@@ -2,6 +2,7 @@ import ViewTypeBaseClass, { IBaseFields } from './baseClass';
 
 interface IRadioGroupFields extends IBaseFields {
   orientation: number;
+  visibility?: string;
   defaultValue?: string;
   optionsList: Array<{ name: string; id: string }>;
   isNew?: boolean;
@@ -19,9 +20,11 @@ export default class RadioGroup extends ViewTypeBaseClass {
       family: 'glucose_log',
       title: '',
       orientation: 0,
+      visibility: '',
       optionsList: [],
       customizableFields: {
         orientation: true,
+        visibility: false,
         title: true,
         isEnabled: true,
         isMandatory: true,
@@ -35,6 +38,7 @@ export default class RadioGroup extends ViewTypeBaseClass {
   public defaultValue?: string;
   public optionsList?: Array<{ name: string; id: string }>;
   public orientation: number;
+  public visibility?: string;
 
   public customizableFields: ICustomizableFields;
   public isNew?: boolean;
@@ -47,6 +51,7 @@ export default class RadioGroup extends ViewTypeBaseClass {
     this.defaultValue = initObj.defaultValue;
     this.optionsList = initObj.optionsList;
     this.orientation = initObj.orientation;
+    this.visibility = initObj.visibility;
     this.isNotDefault = initObj.isNotDefault;
     this.customizableFields = {
       title: true,
@@ -54,6 +59,7 @@ export default class RadioGroup extends ViewTypeBaseClass {
       defaultValue: true,
       optionsList: true,
       orientation: true,
+      visibility: false,
       ...initObj.customizableFields
     };
   }

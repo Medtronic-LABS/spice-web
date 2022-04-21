@@ -42,7 +42,7 @@ export default class ViewTypeBaseClass {
   public family?: string;
   public isSummary?: boolean;
   public isMandatory: boolean;
-  public isEnabled: boolean;
+  public isEnabled?: boolean;
   public condition?: ICondition[];
   public localDataCache?: string;
   public dependentID?: string;

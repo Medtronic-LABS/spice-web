@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import Checkbox from '../../components/formFields/Checkbox';
-import SelectInput, { IDefaultValueOption, ISelectOption } from '../../components/formFields/SelectInput';
+import SelectInput, { IDefaultValueOption, ISelectFormOptions } from '../../components/formFields/SelectInput';
 import TextAreaInput from '../../components/formFields/TextAreaInput';
 import TextInput from '../../components/formFields/TextInput';
 import Questionnaire from '../../components/inputArray/Questionnaire';
@@ -31,22 +31,29 @@ export const creatableViews = [
 
 interface IFieldMeta {
   type: string | ((view: IViewType) => string);
-  options?: Array<{ value: string | number; label: string }>;
+  options?: Array<{ key: string | number; label: string }>;
   label: string;
   order: number;
 }
 
+const InputTypes = {
+  PHONE_NUMBER: 3,
+  NUMBER: 2,
+  DECIMAL: 8192,
+  DEFAULT: -1
+};
+
 export const familyTypes = [
-  { label: 'Bio Data', value: 'bio_data' },
-  { label: 'Biometrics', value: 'bio_metrics' },
-  { label: 'Pressure', value: 'bp_log' },
-  { label: 'Glucose', value: 'glucose_log' },
-  { label: 'Mental Health', value: 'phq4' }
+  { label: 'Bio Data', key: 'bio_data' },
+  { label: 'Biometrics', key: 'bio_metrics' },
+  { label: 'Pressure', key: 'bp_log' },
+  { label: 'Glucose', key: 'glucose_log' },
+  { label: 'Mental Health', key: 'phq4' }
 ];
 
-export const orientationOptions: ISelectOption[] = [
-  { label: 'Horizantal', value: '0' },
-  { label: 'Vertical', value: '1' }
+export const orientationOptions: ISelectFormOptions[] = [
+  { label: 'Horizantal', key: '0' },
+  { label: 'Vertical', key: '1' }
 ];
 
 export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
@@ -65,10 +72,10 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
     type: 'inputType',
     label: 'Input type',
     options: [
-      { value: 3, label: 'Phone number' },
-      { value: 2, label: 'Number' },
-      { value: 8192, label: 'Decimal values' },
-      { value: -1, label: 'Default' }
+      { key: 3, label: 'Phone number' },
+      { key: 2, label: 'Number' },
+      { key: 8192, label: 'Decimal values' },
+      { key: -1, label: 'Default' }
     ]
   },
   isMandatory: { order: 2.0, type: 'boolean', label: 'Is Mandatory' },
@@ -89,23 +96,23 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
     type: 'select',
     label: 'Total Count',
     options: [
-      { value: 2, label: '2' },
-      { value: 3, label: '3' }
+      { key: 2, label: '2' },
+      { key: 3, label: '3' }
     ]
   },
   localDataCache: {
     order: 7.0,
     type: 'string',
-    label: 'location Data'
+    label: 'location Data Cache'
   },
   dependentID: {
     order: 8.0,
     type: 'string',
     label: 'Dependent ID'
   },
-
   hint: { order: 10, type: 'string', label: 'Placeholder' },
-  errorMessage: { order: 11, type: 'string', label: 'Error Message' }
+  errorMessage: { order: 11, type: 'string', label: 'Error Message' },
+  visibility: { order: 10.0, type: 'string', label: 'Visibility' }
 };
 
 export const SelectDefaultTypeWrapper = ({
@@ -114,8 +121,8 @@ export const SelectDefaultTypeWrapper = ({
   defaultValue,
   options,
   disabled,
-  labelKey,
-  valueKey
+  labelKey = 'label',
+  valueKey = 'key'
 }: {
   label?: string;
   onChange: (option: IDefaultValueOption) => void;
@@ -150,13 +157,17 @@ export const SelectWrapper = ({
   onChange,
   defaultValue,
   options,
-  disabled
+  disabled,
+  labelKey = 'label',
+  valueKey = 'key'
 }: {
   label?: string;
-  onChange: (option: ISelectOption) => void;
-  defaultValue?: ISelectOption;
-  options: ISelectOption[];
+  onChange: (option: ISelectFormOptions) => void;
+  defaultValue?: ISelectFormOptions;
+  options: ISelectFormOptions[];
   disabled?: boolean;
+  labelKey?: string;
+  valueKey?: string;
 }) => {
   const [value, setValue] = useState(defaultValue);
   return (
@@ -166,11 +177,13 @@ export const SelectWrapper = ({
       disabled={disabled}
       input={{
         value,
-        onChange: (nxtvalue: ISelectOption) => {
+        onChange: (nxtvalue: ISelectFormOptions) => {
           setValue(nxtvalue);
           onChange(nxtvalue);
         }
       }}
+      labelKey={labelKey}
+      valueKey={valueKey}
       options={options}
     />
   );
@@ -187,7 +200,7 @@ export const renderField = (
   obj: any,
   showLabel: boolean = false,
   onChange?: (key: string, val: any) => void,
-  unAddedFields?: Array<{ value: string; label: string; type: string }>
+  unAddedFields?: Array<{ key: string; label: string; type: string }>
 ) => {
   let type = fieldMeta[field]?.type;
   if (type instanceof Function) {
@@ -198,16 +211,35 @@ export const renderField = (
       <SelectWrapper
         label={showLabel ? fieldMeta[field]?.label : undefined}
         defaultValue={
-          (fieldMeta[field]?.options || []).find(({ value }) => (obj as any)[field] === value) as ISelectOption
+          (fieldMeta[field]?.options || []).find(({ key }) => (obj as any)[field] === key) as ISelectFormOptions
         }
         disabled={!(obj as any).customizableFields?.[field]}
-        onChange={(value: { label: string; value: string; key?: string }) => {
-          (obj as any)[field] = value?.value || value?.label || value;
+        onChange={(value: { label: string; key: string }) => {
+          (obj as any)[field] = value?.key || value?.label || value;
           onChange?.(field, (obj as any)[field]);
         }}
-        options={unAddedFields as ISelectOption[]}
+        options={unAddedFields as ISelectFormOptions[]}
       />
     );
+  };
+
+  const inputTypesSwitch = (fieldValue: number) => {
+    if (obj.isNew) {
+      switch (fieldValue) {
+        case InputTypes.NUMBER:
+        case InputTypes.DECIMAL:
+          (obj as any).customizableFields.contentLength = false;
+          (obj as any).customizableFields.minValue = true;
+          (obj as any).customizableFields.maxValue = true;
+          break;
+        case InputTypes.PHONE_NUMBER:
+        case InputTypes.DEFAULT:
+        default:
+          (obj as any).customizableFields.contentLength = true;
+          (obj as any).customizableFields.minValue = false;
+          (obj as any).customizableFields.maxValue = false;
+      }
+    }
   };
   switch (type) {
     case 'json':
@@ -297,10 +329,10 @@ export const renderField = (
       return (
         <SelectWrapper
           label={showLabel ? fieldMeta[field]?.label : undefined}
-          defaultValue={familyTypes.find(({ value }) => (obj as any)[field] === value)}
+          defaultValue={familyTypes.find(({ key }) => (obj as any)[field] === key)}
           disabled={!(obj as any).customizableFields?.[field]}
-          onChange={(value: { label: string; value: string }) => {
-            (obj as any)[field] = value?.value || value;
+          onChange={(value: { label: string; key: string }) => {
+            (obj as any)[field] = value?.key || value;
             onChange?.(field, (obj as any)[field]);
           }}
           options={familyTypes}
@@ -311,42 +343,44 @@ export const renderField = (
         <SelectWrapper
           label={showLabel ? fieldMeta[field]?.label : undefined}
           defaultValue={
-            (fieldMeta[field]?.options || []).find(({ value }) => (obj as any)[field] === value) as ISelectOption
+            (fieldMeta[field]?.options || []).find(({ key }) => (obj as any)[field] === key) as ISelectFormOptions
           }
           disabled={!(obj as any).customizableFields?.[field]}
-          onChange={(value: { label: string; value: string }) => {
-            (obj as any)[field] = value?.value || value;
+          onChange={(value: { label: string; key: string }) => {
+            (obj as any)[field] = value?.key || value;
             onChange?.(field, (obj as any)[field]);
           }}
-          options={(fieldMeta[field]?.options || []) as ISelectOption[]}
+          options={(fieldMeta[field]?.options || []) as ISelectFormOptions[]}
         />
       );
     case 'inputType':
+      inputTypesSwitch((obj as any)[field]);
       return (
         <SelectWrapper
           label={showLabel ? fieldMeta[field]?.label : undefined}
           defaultValue={
             ((fieldMeta[field]?.options || []).find(
-              ({ value }) => Number((obj as any)[field]) === Number(value)
-            ) as ISelectOption) || {
+              ({ key }) => Number((obj as any)[field]) === Number(key)
+            ) as ISelectFormOptions) || {
               value: -1,
               label: 'Default'
             }
           }
           disabled={!(obj as any).customizableFields?.[field]}
-          onChange={(value: { label: string; value: string }) => {
-            (obj as any)[field] = value?.value || value;
+          onChange={(value: { label: string; key: string }) => {
+            (obj as any)[field] = value?.key || value;
+            inputTypesSwitch((obj as any)[field]);
             onChange?.(field, (obj as any)[field]);
           }}
-          options={(fieldMeta[field]?.options || []) as ISelectOption[]}
+          options={(fieldMeta[field]?.options || []) as ISelectFormOptions[]}
         />
       );
     case 'orientation':
       return (
         <SelectWrapper
           label={showLabel ? fieldMeta[field]?.label : undefined}
-          defaultValue={orientationOptions.find(({ value }) => (obj as any)[field] === Number(value))}
-          onChange={({ value }: { label: string; value: string }) => {
+          defaultValue={orientationOptions.find(({ key }) => (obj as any)[field] === Number(key))}
+          onChange={({ key: value }: { label: string; key: string }) => {
             (obj as any)[field] = Number(value);
             onChange?.(field, (obj as any)[field]);
           }}

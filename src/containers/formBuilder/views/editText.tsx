@@ -11,6 +11,7 @@ interface IEditTextFields extends IBaseFields {
   maxValue?: number;
   isNew?: boolean;
   isNotDefault?: boolean;
+  visibility?: string;
   isNeedAction?: boolean;
 }
 
@@ -27,6 +28,7 @@ export default class EditText extends ViewTypeBaseClass {
       errorMessage: '',
       family: '',
       customizableFields: {
+        visibility: false,
         isMandatory: true,
         isNeedAction: false,
         maxLength: true,
@@ -45,6 +47,7 @@ export default class EditText extends ViewTypeBaseClass {
   public hint?: string;
   public maxLength?: number | null;
   public contentLength?: number | null;
+  public visibility?: string;
   public errorMessage?: string;
   public inputType?: number;
   public defaultValue?: string;
@@ -67,6 +70,7 @@ export default class EditText extends ViewTypeBaseClass {
     this.defaultValue = initObj.defaultValue;
     this.minValue = initObj.minValue;
     this.maxValue = initObj.maxValue;
+    this.visibility = initObj.visibility;
     this.contentLength = initObj.contentLength ? Number(initObj.contentLength) : null;
     this.isNeedAction = initObj.isNeedAction;
     this.customizableFields = {
@@ -79,6 +83,7 @@ export default class EditText extends ViewTypeBaseClass {
       minValue: true,
       maxValue: true,
       contentLength: true,
+      visibility: false,
       defaultValue: false,
       inputType: false,
       ...initObj.customizableFields

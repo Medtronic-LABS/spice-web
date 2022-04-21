@@ -40,7 +40,7 @@ const groupViewsByFamily = (obj: IFormMeta) => {
 interface IAccordinaViewProps {
   initialState?: IViewType[];
   groupOrder: { [key in keyof typeof APPCONSTANTS.GROUP_ORDER]: number };
-  allowedFields: Array<{ value: string; label: string; type: string }>;
+  allowedFields: Array<{ key: string; label: string; type: string }>;
   onSubmit: (data: any) => void;
   onCancel: () => void;
 }
@@ -74,7 +74,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
     [formMeta, groupOrder]
   );
 
-  const unAddedFields = useMemo(() => allowedFields.filter(({ value }) => !formMeta[value]), [allowedFields, formMeta]);
+  const unAddedFields = useMemo(() => allowedFields.filter(({ key }) => !formMeta[key]), [allowedFields, formMeta]);
 
   const accordianRef = useRef<any>([]);
   const [collapsedGroup, setCollapsedGroup] = useState<{ [key in keyof typeof groupOrder]: boolean }>(

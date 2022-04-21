@@ -1,7 +1,7 @@
 import ViewTypeBaseClass, { IBaseFields } from './baseClass';
 
 interface IMentalHeathFields extends IBaseFields {
-  localDataCache: string;
+  localDataCache?: string;
   isNew?: boolean;
   isNotDefault?: boolean;
 }
@@ -19,8 +19,7 @@ export default class MentalHealthView extends ViewTypeBaseClass {
       customizableFields: {
         isMandatory: true,
         title: true,
-        isEnabled: true,
-        localDataCache: true
+        isEnabled: true
       },
       localDataCache: 'PHQ4',
       isNotDefault: false,
@@ -28,7 +27,7 @@ export default class MentalHealthView extends ViewTypeBaseClass {
     });
 
   public customizableFields: ICustomizableFields;
-  public localDataCache: string;
+  public localDataCache?: string;
   public isNew?: boolean;
   public isNotDefault?: boolean;
 
@@ -43,7 +42,6 @@ export default class MentalHealthView extends ViewTypeBaseClass {
     this.customizableFields = {
       title: true,
       isMandatory: true,
-      localDataCache: true,
       ...initObj.customizableFields
     };
   }
