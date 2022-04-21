@@ -43,7 +43,7 @@ export const formatedData = (rawData: any[]) => {
         obj[items] = newItems.customizableFields[items as keyof typeof newItems.customizableFields];
       }
     });
-    if (item?.isMandatory) {
+    if (item?.isNeededDefault) {
       obj.isMandatory = false;
     }
     newItems.customizableFields = obj;

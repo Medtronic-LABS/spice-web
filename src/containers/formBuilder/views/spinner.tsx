@@ -2,8 +2,6 @@ import ViewTypeBaseClass, { IBaseFields } from './baseClass';
 
 interface ISpinnerFields extends IBaseFields {
   hint?: string;
-  orientation?: number;
-  visibility?: string;
   defaultValue?: string;
   isNew?: boolean;
   isNotDefault?: boolean;
@@ -21,8 +19,6 @@ export class Spinner extends ViewTypeBaseClass {
       hint: '',
       title: '',
       family: '',
-      orientation: 0,
-      visibility: '',
       optionsList: [],
       customizableFields: {
         hint: true,
@@ -30,8 +26,7 @@ export class Spinner extends ViewTypeBaseClass {
         isMandatory: true,
         defaultValue: true,
         title: true,
-        optionsList: true,
-        orientation: true
+        optionsList: true
       },
       isNew: false,
       isNotDefault: false
@@ -42,8 +37,7 @@ export class Spinner extends ViewTypeBaseClass {
   public optionsList?: Array<{ name: string; id: string }>;
   public isNew?: boolean;
   public isNotDefault?: boolean;
-  public orientation?: number;
-  public visibility?: string;
+  public localDataCache?: string;
 
   public customizableFields: ICustomizableFields;
 
@@ -56,15 +50,11 @@ export class Spinner extends ViewTypeBaseClass {
     this.hint = initObj.hint;
     this.defaultValue = initObj.defaultValue;
     this.optionsList = initObj.optionsList;
-    this.orientation = initObj.orientation;
-    this.visibility = initObj.visibility;
     this.customizableFields = {
       optionsList: true,
       isEnabled: true,
       isMandatory: true,
       defaultValue: true,
-      orientation: true,
-      visibility: true,
       title: true,
       ...initObj.customizableFields
     };

@@ -60,11 +60,7 @@ const TagInput = ({ defaultValue = [], onChange, label, disabled }: ITagInput) =
       )}
       <ul className={`${styles.taginputContainer} ${disabled ? styles.disabledContainer : ''} mb-0`}>
         {items.map((item: string, i: number) => (
-          <li
-            key={i}
-            className={`${styles.items} ${disabled ? `no-pointer-events ${styles.disabledItems}` : ''}`}
-            onClick={() => handleRemoveItem(i)}
-          >
+          <li key={i} className={`${styles.items} ${disabled ? `no-pointer-events ${styles.disabledItems}` : ''}`}>
             {item}
             <span className={`ps-dot75 ${styles.remove}`} onClick={() => handleRemoveItem(i)}>
               x

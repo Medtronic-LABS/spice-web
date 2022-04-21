@@ -65,6 +65,10 @@ const FormCustomization = () => {
     };
   }, [dispatch, form, regionId, tenantId]);
 
+  const onCancel = () => {
+    history.push(PROTECTED_ROUTES.customizationByRegion.replace(':tenantId', tenantId).replace(':regionId', regionId));
+  };
+
   const onSubmit = (data: any) => {
     const formatData = JSON.parse(data).map((item: any) => {
       if (item?.hasOwnProperty('isNew')) {
@@ -88,9 +92,7 @@ const FormCustomization = () => {
             APPCONSTANTS.SUCCESS,
             APPCONSTANTS.FORM_CUSTOMIZATION_SUCCESS.replace('Dynamic', form.charAt(0).toUpperCase() + form.slice(1))
           );
-          history.push(
-            PROTECTED_ROUTES.customizationByRegion.replace(':tenantId', tenantId).replace(':regionId', regionId)
-          );
+          onCancel();
         },
         failureCb: (e) => {
           toastCenter.error(
@@ -109,6 +111,7 @@ const FormCustomization = () => {
           groupOrder={groupOrder}
           allowedFields={formGetMeta}
           onSubmit={onSubmit}
+          onCancel={onCancel}
         />
       ) : null}
     </>

@@ -20,7 +20,6 @@ import TimeView from './views/timeView';
 import { CustomizableFieldsKey, IViewType } from './views/view';
 
 export const creatableViews = [
-  { label: 'Questionnaire', value: 'MentalHealthView' },
   { label: 'BP Input', value: 'BP' },
   { label: 'Radio Input', value: 'RadioGroup' },
   { label: 'Age Input', value: 'Age' },
@@ -49,40 +48,33 @@ export const orientationOptions: ISelectOption[] = [
   { label: 'Horizantal', value: '0' },
   { label: 'Vertical', value: '1' }
 ];
-export const visibilityOptions: ISelectOption[] = [
-  { label: 'Hide', value: 'invisible' },
-  { label: 'Remove', value: 'gone' },
-  { label: 'Show', value: 'visible' }
-];
 
 export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   family: { order: 1.0, type: 'family', label: 'Family' },
-  title: { order: 1.2, type: 'string', label: 'Title' },
-  hint: { order: 1.3, type: 'string', label: 'Hint' },
+  title: { order: 1.2, type: 'title', label: 'Title' },
   defaultValue: { order: 1.4, type: 'defaultValue', label: 'Default Value' },
-  errorMessage: { order: 1.5, type: 'string', label: 'Error Message' },
   action: { order: 1.6, type: 'string', label: 'Action' },
-  blockedCharacterSet: { order: 1.7, type: 'string', label: 'Blocked Character Set' },
-  minValue: { order: 2.0, type: 'number', label: 'Min Value' },
-  maxValue: { order: 2.1, type: 'number', label: 'Max Value' },
-  maxLength: { order: 2.2, type: 'number', label: 'Max Length' },
-  pulseMaxValue: { order: 2.4, type: 'number', label: 'Max Pulse Value' },
-  pulseMinValue: { order: 2.5, type: 'number', label: 'Min Pulse Length' },
+  minValue: { order: 2.1, type: 'number', label: 'Min Value' },
+  maxValue: { order: 2.2, type: 'number', label: 'Max Value' },
+  maxLength: { order: 2.3, type: 'number', label: 'Max Length' },
+  contentLength: { order: 2.4, type: 'number', label: 'Content Length' },
+  pulseMaxValue: { order: 2.5, type: 'number', label: 'Max Pulse Value' },
+  pulseMinValue: { order: 2.6, type: 'number', label: 'Min Pulse Length' },
   inputType: {
-    order: 2.6,
+    order: 1.3,
     type: 'inputType',
     label: 'Input type',
     options: [
       { value: 3, label: 'Phone number' },
       { value: 2, label: 'Number' },
       { value: 8192, label: 'Decimal values' },
-      { value: 0, label: 'Default' }
+      { value: -1, label: 'Default' }
     ]
   },
-  isMandatory: { order: 3.0, type: 'boolean', label: 'Is Mandatory' },
+  isMandatory: { order: 2.0, type: 'boolean', label: 'Is Mandatory' },
   isEnabled: { order: 3.1, type: 'boolean', label: 'Is Enabled' },
   disableFutureDate: { order: 3.2, type: 'boolean', label: 'Disable Future Dates' },
-  isSummary: { order: 3.3, type: 'boolean', label: 'Shown In Summary' },
+  isSummary: { order: 0, type: 'boolean', label: 'Shown In Summary' },
   isNeedAction: { order: 3.4, type: 'boolean', label: 'Action Needed' },
   orientation: { order: 4.0, type: 'orientation', label: 'Orientation' },
   instructions: { order: 4.1, type: 'string[]', label: 'Instructions' },
@@ -111,8 +103,9 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
     type: 'string',
     label: 'Dependent ID'
   },
-  contentLength: { order: 9.0, type: 'number', label: 'Content Length' },
-  visibility: { order: 10.0, type: 'visibility', label: 'Visibility' }
+
+  hint: { order: 10, type: 'string', label: 'Placeholder' },
+  errorMessage: { order: 11, type: 'string', label: 'Error Message' }
 };
 
 export const SelectDefaultTypeWrapper = ({
@@ -333,8 +326,10 @@ export const renderField = (
         <SelectWrapper
           label={showLabel ? fieldMeta[field]?.label : undefined}
           defaultValue={
-            ((fieldMeta[field]?.options || []).find(({ value }) => (obj as any)[field] === value) as ISelectOption) || {
-              value: 0,
+            ((fieldMeta[field]?.options || []).find(
+              ({ value }) => Number((obj as any)[field]) === Number(value)
+            ) as ISelectOption) || {
+              value: -1,
               label: 'Default'
             }
           }
@@ -356,18 +351,6 @@ export const renderField = (
             onChange?.(field, (obj as any)[field]);
           }}
           options={orientationOptions}
-        />
-      );
-    case 'visibility':
-      return (
-        <SelectWrapper
-          label={showLabel ? fieldMeta[field]?.label : undefined}
-          defaultValue={visibilityOptions.find(({ value }) => (obj as any)[field] === value)}
-          onChange={({ value }: { label: string; value: string }) => {
-            (obj as any)[field] = value;
-            onChange?.(field, (obj as any)[field]);
-          }}
-          options={visibilityOptions}
         />
       );
     case 'defaultValue':
@@ -399,7 +382,23 @@ export const renderField = (
           }}
         />
       );
-    case 'string':
+    case 'string': {
+      return (
+        <TextInput
+          label={fieldMeta[field]?.label || (field as string)}
+          disabled={!(obj as any).customizableFields?.[field]}
+          isShowLabel={showLabel}
+          required={false}
+          defaultValue={(obj as any)[field]}
+          readOnly={!(obj as any).customizableFields?.[field]}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+            obj[field as keyof typeof obj] = e.target.value as any;
+            onChange?.(field, (obj as any)[field]);
+          }}
+        />
+      );
+    }
+    case 'title':
       if (!obj.isNew) {
         return (
           <TextInput

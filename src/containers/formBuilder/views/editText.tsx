@@ -7,12 +7,10 @@ interface IEditTextFields extends IBaseFields {
   errorMessage?: string;
   inputType?: number;
   defaultValue?: string;
-  blockedCharacterSet?: string;
   minValue?: number;
   maxValue?: number;
   isNew?: boolean;
   isNotDefault?: boolean;
-  visibility?: string;
   isNeedAction?: boolean;
 }
 
@@ -26,15 +24,16 @@ export default class EditText extends ViewTypeBaseClass {
       id: new Date().getTime().toString(),
       hint: '',
       title: '',
+      errorMessage: '',
       family: '',
       customizableFields: {
-        visibility: true,
         isMandatory: true,
         isNeedAction: false,
         maxLength: true,
         contentLength: true,
-        defaultValue: true,
+        defaultValue: false,
         hint: true,
+        errorMessage: true,
         minValue: true,
         maxValue: true,
         isEnabled: true,
@@ -44,13 +43,11 @@ export default class EditText extends ViewTypeBaseClass {
     });
 
   public hint?: string;
-  public maxLength?: number;
-  public contentLength?: number;
-  public visibility?: string;
+  public maxLength?: number | null;
+  public contentLength?: number | null;
   public errorMessage?: string;
   public inputType?: number;
   public defaultValue?: string;
-  public blockedCharacterSet?: string;
   public minValue?: number;
   public maxValue?: number;
 
@@ -64,23 +61,24 @@ export default class EditText extends ViewTypeBaseClass {
   ) {
     super({ ...initObj, viewType: 'EditText' });
     this.hint = initObj.hint;
-    this.maxLength = initObj.maxLength ? Number(initObj.maxLength) : undefined;
+    this.maxLength = initObj.maxLength ? Number(initObj.maxLength) : null;
     this.errorMessage = initObj.errorMessage;
     this.inputType = initObj.inputType;
     this.defaultValue = initObj.defaultValue;
-    this.blockedCharacterSet = initObj.blockedCharacterSet;
     this.minValue = initObj.minValue;
     this.maxValue = initObj.maxValue;
-    this.contentLength = initObj.contentLength ? Number(initObj.contentLength) : undefined;
-    this.visibility = initObj.visibility;
+    this.contentLength = initObj.contentLength ? Number(initObj.contentLength) : null;
     this.isNeedAction = initObj.isNeedAction;
     this.customizableFields = {
       title: true,
+      hint: true,
+      errorMessage: true,
       isMandatory: true,
       isNeedAction: false,
       maxLength: true,
+      minValue: true,
+      maxValue: true,
       contentLength: true,
-      visibility: false,
       defaultValue: false,
       inputType: false,
       ...initObj.customizableFields

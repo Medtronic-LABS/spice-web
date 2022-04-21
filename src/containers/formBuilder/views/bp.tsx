@@ -57,8 +57,8 @@ export default class BP extends ViewTypeBaseClass {
     this.pulseMinValue = initObj.pulseMinValue;
     this.pulseMaxValue = initObj.pulseMaxValue;
     this.instructions = initObj.instructions;
-    this.totalCount = 2;
     this.isNotDefault = initObj.isNotDefault;
+    this.totalCount = initObj.totalCount || 2;
     this.customizableFields = {
       title: true,
       isMandatory: true,

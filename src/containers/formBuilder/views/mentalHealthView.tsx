@@ -7,7 +7,7 @@ interface IMentalHeathFields extends IBaseFields {
 }
 
 type ICustomizableFields = {
-  [key in keyof Omit<IMentalHeathFields, 'viewType' | 'id' | 'localDataCache' | 'isNew' | 'isNotDefault'>]: boolean;
+  [key in keyof Omit<IMentalHeathFields, 'viewType' | 'id' | 'isNew' | 'isNotDefault'>]: boolean;
 };
 
 export default class MentalHealthView extends ViewTypeBaseClass {
@@ -19,7 +19,8 @@ export default class MentalHealthView extends ViewTypeBaseClass {
       customizableFields: {
         isMandatory: true,
         title: true,
-        isEnabled: true
+        isEnabled: true,
+        localDataCache: true
       },
       localDataCache: 'PHQ4',
       isNotDefault: false,
@@ -38,12 +39,13 @@ export default class MentalHealthView extends ViewTypeBaseClass {
   ) {
     super({ ...initObj, viewType: 'MentalHealthView' });
     this.isNotDefault = initObj.isNotDefault;
+    this.localDataCache = initObj.localDataCache;
     this.customizableFields = {
       title: true,
       isMandatory: true,
+      localDataCache: true,
       ...initObj.customizableFields
     };
-    this.localDataCache = initObj.localDataCache;
   }
 
   public getJSON = () => {

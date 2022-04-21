@@ -42,9 +42,10 @@ interface IAccordinaViewProps {
   groupOrder: { [key in keyof typeof APPCONSTANTS.GROUP_ORDER]: number };
   allowedFields: Array<{ value: string; label: string; type: string }>;
   onSubmit: (data: any) => void;
+  onCancel: () => void;
 }
 
-const AccordianView = ({ initialState, allowedFields, onSubmit, groupOrder }: IAccordinaViewProps) => {
+const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupOrder }: IAccordinaViewProps) => {
   const [formMeta, setFormMeta] = useState(
     (() => {
       const screeningFormObject: { [k: string]: IViewType } = {};
@@ -272,8 +273,11 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, groupOrder }: IA
             );
           })}
       </div>
-      <div className='mt-1 d-flex'>
-        <button className='btn primary-btn ms-auto' onClick={() => onSubmit(presentableJson)}>
+      <div className='col-12 mt-1dot25 d-flex'>
+        <button type='button' className='btn secondary-btn me-dot625 px-1dot125 ms-auto' onClick={onCancel}>
+          Cancel
+        </button>
+        <button className='btn primary-btn px-1dot75' onClick={() => onSubmit(presentableJson)}>
           Submit
         </button>
       </div>
