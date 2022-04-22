@@ -138,6 +138,14 @@ export function validateMobile(mobileNo: string) {
  * Validates the string should match specific regex
  * @param {string} value
  */
+export function validateMedicationEntityName(value: string) {
+  const regex = /^(?=.*[A-Za-z])[a-zA-Z0-9'./,&+-\s]{2,64}$/;
+  return regex.test(value) ? '' : 'Please enter a valid ';
+}
+/**
+ * Validates the string should match specific regex
+ * @param {string} value
+ */
 export function validateEntityName(value: string) {
   const regex = /^(?=.*[A-Za-z])[a-zA-Z0-9'./-\s]{2,64}$/;
   return regex.test(value) ? '' : 'Please enter a valid ';
