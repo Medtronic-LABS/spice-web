@@ -148,7 +148,7 @@ const LabTestResultForm = ({
             const isLastChild = (fields?.length || 0) === index + 1;
             const isFirstChild = !index;
             const isFieldValueChanged = internalFormState?.[index] && internalFormState[index]?.isValueChanged;
-            const addNewRowEnabled = form.getState().valid && !isFieldValueChanged;
+            const addNewRowEnabled = form.getState().valid && (!isFieldValueChanged || isLastChild);
             return (
               <span key={`form_${name}`}>
                 <div className='row'>
