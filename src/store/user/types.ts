@@ -25,6 +25,7 @@ export interface IUserDetail {
   phone_number: string;
   timezone: ITimezone;
   is_added?: boolean;
+  is_redrisk?: boolean;
   is_updated?: boolean;
   role_name?: string | ISelectOption;
   country_code?: string;

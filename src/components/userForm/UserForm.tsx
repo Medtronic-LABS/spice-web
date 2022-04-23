@@ -26,6 +26,7 @@ import PlusIcon from '../../assets/images/plus_blue.svg';
 import { IAdminsFormValues } from '../../typings/global';
 import EmailField from '../formFields/EmailField';
 import { IUser } from '../../store/user/types';
+import Checkbox from '../formFields/Checkbox';
 
 export interface IUserFormValues {
   email: string;
@@ -275,23 +276,32 @@ const UserForm = ({
                     />
                   </div>
                   {isSiteUser && (
-                    <div className='col-6'>
-                      <Field
-                        name={`${name}.role_name`}
-                        type='text'
-                        validate={required}
-                        render={({ input, meta }) => (
-                          <SelectInput
-                            {...(input as any)}
-                            label='Role'
-                            errorLabel='role'
-                            options={APPCONSTANTS.SITE_ROLES}
-                            disabled={isEdit}
-                            error={(meta.touched && meta.error) || undefined}
-                          />
-                        )}
-                      />
-                    </div>
+                    <>
+                      <div className='col-6'>
+                        <Field
+                          name={`${name}.role_name`}
+                          type='text'
+                          validate={required}
+                          render={({ input, meta }) => (
+                            <SelectInput
+                              {...(input as any)}
+                              label='Role'
+                              errorLabel='role'
+                              options={APPCONSTANTS.SITE_ROLES}
+                              disabled={isEdit}
+                              error={(meta.touched && meta.error) || undefined}
+                            />
+                          )}
+                        />
+                      </div>
+                      <div className='col-6'>
+                        <Field
+                          name={`${name}.is_redrisk`}
+                          type='checkbox'
+                          render={({ input }) => <Checkbox switchCheckbox={true} label='Red Risk' {...input} />}
+                        />
+                      </div>
+                    </>
                   )}
                   {!disableOptions && (
                     <div className={`col-12 d-flex justify-content-between mt-dot5 ${isLastChild ? '' : 'mb-2'}`}>

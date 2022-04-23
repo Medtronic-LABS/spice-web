@@ -180,7 +180,7 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
       return result;
     });
 
-    if (isRecordExists && !isFirstChild) {
+    if (isRecordExists) {
       // shows popup if duplicate values entered in the form
       toastCenter.error(
         APPCONSTANTS.OOPS,

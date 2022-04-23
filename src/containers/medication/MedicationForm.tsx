@@ -5,13 +5,7 @@ import { FieldArray } from 'react-final-form-arrays';
 
 import { IMedicationFormValues } from './AddMedication';
 import TextInput from '../../components/formFields/TextInput';
-import {
-  composeValidators,
-  convertToCaptilize,
-  required,
-  validateEntityName,
-  validateMedicationEntityName
-} from '../../utils/validation';
+import { composeValidators, convertToCaptilize, required, validateMedicationEntityName } from '../../utils/validation';
 import PlusIcon from '../../assets/images/plus_blue.svg';
 import BinIcon from '../../assets/images/bin.svg';
 import CloseIcon from '../../assets/images/close-red.svg';

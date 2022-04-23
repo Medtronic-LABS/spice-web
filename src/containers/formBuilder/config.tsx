@@ -354,26 +354,28 @@ export const renderField = (
         />
       );
     case 'inputType':
-      inputTypesSwitch((obj as any)[field]);
       return (
-        <SelectWrapper
-          label={showLabel ? fieldMeta[field]?.label : undefined}
-          defaultValue={
-            ((fieldMeta[field]?.options || []).find(
-              ({ key }) => Number((obj as any)[field]) === Number(key)
-            ) as ISelectFormOptions) || {
-              value: -1,
-              label: 'Default'
+        <>
+          <SelectWrapper
+            label={showLabel ? fieldMeta[field]?.label : undefined}
+            defaultValue={
+              ((fieldMeta[field]?.options || []).find(
+                ({ key }) => Number((obj as any)[field]) === Number(key)
+              ) as ISelectFormOptions) || {
+                value: -1,
+                label: 'Default'
+              }
             }
-          }
-          disabled={!(obj as any).customizableFields?.[field]}
-          onChange={(value: { label: string; key: string }) => {
-            (obj as any)[field] = value?.key || value;
-            inputTypesSwitch((obj as any)[field]);
-            onChange?.(field, (obj as any)[field]);
-          }}
-          options={(fieldMeta[field]?.options || []) as ISelectFormOptions[]}
-        />
+            disabled={!(obj as any).customizableFields?.[field]}
+            onChange={(value: { label: string; key: string }) => {
+              (obj as any)[field] = value?.key || value;
+              inputTypesSwitch((obj as any)[field]);
+              onChange?.(field, (obj as any)[field]);
+            }}
+            options={(fieldMeta[field]?.options || []) as ISelectFormOptions[]}
+          />
+          {inputTypesSwitch((obj as any)[field])}
+        </>
       );
     case 'orientation':
       return (

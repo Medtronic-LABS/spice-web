@@ -74,7 +74,10 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
     [formMeta, groupOrder]
   );
 
-  const unAddedFields = useMemo(() => allowedFields.filter(({ key }) => !formMeta[key]), [allowedFields, formMeta]);
+  const unAddedFields = useMemo(
+    () => allowedFields.sort((a, b) => (a.label > b.label ? 1 : -1)).filter(({ key }) => !formMeta[key]),
+    [allowedFields, formMeta]
+  );
 
   const accordianRef = useRef<any>([]);
   const [collapsedGroup, setCollapsedGroup] = useState<{ [key in keyof typeof groupOrder]: boolean }>(
@@ -192,22 +195,24 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                               Add New Field
                             </button>
                             <ul className='dropdown-menu' aria-labelledby='newfieldoptions' id='dropdownMenu'>
-                              {creatableViews.map((view, index) => {
-                                return (
-                                  <li key={index}>
-                                    <button
-                                      className='dropdown-item'
-                                      type='button'
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        addNewField(groupName, view.value);
-                                      }}
-                                    >
-                                      {view.label}
-                                    </button>
-                                  </li>
-                                );
-                              })}
+                              {creatableViews
+                                .sort((a, b) => (a.label > b.label ? 1 : -1))
+                                .map((view, index) => {
+                                  return (
+                                    <li key={index}>
+                                      <button
+                                        className='dropdown-item'
+                                        type='button'
+                                        onClick={(e) => {
+                                          e.preventDefault();
+                                          addNewField(groupName, view.value);
+                                        }}
+                                      >
+                                        {view.label}
+                                      </button>
+                                    </li>
+                                  );
+                                })}
                             </ul>
                           </div>
                         </div>

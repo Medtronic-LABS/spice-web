@@ -150,6 +150,8 @@ const APPCONSTANTS = {
     { value: 'LAB_TECHNICIAN', label: 'Lab Technician' },
     { value: 'NUTRITIONIST', label: 'Nutritionist' },
     { value: 'PHARMACIST', label: 'Pharmacist' },
+    { value: 'NURSE', label: 'Nurse' },
+    { value: 'PHYSICIAN_PRESCRIBER', label: 'Physician Prescriber' },
     { value: 'PROVIDER', label: 'Provider' }
   ],
   SITE_LEVEL: [
