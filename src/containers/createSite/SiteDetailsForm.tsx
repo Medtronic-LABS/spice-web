@@ -35,15 +35,15 @@ import {
 } from '../../store/site/actions';
 import {
   operatingUnitDropdownSelector,
-  operatingUnitDropdownLoadingSelector
+  operatingUnitDropdownLoadingSelector,
+  getOperatingUnitDetailSelector,
+  operatingUnitLoadingSelector
 } from '../../store/operatingUnit/selectors';
-import { fetchOperatingUnitDropdownRequest } from '../../store/operatingUnit/actions';
+import { fetchOperatingUnitDropdownRequest, fetchOperatingUnitDetail } from '../../store/operatingUnit/actions';
 import { ISiteDropdownList, ICreateSiteFormValues, ISiteCountyList } from '../../store/site/types';
 import { useParams } from 'react-router-dom';
 import { accountOptionsLoadingSelector, accountOptionsSelector, accountSelector } from '../../store/account/selectors';
 import { fetchAccountDetailReq, fetchAccountOptionsRequest } from '../../store/account/actions';
-import { fetchOperatingUnitDetail } from '../../store/operatingUnit/actions';
-import { getOperatingUnitDetailSelector, operatingUnitLoadingSelector } from '../../store/operatingUnit/selectors';
 import { countryIdSelector, roleSelector } from '../../store/user/selectors';
 import CheckboxGroup from '../../components/formFields/CheckboxGroup';
 import { getCoordinates, listCities } from '../../services/siteAPI';
@@ -166,7 +166,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
   const loadCities = async (searchStr: string) => {
     if (searchStr) {
       try {
-        const city: any = await new Promise(async (resolve, reject) => {
+        const city: any = await new Promise(async (resolve) => {
           try {
             const response = await listCities(searchStr);
             resolve(response);
@@ -194,7 +194,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
   const handleCityChange = async (option: { label: string; value: string }) => {
     if (option) {
       try {
-        const promiseResponse: any = await new Promise(async (resolve, reject) => {
+        const promiseResponse: any = await new Promise(async (resolve) => {
           try {
             const response = await getCoordinates(option.value);
             resolve(response);

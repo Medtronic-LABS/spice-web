@@ -46,7 +46,7 @@ const CustomizationReOrder = ({
   );
   const idRefs = useRef<string[]>(
     (() => {
-      return initialValue.map((item, i) => item.id as string);
+      return initialValue.map((item) => item.id as string);
     })()
   );
   const orderRef = useRef<{ [k: string]: number }>({});
@@ -70,7 +70,6 @@ const CustomizationReOrder = ({
     ) {
       return `duplicate_${duplicateIndex}_${i}`;
     }
-    return;
   };
 
   const reorderSubmit = () => {
@@ -137,7 +136,7 @@ const CustomizationReOrder = ({
                                 )}
                                 format={convertToCaptilize}
                                 parse={convertToCaptilize}
-                                render={({ input, meta }) => {
+                                render={() => {
                                   return (
                                     <div className={`${styles.customizationFont}`}>{fields.value[index].title}</div>
                                   );
@@ -152,8 +151,8 @@ const CustomizationReOrder = ({
                   }}
                 </FieldArray>
               </div>
-              <div className='modal-footer py-dot75 px-1dot25'>
-                <button type='button' className='btn secondary-btn me-dot625 px-1dot125 ms-auto' onClick={onCancel}>
+              <div className='modal-footer py-0dot75 px-1dot25'>
+                <button type='button' className='btn secondary-btn me-0dot625 px-1dot125 ms-auto' onClick={onCancel}>
                   Cancel
                 </button>
                 <button onClick={reorderSubmit} className='btn primary-btn px-1dot75'>

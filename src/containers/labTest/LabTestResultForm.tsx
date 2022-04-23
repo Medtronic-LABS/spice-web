@@ -149,6 +149,8 @@ const LabTestResultForm = ({
             const isFirstChild = !index;
             const isFieldValueChanged = internalFormState?.[index] && internalFormState[index]?.isValueChanged;
             const addNewRowEnabled = form.getState().valid && (!isFieldValueChanged || isLastChild);
+            const addNewRowEnabledClass = `theme-text lh-1dot25 ${addNewRowEnabled ? 'pointer' : 'not-allowed'}`;
+            const plusIconClass = `me-dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`;
             return (
               <span key={`form_${name}`}>
                 <div className='row'>
@@ -172,7 +174,7 @@ const LabTestResultForm = ({
                               input.onChange(event);
                               let timerId = 0;
                               clearTimeout(timerId);
-                              timerId = setTimeout(() => detectFieldChange(event.target.value, index), 500) as any;
+                              setTimeout(() => detectFieldChange(event.target.value, index), 500) as any;
                             }}
                           />
                         </>
@@ -214,7 +216,7 @@ const LabTestResultForm = ({
                                 </div>
                               )}
                               <div
-                                className={`theme-text lh-1dot25 ${addNewRowEnabled ? 'pointer' : 'not-allowed'}`}
+                                className={addNewRowEnabledClass}
                                 onClick={() => {
                                   if (addNewRowEnabled && checkDuplicateValidation) {
                                     checkDuplicateValidation({
@@ -229,7 +231,7 @@ const LabTestResultForm = ({
                               >
                                 <CustomTooltip title='Add'>
                                   <img
-                                    className={`me-dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`}
+                                    className={plusIconClass}
                                     src={PlusIcon}
                                     alt='plus-icon'
                                   />

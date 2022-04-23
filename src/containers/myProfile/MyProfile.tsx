@@ -25,7 +25,7 @@ const MyProfile = (): React.ReactElement => {
     () =>
       dispatch(
         fetchUserByIdReq({
-          payload: { _id: userId, tenant_id: tenantId as string, is_role_required: true },
+          payload: { _id: userId, tenant_id: tenantId, is_role_required: true },
           successCb: (payload) => {
             if (payload?.role_name !== 'REGION_ADMIN') {
               payload.country = { country_code: payload?.country_code || '' };
@@ -80,7 +80,7 @@ const MyProfile = (): React.ReactElement => {
         successCb: () => {
           editSuccess();
         },
-        failureCb: (e) => {
+        failureCb: () => {
           setLoading(false);
           toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.USER_DETAILS_UPDATE_ERROR);
         }
@@ -105,8 +105,7 @@ const MyProfile = (): React.ReactElement => {
         isDropdownDisable={
           (userDetails?.role_name === APPCONSTANTS.ROLES.REGION_ADMIN ||
             userDetails?.role_name === APPCONSTANTS.ROLES.SUPER_ADMIN ||
-            userDetails?.role_name === APPCONSTANTS.ROLES.SUPER_USER) &&
-          true
+            userDetails?.role_name === APPCONSTANTS.ROLES.SUPER_USER)
         }
       />
     ),

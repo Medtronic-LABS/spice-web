@@ -98,7 +98,7 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
                   <div className='col-12 mt-1dot25 d-flex'>
                     <button
                       type='button'
-                      className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
+                      className='btn secondary-btn me-0dot625 px-1dot125 ms-auto'
                       onClick={this.onCancel}
                     >
                       Cancel
@@ -162,7 +162,7 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
     const currentRecord = fields.value[index];
     // contains all the field values except the value of current index to check for duplicates.
     const oldRecords = fields.value.filter(
-      (record: IMedicationDataFormValues, fieldIndex: number) => fieldIndex !== index
+      (_record: IMedicationDataFormValues, fieldIndex: number) => fieldIndex !== index
     );
 
     // checks if current row values exists in the previous row values in the form
@@ -258,7 +258,7 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
     const { internalFormState } = this.state;
     const lastChildIndex = medication.length - 1;
     // contains the form state of all field rows except the last child
-    const oldInternalFormState = internalFormState.filter((value, index) => index !== lastChildIndex);
+    const oldInternalFormState = internalFormState.filter((_value, index) => index !== lastChildIndex);
     // checks if any existing field value changed and not saved
     const isChangesNotConfirmed = oldInternalFormState.some((value) => value?.isValueChanged);
     if (isChangesNotConfirmed) {

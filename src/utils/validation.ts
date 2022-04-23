@@ -23,8 +23,7 @@ export function validateEmail(email: string) {
   if (!email) {
     return '';
   }
-  const regex =
-    /[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/;
+  const regex = /^([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$/i;
   return regex.test(email) ? '' : 'Please enter a valid ';
 }
 
@@ -130,7 +129,7 @@ export function validateFullName(name: string) {
  * @param mobileNo mobile number string
  */
 export function validateMobile(mobileNo: string) {
-  const regex = /^[0-9]{9,10}$/;
+  const regex = /^\d{9,10}$/;
   return !mobileNo || regex.test(mobileNo) ? '' : 'Please enter a valid ';
 }
 
@@ -235,7 +234,6 @@ export function formatDate(value: string | number | Date, options: IDateOptions)
   const day = foundDay < 10 ? `0${foundDay}` : foundDay;
   const month = findMonth();
   const year = fullDate.getFullYear();
-  const date = options.format.replace('YYYY', `${year}`).replace('MM', `${month}`).replace('DD', `${day}`);
 
-  return date;
+  return options.format.replace('YYYY', `${year}`).replace('MM', `${month}`).replace('DD', `${day}`);
 }

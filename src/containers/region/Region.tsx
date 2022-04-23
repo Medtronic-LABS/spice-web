@@ -158,12 +158,13 @@ const Region = (): React.ReactElement => {
 
   const noRegionsAvailable = !(searchText.current || parsedData.length);
   const noSearchResultAvailable = Boolean(searchText.current && !parsedData.length);
+  const loaderWrapperClass= loadingMore ? `${styles.loaderWrapper} d-flex align-items-center justify-content-center mt-2dot5` : '';
 
   return (
     <div className='py-1dot5'>
       <div className='row'>
         <div className={`col-12 mb-1dot25 d-flex align-items-sm-center align-items-start flex-sm-row flex-column`}>
-          <h4 className='page-title mb-sm-0 mb-dot5'>Regions</h4>
+          <h4 className='page-title mb-sm-0 mb-0dot5'>Regions</h4>
           {!noRegionsAvailable && (
             <>
               <span className='ms-sm-auto mb-sm-0 mb-1'>
@@ -187,28 +188,26 @@ const Region = (): React.ReactElement => {
         {noRegionsAvailable && !loading && (
           <div className={`col-12 text-center mt-1 py-3dot75 ${styles.noData}`}>
             <div className='fw-bold highlight-text'>Let’s Get Started!</div>
-            <div className='subtle-color fs-dot875 lh-1dot25 mb-1'>Create a new region or super admin</div>
+            <div className='subtle-color fs-0dot875 lh-1dot25 mb-1'>Create a new region or super admin</div>
             <Dropdown label='Create new' menuItems={regionDropdownMenuItems} className='mx-auto' />
           </div>
         )}
         {noSearchResultAvailable && (
           <div className={`col-12 text-center mt-1 py-3dot75 ${styles.noData}`}>
             <div className='fw-bold highlight-text'>No regions available</div>
-            <div className='subtle-color fs-dot875 lh-1dot25 mb-1'>Try changing the search keyword</div>
+            <div className='subtle-color fs-0dot875 lh-1dot25 mb-1'>Try changing the search keyword</div>
           </div>
         )}
         {!isLastPage && !loadingMore && (
           <div className='col-12 text-center mt-2dot5'>
             <button className='btn load-more-btn pointer' onClick={loadMore}>
-              Load More<b className='ls-2px ms-dot125'>...</b>
+              Load More<b className='ls-2px ms-0dot125'>...</b>
             </button>
           </div>
         )}
         {loadingMore || loading ? (
           <div
-            className={
-              loadingMore ? `${styles.loaderWrapper} d-flex align-items-center justify-content-center mt-2dot5` : ''
-            }
+            className={loaderWrapperClass}
           >
             <Loader isFulllScreen={!loadingMore} className='translate-x-minus50' />
           </div>

@@ -304,7 +304,7 @@ const UserForm = ({
                     </>
                   )}
                   {!disableOptions && (
-                    <div className={`col-12 d-flex justify-content-between mt-dot5 ${isLastChild ? '' : 'mb-2'}`}>
+                    <div className={`col-12 d-flex justify-content-between mt-0dot5 ${isLastChild ? '' : 'mb-2'}`}>
                       {isLastChild && (
                         <div
                           className={`theme-text lh-1dot25 pointer d-flex align-items-center ${
@@ -319,7 +319,7 @@ const UserForm = ({
                                 }
                           }
                         >
-                          <img className='me-dot5' src={PlusIcon} alt='' />
+                          <img className='me-0dot5' src={PlusIcon} alt='' />
                           {isSiteUser ? 'Add Another User' : 'Add Another Admin'}
                         </div>
                       )}
@@ -331,7 +331,7 @@ const UserForm = ({
                             fields.remove(index);
                           }}
                         >
-                          <img className='me-dot5' src={BinIcon} alt='' />
+                          <img className='me-0dot5' src={BinIcon} alt='' />
                           {isSiteUser ? 'Remove User' : 'Remove Admin'}
                         </div>
                       )}
@@ -342,7 +342,7 @@ const UserForm = ({
                           resetAdminForm(fields, index);
                         }}
                       >
-                        <img className='me-dot5' src={ResetIcon} alt='' />
+                        <img className='me-0dot5' src={ResetIcon} alt='' />
                         Reset Fields
                       </div>
                     </div>

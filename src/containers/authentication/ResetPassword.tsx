@@ -2,9 +2,8 @@ import React from 'react';
 import { Field, Form } from 'react-final-form';
 import crypto from 'crypto';
 import { connect } from 'react-redux';
-import { RouteComponentProps } from 'react-router-dom';
+import { RouteComponentProps, Link } from 'react-router-dom';
 import { Dispatch } from 'redux';
-import { Link } from 'react-router-dom';
 
 import logo from '../../assets/images/app-logo.svg';
 import TextInput from '../../components/formFields/TextInput';

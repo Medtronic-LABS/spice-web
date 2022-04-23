@@ -159,7 +159,7 @@ const OperatingUnitsList = (): React.ReactElement => {
   return (
     <>
       {loading && <Loader />}
-      <div className={`row g-dot625`}>
+      <div className={`row g-0dot625`}>
         <div className='col-12'>
           <DetailCard
             buttonLabel='Add Operating Unit'

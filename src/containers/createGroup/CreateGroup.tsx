@@ -14,7 +14,7 @@ import APPCONSTANTS from '../../constants/appConstants';
 
 import { ICreateGroupFormValues, ICreateGroupRequestPayload } from '../../store/group/types';
 import { groupLoadingSelector } from '../../store/group/selectors';
-import GroupDetailsForm from './GroupDetails';
+import GroupDetailsForm from './GroupDetailsForm';
 import { createGroupRequest } from '../../store/group/actions';
 import { countryIdSelector } from '../../store/user/selectors';
 import { formatGroup } from '../../utils/commonUtils';
@@ -95,7 +95,7 @@ const CreateGroup = (props: IRouteProps): React.ReactElement => {
                 </FormContainer>
               </div>
               <div className='col-12 mt-1dot25 d-flex'>
-                <button type='button' className='btn secondary-btn me-dot625 px-1dot125 ms-auto' onClick={onCancel}>
+                <button type='button' className='btn secondary-btn me-0dot625 px-1dot125 ms-auto' onClick={onCancel}>
                   Cancel
                 </button>
                 <button type='submit' className='btn primary-btn px-1dot75'>

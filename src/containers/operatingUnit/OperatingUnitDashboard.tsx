@@ -129,13 +129,14 @@ const OperatingUnitDashboard = () => {
   const createOURoute = PROTECTED_ROUTES.createOUByAccount
     .replace(':accountId', accountId)
     .replace(':tenantId', accountTentantId);
+  const loaderWrapperClass = loadingMore ? `${styles.loaderWrapper} d-flex align-items-center justify-content-center mt-2dot5` : ''
   return (
     <div className='py-1dot5'>
       <div className='row'>
         <div
           className={`col-12 mb-1dot25 d-flex align-items-sm-center align-items-start flex-sm-row flex-column ${styles.header}`}
         >
-          <h4 className='page-title mb-sm-0 mb-dot5'>Operating Units</h4>
+          <h4 className='page-title mb-sm-0 mb-0dot5'>Operating Units</h4>
           {!noOperatingUnitsAvailable && (
             <>
               <span className='ms-sm-auto mb-sm-0 mb-1'>
@@ -159,7 +160,7 @@ const OperatingUnitDashboard = () => {
         {noOperatingUnitsAvailable && !loading && (
           <div className={`col-12 text-center mt-1 py-3dot75 ${styles.noData}`}>
             <div className='fw-bold highlight-text'>Let’s Get Started!</div>
-            <div className='subtle-color fs-dot875 lh-1dot25 mb-1'>Create an operating unit</div>
+            <div className='subtle-color fs-0dot875 lh-1dot25 mb-1'>Create an operating unit</div>
             <Link to={createOURoute} className='mx-auto' tabIndex={-1}>
               <button className='btn primary-btn'>Create Operating Unit</button>
             </Link>
@@ -168,21 +169,19 @@ const OperatingUnitDashboard = () => {
         {noSearchResultAvailable && (
           <div className={`col-12 text-center mt-1 py-3dot75 ${styles.noData}`}>
             <div className='fw-bold highlight-text'>No operating units available</div>
-            <div className='subtle-color fs-dot875 lh-1dot25 mb-1'>Try changing the search keyword</div>
+            <div className='subtle-color fs-0dot875 lh-1dot25 mb-1'>Try changing the search keyword</div>
           </div>
         )}
         {!isLastPage && !loadingMore && (
           <div className='col-12 text-center mt-2dot5'>
             <button className='btn load-more-btn pointer' onClick={loadMore}>
-              Load More<b className='ls-2px ms-dot125'>...</b>
+              Load More<b className='ls-2px ms-0dot125'>...</b>
             </button>
           </div>
         )}
         {loadingMore || loading ? (
           <div
-            className={
-              loadingMore ? `${styles.loaderWrapper} d-flex align-items-center justify-content-center mt-2dot5` : ''
-            }
+            className={loaderWrapperClass}
           >
             <Loader isFulllScreen={!loadingMore} className='translate-x-minus50' />
           </div>

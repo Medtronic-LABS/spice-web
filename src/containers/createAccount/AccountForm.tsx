@@ -88,7 +88,7 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
         />
       </div>
       <div className='col-12'>
-        <div className='mb-dot5 input-field-label'>Clinical Workflows involved</div>
+        <div className='mb-0dot5 input-field-label'>Clinical Workflows involved</div>
         <div className='row'>
           {clinicalWorkflows.map((workflow) => {
             return (

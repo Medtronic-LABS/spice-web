@@ -38,6 +38,8 @@ const groupReducer = (state: IGroupState = initialState, action: GroupActions) =
         groupList: action.payload.groups || []
       };
     case GROUP_ACTION_TYPES.FETCH_GROUP_LIST_FAILURE:
+    case GROUP_ACTION_TYPES.FETCH_GROUP_DETAIL_FAILURE:
+    case GROUP_ACTION_TYPES.CREATE_GROUP_FAILURE:
       return {
         ...state,
         loading: false,
@@ -72,18 +74,6 @@ const groupReducer = (state: IGroupState = initialState, action: GroupActions) =
       return {
         ...state,
         languageDropdownLoading: false,
-        error: action.error
-      };
-    case GROUP_ACTION_TYPES.FETCH_GROUP_DETAIL_FAILURE:
-      return {
-        ...state,
-        loading: false,
-        error: action.error
-      };
-    case GROUP_ACTION_TYPES.CREATE_GROUP_FAILURE:
-      return {
-        ...state,
-        loading: false,
         error: action.error
       };
     case GROUP_ACTION_TYPES.CLEAR_DROPDOWN_VALUES:

@@ -90,7 +90,7 @@ class CreateRegion extends React.Component<Props, ICreateRegionState> {
                 <div className='col-12 mt-1dot25 d-flex'>
                   <button
                     type='button'
-                    className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
+                    className='btn secondary-btn me-0dot625 px-1dot125 ms-auto'
                     onClick={this.onCancel}
                   >
                     Cancel

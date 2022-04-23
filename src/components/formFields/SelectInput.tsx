@@ -98,7 +98,7 @@ const SelectInput = ({
 
   return (
     <div className={`d-flex flex-column ${styles.selectInputContainer}`}>
-      <label className='mb-dot5 fs-dot875 lh-1dot25'>
+      <label className='mb-0dot5 fs-0dot875 lh-1dot25'>
         {label}
         {required && <span className='input-asterisk'>*</span>}
       </label>
@@ -130,17 +130,10 @@ export default SelectInput;
 
 export const AsyncSelectInput = ({
   label,
-  onFocus,
-  onBlur,
   onChange,
   placeholder,
   error = '',
   errorLabel = '',
-  options,
-  loadingOptions,
-  valueKey,
-  nestedObject,
-  labelKey,
   required = true,
   input,
   disabled = false,
@@ -163,7 +156,7 @@ export const AsyncSelectInput = ({
     }, 500);
   };
 
-  const handleChange = (value: any) => {
+  const handleAsynChange = (value: any) => {
     if (input) {
       input.onChange(value);
     }
@@ -174,7 +167,7 @@ export const AsyncSelectInput = ({
 
   return (
     <div className={`d-flex flex-column ${styles.selectInputContainer}`}>
-      <label className='mb-dot5 fs-dot875 lh-1dot25 d-inline-flex'>
+      <label className='mb-0dot5 fs-0dot875 lh-1dot25 d-inline-flex'>
         {label}
         {required && <span className='input-asterisk'>*</span>}
         <CustomTooltip title='Type 3 characters to search'>
@@ -189,7 +182,7 @@ export const AsyncSelectInput = ({
         placeholder={placeholder || ''}
         label={label}
         isClearable={true}
-        onChange={handleChange}
+        onChange={handleAsynChange}
         required={required}
         cacheOptions={false}
         loadOptions={loadOptions}

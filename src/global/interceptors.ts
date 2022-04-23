@@ -1,7 +1,7 @@
 import axios, { AxiosResponse } from 'axios';
 
 import ApiError from './ApiError';
-import ERRORS from '../constants/error';
+import ERRORS from '../constants/errors';
 import APPCONSTANTS from '../constants/appConstants';
 import sessionStorageServices from './sessionStorageServices';
 import { fetchLoggedInUser, resetStore, sessionTimedout } from '../store/user/actions';

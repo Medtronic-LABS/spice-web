@@ -28,7 +28,7 @@ import {
 import Modal from '../../components/modal/ModalForm';
 import AccountForm from '../createAccount/AccountForm';
 import sessionStorageServices from '../../global/sessionStorageServices';
-import Deactivation from '../../components/deactivate/Deactivate';
+import Deactivation from '../../components/deactivate/Deactivation';
 
 interface IMatchParams {
   regionId: string;
@@ -198,7 +198,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
   return (
     <>
       {loading && <Loader />}
-      <div className={`${styles.accountContainer} row g-dot625`}>
+      <div className={`${styles.accountContainer} row g-0dot625`}>
         <div className='col-12'>
           <DetailCard
             buttonLabel='Add Account'

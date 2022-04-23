@@ -35,7 +35,7 @@ export const formatedData = (rawData: any[]) => {
     bp_log: 0
   };
   let count = 0;
-  rawData.forEach((item, index) => {
+  rawData.forEach((item) => {
     const newItems = new views[item.viewType as keyof typeof views](item);
     const obj: any = {};
     Object.keys(item).forEach((items: string) => {

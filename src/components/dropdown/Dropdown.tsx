@@ -31,12 +31,12 @@ const Dropdown = ({
   return (
     <>
       <button
-        className={`${className} fs-dot875 dropdown-toggle primary-btn d-flex align-items-center py-dot625 ps-dot75 pe-1 ${styles.dropdownButton}`}
+        className={`${className} fs-0dot875 dropdown-toggle primary-btn d-flex align-items-center py-0dot625 ps-0dot75 pe-1 ${styles.dropdownButton}`}
         id={dropdownTogglerId.current}
         data-bs-toggle='dropdown'
         aria-expanded='false'
       >
-        <img className='me-dot875' src={CaretDownIcon} alt='caret-down' />
+        <img className='me-0dot875' src={CaretDownIcon} alt='caret-down' />
         {label}
       </button>
       <ul

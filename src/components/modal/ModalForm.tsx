@@ -37,7 +37,6 @@ const ModalForm = React.memo(
     handleDeactivate,
     initialValues = {},
     size,
-    isDeactivateModal = false,
     render,
     mutators
   }: IModalProps) => {
@@ -67,7 +66,7 @@ const ModalForm = React.memo(
                     <div className={`${styles.scroll} modal-body px-1dot25 py-1dot5`}>
                       {render ? render(form) : children}
                     </div>
-                    <div className={`modal-footer py-dot75 px-1dot25`}>
+                    <div className={`modal-footer py-0dot75 px-1dot25`}>
                       {deactivateLabel ? (
                         <button
                           type='button'
@@ -81,7 +80,7 @@ const ModalForm = React.memo(
                       {cancelText && (
                         <button
                           type='button'
-                          className='btn secondary-btn me-dot5'
+                          className='btn secondary-btn me-0dot5'
                           data-dismiss='modal'
                           onClick={handleCancel}
                         >

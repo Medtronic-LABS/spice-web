@@ -18,7 +18,7 @@ interface IAddFieldFormProps {
   initialValue: { family: string };
 }
 
-export default class AddFiedForm extends Component<IAddFieldFormProps> {
+export default class AddFieldForm extends Component<IAddFieldFormProps> {
   public form?: FormApi<any>;
 
   public resetForm = () => {

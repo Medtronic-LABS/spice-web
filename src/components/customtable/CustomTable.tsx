@@ -180,6 +180,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
     } = this.props;
     const { openDialog, activateClicked } = this.state;
     const actions = isEdit || isDelete || isActivate;
+    const length = actions ? columnsDef.length + 1 : columnsDef.length;
     return (
       <div className={styles.customTable}>
         <table>
@@ -207,7 +208,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
                   <tr
                     key={idx}
                     onClick={() => this.navigateToDetail(data)}
-                    className={(showRowHover ? showRowHover : handleRowClick) ? styles.showRowHover : ''}
+                    className={( showRowHover || handleRowClick) ? styles.showRowHover : ''}
                   >
                     {columnsDef &&
                       columnsDef.map((column: IColumns) => (
@@ -247,7 +248,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
               </>
             ) : (
               <tr className='cursor-default'>
-                <td colSpan={actions ? columnsDef.length + 1 : columnsDef.length}>
+                <td colSpan={length}>
                   {loading && <Loader isFulllScreen={false} />}
                   {!loading && <div className='text-center'>{APPCONSTANTS.NO_RECORDS_FOUND}</div>}
                 </td>

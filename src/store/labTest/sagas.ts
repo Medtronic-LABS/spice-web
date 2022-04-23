@@ -31,7 +31,7 @@ function* addLabTest({ data, successCb, failureCb }: ICreateLabtestRequest): Sag
   }
 }
 
-function* fetchLabTest({ data, successCb, failureCb }: IFetchLabtestsRequest): SagaIterator {
+function* fetchLabTest({ data, failureCb }: IFetchLabtestsRequest): SagaIterator {
   try {
     const {
       data: { data: labtests, total }

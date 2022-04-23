@@ -186,7 +186,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         )}
                       />
                     </div>
-                    <div className={`col-12 d-flex justify-content-between mt-dot5 ${isLastChild ? '' : 'mb-2'}`}>
+                    <div className={`col-12 d-flex justify-content-between mt-0dot5 ${isLastChild ? '' : 'mb-2'}`}>
                       {isLastChild && (
                         <div
                           className={`theme-text lh-1dot25 pointer d-flex align-items-center ${
@@ -194,18 +194,18 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                           }`}
                           onClick={isFormInvalid ? undefined : () => fields.push({ ...initialValue[0] })}
                         >
-                          <img className='me-dot5' src={PlusIcon} alt='' />
+                          <img className='me-0dot5' src={PlusIcon} alt='' />
                           Add Another Admin
                         </div>
                       )}
                       {Number(fields?.length) > 1 && (
                         <div className='danger-text lh-1dot25 pointer' onClick={() => fields.remove(index)}>
-                          <img className='me-dot5' src={BinIcon} alt='' />
+                          <img className='me-0dot5' src={BinIcon} alt='' />
                           Remove Admin
                         </div>
                       )}
                       <div className='theme-text lh-1dot25 pointer' onClick={() => resetAdminForm(fields, index)}>
-                        <img className='me-dot5' src={ResetIcon} alt='' />
+                        <img className='me-0dot5' src={ResetIcon} alt='' />
                         Reset Fields
                       </div>
                     </div>

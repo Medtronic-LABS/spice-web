@@ -34,7 +34,7 @@ import Modal from '../../components/modal/ModalForm';
 import AccountForm from '../createAccount/AccountForm';
 import arrayMutators from 'final-form-arrays';
 import sessionStorageServices from '../../global/sessionStorageServices';
-import Deactivation from '../../components/deactivate/Deactivate';
+import Deactivation from '../../components/deactivate/Deactivation';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import UserForm from '../../components/userForm/UserForm';
 import { convertToCaptilize } from '../../utils/validation';
@@ -136,7 +136,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
     return (
       <>
         {loading && <Loader />}
-        <div className='row g-dot625'>
+        <div className='row g-0dot625'>
           <div className='col-12'>
             <DetailCard
               buttonLabel={isReadOnly ? undefined : 'Edit Account'}
@@ -147,7 +147,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
               <div className='row gy-1 p-1dot25'>
                 {this.getSummaryDetails().map(({ label, value }) => (
                   <div key={label} className='col-lg-4 col-sm-6'>
-                    <div className='fs-dot875 charcoal-grey-text'>{label}</div>
+                    <div className='fs-0dot875 charcoal-grey-text'>{label}</div>
                     <div className='primary-title text-ellipsis'>{value || '--'}</div>
                   </div>
                 ))}
@@ -287,7 +287,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    * @returns
    */
   private formatPhone = (user: IAccountAdmin) => {
-    return `${user.country_code && `+ ${user.country_code}`} ${user.phone_number}`;
+    return user.country_code ? '+ ' + user.country_code + ' ' + user.phone_number : user.phone_number;
   };
 
   /**
@@ -434,7 +434,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
 
   private handleNavigation = () => {
     const { countryId } = this.props;
-    let redirectTo: string = '/';
+    let redirectTo: string;
     if (countryId) {
       redirectTo = PROTECTED_ROUTES.accountDashboard;
     } else {

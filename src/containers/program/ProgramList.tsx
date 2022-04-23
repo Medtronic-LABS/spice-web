@@ -34,7 +34,7 @@ interface IMatchParams {
   siteId?: string;
 }
 
-const ProgramList = (props: IMatchParams): React.ReactElement => {
+const ProgramList = (): React.ReactElement => {
   const { regionId, tenantId, accountId, OUId, siteId } = useParams<IMatchParams>();
   const history = useHistory();
   const [listParams, setListReqParams] = useState({
@@ -98,25 +98,19 @@ const ProgramList = (props: IMatchParams): React.ReactElement => {
     toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, errorMessage));
 
   const handlePage = (pageNo: number, rowsPerPage: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setListReqParams((prevstate) => {
-      const newObj = {
-        ...prevstate,
-        page: pageNo,
-        rowsPerPage
-      };
-      return newObj;
-    });
+    setListReqParams((prevstate) => ({
+      ...prevstate,
+      page: pageNo,
+      rowsPerPage
+    }));
   };
 
   const handleSearch = (searchString: string) => {
-    setListReqParams((prevstate) => {
-      const newObj = {
-        ...prevstate,
-        page: 1,
-        searchTerm: searchString
-      };
-      return newObj;
-    });
+    setListReqParams((prevstate) => ({
+      ...prevstate,
+      page: 1,
+      searchTerm: searchString
+    }));
   };
 
   const openCreateProgram = () => {
@@ -194,13 +188,10 @@ const ProgramList = (props: IMatchParams): React.ReactElement => {
           tenantId: tenant_id,
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PROGRAM_DELETE_SUCCESS);
-            setListReqParams((prevstate) => {
-              const newObj = {
-                ...prevstate,
-                page: pageNo
-              };
-              return newObj;
-            });
+            setListReqParams((prevstate) => ({
+              ...prevstate,
+              page: pageNo
+            }));
           },
           failureCb: (e) =>
             toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.PROGRAM_DELETE_ERROR))

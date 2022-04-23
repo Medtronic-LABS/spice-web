@@ -316,7 +316,6 @@ export type UserActions =
   | IFetchTimezoneListRequest
   | IFetchTimezoneListSuccess
   | IFetchTimezoneListFailure
-  | IGetUserNameFail
   | IFetchLoggedInUserRequest
   | IFetchLoggedInUserSuccess
   | IFetchLoggedInUserFailure

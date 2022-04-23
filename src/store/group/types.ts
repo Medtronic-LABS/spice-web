@@ -15,10 +15,10 @@ export interface IFetchGroupListRequest {
 }
 
 export interface IFetchPayload {
-  country?: string | undefined;
-  account?: string | undefined;
-  operating_unit?: string | undefined;
-  site?: string | undefined;
+  country?: string;
+  account?: string;
+  operating_unit?: string;
+  site?: string;
   skip: number;
   limit: number | null;
   search?: string;
@@ -228,9 +228,6 @@ export type GroupActions =
   | IFetchLanguageDropdownSuccess
   | IFetchLanguageDropdownFailure
   | IClearDropdownValues
-  | IFetchGroupListRequest
-  | IFetchGroupListSuccess
-  | IFetchGroupListFailure
   | IFetchGroupDetailRequest
   | IFetchGroupDetailSuccess
   | IFetchGroupDetailFailure

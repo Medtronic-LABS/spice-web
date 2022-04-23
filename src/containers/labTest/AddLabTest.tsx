@@ -90,7 +90,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
   }: ICheckDuplicateValidation): void => {
     const currentRecord = fields.value[index];
     // contains all the field values except the value of current index to check for duplicates.
-    const oldRecords = fields.value.filter((record: ILabTestFormValues, fieldIndex: number) => fieldIndex !== index);
+    const oldRecords = fields.value.filter((_record: ILabTestFormValues, fieldIndex: number) => fieldIndex !== index);
 
     // checks if current row values exists in the previous row values in the form
     const isRecordExists = oldRecords.some((record: ILabTestFormValues) => {
@@ -172,7 +172,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
     const resultToNameMap: { [k: string]: ILabResult } = {};
     testResultcache.current?.forEach((result: ILabResult) => {
       resultToIdMap[result._id as string] = result;
-      resultToNameMap[result.name as string] = result;
+      resultToNameMap[result.name] = result;
     });
     labTest.lab_results = labTest.lab_results || [];
     // iterating and deleting the property that are updated from resultToIdMap,
@@ -201,7 +201,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
     });
     // Rmeaining delted results also pushed into the update payload with is_deleted=true
     Object.values(resultToIdMap).forEach((result: ILabResult) => {
-      (labTest.lab_results as ILabResult[]).push({
+      (labTest.lab_results).push({
         ...result,
         is_deleted: true,
         display_order: Number(result.display_order) ? Number(result.display_order) : 0
@@ -270,42 +270,32 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
     const { internalFormState, previousFieldValue } = addLabtestForm;
     const lastChildIndex = labTest.lab_results.length - 1;
     // contains the form state of all field rows except the last child
-    const oldInternalFormState = internalFormState.filter((value, index) => index !== lastChildIndex);
+    const oldInternalFormState = internalFormState.filter((_value, index) => index !== lastChildIndex);
     // checks if any existing field value changed and not saved
     const isChangesNotConfirmed = oldInternalFormState.some((value) => value?.isValueChanged);
     if (isChangesNotConfirmed) {
       toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.UNSAVED_CHANGES_MESSAGE);
       return;
     }
+    const duplicateValidation = () => (checkDuplicateValidation({
+      fields: { value: labTest.lab_results },
+      index: lastChildIndex,
+      isFirstChild: labTest.lab_results.length === 1,
+      initialValue: {},
+      isUpdate: false,
+      isSubmitted: true,
+      submitCb: () => {
+        // no duplicate data found so save to database
+        labTestId ? onEdit(labTest) : onAdd(labTest);
+      }
+    }));
     if (!internalFormState?.[lastChildIndex]?.isValid) {
-      checkDuplicateValidation({
-        fields: { value: labTest.lab_results },
-        index: lastChildIndex,
-        isFirstChild: labTest.lab_results.length === 1,
-        initialValue: {},
-        isUpdate: false,
-        isSubmitted: true,
-        submitCb: () => {
-          // no duplicate data found so save to database
-          labTestId ? onEdit(labTest) : onAdd(labTest);
-        }
-      });
+      duplicateValidation();
     } else if (
       (labTestId && previousFieldValue.is_active !== labTest.is_active) ||
       internalFormState?.[lastChildIndex]?.isValid
     ) {
-      checkDuplicateValidation({
-        fields: { value: labTest.lab_results },
-        index: lastChildIndex,
-        isFirstChild: labTest.lab_results.length === 1,
-        initialValue: {},
-        isUpdate: false,
-        isSubmitted: true,
-        submitCb: () => {
-          // no duplicate data found so save to database
-          labTestId ? onEdit(labTest) : onAdd(labTest);
-        }
-      });
+      duplicateValidation();
     }
   };
 
@@ -335,7 +325,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
                 />
               </FormContainer>
               <div className='mt-1dot25 d-flex'>
-                <button type='button' className='btn secondary-btn me-dot625 px-1dot125 ms-auto' onClick={onCancel}>
+                <button type='button' className='btn secondary-btn me-0dot625 px-1dot125 ms-auto' onClick={onCancel}>
                   Cancel
                 </button>
                 <button type='submit' className='btn primary-btn px-1dot75'>

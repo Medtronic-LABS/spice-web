@@ -109,19 +109,8 @@ const SiteSummary = (): React.ReactElement => {
    * requests for users table
    */
   useEffect(() => {
-    dispatch(
-      fetchSiteSummaryUsersRequest({
-        tenantId,
-        skip: (listParams.page - 1) * listParams.rowsPerPage,
-        limit: listParams.rowsPerPage,
-        searchParams: listParams.searchTerm,
-        successCb: turnOffUsersTableLoading,
-        failureCb: (e) => {
-          turnOffUsersTableLoading();
-          fetchFailure(e, APPCONSTANTS.SITE_USERS_FETCH_ERROR);
-        }
-      })
-    );
+    refreshPage();
+    // eslint-disable-next-line
   }, [listParams, tenantId, dispatch]);
 
   /*
@@ -143,25 +132,19 @@ const SiteSummary = (): React.ReactElement => {
     toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, errorMessage));
 
   const handleSearch = (searchString: string) => {
-    setListReqParams((prevstate) => {
-      const newObj = {
-        ...prevstate,
-        page: 1,
-        searchTerm: searchString
-      };
-      return newObj;
-    });
+    setListReqParams((prevstate) => ({
+      ...prevstate,
+      page: 1,
+      searchTerm: searchString
+    }));
   };
 
   const handlePage = (pageNo: number, rowsPerPage: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setListReqParams((prevstate) => {
-      const newObj = {
-        ...prevstate,
-        page: pageNo,
-        rowsPerPage
-      };
-      return newObj;
-    });
+    setListReqParams((prevstate) => ({
+      ...prevstate,
+      page: pageNo,
+      rowsPerPage
+    }));
   };
 
   const refreshPage = () => {
@@ -181,15 +164,12 @@ const SiteSummary = (): React.ReactElement => {
   };
 
   const turnOffUsersTableLoading = (data: ISiteUser[] | any[] = [], total = 0) => {
-    setSummaryUsers((prevState) => {
-      const newObj = {
-        ...prevState,
-        data,
-        total,
-        loading: false
-      };
-      return newObj;
-    });
+    setSummaryUsers((prevState) => ({
+      ...prevState,
+      data,
+      total,
+      loading: false
+    }));
   };
 
   const openSiteEditModal = () => {
@@ -386,13 +366,13 @@ const SiteSummary = (): React.ReactElement => {
   return (
     <>
       {loading && <Loader />}
-      <div className='row g-dot625'>
+      <div className='row g-0dot625'>
         <div className='col-12'>
           <DetailCard buttonLabel='Edit Site' isEdit={true} header='Site Summary' onButtonClick={openSiteEditModal}>
             <div className='row gy-1 p-1dot25'>
               {lableData.map(({ label, value }) => (
                 <div key={label} className={'col-lg-4 col-sm-6'}>
-                  <div className='fs-dot875 charcoal-grey-text'>{label}</div>
+                  <div className='fs-0dot875 charcoal-grey-text'>{label}</div>
                   <div className='primary-title text-ellipsis'>{value || '--'}</div>
                 </div>
               ))}

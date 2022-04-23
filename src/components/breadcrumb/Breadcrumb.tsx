@@ -10,13 +10,12 @@ import { accountSelector } from '../../store/account/selectors';
 import { getOperatingUnitDetailSelector } from '../../store/operatingUnit/selectors';
 import { siteSelector } from '../../store/site/selectors';
 import { roleSelector } from '../../store/user/selectors';
-import { clearAccountDetails } from '../../store/account/actions';
+import { clearAccountDetails, setAccountDetails } from '../../store/account/actions';
 import APPCONSTANTS from '../../constants/appConstants';
 
 import styles from './Breadcrumb.module.scss';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import { clearRegionDetail, setRegionDetails } from '../../store/region/actions';
-import { setAccountDetails } from '../../store/account/actions';
 import { clearOperatingUnitDetail, setOperatingUnitDetails } from '../../store/operatingUnit/actions';
 import { clearSiteSummary, setSiteSummary } from '../../store/site/actions';
 
@@ -293,7 +292,7 @@ const Breadcrumb = (): React.ReactElement => {
     const storedBC = sessionStorageServices.getItem('breadCrumbs');
     if (storedBC) {
       const breadCrumbs = JSON.parse(storedBC);
-      breadCrumbs.forEach((bc: ISection, index: number) => {
+      breadCrumbs.forEach((bc: ISection) => {
         const isCustomPath = Boolean(
           customBreadcrumbs.find(({ route }) => Boolean(matchPath(bc.route, { path: route, exact: true })))
         );
@@ -349,7 +348,7 @@ const Breadcrumb = (): React.ReactElement => {
   return (
     <div className={`${styles.breadcrumb} d-flex align-items-center`}>
       <Link
-        className={`${styles.homeIcon} d-inline-flex align-items-center justify-content-center me-dot75 lh-0`}
+        className={`${styles.homeIcon} d-inline-flex align-items-center justify-content-center me-0dot75 lh-0`}
         onClick={clearData}
         to={HOME_PAGE_BY_ROLE[role]}
       >
@@ -358,7 +357,7 @@ const Breadcrumb = (): React.ReactElement => {
       <div>
         {sections.map(({ label, route }, i) => (
           <React.Fragment key={label}>
-            {!!i && <span className='subtle-color mx-dot25 align-baseline'>/</span>}
+            {!!i && <span className='subtle-color mx-0dot25 align-baseline'>/</span>}
             <NavLink
               to={route}
               activeClassName={`fs-1dot5 fw-bold no-pointer-events ${styles.active}`}

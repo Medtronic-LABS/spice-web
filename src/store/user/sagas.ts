@@ -6,12 +6,12 @@ import * as userActions from './actions';
 import { IActionProps, GeneratorFunction } from '../../typings/global';
 import * as USERTYPES from './actionTypes';
 import {
-  IFetchLoggedInUserRequest,
   IFetchUserByIdRequest,
   IFetchUserByEmail,
   ILoginRequest,
   IUser,
-  IUpdateUserRequest
+  IUpdateUserRequest,
+  roleType
 } from './types';
 import * as userService from '../../services/userAPI';
 import APPCONSTANTS from '../../constants/appConstants';
@@ -19,9 +19,8 @@ import sessionStorageServices from '../../global/sessionStorageServices';
 import localStorageServices from '../../global/localStorageServices';
 import { encryptData } from '../../utils/commonUtils';
 import { success, error } from '../../utils/toastCenter';
-import { roleType } from './types';
 import ApiError from '../../global/ApiError';
-import ERRORS from '../../constants/error';
+import ERRORS from '../../constants/errors';
 
 /*
   Worker Saga: Fired on LOGIN_REQUEST action
@@ -166,7 +165,7 @@ export function* fetchTimezoneList() {
   }
 }
 
-export function* fetchLoggedInUser(action: IFetchLoggedInUserRequest): GeneratorFunction {
+export function* fetchLoggedInUser(): GeneratorFunction {
   try {
     const {
       data: {
@@ -216,9 +215,9 @@ export function* getUserByEmail({ email, parentOrgId, successCb, failureCb }: IF
     const { data } = yield call(userService.fetchUserByEmail, email, parentOrgId);
     successCb?.(data);
     yield put(userActions.fetchUserByEmailSuccess());
-  } catch (error) {
-    if (error instanceof ApiError) {
-      failureCb?.(error);
+  } catch (e) {
+    if (e instanceof ApiError) {
+      failureCb?.(e);
     }
     yield put(userActions.fetchUserByEmailFail());
   }

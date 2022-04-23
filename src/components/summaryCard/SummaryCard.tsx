@@ -50,8 +50,8 @@ const SummaryCard = ({
     // this is to prevent the animation to be shown during component mount
     try {
       (e.target as HTMLAnchorElement)?.classList?.add(styles.animationEnabled);
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      console.error(error);
     }
   }, []);
 
@@ -72,11 +72,11 @@ const SummaryCard = ({
       `}
     >
       {title && (
-        <div className={`d-flex align-items-center align-self-center mw-0 py-dot5 ${styles.titleContainer}`}>
-          {img ? <img src={img} alt='more' className={`me-dot625 rounded-circle ${styles.countryLogo}`} /> : null}
+        <div className={`d-flex align-items-center align-self-center mw-0 py-0dot5 ${styles.titleContainer}`}>
+          {img ? <img src={img} alt='more' className={`me-0dot625 rounded-circle ${styles.countryLogo}`} /> : null}
           {!img && !disableImg ? (
             <div
-              className={`me-dot625 rounded-circle d-flex align-items-center justify-content-center fw-bold ${styles.countryLogo}`}
+              className={`me-0dot625 rounded-circle d-flex align-items-center justify-content-center fw-bold ${styles.countryLogo}`}
             >
               {title.charAt(0).toUpperCase()}
             </div>
@@ -85,13 +85,13 @@ const SummaryCard = ({
             <div className={`primary-title fw-bold text-ellipsis ${styles.title} ${titleClassName}`} title={title}>
               {title}
             </div>
-            {subTitle && <span className={`fs-dot75 ${styles.subTitle}`}>{convertToCaptilize(subTitle)}</span>}
+            {subTitle && <span className={`fs-0dot75 ${styles.subTitle}`}>{convertToCaptilize(subTitle)}</span>}
           </div>
         </div>
       )}
       {data.map(({ label, value, route, disableEllipsis, onClick }, i) => (
         <Link
-          className={`${styles.summaryElement} py-sm-1dot125 py-dot5 px-sm-1 px-dot5 d-flex flex-column mw-0`}
+          className={`${styles.summaryElement} py-sm-1dot125 py-0dot5 px-sm-1 px-0dot5 d-flex flex-column mw-0`}
           key={`${label}_${i}`}
           to={route}
           onClick={(event: React.MouseEvent) => {
@@ -105,7 +105,7 @@ const SummaryCard = ({
         </Link>
       ))}
       <div
-        className={`align-self-center ${styles.moveForward} my-dot5`}
+        className={`align-self-center ${styles.moveForward} my-0dot5`}
         onMouseLeave={handleLinkHover}
         onClick={handleNavigation}
       >

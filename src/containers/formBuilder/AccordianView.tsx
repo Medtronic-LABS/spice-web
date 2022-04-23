@@ -26,7 +26,7 @@ const groupViewsByFamily = (obj: IFormMeta) => {
   const res: { [groupName: string]: IOrderViewType[] } = {};
   Object.values(obj).forEach((view) => {
     if ((view as any).family) {
-      if (!res[(view as any as any).family]) {
+      if (!res[(view as any).family]) {
         res[(view as any).family] = [];
       }
       const value: Partial<IOrderViewType> = view;
@@ -176,7 +176,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                               onClick={() => editOrderModal(groupedViews)}
                             >
                               <img
-                                className={`me-dot5 ${styles.editBtnImg}`}
+                                className={`me-0dot5 ${styles.editBtnImg}`}
                                 width='14'
                                 height='14'
                                 src={editIcon}
@@ -191,7 +191,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                               data-bs-toggle='dropdown'
                               aria-expanded='false'
                             >
-                              <img className='me-dot5' width='14' height='14' src={plusIcon} alt='plus-icon' />
+                              <img className='me-0dot5' width='14' height='14' src={plusIcon} alt='plus-icon' />
                               Add New Field
                             </button>
                             <ul className='dropdown-menu' aria-labelledby='newfieldoptions' id='dropdownMenu'>
@@ -239,13 +239,10 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                                   if (type instanceof Function) {
                                     type = type(view);
                                   }
+                                  const typeClass = `${type === 'boolean' ? 'pt-222 col-4' : `${type === 'string[]' ? 'col-8' : 'col-4'}`}`;
                                   return (
                                     <div
-                                      className={`${
-                                        type === 'boolean'
-                                          ? 'pt-222 col-4'
-                                          : `${type === 'string[]' ? 'col-8' : 'col-4'}`
-                                      }`}
+                                      className={typeClass}
                                       key={field}
                                     >
                                       {renderField(

@@ -38,7 +38,7 @@ const RegionCustomization = (): React.ReactElement => {
       PROTECTED_ROUTES.accordianViewCustomizationForm
         .replace(':tenantId', tenantId)
         .replace(':regionId', regionId as string)
-        .replace(':form', formType as string)
+        .replace(':form', formType)
     );
   };
 

@@ -12,6 +12,10 @@ const initialState: ISuperAdminState = {
 const superAdminReducer = (state = initialState, action: SuperAdminActions): ISuperAdminState => {
   switch (action.type) {
     case SUPERADMIN_TYPES.FETCH_SUPERADMINS_REQUEST:
+      case SUPERADMIN_TYPES.DELETE_SUPER_ADMIN_REQUEST:
+      case SUPERADMIN_TYPES.UPDATE_SUPER_ADMIN_REQUEST:
+      case SUPERADMIN_TYPES.FETCH_SUPER_ADMIN_REQUEST:
+      case SUPERADMIN_TYPES.CREATE_SUPER_ADMIN_REQUEST:
       return {
         ...state,
         loading: true
@@ -33,14 +37,6 @@ const superAdminReducer = (state = initialState, action: SuperAdminActions): ISu
         ...state,
         loading: false,
         error: action.error
-      };
-    case SUPERADMIN_TYPES.DELETE_SUPER_ADMIN_REQUEST:
-    case SUPERADMIN_TYPES.UPDATE_SUPER_ADMIN_REQUEST:
-    case SUPERADMIN_TYPES.FETCH_SUPER_ADMIN_REQUEST:
-    case SUPERADMIN_TYPES.CREATE_SUPER_ADMIN_REQUEST:
-      return {
-        ...state,
-        loading: true
       };
     case SUPERADMIN_TYPES.DELETE_SUPER_ADMIN_SUCCESS:
     case SUPERADMIN_TYPES.CREATE_SUPER_ADMIN_SUCCESS:

@@ -18,7 +18,7 @@ const Radio = ({ options, meta, input, errorLabel = '', required = false, fieldL
       </div>
       {options.map((option: any) => (
         <label key={option.value} className={`d-inline-flex align-items-center ${styles.radioContainer}`}>
-          <div className={`${styles.radioWrapper} me-dot5`}>
+          <div className={`${styles.radioWrapper} me-0dot5`}>
             <input
               {...input}
               type='radio'

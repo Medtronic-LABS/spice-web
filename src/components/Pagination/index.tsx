@@ -31,7 +31,7 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
     const { currentPage, total, length } = nextProps;
     const totalPages = Math.ceil((total || 0) / length);
     if (prevState.totalPages !== totalPages || prevState.currentPage !== currentPage) {
-      const pager = Pagination.getPager(total, currentPage, length);
+      const pager = Pagination.getPager(total, length, currentPage);
       return {
         pages: pager.pages,
         totalPages,
@@ -47,7 +47,7 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
    * @param currentPage
    * @param pageSize
    */
-  static getPager(totalItems: number, currentPage: number = 1, pageSize: number) {
+  static getPager(totalItems: number, pageSize: number, currentPage: number = 1) {
     const paginationRange = APPCONSTANTS.PAGINATION_RANGE;
     const pages = [];
     const totalPages = Math.ceil(totalItems / pageSize);
@@ -115,7 +115,7 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
   setPage = (length: number, total: number, page: number, reloadParent: boolean) => {
     page = Math.floor(page);
     // get new pager object for specified onChangePage
-    const pager = Pagination.getPager(total, page, length);
+    const pager = Pagination.getPager(total, length, page);
     if (page < 1 || page > pager.pages[pager.pages.length - 1] || page === this.state.currentPage) {
       return;
     }
@@ -202,7 +202,7 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
             } of ${total}`}
           </div>
           <div className='d-flex align-items-center'>
-            <div className='mx-1 me-dot5'>Go to page</div>
+            <div className='mx-1 me-0dot5'>Go to page</div>
             <PaginationInput
               onPagination={(page: number) => {
                 this.setPage(length, total, page, true);

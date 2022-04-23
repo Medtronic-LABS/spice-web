@@ -64,8 +64,8 @@ export const resetFields = ([subStrOfKey]: [string], state: any, utils: any) => 
 export const stopPropogation = (e: React.BaseSyntheticEvent) => {
   try {
     e.stopPropagation();
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   }
 };
 

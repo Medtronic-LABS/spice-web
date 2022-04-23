@@ -41,12 +41,13 @@ const TagInput = ({ defaultValue = [], onChange, label, disabled }: ITagInput) =
 
   const handleRemoveItem = (index: number) => {
     setItems((prevItems: string[]) => {
-      const updatedItems = prevItems.filter((item: string, i: number) => i !== index);
+      const updatedItems = prevItems.filter((_item: string, i: number) => i !== index);
       onChange?.(updatedItems);
       return updatedItems;
     });
   };
 
+  const taginputClass = `${styles.items} ${disabled ? `no-pointer-events ${styles.disabledItems}` : ''}`;
   return (
     <div className={styles.tagInput}>
       {label && (
@@ -60,9 +61,9 @@ const TagInput = ({ defaultValue = [], onChange, label, disabled }: ITagInput) =
       )}
       <ul className={`${styles.taginputContainer} ${disabled ? styles.disabledContainer : ''} mb-0`}>
         {items.map((item: string, i: number) => (
-          <li key={i} className={`${styles.items} ${disabled ? `no-pointer-events ${styles.disabledItems}` : ''}`}>
+          <li key={i} className={taginputClass}>
             {item}
-            <span className={`ps-dot75 ${styles.remove}`} onClick={() => handleRemoveItem(i)}>
+            <span className={`ps-0dot75 ${styles.remove}`} onClick={() => handleRemoveItem(i)}>
               x
             </span>
           </li>

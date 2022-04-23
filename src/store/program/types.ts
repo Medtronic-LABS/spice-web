@@ -36,10 +36,10 @@ export interface IFetchProgramListRequest {
 }
 
 export interface IFetchPayload {
-  country?: string | undefined;
-  account?: string | undefined;
-  operating_unit?: string | undefined;
-  site?: string | undefined;
+  country?: string;
+  account?: string;
+  operating_unit?: string;
+  site?: string;
   skip: number;
   limit: number | null;
   search?: string;

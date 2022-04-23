@@ -28,7 +28,7 @@ import {
   IUpdateGroupRequestPayload,
   IUpdateGroupValues
 } from '../../store/group/types';
-import GroupDetailsForm from '../createGroup/GroupDetails';
+import GroupDetailsForm from '../createGroup/GroupDetailsForm';
 import { countryIdSelector } from '../../store/user/selectors';
 import GroupSummary from './GroupSummary';
 
@@ -45,7 +45,7 @@ interface IMatchParams {
   siteId?: string;
 }
 
-const GroupList = (props: IMatchParams): React.ReactElement => {
+const GroupList = (): React.ReactElement => {
   const [listParams, setListReqParams] = useState({
     page: 1,
     rowsPerPage: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
@@ -109,25 +109,19 @@ const GroupList = (props: IMatchParams): React.ReactElement => {
     toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, errorMessage));
 
   const handlePage = (pageNo: number, rowsPerPage: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setListReqParams((prevstate) => {
-      const newObj = {
-        ...prevstate,
-        page: pageNo,
-        rowsPerPage
-      };
-      return newObj;
-    });
+    setListReqParams((prevstate) => ({
+      ...prevstate,
+      page: pageNo,
+      rowsPerPage
+    }));
   };
 
   const handleSearch = (searchString: string) => {
-    setListReqParams((prevstate) => {
-      const newObj = {
+    setListReqParams((prevstate) => ({
         ...prevstate,
         page: 1,
         searchTerm: searchString
-      };
-      return newObj;
-    });
+    }));
   };
 
   const openGroupDetailsDialogue = (groupData: IGroupList, isSummary = false) => {

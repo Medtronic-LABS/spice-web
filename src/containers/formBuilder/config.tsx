@@ -211,12 +211,12 @@ export const renderField = (
       <SelectWrapper
         label={showLabel ? fieldMeta[field]?.label : undefined}
         defaultValue={
-          (fieldMeta[field]?.options || []).find(({ key }) => (obj as any)[field] === key) as ISelectFormOptions
+          (fieldMeta[field]?.options || []).find(({ key }) => (obj)[field] === key) as ISelectFormOptions
         }
-        disabled={!(obj as any).customizableFields?.[field]}
+        disabled={!(obj).customizableFields?.[field]}
         onChange={(value: { label: string; key: string }) => {
-          (obj as any)[field] = value?.key || value?.label || value;
-          onChange?.(field, (obj as any)[field]);
+          (obj)[field] = value?.key || value?.label || value;
+          onChange?.(field, (obj)[field]);
         }}
         options={unAddedFields as ISelectFormOptions[]}
       />
@@ -228,41 +228,42 @@ export const renderField = (
       switch (fieldValue) {
         case InputTypes.NUMBER:
         case InputTypes.DECIMAL:
-          (obj as any).customizableFields.contentLength = false;
-          (obj as any).customizableFields.minValue = true;
-          (obj as any).customizableFields.maxValue = true;
+          (obj).customizableFields.contentLength = false;
+          (obj).customizableFields.minValue = true;
+          (obj).customizableFields.maxValue = true;
           break;
         case InputTypes.PHONE_NUMBER:
         case InputTypes.DEFAULT:
         default:
-          (obj as any).customizableFields.contentLength = true;
-          (obj as any).customizableFields.minValue = false;
-          (obj as any).customizableFields.maxValue = false;
+          (obj).customizableFields.contentLength = true;
+          (obj).customizableFields.minValue = false;
+          (obj).customizableFields.maxValue = false;
       }
     }
+    return '';
   };
   switch (type) {
     case 'json':
       return (
         <TextAreaInput
           label={fieldMeta[field]?.label || (field as string)}
-          disabled={!(obj.customizableFields as any)?.[field]}
+          disabled={!(obj.customizableFields)?.[field]}
           defaultValue={(() => {
             try {
-              return JSON.stringify((obj as any)[field]);
+              return JSON.stringify((obj)[field]);
             } catch (e) {
               console.error(e);
               return '';
             }
           })()}
-          readOnly={!((obj as any).customizableFields as any)?.[field]}
+          readOnly={!((obj).customizableFields)?.[field]}
           isShowLabel={showLabel}
           required={false}
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
             try {
-              (obj as any)[field] = JSON.parse(e.target.value);
-              onChange?.(field, (obj as any)[field]);
-            } catch (e) {
+              (obj)[field] = JSON.parse(e.target.value);
+              onChange?.(field, (obj)[field]);
+            } catch (error) {
               // on json is not valid
             }
           }}
@@ -272,12 +273,12 @@ export const renderField = (
       return (
         <TextInputArray
           label={showLabel ? fieldMeta[field]?.label || (field as string) : undefined}
-          disabled={!(obj as any).customizableFields?.[field]}
-          defaultValue={(obj as any)[field] as unknown as string[]}
+          disabled={!(obj).customizableFields?.[field]}
+          defaultValue={(obj)[field] as unknown as string[]}
           required={false}
           onChange={(value: string[]) => {
-            (obj as any)[field] = value;
-            onChange?.(field, (obj as any)[field]);
+            (obj)[field] = value;
+            onChange?.(field, (obj)[field]);
           }}
         />
       );
@@ -285,30 +286,30 @@ export const renderField = (
     case 'keyval':
       return (
         <TagInput
-          defaultValue={(obj as any)[field]?.map((value: { name: string }) => value.name) || []}
+          defaultValue={(obj)[field]?.map((value: { name: string }) => value.name) || []}
           onChange={(value: string[]) => {
-            (obj as any)[field] = value.map((option: string) => ({
+            (obj)[field] = value.map((option: string) => ({
               name: option,
               id: option
             }));
-            onChange?.(field, (obj as any)[field]);
+            onChange?.(field, (obj)[field]);
           }}
           label={showLabel ? fieldMeta[field]?.label || (field as string) : undefined}
-          disabled={!(obj as any).customizableFields?.[field]}
+          disabled={!(obj).customizableFields?.[field]}
         />
       );
     case 'boolean':
       return (
         <Checkbox
           label={showLabel ? fieldMeta[field]?.label || (field as string) : undefined}
-          disabled={!(obj as any).customizableFields?.[field]}
-          value={(obj as any)[field]}
+          disabled={!(obj).customizableFields?.[field]}
+          value={(obj)[field]}
           required={false}
-          defaultChecked={(obj as any)[field]}
-          readOnly={!(obj as any).customizableFields?.[field]}
+          defaultChecked={(obj)[field]}
+          readOnly={!(obj).customizableFields?.[field]}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-            (obj as any)[field] = e.target.checked;
-            onChange?.(field, (obj as any)[field]);
+            (obj)[field] = e.target.checked;
+            onChange?.(field, (obj)[field]);
           }}
         />
       );
@@ -316,12 +317,12 @@ export const renderField = (
       return (
         <Questionnaire
           label={showLabel ? 'Questionnaire' : undefined}
-          disabled={!(obj as any).customizableFields?.[field]}
-          defaultValue={(obj as any)[field]}
+          disabled={!(obj).customizableFields?.[field]}
+          defaultValue={(obj)[field]}
           required={false}
           onChange={(value: any) => {
-            (obj as any)[field] = value;
-            onChange?.(field, (obj as any)[field]);
+            (obj)[field] = value;
+            onChange?.(field, (obj)[field]);
           }}
         />
       );
@@ -329,11 +330,11 @@ export const renderField = (
       return (
         <SelectWrapper
           label={showLabel ? fieldMeta[field]?.label : undefined}
-          defaultValue={familyTypes.find(({ key }) => (obj as any)[field] === key)}
-          disabled={!(obj as any).customizableFields?.[field]}
+          defaultValue={familyTypes.find(({ key }) => (obj)[field] === key)}
+          disabled={!(obj).customizableFields?.[field]}
           onChange={(value: { label: string; key: string }) => {
-            (obj as any)[field] = value?.key || value;
-            onChange?.(field, (obj as any)[field]);
+            (obj)[field] = value?.key || value;
+            onChange?.(field, (obj)[field]);
           }}
           options={familyTypes}
         />
@@ -343,12 +344,12 @@ export const renderField = (
         <SelectWrapper
           label={showLabel ? fieldMeta[field]?.label : undefined}
           defaultValue={
-            (fieldMeta[field]?.options || []).find(({ key }) => (obj as any)[field] === key) as ISelectFormOptions
+            (fieldMeta[field]?.options || []).find(({ key }) => (obj)[field] === key) as ISelectFormOptions
           }
-          disabled={!(obj as any).customizableFields?.[field]}
+          disabled={!(obj).customizableFields?.[field]}
           onChange={(value: { label: string; key: string }) => {
-            (obj as any)[field] = value?.key || value;
-            onChange?.(field, (obj as any)[field]);
+            (obj)[field] = value?.key || value;
+            onChange?.(field, (obj)[field]);
           }}
           options={(fieldMeta[field]?.options || []) as ISelectFormOptions[]}
         />
@@ -360,31 +361,31 @@ export const renderField = (
             label={showLabel ? fieldMeta[field]?.label : undefined}
             defaultValue={
               ((fieldMeta[field]?.options || []).find(
-                ({ key }) => Number((obj as any)[field]) === Number(key)
+                ({ key }) => Number((obj)[field]) === Number(key)
               ) as ISelectFormOptions) || {
                 value: -1,
                 label: 'Default'
               }
             }
-            disabled={!(obj as any).customizableFields?.[field]}
+            disabled={!(obj).customizableFields?.[field]}
             onChange={(value: { label: string; key: string }) => {
-              (obj as any)[field] = value?.key || value;
-              inputTypesSwitch((obj as any)[field]);
-              onChange?.(field, (obj as any)[field]);
+              (obj)[field] = value?.key || value;
+              inputTypesSwitch((obj)[field]);
+              onChange?.(field, (obj)[field]);
             }}
             options={(fieldMeta[field]?.options || []) as ISelectFormOptions[]}
           />
-          {inputTypesSwitch((obj as any)[field])}
+          {inputTypesSwitch((obj)[field])}
         </>
       );
     case 'orientation':
       return (
         <SelectWrapper
           label={showLabel ? fieldMeta[field]?.label : undefined}
-          defaultValue={orientationOptions.find(({ key }) => (obj as any)[field] === Number(key))}
+          defaultValue={orientationOptions.find(({ key }) => (obj)[field] === Number(key))}
           onChange={({ key: value }: { label: string; key: string }) => {
-            (obj as any)[field] = Number(value);
-            onChange?.(field, (obj as any)[field]);
+            (obj)[field] = Number(value);
+            onChange?.(field, (obj)[field]);
           }}
           options={orientationOptions}
         />
@@ -395,10 +396,10 @@ export const renderField = (
           label={showLabel ? fieldMeta[field]?.label : undefined}
           labelKey='name'
           valueKey='id'
-          defaultValue={obj?.optionsList?.find((options: IDefaultValueOption) => (obj as any)[field] === options?.id)}
+          defaultValue={obj?.optionsList?.find((options: IDefaultValueOption) => (obj)[field] === options?.id)}
           onChange={(options: { name: string; id: string }) => {
-            (obj as any)[field] = options.id;
-            onChange?.(field, (obj as any)[field]);
+            (obj)[field] = options.id;
+            onChange?.(field, (obj)[field]);
           }}
           options={obj?.optionsList}
         />
@@ -407,14 +408,14 @@ export const renderField = (
       return (
         <TextInput
           label={fieldMeta[field]?.label || (field as string)}
-          disabled={!(obj as any).customizableFields?.[field]}
+          disabled={!(obj).customizableFields?.[field]}
           isShowLabel={showLabel}
           required={false}
-          defaultValue={(obj as any)[field]}
-          readOnly={!(obj as any).customizableFields?.[field]}
+          defaultValue={(obj)[field]}
+          readOnly={!(obj).customizableFields?.[field]}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
             obj[field as keyof typeof obj] = (e.target.value ? Number(e.target.value) : null) as any;
-            onChange?.(field, (obj as any)[field]);
+            onChange?.(field, (obj)[field]);
           }}
         />
       );
@@ -422,14 +423,14 @@ export const renderField = (
       return (
         <TextInput
           label={fieldMeta[field]?.label || (field as string)}
-          disabled={!(obj as any).customizableFields?.[field]}
+          disabled={!(obj).customizableFields?.[field]}
           isShowLabel={showLabel}
           required={false}
-          defaultValue={(obj as any)[field]}
-          readOnly={!(obj as any).customizableFields?.[field]}
+          defaultValue={(obj)[field]}
+          readOnly={!(obj).customizableFields?.[field]}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
             obj[field as keyof typeof obj] = e.target.value as any;
-            onChange?.(field, (obj as any)[field]);
+            onChange?.(field, (obj)[field]);
           }}
         />
       );
@@ -439,14 +440,14 @@ export const renderField = (
         return (
           <TextInput
             label={fieldMeta[field]?.label || (field as string)}
-            disabled={!(obj as any).customizableFields?.[field]}
+            disabled={!(obj).customizableFields?.[field]}
             isShowLabel={showLabel}
             required={false}
-            defaultValue={(obj as any)[field]}
-            readOnly={!(obj as any).customizableFields?.[field]}
+            defaultValue={(obj)[field]}
+            readOnly={!(obj).customizableFields?.[field]}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
               obj[field as keyof typeof obj] = e.target.value as any;
-              onChange?.(field, (obj as any)[field]);
+              onChange?.(field, (obj)[field]);
             }}
           />
         );
@@ -460,14 +461,14 @@ export const renderField = (
       return (
         <TextInput
           label={fieldMeta[field]?.label || (field as string)}
-          disabled={!(obj as any).customizableFields?.[field]}
+          disabled={!(obj).customizableFields?.[field]}
           isShowLabel={showLabel}
           required={false}
-          defaultValue={(obj as any)[field]}
-          readOnly={!(obj as any).customizableFields?.[field]}
+          defaultValue={(obj)[field]}
+          readOnly={!(obj).customizableFields?.[field]}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
             obj[field as keyof typeof obj] = e.target.value as any;
-            onChange?.(field, (obj as any)[field]);
+            onChange?.(field, (obj)[field]);
           }}
         />
       );

@@ -32,7 +32,7 @@ export default function Header() {
             data-bs-toggle='dropdown'
             aria-expanded='false'
           >
-            <div className={`d-flex align-items-center justify-content-center me-dot5 fw-bold ${styles.userLogo}`}>
+            <div className={`d-flex align-items-center justify-content-center me-0dot5 fw-bold ${styles.userLogo}`}>
               {`${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase()}
             </div>
             <div>
@@ -41,7 +41,7 @@ export default function Header() {
               </div>
               <div className='subtle-small-text'>{ROLE_LABELS[role]}</div>
             </div>
-            <img src={CaretDownIcon} alt='' className='ms-dot625' />
+            <img src={CaretDownIcon} alt='' className='ms-0dot625' />
           </div>
           <ul
             className={`dropdown-menu dropdown-menu-end highlight-small-text pt-0 ${styles.navbarDropdown}`}
@@ -50,10 +50,10 @@ export default function Header() {
             <UserMenu role={role} />
             <li>
               <div
-                className={`dropdown-item px-dot875 py-dot75 pointer d-flex align-items-center ${styles.navbarDropdownItem}`}
+                className={`dropdown-item px-0dot875 py-0dot75 pointer d-flex align-items-center ${styles.navbarDropdownItem}`}
                 onClick={() => dispatch(logoutRequest())}
               >
-                <div className={`${styles.iconWrapper} me-dot75 d-flex align-items-center justify-content-center`}>
+                <div className={`${styles.iconWrapper} me-0dot75 d-flex align-items-center justify-content-center`}>
                   <img src={LogoutIcon} alt='' width={16} height={16} />
                 </div>
                 Logout

@@ -23,24 +23,24 @@ $spacers: (
   9: $spacer * 9,
   10: $spacer * 10,
   // special cases
-  dot125: $spacer * 0.125,
-  dot25: $spacer * 0.25,
-  dot375: $spacer * 0.375,
-  dot5: $spacer * 0.5,
-  dot625: $spacer * 0.625,
-  dot75: $spacer * 0.75,
-  dot875: $spacer * 0.875,
-  1dot125: $spacer * 1.125,
-  1dot25: $spacer * 1.25,
-  1dot375: $spacer * 1.375,
-  1dot5: $spacer * 1.5,
-  1dot75: $spacer * 1.75,
-  1dot875: $spacer * 1.875,
-  2dot25: $spacer * 2.25,
-  2dot5: $spacer * 2.5,
-  2dot75: $spacer * 2.75,
-  3dot125: $spacer * 3.125,
-  3dot75: $spacer * 3.75,
+  '0dot125': $spacer * 0.125,
+  '0dot25': $spacer * 0.25,
+  '0dot375': $spacer * 0.375,
+  '0dot5': $spacer * 0.5,
+  '0dot625': $spacer * 0.625,
+  '0dot75': $spacer * 0.75,
+  '0dot875': $spacer * 0.875,
+  '1dot125': $spacer * 1.125,
+  '1dot25': $spacer * 1.25,
+  '1dot375': $spacer * 1.375,
+  '1dot5': $spacer * 1.5,
+  '1dot75': $spacer * 1.75,
+  '1dot875': $spacer * 1.875,
+  '2dot25': $spacer * 2.25,
+  '2dot5': $spacer * 2.5,
+  '2dot75': $spacer * 2.75,
+  '3dot125': $spacer * 3.125,
+  '3dot75': $spacer * 3.75,
   // negative
   neg-1dot25: -$spacer * 1.25,
   neg-2dot75: -$spacer * 2.75
@@ -55,8 +55,8 @@ $gutters: (
   4: $spacer * 3,
   5: $spacer * 4,
   // special cases
-  dot625: $spacer * 0.625,
-  1dot25: $spacer * 1.25
+  '0dot625': $spacer * 0.625,
+  '1dot25': $spacer * 1.25
 );
 
 @import 'bootstrap/scss/bootstrap';

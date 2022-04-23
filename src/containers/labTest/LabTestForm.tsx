@@ -17,7 +17,7 @@ interface ILabTestFormProps {
  * Renders the field for Lab test detail
  * @returns {React.ReactElement}
  */
-function LabTestForm({ form, isEdit, isValid }: ILabTestFormProps): React.ReactElement {
+function LabTestForm({ isEdit }: ILabTestFormProps): React.ReactElement {
   return (
     <>
       <div className='row gx-1dot25 pe-lg-3 pb-lg-0'>

@@ -35,6 +35,8 @@ const DetailCard = ({
   className = '',
   bodyClassName = ''
 }: IDetailCardProps): React.ReactElement => {
+  const buttonClass = `${buttonLabel && onButtonClick ? 'me-1 mt-1' : 'mt-0'} mt-lg-0`;
+  const searchClass = `${isSearch ? 'mt-1' : ''}  mt-lg-0`;
   return (
     <div className={`card ${styles.detail} ${className}`}>
       <div className={`card-header bg-transparent flex-wrap flex-lg-nowrap ${styles.header}`}>
@@ -47,14 +49,14 @@ const DetailCard = ({
           }  ${isSearch && buttonLabel ? 'flex-grow-1' : 'flex-grow-0'} flex-grow-md-0`}
         >
           {isSearch && onSearch ? (
-            <div className={`${buttonLabel && onButtonClick ? 'me-1 mt-1' : 'mt-0'} mt-lg-0`}>
+            <div className={buttonClass}>
               <Searchbar placeholder={searchPlaceholder} onSearch={onSearch} />
             </div>
           ) : (
             <span />
           )}
           {buttonLabel && onButtonClick ? (
-            <div className={`${isSearch ? 'mt-1' : ''}  mt-lg-0`}>
+            <div className={searchClass}>
               <IconButton label={buttonLabel} isEdit={isEdit} handleClick={onButtonClick} />
             </div>
           ) : null}

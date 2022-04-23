@@ -12,7 +12,7 @@ interface IDeactivationProps extends React.InputHTMLAttributes<HTMLInputElement>
   errorLabel?: string;
 }
 
-const Deactivation = ({ formName, error = '', errorLabel = '', ...props }: IDeactivationProps) => {
+const Deactivation = ({ formName }: IDeactivationProps) => {
   return (
     <div className='row gx-1dot25'>
       <div className='col-sm-6 col-12'>

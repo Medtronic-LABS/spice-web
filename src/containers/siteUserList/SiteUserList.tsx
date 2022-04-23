@@ -8,15 +8,12 @@ import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import Loader from '../../components/loader/Loader';
-import { IEditUserFormValues, ISiteUserFormValues, ISiteUserList } from '../../store/site/types';
-import { clearSiteUserList, deleteSiteUserRequest, fetchSiteUserListRequest } from '../../store/site/actions';
-import { siteListTotalSelector, siteUserListSelector } from '../../store/site/selectors';
+import { IEditUserFormValues, ISiteUserFormValues, ISiteUserList, ISiteUserPayLoad } from '../../store/site/types';
+import { clearSiteUserList, deleteSiteUserRequest, fetchSiteUserListRequest, updateSiteUserRequest } from '../../store/site/actions';
+import { siteListTotalSelector, siteUserListSelector, siteLoadingSelector } from '../../store/site/selectors';
 import APPCONSTANTS from '../../constants/appConstants';
 import ModalForm from '../../components/modal/ModalForm';
 import UserForm from '../../components/userForm/UserForm';
-import { ISiteUserPayLoad } from '../../store/site/types';
-import { updateSiteUserRequest } from '../../store/site/actions';
-import { siteLoadingSelector } from '../../store/site/selectors';
 import { fetchUserByIdReq } from '../../store/user/actions';
 import { IUpdateUserDetail } from '../../store/user/types';
 import sessionStorageServices from '../../global/sessionStorageServices';
@@ -29,7 +26,7 @@ interface IMatchParams {
 
 interface IMatchProps extends RouteComponentProps<IMatchParams> {}
 
-const UserList = (props: IMatchProps): React.ReactElement => {
+const SiteUserList = (props: IMatchProps): React.ReactElement => {
   const [listParams, setListReqParams] = useState({
     page: 1,
     rowsPerPage: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
@@ -263,4 +260,4 @@ const UserList = (props: IMatchProps): React.ReactElement => {
   );
 };
 
-export default UserList;
+export default SiteUserList;

@@ -222,14 +222,14 @@ const SideMenu = ({ className }: ISideMenuProps) => {
   }, [regionId, regionTenantId, accountId, accountTenantId, siteId, siteTenantId, OUId, OUTenantId, role]);
 
   return (
-    <div className={`${styles.sideMenu} py-dot25 ${className}`}>
+    <div className={`${styles.sideMenu} py-0dot25 ${className}`}>
       {nonCollapsibleMenus.map(({ label, route, disabled }: any, i: number) => {
         const isActive = matchPath(pathname, { exact: true, path: route });
         return (
           <NavLink
             to={route}
             key={`label_${i}`}
-            className={`d-block lh-1dot375 py-dot625 ps-1 pe-1dot25 my-dot25 pointer ${styles.menuItem} ${
+            className={`d-block lh-1dot375 py-0dot625 ps-1 pe-1dot25 my-0dot25 pointer ${styles.menuItem} ${
               isActive ? styles.selected : ''
             } ${disabled ? 'no-pointer-events' : ''}`}
           >
@@ -244,7 +244,7 @@ const SideMenu = ({ className }: ISideMenuProps) => {
             <NavLink
               to={route}
               key={`label_${i}`}
-              className={`d-block lh-1dot375 py-dot625 ps-1 pe-1dot25 my-dot25 pointer ${styles.menuItem} ${
+              className={`d-block lh-1dot375 py-0dot625 ps-1 pe-1dot25 my-0dot25 pointer ${styles.menuItem} ${
                 isActive ? styles.selected : ''
               } ${disabled ? 'no-pointer-events' : ''}`}
             >
@@ -254,7 +254,7 @@ const SideMenu = ({ className }: ISideMenuProps) => {
         })}
       {!!collapsibleMenus.length && (
         <div
-          className={`d-block lh-1dot375 py-dot625 ps-1 pe-1dot25 my-dot25 pointer ${styles.menuItem} ${styles.showMore}`}
+          className={`d-block lh-1dot375 py-0dot625 ps-1 pe-1dot25 my-0dot25 pointer ${styles.menuItem} ${styles.showMore}`}
           onClick={(e) => {
             e.stopPropagation(); // to prevent menu closing in low resolution devices
             setIsCollapsed((prev) => !prev);

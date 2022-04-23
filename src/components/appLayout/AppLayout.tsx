@@ -123,7 +123,7 @@ export const AppLayout = ({ children }: IAppLayout) => {
             <header className={`${styles.header} mb-1dot375 d-flex align-items-center`}>
               {isMenuTogglable && !isSideMenuDisabled && (
                 <div
-                  className={`me-dot5 ${styles.menuIcon} ${isMenuVisible ? styles.visible : ''}`}
+                  className={`me-0dot5 ${styles.menuIcon} ${isMenuVisible ? styles.visible : ''}`}
                   onClick={(e) => {
                     stopPropogation(e);
                     setIsMenuVisible((prevState) => !prevState);

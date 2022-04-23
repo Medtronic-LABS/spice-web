@@ -18,9 +18,6 @@ $divider-background-color: var(--black-30);
       &:hover {
         background-color: $icon-hover-background-color;
       }
-      &:clicked {
-        background: var(--medium-blue);
-      }
       &:active {
         background: var(--medium-blue);
         img {

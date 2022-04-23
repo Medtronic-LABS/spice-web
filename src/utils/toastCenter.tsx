@@ -3,7 +3,7 @@ import { toast } from 'react-toastify';
 import WarningIcon from '../assets/images/info-orange.svg';
 import SuccessIcon from '../assets/images/Info-green.svg';
 import InfoIcon from '../assets/images/Info-blue.svg';
-import ERRORS from '../constants/error';
+import ERRORS from '../constants/errors';
 import { SESSION_TIMEDOUT } from '../store/user/actionTypes';
 
 /**

@@ -60,7 +60,7 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
       const { values: formValues = {} } = form?.getState?.() || {};
       let accountsFormValue = '';
       if (nestingKey) {
-        accountsFormValue = (nestingKey.split('.').reduce((a, b: string) => (a as any)[b], formValues) || {}).accounts;
+        accountsFormValue = (nestingKey.split('.').reduce((a, b: string) => (a)[b], formValues) || {}).accounts;
       } else {
         accountsFormValue = formValues.accounts;
       }
@@ -71,11 +71,14 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [account, accountId, form, isEdit, nestingKey]);
 
+  const nestingKeyName = `${nestingKey ? `${nestingKey}.` : ''}name`;
+  const nestingKeyAccount = `${nestingKey ? `${nestingKey}.` : ''}account`;
+
   return (
     <div className='row gx-1dot25'>
       <div className='col-12 col-md-6'>
         <Field
-          name={`${nestingKey ? `${nestingKey}.` : ''}name`}
+          name={nestingKeyName}
           type='text'
           validate={composeValidators(required, validateEntityName)}
           parse={convertToCaptilize}
@@ -92,7 +95,7 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
       {showAccountField && (
         <div className='col-12 col-md-6'>
           <Field
-            name={`${nestingKey ? `${nestingKey}.` : ''}account`}
+            name={nestingKeyAccount}
             type='text'
             validate={required}
             render={({ input, meta }) => (

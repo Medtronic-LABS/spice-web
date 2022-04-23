@@ -30,6 +30,13 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
     case ACCOUNT_TYPES.FETCH_ACCOUNT_ADMIN_REQUEST:
     case ACCOUNT_TYPES.FETCH_ACCOUNT_DETAIL_REQUEST:
     case ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_REQUEST:
+    case ACCOUNT_TYPES.CREATE_ACCOUNT_REQUEST:
+    case ACCOUNT_TYPES.UPDATE_ACCOUNT_DETAIL_REQUEST:
+    case ACCOUNT_TYPES.DELETE_ACCOUNT_ADMIN_REQUEST:
+    case ACCOUNT_TYPES.ACTIVATE_ACCOUNT_REQUEST:
+    case ACCOUNT_TYPES.DEACTIVATE_ACCOUNT_REQUEST:
+    case ACCOUNT_TYPES.CREATE_ACCOUNT_ADMIN_REQUEST:
+    case ACCOUNT_TYPES.UPDATE_ACCOUNT_ADMIN_REQUEST:
       return {
         ...state,
         loading: true
@@ -50,6 +57,8 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
       };
     case ACCOUNT_TYPES.FETCH_ACCOUNTS_FAILURE:
     case ACCOUNT_TYPES.FETCH_ACCOUNT_ADMIN_FAILURE:
+    case ACCOUNT_TYPES.CREATE_ACCOUNT_FAILURE:
+    case ACCOUNT_TYPES.UPDATE_ACCOUNT_DETAIL_FAIL:
       return {
         ...state,
         loading: false,
@@ -59,15 +68,6 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
       return {
         ...state,
         accounts: []
-      };
-    case ACCOUNT_TYPES.CREATE_ACCOUNT_REQUEST:
-    case ACCOUNT_TYPES.UPDATE_ACCOUNT_DETAIL_REQUEST:
-    case ACCOUNT_TYPES.DELETE_ACCOUNT_ADMIN_REQUEST:
-    case ACCOUNT_TYPES.ACTIVATE_ACCOUNT_REQUEST:
-    case ACCOUNT_TYPES.DEACTIVATE_ACCOUNT_REQUEST:
-      return {
-        ...state,
-        loading: true
       };
     case ACCOUNT_TYPES.CREATE_ACCOUNT_SUCCESS:
     case ACCOUNT_TYPES.CREATE_ACCOUNT_ADMIN_SUCCESS:
@@ -85,13 +85,6 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
         ...state,
         loading: false,
         error: null
-      };
-    case ACCOUNT_TYPES.CREATE_ACCOUNT_FAILURE:
-    case ACCOUNT_TYPES.UPDATE_ACCOUNT_DETAIL_FAIL:
-      return {
-        ...state,
-        loading: false,
-        error: action.error
       };
     case ACCOUNT_TYPES.FETCH_ACCOUNT_DETAIL_FAILURE:
       return {
@@ -111,12 +104,6 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
         ...state,
         loading: false,
         account: { ...state.account, users: action.payload }
-      };
-    case ACCOUNT_TYPES.CREATE_ACCOUNT_ADMIN_REQUEST:
-    case ACCOUNT_TYPES.UPDATE_ACCOUNT_ADMIN_REQUEST:
-      return {
-        ...state,
-        loading: true
       };
     case ACCOUNT_TYPES.FETCH_ACCOUNT_DASHBOARD_LIST_REQUEST:
       return {

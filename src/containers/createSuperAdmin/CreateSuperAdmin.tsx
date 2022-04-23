@@ -72,7 +72,7 @@ class CreateSuperAdmin extends React.Component<Props> {
                 <div className='col-12 mt-1dot25 d-flex'>
                   <button
                     type='button'
-                    className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
+                    className='btn secondary-btn me-0dot625 px-1dot125 ms-auto'
                     onClick={history.goBack}
                   >
                     Cancel
@@ -96,7 +96,6 @@ class CreateSuperAdmin extends React.Component<Props> {
   private onSubmit = ({ superAdmins }: { superAdmins: ISuperAdminFormValues[] }) => {
     const { roles } = this.props;
     const superAdminRole = roles.filter((role: { name: string }) => role.name === APPCONSTANTS.ROLES.SUPER_ADMIN);
-    // const reportAdminRole = roles.filter((role: { name: string }) => role.name === APPCONSTANTS.ROLES.REPORT_ADMIN);
     const data: ICreateSuperAdmin[] = superAdmins.map(
       (superAdmin) =>
         ({

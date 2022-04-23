@@ -79,7 +79,7 @@ const CreateProgram = (props: IRouteProps): React.ReactElement => {
                 </FormContainer>
               </div>
               <div className='col-12 mt-1dot25 d-flex'>
-                <button type='button' className='btn secondary-btn me-dot625 px-1dot125 ms-auto' onClick={onCancel}>
+                <button type='button' className='btn secondary-btn me-0dot625 px-1dot125 ms-auto' onClick={onCancel}>
                   Cancel
                 </button>
                 <button type='submit' className='btn primary-btn px-1dot75'>

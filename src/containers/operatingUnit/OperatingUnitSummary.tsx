@@ -242,7 +242,7 @@ const OperatingUnitSummary = () => {
   return (
     <>
       {loading && <Loader />}
-      <div className='row g-dot625'>
+      <div className='row g-0dot625'>
         <div className='col-12'>
           <DetailCard
             buttonLabel={isReadOnly ? undefined : 'Edit Operating Unit'}
@@ -253,7 +253,7 @@ const OperatingUnitSummary = () => {
             <div className='row gy-2 p-1dot25'>
               {data.map(({ label, value }) => (
                 <div key={label} className={'col-lg-4 col-sm-6'}>
-                  <div className='fs-dot875 charcoal-grey-text'>{label}</div>
+                  <div className='fs-0dot875 charcoal-grey-text'>{label}</div>
                   <div className='primary-title text-ellipsis'>{value || '--'}</div>
                 </div>
               ))}

@@ -19,7 +19,6 @@ const EmailField = forwardRef(
       index,
       parentOrgId,
       tenantId,
-      entityName,
       enableAutoPopulate,
       onFindExistingUser
     }: {

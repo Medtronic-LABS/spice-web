@@ -2,7 +2,7 @@ import axios from 'axios';
 import { ICreateSuperAdmin, IDeleteSuperAdminPayload } from '../store/superAdmin/types';
 import { constructUrl } from '../utils/constructURL';
 
-export const fetchSuperAdmins = (limit: number = 10, pageNo: number, search?: string) =>
+export const fetchSuperAdmins = (pageNo: number, search?: string, limit: number = 10) =>
   axios({
     method: 'GET',
     url: constructUrl({

@@ -89,7 +89,7 @@ class CreateOperatingUnit extends React.Component<Props, ICreateOUState> {
                 <div className='col-12 mt-1dot25 d-flex'>
                   <button
                     type='button'
-                    className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
+                    className='btn secondary-btn me-0dot625 px-1dot125 ms-auto'
                     onClick={this.navigateBack}
                   >
                     Cancel
@@ -130,7 +130,7 @@ class CreateOperatingUnit extends React.Component<Props, ICreateOUState> {
   private navigateBack = () => {
     const { role } = this.props;
     const { accountId, tenantId, regionId } = this.props.match.params;
-    let redirectTo: string = '/';
+    let redirectTo: string;
     if (regionId && tenantId) {
       redirectTo = PROTECTED_ROUTES.OUByRegion.replace(':regionId', regionId).replace(':tenantId', tenantId);
     } else if (

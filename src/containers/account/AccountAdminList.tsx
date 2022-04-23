@@ -175,7 +175,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
    * @returns
    */
   const formatPhone = (user: IAccountAdmin) => {
-    return `${user.country_code && `+ ${user.country_code}`} ${user.phone_number}`;
+    return user.country_code ? '+ ' + user.country_code + ' ' + user.phone_number : user.phone_number;
   };
 
   const editModalRender = (form: any) => {
@@ -187,7 +187,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
   return (
     <>
       {loading && <Loader />}
-      <div className={`${styles.accountContainer} row g-dot625`}>
+      <div className={`${styles.accountContainer} row g-0dot625`}>
         <div className='col-12'>
           <DetailCard
             header='Account Admin'

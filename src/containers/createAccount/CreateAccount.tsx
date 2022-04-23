@@ -91,7 +91,7 @@ class CreateAccount extends React.PureComponent<Props, ICreateAccountState> {
                 <div className='col-12 mt-1dot25 d-flex'>
                   <button
                     type='button'
-                    className='btn secondary-btn me-dot625 px-1dot125 ms-auto'
+                    className='btn secondary-btn me-0dot625 px-1dot125 ms-auto'
                     onClick={this.handleNavigation}
                   >
                     Cancel
@@ -131,7 +131,7 @@ class CreateAccount extends React.PureComponent<Props, ICreateAccountState> {
    */
   private handleNavigation = () => {
     const { countryId } = this.props;
-    let redirectTo: string = '/';
+    let redirectTo: string;
     if (countryId) {
       redirectTo = PROTECTED_ROUTES.accountDashboard;
     } else {

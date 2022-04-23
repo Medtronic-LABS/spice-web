@@ -38,7 +38,7 @@ const Questionnaire = ({ onChange, defaultValue = [], label, required = true, di
 
   const handleDelete = (inputIndex: number) => {
     keys.current = keys.current.filter((key) => key !== inputIndex);
-    const nxtValue = value.filter((a, index) => index !== inputIndex);
+    const nxtValue = value.filter((index) => index !== inputIndex);
     setValue(nxtValue);
     onChange?.(nxtValue);
   };
@@ -59,13 +59,13 @@ const Questionnaire = ({ onChange, defaultValue = [], label, required = true, di
           <br />
         </>
       )}
-      <ol className='pb-dot5'>
+      <ol className='pb-0dot5'>
         {value?.map((txt, i) => (
           <Fragment key={keys.current[i]}>
-            <li className='me-dot5'>
+            <li className='me-0dot5'>
               <div className='d-flex align-items-center'>
                 <div
-                  className={`flex-grow-1 f-flex fs-dot875 ${styles.input}`}
+                  className={`flex-grow-1 f-flex fs-0dot875 ${styles.input}`}
                   contentEditable={true}
                   suppressContentEditableWarning={true}
                   onBlur={(e) => handleChange(e, i)}
@@ -73,7 +73,7 @@ const Questionnaire = ({ onChange, defaultValue = [], label, required = true, di
                   {txt.name}
                 </div>
                 {!disabled && txt.name && (
-                  <img onClick={() => handleDelete(i)} className='me-dot5 ms-dot5 pointer' src={BinIcon} alt='' />
+                  <img onClick={() => handleDelete(i)} className='me-0dot5 ms-0dot5 pointer' src={BinIcon} alt='' />
                 )}
               </div>
               <div>
@@ -86,9 +86,9 @@ const Questionnaire = ({ onChange, defaultValue = [], label, required = true, di
           </Fragment>
         ))}
         {!disabled && (
-          <li className='d-flex  align-items-center theme-text mt-2 fw-bold fs-dot875'>
-            <div onClick={handleAdd} className='pointer d-flex align-items-center mt-dot5'>
-              <img className='me-dot25 pb-1px' src={PlusIcon} alt='' width={15} height={15} />
+          <li className='d-flex  align-items-center theme-text mt-2 fw-bold fs-0dot875'>
+            <div onClick={handleAdd} className='pointer d-flex align-items-center mt-0dot5'>
+              <img className='me-0dot25 pb-1px' src={PlusIcon} alt='' width={15} height={15} />
               Add new Question
             </div>
           </li>

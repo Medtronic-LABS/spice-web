@@ -243,7 +243,7 @@ const MedicationForm = ({
                               input.onChange(event);
                               let timerId = 0;
                               clearTimeout(timerId);
-                              timerId = setTimeout(() => detectFieldChange(event.target.value, index), 500) as any;
+                              setTimeout(() => detectFieldChange(event.target.value, index), 500) as any;
                             }}
                           />
                         )}
@@ -336,7 +336,7 @@ const MedicationForm = ({
                           >
                             <CustomTooltip title='Add'>
                               <img
-                                className={`me-dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`}
+                                className={`me-0dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`}
                                 src={PlusIcon}
                                 alt='plus-icon'
                               />
@@ -348,7 +348,7 @@ const MedicationForm = ({
                               onClick={() => onRemoveFormRow(fields, index)}
                             >
                               <CustomTooltip title='Delete'>
-                                <img className='me-dot5' src={BinIcon} alt='delete-icon' />
+                                <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
                               </CustomTooltip>
                             </div>
                           )}
@@ -362,7 +362,7 @@ const MedicationForm = ({
                             onClick={() => onResetEditChanges(fields, index)}
                           >
                             <CustomTooltip title='Reset'>
-                              <img className='me-dot5 no-pointer-events' src={CloseIcon} alt='close-icon' />
+                              <img className='me-0dot5 no-pointer-events' src={CloseIcon} alt='close-icon' />
                             </CustomTooltip>
                           </div>
 
@@ -385,7 +385,7 @@ const MedicationForm = ({
                           >
                             <CustomTooltip title='Update'>
                               <img
-                                className={`me-dot5  ${checkIfFieldValid(index) ? '' : 'no-pointer-events'}`}
+                                className={`me-0dot5  ${checkIfFieldValid(index) ? '' : 'no-pointer-events'}`}
                                 src={TickIcon}
                                 alt='tick-icon'
                               />
@@ -399,7 +399,7 @@ const MedicationForm = ({
                           onClick={() => onRemoveFormRow(fields, index)}
                         >
                           <CustomTooltip title='Delete'>
-                            <img className='me-dot5' src={BinIcon} alt='delete-icon' />
+                            <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
                           </CustomTooltip>
                         </div>
                       )}

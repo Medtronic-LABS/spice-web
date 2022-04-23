@@ -45,7 +45,7 @@ interface IMatchParams {
   accountId?: string;
 }
 
-const SiteList = (props: IMatchParams): React.ReactElement => {
+const SiteList = (): React.ReactElement => {
   const [listParams, setListReqParams] = useState({
     page: 1,
     rowsPerPage: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
@@ -97,25 +97,19 @@ const SiteList = (props: IMatchParams): React.ReactElement => {
   }, []);
 
   const handleSearch = (searchString: string) => {
-    setListReqParams((prevstate) => {
-      const newObj = {
-        ...prevstate,
-        page: 1,
-        searchTerm: searchString
-      };
-      return newObj;
-    });
+    setListReqParams((prevstate) => ({
+      ...prevstate,
+      page: 1,
+      searchTerm: searchString
+    }));
   };
 
   const handlePage = (pageNo: number, rowsPerPage: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setListReqParams((prevstate) => {
-      const newObj = {
-        ...prevstate,
-        page: pageNo,
-        rowsPerPage
-      };
-      return newObj;
-    });
+    setListReqParams((prevstate) => ({
+      ...prevstate,
+      page: pageNo,
+      rowsPerPage
+    }));
   };
 
   const requestFailure = (e: Error, errorMessage: string) =>

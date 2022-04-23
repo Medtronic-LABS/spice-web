@@ -11,12 +11,12 @@ import Checkbox from '../../components/formFields/Checkbox';
 import APPCONSTANTS from '../../constants/appConstants';
 import {
   operatingUnitDropdownSelector,
-  operatingUnitDropdownLoadingSelector
+  operatingUnitDropdownLoadingSelector,
+  getOperatingUnitDetailSelector,
+  operatingUnitLoadingSelector
 } from '../../store/operatingUnit/selectors';
-import { clearOUDropdown, fetchOperatingUnitDropdownRequest } from '../../store/operatingUnit/actions';
+import { clearOUDropdown, fetchOperatingUnitDropdownRequest, fetchOperatingUnitDetail } from '../../store/operatingUnit/actions';
 import { roleSelector } from '../../store/user/selectors';
-import { getOperatingUnitDetailSelector, operatingUnitLoadingSelector } from '../../store/operatingUnit/selectors';
-import { fetchOperatingUnitDetail } from '../../store/operatingUnit/actions';
 import { accountOptionsLoadingSelector, accountOptionsSelector, accountSelector } from '../../store/account/selectors';
 import { fetchAccountDetailReq, fetchAccountOptionsRequest } from '../../store/account/actions';
 import {

@@ -34,7 +34,7 @@ const TextInput = ({
       <input className='input' {...props} autoComplete='off' />
       {showLoader && (
         <div className={styles.iconContainer}>
-          <i className={styles.loader} />
+          <em className={styles.loader} />
         </div>
       )}
       {!removeErrorContainer && (

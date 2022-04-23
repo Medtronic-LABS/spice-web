@@ -63,11 +63,6 @@ const userReducer = (state = initialStateGetter(), action: UserActions): IUserSt
         loggingOut: true
       };
     case USERTYPES.LOGOUT_SUCCESS:
-      return {
-        ...state,
-        isLoggedIn: false,
-        loggingOut: false
-      };
     case USERTYPES.LOGOUT_FAILURE:
       return {
         ...state,
@@ -148,16 +143,6 @@ const userReducer = (state = initialStateGetter(), action: UserActions): IUserSt
         isLoggedIn: false,
         errorMessage: action.message
       };
-    case USERTYPES.RESET_STORE:
-    case USERTYPES.FETCH_DEFAULT_ROLE:
-    case USERTYPES.FETCH_DEFAULT_ROLE_FAILURE:
-    case USERTYPES.FETCH_TIMEZONE_LIST_REQUEST:
-    case USERTYPES.FETCH_TIMEZONE_LIST_FAILURE:
-    case USERTYPES.FETCH_COUNTRY_LIST_REQUEST:
-    case USERTYPES.FETCH_COUNTRY_LIST_FAILURE:
-      return {
-        ...state
-      };
     case USERTYPES.FETCH_DEFAULT_ROLE_SUCCESS:
       return {
         ...state,
@@ -175,6 +160,13 @@ const userReducer = (state = initialStateGetter(), action: UserActions): IUserSt
         ...state,
         showLoader: false
       };
+    case USERTYPES.RESET_STORE:
+    case USERTYPES.FETCH_DEFAULT_ROLE:
+    case USERTYPES.FETCH_DEFAULT_ROLE_FAILURE:
+    case USERTYPES.FETCH_TIMEZONE_LIST_REQUEST:
+    case USERTYPES.FETCH_TIMEZONE_LIST_FAILURE:
+    case USERTYPES.FETCH_COUNTRY_LIST_REQUEST:
+    case USERTYPES.FETCH_COUNTRY_LIST_FAILURE:
     default:
       return {
         ...state

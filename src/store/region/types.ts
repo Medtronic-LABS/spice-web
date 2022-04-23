@@ -252,7 +252,6 @@ export type RegionActions =
   | IFetchRegionDetailSuccess
   | IFetchRegionDetailFail
   | ISearchRegionAdminSuccess
-  | ISearchRegionAdminSuccess
   | IUpdateRegionReq
   | IUpdateRegionSuccess
   | IUpdateRegionFailure

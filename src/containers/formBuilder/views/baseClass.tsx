@@ -57,8 +57,7 @@ export default class ViewTypeBaseClass {
     isEnabled = true,
     condition,
     localDataCache,
-    dependentID,
-    totalCount
+    dependentID
   }: IBaseFields) {
     this.id = id;
     this.viewType = viewType;

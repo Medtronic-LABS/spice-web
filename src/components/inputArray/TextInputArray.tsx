@@ -25,7 +25,7 @@ const TextInputArray = ({ onChange, defaultValue = [], label, required = true, d
 
   const handleDelete = (inputIndex: number) => {
     keys.current = keys.current.filter((key) => key !== inputIndex);
-    const nxtValue = value.filter((a, index) => index !== inputIndex);
+    const nxtValue = value.filter((_, index) => index !== inputIndex);
     setValue(nxtValue);
     onChange?.(nxtValue.filter((val) => !!val.trim()));
   };
@@ -45,28 +45,28 @@ const TextInputArray = ({ onChange, defaultValue = [], label, required = true, d
           <br />
         </>
       )}
-      <ul className='pb-dot5'>
+      <ul className='pb-0dot5'>
         {value?.map((txt, i) => (
           <Fragment key={keys.current[i]}>
-            <li className='me-dot5'>
+            <li className='me-0dot5'>
               <div className='d-flex'>
                 <div
-                  className={`flex-grow-1 fs-dot875 ${styles.input}`}
+                  className={`flex-grow-1 fs-0dot875 ${styles.input}`}
                   contentEditable={true}
                   suppressContentEditableWarning={true}
                   onBlur={(e) => handleChange(e, i)}
                 >
                   {txt}
                 </div>
-                {!disabled && <img onClick={() => handleDelete(i)} className='ms-dot5 pointer' src={BinIcon} alt='' />}
+                {!disabled && <img onClick={() => handleDelete(i)} className='ms-0dot5 pointer' src={BinIcon} alt='' />}
               </div>
             </li>
           </Fragment>
         ))}
         {!disabled && (
-          <li className='d-flex  align-items-center theme-text fw-bold fs-dot875'>
-            <div onClick={handleAdd} className='pointer d-flex align-items-center mt-dot5'>
-              <img className='me-dot25 pb-1px' src={PlusIcon} alt='' width={15} height={15} />
+          <li className='d-flex  align-items-center theme-text fw-bold fs-0dot875'>
+            <div onClick={handleAdd} className='pointer d-flex align-items-center mt-0dot5'>
+              <img className='me-0dot25 pb-1px' src={PlusIcon} alt='' width={15} height={15} />
               Add new
             </div>
           </li>

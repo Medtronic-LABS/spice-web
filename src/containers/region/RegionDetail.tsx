@@ -131,7 +131,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
     return (
       <>
         {loading && <Loader />}
-        <div className='row g-dot625'>
+        <div className='row g-0dot625'>
           <div className='col-12'>
             <DetailCard
               buttonLabel={isReadOnly ? undefined : 'Edit Region'}
@@ -142,7 +142,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
               <div className='row gy-1 p-1dot25'>
                 {this.getSummaryDetails().map(({ label, value }) => (
                   <div key={label} className='col-lg-4 col-sm-6'>
-                    <div className='fs-dot875 charcoal-grey-text'>{label}</div>
+                    <div className='fs-0dot875 charcoal-grey-text'>{label}</div>
                     <div className='primary-title text-ellipsis'>{value || '--'}</div>
                   </div>
                 ))}
@@ -249,7 +249,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
                   />
                 </div>
                 <div className='d-inline-flex'>
-                  <span className='pe-dot75'>
+                  <span className='pe-0dot75'>
                     <img src={InfoIcon} alt='info-icon' />
                   </span>
                   <span className='deactivateInfo'>
@@ -460,7 +460,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
     this.setState({ isOpenDeactivateModal: true });
   };
 
-  private handleDeactivate = (values: object | undefined) => {
+  private handleDeactivate = () => {
     const { tenant_id } = this.props.detail;
     this.props.decactivateRegionReq({
       data: { tenant_id },
