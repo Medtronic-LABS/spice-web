@@ -158,7 +158,9 @@ const Region = (): React.ReactElement => {
 
   const noRegionsAvailable = !(searchText.current || parsedData.length);
   const noSearchResultAvailable = Boolean(searchText.current && !parsedData.length);
-  const loaderWrapperClass= loadingMore ? `${styles.loaderWrapper} d-flex align-items-center justify-content-center mt-2dot5` : '';
+  const loaderWrapperClass = loadingMore
+    ? `${styles.loaderWrapper} d-flex align-items-center justify-content-center mt-2dot5`
+    : '';
 
   return (
     <div className='py-1dot5'>
@@ -206,9 +208,7 @@ const Region = (): React.ReactElement => {
           </div>
         )}
         {loadingMore || loading ? (
-          <div
-            className={loaderWrapperClass}
-          >
+          <div className={loaderWrapperClass}>
             <Loader isFulllScreen={!loadingMore} className='translate-x-minus50' />
           </div>
         ) : null}

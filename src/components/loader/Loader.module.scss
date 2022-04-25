@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   &.fullScreen {
-    background: rgba(var(--black-rgb), 0.8);
+    background: $loader-background !important;
     position: fixed;
     top: 0;
     bottom: 0;

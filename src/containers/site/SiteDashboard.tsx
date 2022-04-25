@@ -100,7 +100,9 @@ const SiteDashboard = () => {
   const OUId = useSelector(formDataIdSelector);
   const ouTentantId = useSelector(tenantIdSelector);
   const createSiteRoute = PROTECTED_ROUTES.createSiteByOU.replace(':OUId', OUId).replace(':tenantId', ouTentantId);
-  const loaderWrapperClass = loadingMore ? `${styles.loaderWrapper} d-flex align-items-center justify-content-center mt-2dot5` : ''
+  const loaderWrapperClass = loadingMore
+    ? `${styles.loaderWrapper} d-flex align-items-center justify-content-center mt-2dot5`
+    : '';
   return (
     <div className='py-1dot5'>
       <div className='row'>
@@ -151,9 +153,7 @@ const SiteDashboard = () => {
           </div>
         )}
         {loadingMore || loading ? (
-          <div
-            className={loaderWrapperClass}
-          >
+          <div className={loaderWrapperClass}>
             <Loader isFulllScreen={!loadingMore} className='translate-x-minus50' />
           </div>
         ) : null}

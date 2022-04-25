@@ -129,7 +129,9 @@ const OperatingUnitDashboard = () => {
   const createOURoute = PROTECTED_ROUTES.createOUByAccount
     .replace(':accountId', accountId)
     .replace(':tenantId', accountTentantId);
-  const loaderWrapperClass = loadingMore ? `${styles.loaderWrapper} d-flex align-items-center justify-content-center mt-2dot5` : ''
+  const loaderWrapperClass = loadingMore
+    ? `${styles.loaderWrapper} d-flex align-items-center justify-content-center mt-2dot5`
+    : '';
   return (
     <div className='py-1dot5'>
       <div className='row'>
@@ -180,9 +182,7 @@ const OperatingUnitDashboard = () => {
           </div>
         )}
         {loadingMore || loading ? (
-          <div
-            className={loaderWrapperClass}
-          >
+          <div className={loaderWrapperClass}>
             <Loader isFulllScreen={!loadingMore} className='translate-x-minus50' />
           </div>
         ) : null}

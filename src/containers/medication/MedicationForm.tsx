@@ -241,9 +241,9 @@ const MedicationForm = ({
                             error={(meta.touched && meta.error) || undefined}
                             onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                               input.onChange(event);
-                              let timerId = 0;
+                              const timerId = 0;
                               clearTimeout(timerId);
-                              setTimeout(() => detectFieldChange(event.target.value, index), 500) as any;
+                              setTimeout(() => detectFieldChange(event.target.value, index), 500);
                             }}
                           />
                         )}

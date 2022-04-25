@@ -2,13 +2,12 @@
   "extends": ["tslint:recommended", "tslint-react", "tslint-config-prettier"],
   "defaultSeverity": "error",
   "linterOptions": {
-    "exclude": [
-      "config/**/*.js",
-      "node_modules/**/*.ts",
-      "node_modules/**/*.js"
-    ]
+    "exclude": ["config/**/*.js", "node_modules/**/*.ts", "node_modules/**/*.js"]
   },
   "rules": {
+    "variable-name": {
+      "options": ["ban-keywords", "check-format", "allow-leading-underscore", "allow-pascal-case"]
+    },
     "no-trailing-whitespace": true,
     "quotemark": [true, "single"],
     "eofline": true,
