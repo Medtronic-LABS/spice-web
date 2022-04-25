@@ -150,7 +150,7 @@ const LabTestResultForm = ({
             const isFieldValueChanged = internalFormState?.[index] && internalFormState[index]?.isValueChanged;
             const addNewRowEnabled = form.getState().valid && (!isFieldValueChanged || isLastChild);
             const addNewRowEnabledClass = `theme-text lh-1dot25 ${addNewRowEnabled ? 'pointer' : 'not-allowed'}`;
-            const plusIconClass = `me-dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`;
+            const plusIconClass = `me-0dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`;
             return (
               <span key={`form_${name}`}>
                 <div className='row'>
@@ -203,7 +203,7 @@ const LabTestResultForm = ({
                       {!disableOptions && (
                         <div className='d-flex flex-row'>
                           {/* plus icon to add a new field row and checks for duplicate validation */}
-                          {isLastChild ? (
+                          {isLastChild && (
                             <>
                               {!isFirstChild && (
                                 <div
@@ -211,7 +211,7 @@ const LabTestResultForm = ({
                                   onClick={() => onRemoveFormRow(fields, index)}
                                 >
                                   <CustomTooltip title='Delete'>
-                                    <img className='me-dot5' src={BinIcon} alt='delete-icon' />
+                                    <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
                                   </CustomTooltip>
                                 </div>
                               )}
@@ -234,7 +234,8 @@ const LabTestResultForm = ({
                                 </CustomTooltip>
                               </div>
                             </>
-                          ) : isFieldValueChanged ? (
+                          )}
+                          {!isLastChild && isFieldValueChanged && (
                             // shows update and reset action icons if existing field value changes
                             <div className='d-flex'>
                               {/* Reset icon: resets the existing field value changes */}
@@ -243,7 +244,7 @@ const LabTestResultForm = ({
                                 onClick={() => onResetEditChanges(fields, index)}
                               >
                                 <CustomTooltip title='Reset'>
-                                  <img className='me-dot5 no-pointer-events' src={CloseIcon} alt='close-icon' />
+                                  <img className='me-0dot5 no-pointer-events' src={CloseIcon} alt='close-icon' />
                                 </CustomTooltip>
                               </div>
 
@@ -266,21 +267,22 @@ const LabTestResultForm = ({
                               >
                                 <CustomTooltip title='Update'>
                                   <img
-                                    className={`me-dot5  ${checkIfFieldValid(index) ? '' : 'no-pointer-events'}`}
+                                    className={`me-0dot5  ${checkIfFieldValid(index) ? '' : 'no-pointer-events'}`}
                                     src={TickIcon}
                                     alt='tick-icon'
                                   />
                                 </CustomTooltip>
                               </div>
                             </div>
-                          ) : (
+                          )}{' '}
+                          {!isLastChild && !isFieldValueChanged && (
                             // Delete icon: removes the current field row
                             <div
                               className='danger-text lh-1dot25 pointer '
                               onClick={() => onRemoveFormRow(fields, index)}
                             >
                               <CustomTooltip title='Delete'>
-                                <img className='me-dot5' src={BinIcon} alt='delete-icon' />
+                                <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
                               </CustomTooltip>
                             </div>
                           )}

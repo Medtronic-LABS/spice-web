@@ -318,7 +318,7 @@ const MedicationForm = ({
                   {!disableOptions && (
                     <div className='d-flex justify-content-center flex-row flex-lg-column'>
                       {/* plus icon to add a new field row and checks for duplicate validation */}
-                      {isLastChild ? (
+                      {isLastChild && (
                         <div className={`${styles.actionIcons} ${isFirstChild ? styles.actionIconTop : ''}`}>
                           <div
                             className={`theme-text lh-1dot25 pb-lg-1 ${addNewRowEnabled ? 'pointer' : 'not-allowed'}`}
@@ -353,7 +353,8 @@ const MedicationForm = ({
                             </div>
                           )}
                         </div>
-                      ) : isFieldValueChanged ? (
+                      )}{' '}
+                      {!isLastChild && isFieldValueChanged && (
                         // shows update and reset action icons if existing field value changes
                         <div className={`${styles.updateIcons}`}>
                           {/* Reset icon: resets the existing field value changes */}
@@ -392,7 +393,8 @@ const MedicationForm = ({
                             </CustomTooltip>
                           </div>
                         </div>
-                      ) : (
+                      )}{' '}
+                      {!isLastChild && !isFieldValueChanged && (
                         // Delete icon: removes the current field row
                         <div
                           className={`danger-text lh-1dot25 pointer pb-lg-1 ${styles.actionIcons} ${styles.actionIconTop}`}

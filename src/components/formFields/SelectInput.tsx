@@ -42,6 +42,15 @@ interface ISelectBoxProps {
   appendPlus?: boolean;
 }
 
+export const handleChange = (input: any, onChange: (e: any) => void, value: any) => {
+  if (input) {
+    input.onChange(value);
+  }
+  if (onChange) {
+    onChange(value);
+  }
+};
+
 /**
  * Standard select input component for forms
  * wrapped around react-select
@@ -87,15 +96,6 @@ const SelectInput = ({
     }
   };
 
-  const handleChange = (value: any) => {
-    if (input) {
-      input.onChange(value);
-    }
-    if (onChange) {
-      onChange(value);
-    }
-  };
-
   return (
     <div className={`d-flex flex-column ${styles.selectInputContainer}`}>
       <label className='mb-0dot5 fs-0dot875 lh-1dot25'>
@@ -110,7 +110,7 @@ const SelectInput = ({
         classNamePrefix='select-field'
         onFocus={onFocus}
         onBlur={onBlur}
-        onChange={handleChange}
+        onChange={(value) => handleChange(input, onChange as (e: any) => void, value)}
         placeholder={placeholder || ''}
         openMenuOnFocus={true}
         isLoading={loadingOptions}
@@ -156,15 +156,6 @@ export const AsyncSelectInput = ({
     }, 500);
   };
 
-  const handleAsynChange = (value: any) => {
-    if (input) {
-      input.onChange(value);
-    }
-    if (onChange) {
-      onChange(value);
-    }
-  };
-
   return (
     <div className={`d-flex flex-column ${styles.selectInputContainer}`}>
       <label className='mb-0dot5 fs-0dot875 lh-1dot25 d-inline-flex'>
@@ -182,7 +173,7 @@ export const AsyncSelectInput = ({
         placeholder={placeholder || ''}
         label={label}
         isClearable={true}
-        onChange={handleAsynChange}
+        onChange={(value) => handleChange(input, onChange as (e: any) => void, value)}
         required={required}
         cacheOptions={false}
         loadOptions={loadOptions}

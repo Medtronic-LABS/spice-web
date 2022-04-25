@@ -333,7 +333,7 @@ const SiteSummary = (): React.ReactElement => {
    * @returns
    */
   const formatPhone = (user: ISiteUser) => {
-    return `${user.country_code && `+ ${user.country_code}`} ${user.phone_number}`;
+    return `${user.country_code && '+ ' + user.country_code} ${user.phone_number}`;
   };
 
   const formatName = (user: ISiteUser) => {

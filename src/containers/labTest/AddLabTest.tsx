@@ -201,7 +201,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
     });
     // Rmeaining delted results also pushed into the update payload with is_deleted=true
     Object.values(resultToIdMap).forEach((result: ILabResult) => {
-      (labTest.lab_results).push({
+      labTest.lab_results.push({
         ...result,
         is_deleted: true,
         display_order: Number(result.display_order) ? Number(result.display_order) : 0
@@ -267,9 +267,10 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
   };
 
   const onSubmit = (labTest: ILabTestFormValues) => {
-    const { internalFormState, previousFieldValue } = addLabtestForm;
+    const { internalFormState } = addLabtestForm;
     const lastChildIndex = labTest.lab_results.length - 1;
     // contains the form state of all field rows except the last child
+    // tslint:disable-next-line: variable-name
     const oldInternalFormState = internalFormState.filter((_value, index) => index !== lastChildIndex);
     // checks if any existing field value changed and not saved
     const isChangesNotConfirmed = oldInternalFormState.some((value) => value?.isValueChanged);
@@ -277,7 +278,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
       toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.UNSAVED_CHANGES_MESSAGE);
       return;
     }
-    const duplicateValidation = () => (checkDuplicateValidation({
+    checkDuplicateValidation({
       fields: { value: labTest.lab_results },
       index: lastChildIndex,
       isFirstChild: labTest.lab_results.length === 1,
@@ -288,15 +289,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
         // no duplicate data found so save to database
         labTestId ? onEdit(labTest) : onAdd(labTest);
       }
-    }));
-    if (!internalFormState?.[lastChildIndex]?.isValid) {
-      duplicateValidation();
-    } else if (
-      (labTestId && previousFieldValue.is_active !== labTest.is_active) ||
-      internalFormState?.[lastChildIndex]?.isValid
-    ) {
-      duplicateValidation();
-    }
+    });
   };
 
   return (

@@ -41,13 +41,14 @@ const TagInput = ({ defaultValue = [], onChange, label, disabled }: ITagInput) =
 
   const handleRemoveItem = (index: number) => {
     setItems((prevItems: string[]) => {
+      // tslint:disable-next-line: variable-name
       const updatedItems = prevItems.filter((_item: string, i: number) => i !== index);
       onChange?.(updatedItems);
       return updatedItems;
     });
   };
 
-  const taginputClass = `${styles.items} ${disabled ? `no-pointer-events ${styles.disabledItems}` : ''}`;
+  const taginputClass = `${styles.items} ${disabled ? 'no-pointer-events ' + styles.disabledItems : ''}`;
   return (
     <div className={styles.tagInput}>
       {label && (

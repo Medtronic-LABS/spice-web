@@ -46,7 +46,7 @@ const Deactivation = ({ formName }: IDeactivationProps) => {
         />
       </div>
       <div className='d-inline-flex'>
-        <span className='pe-dot75'>
+        <span className='pe-0dot75'>
           <img src={InfoIcon} alt='info-icon' />
         </span>
         <span className='deactivateInfo'>

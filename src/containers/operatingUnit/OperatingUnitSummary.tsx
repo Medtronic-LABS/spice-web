@@ -217,7 +217,7 @@ const OperatingUnitSummary = () => {
 
   const formatName = (user: IOperatingUnitAdmin) => `${user.first_name} ${user.last_name}`;
   const formatPhone = (user: IOperatingUnitAdmin) => {
-    return `${user?.country_code ? `+${user.country_code}` : ''} ${user.phone_number}`;
+    return `${user.country_code && '+ ' + user.country_code} ${user.phone_number}`;
   };
 
   const columnsDef = [

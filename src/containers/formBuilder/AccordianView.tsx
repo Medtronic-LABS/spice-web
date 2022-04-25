@@ -75,7 +75,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
   );
 
   const unAddedFields = useMemo(
-    () => allowedFields.sort((a, b) => (a.label > b.label ? 1 : -1)).filter(({ key }) => !formMeta[key]),
+    () => [...allowedFields].sort((a, b) => (a.label > b.label ? 1 : -1)).filter(({ key }) => !formMeta[key]),
     [allowedFields, formMeta]
   );
 
@@ -195,7 +195,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                               Add New Field
                             </button>
                             <ul className='dropdown-menu' aria-labelledby='newfieldoptions' id='dropdownMenu'>
-                              {creatableViews
+                              {[...creatableViews]
                                 .sort((a, b) => (a.label > b.label ? 1 : -1))
                                 .map((view, index) => {
                                   return (
@@ -239,12 +239,11 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                                   if (type instanceof Function) {
                                     type = type(view);
                                   }
-                                  const typeClass = `${type === 'boolean' ? 'pt-222 col-4' : `${type === 'string[]' ? 'col-8' : 'col-4'}`}`;
+                                  const typeClass = `${type === 'boolean' ? 'pt-222 col-4' : ''} ${
+                                    type !== 'boolean' && type === 'string[]' ? 'col-8' : 'col-4'
+                                  }`;
                                   return (
-                                    <div
-                                      className={typeClass}
-                                      key={field}
-                                    >
+                                    <div className={typeClass} key={field}>
                                       {renderField(
                                         field,
                                         view,
@@ -259,7 +258,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                             {((view as IFieldViews).isNotDefault as boolean) && (
                               <div className={`col-12 d-flex justify-content-end mt-1 danger-text lh-1dot25`}>
                                 <div onClick={() => handleDelete(view)} className='pointer'>
-                                  <img className='me-dot5' title='Delete' src={BinIcon} alt='' />
+                                  <img className='me-0dot5' title='Delete' src={BinIcon} alt='' />
                                   Delete
                                 </div>
                               </div>
@@ -276,7 +275,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
           })}
       </div>
       <div className='col-12 mt-1dot25 d-flex'>
-        <button type='button' className='btn secondary-btn me-dot625 px-1dot125 ms-auto' onClick={onCancel}>
+        <button type='button' className='btn secondary-btn me-0dot625 px-1dot125 ms-auto' onClick={onCancel}>
           Cancel
         </button>
         <button className='btn primary-btn px-1dot75' onClick={() => onSubmit(presentableJson)}>

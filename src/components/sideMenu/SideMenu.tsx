@@ -25,7 +25,7 @@ const regionRoutes = [
     route: PROTECTED_ROUTES.regionSummary,
     collapsible: false
   },
-  // todo: need to work on this functionality later
+  // need to work on this functionality later
   // {
   //   label: 'Manage Workflow',
   //   route: PROTECTED_ROUTES.workflowByRegion,
@@ -76,7 +76,7 @@ const regionRoutes = [
     collapsible: true,
     disabled: false
   },
-  // TODO: Need to enable while group module release
+  // Need to enable while group module release
   // {
   //   label: 'Group',
   //   route: PROTECTED_ROUTES.groupByRegion,
