@@ -24,6 +24,7 @@ export class Spinner extends ViewTypeBaseClass {
       optionsList: [],
       customizableFields: {
         hint: true,
+        visibility: false,
         isEnabled: true,
         isMandatory: true,
         defaultValue: true,
@@ -58,7 +59,6 @@ export class Spinner extends ViewTypeBaseClass {
       isEnabled: true,
       isMandatory: true,
       defaultValue: true,
-      visibility: false,
       title: true,
       ...initObj.customizableFields
     };

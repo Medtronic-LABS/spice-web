@@ -20,7 +20,6 @@ export default class RadioGroup extends ViewTypeBaseClass {
       family: 'glucose_log',
       title: '',
       orientation: 0,
-      visibility: '',
       optionsList: [],
       customizableFields: {
         orientation: true,
@@ -59,7 +58,6 @@ export default class RadioGroup extends ViewTypeBaseClass {
       defaultValue: true,
       optionsList: true,
       orientation: true,
-      visibility: false,
       ...initObj.customizableFields
     };
   }

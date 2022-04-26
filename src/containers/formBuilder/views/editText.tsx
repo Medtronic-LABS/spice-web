@@ -3,6 +3,7 @@ import ViewTypeBaseClass, { IBaseFields } from './baseClass';
 interface IEditTextFields extends IBaseFields {
   hint?: string;
   maxLength?: number;
+  minLength?: number;
   contentLength?: number;
   errorMessage?: string;
   inputType?: number;
@@ -32,6 +33,7 @@ export default class EditText extends ViewTypeBaseClass {
         isMandatory: true,
         isNeedAction: false,
         maxLength: true,
+        minLength: true,
         contentLength: true,
         defaultValue: false,
         hint: true,
@@ -46,6 +48,7 @@ export default class EditText extends ViewTypeBaseClass {
 
   public hint?: string;
   public maxLength?: number | null;
+  public minLength?: number | null;
   public contentLength?: number | null;
   public visibility?: string;
   public errorMessage?: string;
@@ -64,14 +67,15 @@ export default class EditText extends ViewTypeBaseClass {
   ) {
     super({ ...initObj, viewType: 'EditText' });
     this.hint = initObj.hint;
-    this.maxLength = initObj.maxLength ? Number(initObj.maxLength) : null;
+    this.maxLength = initObj.maxLength;
+    this.minLength = initObj.minLength;
     this.errorMessage = initObj.errorMessage;
     this.inputType = initObj.inputType;
     this.defaultValue = initObj.defaultValue;
     this.minValue = initObj.minValue;
     this.maxValue = initObj.maxValue;
     this.visibility = initObj.visibility;
-    this.contentLength = initObj.contentLength ? Number(initObj.contentLength) : null;
+    this.contentLength = initObj.contentLength;
     this.isNeedAction = initObj.isNeedAction;
     this.customizableFields = {
       title: true,
@@ -80,10 +84,10 @@ export default class EditText extends ViewTypeBaseClass {
       isMandatory: true,
       isNeedAction: false,
       maxLength: true,
+      minLength: true,
       minValue: true,
       maxValue: true,
       contentLength: true,
-      visibility: false,
       defaultValue: false,
       inputType: false,
       ...initObj.customizableFields
