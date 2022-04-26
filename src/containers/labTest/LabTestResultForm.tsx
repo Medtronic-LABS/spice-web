@@ -134,9 +134,11 @@ const LabTestResultForm = ({
   );
   return (
     <>
-      <div style={{ display: 'flex', flexDirection: 'row', minWidth: '100%' }} className='mb-1'>
+      <div style={{ display: 'flex', flexDirection: 'row', minWidth: '100%' }}>
         <div className='col-4'>
-          <label>Result Name*</label>
+          <label>
+            Result Name<span className='input-asterisk'>*</span>
+          </label>
         </div>
         <div className='col-2' style={{ paddingLeft: 'calc(var(--bs-gutter-x) * .5)' }}>
           <label>Order</label>

@@ -257,9 +257,9 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                             </div>
                             {((view as IFieldViews).isNotDefault as boolean) && (
                               <div className={`col-12 d-flex justify-content-end mt-1 danger-text lh-1dot25`}>
-                                <div onClick={() => handleDelete(view)} className='pointer'>
+                                <div onClick={() => handleDelete(view)} className='pointer d-flex align-items-center'>
                                   <img className='me-0dot5' title='Delete' src={BinIcon} alt='' />
-                                  Delete
+                                  <span className={`${styles.customizationFont}`}>Delete</span>
                                 </div>
                               </div>
                             )}
