@@ -63,8 +63,8 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   action: { order: 1.6, type: 'string', label: 'Action' },
   minValue: { order: 2.1, type: 'number', label: 'Min Value' },
   maxValue: { order: 2.2, type: 'number', label: 'Max Value' },
-  maxLength: { order: 2.3, type: 'number', label: 'Max Length' },
-  minLength: { order: 2.4, type: 'number', label: 'Min Length' },
+  minLength: { order: 2.3, type: 'number', label: 'Min Length' },
+  maxLength: { order: 2.4, type: 'number', label: 'Max Length' },
   contentLength: { order: 2.5, type: 'number', label: 'Field   Length' },
   pulseMaxValue: { order: 2.6, type: 'number', label: 'Max Pulse Value' },
   pulseMinValue: { order: 2.7, type: 'number', label: 'Min Pulse Length' },
@@ -214,7 +214,7 @@ export const renderField = (
         defaultValue={(fieldMeta[field]?.options || []).find(({ key }) => obj[field] === key) as ISelectFormOptions}
         disabled={!obj.customizableFields?.[field]}
         onChange={(value: { label: string; key: string }) => {
-          obj[field] = value?.key || value?.label || value;
+          obj[field] = value?.label || value;
           onChange?.(field, obj[field]);
         }}
         options={unAddedFields as ISelectFormOptions[]}
@@ -251,6 +251,7 @@ export const renderField = (
     }
     return '';
   };
+
   switch (type) {
     case 'json':
       return (

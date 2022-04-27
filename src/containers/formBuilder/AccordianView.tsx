@@ -229,11 +229,23 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                                 .sort(
                                   (fieldA, fieldB) => (fieldMeta[fieldA]?.order || 0) - (fieldMeta[fieldB]?.order || 0)
                                 )
-                                .filter(
-                                  (fieldName) =>
-                                    view[fieldName as keyof typeof view] ||
-                                    view.customizableFields[fieldName as keyof typeof view.customizableFields]
-                                )
+                                .filter((fieldName) => {
+                                  if (
+                                    (view as any).inputType === -1 &&
+                                    ((view as IFieldViews).isNotDefault as boolean)
+                                  ) {
+                                    return (
+                                      view[fieldName as keyof typeof view] !== undefined &&
+                                      view.customizableFields[fieldName as keyof typeof view.customizableFields] !==
+                                        false
+                                    );
+                                  } else {
+                                    return (
+                                      view[fieldName as keyof typeof view] ||
+                                      view.customizableFields[fieldName as keyof typeof view.customizableFields]
+                                    );
+                                  }
+                                })
                                 .map((field) => {
                                   let type = fieldMeta[field]?.type;
                                   if (type instanceof Function) {
