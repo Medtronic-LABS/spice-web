@@ -40,6 +40,7 @@ interface ISelectBoxProps {
   input: any;
   loadInputOptions?: (value: string) => Promise<any>;
   appendPlus?: boolean;
+  isModel?: boolean;
 }
 
 export const handleChange = (input: any, onChange: (e: any) => void, value: any) => {
@@ -74,6 +75,7 @@ const SelectInput = ({
   input,
   disabled = false,
   appendPlus = false,
+  isModel = false,
   ...rest
 }: ISelectBoxProps): React.ReactElement => {
   const getOptionLabel = (option: any) => {
@@ -95,7 +97,7 @@ const SelectInput = ({
       return option.value;
     }
   };
-
+  
   return (
     <div className={`d-flex flex-column ${styles.selectInputContainer}`}>
       <label className='mb-0dot5 fs-0dot875 lh-1dot25'>
@@ -106,6 +108,14 @@ const SelectInput = ({
         {...rest}
         {...input}
         options={options}
+        styles={
+          isModel
+            ? {
+                menuPortal: (base) => ({ ...base, zIndex: 9999 })
+              }
+            : {}
+        }
+        menuPortalTarget={isModel ? document.body :false}
         className={`select-field ${error ? 'danger' : ''}`}
         classNamePrefix='select-field'
         onFocus={onFocus}
@@ -138,6 +148,7 @@ export const AsyncSelectInput = ({
   input,
   disabled = false,
   loadInputOptions,
+  isModel = false,
   ...rest
 }: ISelectBoxProps) => {
   let timeoutId: ReturnType<typeof setTimeout>;
@@ -168,6 +179,13 @@ export const AsyncSelectInput = ({
       <Async
         {...input}
         {...rest}
+        styles={
+          isModel
+            ? {
+                menuPortal: (base) => ({ ...base, zIndex: 9999 })
+              }
+            : {}
+        }
         className={`select-field ${error ? 'danger' : ''}`}
         classNamePrefix='select-field'
         placeholder={placeholder || ''}
@@ -175,6 +193,7 @@ export const AsyncSelectInput = ({
         isClearable={true}
         onChange={(value) => handleChange(input, onChange as (e: any) => void, value)}
         required={required}
+        menuPortalTarget={isModel ? document.body :false}
         cacheOptions={false}
         loadOptions={loadOptions}
         defaultOptions={[]}

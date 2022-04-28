@@ -210,7 +210,7 @@ const MedicationForm = ({
 
   return (
     <>
-      {isLoading && <Loader />}
+      {isLoading && !initialEditValue && <Loader />}
       <FieldArray name={formName} initialValue={initialEditValue ? initialEditData : initialValue}>
         {({ fields }) =>
           fields.map((name, index) => {
@@ -269,6 +269,7 @@ const MedicationForm = ({
                               detectFieldChange(value, index);
                               loadBrands(value, fields, index);
                             }}
+                            isModel={initialEditValue ? true : false}
                           />
                         )}
                       />
@@ -290,6 +291,7 @@ const MedicationForm = ({
                             loadingOptions={isBrandsLoading && internalFormState?.[index]?.isValueChanged}
                             error={(props.meta.touched && props.meta.error) || undefined}
                             onChange={(value) => detectFieldChange(value, index)}
+                            isModel={initialEditValue ? true : false}
                           />
                         )}
                       />
@@ -310,6 +312,7 @@ const MedicationForm = ({
                             loadingOptions={isDosageFormsLoading}
                             error={(props.meta.touched && props.meta.error) || undefined}
                             onChange={(value) => detectFieldChange(value, index)}
+                            isModel={initialEditValue ? true : false}
                           />
                         )}
                       />

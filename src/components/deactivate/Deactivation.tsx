@@ -27,6 +27,7 @@ const Deactivation = ({ formName }: IDeactivationProps) => {
               errorLabel='reason'
               options={APPCONSTANTS.DEACTIVATE_REASON}
               error={(meta.touched && meta.error) || undefined}
+              isModel={true}
             />
           )}
         />

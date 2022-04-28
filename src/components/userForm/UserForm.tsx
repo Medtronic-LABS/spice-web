@@ -235,6 +235,7 @@ const UserForm = ({
                             options={countryList}
                             loadingOptions={isCountryListLoading}
                             error={(meta.touched && meta.error) || undefined}
+                            isModel={true}
                           />
                         )}
                       />
@@ -271,6 +272,7 @@ const UserForm = ({
                           options={timezoneList}
                           loadingOptions={isTmezoneListLoading}
                           error={(meta.touched && meta.error) || undefined}
+                          isModel={true}
                         />
                       )}
                     />

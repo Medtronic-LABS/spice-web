@@ -138,6 +138,7 @@ const EditSuperAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => 
               valueKey='_id'
               labelKey='description'
               error={(meta.touched && meta.error) || undefined}
+              isModel={true}
             />
           )}
         />

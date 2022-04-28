@@ -416,6 +416,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
               loadingOptions={stateListLoading}
               onChange={loadSubCounty}
               error={(props.meta.touched && props.meta.error) || undefined}
+              isModel={isEdit? true : false}
             />
           )}
         />
@@ -435,6 +436,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
               options={districtList}
               loadingOptions={districtListLoading}
               error={(meta.touched && meta.error) || undefined}
+              isModel={isEdit? true : false}
             />
           )}
         />
@@ -506,6 +508,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
               errorLabel='site level'
               options={APPCONSTANTS.SITE_LEVEL}
               error={(meta.touched && meta.error) || undefined}
+              isModel={isEdit? true : false}
             />
           )}
         />
