@@ -109,6 +109,7 @@ const MedicationList = (): React.ReactElement => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.MEDICATION_UPDATE_SUCCESS);
           fetchList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
           handleEditCancelClick();
+          setPage(APPCONSTANTS.INITIAL_PAGE);
         },
         failureCb: (e) =>
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.MEDICATION_UPDATE_FAIL))

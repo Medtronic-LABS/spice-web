@@ -97,7 +97,6 @@ const SelectInput = ({
       return option.value;
     }
   };
-  
   return (
     <div className={`d-flex flex-column ${styles.selectInputContainer}`}>
       <label className='mb-0dot5 fs-0dot875 lh-1dot25'>
@@ -115,7 +114,7 @@ const SelectInput = ({
               }
             : {}
         }
-        menuPortalTarget={isModel ? document.body :false}
+        menuPortalTarget={isModel ? document.body : false}
         className={`select-field ${error ? 'danger' : ''}`}
         classNamePrefix='select-field'
         onFocus={onFocus}
@@ -193,7 +192,7 @@ export const AsyncSelectInput = ({
         isClearable={true}
         onChange={(value) => handleChange(input, onChange as (e: any) => void, value)}
         required={required}
-        menuPortalTarget={isModel ? document.body :false}
+        menuPortalTarget={isModel ? document.body : false}
         cacheOptions={false}
         loadOptions={loadOptions}
         defaultOptions={[]}
