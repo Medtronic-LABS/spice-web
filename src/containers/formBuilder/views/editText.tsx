@@ -29,6 +29,7 @@ export default class EditText extends ViewTypeBaseClass {
       fieldName: '',
       errorMessage: '',
       family: '',
+      inputType: -1,
       customizableFields: {
         visibility: false,
         isMandatory: true,
