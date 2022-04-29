@@ -17,6 +17,7 @@ export default class Instruction extends ViewTypeBaseClass {
       id: new Date().getTime().toString(),
       isSummary: false,
       title: '',
+      fieldName: '',
       family: '',
       customizableFields: {
         isMandatory: true,
@@ -40,6 +41,7 @@ export default class Instruction extends ViewTypeBaseClass {
     this.isNew = false;
     this.customizableFields = {
       title: true,
+      fieldName: this.isNew as boolean,
       isMandatory: true,
       instructions: true,
       ...initObj.customizableFields
@@ -53,6 +55,8 @@ export default class Instruction extends ViewTypeBaseClass {
     if (result.inputType === 0) {
       delete result.inputType;
     }
+    result.fieldName = (result.fieldName as any)?.label ? (result.fieldName as any).label : result.fieldName;
+    delete result.isNew;
     return result as IInstructionFields;
   };
 }

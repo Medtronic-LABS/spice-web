@@ -60,6 +60,7 @@ export default class TextLabel {
     const result: Partial<TextLabel> = { ...this };
     delete result.customizableFields;
     delete result.getJSON;
+    delete result.isNew;
     return result as ITextLabelFields;
   };
 }

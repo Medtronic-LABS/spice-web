@@ -22,6 +22,7 @@ export interface IBaseFields {
   id: string;
   viewType: string;
   title: string;
+  fieldName: string;
   family?: string;
   isSummary?: boolean;
   isEnabled?: boolean;
@@ -39,6 +40,7 @@ export default class ViewTypeBaseClass {
   public id: string;
   public viewType: string;
   public title: string;
+  public fieldName: string;
   public family?: string;
   public isSummary?: boolean;
   public isMandatory: boolean;
@@ -50,6 +52,7 @@ export default class ViewTypeBaseClass {
   constructor({
     id,
     viewType,
+    fieldName,
     title,
     family,
     isSummary = false,
@@ -62,6 +65,7 @@ export default class ViewTypeBaseClass {
     this.id = id;
     this.viewType = viewType;
     this.title = title;
+    this.fieldName = fieldName;
     this.family = family;
     this.isSummary = isSummary;
     this.isMandatory = isMandatory;

@@ -7,6 +7,7 @@ interface IRadioGroupFields extends IBaseFields {
   optionsList: Array<{ name: string; id: string }>;
   isNew?: boolean;
   isNotDefault?: boolean;
+  errorMessage?: string;
 }
 
 type ICustomizableFields = {
@@ -19,16 +20,19 @@ export default class RadioGroup extends ViewTypeBaseClass {
       id: new Date().getTime().toString(),
       family: 'glucose_log',
       title: '',
+      fieldName: '',
       orientation: 0,
       optionsList: [],
       customizableFields: {
         orientation: true,
         visibility: false,
         title: true,
+        fieldName: true,
         isEnabled: true,
         isMandatory: true,
         defaultValue: true,
-        optionsList: true
+        optionsList: true,
+        errorMessage: true
       },
       isNew: false,
       isNotDefault: false
@@ -53,6 +57,7 @@ export default class RadioGroup extends ViewTypeBaseClass {
     this.visibility = initObj.visibility;
     this.isNotDefault = initObj.isNotDefault;
     this.customizableFields = {
+      fieldName: this.isNew as boolean,
       title: true,
       isMandatory: true,
       defaultValue: true,
@@ -66,6 +71,8 @@ export default class RadioGroup extends ViewTypeBaseClass {
     const result: Partial<RadioGroup> = { ...this };
     delete result.customizableFields;
     delete result.getJSON;
+    result.fieldName = (result.fieldName as any)?.label ? (result.fieldName as any).label : result.fieldName;
+    delete result.isNew;
     return result;
   };
 }

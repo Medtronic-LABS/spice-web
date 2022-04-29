@@ -11,7 +11,7 @@ import { Spinner } from './views/spinner';
 import Instruction from './views/instruction';
 import APPCONSTANTS from '../../constants/appConstants';
 
-const views = {
+export const views = {
   BP,
   Button,
   CardView,

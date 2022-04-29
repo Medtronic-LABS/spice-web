@@ -36,7 +36,7 @@ interface IFieldMeta {
   order: number;
 }
 
-const InputTypes = {
+export const InputTypes = {
   PHONE_NUMBER: 3,
   NUMBER: 2,
   DECIMAL: 8192,
@@ -58,7 +58,8 @@ export const orientationOptions: ISelectFormOptions[] = [
 
 export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   family: { order: 1.0, type: 'family', label: 'Family' },
-  title: { order: 1.2, type: 'title', label: 'Title' },
+  fieldName: { order: 1.2, type: 'fieldName', label: 'Field name' },
+  title: { order: 1.3, type: 'string', label: 'Display name' },
   isSummary: { order: 0, type: 'boolean', label: 'Shown In Summary' },
   action: { order: 1.6, type: 'string', label: 'Action' },
   minValue: { order: 2.1, type: 'number', label: 'Min Value' },
@@ -66,12 +67,12 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   minLength: { order: 2.3, type: 'number', label: 'Min Length' },
   maxLength: { order: 2.4, type: 'number', label: 'Max Length' },
   contentLength: { order: 2.5, type: 'number', label: 'Field   Length' },
-  pulseMinValue: { order: 2.6, type: 'number', label: 'Min Pulse Length' },
-  pulseMaxValue: { order: 2.7, type: 'number', label: 'Max Pulse Value' },
+  pulseMinValue: { order: 2.7, type: 'number', label: 'Min Pulse Value' },
+  pulseMaxValue: { order: 2.6, type: 'number', label: 'Max Pulse Value' },
   inputType: {
     order: 1.3,
     type: 'inputType',
-    label: 'Input type',
+    label: 'Input Type',
     options: [
       { key: 3, label: 'Phone number' },
       { key: 2, label: 'Number' },
@@ -110,7 +111,7 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   hint: { order: 10, type: 'string', label: 'Placeholder' },
   errorMessage: { order: 11, type: 'string', label: 'Error Message' },
   visibility: { order: 10.0, type: 'string', label: 'Visibility' },
-  isMandatory: { order: 12, type: 'boolean', label: 'Is Mandatory' },
+  isMandatory: { order: 12.0, type: 'boolean', label: 'Is Mandatory' },
   isEnabled: { order: 13, type: 'boolean', label: 'Is Enabled' },
   disableFutureDate: { order: 13.1, type: 'boolean', label: 'Disable Future Dates' },
   isNeedAction: { order: 13.2, type: 'boolean', label: 'Action Needed' }
@@ -211,11 +212,15 @@ export const renderField = (
     return (
       <SelectWrapper
         label={showLabel ? fieldMeta[field]?.label : undefined}
-        defaultValue={(fieldMeta[field]?.options || []).find(({ key }) => obj[field] === key) as ISelectFormOptions}
+        defaultValue={
+          obj.isNew && typeof obj.fieldName === 'object'
+            ? obj.fieldName
+            : ((fieldMeta[field]?.options || []).find(({ key }) => obj[field] === key) as ISelectFormOptions)
+        }
         disabled={!obj.customizableFields?.[field]}
         onChange={(value: { label: string; key: string }) => {
           obj[field] = value?.label || value;
-          onChange?.(field, obj[field]);
+          onChange?.(obj.id, value);
         }}
         options={unAddedFields as ISelectFormOptions[]}
       />
@@ -443,6 +448,25 @@ export const renderField = (
         />
       );
     }
+    case 'fieldName':
+      if (!obj.isNew) {
+        return (
+          <TextInput
+            label={fieldMeta[field]?.label || (field as string)}
+            disabled={!obj.customizableFields?.[field]}
+            isShowLabel={showLabel}
+            required={false}
+            defaultValue={obj[field]}
+            readOnly={!obj.customizableFields?.[field]}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+              obj[field as keyof typeof obj] = e.target.value as any;
+              onChange?.(field, obj[field]);
+            }}
+          />
+        );
+      } else {
+        return selectOptionWrapper();
+      }
     case 'title':
       if (!obj.isNew) {
         return (
@@ -463,7 +487,7 @@ export const renderField = (
         return selectOptionWrapper();
       }
     default:
-      if (fieldMeta[field]?.label === 'Title' && obj.isNew) {
+      if (fieldMeta[field]?.label === 'Field name' && obj.isNew) {
         return selectOptionWrapper();
       }
       return (

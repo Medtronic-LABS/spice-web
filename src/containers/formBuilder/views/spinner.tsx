@@ -7,6 +7,7 @@ interface ISpinnerFields extends IBaseFields {
   isNew?: boolean;
   isNotDefault?: boolean;
   optionsList?: Array<{ name: string; id: string }>;
+  errorMessage?: string;
 }
 
 type ICustomizableFields = {
@@ -19,6 +20,7 @@ export class Spinner extends ViewTypeBaseClass {
       id: new Date().getTime().toString(),
       hint: '',
       title: '',
+      fieldName: '',
       family: '',
       visibility: '',
       optionsList: [],
@@ -29,7 +31,9 @@ export class Spinner extends ViewTypeBaseClass {
         isMandatory: true,
         defaultValue: true,
         title: true,
-        optionsList: true
+        fieldName: true,
+        optionsList: true,
+        errorMessage: true
       },
       isNew: false,
       isNotDefault: false
@@ -56,10 +60,11 @@ export class Spinner extends ViewTypeBaseClass {
     this.visibility = initObj.visibility;
     this.customizableFields = {
       optionsList: true,
+      title: true,
       isEnabled: true,
       isMandatory: true,
       defaultValue: true,
-      title: true,
+      fieldName: this.isNew as boolean,
       ...initObj.customizableFields
     };
     this.isNew = false;
@@ -70,6 +75,8 @@ export class Spinner extends ViewTypeBaseClass {
     const result: Partial<Spinner> = { ...this };
     delete result.customizableFields;
     delete result.getJSON;
+    result.fieldName = (result.fieldName as any)?.label ? (result.fieldName as any).label : result.fieldName;
+    delete result.isNew;
     return result as ISpinnerFields;
   };
 }

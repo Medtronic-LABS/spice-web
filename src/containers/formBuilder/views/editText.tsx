@@ -26,9 +26,9 @@ export default class EditText extends ViewTypeBaseClass {
       id: new Date().getTime().toString(),
       hint: '',
       title: '',
+      fieldName: '',
       errorMessage: '',
       family: '',
-      inputType: -1,
       customizableFields: {
         visibility: false,
         isMandatory: true,
@@ -43,7 +43,8 @@ export default class EditText extends ViewTypeBaseClass {
         maxValue: true,
         isEnabled: true,
         inputType: true,
-        title: true
+        title: true,
+        fieldName: true
       }
     });
 
@@ -68,8 +69,8 @@ export default class EditText extends ViewTypeBaseClass {
   ) {
     super({ ...initObj, viewType: 'EditText' });
     this.hint = initObj.hint;
-    this.maxLength = initObj.maxLength || null;
-    this.minLength = initObj.minLength || null;
+    this.maxLength = initObj.maxLength;
+    this.minLength = initObj.minLength;
     this.errorMessage = initObj.errorMessage;
     this.inputType = initObj.inputType;
     this.defaultValue = initObj.defaultValue;
@@ -80,6 +81,7 @@ export default class EditText extends ViewTypeBaseClass {
     this.isNeedAction = initObj.isNeedAction;
     this.customizableFields = {
       title: true,
+      fieldName: this.isNew as boolean,
       hint: true,
       errorMessage: true,
       isMandatory: true,
@@ -104,6 +106,8 @@ export default class EditText extends ViewTypeBaseClass {
     if (result.inputType === 0) {
       delete result.inputType;
     }
+    delete result.isNew;
+    result.fieldName = (result.fieldName as any)?.label ? (result.fieldName as any).label : result.fieldName;
     return result as IEditTextFields;
   };
 }

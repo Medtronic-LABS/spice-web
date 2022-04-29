@@ -19,6 +19,7 @@ export default class BP extends ViewTypeBaseClass {
     new BP({
       id: new Date().getTime().toString(),
       title: '',
+      fieldName: '',
       family: 'bp_log',
       isMandatory: true,
       totalCount: 2,
@@ -26,6 +27,7 @@ export default class BP extends ViewTypeBaseClass {
       isNotDefault: false,
       customizableFields: {
         title: true,
+        fieldName: true,
         isMandatory: true,
         maxLength: true,
         instructions: true,
@@ -60,6 +62,7 @@ export default class BP extends ViewTypeBaseClass {
     this.isNotDefault = initObj.isNotDefault;
     this.totalCount = initObj.totalCount || 2;
     this.customizableFields = {
+      fieldName: this.isNew as boolean,
       title: true,
       isMandatory: true,
       instructions: true,
@@ -76,6 +79,8 @@ export default class BP extends ViewTypeBaseClass {
     const result: Partial<BP> = { ...this };
     delete result.customizableFields;
     delete result.getJSON;
+    delete result.isNew;
+    result.fieldName = (result.fieldName as any)?.label ? (result.fieldName as any).label : result.fieldName;
     return result as IBpFields;
   };
 }

@@ -7,6 +7,7 @@ import BinIcon from '../../assets/images/bin.svg';
 import plusIcon from '../../assets/images/plus.svg';
 import editIcon from '../../assets/images/edit.svg';
 import CustomizationReOrder from './CustomizationReOrder';
+import { views } from './dynamicJSONformatter';
 
 import styles from './FormBuilder.module.scss';
 import APPCONSTANTS from '../../constants/appConstants';
@@ -260,7 +261,26 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                                         field,
                                         view,
                                         true,
-                                        () => setFormMeta({ ...formMeta }),
+                                        (id, value) => {
+                                          if (value && id && id !== value.key && formMeta[id]) {
+                                            formMeta[id].id = value.key;
+                                            delete value.type;
+                                            (formMeta as any)[id].fieldName = value;
+                                            const newObj: any = new views[formMeta[id].viewType as keyof typeof views]({
+                                              ...formMeta[id]
+                                            } as any);
+                                            newObj.isNew = true;
+                                            setFormMeta((prev) => {
+                                              delete prev[id];
+                                              return {
+                                                ...prev,
+                                                [value.key]: newObj as any
+                                              };
+                                            });
+                                          } else {
+                                            setFormMeta({ ...formMeta });
+                                          }
+                                        },
                                         unAddedFields
                                       )}
                                     </div>

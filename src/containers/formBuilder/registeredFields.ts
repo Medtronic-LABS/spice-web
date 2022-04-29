@@ -182,6 +182,10 @@ const registeredFields = [
   {
     key: 'title',
     type: 'textfield'
+  },
+  {
+    key: 'fieldName',
+    type: 'textfield'
   }
 ].map(({ key, type }) => ({
   value: key,

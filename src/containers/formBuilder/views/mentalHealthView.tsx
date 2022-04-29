@@ -14,11 +14,13 @@ export default class MentalHealthView extends ViewTypeBaseClass {
   public static getEmptyData = () =>
     new MentalHealthView({
       title: 'Title',
+      fieldName: 'Field name',
       family: 'phq4',
       id: new Date().getTime().toString(),
       customizableFields: {
         isMandatory: true,
         title: true,
+        fieldName: true,
         isEnabled: true
       },
       localDataCache: 'PHQ4',
@@ -41,6 +43,7 @@ export default class MentalHealthView extends ViewTypeBaseClass {
     this.localDataCache = initObj.localDataCache;
     this.customizableFields = {
       title: true,
+      fieldName: this.isNew as boolean,
       isMandatory: true,
       ...initObj.customizableFields
     };
@@ -50,6 +53,8 @@ export default class MentalHealthView extends ViewTypeBaseClass {
     const result: Partial<MentalHealthView> = { ...this };
     delete result.customizableFields;
     delete result.getJSON;
+    result.fieldName = (result.fieldName as any)?.label ? (result.fieldName as any).label : result.fieldName;
+    delete result.isNew;
     return result as IMentalHeathFields;
   };
 }

@@ -14,9 +14,11 @@ export default class TimeView extends ViewTypeBaseClass {
     new TimeView({
       id: new Date().getTime().toString(),
       title: '',
+      fieldName: '',
       family: '',
       customizableFields: {
         title: true,
+        fieldName: true,
         isEnabled: true,
         isMandatory: true
       },
@@ -38,6 +40,7 @@ export default class TimeView extends ViewTypeBaseClass {
     this.isNotDefault = initObj.isNotDefault || false;
     this.customizableFields = {
       title: true,
+      fieldName: this.isNew as boolean,
       isMandatory: true,
       ...initObj.customizableFields
     };
@@ -47,6 +50,8 @@ export default class TimeView extends ViewTypeBaseClass {
     const result: Partial<TimeView> = { ...this };
     delete result.customizableFields;
     delete result.getJSON;
+    delete result.isNew;
+    result.fieldName = (result.fieldName as any)?.label ? (result.fieldName as any).label : result.fieldName;
     return result as ITimeViewFields;
   };
 }

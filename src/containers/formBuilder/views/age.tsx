@@ -18,11 +18,13 @@ export default class Age extends ViewTypeBaseClass {
       disableFutureDate: true,
       family: '',
       title: '',
+      fieldName: '',
       isNew: false,
       isNotDefault: false,
       customizableFields: {
         title: true,
         isSummary: false,
+        fieldName: true,
         isMandatory: true,
         maxValue: true,
         defaultValue: true,
@@ -46,6 +48,7 @@ export default class Age extends ViewTypeBaseClass {
     this.isNotDefault = initObj.isNotDefault;
     this.customizableFields = {
       title: true,
+      fieldName: this.isNew as boolean,
       isMandatory: true,
       maxValue: false,
       defaultValue: false,
@@ -58,6 +61,8 @@ export default class Age extends ViewTypeBaseClass {
     const result: Partial<Age> = { ...this };
     delete result.customizableFields;
     delete result.getJSON;
+    delete result.isNew;
+    result.fieldName = (result.fieldName as any)?.label ? (result.fieldName as any).label : result.fieldName;
     return result as IAgeFields;
   };
 }
