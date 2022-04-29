@@ -52,7 +52,7 @@ export default class ViewTypeBaseClass {
     viewType,
     title,
     family,
-    isSummary,
+    isSummary = false,
     isMandatory = false,
     isEnabled = true,
     condition,

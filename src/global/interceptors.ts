@@ -39,7 +39,6 @@ export const setupInterceptors = (store: any) => {
             } else {
               store.dispatch(sessionTimedout(response.data.message || APPCONSTANTS.SESSION_EXPIRED));
               store.dispatch(resetStore());
-              toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.SESSION_EXPIRED);
               throw new ApiError({ name: APPCONSTANTS.ERROR, message: APPCONSTANTS.SESSION_EXPIRED }, 401);
             }
           case 409:

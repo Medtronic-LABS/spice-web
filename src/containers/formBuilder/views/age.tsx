@@ -22,7 +22,7 @@ export default class Age extends ViewTypeBaseClass {
       isNotDefault: false,
       customizableFields: {
         title: true,
-        isSummary: true,
+        isSummary: false,
         isMandatory: true,
         maxValue: true,
         defaultValue: true,

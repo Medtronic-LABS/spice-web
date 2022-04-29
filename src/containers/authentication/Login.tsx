@@ -113,7 +113,7 @@ class Login extends React.Component<Props, ILoginState> {
                   <img
                     className={styles.eyeIcon}
                     title={isShowPassword ? 'Hide password' : 'Show password'}
-                    src={isShowPassword ? showPass : hidePass}
+                    src={isShowPassword ? hidePass : showPass}
                     onClick={this.setShowPassword}
                     alt={isShowPassword ? 'Hide password' : 'Show password'}
                   />

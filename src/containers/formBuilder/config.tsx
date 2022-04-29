@@ -59,15 +59,15 @@ export const orientationOptions: ISelectFormOptions[] = [
 export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   family: { order: 1.0, type: 'family', label: 'Family' },
   title: { order: 1.2, type: 'title', label: 'Title' },
-  defaultValue: { order: 1.4, type: 'defaultValue', label: 'Default Value' },
+  isSummary: { order: 0, type: 'boolean', label: 'Shown In Summary' },
   action: { order: 1.6, type: 'string', label: 'Action' },
   minValue: { order: 2.1, type: 'number', label: 'Min Value' },
   maxValue: { order: 2.2, type: 'number', label: 'Max Value' },
   minLength: { order: 2.3, type: 'number', label: 'Min Length' },
   maxLength: { order: 2.4, type: 'number', label: 'Max Length' },
   contentLength: { order: 2.5, type: 'number', label: 'Field   Length' },
-  pulseMaxValue: { order: 2.6, type: 'number', label: 'Max Pulse Value' },
-  pulseMinValue: { order: 2.7, type: 'number', label: 'Min Pulse Length' },
+  pulseMinValue: { order: 2.6, type: 'number', label: 'Min Pulse Length' },
+  pulseMaxValue: { order: 2.7, type: 'number', label: 'Max Pulse Value' },
   inputType: {
     order: 1.3,
     type: 'inputType',
@@ -79,11 +79,6 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
       { key: -1, label: 'Text' }
     ]
   },
-  isMandatory: { order: 2.0, type: 'boolean', label: 'Is Mandatory' },
-  isEnabled: { order: 3.1, type: 'boolean', label: 'Is Enabled' },
-  disableFutureDate: { order: 3.2, type: 'boolean', label: 'Disable Future Dates' },
-  isSummary: { order: 0, type: 'boolean', label: 'Shown In Summary' },
-  isNeedAction: { order: 3.4, type: 'boolean', label: 'Action Needed' },
   orientation: { order: 4.0, type: 'orientation', label: 'Orientation' },
   instructions: { order: 4.1, type: 'string[]', label: 'Instructions' },
   optionsList: {
@@ -91,6 +86,7 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
     type: (view: IViewType) => (view.viewType === 'MentalHealthView' ? 'mentalHealthOptionsList' : 'keyval'),
     label: 'Options'
   },
+  defaultValue: { order: 5.1, type: 'defaultValue', label: 'Default Value' },
   condition: { order: 6.0, type: 'json', label: 'Condition' },
   totalCount: {
     order: 2.8,
@@ -113,7 +109,11 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   },
   hint: { order: 10, type: 'string', label: 'Placeholder' },
   errorMessage: { order: 11, type: 'string', label: 'Error Message' },
-  visibility: { order: 10.0, type: 'string', label: 'Visibility' }
+  visibility: { order: 10.0, type: 'string', label: 'Visibility' },
+  isMandatory: { order: 12, type: 'boolean', label: 'Is Mandatory' },
+  isEnabled: { order: 13, type: 'boolean', label: 'Is Enabled' },
+  disableFutureDate: { order: 13.1, type: 'boolean', label: 'Disable Future Dates' },
+  isNeedAction: { order: 13.2, type: 'boolean', label: 'Action Needed' }
 };
 
 export const SelectDefaultTypeWrapper = ({

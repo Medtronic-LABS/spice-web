@@ -276,7 +276,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                               </div>
                             )}
                           </div>
-                          {groupedViews.length - 1 > i && <div className='col-12 divider' />}
+                          {groupedViews.length - 1 > i && <div className='col-12 divider m-0dot125' />}
                         </Fragment>
                       ))}
                     </div>
