@@ -42,6 +42,7 @@ export default class RadioGroup extends ViewTypeBaseClass {
   public optionsList?: Array<{ name: string; id: string }>;
   public orientation: number;
   public visibility?: string;
+  public errorMessage?: string;
 
   public customizableFields: ICustomizableFields;
   public isNew?: boolean;
@@ -55,11 +56,13 @@ export default class RadioGroup extends ViewTypeBaseClass {
     this.optionsList = initObj.optionsList;
     this.orientation = initObj.orientation;
     this.visibility = initObj.visibility;
+    this.errorMessage = initObj.errorMessage;
     this.isNotDefault = initObj.isNotDefault;
     this.customizableFields = {
       fieldName: this.isNew as boolean,
       title: true,
       isMandatory: true,
+      errorMessage: true,
       defaultValue: true,
       optionsList: true,
       orientation: true,

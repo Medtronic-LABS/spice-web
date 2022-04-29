@@ -45,6 +45,7 @@ export class Spinner extends ViewTypeBaseClass {
   public isNew?: boolean;
   public isNotDefault?: boolean;
   public visibility?: string;
+  public errorMessage?: string;
 
   public customizableFields: ICustomizableFields;
 
@@ -57,10 +58,12 @@ export class Spinner extends ViewTypeBaseClass {
     this.hint = initObj.hint;
     this.defaultValue = initObj.defaultValue;
     this.optionsList = initObj.optionsList;
+    this.errorMessage = initObj.errorMessage;
     this.visibility = initObj.visibility;
     this.customizableFields = {
       optionsList: true,
       title: true,
+      errorMessage: true,
       isEnabled: true,
       isMandatory: true,
       defaultValue: true,
