@@ -21,7 +21,8 @@ export default class Instruction extends ViewTypeBaseClass {
       family: '',
       customizableFields: {
         isMandatory: true,
-        instructions: true
+        instructions: true,
+        fieldName: true
       },
       instructions: []
     });

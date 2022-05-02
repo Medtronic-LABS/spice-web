@@ -70,8 +70,8 @@ export default class EditText extends ViewTypeBaseClass {
   ) {
     super({ ...initObj, viewType: 'EditText' });
     this.hint = initObj.hint;
-    this.maxLength = initObj.maxLength;
-    this.minLength = initObj.minLength;
+    this.maxLength = initObj.maxLength || null;
+    this.minLength = initObj.minLength || null;
     this.errorMessage = initObj.errorMessage;
     this.inputType = initObj.inputType;
     this.defaultValue = initObj.defaultValue;

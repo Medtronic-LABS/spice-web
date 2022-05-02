@@ -56,7 +56,7 @@ export default class RadioGroup extends ViewTypeBaseClass {
     this.optionsList = initObj.optionsList;
     this.orientation = initObj.orientation;
     this.visibility = initObj.visibility;
-    this.errorMessage = initObj.errorMessage;
+    this.errorMessage = initObj.errorMessage || '';
     this.isNotDefault = initObj.isNotDefault;
     this.customizableFields = {
       fieldName: this.isNew as boolean,

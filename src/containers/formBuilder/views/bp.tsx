@@ -9,6 +9,7 @@ interface IBpFields extends IBaseFields {
   instructions?: string[];
   totalCount?: number;
   isNew?: boolean;
+  errorMessage?: string;
   isNotDefault?: boolean;
 }
 
@@ -21,6 +22,7 @@ export default class BP extends ViewTypeBaseClass {
       title: '',
       fieldName: '',
       family: 'bp_log',
+      errorMessage: '',
       isMandatory: true,
       totalCount: 2,
       isNew: false,
@@ -32,6 +34,7 @@ export default class BP extends ViewTypeBaseClass {
         maxLength: true,
         instructions: true,
         totalCount: true,
+        errorMessage: true,
         minValue: true,
         maxValue: true,
         pulseMinValue: true,
@@ -46,6 +49,7 @@ export default class BP extends ViewTypeBaseClass {
   public pulseMinValue?: number;
   public instructions?: string[];
   public totalCount?: number;
+  public errorMessage?: string;
 
   public customizableFields: ICustomizableFields;
   public isNew?: boolean;
@@ -61,10 +65,12 @@ export default class BP extends ViewTypeBaseClass {
     this.instructions = initObj.instructions;
     this.isNotDefault = initObj.isNotDefault;
     this.totalCount = initObj.totalCount || 2;
+    this.errorMessage = initObj.errorMessage || '';
     this.customizableFields = {
       fieldName: this.isNew as boolean,
       title: true,
       isMandatory: true,
+      errorMessage: true,
       instructions: true,
       minValue: true,
       maxValue: true,

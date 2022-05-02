@@ -231,10 +231,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                                   (fieldA, fieldB) => (fieldMeta[fieldA]?.order || 0) - (fieldMeta[fieldB]?.order || 0)
                                 )
                                 .filter((fieldName) => {
-                                  if (
-                                    (view as any).inputType === -1 &&
-                                    ((view as IFieldViews).isNotDefault as boolean)
-                                  ) {
+                                  if ((view as any).inputType === -1 && ((view as IFieldViews).isNew as boolean)) {
                                     return (
                                       view[fieldName as keyof typeof view] !== undefined &&
                                       view.customizableFields[fieldName as keyof typeof view.customizableFields] !==

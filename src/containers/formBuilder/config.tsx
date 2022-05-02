@@ -58,17 +58,17 @@ export const orientationOptions: ISelectFormOptions[] = [
 
 export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   family: { order: 1.0, type: 'family', label: 'Family' },
-  fieldName: { order: 1.2, type: 'fieldName', label: 'Field name' },
-  title: { order: 1.3, type: 'string', label: 'Display name' },
+  fieldName: { order: 1.2, type: 'fieldName', label: 'Field Name' },
+  title: { order: 1.3, type: 'string', label: 'Display Name' },
   isSummary: { order: 0, type: 'boolean', label: 'Shown In Summary' },
   action: { order: 1.6, type: 'string', label: 'Action' },
   minValue: { order: 2.1, type: 'number', label: 'Min Value' },
   maxValue: { order: 2.2, type: 'number', label: 'Max Value' },
   minLength: { order: 2.3, type: 'number', label: 'Min Length' },
   maxLength: { order: 2.4, type: 'number', label: 'Max Length' },
-  contentLength: { order: 2.5, type: 'number', label: 'Field   Length' },
-  pulseMinValue: { order: 2.7, type: 'number', label: 'Min Pulse Value' },
-  pulseMaxValue: { order: 2.6, type: 'number', label: 'Max Pulse Value' },
+  contentLength: { order: 2.5, type: 'number', label: 'Field Length' },
+  pulseMinValue: { order: 2.6, type: 'number', label: 'Min Pulse Value' },
+  pulseMaxValue: { order: 2.7, type: 'number', label: 'Max Pulse Value' },
   inputType: {
     order: 1.3,
     type: 'inputType',
@@ -81,7 +81,6 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
     ]
   },
   orientation: { order: 4.0, type: 'orientation', label: 'Orientation' },
-  instructions: { order: 4.1, type: 'string[]', label: 'Instructions' },
   optionsList: {
     order: 5.0,
     type: (view: IViewType) => (view.viewType === 'MentalHealthView' ? 'mentalHealthOptionsList' : 'keyval'),
@@ -101,15 +100,21 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   localDataCache: {
     order: 7.0,
     type: 'string',
-    label: 'location Data Cache'
+    label: 'Location Data Cache'
   },
   dependentID: {
     order: 8.0,
     type: 'string',
     label: 'Dependent ID'
   },
+  isNeededDefault: {
+    order: 8.1,
+    type: 'string',
+    label: 'Is Needed Default'
+  },
   hint: { order: 10, type: 'string', label: 'Placeholder' },
   errorMessage: { order: 11, type: 'string', label: 'Error Message' },
+  instructions: { order: 11.1, type: 'string[]', label: 'Instructions' },
   visibility: { order: 10.0, type: 'string', label: 'Visibility' },
   isMandatory: { order: 12.0, type: 'boolean', label: 'Is Mandatory' },
   isEnabled: { order: 13, type: 'boolean', label: 'Is Enabled' },

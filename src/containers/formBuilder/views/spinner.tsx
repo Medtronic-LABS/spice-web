@@ -58,7 +58,7 @@ export class Spinner extends ViewTypeBaseClass {
     this.hint = initObj.hint;
     this.defaultValue = initObj.defaultValue;
     this.optionsList = initObj.optionsList;
-    this.errorMessage = initObj.errorMessage;
+    this.errorMessage = initObj.errorMessage || '';
     this.visibility = initObj.visibility;
     this.customizableFields = {
       optionsList: true,
