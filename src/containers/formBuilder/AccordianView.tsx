@@ -255,7 +255,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                       {groupedViews.map((view, i) => (
                         <Fragment key={view.id}>
                           <div className={`col-12 py-1 position-relative bg-light rounded ps-1 pe-3`}>
-                            <div className='row align-items-baseline'>
+                            <div className='row align-items-center'>
                               {(Object.keys(view.customizableFields) as CustomizableFieldsKey[])
                                 .sort(
                                   (fieldA, fieldB) => (fieldMeta[fieldA]?.order || 0) - (fieldMeta[fieldB]?.order || 0)

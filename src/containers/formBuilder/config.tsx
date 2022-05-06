@@ -116,13 +116,13 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   },
   hint: { order: 10, type: 'string', label: 'Placeholder' },
   errorMessage: { order: 11, type: 'string', label: 'Error Message' },
-  instructions: { order: 11.1, type: 'string[]', label: 'Instructions' },
   visibility: { order: 10.0, type: 'string', label: 'Visibility' },
   isMandatory: { order: 12.0, type: 'boolean', label: 'Is Mandatory' },
   isEnabled: { order: 13, type: 'boolean', label: 'Is Enabled' },
   disableFutureDate: { order: 13.1, type: 'boolean', label: 'Disable Future Dates' },
   isNeedAction: { order: 13.2, type: 'boolean', label: 'Action Needed' },
-  isNew: { order: 0, type: 'boolean', label: 'isNew' }
+  isNew: { order: 0, type: 'boolean', label: 'isNew' },
+  instructions: { order: 13.3, type: 'string[]', label: 'Instructions' }
 };
 
 export const SelectDefaultTypeWrapper = ({
@@ -462,7 +462,6 @@ export const renderField = (
     }
     return '';
   };
-
   switch (type) {
     case 'json':
       return (
@@ -490,11 +489,12 @@ export const renderField = (
         />
       );
     case 'string[]': {
+      const fieldVal = obj[field]?.length ? obj[field] : [''];
       return (
         <TextInputArray
           label={showLabel ? fieldMeta[field]?.label || (field as string) : undefined}
           disabled={!obj.customizableFields?.[field]}
-          defaultValue={obj[field] as unknown as string[]}
+          defaultValue={fieldVal as unknown as string[]}
           required={false}
           onChange={(value: string[]) => {
             obj[field] = value;

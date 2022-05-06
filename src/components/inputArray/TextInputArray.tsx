@@ -18,7 +18,8 @@ const TextInputArray = ({ onChange, defaultValue = [], label, required = true, d
   const keys = useRef(defaultValue.map((...[, index]) => index));
   const handleChange = (e: any, inputIndex: number) => {
     const nxtValue = [...value];
-    nxtValue[inputIndex] = e.target.innerText;
+    e.target.innerText = e.target.innerText.trim() !== '' ? e.target.innerText : '';
+    nxtValue[inputIndex] = e.target.innerText.trim() !== '' ? e.target.innerText : '';
     setValue(nxtValue);
     onChange?.(nxtValue.filter((val) => !!val.trim()));
   };
@@ -51,7 +52,7 @@ const TextInputArray = ({ onChange, defaultValue = [], label, required = true, d
             <li className='me-0dot5'>
               <div className='d-flex'>
                 <div
-                  className={`flex-grow-1 fs-0dot875 ${styles.input}`}
+                  className={`flex-grow-1 fs-0dot875 ${styles.input} ${txt === '' && styles.borderOnNoText}`}
                   contentEditable={true}
                   suppressContentEditableWarning={true}
                   onBlur={(e) => handleChange(e, i)}

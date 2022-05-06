@@ -48,8 +48,8 @@ export const formatedData = (rawData: any[]) => {
     }
     newItems.customizableFields = obj;
     temp.push(newItems);
-    if (item.type === 'cardView') {
-      groupOrder[item.family as keyof typeof APPCONSTANTS.GROUP_ORDER] = count++;
+    if (item.viewType === 'CardView') {
+      groupOrder[item.id as keyof typeof APPCONSTANTS.GROUP_ORDER] = count += 1;
     }
   });
   return { data: temp, groupOrder };

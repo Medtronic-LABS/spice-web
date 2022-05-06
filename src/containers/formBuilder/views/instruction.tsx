@@ -19,12 +19,12 @@ export default class Instruction extends ViewTypeBaseClass {
       title: '',
       fieldName: '',
       family: '',
+      instructions: [],
       customizableFields: {
         isMandatory: true,
         instructions: true,
         fieldName: true
-      },
-      instructions: []
+      }
     });
 
   public inputType?: number;
@@ -32,6 +32,7 @@ export default class Instruction extends ViewTypeBaseClass {
   public isNew?: boolean;
   public isNotDefault: boolean;
   public customizableFields: ICustomizableFields;
+  public instructions: string[];
 
   public constructor(
     initObj: Omit<IInstructionFields, 'viewType'> & { customizableFields: Partial<ICustomizableFields> }
@@ -40,6 +41,7 @@ export default class Instruction extends ViewTypeBaseClass {
     this.inputType = initObj.inputType;
     this.isNotDefault = initObj.isNotDefault as boolean;
     this.isNew = false;
+    this.instructions = initObj.instructions || [];
     this.customizableFields = {
       title: true,
       fieldName: this.isNew as boolean,
