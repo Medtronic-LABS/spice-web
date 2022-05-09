@@ -22,6 +22,7 @@ export interface IDefaultValueOption {
 }
 
 interface ISelectBoxProps {
+  id?: string;
   label: string;
   placeholder?: string;
   error?: string;
@@ -59,6 +60,7 @@ export const handleChange = (input: any, onChange: (e: any) => void, value: any)
  * @returns {React.ReactElement}
  */
 const SelectInput = ({
+  id,
   label,
   onFocus,
   onBlur,
@@ -106,6 +108,7 @@ const SelectInput = ({
       <Select
         {...rest}
         {...input}
+        id={id}
         options={options}
         styles={
           isModel

@@ -10,12 +10,29 @@
   height: calc(100vh - #{$app-navbar-height} - 7.375em);
 }
 
+.error {
+  padding-left: 1px;
+  padding-top: 1px;
+  font-size: 0.85rem;
+  min-height: 1.5rem;
+  color: $field-error-color;
+}
+
+.danger {
+  border: 1px solid $field-error-color !important;
+}
+
 label {
   margin-bottom: 0.5rem;
   color: $field-label-color;
   line-height: 1.25rem;
   font-size: 0.875rem;
   padding-left: 1px;
+}
+
+.optionsList {
+  display: table;
+  width: 100%;
 }
 
 .editBtnImg {
@@ -64,6 +81,9 @@ label {
     color: $menu-item-active-color;
   }
 }
+.input {
+  width: 100%;
+}
 .tagInput {
   max-height: 120px;
   min-height: 92px;
@@ -104,7 +124,7 @@ label {
 .remove {
   font-weight: bold;
   &:hover {
-    color: red;
+    color: $field-error-color;
   }
 }
 .label {

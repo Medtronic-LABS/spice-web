@@ -42,8 +42,19 @@ interface IAccordinaViewProps {
   initialState?: IViewType[];
   groupOrder: { [key in keyof typeof APPCONSTANTS.GROUP_ORDER]: number };
   allowedFields: Array<{ key: string; label: string; type: string }>;
-  onSubmit: (data: any) => void;
+  onSubmit: (data: any, canSubmit: boolean, isClicked: boolean) => void;
   onCancel: () => void;
+}
+
+export interface IFormValues {
+  jsonForm: IViewType[];
+}
+
+interface IErrorCollector {
+  isValid: boolean;
+  family: string;
+  id: string | number;
+  field: string;
 }
 
 const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupOrder }: IAccordinaViewProps) => {
@@ -54,6 +65,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
       return screeningFormObject;
     })()
   );
+  const [errorCollector, setErrorCollector] = useState<{ [key: string]: IErrorCollector }>({});
   const groupedFields = useMemo(() => groupViewsByFamily(formMeta), [formMeta]);
   const [editGroupedFieldsOrder, setEditGroupedFieldsOrder] = useState<IModalState>({
     isOpen: false,
@@ -101,8 +113,16 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
     }, 0);
   };
 
-  const handleDelete = (view: IViewType) => {
+  const handleDelete = (family: string, view: IViewType) => {
     const nxtFormMeta = { ...formMeta };
+    setErrorCollector((prev) => {
+      Object.keys(prev).forEach((value) => {
+        if (value.includes(`${family}.${view.id}`)) {
+          delete prev[value];
+        }
+      });
+      return { ...prev };
+    });
     delete nxtFormMeta[view.id];
     setFormMeta(nxtFormMeta);
   };
@@ -116,6 +136,15 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
     nxtView.family = family;
     nxtView.isNotDefault = true;
     nxtView.isNew = true;
+    setErrorCollector((prev) => ({
+      ...prev,
+      [`${family}.${nxtView.id}.fieldName`]: {
+        isValid: false,
+        family,
+        id: nxtView.id,
+        field: 'fieldName'
+      }
+    }));
     setFormMeta(() => ({ ...formMeta, [nxtView.id]: nxtView }));
     setTimeout(() => {
       accordianRef?.current[family].scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -141,6 +170,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
       data: []
     });
   };
+  const canSubmit = Object.values(errorCollector).every((value: any) => value.isValid);
 
   return (
     <div className={`${styles.formBuilderViewTwo} container-fluid px-0 w-100`}>
@@ -225,7 +255,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                       {groupedViews.map((view, i) => (
                         <Fragment key={view.id}>
                           <div className={`col-12 py-1 position-relative bg-light rounded ps-1 pe-3`}>
-                            <div className='row align-items-center'>
+                            <div className='row align-items-baseline'>
                               {(Object.keys(view.customizableFields) as CustomizableFieldsKey[])
                                 .sort(
                                   (fieldA, fieldB) => (fieldMeta[fieldA]?.order || 0) - (fieldMeta[fieldB]?.order || 0)
@@ -233,9 +263,10 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                                 .filter((fieldName) => {
                                   if ((view as any).inputType === -1 && ((view as IFieldViews).isNew as boolean)) {
                                     return (
-                                      view[fieldName as keyof typeof view] !== undefined &&
-                                      view.customizableFields[fieldName as keyof typeof view.customizableFields] !==
-                                        false
+                                      (view[fieldName as keyof typeof view] !== undefined &&
+                                        view.customizableFields[fieldName as keyof typeof view.customizableFields] !==
+                                          false) ||
+                                      ['minLength', 'maxLength'].includes(fieldName)
                                     );
                                   } else {
                                     return (
@@ -258,6 +289,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                                         field,
                                         view,
                                         true,
+                                        setErrorCollector,
                                         (id, value) => {
                                           if (value && id && id !== value.key && formMeta[id]) {
                                             formMeta[id].id = value.key;
@@ -286,7 +318,10 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                             </div>
                             {((view as IFieldViews).isNotDefault as boolean) && (
                               <div className={`col-12 d-flex justify-content-end mt-1 danger-text lh-1dot25`}>
-                                <div onClick={() => handleDelete(view)} className='pointer d-flex align-items-center'>
+                                <div
+                                  onClick={() => handleDelete(groupName, view)}
+                                  className='pointer d-flex align-items-center'
+                                >
                                   <img className='me-0dot5' title='Delete' src={BinIcon} alt='' />
                                   <span className={`${styles.customizationFont}`}>Delete</span>
                                 </div>
@@ -307,9 +342,14 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
         <button type='button' className='btn secondary-btn me-0dot625 px-1dot125 ms-auto' onClick={onCancel}>
           Cancel
         </button>
-        <button className='btn primary-btn px-1dot75' onClick={() => onSubmit(presentableJson)}>
-          Submit
-        </button>
+        <div className={` ${canSubmit ? 'pointer' : 'not-allowed'}`}>
+          <button
+            className={`btn primary-btn px-1dot75 ${canSubmit ? '' : 'disabled'}`}
+            onClick={() => onSubmit(presentableJson, canSubmit, true)}
+          >
+            Submit
+          </button>
+        </div>
       </div>
       {/* <div className='mt-1 bg-black p-2'>
         <code>

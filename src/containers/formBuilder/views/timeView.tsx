@@ -19,7 +19,6 @@ export default class TimeView extends ViewTypeBaseClass {
       customizableFields: {
         title: true,
         fieldName: true,
-        isEnabled: true,
         isMandatory: true
       },
       isNew: false,

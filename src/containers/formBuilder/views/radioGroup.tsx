@@ -28,9 +28,7 @@ export default class RadioGroup extends ViewTypeBaseClass {
         visibility: false,
         title: true,
         fieldName: true,
-        isEnabled: true,
         isMandatory: true,
-        defaultValue: true,
         optionsList: true,
         errorMessage: true
       },
@@ -52,7 +50,6 @@ export default class RadioGroup extends ViewTypeBaseClass {
     initObj: Omit<IRadioGroupFields, 'viewType'> & { customizableFields: Partial<ICustomizableFields> }
   ) {
     super({ ...initObj, viewType: 'RadioGroup' });
-    this.defaultValue = initObj.defaultValue;
     this.optionsList = initObj.optionsList;
     this.orientation = initObj.orientation;
     this.visibility = initObj.visibility;
@@ -63,7 +60,6 @@ export default class RadioGroup extends ViewTypeBaseClass {
       title: true,
       isMandatory: true,
       errorMessage: true,
-      defaultValue: true,
       optionsList: true,
       orientation: true,
       ...initObj.customizableFields

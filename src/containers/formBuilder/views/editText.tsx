@@ -42,7 +42,6 @@ export default class EditText extends ViewTypeBaseClass {
         errorMessage: true,
         minValue: true,
         maxValue: true,
-        isEnabled: true,
         inputType: true,
         title: true,
         fieldName: true
@@ -70,8 +69,8 @@ export default class EditText extends ViewTypeBaseClass {
   ) {
     super({ ...initObj, viewType: 'EditText' });
     this.hint = initObj.hint;
-    this.maxLength = initObj.maxLength || null;
-    this.minLength = initObj.minLength || null;
+    this.maxLength = initObj.maxLength;
+    this.minLength = initObj.minLength;
     this.errorMessage = initObj.errorMessage;
     this.inputType = initObj.inputType;
     this.defaultValue = initObj.defaultValue;

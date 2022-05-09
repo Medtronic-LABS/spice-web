@@ -1,17 +1,27 @@
 import { useState } from 'react';
 import styles from './FormBuilder.module.scss';
 
-interface ITagInput {
+interface ITagInputProps {
   onChange?: (value: string[]) => void;
   defaultValue?: string[];
   label?: string;
   required?: boolean;
   disabled?: boolean;
+  error?: string;
+  classChange?: string;
 }
 
-const TagInput = ({ defaultValue = [], onChange, label, disabled }: ITagInput) => {
+const TagInput = ({
+  defaultValue = [],
+  onChange,
+  label,
+  disabled,
+  error = '',
+  classChange = '',
+  ...props
+}: ITagInputProps) => {
   const [items, setItems] = useState<string[]>(defaultValue || []);
-  const [input, setInput] = useState<string>('');
+  const [inputValue, setInput] = useState<string>('');
 
   const handleInputChange = (evt: React.BaseSyntheticEvent) => {
     setInput(evt.target.value);
@@ -29,8 +39,10 @@ const TagInput = ({ defaultValue = [], onChange, label, disabled }: ITagInput) =
       } else {
         setInput('');
       }
+      evt.stopPropagation();
+      evt.preventDefault();
     }
-    if (items.length && evt.keyCode === 8 && !input.length) {
+    if (items.length && evt.keyCode === 8 && !inputValue.length) {
       setItems((prevItems: string[]) => {
         const updatedItems = prevItems.slice(0, items.length - 1);
         onChange?.(updatedItems);
@@ -50,7 +62,7 @@ const TagInput = ({ defaultValue = [], onChange, label, disabled }: ITagInput) =
 
   const taginputClass = `${styles.items} ${disabled ? 'no-pointer-events ' + styles.disabledItems : ''}`;
   return (
-    <div className={styles.tagInput}>
+    <div className={`${styles.tagInput} ${styles[`${classChange}`]}`}>
       {label && (
         <>
           <label>
@@ -60,7 +72,11 @@ const TagInput = ({ defaultValue = [], onChange, label, disabled }: ITagInput) =
           <br />
         </>
       )}
-      <ul className={`${styles.taginputContainer} ${disabled ? styles.disabledContainer : ''} mb-0`}>
+      <ul
+        className={`${styles.taginputContainer} ${!!error ? styles.danger : ''} ${
+          disabled ? styles.disabledContainer : ''
+        } mb-0`}
+      >
         {items.map((item: string, i: number) => (
           <li key={i} className={taginputClass}>
             {item}
@@ -71,14 +87,16 @@ const TagInput = ({ defaultValue = [], onChange, label, disabled }: ITagInput) =
         ))}
         {(!disabled || !items.length) && (
           <input
+            {...props}
             className={styles.input}
-            value={input}
+            value={inputValue}
             disabled={disabled}
             onChange={handleInputChange}
             onKeyDown={handleInputKeyDown}
           />
         )}
       </ul>
+      {!items.length && <div className={styles.error}>{error}</div>}
     </div>
   );
 };

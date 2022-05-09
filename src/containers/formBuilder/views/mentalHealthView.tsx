@@ -20,8 +20,7 @@ export default class MentalHealthView extends ViewTypeBaseClass {
       customizableFields: {
         isMandatory: true,
         title: true,
-        fieldName: true,
-        isEnabled: true
+        fieldName: true
       },
       localDataCache: 'PHQ4',
       isNotDefault: false,

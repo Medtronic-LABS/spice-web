@@ -3,6 +3,7 @@ interface ITextLabelFields {
   id: string;
   title: string;
   family: string;
+  fieldName: string;
   isNew?: boolean;
   isMandatory?: boolean;
   isNotDefault?: boolean;
@@ -18,9 +19,11 @@ export default class TextLabel {
       family: 'phq4',
       id: new Date().getTime().toString(),
       title: '',
+      fieldName: '',
       customizableFields: {
         title: true,
-        isMandatory: true
+        isMandatory: true,
+        fieldName: true
       },
       isNew: false,
       isNotDefault: false
@@ -31,6 +34,7 @@ export default class TextLabel {
   public title: string;
   public family: string;
   public isNew?: boolean;
+  public fieldName: string;
   public isMandatory?: boolean;
   public isNotDefault?: boolean;
 
@@ -41,6 +45,7 @@ export default class TextLabel {
     title,
     family,
     isMandatory,
+    fieldName,
     customizableFields = {}
   }: Omit<ITextLabelFields, 'viewType'> & {
     customizableFields?: Partial<ICustomizableFields>;
@@ -49,8 +54,10 @@ export default class TextLabel {
     this.title = title;
     this.family = family;
     this.isMandatory = isMandatory;
+    this.fieldName = fieldName;
     this.customizableFields = {
       title: true,
+      fieldName: this.isNew as boolean,
       isMandatory: true,
       ...customizableFields
     };
@@ -61,6 +68,7 @@ export default class TextLabel {
     delete result.customizableFields;
     delete result.getJSON;
     delete result.isNew;
+    result.fieldName = (result.fieldName as any)?.label ? (result.fieldName as any).label : result.fieldName;
     return result as ITextLabelFields;
   };
 }

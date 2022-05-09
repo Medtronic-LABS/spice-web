@@ -1,4 +1,6 @@
+import * as React from 'react';
 import { useState } from 'react';
+import { Field, Form } from 'react-final-form';
 
 import Checkbox from '../../components/formFields/Checkbox';
 import SelectInput, { IDefaultValueOption, ISelectFormOptions } from '../../components/formFields/SelectInput';
@@ -59,16 +61,16 @@ export const orientationOptions: ISelectFormOptions[] = [
 export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   family: { order: 1.0, type: 'family', label: 'Family' },
   fieldName: { order: 1.2, type: 'fieldName', label: 'Field Name' },
-  title: { order: 1.3, type: 'string', label: 'Display Name' },
+  title: { order: 1.3, type: 'title', label: 'Display Name' },
   isSummary: { order: 0, type: 'boolean', label: 'Shown In Summary' },
   action: { order: 1.6, type: 'string', label: 'Action' },
-  minValue: { order: 2.1, type: 'number', label: 'Min Value' },
-  maxValue: { order: 2.2, type: 'number', label: 'Max Value' },
-  minLength: { order: 2.3, type: 'number', label: 'Min Length' },
-  maxLength: { order: 2.4, type: 'number', label: 'Max Length' },
-  contentLength: { order: 2.5, type: 'number', label: 'Field Length' },
-  pulseMinValue: { order: 2.6, type: 'number', label: 'Min Pulse Value' },
-  pulseMaxValue: { order: 2.7, type: 'number', label: 'Max Pulse Value' },
+  minValue: { order: 2.1, type: 'mandatoryNumber', label: 'Min Value' },
+  maxValue: { order: 2.2, type: 'mandatoryNumber', label: 'Max Value' },
+  minLength: { order: 2.3, type: 'mandatoryNumber', label: 'Min Length' },
+  maxLength: { order: 2.4, type: 'mandatoryNumber', label: 'Max Length' },
+  contentLength: { order: 2.5, type: 'mandatoryNumber', label: 'Field Length' },
+  pulseMinValue: { order: 2.6, type: 'mandatoryNumber', label: 'Min Pulse Value' },
+  pulseMaxValue: { order: 2.7, type: 'mandatoryNumber', label: 'Max Pulse Value' },
   inputType: {
     order: 1.3,
     type: 'inputType',
@@ -119,10 +121,12 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   isMandatory: { order: 12.0, type: 'boolean', label: 'Is Mandatory' },
   isEnabled: { order: 13, type: 'boolean', label: 'Is Enabled' },
   disableFutureDate: { order: 13.1, type: 'boolean', label: 'Disable Future Dates' },
-  isNeedAction: { order: 13.2, type: 'boolean', label: 'Action Needed' }
+  isNeedAction: { order: 13.2, type: 'boolean', label: 'Action Needed' },
+  isNew: { order: 0, type: 'boolean', label: 'isNew' }
 };
 
 export const SelectDefaultTypeWrapper = ({
+  id = '',
   label = '',
   onChange,
   defaultValue,
@@ -131,6 +135,7 @@ export const SelectDefaultTypeWrapper = ({
   labelKey = 'label',
   valueKey = 'key'
 }: {
+  id?: string;
   label?: string;
   onChange: (option: IDefaultValueOption) => void;
   defaultValue?: IDefaultValueOption;
@@ -142,6 +147,7 @@ export const SelectDefaultTypeWrapper = ({
   const [value, setValue] = useState(defaultValue);
   return (
     <SelectInput
+      id={id}
       label={label}
       required={false}
       disabled={disabled}
@@ -166,7 +172,10 @@ export const SelectWrapper = ({
   options,
   disabled,
   labelKey = 'label',
-  valueKey = 'key'
+  valueKey = 'key',
+  required = false,
+  error = '',
+  errorLabel = ''
 }: {
   label?: string;
   onChange: (option: ISelectFormOptions) => void;
@@ -175,13 +184,18 @@ export const SelectWrapper = ({
   disabled?: boolean;
   labelKey?: string;
   valueKey?: string;
+  required?: boolean;
+  error?: string;
+  errorLabel?: string;
 }) => {
   const [value, setValue] = useState(defaultValue);
   return (
     <SelectInput
       label={label}
-      required={false}
+      required={required}
       disabled={disabled}
+      error={error}
+      errorLabel={errorLabel}
       input={{
         value,
         onChange: (nxtvalue: ISelectFormOptions) => {
@@ -206,37 +220,147 @@ export const renderField = (
   field: CustomizableFieldsKey,
   obj: any,
   showLabel: boolean = false,
-  onChange?: (key: string, val: any) => void,
+  setErrorCollector: React.Dispatch<React.SetStateAction<{}>>,
+  onChange?: (key?: string, val?: any) => void,
   unAddedFields?: Array<{ key: string; label: string; type: string }>
 ) => {
   let type = fieldMeta[field]?.type;
   if (type instanceof Function) {
     type = type(obj);
   }
-  const selectOptionWrapper = () => {
+  const selectOptionWrapper = (isNew = false, fieldName = '') => {
     return (
-      <SelectWrapper
-        label={showLabel ? fieldMeta[field]?.label : undefined}
-        defaultValue={
-          obj.isNew && typeof obj.fieldName === 'object'
-            ? obj.fieldName
-            : ((fieldMeta[field]?.options || []).find(({ key }) => obj[field] === key) as ISelectFormOptions)
-        }
-        disabled={!obj.customizableFields?.[field]}
-        onChange={(value: { label: string; key: string }) => {
-          obj[field] = value?.label || value;
-          onChange?.(obj.id, value);
+      <Form
+        onSubmit={() => {
+          return;
         }}
-        options={unAddedFields as ISelectFormOptions[]}
+        render={() => (
+          <Field
+            name={obj.id}
+            type='select'
+            render={({ input, meta }) => {
+              return (
+                <SelectWrapper
+                  required={true}
+                  label={showLabel ? fieldMeta[field]?.label : undefined}
+                  defaultValue={
+                    obj.isNew && typeof obj.fieldName === 'object'
+                      ? obj.fieldName
+                      : ((fieldMeta[field]?.options || []).find(({ key }) => obj[field] === key) as ISelectFormOptions)
+                  }
+                  error={
+                    !meta.dirty && !obj[field]
+                      ? `Please select a ${fieldMeta[field]?.label.toLowerCase()}`
+                      : '' || (meta.dirty && !obj[field])
+                      ? ' '
+                      : ''
+                  }
+                  disabled={!obj.customizableFields?.[field]}
+                  onChange={(value: { label: string; key: string }) => {
+                    obj[field] = value?.label || value;
+                    if (isNew) {
+                      const errObj = {};
+                      const mandatoryFields = [
+                        'fieldName',
+                        'minLength',
+                        'maxLength',
+                        'title',
+                        'minValue',
+                        'maxValue',
+                        'pulseMinvalue',
+                        'pulseMaxValue',
+                        'optionsList'
+                      ];
+
+                      setErrorCollector((prev) => {
+                        Object.keys(obj.customizableFields).forEach((val) => {
+                          if (obj.customizableFields[val] && mandatoryFields.includes(val)) {
+                            (errObj as any)[`${obj.family}.${value.key}.${val}`] = (prev as any)[
+                              `${obj.family}.${obj.id}.${val}`
+                            ]
+                              ? (prev as any)[`${obj.family}.${obj.id}.${val}`]
+                              : {
+                                  isValid: false,
+                                  family: obj.family,
+                                  id: value.key,
+                                  field: val
+                                };
+                          }
+                        });
+                        if (obj.id !== value.key) {
+                          Object.keys(prev).forEach((val) => {
+                            if (val.includes(`${obj.family}.${obj.id}`)) {
+                              delete (prev as any)[val];
+                            }
+                          });
+                        }
+                        return {
+                          ...errObj,
+                          [`${obj.family}.${value.key}.${field}`]: {
+                            isValid: !!obj[field],
+                            family: obj.family,
+                            id: value.key,
+                            field
+                          },
+                          ...prev
+                        };
+                      });
+                    }
+                    onChange?.(obj.id, value);
+                  }}
+                  options={unAddedFields as ISelectFormOptions[]}
+                />
+              );
+            }}
+          />
+        )}
       />
     );
   };
 
-  const inputTypesSwitch = (fieldValue: number) => {
+  const inputTypesSwitch = (fieldValue: number, isClicked = false) => {
     if (obj.isNew) {
       switch (fieldValue) {
         case InputTypes.NUMBER:
         case InputTypes.DECIMAL:
+          if (isClicked) {
+            setErrorCollector((prev) => ({
+              ...prev,
+              [`${obj.family}.${obj.id}.minLength`]: {
+                isValid: true,
+                family: obj.family,
+                id: obj.id,
+                field: 'minLength'
+              },
+              [`${obj.family}.${obj.id}.maxLength`]: {
+                isValid: true,
+                family: obj.family,
+                id: obj.id,
+                field: 'maxLength'
+              },
+              [`${obj.family}.${obj.id}.minValue`]: {
+                isValid: false,
+                family: obj.family,
+                id: obj.id,
+                field: 'minValue'
+              },
+              [`${obj.family}.${obj.id}.maxValue`]: {
+                isValid: false,
+                family: obj.family,
+                id: obj.id,
+                field: 'maxValue'
+              },
+              [`${obj.family}.${obj.id}.contentLength`]: {
+                isValid: true,
+                family: obj.family,
+                id: obj.id,
+                field: 'contentLength'
+              }
+            }));
+          }
+          obj.maxLength = undefined;
+          obj.minLength = undefined;
+          obj.contentLength = undefined;
           obj.customizableFields.minValue = true;
           obj.customizableFields.maxValue = true;
           obj.customizableFields.maxLength = false;
@@ -244,14 +368,91 @@ export const renderField = (
           obj.customizableFields.contentLength = false;
           break;
         case InputTypes.PHONE_NUMBER:
+          obj.minValue = undefined;
+          obj.maxValue = undefined;
+          obj.maxLength = undefined;
+          obj.minLength = undefined;
           obj.customizableFields.maxLength = false;
           obj.customizableFields.minLength = false;
           obj.customizableFields.contentLength = true;
           obj.customizableFields.minValue = false;
           obj.customizableFields.maxValue = false;
+          if (isClicked) {
+            setErrorCollector((prev) => ({
+              ...prev,
+              [`${obj.family}.${obj.id}.minLength`]: {
+                isValid: true,
+                family: obj.family,
+                id: obj.id,
+                field: 'minLength'
+              },
+              [`${obj.family}.${obj.id}.maxLength`]: {
+                isValid: true,
+                family: obj.family,
+                id: obj.id,
+                field: 'maxLength'
+              },
+              [`${obj.family}.${obj.id}.minValue`]: {
+                isValid: true,
+                family: obj.family,
+                id: obj.id,
+                field: 'minValue'
+              },
+              [`${obj.family}.${obj.id}.maxValue`]: {
+                isValid: true,
+                family: obj.family,
+                id: obj.id,
+                field: 'maxValue'
+              },
+              [`${obj.family}.${obj.id}.contentLength`]: {
+                isValid: false,
+                family: obj.family,
+                id: obj.id,
+                field: 'contentLength'
+              }
+            }));
+          }
           break;
         case InputTypes.DEFAULT:
         default:
+          if (isClicked) {
+            setErrorCollector((prev) => ({
+              ...prev,
+              [`${obj.family}.${obj.id}.minLength`]: {
+                isValid: false,
+                family: obj.family,
+                id: obj.id,
+                field: 'minLength'
+              },
+              [`${obj.family}.${obj.id}.maxLength`]: {
+                isValid: false,
+                family: obj.family,
+                id: obj.id,
+                field: 'maxLength'
+              },
+              [`${obj.family}.${obj.id}.minValue`]: {
+                isValid: true,
+                family: obj.family,
+                id: obj.id,
+                field: 'minValue'
+              },
+              [`${obj.family}.${obj.id}.maxValue`]: {
+                isValid: true,
+                family: obj.family,
+                id: obj.id,
+                field: 'maxValue'
+              },
+              [`${obj.family}.${obj.id}.contentLength`]: {
+                isValid: true,
+                family: obj.family,
+                id: obj.id,
+                field: 'contentLength'
+              }
+            }));
+          }
+          obj.minValue = undefined;
+          obj.maxValue = undefined;
+          obj.contentLength = undefined;
           obj.customizableFields.minValue = false;
           obj.customizableFields.maxValue = false;
           obj.customizableFields.contentLength = false;
@@ -272,7 +473,6 @@ export const renderField = (
             try {
               return JSON.stringify(obj[field]);
             } catch (e) {
-              console.error(e);
               return '';
             }
           })()}
@@ -282,7 +482,7 @@ export const renderField = (
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
             try {
               obj[field] = JSON.parse(e.target.value);
-              onChange?.(field, obj[field]);
+              onChange?.();
             } catch (error) {
               // on json is not valid
             }
@@ -298,24 +498,63 @@ export const renderField = (
           required={false}
           onChange={(value: string[]) => {
             obj[field] = value;
-            onChange?.(field, obj[field]);
+            onChange?.();
           }}
         />
       );
     }
     case 'keyval':
       return (
-        <TagInput
-          defaultValue={obj[field]?.map((value: { name: string }) => value.name) || []}
-          onChange={(value: string[]) => {
-            obj[field] = value.map((option: string) => ({
-              name: option,
-              id: option
-            }));
-            onChange?.(field, obj[field]);
+        <Form
+          onSubmit={() => {
+            return;
           }}
-          label={showLabel ? fieldMeta[field]?.label || (field as string) : undefined}
-          disabled={!obj.customizableFields?.[field]}
+          render={() => (
+            <Field
+              name={obj.id}
+              type='text'
+              render={({ input, meta }) => (
+                <TagInput
+                  {...input}
+                  defaultValue={obj[field]?.map((value: { name: string }) => value.name) || []}
+                  onChange={(value: string[]) => {
+                    obj[field] = value.map((option: string) => ({
+                      name: option,
+                      id: option
+                    }));
+                    if (!!obj.defaultValue && !value.includes(obj.defaultValue)) {
+                      obj.defaultValue = null;
+                      const mainDiv = document.getElementById(`${obj.id}`);
+                      if (mainDiv) {
+                        const innerDivArray = mainDiv.getElementsByTagName('div');
+                        innerDivArray[2].innerText = '';
+                      }
+                    }
+                    onChange?.();
+                    setErrorCollector((prev) => ({
+                      ...prev,
+                      [`${obj.family}.${obj.id}.${field}`]: {
+                        isValid: !!obj[field].length,
+                        family: obj.family,
+                        id: obj.id,
+                        field
+                      }
+                    }));
+                  }}
+                  label={showLabel ? fieldMeta[field]?.label || (field as string) : undefined}
+                  disabled={!obj.customizableFields?.[field]}
+                  error={
+                    !meta.touched && !obj[field].length
+                      ? ' '
+                      : '' || (meta.touched && !obj[field].length)
+                      ? 'Please add the ' + fieldMeta[field]?.label.toLowerCase() || (field as string)
+                      : ''
+                  }
+                  classChange={'optionsList'}
+                />
+              )}
+            />
+          )}
         />
       );
     case 'boolean':
@@ -329,7 +568,7 @@ export const renderField = (
           readOnly={!obj.customizableFields?.[field]}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
             obj[field] = e.target.checked;
-            onChange?.(field, obj[field]);
+            onChange?.();
           }}
         />
       );
@@ -342,7 +581,7 @@ export const renderField = (
           required={false}
           onChange={(value: any) => {
             obj[field] = value;
-            onChange?.(field, obj[field]);
+            onChange?.();
           }}
         />
       );
@@ -354,7 +593,7 @@ export const renderField = (
           disabled={!obj.customizableFields?.[field]}
           onChange={(value: { label: string; key: string }) => {
             obj[field] = value?.key || value;
-            onChange?.(field, obj[field]);
+            onChange?.();
           }}
           options={familyTypes}
         />
@@ -367,7 +606,7 @@ export const renderField = (
           disabled={!obj.customizableFields?.[field]}
           onChange={(value: { label: string; key: string }) => {
             obj[field] = value?.key || value;
-            onChange?.(field, obj[field]);
+            onChange?.();
           }}
           options={(fieldMeta[field]?.options || []) as ISelectFormOptions[]}
         />
@@ -385,11 +624,12 @@ export const renderField = (
                 label: 'Text'
               }
             }
+            required={true}
             disabled={!obj.customizableFields?.[field]}
             onChange={(value: { label: string; key: string }) => {
               obj[field] = value?.key || value;
-              inputTypesSwitch(obj[field]);
               onChange?.(field, obj[field]);
+              inputTypesSwitch(obj[field], true);
             }}
             options={(fieldMeta[field]?.options || []) as ISelectFormOptions[]}
           />
@@ -403,7 +643,7 @@ export const renderField = (
           defaultValue={orientationOptions.find(({ key }) => obj[field] === Number(key))}
           onChange={({ key: value }: { label: string; key: string }) => {
             obj[field] = Number(value);
-            onChange?.(field, obj[field]);
+            onChange?.();
           }}
           options={orientationOptions}
         />
@@ -411,6 +651,7 @@ export const renderField = (
     case 'defaultValue':
       return (
         <SelectDefaultTypeWrapper
+          id={obj.id}
           label={showLabel ? fieldMeta[field]?.label : undefined}
           labelKey='name'
           valueKey='id'
@@ -422,6 +663,7 @@ export const renderField = (
           options={obj?.optionsList}
         />
       );
+
     case 'number':
       return (
         <TextInput
@@ -429,12 +671,65 @@ export const renderField = (
           disabled={!obj.customizableFields?.[field]}
           isShowLabel={showLabel}
           required={false}
+          error={typeof obj[field] === 'number' ? '' : `Please enter a valid ${fieldMeta[field]?.label.toLowerCase()} `}
           defaultValue={obj[field]}
           readOnly={!obj.customizableFields?.[field]}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
             obj[field as keyof typeof obj] = (e.target.value ? Number(e.target.value) : null) as any;
-            onChange?.(field, obj[field]);
+            setErrorCollector((prev) => ({
+              ...prev,
+              [`${obj.family}.${obj.id}.${field}`]: {
+                isValid: typeof obj[field] === 'number',
+                family: obj.family,
+                id: obj.id,
+                field
+              }
+            }));
+            onChange?.();
           }}
+        />
+      );
+    case 'mandatoryNumber':
+      return (
+        <Form
+          onSubmit={() => {
+            return;
+          }}
+          render={() => (
+            <Field
+              name={obj.id}
+              type='text'
+              render={({ input, meta }) => (
+                <TextInput
+                  {...input}
+                  label={fieldMeta[field]?.label || (field as string)}
+                  disabled={!obj.customizableFields?.[field]}
+                  isShowLabel={showLabel}
+                  error={
+                    meta.touched && !obj[field] && typeof obj[field] !== 'number'
+                      ? `Please enter a valid ${fieldMeta[field]?.label.toLowerCase()}`
+                      : '' || (!meta.touched && !obj[field] ? ' ' : '')
+                  }
+                  required={true}
+                  value={obj[field] || ''}
+                  readOnly={!obj.customizableFields?.[field]}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                    obj[field as keyof typeof obj] = (e.target.value ? Number(e.target.value) : null) as any;
+                    setErrorCollector((prev) => ({
+                      ...prev,
+                      [`${obj.family}.${obj.id}.${field}`]: {
+                        isValid: !!obj[field] && typeof obj[field] === 'number',
+                        family: obj.family,
+                        id: obj.id,
+                        field
+                      }
+                    }));
+                    onChange?.();
+                  }}
+                />
+              )}
+            />
+          )}
         />
       );
     case 'string': {
@@ -447,8 +742,8 @@ export const renderField = (
           defaultValue={obj[field]}
           readOnly={!obj.customizableFields?.[field]}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-            obj[field as keyof typeof obj] = e.target.value as any;
-            onChange?.(field, obj[field]);
+            obj[field as keyof typeof obj] = e.target.value.trimStart() as any;
+            onChange?.();
           }}
         />
       );
@@ -460,37 +755,63 @@ export const renderField = (
             label={fieldMeta[field]?.label || (field as string)}
             disabled={!obj.customizableFields?.[field]}
             isShowLabel={showLabel}
-            required={false}
+            required={true}
             defaultValue={obj[field]}
             readOnly={!obj.customizableFields?.[field]}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
               obj[field as keyof typeof obj] = e.target.value as any;
-              onChange?.(field, obj[field]);
+              onChange?.();
             }}
           />
         );
       } else {
-        return selectOptionWrapper();
+        return selectOptionWrapper(obj.isNew, obj[field]);
       }
     case 'title':
-      if (!obj.isNew) {
-        return (
-          <TextInput
-            label={fieldMeta[field]?.label || (field as string)}
-            disabled={!obj.customizableFields?.[field]}
-            isShowLabel={showLabel}
-            required={false}
-            defaultValue={obj[field]}
-            readOnly={!obj.customizableFields?.[field]}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-              obj[field as keyof typeof obj] = e.target.value as any;
-              onChange?.(field, obj[field]);
-            }}
-          />
-        );
-      } else {
-        return selectOptionWrapper();
-      }
+      return (
+        <Form
+          onSubmit={() => {
+            return;
+          }}
+          render={() => (
+            <Field
+              name='name'
+              type='text'
+              render={({ input, meta }) => (
+                <TextInput
+                  {...input}
+                  label={fieldMeta[field]?.label || (field as string)}
+                  disabled={!obj.customizableFields?.[field]}
+                  error={
+                    meta.touched && !obj[field]
+                      ? 'Please enter the ' + fieldMeta[field]?.label.toLowerCase() || (field as string)
+                      : '' || (!meta.touched && !obj[field])
+                      ? ' '
+                      : ''
+                  }
+                  isShowLabel={showLabel}
+                  required={true}
+                  value={obj[field] || ''}
+                  readOnly={!obj.customizableFields?.[field]}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                    obj[field as keyof typeof obj] = e.target.value.trimStart() as any;
+                    setErrorCollector((prev) => ({
+                      ...prev,
+                      [`${obj.family}.${obj.id}.${field}`]: {
+                        isValid: !!obj[field],
+                        family: obj.family,
+                        id: obj.id,
+                        field
+                      }
+                    }));
+                    onChange?.();
+                  }}
+                />
+              )}
+            />
+          )}
+        />
+      );
     default:
       if (fieldMeta[field]?.label === 'Field name' && obj.isNew) {
         return selectOptionWrapper();
@@ -505,7 +826,7 @@ export const renderField = (
           readOnly={!obj.customizableFields?.[field]}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
             obj[field as keyof typeof obj] = e.target.value as any;
-            onChange?.(field, obj[field]);
+            onChange?.();
           }}
         />
       );

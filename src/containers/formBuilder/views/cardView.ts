@@ -2,6 +2,7 @@ interface ICardViewFields {
   viewType: string;
   id: string;
   title: string;
+  isNew?: boolean;
 }
 
 type ICustomizableFields = { [key in keyof Omit<ICardViewFields, 'viewType' | 'id'>]: boolean };
@@ -11,6 +12,7 @@ export default class CardView {
     new CardView({
       id: new Date().getTime().toString(),
       title: '',
+      isNew: false,
       customizableFields: {
         title: true
       }
@@ -19,6 +21,7 @@ export default class CardView {
   public viewType = 'CardView';
   public id: string;
   public title: string;
+  public isNew?: boolean;
 
   public customizableFields: ICustomizableFields;
 
@@ -41,6 +44,7 @@ export default class CardView {
   public getJSON = () => {
     const result: Partial<CardView> = { ...this };
     delete result.getJSON;
+    delete result.isNew;
     delete result.customizableFields;
     return result as ICardViewFields;
   };

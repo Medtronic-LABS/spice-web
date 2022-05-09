@@ -31,7 +31,6 @@ export default class BP extends ViewTypeBaseClass {
         title: true,
         fieldName: true,
         isMandatory: true,
-        maxLength: true,
         instructions: true,
         totalCount: true,
         errorMessage: true,
