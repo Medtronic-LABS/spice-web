@@ -50,7 +50,9 @@ const MyProfile = (): React.ReactElement => {
       { label: 'Email ID', value: userDetails?.email, colClassName: 'col-sm-6 col-lg-8' },
       {
         label: 'Mobile Number',
-        value: `+${userDetails?.country_code} ${userDetails?.phone_number}`,
+        value: `${userDetails?.country_code ? '+' + userDetails?.country_code : ''} ${
+          userDetails?.phone_number ? userDetails?.phone_number : '--'
+        }`,
         colClassName: 'col-sm-6 col-lg-4 col-md-6'
       },
       { label: 'Gender', value: userDetails?.gender },
@@ -103,9 +105,9 @@ const MyProfile = (): React.ReactElement => {
         disableOptions={true}
         isEdit={showEditModal}
         isDropdownDisable={
-          (userDetails?.role_name === APPCONSTANTS.ROLES.REGION_ADMIN ||
-            userDetails?.role_name === APPCONSTANTS.ROLES.SUPER_ADMIN ||
-            userDetails?.role_name === APPCONSTANTS.ROLES.SUPER_USER)
+          userDetails?.role_name === APPCONSTANTS.ROLES.REGION_ADMIN ||
+          userDetails?.role_name === APPCONSTANTS.ROLES.SUPER_ADMIN ||
+          userDetails?.role_name === APPCONSTANTS.ROLES.SUPER_USER
         }
       />
     ),

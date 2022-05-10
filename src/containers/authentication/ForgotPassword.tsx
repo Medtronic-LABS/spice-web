@@ -11,22 +11,17 @@ import { AppState } from '../../store/rootReducer';
 import { composeValidators, required, validateEmail } from '../../utils/validation';
 import styles from './Authentication.module.scss';
 import { forgotPasswordRequest } from '../../store/user/actions';
-import Loader from '../../components/loader/Loader';
 import { PUBLIC_ROUTES } from '../../constants/route';
 
 interface IRouteProps {
   history: History;
 }
 
-interface IStateProps {
-  loading: boolean;
-}
-
 interface IDispatchProps {
   forgotPassword: ({ email, successCB }: { email: string; successCB: () => void }) => void;
 }
 
-type Props = IDispatchProps & IStateProps & IRouteProps;
+type Props = IDispatchProps & IRouteProps;
 class ForgotPassword extends React.Component<Props, {}> {
   onSubmitForm = (values: any) => {
     this.props.forgotPassword({ email: values.email, successCB: this.backToLogin });
@@ -37,10 +32,8 @@ class ForgotPassword extends React.Component<Props, {}> {
   };
 
   render() {
-    const { loading } = this.props;
     return (
       <div className={styles.loginPage}>
-        {loading && <Loader />}
         <div className={styles.loginFormContainer}>
           <div className={`${styles.brand} text-center`}>
             <img src={logo} alt='Medtronics' />
@@ -78,9 +71,7 @@ class ForgotPassword extends React.Component<Props, {}> {
   }
 }
 
-const mapStateToProps = (state: AppState) => ({
-  loading: state.user.loading
-});
+const mapStateToProps = (state: AppState) => ({});
 
 const mapDispatchToProps = (dispatch: Dispatch): IDispatchProps => ({
   forgotPassword: ({ email, successCB }: { email: string; successCB: () => void }) =>

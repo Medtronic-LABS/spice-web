@@ -16,7 +16,6 @@ import { getUserName, resetPassword, createPasswordRequest } from '../../store/u
 import { PUBLIC_ROUTES } from '../../constants/route';
 import commonPassword from '../../utils/Common_Passwords';
 import CustomTooltip from '../../components/tooltip';
-import Loader from '../../components/loader/Loader';
 import ShowPasswordIcon from '../../assets/images/showPass.svg';
 import HidePasswordIcon from '../../assets/images/hidePass.svg';
 
@@ -47,7 +46,6 @@ interface IDispatchProps {
 }
 
 interface IStateProps {
-  loading: boolean;
   isPasswordSet: boolean;
   email: string;
 }
@@ -168,11 +166,10 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
   };
 
   render() {
-    const { email, loading } = this.props;
+    const { email } = this.props;
     const { isShowPassword, isShowConfirmPassword } = this.state;
     return (
       <div className={styles.loginPage}>
-        {loading && <Loader />}
         <div className={styles.loginFormContainer}>
           <div className={`${styles.brand} text-center`}>
             <img src={logo} alt='Medtronics' />
@@ -250,7 +247,6 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
 }
 
 const mapStateToProps = (state: AppState): IStateProps => ({
-  loading: state.user.loading,
   isPasswordSet: state.user.isPasswordSet,
   email: state.user.email
 });
