@@ -42,7 +42,7 @@ interface IAccordinaViewProps {
   initialState?: IViewType[];
   groupOrder: { [key in keyof typeof APPCONSTANTS.GROUP_ORDER]: number };
   allowedFields: Array<{ key: string; label: string; type: string }>;
-  onSubmit: (data: any, canSubmit: boolean, isClicked: boolean) => void;
+  onSubmit: (data: any) => void;
   onCancel: () => void;
 }
 
@@ -93,6 +93,9 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
   );
 
   const accordianRef = useRef<any>([]);
+  const rowRef = useRef<any>([]);
+  const foundError = Object.values(errorCollector).find((row) => !row.isValid);
+
   const [collapsedGroup, setCollapsedGroup] = useState<{ [key in keyof typeof groupOrder]: boolean }>(
     ((keys) => {
       const res: { [k: string]: boolean } = {};
@@ -105,12 +108,34 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
   const onToggle = (key: keyof typeof collapsedGroup) => {
     const prev = { ...collapsedGroup };
     Object.keys(prev).forEach((currKey: string) => {
-      prev[currKey as keyof typeof prev] = currKey === key ? !prev[currKey] : false;
+      if (foundError?.id) {
+        prev[currKey as keyof typeof prev] = currKey === foundError.family ? true : false;
+      } else {
+        prev[currKey as keyof typeof prev] = currKey === key ? !prev[currKey] : false;
+      }
     });
     setCollapsedGroup(prev);
     setTimeout(() => {
-      accordianRef?.current[key].scrollIntoView({ behavior: 'smooth' });
+      const allowedRef = !!foundError?.id
+        ? rowRef.current[`${foundError.family}_${foundError.id}`]
+        : accordianRef?.current[key];
+      allowedRef.scrollIntoView({ behavior: 'smooth' });
     }, 0);
+  };
+
+  const handleSubmit = () => {
+    if (canSubmit) {
+      onSubmit(presentableJson);
+    } else {
+      if (!!foundError?.id) {
+        const prev = { ...collapsedGroup };
+        Object.keys(prev).forEach((currKey: string) => {
+          prev[currKey as keyof typeof prev] = currKey === foundError.family ? true : false;
+        });
+        setCollapsedGroup(prev);
+        rowRef.current[`${foundError.family}_${foundError.id}`].scrollIntoView({ behavior: 'smooth' });
+      }
+    }
   };
 
   const handleDelete = (family: string, view: IViewType) => {
@@ -170,7 +195,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
       data: []
     });
   };
-  const canSubmit = Object.values(errorCollector).every((value: any) => value.isValid);
+  const canSubmit = Object.values(errorCollector).every((value: any) => value?.isValid);
 
   return (
     <div className={`${styles.formBuilderViewTwo} container-fluid px-0 w-100`}>
@@ -254,8 +279,14 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                     <div className='row'>
                       {groupedViews.map((view, i) => (
                         <Fragment key={view.id}>
-                          <div className={`col-12 py-1 position-relative bg-light rounded ps-1 pe-3`}>
-                            <div className='row align-items-center'>
+                          <div
+                            key={`${groupName}_${view.id}`}
+                            className={`col-12 py-1 position-relative bg-light rounded ps-1 pe-3`}
+                            ref={(ref) => {
+                              rowRef.current[`${groupName}_${view.id}`] = ref;
+                            }}
+                          >
+                            <div className='row align-items-stretch'>
                               {(Object.keys(view.customizableFields) as CustomizableFieldsKey[])
                                 .sort(
                                   (fieldA, fieldB) => (fieldMeta[fieldA]?.order || 0) - (fieldMeta[fieldB]?.order || 0)
@@ -342,14 +373,9 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
         <button type='button' className='btn secondary-btn me-0dot625 px-1dot125 ms-auto' onClick={onCancel}>
           Cancel
         </button>
-        <div className={` ${canSubmit ? 'pointer' : 'not-allowed'}`}>
-          <button
-            className={`btn primary-btn px-1dot75 ${canSubmit ? '' : 'disabled'}`}
-            onClick={() => onSubmit(presentableJson, canSubmit, true)}
-          >
-            Submit
-          </button>
-        </div>
+        <button className='btn primary-btn px-1dot75' onClick={handleSubmit}>
+          Submit
+        </button>
       </div>
       {/* <div className='mt-1 bg-black p-2'>
         <code>

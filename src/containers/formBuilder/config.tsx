@@ -559,18 +559,21 @@ export const renderField = (
       );
     case 'boolean':
       return (
-        <Checkbox
-          label={showLabel ? fieldMeta[field]?.label || (field as string) : undefined}
-          disabled={!obj.customizableFields?.[field]}
-          value={obj[field]}
-          required={false}
-          defaultChecked={obj[field]}
-          readOnly={!obj.customizableFields?.[field]}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-            obj[field] = e.target.checked;
-            onChange?.();
-          }}
-        />
+        <>
+          <div className='mt-2' />
+          <Checkbox
+            label={showLabel ? fieldMeta[field]?.label || (field as string) : undefined}
+            disabled={!obj.customizableFields?.[field]}
+            value={obj[field]}
+            required={false}
+            defaultChecked={obj[field]}
+            readOnly={!obj.customizableFields?.[field]}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+              obj[field] = e.target.checked;
+              onChange?.();
+            }}
+          />
+        </>
       );
     case 'mentalHealthOptionsList':
       return (
@@ -714,7 +717,7 @@ export const renderField = (
                   value={obj[field] || ''}
                   readOnly={!obj.customizableFields?.[field]}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    obj[field as keyof typeof obj] = (e.target.value ? Number(e.target.value) : null) as any;
+                    obj[field as keyof typeof obj] = (!!Number(e.target.value) ? Number(e.target.value) : null) as any;
                     setErrorCollector((prev) => ({
                       ...prev,
                       [`${obj.family}.${obj.id}.${field}`]: {
