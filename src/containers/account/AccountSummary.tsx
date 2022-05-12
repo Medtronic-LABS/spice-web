@@ -237,7 +237,13 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
       _id: accountId,
       searchParams: search,
       failureCb: (e) =>
-        toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_DETAIL_FETCH_ERROR))
+        toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_DETAIL_FETCH_ERROR)),
+      successCb: (res: any) => {
+        if (!res?._id) {
+          toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_DETAIL_FETCH_ERROR);
+          this.handleNavigation();
+        }
+      }
     });
   };
 
@@ -433,9 +439,9 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
   };
 
   private handleNavigation = () => {
-    const { countryId } = this.props;
+    const { role } = this.props;
     let redirectTo: string;
-    if (countryId) {
+    if (role === APPCONSTANTS.ROLES.REGION_ADMIN) {
       redirectTo = PROTECTED_ROUTES.accountDashboard;
     } else {
       redirectTo = PROTECTED_ROUTES.accountByRegion
