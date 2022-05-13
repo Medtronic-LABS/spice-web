@@ -102,7 +102,7 @@ export function minLength(min: number) {
  * @param name Input text
  */
 export function validateName(name: string) {
-  const regex = /^[a-zA-Z'.\-\s]{2,15}$/;
+  const regex = /^[a-zA-Z'.\-\s]{2,100}$/;
   return regex.test(name) ? '' : 'Please enter a valid ';
 }
 
@@ -111,7 +111,7 @@ export function validateName(name: string) {
  * @param name Input text
  */
 export function validateLastName(name: string) {
-  const regex = /^[a-zA-Z'.\-\s]{1,15}$/;
+  const regex = /^[a-zA-Z'.\-\s]{1,100}$/;
   return regex.test(name) ? '' : 'Please enter a valid ';
 }
 
