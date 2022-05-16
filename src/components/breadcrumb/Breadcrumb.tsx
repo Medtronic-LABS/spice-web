@@ -69,6 +69,7 @@ const regionRoutes = [
   PROTECTED_ROUTES.createGroupByRegion,
   PROTECTED_ROUTES.programByRegion,
   PROTECTED_ROUTES.createProgramByRegion,
+  PROTECTED_ROUTES.customizationByRegion,
   PROTECTED_ROUTES.accordianViewCustomizationForm
 ];
 
