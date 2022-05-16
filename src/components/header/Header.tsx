@@ -36,7 +36,7 @@ export default function Header() {
               {`${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase()}
             </div>
             <div>
-              <div className='primary-title lh-1dot375 text-capitalize'>
+              <div className={`lh-1dot375 text-capitalize ${styles.name}`}>
                 {firstName || lastName ? `${firstName} ${lastName}` : 'Settings'}
               </div>
               <div className='subtle-small-text'>{ROLE_LABELS[role]}</div>

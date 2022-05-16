@@ -100,6 +100,14 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
     };
   }, [dispatch, tenantId, accountId, OUId, isEdit, countryId]);
 
+  useEffect(() => {
+    const { values: formValues = {} } = form?.getState?.() || {};
+    if ((formValues as any)?.site?.county._id) {
+      dispatch(fetchSubCountyDropdownRequest({ countyId: (formValues as any).site.county._id }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Logic for ou and account autoselecting when the route is createSiteByOu
   // route is createSiteByOu, if isEdit = false and the route contains OUId param
   const role = useSelector(roleSelector);

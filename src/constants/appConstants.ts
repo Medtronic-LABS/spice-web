@@ -159,7 +159,10 @@ const APPCONSTANTS = {
   SITE_LEVEL: [
     { label: 'Level 1', value: 'Level 1' },
     { label: 'Level 2', value: 'Level 2' },
-    { label: 'Level 3', value: 'Level 3' }
+    { label: 'Level 3', value: 'Level 3' },
+    { label: 'Level 4', value: 'Level 4' },
+    { label: 'Level 5', value: 'Level 5' },
+    { label: 'Level 6', value: 'Level 6' }
   ],
   SEARCH_BY_NAME_EMAIL: 'First Name / Email',
   SEARCH_BY_NAME: 'Search Name',
