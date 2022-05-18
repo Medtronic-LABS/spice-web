@@ -102,7 +102,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
 
   useEffect(() => {
     const { values: formValues = {} } = form?.getState?.() || {};
-    if ((formValues as any)?.site?.county._id) {
+    if ((formValues as any)?.site?.county?._id) {
       dispatch(fetchSubCountyDropdownRequest({ countyId: (formValues as any).site.county._id }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

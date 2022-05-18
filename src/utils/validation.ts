@@ -68,6 +68,11 @@ export function convertToNumber(value: string): string {
   }
 }
 
+export function checkifNumberIncDecimal(value: string): boolean {
+  const regex = /^-?\d*\.?\d*$/;
+  return regex.test(value);
+}
+
 /**
  * Converts the first character into uppercase
  * @param {string} value Text to convert uppercase

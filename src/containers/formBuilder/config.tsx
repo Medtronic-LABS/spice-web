@@ -8,6 +8,7 @@ import TextAreaInput from '../../components/formFields/TextAreaInput';
 import TextInput from '../../components/formFields/TextInput';
 import Questionnaire from '../../components/inputArray/Questionnaire';
 import TextInputArray from '../../components/inputArray/TextInputArray';
+import { checkifNumberIncDecimal } from '../../utils/validation';
 import TagInput from './tagInput';
 import Age from './views/age';
 import BP from './views/bp';
@@ -717,11 +718,20 @@ export const renderField = (
                   value={obj[field] || ''}
                   readOnly={!obj.customizableFields?.[field]}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    obj[field as keyof typeof obj] = (!!Number(e.target.value) ? Number(e.target.value) : null) as any;
+                    if (obj.inputType === InputTypes.DECIMAL) {
+                      obj[field as keyof typeof obj] = checkifNumberIncDecimal(e.target.value)
+                        ? e.target.value
+                        : (null as any);
+                    } else {
+                      obj[field as keyof typeof obj] = (
+                        !!Number(e.target.value) ? Number(e.target.value) : null
+                      ) as any;
+                    }
+
                     setErrorCollector((prev) => ({
                       ...prev,
                       [`${obj.family}.${obj.id}.${field}`]: {
-                        isValid: !!obj[field] && typeof obj[field] === 'number',
+                        isValid: !!obj[field] && !isNaN(Number(obj[field])) && typeof Number(obj[field]) === 'number',
                         family: obj.family,
                         id: obj.id,
                         field

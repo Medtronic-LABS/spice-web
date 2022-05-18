@@ -86,6 +86,8 @@ export default class BP extends ViewTypeBaseClass {
     delete result.getJSON;
     delete result.isNew;
     result.fieldName = (result.fieldName as any)?.label ? (result.fieldName as any).label : result.fieldName;
+    result.minValue = Number(result.minValue);
+    result.maxValue = Number(result.maxValue);
     return result as IBpFields;
   };
 }
