@@ -270,7 +270,7 @@ export interface ISiteSummary {
   address_use: string;
   address_type: string;
   sub_county: ISubCountyList;
-  city: { label: string; value: { Latitude: number; Longitude: number } };
+  city?: { label: string; value: { Latitude: number; Longitude: number } };
   country: string;
   site_level: ISelectOption;
   _id: string;

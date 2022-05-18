@@ -129,7 +129,7 @@ export function validateFullName(name: string) {
  * @param mobileNo mobile number string
  */
 export function validateMobile(mobileNo: string) {
-  const regex = /^\d{9,10}$/;
+  const regex = /^\d{8,10}$/;
   return !mobileNo || regex.test(mobileNo) ? '' : 'Please enter a valid ';
 }
 

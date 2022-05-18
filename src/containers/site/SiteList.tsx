@@ -132,6 +132,9 @@ const SiteList = (): React.ReactElement => {
     if (siteDetails) {
       const [typeObj] = APPCONSTANTS.SITE_TYPE.filter((data) => siteDetails.site_type === data.value);
       const [addressUseObj] = APPCONSTANTS.ADDRESS_USE.filter((data) => siteDetails.address_use === data.value);
+      if (!siteDetails?.city?.label) {
+        siteDetails.city = undefined;
+      }
       setEditSiteDetailsModal({
         isOpen: true,
         data: {
