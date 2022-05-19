@@ -325,6 +325,8 @@ export const renderField = (
         case InputTypes.NUMBER:
         case InputTypes.DECIMAL:
           if (isClicked) {
+            obj.maxValue = null;
+            obj.minValue = null;
             setErrorCollector((prev) => ({
               ...prev,
               [`${obj.family}.${obj.id}.minLength`]: {

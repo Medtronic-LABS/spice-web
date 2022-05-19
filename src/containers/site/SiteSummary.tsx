@@ -176,6 +176,9 @@ const SiteSummary = (): React.ReactElement => {
     if (summaryDetails) {
       const [typeObj] = APPCONSTANTS.SITE_TYPE.filter((data) => summaryDetails.site_type === data.value);
       const [addressUseObj] = APPCONSTANTS.ADDRESS_USE.filter((data) => summaryDetails.address_use === data.value);
+      if (!summaryDetails?.city?.label) {
+        summaryDetails.city = undefined;
+      }
       setEditSiteDetailsModal({
         isOpen: true,
         data: {

@@ -68,9 +68,11 @@ const MedicationList = (): React.ReactElement => {
     const editValue = {
       ...value,
       name: value?.medication_name,
-      brand: { brand: { _id: value.brand, name: value.brand_name } },
-      classification: { classification: { _id: value.classification, name: value.classification_name } },
-      dosage_form: { _id: value.dosage_form, name: value.dosage_form_name }
+      brand: value.brand ? { brand: { _id: value.brand, name: value.brand_name } } : undefined,
+      classification: value.classification
+        ? { classification: { _id: value.classification, name: value.classification_name } }
+        : undefined,
+      dosage_form: value.dosage_form ? { _id: value.dosage_form, name: value.dosage_form_name } : undefined
     };
     setMedicationInitialValues(editValue);
   };
