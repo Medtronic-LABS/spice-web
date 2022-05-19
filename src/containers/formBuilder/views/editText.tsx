@@ -108,8 +108,12 @@ export default class EditText extends ViewTypeBaseClass {
     }
     delete result.isNew;
     result.fieldName = (result.fieldName as any)?.label ? (result.fieldName as any).label : result.fieldName;
-    result.minValue = Number(result.minValue);
-    result.maxValue = Number(result.maxValue);
+    if (result.minValue) {
+      result.minValue = Number(result.minValue);
+    }
+    if (result.maxValue) {
+      result.maxValue = Number(result.maxValue);
+    }
     return result as IEditTextFields;
   };
 }
