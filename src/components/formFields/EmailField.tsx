@@ -49,6 +49,7 @@ const EmailField = forwardRef(
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [validating, setValidating] = useState(true);
     const lastCheckedEmail = useRef<string>(currentEmail.current);
     const lastOrgId = useRef<string | undefined>(parentOrgId);
     const alreadyExistError = APPCONSTANTS.EMAIL_ALREADY_EXISTS_ERR_MSG;
@@ -64,6 +65,15 @@ const EmailField = forwardRef(
         }
       }),
       [setError, setDisabled]
+    );
+
+    const validateIsEmailExist = useCallback(
+      () =>
+        error ||
+        (validating
+          ? ' ' // blank space is given as error to block submition till the user already exist validation is completed
+          : ''),
+      [error, validating]
     );
 
     const validateDuplication = useCallback(
@@ -95,21 +105,25 @@ const EmailField = forwardRef(
       async (email: string, checkSameEmailAgain?: boolean) => {
         try {
           if (email && !validateEmail(email) && (lastCheckedEmail.current !== email || checkSameEmailAgain)) {
+            setValidating(true);
             setLoading(true);
-            const { data } = await fetchUserByEmail(email, parentOrgId, tenantId);
-            if (enableAutoPopulate && data?.email === email) {
-              onFindExistingUser?.(data);
-              setDisabled(true);
-              setError('');
-            } else if (!enableAutoPopulate) {
-              setError('_id' in data ? alreadyExistError : '');
-            } else if (!data?.email) {
-              setError('');
-            }
-            setLoading(false);
-            lastCheckedEmail.current = email;
-            form.change?.(`${name}.email`, email + ' '); // to trigger onchange space added
-            form.change?.(`${name}.email`, email);
+            await fetchUserByEmail(email, parentOrgId, tenantId).then((res) => {
+              const { data } = res;
+              if (enableAutoPopulate && data?.email === email) {
+                onFindExistingUser?.(data);
+                setDisabled(true);
+                setError('');
+              } else if (!enableAutoPopulate) {
+                setError('_id' in data ? alreadyExistError : '');
+              } else if (!data?.email) {
+                setError('');
+              }
+              setValidating(false);
+              setLoading(false);
+              lastCheckedEmail.current = email;
+              form.change?.(`${name}.email`, email + ' '); // to trigger onchange space added
+              form.change?.(`${name}.email`, email);
+            });
           }
         } catch (e) {
           setLoading(false);
@@ -131,14 +145,6 @@ const EmailField = forwardRef(
       }
     }, [parentOrgId, validateUser]);
 
-    const validateIsEmailExist = useCallback(
-      () =>
-        error ||
-        (lastCheckedEmail.current.trim() !== currentEmail.current.trim()
-          ? ' ' // blank space is given as error to block submition till the user already exist validation is completed
-          : ''),
-      [error]
-    );
     return (
       <Field
         name={`${name}.email`}
@@ -154,7 +160,7 @@ const EmailField = forwardRef(
                 validateUser(input.value);
               }}
               onChange={(event) => {
-                currentEmail.current = event.target.value;
+                currentEmail.current = event.target.value.trim();
                 input.onChange(event);
               }}
               showLoader={loading}
