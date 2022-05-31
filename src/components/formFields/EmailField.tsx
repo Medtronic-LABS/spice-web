@@ -49,7 +49,7 @@ const EmailField = forwardRef(
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-    const [validating, setValidating] = useState(true);
+    const [validating, setValidating] = useState(!isEdit);
     const lastCheckedEmail = useRef<string>(currentEmail.current);
     const lastOrgId = useRef<string | undefined>(parentOrgId);
     const alreadyExistError = APPCONSTANTS.EMAIL_ALREADY_EXISTS_ERR_MSG;
