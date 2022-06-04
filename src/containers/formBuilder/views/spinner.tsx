@@ -24,6 +24,7 @@ export class Spinner extends ViewTypeBaseClass {
       family: '',
       visibility: '',
       optionsList: [],
+      condition: [],
       customizableFields: {
         hint: true,
         visibility: false,
@@ -32,6 +33,7 @@ export class Spinner extends ViewTypeBaseClass {
         title: true,
         fieldName: true,
         optionsList: true,
+        condition: true,
         errorMessage: true
       },
       isNew: false,
@@ -61,6 +63,7 @@ export class Spinner extends ViewTypeBaseClass {
     this.visibility = initObj.visibility;
     this.customizableFields = {
       optionsList: true,
+      condition: true,
       title: true,
       errorMessage: true,
       hint: true,
@@ -78,6 +81,7 @@ export class Spinner extends ViewTypeBaseClass {
     delete result.customizableFields;
     delete result.getJSON;
     result.fieldName = (result.fieldName as any)?.label ? (result.fieldName as any).label : result.fieldName;
+    result.condition = result.condition?.filter((val) => !!val);
     delete result.isNew;
     return result as ISpinnerFields;
   };

@@ -55,6 +55,7 @@ interface IErrorCollector {
   family: string;
   id: string | number;
   field: string;
+  subField?: string;
 }
 
 const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupOrder }: IAccordinaViewProps) => {
@@ -133,7 +134,9 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
           prev[currKey as keyof typeof prev] = currKey === foundError.family ? true : false;
         });
         setCollapsedGroup(prev);
-        rowRef.current[`${foundError.family}_${foundError.id}`].scrollIntoView({ behavior: 'smooth' });
+        rowRef.current[
+          `${foundError.family}_${foundError.id}${foundError.subField ? '_' + foundError.subField : ''}`
+        ].scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
   };
@@ -281,7 +284,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                         <Fragment key={view.id}>
                           <div
                             key={`${groupName}_${view.id}`}
-                            className={`col-12 py-1 position-relative bg-light rounded ps-1 pe-3`}
+                            className={`col-12 py-1 position-relative bg-light rounded ps-2 pe-2`}
                             ref={(ref) => {
                               rowRef.current[`${groupName}_${view.id}`] = ref;
                             }}
@@ -313,7 +316,7 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                                   }
                                   const typeClass = `${type === 'boolean' ? 'pt-222 col-4' : ''} ${
                                     type !== 'boolean' && type === 'string[]' ? 'col-8' : 'col-4'
-                                  }`;
+                                  } ${type === 'condition' && 'col-12'}`;
                                   return (
                                     <div className={typeClass} key={field}>
                                       {renderField(
@@ -341,7 +344,9 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
                                             setFormMeta({ ...formMeta });
                                           }
                                         },
-                                        unAddedFields
+                                        unAddedFields,
+                                        [...allowedFields].sort((a, b) => (a.label > b.label ? 1 : -1)),
+                                        rowRef
                                       )}
                                     </div>
                                   );

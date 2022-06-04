@@ -23,6 +23,7 @@ export default class RadioGroup extends ViewTypeBaseClass {
       fieldName: '',
       orientation: 0,
       optionsList: [],
+      condition: [],
       customizableFields: {
         orientation: true,
         visibility: false,
@@ -30,6 +31,7 @@ export default class RadioGroup extends ViewTypeBaseClass {
         fieldName: true,
         isMandatory: true,
         optionsList: true,
+        condition: true,
         errorMessage: true
       },
       isNew: false,
@@ -61,6 +63,7 @@ export default class RadioGroup extends ViewTypeBaseClass {
       isMandatory: true,
       errorMessage: true,
       optionsList: true,
+      condition: true,
       orientation: true,
       ...initObj.customizableFields
     };
@@ -71,6 +74,7 @@ export default class RadioGroup extends ViewTypeBaseClass {
     delete result.customizableFields;
     delete result.getJSON;
     result.fieldName = (result.fieldName as any)?.label ? (result.fieldName as any).label : result.fieldName;
+    result.condition = result.condition?.filter((val) => !!val);
     delete result.isNew;
     return result;
   };

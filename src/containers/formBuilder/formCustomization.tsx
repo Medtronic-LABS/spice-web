@@ -104,7 +104,6 @@ const FormCustomization = () => {
   };
   return (
     <>
-      {loading && <Loader />}
       {formData.length && groupOrder && !loading ? (
         <AccordianView
           initialState={formData}
@@ -113,7 +112,9 @@ const FormCustomization = () => {
           onSubmit={onSubmit}
           onCancel={onCancel}
         />
-      ) : null}
+      ) : (
+        <Loader />
+      )}
     </>
   );
 };

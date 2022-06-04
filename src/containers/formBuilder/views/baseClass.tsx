@@ -16,7 +16,7 @@ interface IEnableOnEqual {
   enabled: boolean;
 }
 
-type ICondition = IEnableOnLeangthGreaterThan | IEnableOnEqual | IVisibleOnEqual;
+export type ICondition = IEnableOnLeangthGreaterThan | IEnableOnEqual | IVisibleOnEqual;
 
 export interface IBaseFields {
   id: string;

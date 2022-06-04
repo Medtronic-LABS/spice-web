@@ -161,3 +161,14 @@ label {
 .customizationFont {
   font-size: 0.875rem;
 }
+
+.conditionsContainer {
+  border: 1px solid $field-border-color;
+  border-radius: 10px;
+  padding-top: 1rem;
+}
+
+.actionIcons {
+  width: 5rem;
+  justify-content: flex-start;
+}

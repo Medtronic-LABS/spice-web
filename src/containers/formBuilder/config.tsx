@@ -21,6 +21,7 @@ import { Spinner } from './views/spinner';
 import TextLabel from './views/textLabel';
 import TimeView from './views/timeView';
 import { CustomizableFieldsKey, IViewType } from './views/view';
+import ConditionConfig from './conditionConfig';
 
 export const creatableViews = [
   { label: 'BP Input', value: 'BP' },
@@ -90,7 +91,6 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
     label: 'Options'
   },
   defaultValue: { order: 5.1, type: 'defaultValue', label: 'Default Value' },
-  condition: { order: 6.0, type: 'json', label: 'Condition' },
   totalCount: {
     order: 2.8,
     type: 'select',
@@ -123,7 +123,8 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   disableFutureDate: { order: 13.1, type: 'boolean', label: 'Disable Future Dates' },
   isNeedAction: { order: 13.2, type: 'boolean', label: 'Action Needed' },
   isNew: { order: 0, type: 'boolean', label: 'isNew' },
-  instructions: { order: 13.3, type: 'string[]', label: 'Instructions' }
+  instructions: { order: 13.3, type: 'string[]', label: 'Instructions' },
+  condition: { order: 14.0, type: 'condition', label: 'Condition' }
 };
 
 export const SelectDefaultTypeWrapper = ({
@@ -223,7 +224,9 @@ export const renderField = (
   showLabel: boolean = false,
   setErrorCollector: React.Dispatch<React.SetStateAction<{}>>,
   onChange?: (key?: string, val?: any) => void,
-  unAddedFields?: Array<{ key: string; label: string; type: string }>
+  unAddedFields?: Array<{ key: string; label: string; type: string }>,
+  allowedFields?: Array<{ key: string; label: string; type: string }>,
+  rowRef?: any
 ) => {
   let type = fieldMeta[field]?.type;
   if (type instanceof Function) {
@@ -533,6 +536,32 @@ export const renderField = (
                         innerDivArray[2].innerText = '';
                       }
                     }
+                    const removedIndexes = obj.condition
+                      .map((conditionObj: any, index: number) => {
+                        return conditionObj?.eq && !value.includes(conditionObj?.eq) ? index : undefined;
+                      })
+                      .filter((el: any) => el !== undefined);
+
+                    if (!!removedIndexes.length) {
+                      removedIndexes.forEach((ind: number) => {
+                        const eqDiv = document.getElementById(`${obj.id}.condition[${ind}].eq`);
+                        if (eqDiv) {
+                          const divArray = eqDiv.getElementsByTagName('div');
+                          divArray[2].innerText = '';
+                        }
+                        obj.condition[ind].eq = '';
+                        setErrorCollector((prev) => ({
+                          ...prev,
+                          [`${obj.family}.${obj.id}.condition[${ind}]`]: {
+                            isValid: false,
+                            family: obj.family,
+                            id: obj.id,
+                            field: 'condition',
+                            subField: `condition[${ind}]`
+                          }
+                        }));
+                      });
+                    }
                     onChange?.();
                     setErrorCollector((prev) => ({
                       ...prev,
@@ -615,6 +644,17 @@ export const renderField = (
             onChange?.();
           }}
           options={(fieldMeta[field]?.options || []) as ISelectFormOptions[]}
+        />
+      );
+    case 'condition':
+      return (
+        <ConditionConfig
+          field={field}
+          obj={obj}
+          setErrorCollector={setErrorCollector}
+          onChange={onChange ? onChange : () => null}
+          allowedFields={allowedFields || []}
+          rowRef={rowRef}
         />
       );
     case 'inputType':

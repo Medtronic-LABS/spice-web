@@ -30,6 +30,7 @@ export default class EditText extends ViewTypeBaseClass {
       errorMessage: '',
       family: '',
       inputType: -1,
+      condition: [],
       customizableFields: {
         visibility: false,
         isMandatory: true,
@@ -44,6 +45,7 @@ export default class EditText extends ViewTypeBaseClass {
         maxValue: true,
         inputType: true,
         title: true,
+        condition: true,
         fieldName: true
       }
     });
@@ -91,6 +93,7 @@ export default class EditText extends ViewTypeBaseClass {
       minValue: true,
       maxValue: true,
       contentLength: true,
+      condition: true,
       defaultValue: false,
       inputType: false,
       ...initObj.customizableFields
@@ -108,6 +111,7 @@ export default class EditText extends ViewTypeBaseClass {
     }
     delete result.isNew;
     result.fieldName = (result.fieldName as any)?.label ? (result.fieldName as any).label : result.fieldName;
+    result.condition = result.condition?.filter((val) => !!val);
     if (result.minValue) {
       result.minValue = Number(result.minValue);
     }
