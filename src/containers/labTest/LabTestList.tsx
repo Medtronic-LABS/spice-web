@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -12,6 +12,7 @@ import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { labtestLoadingSelector, labtestsSelector, labtestCountSelector } from '../../store/labTest/selectors';
 import { ILabTest } from '../../store/labTest/types';
 import { formatDate } from '../../utils/validation';
+import { useTablePaginationHook } from '../../hooks/tablePagination';
 
 interface IMatchParams {
   regionId: string;
@@ -28,40 +29,30 @@ interface IMatchProps extends RouteComponentProps<IMatchParams> {}
  * @returns {React.ReactElement}
  */
 const LabTestList = (props: IMatchProps): React.ReactElement => {
-  const [page, setPage] = useState(APPCONSTANTS.INITIAL_PAGE);
-  const [rowsPerPage, setrowsPerPage] = useState(APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE);
+  const { listParams, handleSearch, handlePage } = useTablePaginationHook();
   const dispatch = useDispatch();
   const loading = useSelector(labtestLoadingSelector);
   const labTestList = useSelector(labtestsSelector);
   const labTestCount = useSelector(labtestCountSelector);
-  const [searchTerm, setSearchTerm] = useState('');
 
-  const fetchDetails = useCallback(
-    (pageNo: number, rowPerPage: number, searchString: string = searchTerm) => {
-      dispatch(
-        fetchLabtestsRequest({
-          data: {
-            tenant_id: props.match.params.tenantId,
-            skip: (pageNo - 1) * rowPerPage,
-            limit: rowPerPage,
-            searchName: searchString
-          },
-          failureCb: (e) =>
-            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.LABTEST_LIST_FETCH_ERROR))
-        })
-      );
-    },
-    [dispatch, props.match.params.tenantId, searchTerm]
-  );
+  const fetchDetails = useCallback(() => {
+    dispatch(
+      fetchLabtestsRequest({
+        data: {
+          tenant_id: props.match.params.tenantId,
+          skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
+          limit: listParams.rowsPerPage,
+          searchName: listParams.searchTerm
+        },
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.LABTEST_LIST_FETCH_ERROR))
+      })
+    );
+  }, [dispatch, props.match.params.tenantId, listParams]);
 
   useEffect(() => {
-    fetchDetails(page, rowsPerPage, searchTerm);
-  }, [dispatch, fetchDetails, props.match.params.tenantId, rowsPerPage, searchTerm, page]);
-
-  const handleSearch = (search: string) => {
-    setPage(APPCONSTANTS.INITIAL_PAGE);
-    setSearchTerm(search);
-  };
+    fetchDetails();
+  }, [dispatch, fetchDetails, props.match.params.tenantId]);
 
   const openAddLabTest = () => {
     props.history.push(
@@ -71,19 +62,13 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
     );
   };
 
-  const handlePage = (pageNo: number, rowPerPage: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setPage(pageNo);
-    setrowsPerPage(rowPerPage);
-  };
-
   const handleLabTestDelete = (values: { data: ILabTest }) => {
     dispatch(
       deleteLabtestRequest({
         data: { _id: values.data._id, tenant_id: values.data.tenant_id },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.LABTEST_DELETE_SUCCESS);
-          setPage(1);
-          fetchDetails(page, rowsPerPage, searchTerm);
+          handlePage(APPCONSTANTS.INITIAL_PAGE);
         },
         failureCb: (e) =>
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.LABTEST_DELETE_ERROR))
@@ -149,8 +134,8 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
               ]}
               isEdit={true}
               isDelete={true}
-              page={page}
-              rowsPerPage={rowsPerPage}
+              page={listParams.page}
+              rowsPerPage={listParams.rowsPerPage}
               count={labTestCount}
               onRowEdit={handleEdit}
               onDeleteClick={handleLabTestDelete}

@@ -31,6 +31,7 @@ import {
 import GroupDetailsForm from '../createGroup/GroupDetailsForm';
 import { countryIdSelector } from '../../store/user/selectors';
 import GroupSummary from './GroupSummary';
+import { useTablePaginationHook } from '../../hooks/tablePagination';
 
 interface IModalState {
   data?: IUpdateGroupValues;
@@ -46,11 +47,7 @@ interface IMatchParams {
 }
 
 const GroupList = (): React.ReactElement => {
-  const [listParams, setListReqParams] = useState({
-    page: 1,
-    rowsPerPage: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
-    searchTerm: ''
-  });
+  const { listParams, handleSearch, handlePage } = useTablePaginationHook();
   const [groupDetailsModal, setGroupDetailsModal] = useState<IModalState>({
     isOpen: false
   });
@@ -92,7 +89,7 @@ const GroupList = (): React.ReactElement => {
       fetchGroupListRequest({
         data: {
           ...query,
-          skip: (listParams.page - 1) * listParams.rowsPerPage,
+          skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
           limit: listParams.rowsPerPage,
           search: listParams.searchTerm
         },
@@ -107,22 +104,6 @@ const GroupList = (): React.ReactElement => {
 
   const requestFailure = (e: Error, errorMessage: string) =>
     toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, errorMessage));
-
-  const handlePage = (pageNo: number, rowsPerPage: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setListReqParams((prevstate) => ({
-      ...prevstate,
-      page: pageNo,
-      rowsPerPage
-    }));
-  };
-
-  const handleSearch = (searchString: string) => {
-    setListReqParams((prevstate) => ({
-        ...prevstate,
-        page: 1,
-        searchTerm: searchString
-    }));
-  };
 
   const openGroupDetailsDialogue = (groupData: IGroupList, isSummary = false) => {
     dispatch(

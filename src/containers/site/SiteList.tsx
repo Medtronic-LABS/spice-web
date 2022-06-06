@@ -10,6 +10,7 @@ import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import Loader from '../../components/loader/Loader';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import ModalForm from '../../components/modal/ModalForm';
+import { useTablePaginationHook } from '../../hooks/tablePagination';
 
 import { siteListSelector, siteLoadingSelector, siteListTotalSelector } from '../../store/site/selectors';
 import { countryIdSelector } from '../../store/user/selectors';
@@ -46,11 +47,7 @@ interface IMatchParams {
 }
 
 const SiteList = (): React.ReactElement => {
-  const [listParams, setListReqParams] = useState({
-    page: 1,
-    rowsPerPage: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
-    searchTerm: ''
-  });
+  const { listParams, handleSearch, handlePage } = useTablePaginationHook();
   const [editSiteDetailsModal, setEditSiteDetailsModal] = useState<IModalState>({
     isOpen: false
   });
@@ -73,7 +70,7 @@ const SiteList = (): React.ReactElement => {
     dispatch(
       fetchSiteListRequest({
         tenantId,
-        skip: (listParams.page - 1) * listParams.rowsPerPage,
+        skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
         limit: listParams.rowsPerPage,
         search: listParams.searchTerm,
         failureCb: (e) => requestFailure(e, APPCONSTANTS.SITE_FETCH_ERROR)
@@ -95,22 +92,6 @@ const SiteList = (): React.ReactElement => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const handleSearch = (searchString: string) => {
-    setListReqParams((prevstate) => ({
-      ...prevstate,
-      page: 1,
-      searchTerm: searchString
-    }));
-  };
-
-  const handlePage = (pageNo: number, rowsPerPage: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setListReqParams((prevstate) => ({
-      ...prevstate,
-      page: pageNo,
-      rowsPerPage
-    }));
-  };
 
   const requestFailure = (e: Error, errorMessage: string) =>
     toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, errorMessage));

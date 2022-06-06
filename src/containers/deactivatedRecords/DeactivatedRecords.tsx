@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, useEffect } from 'react';
+import { useCallback, useMemo, useEffect } from 'react';
 import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
 import APPCONSTANTS from '../../constants/appConstants';
@@ -9,48 +9,39 @@ import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { roleSelector, tenantIdSelector } from '../../store/user/selectors';
 import { IAccount } from '../../store/account/types';
 import { formatDate } from '../../utils/validation';
+import { useTablePaginationHook } from '../../hooks/tablePagination';
 
 const DeactivatedRecords = (): React.ReactElement => {
-  const [page, setPage] = useState(APPCONSTANTS.INITIAL_PAGE);
-  const [rowsPerPage, setRowsPerPage] = useState(APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE);
+  const { listParams, handleSearch, handlePage } = useTablePaginationHook();
   const dispatch = useDispatch();
   const loading = useSelector(accountsLoadingSelector);
   const deactivatedRecords = useSelector(getAccountsSelector);
   const deactivatedRecordsCount = useSelector(accountsCountSelector);
   const tenantId = useSelector(tenantIdSelector);
-  const [searchTerm, setSearchTerm] = useState('');
   const role = useSelector(roleSelector);
   const { ROLES } = APPCONSTANTS;
 
-  const fetchDetails = useCallback(
-    (pageNo: number, rowPerPage: number, searchString: string = searchTerm) => {
-      dispatch(
-        fetchAccountsRequest({
-          tenantId: ROLES.REGION_ADMIN === role ? tenantId : '',
-          skip: (pageNo - APPCONSTANTS.INITIAL_PAGE) * rowPerPage,
-          limit: rowPerPage,
-          isActive: false,
-          search: searchString,
-          failureCb: (e) => {
-            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.DEACTIVATED_RECORDS_FETCH_ERROR));
-          }
-        })
-      );
-    },
-    [ROLES.REGION_ADMIN, dispatch, role, searchTerm, tenantId]
-  );
+  const fetchDetails = useCallback(() => {
+    dispatch(
+      fetchAccountsRequest({
+        tenantId: ROLES.REGION_ADMIN === role ? tenantId : '',
+        skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
+        limit: listParams.rowsPerPage,
+        search: listParams.searchTerm,
+        isActive: false,
+        failureCb: (e) => {
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.DEACTIVATED_RECORDS_FETCH_ERROR));
+        }
+      })
+    );
+  }, [ROLES.REGION_ADMIN, dispatch, role, tenantId, listParams]);
 
   useEffect(() => {
-    fetchDetails(page, rowsPerPage, searchTerm);
+    fetchDetails();
     return () => {
       dispatch(removeDeactivatedAccountList());
     };
-  }, [dispatch, fetchDetails, page, rowsPerPage, searchTerm]);
-
-  const handlePageChange = (pageNo: number, limit: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setPage(pageNo);
-    setRowsPerPage(limit);
-  };
+  }, [dispatch, fetchDetails, listParams]);
 
   /**
    * Handler to open activate modal
@@ -61,7 +52,7 @@ const DeactivatedRecords = (): React.ReactElement => {
       activateAccountReq({
         data: { tenant_id: value?.tenant_id },
         successCb: () => {
-          fetchDetails(page, rowsPerPage);
+          fetchDetails();
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ACTIVATE_SUCCESS);
         },
         failureCb: (e) => {
@@ -70,11 +61,6 @@ const DeactivatedRecords = (): React.ReactElement => {
       })
     );
   };
-
-  const handleSearch = useCallback((search: string) => {
-    setPage(APPCONSTANTS.INITIAL_PAGE);
-    setSearchTerm(search);
-  }, []);
 
   const columnDefs = useMemo(
     () => [
@@ -115,10 +101,10 @@ const DeactivatedRecords = (): React.ReactElement => {
             isEdit={false}
             isDelete={false}
             isActivate={true}
-            page={page}
-            rowsPerPage={rowsPerPage}
+            page={listParams.page}
+            rowsPerPage={listParams.rowsPerPage}
             count={deactivatedRecordsCount}
-            handlePageChange={handlePageChange}
+            handlePageChange={handlePage}
             onActivateClick={openActivateModal}
             activateConfirmationTitle={APPCONSTANTS.ACTIVATE_ACCOUNT_CONFIRMATION}
             activateTitle={APPCONSTANTS.ACTIVATE_ACCOUNT_TITLE}

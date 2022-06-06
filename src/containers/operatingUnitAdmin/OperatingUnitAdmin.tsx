@@ -24,44 +24,42 @@ import { fetchUserByIdReq } from '../../store/user/actions';
 import Loader from '../../components/loader/Loader';
 import { countryIdSelector } from '../../store/user/selectors';
 import sessionStorageServices from '../../global/sessionStorageServices';
+import { useTablePaginationHook } from '../../hooks/tablePagination';
 
 const OperatingUnitAdmin = (): React.ReactElement => {
   const dispatch = useDispatch();
-  const [page, setPage] = useState(APPCONSTANTS.INITIAL_PAGE);
-  const [rowsPerPage, setRowsPerPage] = useState(APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE);
+
+  const { listParams, handleSearch, handlePage } = useTablePaginationHook();
+
   const listCount = useSelector(operatingUnitCountSelector);
   const loading = useSelector(operatingUnitLoadingSelector);
   const operatingUnitAdmins = useSelector(operatingUnitAdminListSelector);
   const [isOpenAdminModal, setIsOpenAdminModal] = useState(false);
   const { tenantId }: { regionId: string; tenantId: string } = useParams();
-  const [searchTerm, setSearchTerm] = useState('');
   const operatingUnitAdminToBeEdited = useRef<IOperatingUnitAdmin | {}>({});
   const countryId = useSelector(countryIdSelector);
 
   /**
    * To get list of operating unit admins for provided limit
    */
-  const getOperatingUnitAdminList = useCallback(
-    (pageNo: number, limit: number, searchString: string = searchTerm) => {
-      dispatch(
-        fetchOperatingUnitAdminRequest({
-          payload: {
-            skip: (pageNo - APPCONSTANTS.INITIAL_PAGE) * limit,
-            limit,
-            tenant_id: tenantId,
-            searchName: searchString
-          },
-          failureCb: (e) =>
-            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_ADMIN_FETCH_ERROR))
-        })
-      );
-    },
-    [dispatch, searchTerm, tenantId]
-  );
+  const getOperatingUnitAdminList = useCallback(() => {
+    dispatch(
+      fetchOperatingUnitAdminRequest({
+        payload: {
+          skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
+          limit: listParams.rowsPerPage,
+          searchName: listParams.searchTerm,
+          tenant_id: tenantId
+        },
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_ADMIN_FETCH_ERROR))
+      })
+    );
+  }, [dispatch, listParams, tenantId]);
 
   useEffect(() => {
-    getOperatingUnitAdminList(page, rowsPerPage, searchTerm);
-  }, [dispatch, getOperatingUnitAdminList, page, searchTerm, rowsPerPage]);
+    getOperatingUnitAdminList();
+  }, [dispatch, getOperatingUnitAdminList]);
 
   /**
    * To remove OU Admin list cache in store
@@ -73,19 +71,6 @@ const OperatingUnitAdmin = (): React.ReactElement => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleSearch = useCallback(
-    (search: string = searchTerm) => {
-      setPage(APPCONSTANTS.INITIAL_PAGE);
-      setSearchTerm(search);
-    },
-    [searchTerm]
-  );
-
-  const handlePageChange = (pageNo: number, limit: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setPage(pageNo);
-    setRowsPerPage(limit);
-  };
-
   /**
    * To delete operating unit admin on submit
    */
@@ -96,7 +81,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
           payload: { tenant_id: values.data.tenant_id, _id: values.data._id },
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_SUCCESS);
-            getOperatingUnitAdminList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
+            handlePage(APPCONSTANTS.INITIAL_PAGE);
           },
           failureCb: (e) => {
             toastCenter.error(
@@ -106,7 +91,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
         })
       );
     },
-    [dispatch, getOperatingUnitAdminList, searchTerm, rowsPerPage]
+    [dispatch, handlePage]
   );
 
   const openEditModal = useCallback(
@@ -153,8 +138,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
           payload: admin as IOpeatingUnitAdminFormvalue,
           successCb: () => {
             setIsOpenAdminModal(false);
-            setPage(APPCONSTANTS.INITIAL_PAGE);
-            getOperatingUnitAdminList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
+            handlePage(APPCONSTANTS.INITIAL_PAGE);
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_UPDATE_SUCCESS);
           },
           failureCb: (e) =>
@@ -164,7 +148,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
         })
       );
     },
-    [countryId, dispatch, getOperatingUnitAdminList, rowsPerPage, searchTerm]
+    [countryId, dispatch, handlePage]
   );
 
   const columnDefs = useMemo(
@@ -211,10 +195,10 @@ const OperatingUnitAdmin = (): React.ReactElement => {
               columnsDef={columnDefs}
               isEdit={true}
               isDelete={true}
-              page={page}
-              rowsPerPage={rowsPerPage}
+              page={listParams.page}
+              rowsPerPage={listParams.rowsPerPage}
               count={listCount}
-              handlePageChange={handlePageChange}
+              handlePageChange={handlePage}
               onRowEdit={openEditModal}
               onDeleteClick={handleAdminDeleteClick}
               confirmationTitle={APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_CONFIRMATION}

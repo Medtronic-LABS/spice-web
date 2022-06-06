@@ -1,8 +1,13 @@
 import axios from 'axios';
+import APPCONSTANTS from '../constants/appConstants';
 import { ICreateSuperAdmin, IDeleteSuperAdminPayload } from '../store/superAdmin/types';
 import { constructUrl } from '../utils/constructURL';
 
-export const fetchSuperAdmins = (pageNo: number, search?: string, limit: number = 10) =>
+export const fetchSuperAdmins = (
+  limit: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
+  pageNo: number,
+  search?: string
+) =>
   axios({
     method: 'GET',
     url: constructUrl({

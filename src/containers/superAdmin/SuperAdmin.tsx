@@ -22,6 +22,7 @@ import Modal from '../../components/modal/ModalForm';
 import EditSuperAdminForm from './EditSuperAdminForm';
 import { timezoneListSelector } from '../../store/user/selectors';
 import Loader from '../../components/loader/Loader';
+import { useTablePaginationHook } from '../../hooks/tablePagination';
 
 interface IRouteProps {
   history: History;
@@ -29,43 +30,32 @@ interface IRouteProps {
 
 const SuperAdmin = (props: IRouteProps): React.ReactElement => {
   const dispatch = useDispatch();
-  const [page, setPage] = useState(APPCONSTANTS.INITIAL_PAGE);
-  const [rowsPerPage, setRowsPerPage] = useState(APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE);
+  const { listParams, handleSearch, handlePage } = useTablePaginationHook();
   const listCount = useSelector(superAdminsCountSelector);
   const superAdmins = useSelector(superAdminsSelector);
   const loading = useSelector(superAdminsLoadingSelector);
   const [isOpenAdminModal, setIsOpenAdminModal] = useState(false);
   const [adminInitialValues, setAdminInitialValues] = useState({} as ISuperAdminFormValues);
   const timezoneList = useSelector(timezoneListSelector);
-  const [searchTerm, setSearchTerm] = useState('');
 
   /**
    * To get the list of super admins
    */
-  const getSuperAdminList = useCallback(
-    (pageNo: number, limit: number, searchString: string = searchTerm) => {
-      dispatch(
-        fetchSuperAdminsRequest({
-          pageNo: pageNo - APPCONSTANTS.INITIAL_PAGE,
-          limit,
-          search: searchString,
-          failureCb: (e) =>
-            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.SUPERADMIN_FETCH_ERROR))
-        })
-      );
-    },
-    [dispatch, searchTerm]
-  );
+  const getSuperAdminList = useCallback(() => {
+    dispatch(
+      fetchSuperAdminsRequest({
+        pageNo: (listParams.page - 1) * listParams.rowsPerPage,
+        limit: listParams.rowsPerPage,
+        search: listParams.searchTerm,
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.SUPERADMIN_FETCH_ERROR))
+      })
+    );
+  }, [dispatch, listParams]);
 
   useEffect(() => {
-    getSuperAdminList(APPCONSTANTS.INITIAL_PAGE, APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE);
-  }, [dispatch, getSuperAdminList]);
-
-  const handlePageChange = (pageNo: number, limit: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setPage(pageNo);
-    setRowsPerPage(limit);
-    getSuperAdminList(pageNo, limit);
-  };
+    getSuperAdminList();
+  }, [dispatch, getSuperAdminList, listParams]);
 
   /**
    * To delete super admin on submit
@@ -77,15 +67,14 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
           data: { _id: values.data._id, is_deleted: true },
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SUPER_ADMIN_DELETE_SUCCESS);
-            getSuperAdminList(page, rowsPerPage);
-            setPage(page);
+            getSuperAdminList();
           },
           failureCb: (e) =>
             toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.SUPER_ADMIN_DELETE_FAIL))
         })
       );
     },
-    [dispatch, getSuperAdminList, page, rowsPerPage]
+    [dispatch, getSuperAdminList]
   );
 
   /**
@@ -149,8 +138,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
           },
           successCb: () => {
             setIsOpenAdminModal(false);
-            getSuperAdminList(page, rowsPerPage);
-            setPage(page);
+            getSuperAdminList();
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SUPER_ADMIN_UPDATE_SUCCESS);
           },
           failureCb: (e) =>
@@ -158,13 +146,8 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
         })
       );
     },
-    [dispatch, getSuperAdminList, page, rowsPerPage]
+    [dispatch, getSuperAdminList]
   );
-
-  const handleSearch = useCallback((search: string) => {
-    setPage(APPCONSTANTS.INITIAL_PAGE);
-    setSearchTerm(search);
-  }, []);
 
   const columnDefs = useMemo(
     () => [
@@ -209,10 +192,10 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
             columnsDef={columnDefs}
             isEdit={true}
             isDelete={true}
-            page={page}
-            rowsPerPage={rowsPerPage}
+            page={listParams.page}
+            rowsPerPage={listParams.rowsPerPage}
             count={listCount}
-            handlePageChange={handlePageChange}
+            handlePageChange={handlePage}
             onRowEdit={openEditModal}
             onDeleteClick={handleAdminDeleteClick}
             confirmationTitle={APPCONSTANTS.SUPER_ADMIN_DELETE_CONFIRMATION}

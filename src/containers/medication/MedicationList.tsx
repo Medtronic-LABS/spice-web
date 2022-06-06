@@ -17,6 +17,7 @@ import Loader from '../../components/loader/Loader';
 import ModalForm from '../../components/modal/ModalForm';
 import MedicationForm, { IMedicationDataFormValues } from './MedicationForm';
 import arrayMutators from 'final-form-arrays';
+import { useTablePaginationHook } from '../../hooks/tablePagination';
 
 /**
  * Shows the medication list
@@ -25,10 +26,7 @@ import arrayMutators from 'final-form-arrays';
  * @returns {React.ReactElement}
  */
 const MedicationList = (): React.ReactElement => {
-  const [page, setPage] = useState(APPCONSTANTS.INITIAL_PAGE);
-  const [rowsPerPage, setRowsPerPage] = useState(APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE);
-  const [searchTerm, setSearchTerm] = useState('');
-
+  const { listParams, handleSearch, handlePage } = useTablePaginationHook();
   const [isOpenMedicationModal, setOpenMedicationModal] = useState(false);
   const [medicationInitialValues, setMedicationInitialValues] = useState({});
 
@@ -55,7 +53,7 @@ const MedicationList = (): React.ReactElement => {
         data: { _id: values?.data?._id, tenant_id: tenantId },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.MEDICATION_DELETE_SUCCESS);
-          fetchList(page, rowsPerPage, searchTerm);
+          fetchList();
         },
         failureCb: (e) =>
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.MEDICATION_DELETE_FAIL))
@@ -109,9 +107,8 @@ const MedicationList = (): React.ReactElement => {
         data: postData,
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.MEDICATION_UPDATE_SUCCESS);
-          fetchList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
+          handlePage(APPCONSTANTS.INITIAL_PAGE);
           handleEditCancelClick();
-          setPage(APPCONSTANTS.INITIAL_PAGE);
         },
         failureCb: (e) =>
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.MEDICATION_UPDATE_FAIL))
@@ -123,38 +120,25 @@ const MedicationList = (): React.ReactElement => {
    * to load medication data.
    * @param medication
    */
-  const fetchList = useCallback(
-    (pageNo: number, rowPerPage: number, searchString: string = searchTerm) => {
-      dispatch(
-        fetchMedicationListReq({
-          skip: (pageNo - APPCONSTANTS.INITIAL_PAGE) * rowPerPage,
-          limit: rowPerPage,
-          search: searchString,
-          payload: {
-            tenantId,
-            countryId: regionId
-          },
-          failureCb: (e) =>
-            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.MEDICATION_FETCH_ERROR))
-        })
-      );
-    },
-    [dispatch, tenantId, regionId, searchTerm]
-  );
-
-  const handleSearch = useCallback((search: string) => {
-    setPage(APPCONSTANTS.INITIAL_PAGE);
-    setSearchTerm(search);
-  }, []);
-
-  const handlePageChange = (pageNo: number, rowPerPage: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setPage(pageNo);
-    setRowsPerPage(rowPerPage);
-  };
+  const fetchList = useCallback(() => {
+    dispatch(
+      fetchMedicationListReq({
+        skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
+        limit: listParams.rowsPerPage,
+        search: listParams.searchTerm,
+        payload: {
+          tenantId,
+          countryId: regionId
+        },
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.MEDICATION_FETCH_ERROR))
+      })
+    );
+  }, [dispatch, tenantId, regionId, listParams]);
 
   useEffect(() => {
-    fetchList(page, rowsPerPage);
-  }, [dispatch, fetchList, page, regionId, rowsPerPage]);
+    fetchList();
+  }, [dispatch, fetchList, regionId, listParams]);
 
   const editModalRender = (form: any) => {
     return <MedicationForm form={form} initialEditValue={medicationInitialValues} disableOptions={true} />;
@@ -198,11 +182,11 @@ const MedicationList = (): React.ReactElement => {
               isEdit={true}
               isDelete={true}
               onRowEdit={openEditModal}
-              page={page}
-              rowsPerPage={rowsPerPage}
+              page={listParams.page}
+              rowsPerPage={listParams.rowsPerPage}
               count={listCount}
               onDeleteClick={handleMedicationDelete}
-              handlePageChange={handlePageChange}
+              handlePageChange={handlePage}
               confirmationTitle={APPCONSTANTS.MEDICATION_DELETE_CONFIRMATION}
               deleteTitle={APPCONSTANTS.MEDICATION_DELETE_TITLE}
             />

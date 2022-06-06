@@ -22,6 +22,7 @@ import arrayMutators from 'final-form-arrays';
 import UserForm from '../../components/userForm/UserForm';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import { countryIdSelector } from '../../store/user/selectors';
+import { useTablePaginationHook } from '../../hooks/tablePagination';
 
 interface IMatchParams {
   regionId: string;
@@ -39,8 +40,7 @@ interface IMatchProps extends RouteComponentProps<IMatchParams> {}
  * @returns {React.ReactElement}
  */
 const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactElement => {
-  const [page, setPage] = useState(APPCONSTANTS.INITIAL_PAGE);
-  const [rowsPerPage, setrowsPerPage] = useState(10);
+  const { listParams, handleSearch, handlePage } = useTablePaginationHook();
   const dispatch = useDispatch();
   const loading = useSelector(accountsLoadingSelector);
   const accountAdminList = useSelector(getAccountAdminSelector);
@@ -49,29 +49,25 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
   const accountAdminToBeEdited = useRef<IAccountAdmin | {}>({});
   const countryId = useSelector(countryIdSelector);
 
-  const [searchTerm, setSearchTerm] = useState('');
+  const fetchList = useCallback(() => {
+    dispatch(
+      fetchAccountAdminsRequest({
+        data: {
+          tenant_id: props.match.params.tenantId,
+          skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
+          limit: listParams.rowsPerPage,
+          searchName: listParams.searchTerm
+        },
+        failureCb: (e) => {
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_ADMIN_FETCH_ERROR));
+        }
+      })
+    );
+  }, [dispatch, props.match.params.tenantId, listParams]);
 
-  const fetchList = useCallback(
-    (pageNo: number, rowPerPage: number, searchString: string = searchTerm) => {
-      dispatch(
-        fetchAccountAdminsRequest({
-          data: {
-            tenant_id: props.match.params.tenantId,
-            skip: (pageNo - APPCONSTANTS.INITIAL_PAGE) * rowPerPage,
-            limit: rowPerPage,
-            searchName: searchString
-          },
-          failureCb: (e) => {
-            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_ADMIN_FETCH_ERROR));
-          }
-        })
-      );
-    },
-    [dispatch, props.match.params.tenantId, searchTerm]
-  );
   useEffect(() => {
-    fetchList(page, rowsPerPage, searchTerm);
-  }, [dispatch, fetchList, props.match.params.tenantId, page, rowsPerPage, searchTerm]);
+    fetchList();
+  }, [dispatch, fetchList, props.match.params.tenantId, listParams]);
 
   /**
    * To remove Account Admin list cache in store
@@ -82,16 +78,6 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const handleSearch = (search: string) => {
-    setPage(APPCONSTANTS.INITIAL_PAGE);
-    setSearchTerm(search);
-  };
-
-  const handlePageChange = (pageNo: number, rowPerPage: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setPage(pageNo);
-    setrowsPerPage(rowPerPage);
-  };
 
   /**
    * Handle for modal cancel
@@ -129,7 +115,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
         data: { _id: values.data._id, tenant_id: values.data.tenant_id as string },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_SUCCESS);
-          fetchList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
+          handlePage(APPCONSTANTS.INITIAL_PAGE);
         },
         failureCb: (e) =>
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_FAIL))
@@ -150,7 +136,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
       updateAccountAdmin({
         data: admin as IAccountAdmin,
         successCb: () => {
-          fetchList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
+          handlePage(APPCONSTANTS.INITIAL_PAGE);
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_SUCCESS);
           handleCancelClick();
         },
@@ -222,12 +208,12 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
               ]}
               isEdit={true}
               isDelete={true}
-              page={accountadminsCount > 10 ? page : 0}
-              rowsPerPage={rowsPerPage}
+              page={accountadminsCount > APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE ? listParams.page : 0}
+              rowsPerPage={listParams.rowsPerPage}
               count={accountadminsCount}
               onDeleteClick={handleAdminDeleteClick}
               onRowEdit={openEditModal}
-              handlePageChange={handlePageChange}
+              handlePageChange={handlePage}
               confirmationTitle={APPCONSTANTS.ACCOUNT_ADMIN_DELETE_CONFIRMATION}
               deleteTitle={APPCONSTANTS.ACCOUNT_ADMIN_DELETE_TITLE}
             />

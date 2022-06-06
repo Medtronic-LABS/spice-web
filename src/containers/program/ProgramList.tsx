@@ -20,6 +20,7 @@ import {
   fetchProgramListRequest,
   updateProgram
 } from '../../store/program/actions';
+import { useTablePaginationHook } from '../../hooks/tablePagination';
 
 interface IModalState {
   data?: IProgramDetails;
@@ -37,11 +38,7 @@ interface IMatchParams {
 const ProgramList = (): React.ReactElement => {
   const { regionId, tenantId, accountId, OUId, siteId } = useParams<IMatchParams>();
   const history = useHistory();
-  const [listParams, setListReqParams] = useState({
-    page: 1,
-    rowsPerPage: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
-    searchTerm: ''
-  });
+  const { listParams, handleSearch, handlePage } = useTablePaginationHook();
   const [editProgramDetailsModal, setEditProgramDetailsModal] = useState<IModalState>({
     isOpen: false
   });
@@ -81,7 +78,7 @@ const ProgramList = (): React.ReactElement => {
       fetchProgramListRequest({
         data: {
           ...query,
-          skip: (listParams.page - 1) * listParams.rowsPerPage,
+          skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
           limit: listParams.rowsPerPage,
           search: listParams.searchTerm
         },
@@ -96,22 +93,6 @@ const ProgramList = (): React.ReactElement => {
 
   const requestFailure = (e: Error, errorMessage: string) =>
     toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, errorMessage));
-
-  const handlePage = (pageNo: number, rowsPerPage: number | undefined = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setListReqParams((prevstate) => ({
-      ...prevstate,
-      page: pageNo,
-      rowsPerPage
-    }));
-  };
-
-  const handleSearch = (searchString: string) => {
-    setListReqParams((prevstate) => ({
-      ...prevstate,
-      page: 1,
-      searchTerm: searchString
-    }));
-  };
 
   const openCreateProgram = () => {
     const url = ((regionId && PROTECTED_ROUTES.createProgramByRegion) ||
@@ -188,17 +169,14 @@ const ProgramList = (): React.ReactElement => {
           tenantId: tenant_id,
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PROGRAM_DELETE_SUCCESS);
-            setListReqParams((prevstate) => ({
-              ...prevstate,
-              page: pageNo
-            }));
+            handlePage(pageNo);
           },
           failureCb: (e) =>
             toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.PROGRAM_DELETE_ERROR))
         })
       );
     },
-    [dispatch]
+    [dispatch, handlePage]
   );
 
   return (

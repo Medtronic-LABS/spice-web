@@ -29,6 +29,7 @@ import Modal from '../../components/modal/ModalForm';
 import AccountForm from '../createAccount/AccountForm';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import Deactivation from '../../components/deactivate/Deactivation';
+import { useTablePaginationHook } from '../../hooks/tablePagination';
 
 interface IMatchParams {
   regionId: string;
@@ -46,8 +47,7 @@ interface IMatchProps extends RouteComponentProps<IMatchParams> {}
  * @returns {React.ReactElement}
  */
 const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement => {
-  const [page, setPage] = useState(APPCONSTANTS.INITIAL_PAGE);
-  const [rowsPerPage, setrowsPerPage] = useState(10);
+  const { listParams, handleSearch, handlePage } = useTablePaginationHook();
   const dispatch = useDispatch();
   const loading = useSelector(accountsLoadingSelector);
   const accountList = useSelector(getAccountsSelector);
@@ -55,28 +55,24 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
   const [isOpenAccountModal, setOpenAccountModal] = useState(false);
   const [isOpenDeactivateModal, setOpenDeactivateModal] = useState(false);
   const accountToBeEdited = useRef<IAccountDetail>({} as IAccountDetail);
-  const [searchTerm, setSearchTerm] = useState('');
 
-  const fetchDetails = useCallback(
-    (pageNo: number, rowPerPage: number, searchString: string = searchTerm) => {
-      dispatch(
-        fetchAccountsRequest({
-          tenantId: props.match.params.tenantId,
-          skip: (pageNo - APPCONSTANTS.INITIAL_PAGE) * rowPerPage,
-          limit: rowPerPage,
-          isActive: true,
-          search: searchString,
-          failureCb: (e) =>
-            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_FETCH_ERROR))
-        })
-      );
-    },
-    [dispatch, props.match.params.tenantId, searchTerm]
-  );
+  const fetchDetails = useCallback(() => {
+    dispatch(
+      fetchAccountsRequest({
+        tenantId: props.match.params.tenantId,
+        skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
+        limit: listParams.rowsPerPage,
+        search: listParams.searchTerm,
+        isActive: true,
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_FETCH_ERROR))
+      })
+    );
+  }, [dispatch, props.match.params.tenantId, listParams]);
 
   useEffect(() => {
-    fetchDetails(page, rowsPerPage, searchTerm);
-  }, [dispatch, fetchDetails, props.match.params.tenantId, page, rowsPerPage, searchTerm]);
+    fetchDetails();
+  }, [dispatch, fetchDetails, props.match.params.tenantId, listParams]);
 
   /**
    * To remove Account List cache in store
@@ -88,22 +84,12 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleSearch = (search: string) => {
-    setPage(APPCONSTANTS.INITIAL_PAGE);
-    setSearchTerm(search);
-  };
-
   const openAddModal = () => {
     props.history.push(
       PROTECTED_ROUTES.createAccountByRegion
         .replace(':regionId', props.match.params.regionId)
         .replace(':tenantId', props.match.params.tenantId)
     );
-  };
-
-  const handlePageChange = (pageNo: number, rowPerPage: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setPage(pageNo);
-    setrowsPerPage(rowPerPage);
   };
 
   const handleRowClick = (data: Partial<IAccount>) => {
@@ -154,7 +140,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
         data: data.account,
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_UPDATE_SUCCESS);
-          fetchDetails(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
+          handlePage(APPCONSTANTS.INITIAL_PAGE);
           handleCancelClick();
         },
         failureCb: (e) =>
@@ -226,11 +212,11 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
               ]}
               isEdit={true}
               isDelete={false}
-              page={accountsCount > 10 ? page : 0}
-              rowsPerPage={rowsPerPage}
+              page={accountsCount > APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE ? listParams.page : 0}
+              rowsPerPage={listParams.rowsPerPage}
               count={accountsCount}
               onRowEdit={openAccountEditModal}
-              handlePageChange={handlePageChange}
+              handlePageChange={handlePage}
               isRowEdit={true}
               handleRowClick={handleRowClick}
             />

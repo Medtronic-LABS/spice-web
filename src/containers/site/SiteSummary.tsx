@@ -35,6 +35,7 @@ import { IAddUserFormValues } from '../createSite/CreateSite';
 import { FormApi } from 'final-form';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import { formatSite } from '../../utils/commonUtils';
+import { useTablePaginationHook } from '../../hooks/tablePagination';
 
 interface IMatchParams {
   siteId: string;
@@ -52,12 +53,6 @@ interface IModalState {
   isOpen: boolean;
 }
 
-interface IListParamsState {
-  page: number;
-  rowsPerPage: number;
-  searchTerm: string;
-}
-
 const SiteSummary = (): React.ReactElement => {
   const dispatch = useDispatch();
   const { siteId, tenantId } = useParams<IMatchParams>();
@@ -73,11 +68,8 @@ const SiteSummary = (): React.ReactElement => {
   const [summaryUsers, setSummaryUsers] = useState<ISummaryUsersState>({
     loading: true
   });
-  const [listParams, setListReqParams] = useState<IListParamsState>({
-    page: 1,
-    rowsPerPage: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
-    searchTerm: ''
-  });
+  const { listParams, handleSearch, handlePage } = useTablePaginationHook();
+
   const [showSiteUserModal, setSiteUserModal] = useState(false);
   const [isSiteUserEdit, setIsSiteUserEdit] = useState(false);
   const siteUserForEdit = useRef<{ users: ISiteUserFormValues[] }>({ users: [] });
@@ -131,27 +123,11 @@ const SiteSummary = (): React.ReactElement => {
   const fetchFailure = (e: Error, errorMessage: string) =>
     toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, errorMessage));
 
-  const handleSearch = (searchString: string) => {
-    setListReqParams((prevstate) => ({
-      ...prevstate,
-      page: 1,
-      searchTerm: searchString
-    }));
-  };
-
-  const handlePage = (pageNo: number, rowsPerPage: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setListReqParams((prevstate) => ({
-      ...prevstate,
-      page: pageNo,
-      rowsPerPage
-    }));
-  };
-
   const refreshPage = () => {
     dispatch(
       fetchSiteSummaryUsersRequest({
         tenantId,
-        skip: (listParams.page - 1) * listParams.rowsPerPage,
+        skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
         limit: listParams.rowsPerPage,
         searchParams: listParams.searchTerm,
         successCb: turnOffUsersTableLoading,

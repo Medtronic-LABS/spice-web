@@ -27,6 +27,7 @@ import ModalForm from '../../components/modal/ModalForm';
 import { IAccountOption } from '../../store/account/types';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import { countryIdSelector } from '../../store/user/selectors';
+import { useTablePaginationHook } from '../../hooks/tablePagination';
 
 interface IOperatingUnitFormValue {
   name: string;
@@ -42,10 +43,7 @@ interface IOperatingUnitFormValue {
  * @returns {React.ReactElement}
  */
 const OperatingUnitsList = (): React.ReactElement => {
-  const [page, setPage] = useState(APPCONSTANTS.INITIAL_PAGE);
-  const [rowsPerPage, setRowsPerPage] = useState(APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE);
-  const [searchTerm, setSearchTerm] = useState('');
-
+  const { listParams, handleSearch, handlePage } = useTablePaginationHook();
   const dispatch = useDispatch();
   const history = useHistory();
   const countryId = useSelector(countryIdSelector);
@@ -64,25 +62,22 @@ const OperatingUnitsList = (): React.ReactElement => {
    * to load Operating Unit List data.
    * @param Operating Unit List
    */
-  const fetchList = useCallback(
-    (pageNo: number, rowPerPage: number, searchString: string = searchTerm) => {
-      dispatch(
-        fetchOperatingUnitListRequest({
-          tenantId,
-          skip: (pageNo - APPCONSTANTS.INITIAL_PAGE) * rowPerPage,
-          limit: rowPerPage,
-          search: searchString,
-          failureCb: (e) =>
-            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_LIST_FETCH_ERROR))
-        })
-      );
-    },
-    [dispatch, tenantId, searchTerm]
-  );
+  const fetchList = useCallback(() => {
+    dispatch(
+      fetchOperatingUnitListRequest({
+        tenantId,
+        skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
+        limit: listParams.rowsPerPage,
+        search: listParams.searchTerm,
+        failureCb: (e) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_LIST_FETCH_ERROR))
+      })
+    );
+  }, [dispatch, tenantId, listParams]);
 
   useEffect(() => {
-    fetchList(page, rowsPerPage);
-  }, [dispatch, fetchList, page, rowsPerPage]);
+    fetchList();
+  }, [dispatch, fetchList, listParams]);
 
   /**
    * To remove OU List and OU Detail cache in store
@@ -94,22 +89,12 @@ const OperatingUnitsList = (): React.ReactElement => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleSearch = useCallback((search: string) => {
-    setPage(APPCONSTANTS.INITIAL_PAGE);
-    setSearchTerm(search);
-  }, []);
-
   const openAddOperatingUnit = useCallback(() => {
     const pathname = regionId ? PROTECTED_ROUTES.createOUByRegion : PROTECTED_ROUTES.createOUByAccount;
     history.push(
       pathname.replace(':regionId', regionId).replace(':accountId', accountId).replace(':tenantId', tenantId)
     );
   }, [history, regionId, accountId, tenantId]);
-
-  const handlePageChange = (pageNo: number, rowPerPage: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setPage(pageNo);
-    setRowsPerPage(rowPerPage);
-  };
 
   const [showOUEditModal, setShowOUEditModal] = useState(false);
   const OUToBeEdited = useRef<IOperatingUnitFormValue | {}>({});
@@ -141,8 +126,7 @@ const OperatingUnitsList = (): React.ReactElement => {
         },
         successCb: () => {
           setShowOUEditModal(false);
-          setPage(APPCONSTANTS.INITIAL_PAGE);
-          fetchList(APPCONSTANTS.INITIAL_PAGE, rowsPerPage, searchTerm);
+          handlePage(APPCONSTANTS.INITIAL_PAGE);
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_UPDATE_SUCCESS);
         },
         failureCb: (e: Error) =>
@@ -182,10 +166,10 @@ const OperatingUnitsList = (): React.ReactElement => {
               ]}
               isEdit={true}
               isDelete={false}
-              page={page}
-              rowsPerPage={rowsPerPage}
+              page={listParams.page}
+              rowsPerPage={listParams.rowsPerPage}
               count={listCount}
-              handlePageChange={handlePageChange}
+              handlePageChange={handlePage}
               isRowEdit={true}
               onRowEdit={openOUEditModal}
               handleRowClick={handleRowClick as any}

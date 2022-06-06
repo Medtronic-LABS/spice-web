@@ -9,7 +9,12 @@ import CustomTable from '../../components/customtable/CustomTable';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import Loader from '../../components/loader/Loader';
 import { IEditUserFormValues, ISiteUserFormValues, ISiteUserList, ISiteUserPayLoad } from '../../store/site/types';
-import { clearSiteUserList, deleteSiteUserRequest, fetchSiteUserListRequest, updateSiteUserRequest } from '../../store/site/actions';
+import {
+  clearSiteUserList,
+  deleteSiteUserRequest,
+  fetchSiteUserListRequest,
+  updateSiteUserRequest
+} from '../../store/site/actions';
 import { siteListTotalSelector, siteUserListSelector, siteLoadingSelector } from '../../store/site/selectors';
 import APPCONSTANTS from '../../constants/appConstants';
 import ModalForm from '../../components/modal/ModalForm';
@@ -18,6 +23,7 @@ import { fetchUserByIdReq } from '../../store/user/actions';
 import { IUpdateUserDetail } from '../../store/user/types';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import { countryIdSelector } from '../../store/user/selectors';
+import { useTablePaginationHook } from '../../hooks/tablePagination';
 
 interface IMatchParams {
   regionId: string;
@@ -27,11 +33,7 @@ interface IMatchParams {
 interface IMatchProps extends RouteComponentProps<IMatchParams> {}
 
 const SiteUserList = (props: IMatchProps): React.ReactElement => {
-  const [listParams, setListReqParams] = useState({
-    page: 1,
-    rowsPerPage: APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
-    searchTerm: ''
-  });
+  const { listParams, handleSearch, handlePage } = useTablePaginationHook();
   const [isOpenUserModal, setIsOpenUserModal] = useState(false);
   const siteUserForEdit = useRef<ISiteUserFormValues | {}>({});
 
@@ -48,7 +50,7 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
     dispatch(
       fetchSiteUserListRequest({
         tenantId,
-        skip: (listParams.page - 1) * listParams.rowsPerPage,
+        skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
         limit: listParams.rowsPerPage,
         search: listParams.searchTerm,
         failureCb: (e) =>
@@ -67,22 +69,6 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleSearch = (searchString: string) => {
-    setListReqParams((prevstate) => ({
-      ...prevstate,
-      page: 1,
-      searchTerm: searchString
-    }));
-  };
-
-  const handlePageChange = (pageNo: number, rowsPerPage: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE) => {
-    setListReqParams((prevstate) => ({
-      ...prevstate,
-      page: pageNo,
-      rowsPerPage
-    }));
-  };
-
   const handleSiteUserDelete = useCallback(
     ({ data }: { data: ISiteUserList }) => {
       dispatch(
@@ -97,18 +83,14 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
           },
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_USER_DELETE_SUCCESS);
-            setListReqParams((prevstate) => ({
-              ...prevstate,
-              page: listParams.page,
-              searchTerm: listParams.searchTerm
-            }));
+            handlePage(listParams.page);
           },
           failureCb: (e) =>
             toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.SITE_USER_DELETE_FAIL))
         })
       );
     },
-    [dispatch, listParams]
+    [dispatch, listParams, handlePage]
   );
 
   const fetchSiteUserDetail = useCallback(
@@ -161,11 +143,7 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
           data,
           successCb: () => {
             handleCancelClick();
-            setListReqParams((prevstate) => ({
-              ...prevstate,
-              page: 1,
-              searchTerm: listParams.searchTerm
-            }));
+            handleSearch(listParams.searchTerm);
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_USER_UPDATE_SUCCESS);
           },
           failureCb: (e) =>
@@ -173,7 +151,7 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
         })
       );
     },
-    [countryId, dispatch, listParams]
+    [countryId, dispatch, listParams, handleSearch]
   );
 
   const formatSiteUserData = (user: IEditUserFormValues): IUpdateUserDetail => {
@@ -238,7 +216,7 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
             onDeleteClick={handleSiteUserDelete}
             page={listParams.page}
             rowsPerPage={listParams.rowsPerPage}
-            handlePageChange={handlePageChange}
+            handlePageChange={handlePage}
             count={userCount}
             confirmationTitle={APPCONSTANTS.SITE_USER_DELETE_CONFIRMATION}
             deleteTitle={APPCONSTANTS.SITE_USER_DELETE_TITLE}
