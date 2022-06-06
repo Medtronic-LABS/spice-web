@@ -4,6 +4,7 @@ import styles from './Pagination.module.scss';
 import Select from 'react-select';
 import APPCONSTANTS from '../../constants/appConstants';
 import PaginationInput from './PaginationInput';
+import CustomTooltip from '../tooltip';
 
 const Anchor = ({ content, onClick, className }: any) => (
   <li role='presentation' className={className} onClick={onClick}>
@@ -183,36 +184,37 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
     ];
     const currentOption = paginationLengthOptions.find(({ value }) => Number(value) === length);
     return (
-      <div className={styles.pagination}>
-        <div className={`d-none d-lg-flex align-items-center ${styles.totalPage}`}>
-          <span className='pr-4 me-1'>Rows per page</span>
-          <Select
-            menuPlacement='top'
-            className='pagination-select'
-            classNamePrefix='select-field'
-            value={currentOption}
-            options={paginationLengthOptions}
-            onChange={this.handleRowsPerPageChange as any}
-          />
+      <div className={`${styles.pagination} d-flex justify-content-between `}>
+        <div className='d-none d-md-flex align-items-center me-2'>
+          <span className='d-none d-lg-flex pr-4 me-1'>Rows per page</span>
+          <div className={styles.selectEl}>
+            <Select
+              menuPlacement='top'
+              className='pagination-select me-1 w-100'
+              classNamePrefix='select-field'
+              value={currentOption}
+              options={paginationLengthOptions}
+              onChange={this.handleRowsPerPageChange as any}
+            />
+          </div>
         </div>
         <div className={styles.paginationWrapper}>
-          <div className={styles.count}>
+          <div className={`${styles.count} text-nowrap me-1`}>
             {` ${isFirstPage ? 1 : (currentPage - 1) * length + 1} - ${
               isEndPage ? total : currentPage * length
             } of ${total}`}
           </div>
-          <div className='d-flex align-items-center'>
-            <div className='mx-1 me-0dot5'>Go to page</div>
+          <div className='d-flex align-items-center mx-1'>
             <PaginationInput
               onPagination={(page: number) => {
                 this.setPage(length, total, page, true);
               }}
               maxNumber={Math.ceil(total / length)}
-              type={'text'}
+              type='text'
               placeholder='#page'
             />
           </div>
-          <ul className='m-0'>
+          <ul className='m-0 ps-1 text-nowrap'>
             <li>
               <div
                 className={`${styles.paginationButton} ${isFirstPage ? styles.disabled : ''}`}

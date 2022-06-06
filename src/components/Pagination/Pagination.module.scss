@@ -32,7 +32,7 @@ $text-color: var(--black);
     @media (max-width: 991px) {
       width: 100%;
       margin-left: 0;
-      justify-content: space-between;
+      justify-content: flex-end;
     }
     .paginationButton:hover {
       background: $hover-background;
@@ -104,6 +104,10 @@ $text-color: var(--black);
       }
     }
   }
+}
+
+.selectEl {
+  width: 4.5rem;
 }
 
 .totalPage {
