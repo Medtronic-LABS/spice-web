@@ -5,7 +5,7 @@ import { FieldArray } from 'react-final-form-arrays';
 
 import { IMedicationFormValues } from './AddMedication';
 import TextInput from '../../components/formFields/TextInput';
-import { composeValidators, convertToCaptilize, required, validateMedicationEntityName } from '../../utils/validation';
+import { composeValidators, convertToCaptilize, required, validateEntityName } from '../../utils/validation';
 import PlusIcon from '../../assets/images/plus_blue.svg';
 import BinIcon from '../../assets/images/bin.svg';
 import CloseIcon from '../../assets/images/close-red.svg';
@@ -230,7 +230,7 @@ const MedicationForm = ({
                       <Field
                         name={`${name}.name`}
                         type='text'
-                        validate={composeValidators(required, validateMedicationEntityName)}
+                        validate={composeValidators(required, validateEntityName)}
                         format={convertToCaptilize}
                         render={({ input, meta }) => (
                           <TextInput
