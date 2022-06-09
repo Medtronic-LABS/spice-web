@@ -1,3 +1,4 @@
+import APPCONSTANTS from '../../../constants/appConstants';
 import ViewTypeBaseClass, { IBaseFields } from './baseClass';
 
 interface IEditTextFields extends IBaseFields {
@@ -12,7 +13,6 @@ interface IEditTextFields extends IBaseFields {
   maxValue?: number;
   isNew?: boolean;
   isNotDefault?: boolean;
-  visibility?: string;
   isNeedAction?: boolean;
 }
 
@@ -31,8 +31,11 @@ export default class EditText extends ViewTypeBaseClass {
       family: '',
       inputType: -1,
       condition: [],
+      isEnabled: true,
+      visibility: APPCONSTANTS.VALIDITY_OPTIONS.visible.key,
       customizableFields: {
-        visibility: false,
+        visibility: true,
+        isEnabled: true,
         isMandatory: true,
         isNeedAction: false,
         maxLength: true,
@@ -54,7 +57,8 @@ export default class EditText extends ViewTypeBaseClass {
   public maxLength?: number | null;
   public minLength?: number | null;
   public contentLength?: number | null;
-  public visibility?: string;
+  public visibility: string;
+  public isEnabled: boolean;
   public errorMessage?: string;
   public inputType?: number;
   public defaultValue?: string;
@@ -78,7 +82,8 @@ export default class EditText extends ViewTypeBaseClass {
     this.defaultValue = initObj.defaultValue;
     this.minValue = initObj.minValue;
     this.maxValue = initObj.maxValue;
-    this.visibility = initObj.visibility;
+    this.isEnabled = initObj.isEnabled || false;
+    this.visibility = initObj.visibility || APPCONSTANTS.VALIDITY_OPTIONS.visible.key;
     this.contentLength = initObj.contentLength;
     this.isNeedAction = initObj.isNeedAction;
     this.customizableFields = {
@@ -96,6 +101,8 @@ export default class EditText extends ViewTypeBaseClass {
       condition: true,
       defaultValue: false,
       inputType: false,
+      isEnabled: false,
+      visibility: false,
       ...initObj.customizableFields
     };
     this.isNew = false;

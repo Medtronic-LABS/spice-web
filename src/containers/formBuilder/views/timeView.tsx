@@ -1,3 +1,4 @@
+import APPCONSTANTS from '../../../constants/appConstants';
 import ViewTypeBaseClass, { IBaseFields } from './baseClass';
 
 interface ITimeViewFields extends IBaseFields {
@@ -16,10 +17,14 @@ export default class TimeView extends ViewTypeBaseClass {
       title: '',
       fieldName: '',
       family: '',
+      isEnabled: true,
+      visibility: APPCONSTANTS.VALIDITY_OPTIONS.visible.key,
       customizableFields: {
         title: true,
         fieldName: true,
-        isMandatory: true
+        isMandatory: true,
+        visibility: true,
+        isEnabled: true
       },
       isNew: false,
       isNotDefault: false
@@ -28,6 +33,8 @@ export default class TimeView extends ViewTypeBaseClass {
   public customizableFields: ICutomizableFields;
   public isNew?: boolean;
   public isNotDefault?: boolean;
+  public isEnabled: boolean;
+  public visibility: string;
 
   public constructor(
     initObj: Omit<ITimeViewFields, 'viewType'> & {
@@ -37,10 +44,14 @@ export default class TimeView extends ViewTypeBaseClass {
     super({ ...initObj, viewType: 'TimeView' });
     this.isNew = false;
     this.isNotDefault = initObj.isNotDefault || false;
+    this.isEnabled = initObj.isEnabled || true;
+    this.visibility = initObj.visibility || APPCONSTANTS.VALIDITY_OPTIONS.visible.key;
     this.customizableFields = {
       title: true,
       fieldName: this.isNew as boolean,
       isMandatory: true,
+      isEnabled: false,
+      visibility: false,
       ...initObj.customizableFields
     };
   }

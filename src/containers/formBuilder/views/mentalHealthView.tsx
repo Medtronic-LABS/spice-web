@@ -1,3 +1,4 @@
+import APPCONSTANTS from '../../../constants/appConstants';
 import ViewTypeBaseClass, { IBaseFields } from './baseClass';
 
 interface IMentalHeathFields extends IBaseFields {
@@ -17,10 +18,14 @@ export default class MentalHealthView extends ViewTypeBaseClass {
       fieldName: 'Field name',
       family: 'phq4',
       id: new Date().getTime().toString(),
+      isEnabled: true,
+      visibility: APPCONSTANTS.VALIDITY_OPTIONS.visible.key,
       customizableFields: {
         isMandatory: true,
         title: true,
-        fieldName: true
+        fieldName: true,
+        visibility: true,
+        isEnabled: true
       },
       localDataCache: 'PHQ4',
       isNotDefault: false,
@@ -31,6 +36,8 @@ export default class MentalHealthView extends ViewTypeBaseClass {
   public localDataCache?: string;
   public isNew?: boolean;
   public isNotDefault?: boolean;
+  public isEnabled: boolean;
+  public visibility: string;
 
   public constructor(
     initObj: Omit<IMentalHeathFields, 'viewType'> & {
@@ -40,10 +47,14 @@ export default class MentalHealthView extends ViewTypeBaseClass {
     super({ ...initObj, viewType: 'MentalHealthView' });
     this.isNotDefault = initObj.isNotDefault;
     this.localDataCache = initObj.localDataCache;
+    this.isEnabled = initObj.isEnabled || true;
+    this.visibility = initObj.visibility || APPCONSTANTS.VALIDITY_OPTIONS.visible.key;
     this.customizableFields = {
       title: true,
       fieldName: this.isNew as boolean,
       isMandatory: true,
+      visibility: false,
+      isEnabled: false,
       ...initObj.customizableFields
     };
   }

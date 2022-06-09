@@ -1,3 +1,4 @@
+import APPCONSTANTS from '../../../constants/appConstants';
 import ViewTypeBaseClass, { IBaseFields } from './baseClass';
 
 type ICustomizableFields = {
@@ -21,12 +22,16 @@ export default class Age extends ViewTypeBaseClass {
       fieldName: '',
       isNew: false,
       isNotDefault: false,
+      isEnabled: true,
+      visibility: APPCONSTANTS.VALIDITY_OPTIONS.visible.key,
       customizableFields: {
         title: true,
         isSummary: false,
         fieldName: true,
         isMandatory: true,
-        disableFutureDate: true
+        disableFutureDate: true,
+        isEnabled: true,
+        visibility: true
       }
     });
 
@@ -36,17 +41,23 @@ export default class Age extends ViewTypeBaseClass {
   public customizableFields: ICustomizableFields;
   public isNew?: boolean;
   public isNotDefault?: boolean;
+  public visibility: string;
+  public isEnabled: boolean;
 
   public constructor(initObj: Omit<IAgeFields, 'viewType'> & { customizableFields: Partial<ICustomizableFields> }) {
     super({ ...initObj, viewType: 'Age' });
     this.disableFutureDate = initObj.disableFutureDate;
     this.hint = initObj.hint;
     this.isNotDefault = initObj.isNotDefault;
+    this.isEnabled = initObj.isEnabled || true;
+    this.visibility = initObj.visibility || APPCONSTANTS.VALIDITY_OPTIONS.visible.key;
     this.customizableFields = {
       title: true,
       fieldName: this.isNew as boolean,
       isMandatory: true,
       disableFutureDate: true,
+      isEnabled: false,
+      visibility: false,
       ...initObj.customizableFields
     };
   }

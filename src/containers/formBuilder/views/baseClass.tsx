@@ -1,3 +1,5 @@
+import APPCONSTANTS from '../../../constants/appConstants';
+
 interface IEnableOnLeangthGreaterThan {
   lengthGreaterThan: number;
   targetId: string;
@@ -26,6 +28,7 @@ export interface IBaseFields {
   family?: string;
   isSummary?: boolean;
   isEnabled?: boolean;
+  visibility: string;
   isMandatory?: boolean;
   condition?: ICondition[];
   dependentID?: string;
@@ -45,7 +48,8 @@ export default class ViewTypeBaseClass {
   public family?: string;
   public isSummary?: boolean;
   public isMandatory: boolean;
-  public isEnabled?: boolean;
+  public isEnabled: boolean;
+  public visibility: string;
   public condition?: ICondition[];
   public localDataCache?: string;
   public dependentID?: string;
@@ -60,6 +64,7 @@ export default class ViewTypeBaseClass {
     isSummary = false,
     isMandatory = false,
     isEnabled = true,
+    visibility = APPCONSTANTS.VALIDITY_OPTIONS.visible.key,
     condition,
     localDataCache,
     dependentID,
@@ -73,6 +78,7 @@ export default class ViewTypeBaseClass {
     this.isSummary = isSummary;
     this.isMandatory = isMandatory;
     this.isEnabled = isEnabled;
+    this.visibility = visibility;
     this.condition = condition;
     this.dependentID = dependentID;
     this.isNeededDefault = isNeededDefault;

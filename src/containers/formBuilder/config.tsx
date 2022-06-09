@@ -22,6 +22,7 @@ import TextLabel from './views/textLabel';
 import TimeView from './views/timeView';
 import { CustomizableFieldsKey, IViewType } from './views/view';
 import ConditionConfig from './conditionConfig';
+import APPCONSTANTS from '../../constants/appConstants';
 
 export const creatableViews = [
   { label: 'BP Input', value: 'BP' },
@@ -58,6 +59,11 @@ export const familyTypes = [
 export const orientationOptions: ISelectFormOptions[] = [
   { label: 'Horizantal', key: '0' },
   { label: 'Vertical', key: '1' }
+];
+
+export const visibilityOptions = [
+  { ...APPCONSTANTS.VALIDITY_OPTIONS.gone },
+  { ...APPCONSTANTS.VALIDITY_OPTIONS.visible }
 ];
 
 export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
@@ -117,7 +123,12 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   },
   hint: { order: 10, type: 'string', label: 'Placeholder' },
   errorMessage: { order: 11, type: 'string', label: 'Error Message' },
-  visibility: { order: 10.0, type: 'string', label: 'Visibility' },
+  visibility: {
+    order: 10.0,
+    type: 'select',
+    label: 'Visibility',
+    options: visibilityOptions
+  },
   isMandatory: { order: 12.0, type: 'boolean', label: 'Is Mandatory' },
   isEnabled: { order: 13, type: 'boolean', label: 'Is Enabled' },
   disableFutureDate: { order: 13.1, type: 'boolean', label: 'Disable Future Dates' },
@@ -367,6 +378,8 @@ export const renderField = (
           obj.maxLength = undefined;
           obj.minLength = undefined;
           obj.contentLength = undefined;
+          obj.visibility = APPCONSTANTS.VALIDITY_OPTIONS.visible.key;
+          obj.isEnabled = true;
           obj.customizableFields.minValue = true;
           obj.customizableFields.maxValue = true;
           obj.customizableFields.maxLength = false;
@@ -378,6 +391,8 @@ export const renderField = (
           obj.maxValue = undefined;
           obj.maxLength = undefined;
           obj.minLength = undefined;
+          obj.visibility = APPCONSTANTS.VALIDITY_OPTIONS.visible.key;
+          obj.isEnabled = true;
           obj.customizableFields.maxLength = false;
           obj.customizableFields.minLength = false;
           obj.customizableFields.contentLength = true;
@@ -459,6 +474,8 @@ export const renderField = (
           obj.minValue = undefined;
           obj.maxValue = undefined;
           obj.contentLength = undefined;
+          obj.visibility = APPCONSTANTS.VALIDITY_OPTIONS.visible.key;
+          obj.isEnabled = true;
           obj.customizableFields.minValue = false;
           obj.customizableFields.maxValue = false;
           obj.customizableFields.contentLength = false;

@@ -1,8 +1,9 @@
+import APPCONSTANTS from '../../../constants/appConstants';
 import ViewTypeBaseClass, { IBaseFields } from './baseClass';
 
 interface IRadioGroupFields extends IBaseFields {
   orientation: number;
-  visibility?: string;
+  visibility: string;
   defaultValue?: string;
   optionsList: Array<{ name: string; id: string }>;
   isNew?: boolean;
@@ -24,15 +25,18 @@ export default class RadioGroup extends ViewTypeBaseClass {
       orientation: 0,
       optionsList: [],
       condition: [],
+      visibility: APPCONSTANTS.VALIDITY_OPTIONS.visible.key,
+      isEnabled: true,
       customizableFields: {
         orientation: true,
-        visibility: false,
+        visibility: true,
         title: true,
         fieldName: true,
         isMandatory: true,
         optionsList: true,
         condition: true,
-        errorMessage: true
+        errorMessage: true,
+        isEnabled: true
       },
       isNew: false,
       isNotDefault: false
@@ -41,7 +45,8 @@ export default class RadioGroup extends ViewTypeBaseClass {
   public defaultValue?: string;
   public optionsList?: Array<{ name: string; id: string }>;
   public orientation: number;
-  public visibility?: string;
+  public visibility: string;
+  public isEnabled: boolean;
   public errorMessage?: string;
 
   public customizableFields: ICustomizableFields;
@@ -54,14 +59,17 @@ export default class RadioGroup extends ViewTypeBaseClass {
     super({ ...initObj, viewType: 'RadioGroup' });
     this.optionsList = initObj.optionsList;
     this.orientation = initObj.orientation;
-    this.visibility = initObj.visibility;
     this.errorMessage = initObj.errorMessage || '';
     this.isNotDefault = initObj.isNotDefault;
+    this.isEnabled = initObj.isEnabled || true;
+    this.visibility = initObj.visibility || APPCONSTANTS.VALIDITY_OPTIONS.visible.key;
     this.customizableFields = {
       fieldName: this.isNew as boolean,
       title: true,
       isMandatory: true,
       errorMessage: true,
+      visibility: false,
+      isEnabled: false,
       optionsList: true,
       condition: true,
       orientation: true,

@@ -1,3 +1,4 @@
+import APPCONSTANTS from '../../../constants/appConstants';
 import ViewTypeBaseClass, { IBaseFields } from './baseClass';
 
 interface IInstructionFields extends IBaseFields {
@@ -20,10 +21,14 @@ export default class Instruction extends ViewTypeBaseClass {
       fieldName: '',
       family: '',
       instructions: [],
+      isEnabled: true,
+      visibility: APPCONSTANTS.VALIDITY_OPTIONS.visible.key,
       customizableFields: {
         isMandatory: true,
         instructions: true,
-        fieldName: true
+        fieldName: true,
+        visibility: true,
+        isEnabled: true
       }
     });
 
@@ -33,6 +38,8 @@ export default class Instruction extends ViewTypeBaseClass {
   public isNotDefault: boolean;
   public customizableFields: ICustomizableFields;
   public instructions: string[];
+  public isEnabled: boolean;
+  public visibility: string;
 
   public constructor(
     initObj: Omit<IInstructionFields, 'viewType'> & { customizableFields: Partial<ICustomizableFields> }
@@ -42,11 +49,15 @@ export default class Instruction extends ViewTypeBaseClass {
     this.isNotDefault = initObj.isNotDefault as boolean;
     this.isNew = false;
     this.instructions = initObj.instructions || [];
+    this.isEnabled = initObj.isEnabled || true;
+    this.visibility = initObj.visibility || APPCONSTANTS.VALIDITY_OPTIONS.visible.key;
     this.customizableFields = {
       title: true,
       fieldName: this.isNew as boolean,
       isMandatory: true,
       instructions: true,
+      isEnabled: false,
+      visibility: false,
       ...initObj.customizableFields
     };
   }

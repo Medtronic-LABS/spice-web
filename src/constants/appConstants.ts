@@ -315,6 +315,10 @@ const APPCONSTANTS = {
     glucose_log: 3,
     phq4: 4,
     bp_log: 5
+  },
+  VALIDITY_OPTIONS: {
+    gone: { key: 'gone', label: 'Hide' },
+    visible: { key: 'visible', label: 'Show' }
   }
 };
 

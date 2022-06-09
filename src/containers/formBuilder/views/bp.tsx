@@ -1,3 +1,4 @@
+import APPCONSTANTS from '../../../constants/appConstants';
 import ViewTypeBaseClass, { IBaseFields } from './baseClass';
 
 interface IBpFields extends IBaseFields {
@@ -27,6 +28,8 @@ export default class BP extends ViewTypeBaseClass {
       totalCount: 2,
       isNew: false,
       isNotDefault: false,
+      isEnabled: true,
+      visibility: APPCONSTANTS.VALIDITY_OPTIONS.visible.key,
       customizableFields: {
         title: true,
         fieldName: true,
@@ -37,7 +40,9 @@ export default class BP extends ViewTypeBaseClass {
         minValue: true,
         maxValue: true,
         pulseMinValue: true,
-        pulseMaxValue: true
+        pulseMaxValue: true,
+        isEnabled: true,
+        visibility: true
       }
     });
 
@@ -53,6 +58,8 @@ export default class BP extends ViewTypeBaseClass {
   public customizableFields: ICustomizableFields;
   public isNew?: boolean;
   public isNotDefault?: boolean;
+  public isEnabled: boolean;
+  public visibility: string;
 
   public constructor(initObj: Omit<IBpFields, 'viewType'> & { customizableFields: Partial<ICustomizableFields> }) {
     super({ ...initObj, viewType: 'BP' });
@@ -65,6 +72,8 @@ export default class BP extends ViewTypeBaseClass {
     this.isNotDefault = initObj.isNotDefault;
     this.totalCount = initObj.totalCount || 2;
     this.errorMessage = initObj.errorMessage || '';
+    this.isEnabled = initObj.isEnabled || true;
+    this.visibility = initObj.visibility || APPCONSTANTS.VALIDITY_OPTIONS.visible.key;
     this.customizableFields = {
       fieldName: this.isNew as boolean,
       title: true,
@@ -76,6 +85,8 @@ export default class BP extends ViewTypeBaseClass {
       pulseMinValue: true,
       pulseMaxValue: true,
       totalCount: true,
+      isEnabled: false,
+      visibility: false,
       ...initObj.customizableFields
     };
   }

@@ -10,10 +10,11 @@ import { ICondition } from './views/baseClass';
 import { CustomizableFieldsKey } from './views/view';
 import TextInput from '../../components/formFields/TextInput';
 import SelectInput, { ISelectFormOptions } from '../../components/formFields/SelectInput';
+import APPCONSTANTS from '../../constants/appConstants';
 
 const visibilityOptions = [
-  { label: 'Show', value: 'visible' },
-  { label: 'Hide', value: 'gone' }
+  { label: APPCONSTANTS.VALIDITY_OPTIONS.gone.label, value: APPCONSTANTS.VALIDITY_OPTIONS.gone.key },
+  { label: APPCONSTANTS.VALIDITY_OPTIONS.visible.label, value: APPCONSTANTS.VALIDITY_OPTIONS.visible.key }
 ];
 const operatorOptions = [
   { label: 'Equal To', value: 'eq' },

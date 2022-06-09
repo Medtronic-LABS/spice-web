@@ -1,8 +1,9 @@
+import APPCONSTANTS from '../../../constants/appConstants';
 import ViewTypeBaseClass, { IBaseFields } from './baseClass';
 
 interface ISpinnerFields extends IBaseFields {
   hint?: string;
-  visibility?: string;
+  visibility: string;
   defaultValue?: string;
   isNew?: boolean;
   isNotDefault?: boolean;
@@ -22,12 +23,14 @@ export class Spinner extends ViewTypeBaseClass {
       title: '',
       fieldName: '',
       family: '',
-      visibility: '',
+      isEnabled: true,
+      visibility: APPCONSTANTS.VALIDITY_OPTIONS.visible.key,
       optionsList: [],
       condition: [],
       customizableFields: {
         hint: true,
-        visibility: false,
+        visibility: true,
+        isEnabled: true,
         isMandatory: true,
         defaultValue: true,
         title: true,
@@ -45,8 +48,9 @@ export class Spinner extends ViewTypeBaseClass {
   public optionsList?: Array<{ name: string; id: string }>;
   public isNew?: boolean;
   public isNotDefault?: boolean;
-  public visibility?: string;
+  public visibility: string;
   public errorMessage?: string;
+  public isEnabled: boolean;
 
   public customizableFields: ICustomizableFields;
 
@@ -60,7 +64,8 @@ export class Spinner extends ViewTypeBaseClass {
     this.defaultValue = initObj.defaultValue;
     this.optionsList = initObj.optionsList;
     this.errorMessage = initObj.errorMessage || '';
-    this.visibility = initObj.visibility;
+    this.visibility = initObj.visibility || APPCONSTANTS.VALIDITY_OPTIONS.visible.key;
+    this.isEnabled = initObj.isEnabled || true;
     this.customizableFields = {
       optionsList: true,
       condition: true,
@@ -68,6 +73,8 @@ export class Spinner extends ViewTypeBaseClass {
       errorMessage: true,
       hint: true,
       isMandatory: true,
+      visibility: false,
+      isEnabled: false,
       defaultValue: true,
       fieldName: this.isNew as boolean,
       ...initObj.customizableFields
