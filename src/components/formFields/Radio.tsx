@@ -2,14 +2,34 @@ import styles from './Radio.module.scss';
 
 interface IRadioProps extends React.InputHTMLAttributes<HTMLInputElement> {
   errorLabel?: string;
+  value?: string;
   options: Array<{ value: string | boolean; label: string }>;
   input: { [key: string]: any };
   meta?: { [key: string]: any };
   required?: boolean;
   fieldLabel?: string;
+  onChange?: (e: any) => void;
 }
 
-const Radio = ({ options, meta, input, errorLabel = '', required = false, fieldLabel }: IRadioProps) => {
+const handleChange = (input: any, onChange: (e: any) => void, event: any) => {
+  if (input) {
+    input.onChange(event);
+  }
+  if (onChange) {
+    onChange(event);
+  }
+};
+
+const Radio = ({
+  options,
+  meta,
+  input,
+  value,
+  errorLabel = '',
+  required = false,
+  fieldLabel,
+  onChange
+}: IRadioProps) => {
   return (
     <div className={styles.radioInputEnclosure}>
       <div className='input-field-label'>
@@ -24,8 +44,8 @@ const Radio = ({ options, meta, input, errorLabel = '', required = false, fieldL
               type='radio'
               className='d-flex'
               value={option.value}
-              checked={option.value === input.value}
-              onChange={(event) => input.onChange(event.target.value)}
+              checked={option.value === (input.value || value)}
+              onChange={(event) => handleChange(input, onChange as (e: any) => void, event.target.value)}
             />
           </div>
           {option.label}

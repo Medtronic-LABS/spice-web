@@ -23,6 +23,8 @@ import TimeView from './views/timeView';
 import { CustomizableFieldsKey, IViewType } from './views/view';
 import ConditionConfig from './conditionConfig';
 import APPCONSTANTS from '../../constants/appConstants';
+import Radio from '../../components/formFields/Radio';
+import styles from './FormBuilder.module.scss';
 
 export const creatableViews = [
   { label: 'BP Input', value: 'BP' },
@@ -65,6 +67,10 @@ export const visibilityOptions = [
   { ...APPCONSTANTS.VALIDITY_OPTIONS.gone },
   { ...APPCONSTANTS.VALIDITY_OPTIONS.visible }
 ];
+const optionTypes = [
+  { label: 'Binary', value: 'boolean' },
+  { label: 'String', value: 'string' }
+];
 
 export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   family: { order: 1.0, type: 'family', label: 'Family' },
@@ -91,12 +97,13 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
     ]
   },
   orientation: { order: 4.0, type: 'orientation', label: 'Orientation' },
+  optionType: { order: 5.0, type: 'optionType', label: 'Option Type' },
   optionsList: {
-    order: 5.0,
+    order: 5.1,
     type: (view: IViewType) => (view.viewType === 'MentalHealthView' ? 'mentalHealthOptionsList' : 'keyval'),
     label: 'Options'
   },
-  defaultValue: { order: 5.1, type: 'defaultValue', label: 'Default Value' },
+  defaultValue: { order: 5.2, type: 'defaultValue', label: 'Default Value' },
   totalCount: {
     order: 2.8,
     type: 'select',
@@ -526,7 +533,7 @@ export const renderField = (
         />
       );
     }
-    case 'keyval':
+    case 'optionType':
       return (
         <Form
           onSubmit={() => {
@@ -534,76 +541,218 @@ export const renderField = (
           }}
           render={() => (
             <Field
-              name={obj.id}
-              type='text'
-              render={({ input, meta }) => (
-                <TagInput
-                  {...input}
-                  defaultValue={obj[field]?.map((value: { name: string }) => value.name) || []}
-                  onChange={(value: string[]) => {
-                    obj[field] = value.map((option: string) => ({
-                      name: option,
-                      id: option
-                    }));
-                    if (!!obj.defaultValue && !value.includes(obj.defaultValue)) {
-                      obj.defaultValue = null;
-                      const mainDiv = document.getElementById(`${obj.id}`);
-                      if (mainDiv) {
-                        const innerDivArray = mainDiv.getElementsByTagName('div');
-                        innerDivArray[2].innerText = '';
-                      }
-                    }
-                    const removedIndexes = obj.condition
-                      .map((conditionObj: any, index: number) => {
-                        return conditionObj?.eq && !value.includes(conditionObj?.eq) ? index : undefined;
-                      })
-                      .filter((el: any) => el !== undefined);
-
-                    if (!!removedIndexes.length) {
-                      removedIndexes.forEach((ind: number) => {
-                        const eqDiv = document.getElementById(`${obj.id}.condition[${ind}].eq`);
-                        if (eqDiv) {
-                          const divArray = eqDiv.getElementsByTagName('div');
-                          divArray[2].innerText = '';
+              name={`radio${obj.id}`}
+              type='radio'
+              render={(props) => {
+                const [stringOptions, setStringOptions] = useState([]);
+                const [booleanOptions, setBooleanOptions] = useState([]);
+                return (
+                  <Radio
+                    key={obj.id}
+                    {...props}
+                    fieldLabel='Option Types'
+                    errorLabel='option types'
+                    options={optionTypes}
+                    value={obj[field] || ''}
+                    onChange={(value) => {
+                      obj[field] = value;
+                      const positiveOption = obj.optionsList.find(
+                        (option: any) => typeof option?.id === 'boolean' && !!option?.id
+                      );
+                      const negativeOption = obj.optionsList.find(
+                        (option: any) => typeof option?.id === 'boolean' && !option?.id
+                      );
+                      const isStringOptions = obj.optionsList.every(
+                        (option: any) => !!option?.id && typeof option.id === 'string'
+                      );
+                      if (value === 'boolean') {
+                        if (isStringOptions) {
+                          setStringOptions(obj.optionsList);
                         }
-                        obj.condition[ind].eq = '';
+                        obj.optionsList = booleanOptions;
+                      } else {
+                        if (positiveOption && negativeOption) {
+                          setBooleanOptions(obj.optionsList);
+                        }
+                        obj.optionsList = stringOptions;
+                      }
+                      obj.condition.forEach((_: any, index: number) => {
+                        obj.condition[index].eq = '';
                         setErrorCollector((prev) => ({
                           ...prev,
-                          [`${obj.family}.${obj.id}.condition[${ind}]`]: {
+                          [`${obj.family}.${obj.id}.condition[${index}]`]: {
                             isValid: false,
                             family: obj.family,
                             id: obj.id,
                             field: 'condition',
-                            subField: `condition[${ind}]`
+                            subField: `condition[${index}]`
                           }
                         }));
                       });
-                    }
-                    onChange?.();
-                    setErrorCollector((prev) => ({
-                      ...prev,
-                      [`${obj.family}.${obj.id}.${field}`]: {
-                        isValid: !!obj[field].length,
-                        family: obj.family,
-                        id: obj.id,
-                        field
-                      }
-                    }));
-                  }}
-                  label={showLabel ? fieldMeta[field]?.label || (field as string) : undefined}
-                  disabled={!obj.customizableFields?.[field]}
-                  error={
-                    !meta.touched && !obj[field].length
-                      ? ' '
-                      : '' || (meta.touched && !obj[field].length)
-                      ? 'Please add the ' + fieldMeta[field]?.label.toLowerCase() || (field as string)
-                      : ''
-                  }
-                  classChange={'optionsList'}
-                />
-              )}
+                      onChange?.();
+                      setErrorCollector((prev) => ({
+                        ...prev,
+                        [`${obj.family}.${obj.id}.optionsList`]: {
+                          isValid:
+                            obj.optionsList.length &&
+                            (value === 'boolean'
+                              ? obj.optionsList.length === 2 && !!obj.optionsList.every((option: any) => !!option?.name)
+                              : true),
+                          family: obj.family,
+                          id: obj.id,
+                          field
+                        }
+                      }));
+                    }}
+                  />
+                );
+              }}
             />
           )}
+        />
+      );
+    case 'keyval':
+      return (
+        <Form
+          onSubmit={() => {
+            return;
+          }}
+          render={() =>
+            obj.viewType === 'RadioGroup' && obj.optionType === 'boolean' ? (
+              <Field
+                name={obj.id}
+                type='text'
+                render={({ input, meta }) => (
+                  <div className='d-flex flex-row boolean-options'>
+                    <div className={styles.trueLabel}>
+                      <TextInput
+                        {...input}
+                        label={'Positive Label'}
+                        isShowLabel={showLabel}
+                        required={false}
+                        value={
+                          obj[field].find((option: any) => typeof option.id === 'boolean' && !!option.id)?.name || ''
+                        }
+                        error={!(obj[field].length && obj[field][0]?.name) ? 'Please add the positive value' : ''}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                          obj[field as keyof typeof obj][0] = { name: e.target.value.trimStart(), id: true } as any;
+                          setErrorCollector((prev) => ({
+                            ...prev,
+                            [`${obj.family}.${obj.id}.${field}`]: {
+                              isValid: obj[field].length && !!obj[field][0]?.name && !!obj[field][1]?.name,
+                              family: obj.family,
+                              id: obj.id,
+                              field
+                            }
+                          }));
+                          onChange?.();
+                        }}
+                      />
+                    </div>
+                    <div className='falseLabel'>
+                      <TextInput
+                        {...input}
+                        label={'Negative Label'}
+                        isShowLabel={showLabel}
+                        required={false}
+                        value={
+                          obj[field].find((option: any) => typeof option.id === 'boolean' && !option.id)?.name || ''
+                        }
+                        error={!obj[field].length || !obj[field][1]?.name ? 'Please add the negative value' : ''}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                          obj[field as keyof typeof obj][1] = { name: e.target.value.trimStart(), id: false } as any;
+                          setErrorCollector((prev) => ({
+                            ...prev,
+                            [`${obj.family}.${obj.id}.${field}`]: {
+                              isValid: obj[field].length && !!obj[field][0]?.name && !!obj[field][1]?.name,
+                              family: obj.family,
+                              id: obj.id,
+                              field
+                            }
+                          }));
+                          onChange?.();
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+              />
+            ) : (
+              <Field
+                name={obj.id}
+                type='text'
+                render={({ input, meta }) => (
+                  <TagInput
+                    {...input}
+                    defaultValue={obj[field]?.map((value: { name: string }) => value.name) || []}
+                    onChange={(value: string[]) => {
+                      obj[field] = value.map((option: string) => ({
+                        name: option,
+                        id: option
+                      }));
+                      if (!!obj.defaultValue && !value.includes(obj.defaultValue)) {
+                        obj.defaultValue = null;
+                        const mainDiv = document.getElementById(`${obj.id}`);
+                        if (mainDiv) {
+                          const innerDivArray = mainDiv.getElementsByTagName('div');
+                          innerDivArray[2].innerText = '';
+                        }
+                      }
+                      const removedIndexes =
+                        (obj?.condition &&
+                          obj.condition
+                            .map((conditionObj: any, index: number) => {
+                              return conditionObj?.eq && !value.includes(conditionObj?.eq) ? index : undefined;
+                            })
+                            .filter((el: any) => el !== undefined)) ||
+                        [];
+
+                      if (!!removedIndexes.length) {
+                        removedIndexes.forEach((ind: number) => {
+                          const eqDiv = document.getElementById(`${obj.id}.condition[${ind}].eq`);
+                          if (eqDiv) {
+                            const divArray = eqDiv.getElementsByTagName('div');
+                            divArray[2].innerText = '';
+                          }
+                          obj.condition[ind].eq = '';
+                          setErrorCollector((prev) => ({
+                            ...prev,
+                            [`${obj.family}.${obj.id}.condition[${ind}]`]: {
+                              isValid: false,
+                              family: obj.family,
+                              id: obj.id,
+                              field: 'condition',
+                              subField: `condition[${ind}]`
+                            }
+                          }));
+                        });
+                      }
+                      onChange?.();
+                      setErrorCollector((prev) => ({
+                        ...prev,
+                        [`${obj.family}.${obj.id}.${field}`]: {
+                          isValid: !!obj[field].length,
+                          family: obj.family,
+                          id: obj.id,
+                          field
+                        }
+                      }));
+                    }}
+                    label={showLabel ? fieldMeta[field]?.label || (field as string) : undefined}
+                    disabled={!obj.customizableFields?.[field]}
+                    error={
+                      !meta.touched && !obj[field].length
+                        ? ' '
+                        : '' || (meta.touched && !obj[field].length)
+                        ? 'Please add the ' + fieldMeta[field]?.label.toLowerCase() || (field as string)
+                        : ''
+                    }
+                    classChange={'optionsList'}
+                  />
+                )}
+              />
+            )
+          }
         />
       );
     case 'boolean':

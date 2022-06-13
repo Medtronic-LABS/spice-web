@@ -31,9 +31,13 @@ const TagInput = ({
     if (evt.keyCode === 13) {
       const value = (evt.target.value || '').trim();
       if (value && items.indexOf(value.trim()) === -1) {
+        let newItems = [] as any[];
         setItems((prevItems) => {
-          onChange?.([...items, value]);
+          newItems = [...items, value];
           return [...prevItems, value];
+        });
+        setTimeout(() => {
+          onChange?.(newItems);
         });
         setInput('');
       } else {
@@ -43,20 +47,25 @@ const TagInput = ({
       evt.preventDefault();
     }
     if (items.length && evt.keyCode === 8 && !inputValue.length) {
+      let updatedItems = [] as any[];
       setItems((prevItems: string[]) => {
-        const updatedItems = prevItems.slice(0, items.length - 1);
-        onChange?.(updatedItems);
+        updatedItems = prevItems.slice(0, items.length - 1);
         return updatedItems;
+      });
+      setTimeout(() => {
+        onChange?.(updatedItems);
       });
     }
   };
 
   const handleRemoveItem = (index: number) => {
+    let updatedItems = [] as any[];
     setItems((prevItems: string[]) => {
-      // tslint:disable-next-line: variable-name
-      const updatedItems = prevItems.filter((_item: string, i: number) => i !== index);
-      onChange?.(updatedItems);
+      updatedItems = prevItems.filter((_item: string, i: number) => i !== index);
       return updatedItems;
+    });
+    setTimeout(() => {
+      onChange?.(updatedItems);
     });
   };
 
