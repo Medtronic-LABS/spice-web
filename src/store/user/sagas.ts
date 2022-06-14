@@ -5,14 +5,7 @@ import crypto from 'crypto';
 import * as userActions from './actions';
 import { IActionProps, GeneratorFunction } from '../../typings/global';
 import * as USERTYPES from './actionTypes';
-import {
-  IFetchUserByIdRequest,
-  IFetchUserByEmail,
-  ILoginRequest,
-  IUser,
-  IUpdateUserRequest,
-  roleType
-} from './types';
+import { IFetchUserByIdRequest, IFetchUserByEmail, ILoginRequest, IUser, IUpdateUserRequest, roleType } from './types';
 import * as userService from '../../services/userAPI';
 import APPCONSTANTS from '../../constants/appConstants';
 import sessionStorageServices from '../../global/sessionStorageServices';
@@ -33,7 +26,10 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
     const {
       data: { token }
     } = yield call(userService.login, username, hashedPassword);
-    sessionStorageServices.setItem(APPCONSTANTS.AUTHTOKEN, token);
+    const encryptedToken = encryptData(token);
+    sessionStorageServices.setItem(APPCONSTANTS.AUTHTOKEN, encryptedToken);
+    yield put(userActions.addToken(encryptedToken));
+
     const {
       data: {
         email,
@@ -50,6 +46,7 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
       roles?.length && Object.values(APPCONSTANTS.ROLES).filter((role) => role === roles[0]);
     if (!filteredRoles?.length) {
       sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
+      yield put(userActions.removeToken());
       throw new Error(APPCONSTANTS.LOGIN_GENERAL_ERROR);
     } else if (APPCONSTANTS.SITE_ROLE_NAMES.includes(filteredRoles[0])) {
       yield call(logout);
@@ -83,6 +80,7 @@ function* logout(): SagaIterator {
     yield put(userActions.resetStore());
   } catch (e) {
     sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
+    yield put(userActions.removeToken());
     yield put(userActions.logoutFailure());
   }
 }
@@ -183,6 +181,7 @@ export function* fetchLoggedInUser(): GeneratorFunction {
       roles?.length && Object.values(APPCONSTANTS.ROLES).filter((role) => role === roles[0]);
     if (!filteredRoles?.length) {
       sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
+      yield put(userActions.removeToken());
       throw new Error(APPCONSTANTS.LOGIN_GENERAL_ERROR);
     }
     const payload: IUser = {

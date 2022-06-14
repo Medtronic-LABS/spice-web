@@ -3,8 +3,8 @@ import axios, { AxiosResponse } from 'axios';
 import ApiError from './ApiError';
 import ERRORS from '../constants/errors';
 import APPCONSTANTS from '../constants/appConstants';
-import sessionStorageServices from './sessionStorageServices';
 import { fetchLoggedInUser, resetStore, sessionTimedout } from '../store/user/actions';
+import { decryptData } from '../utils/commonUtils';
 
 export const setupInterceptors = (store: any) => {
   axios.defaults.baseURL = process.env.REACT_APP_BASE_URL;
@@ -13,8 +13,8 @@ export const setupInterceptors = (store: any) => {
 
   axios.interceptors.request.use(
     (request: any) => {
-      const token = sessionStorageServices.getItem(APPCONSTANTS.AUTHTOKEN);
-      request.headers.Authorization = `Bearer ${token}`;
+      const token = store.getState().user.token;
+      request.headers.Authorization = `Bearer ${token ? decryptData(token) : ''}`;
       return request;
     },
     (error: any) => Promise.reject(error)
@@ -63,7 +63,7 @@ export const setupInterceptors = (store: any) => {
   );
 
   // get logged in user while refresh
-  if (sessionStorageServices.getItem(APPCONSTANTS.AUTHTOKEN)) {
+  if (store.getState().user.token) {
     store.dispatch(fetchLoggedInUser());
   }
 };

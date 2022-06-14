@@ -33,7 +33,9 @@ import {
   IUpdateUserRequest,
   IUpdateUserSuccess,
   IUpdateUserFailure,
-  IFetchCountryListSuccessPayload
+  IFetchCountryListSuccessPayload,
+  IAddToken,
+  IRemoveToken
 } from './types';
 
 export const loginRequest = ({
@@ -59,6 +61,14 @@ export const loginSuccess = (payload: ILoginSuccessPayload): ILoginSuccess => ({
 export const loginFailure = (payload: ILoginFailurePayload): ILoginFailure => ({
   type: USER_TYPES.LOGIN_FAILURE,
   payload
+});
+
+export const addToken = (payload: string): IAddToken => ({
+  type: USER_TYPES.AUTH_TOKEN,
+  payload
+});
+export const removeToken = (): IRemoveToken => ({
+  type: USER_TYPES.REMOVE_TOKEN
 });
 
 export const logoutRequest = (): ILogoutRequest => ({

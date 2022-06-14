@@ -160,8 +160,10 @@ const EmailField = forwardRef(
                 validateUser(input.value);
               }}
               onChange={(event) => {
-                currentEmail.current = event.target.value.trim();
-                input.onChange(event);
+                if (!(isEdit || disabled)) {
+                  currentEmail.current = event.target.value.trim();
+                  input.onChange(event);
+                }
               }}
               showLoader={loading}
               label='Email ID'

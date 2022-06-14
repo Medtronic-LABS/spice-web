@@ -31,6 +31,7 @@ const EditSuperAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => 
               disabled={true}
               errorLabel='email ID'
               error={(meta.touched && meta.error) || undefined}
+              onChange={() => null}
             />
           )}
         />

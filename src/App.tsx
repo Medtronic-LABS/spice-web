@@ -8,6 +8,7 @@ import Loader from './components/loader/Loader';
 import Header from './components/header/Header';
 import { AppRoutes } from './routes';
 import {
+  authTokenSelector,
   getIsLoggedInSelector,
   getIsLoggingInSelector,
   getIsLoggingOutSelector,
@@ -16,6 +17,8 @@ import {
 } from './store/user/selectors';
 import './App.scss';
 import ErrorBoundary from './components/errorBoundary/ErrorBoundary';
+import sessionStorageServices from './global/sessionStorageServices';
+import APPCONSTANTS from './constants/appConstants';
 
 const App = () => {
   const loggingIn = useSelector(getIsLoggingInSelector);
@@ -23,6 +26,7 @@ const App = () => {
   const loggingOut = useSelector(getIsLoggingOutSelector);
   const loading = useSelector(loadingSelector);
   const initializingApp = useSelector(initializingSelector);
+  const token = useSelector(authTokenSelector);
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -34,6 +38,15 @@ const App = () => {
      */
     ReactGa.pageview(pathname);
   }, [pathname]);
+
+  useEffect(() => {
+    window.addEventListener('beforeunload', () => {
+      if (token) {
+        sessionStorageServices.setItem(APPCONSTANTS.SECRET_TOKEN, token);
+      }
+      return null;
+    });
+  }, [token]);
 
   return (
     <div className='app-container'>

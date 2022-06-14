@@ -17,6 +17,7 @@ const getShowLoader = (state: AppState) => state.user.showLoader;
 const getCountryId = (state: AppState) => state.user.user.countryId;
 const getUserId = (state: AppState) => state.user.user.userId;
 const getCountryList = (state: AppState) => state.user.countryList;
+const getAuthToken = (state: AppState) => state.user.token;
 
 export const getIsLoggedInSelector = createSelector(getIsLoggedIn, (isLoggedIn) => isLoggedIn);
 
@@ -47,3 +48,5 @@ export const countryIdSelector = createSelector(getCountryId, (countryId) => cou
 export const userIdSelector = createSelector(getUserId, (userId) => userId);
 
 export const countryListSelector = createSelector(getCountryList, (countryList) => countryList);
+
+export const authTokenSelector = createSelector(getAuthToken, (token) => token);

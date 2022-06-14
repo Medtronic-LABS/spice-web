@@ -59,6 +59,7 @@ export interface IUserState {
   errorMessage: string;
   showLoader: boolean;
   countryList: ICountryCode[];
+  token: string;
 }
 
 export type ILoginSuccessPayload = IUser;
@@ -108,6 +109,13 @@ export interface ILoginFailure {
   payload: ILoginFailurePayload;
 }
 
+export interface IAddToken {
+  type: typeof USER_TYPES.AUTH_TOKEN;
+  payload: string;
+}
+export interface IRemoveToken {
+  type: typeof USER_TYPES.REMOVE_TOKEN;
+}
 export interface ILogoutRequest {
   type: typeof USER_TYPES.LOGOUT_REQUEST;
 }
@@ -335,4 +343,6 @@ export type UserActions =
   | IUpdateUserFailure
   | IFetchCountryListRequest
   | IFetchCountryListSuccess
-  | IFetchCountryListFailure;
+  | IFetchCountryListFailure
+  | IAddToken
+  | IRemoveToken;

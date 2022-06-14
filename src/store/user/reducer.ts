@@ -19,6 +19,7 @@ const userInitialStateGetter = (): IUser => ({
 // so that the isLoggedIn will be recomputed when RESET_STATE action is dispatched
 const initialStateGetter: () => IUserState = () => ({
   defaultRole: [],
+  token: '',
   isLoggedIn: Boolean(sessionStorageServices.getItem(APPCONSTANTS.AUTHTOKEN)),
   loggingIn: false,
   loggingOut: false,
@@ -159,6 +160,16 @@ const userReducer = (state = initialStateGetter(), action: UserActions): IUserSt
       return {
         ...state,
         showLoader: false
+      };
+    case USERTYPES.AUTH_TOKEN:
+      return {
+        ...state,
+        token: action.payload
+      };
+    case USERTYPES.REMOVE_TOKEN:
+      return {
+        ...state,
+        token: ''
       };
     case USERTYPES.RESET_STORE:
     case USERTYPES.FETCH_DEFAULT_ROLE:
