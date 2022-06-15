@@ -144,7 +144,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
               header='Account Summary'
               onButtonClick={this.openAccountEditModal}
             >
-              <div className='row gy-1 p-1dot25'>
+              <div className='row  gy-1 mt-0dot25 mb-1dot25 mx-0dot5'>
                 {this.getSummaryDetails().map(({ label, value }) => (
                   <div key={label} className='col-lg-4 col-sm-6'>
                     <div className='fs-0dot875 charcoal-grey-text'>{label}</div>

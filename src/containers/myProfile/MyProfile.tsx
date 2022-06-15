@@ -118,7 +118,7 @@ const MyProfile = (): React.ReactElement => {
     <>
       {loading && <Loader />}
       <DetailCard buttonLabel='Edit My Profile' isEdit={true} header='My Profile' onButtonClick={handleEditClick}>
-        <div className='row gy-1 p-1dot25'>
+        <div className='row gy-1 mt-0dot25 mb-1dot25 mx-0dot5'>
           {lableData.map(({ label, value, colClassName }) => (
             <div key={label} className={colClassName || 'col-lg-4 col-sm-6'}>
               <div className='charcoal-grey-text'>{label}</div>

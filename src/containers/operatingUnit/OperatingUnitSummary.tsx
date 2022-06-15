@@ -250,7 +250,7 @@ const OperatingUnitSummary = () => {
             header='Operating Unit Summary'
             onButtonClick={openOUEditModal}
           >
-            <div className='row gy-2 p-1dot25'>
+            <div className='row gy-1 mt-0dot25 mb-1dot25 mx-0dot5'>
               {data.map(({ label, value }) => (
                 <div key={label} className={'col-lg-4 col-sm-6'}>
                   <div className='fs-0dot875 charcoal-grey-text'>{label}</div>
