@@ -175,8 +175,9 @@ const ConditionConfig = ({
                                           labelKey='name'
                                           valueKey='id'
                                           value={
-                                            obj.optionsList.find((value: any) => value.id === obj[field][index]?.eq) ||
-                                            null
+                                            obj.optionsList.find(
+                                              (value: any) => value.name === obj[field][index]?.eq
+                                            ) || null
                                           }
                                           options={obj.optionsList}
                                           error={
@@ -184,7 +185,7 @@ const ConditionConfig = ({
                                               ? `Please select the equal to value`
                                               : ''
                                           }
-                                          onChange={(value) => changeEventFn('eq', value.id)}
+                                          onChange={(value) => changeEventFn('eq', value.name)}
                                         />
                                       );
                                     }}
