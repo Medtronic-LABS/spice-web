@@ -1,0 +1,499 @@
+[
+  {
+    "viewType": "CardView",
+    "id": "bio_data",
+    "title": "Bio Data"
+  },
+  {
+    "viewType": "EditText",
+    "id": "national_id",
+    "hint": "Enter National ID",
+    "title": "National ID",
+    "fieldName": "National ID",
+    "family": "bio_data",
+    "isSummary": true,
+    "isEnabled": true,
+    "visibility": "visible",
+    "isMandatory": true,
+    "isNeededDefault": true,
+    "maxLength": 50,
+    "minLength": 1,
+    "inputType": -1,
+    "condition": [],
+    "errorMessage": "National ID is required"
+  },
+  {
+    "viewType": "EditText",
+    "id": "first_name",
+    "isSummary": true,
+    "hint": "Enter First Name",
+    "title": "First Name",
+    "fieldName": "First Name",
+    "isEnabled": true,
+    "visibility": "visible",
+    "inputType": 96,
+    "family": "bio_data",
+    "isMandatory": true,
+    "isNeededDefault": true,
+    "maxLength": 100,
+    "minLength": 1,
+    "condition": [],
+    "errorMessage": "First name is required and must be length of 1 to 100"
+  },
+  {
+    "viewType": "EditText",
+    "id": "middle_name",
+    "hint": "Enter Middle Name",
+    "title": "Middle Name",
+    "inputType": 96,
+    "isSummary": true,
+    "isMandatory": false,
+    "isEnabled": true,
+    "visibility": "visible",
+    "isNeededDefault": false,
+    "fieldName": "Middle Name",
+    "family": "bio_data",
+    "maxLength": 100,
+    "minLength": 1,
+    "condition": [],
+    "errorMessage": ""
+  },
+  {
+    "viewType": "EditText",
+    "id": "last_name",
+    "hint": "Enter Last Name",
+    "title": "Last Name",
+    "fieldName": "Last Name",
+    "isSummary": true,
+    "inputType": 96,
+    "isEnabled": true,
+    "visibility": "visible",
+    "family": "bio_data",
+    "isMandatory": true,
+    "isNeededDefault": true,
+    "maxLength": 100,
+    "minLength": 1,
+    "condition": [],
+    "errorMessage": "Last name is required and  must be length of 1 to 100"
+  },
+  {
+    "viewType": "EditText",
+    "id": "phone_number",
+    "title": "Mobile Number",
+    "hint": "Enter Mobile Number",
+    "contentLength": 9,
+    "errorMessage": "Mobile number is required and must be of 9 digits",
+    "isSummary": true,
+    "isEnabled": true,
+    "visibility": "visible",
+    "inputType": 3,
+    "fieldName": "Mobile Number",
+    "family": "bio_data",
+    "isMandatory": true,
+    "condition": [],
+    "isNeededDefault": true
+  },
+  {
+    "viewType": "Spinner",
+    "id": "phone_number_category",
+    "hint": "Choose Type",
+    "defaultValue": "Personal",
+    "title": "Mobile Number Category",
+    "isEnabled": true,
+    "visibility": "visible",
+    "fieldName": "Mobile Number Category",
+    "family": "bio_data",
+    "isMandatory": true,
+    "isNeededDefault": true,
+    "errorMessage": "Please select a category",
+    "condition": [],
+    "optionsList": [
+      {
+        "name": "Personal",
+        "id": "Personal"
+      },
+      {
+        "name": "Family Member",
+        "id": "Family Member"
+      },
+      {
+        "name": "Friend",
+        "id": "Friend"
+      }
+    ]
+  },
+  {
+    "viewType": "Spinner",
+    "id": "country",
+    "title": "Country",
+    "fieldName": "Country",
+    "dependentID": "county",
+    "family": "bio_data",
+    "isEnabled": true,
+    "visibility": "visible",
+    "hint": "Select country",
+    "isMandatory": true,
+    "isNeededDefault": true,
+    "errorMessage": "",
+    "condition": [],
+    "localDataCache": "country"
+  },
+  {
+    "viewType": "Spinner",
+    "id": "county",
+    "title": "County",
+    "fieldName": "County",
+    "dependentID": "sub_county",
+    "isEnabled": true,
+    "visibility": "visible",
+    "family": "bio_data",
+    "hint": "Select county",
+    "isMandatory": true,
+    "errorMessage": "Please select a county",
+    "condition": [],
+    "isNeededDefault": true
+  },
+  {
+    "viewType": "Spinner",
+    "id": "sub_county",
+    "title": "Sub County",
+    "fieldName": "Sub County",
+    "family": "bio_data",
+    "isEnabled": true,
+    "visibility": "visible",
+    "hint": "Select sub county",
+    "isMandatory": true,
+    "errorMessage": "Please select a sub county",
+    "condition": [],
+    "isNeededDefault": true
+  },
+  {
+    "viewType": "EditText",
+    "id": "landmark",
+    "hint": "Enter Landmark",
+    "isSummary": true,
+    "title": "Landmark",
+    "fieldName": "Landmark",
+    "isEnabled": true,
+    "visibility": "visible",
+    "family": "bio_data",
+    "inputType": -1,
+    "isMandatory": false,
+    "errorMessage": "",
+    "condition": [],
+    "maxLength": 100,
+    "minLength": 1
+  },
+  {
+    "viewType": "Spinner",
+    "id": "occupation",
+    "title": "Occupation",
+    "fieldName": "Occupation",
+    "family": "bio_data",
+    "isEnabled": true,
+    "visibility": "visible",
+    "hint": "Select an Occupation",
+    "defaultValue": null,
+    "isMandatory": true,
+    "isNeededDefault": true,
+    "errorMessage": "Please select an occupation",
+    "condition": [],
+    "optionsList": [
+      {
+        "name": "Employed",
+        "id": "Employed"
+      },
+      {
+        "name": "Self Employed",
+        "id": "Self Employed"
+      },
+      {
+        "name": "Unemployed",
+        "id": "Unemployed"
+      }
+    ]
+  },
+  {
+    "viewType": "Spinner",
+    "id": "level_of_education",
+    "title": "Level of Education",
+    "fieldName": "Level of Education",
+    "family": "bio_data",
+    "isEnabled": true,
+    "visibility": "visible",
+    "hint": "Select a Level Of Education",
+    "defaultValue": null,
+    "isMandatory": true,
+    "isNeededDefault": true,
+    "errorMessage": "Please select the level of education",
+    "condition": [],
+    "optionsList": [
+      {
+        "name": "No Formal Schooling",
+        "id": "No Formal Schooling"
+      },
+      {
+        "name": "Primary School Completed",
+        "id": "Primary School Completed"
+      },
+      {
+        "name": "Secondary School Completed",
+        "id": "Secondary School Completed"
+      },
+      {
+        "name": "A-level Completed",
+        "id": "A-level Completed"
+      },
+      {
+        "name": "College/University Completed",
+        "id": "College/University Completed"
+      },
+      {
+        "name": "Post Graduate degree",
+        "id": "Post Graduate degree"
+      },
+      {
+        "name": "Refused",
+        "id": "Refused"
+      }
+    ]
+  },
+  {
+    "viewType": "RadioGroup",
+    "id": "insurance_status",
+    "isSummary": true,
+    "isEnabled": true,
+    "visibility": "visible",
+    "title": "Health Insurance Status",
+    "fieldName": "Health Insurance Status",
+    "family": "bio_data",
+    "isMandatory": false,
+    "isNeededDefault": false,
+    "orientation": 0,
+    "errorMessage": "",
+    "optionType": "boolean",
+    "optionsList": [
+      {
+        "name": "Yes",
+        "id": true
+      },
+      {
+        "name": "No",
+        "id": false
+      }
+    ],
+    "condition": [
+      {
+        "eq": "Yes",
+        "targetId": "insurance_type",
+        "visibility": "visible"
+      },
+      {
+        "eq": "Yes",
+        "targetId": "insurance_id",
+        "visibility": "visible"
+      },
+      {
+        "eq": "No",
+        "targetId": "other_insurance",
+        "visibility": "gone"
+      }
+    ]
+  },
+  {
+    "viewType": "Spinner",
+    "id": "insurance_type",
+    "title": "Health Insurance Type",
+    "fieldName": "Health Insurance Type",
+    "family": "bio_data",
+    "isEnabled": true,
+    "hint": "Select a health insurance type",
+    "isMandatory": false,
+    "isNeededDefault": false,
+    "visibility": "gone",
+    "defaultValue": null,
+    "errorMessage": "",
+    "optionsList": [
+      {
+        "name": "NHIF",
+        "id": "NHIF"
+      },
+      {
+        "name": "Makueni Care",
+        "id": "Makueni Care"
+      },
+      {
+        "name": "Other",
+        "id": "Other"
+      }
+    ],
+    "condition": [
+      {
+        "eq": "Other",
+        "targetId": "other_insurance",
+        "visibility": "visible"
+      }
+    ]
+  },
+  {
+    "viewType": "EditText",
+    "id": "other_insurance",
+    "hint": "Enter Health Insurance Type",
+    "isSummary": true,
+    "visibility": "gone",
+    "isEnabled": true,
+    "title": "Please specify the Health Insurance type",
+    "fieldName": "Please specify the Health Insurance type",
+    "family": "bio_data",
+    "inputType": -1,
+    "isMandatory": false,
+    "isNeededDefault": false,
+    "maxLength": 100,
+    "minLength": 1,
+    "condition": [],
+    "errorMessage": ""
+  },
+  {
+    "viewType": "EditText",
+    "id": "insurance_id",
+    "hint": "Enter Health Insurance ID",
+    "isSummary": true,
+    "isMandatory": false,
+    "isNeededDefault": false,
+    "isEnabled": true,
+    "visibility": "gone",
+    "title": "Health Insurance ID",
+    "fieldName": "Health Insurance ID",
+    "family": "bio_data",
+    "inputType": -1,
+    "maxLength": 100,
+    "minLength": 1,
+    "condition": [],
+    "errorMessage": ""
+  },
+  {
+    "viewType": "Spinner",
+    "id": "program",
+    "title": "Program",
+    "fieldName": "Program",
+    "family": "bio_data",
+    "hint": "Select Program",
+    "isEnabled": true,
+    "visibility": "visible",
+    "isMandatory": false,
+    "errorMessage": "",
+    "condition": [],
+    "localDataCache": "program"
+  },
+  {
+    "viewType": "CardView",
+    "id": "bio_metrics",
+    "title": "Biometrics"
+  },
+  {
+    "viewType": "RadioGroup",
+    "id": "gender",
+    "isSummary": true,
+    "title": "Gender",
+    "fieldName": "Gender",
+    "isEnabled": true,
+    "visibility": "visible",
+    "family": "bio_metrics",
+    "isMandatory": true,
+    "isNeededDefault": true,
+    "orientation": 0,
+    "errorMessage": "Please select a gender",
+    "optionType": "string",
+    "optionsList": [
+      {
+        "name": "Male",
+        "id": "Male"
+      },
+      {
+        "name": "Female",
+        "id": "Female"
+      },
+      {
+        "name": "Non-Binary",
+        "id": "Non-Binary"
+      }
+    ],
+    "condition": [
+      {
+        "eq": "Female",
+        "targetId": "is_pregnant",
+        "visibility": "visible"
+      }
+    ]
+  },
+  {
+    "viewType": "RadioGroup",
+    "id": "is_pregnant",
+    "title": "Is patient pregnant?",
+    "fieldName": "Is patient pregnant?",
+    "family": "bio_metrics",
+    "isMandatory": true,
+    "isEnabled": true,
+    "isNeededDefault": true,
+    "visibility": "gone",
+    "orientation": 0,
+    "errorMessage": "Please select a valid option",
+    "condition": [],
+    "optionType": "boolean",
+    "optionsList": [
+      {
+        "name": "Yes",
+        "id": true
+      },
+      {
+        "name": "No",
+        "id": false
+      }
+    ]
+  },
+  {
+    "viewType": "Age",
+    "id": "dob_details",
+    "isMandatory": true,
+    "isNeededDefault": true,
+    "isSummary": true,
+    "isEnabled": true,
+    "visibility": "visible",
+    "disableFutureDate": true,
+    "family": "bio_metrics",
+    "title": "Age",
+    "fieldName": "Age"
+  },
+  {
+    "viewType": "RadioGroup",
+    "id": "is_regular_smoker",
+    "family": "bio_metrics",
+    "title": "Are you a regular smoker or have you been a regular smoker in the past 12 months?",
+    "fieldName": "Are you a regular smoker or have you been a regular smoker in the past 12 months?",
+    "isMandatory": true,
+    "isEnabled": true,
+    "visibility": "visible",
+    "isNeededDefault": true,
+    "orientation": 0,
+    "errorMessage": "Please select a valid option",
+    "condition": [],
+    "optionType": "boolean",
+    "optionsList": [
+      {
+        "name": "Yes",
+        "id": true
+      },
+      {
+        "name": "No",
+        "id": false
+      }
+    ]
+  },
+  {
+    "viewType": "Button",
+    "title": "Submit",
+    "fieldName": "Submit",
+    "id": "btnSubmit",
+    "action": "formSubmission"
+  }
+]

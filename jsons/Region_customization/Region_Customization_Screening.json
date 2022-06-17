@@ -1,0 +1,437 @@
+[
+  {
+    "viewType": "CardView",
+    "id": "bio_data",
+    "title": "Bio Data"
+  },
+  {
+    "id": "first_name",
+    "viewType": "EditText",
+    "title": "First Name",
+    "fieldName": "First Name",
+    "family": "bio_data",
+    "isSummary": true,
+    "isMandatory": true,
+    "isEnabled": true,
+    "visibility": "visible",
+    "isNeededDefault": true,
+    "hint": "Enter First Name",
+    "maxLength": 100,
+    "minLength": 1,
+    "errorMessage": "First name is required and must be length of 1 to 100",
+    "inputType": 96,
+    "isNotDefault": false,
+    "condition": [],
+    "orderId": 0
+  },
+  {
+    "id": "middle_name",
+    "viewType": "EditText",
+    "title": "Middle Name",
+    "fieldName": "Middle Name",
+    "family": "bio_data",
+    "isSummary": true,
+    "isMandatory": false,
+    "isEnabled": true,
+    "visibility": "visible",
+    "isNeededDefault": false,
+    "hint": "Enter Middle Name",
+    "maxLength": 100,
+    "minLength": 1,
+    "errorMessage": "",
+    "inputType": 96,
+    "isNotDefault": false,
+    "condition": [],
+    "orderId": 1
+  },
+  {
+    "id": "last_name",
+    "viewType": "EditText",
+    "title": "Last Name",
+    "fieldName": "Last Name",
+    "family": "bio_data",
+    "isSummary": true,
+    "isMandatory": true,
+    "isEnabled": true,
+    "visibility": "visible",
+    "isNeededDefault": true,
+    "hint": "Enter Last Name",
+    "maxLength": 100,
+    "minLength": 1,
+    "errorMessage": "Last name is required and  must be length of 1 to 100",
+    "inputType": 96,
+    "isNotDefault": false,
+    "condition": [],
+    "orderId": 2
+  },
+  {
+    "id": "phone_number",
+    "viewType": "EditText",
+    "title": "Mobile Number",
+    "fieldName": "Mobile Number",
+    "family": "bio_data",
+    "isSummary": true,
+    "isMandatory": true,
+    "isEnabled": true,
+    "visibility": "visible",
+    "isNeededDefault": true,
+    "hint": "Enter Mobile Number",
+    "contentLength": 9,
+    "errorMessage": "Mobile number is required and must be of 9 digits",
+    "inputType": 3,
+    "isNotDefault": false,
+    "condition": [],
+    "orderId": 3
+  },
+  {
+    "id": "phone_number_category",
+    "viewType": "Spinner",
+    "title": "Mobile Number Category",
+    "fieldName": "Mobile Number Category",
+    "family": "bio_data",
+    "isSummary": false,
+    "isMandatory": true,
+    "isEnabled": true,
+    "visibility": "visible",
+    "isNeededDefault": true,
+    "hint": "Choose Type",
+    "defaultValue": "Personal",
+    "condition": [],
+    "optionsList": [
+      {
+        "name": "Personal",
+        "id": "Personal"
+      },
+      {
+        "name": "Family Member",
+        "id": "Family Member"
+      },
+      {
+        "name": "Friend",
+        "id": "Friend"
+      }
+    ],
+    "isNotDefault": false,
+    "errorMessage": "Please select a category",
+    "orderId": 4
+  },
+  {
+    "id": "landmark",
+    "viewType": "EditText",
+    "title": "Landmark",
+    "fieldName": "Landmark",
+    "family": "bio_data",
+    "isSummary": true,
+    "isMandatory": false,
+    "isEnabled": true,
+    "visibility": "visible",
+    "hint": "Enter Landmark",
+    "errorMessage": "",
+    "maxLength": 100,
+    "minLength": 1,
+    "inputType": -1,
+    "isNotDefault": false,
+    "condition": [],
+    "orderId": 5
+  },
+  {
+    "id": "national_id",
+    "viewType": "EditText",
+    "title": "National ID",
+    "fieldName": "National ID",
+    "family": "bio_data",
+    "isSummary": true,
+    "isMandatory": true,
+    "isEnabled": true,
+    "visibility": "visible",
+    "isNeededDefault": true,
+    "isNotDefault": false,
+    "isNeedAction": true,
+    "hint": "Enter National ID",
+    "errorMessage": "National ID is required",
+    "maxLength": 50,
+    "minLength": 1,
+    "inputType": -1,
+    "condition": [],
+    "orderId": 6
+  },
+  {
+    "viewType": "CardView",
+    "id": "bio_metrics",
+    "title": "Biometrics"
+  },
+  {
+    "id": "gender",
+    "viewType": "RadioGroup",
+    "title": "Gender",
+    "fieldName": "Gender",
+    "family": "bio_metrics",
+    "isSummary": true,
+    "isMandatory": true,
+    "isEnabled": true,
+    "visibility": "visible",
+    "isNeededDefault": true,
+    "condition": [],
+    "optionType": "string",
+    "optionsList": [
+      {
+        "name": "Male",
+        "id": "Male"
+      },
+      {
+        "name": "Female",
+        "id": "Female"
+      },
+      {
+        "name": "Non-Binary",
+        "id": "Non-Binary"
+      }
+    ],
+    "orientation": 0,
+    "errorMessage": "Please select a gender",
+    "orderId": 0
+  },
+  {
+    "id": "dob_details",
+    "viewType": "Age",
+    "title": "Age",
+    "fieldName": "Age",
+    "family": "bio_metrics",
+    "isSummary": true,
+    "isMandatory": true,
+    "isEnabled": true,
+    "visibility": "visible",
+    "isNeededDefault": true,
+    "disableFutureDate": true,
+    "orderId": 1
+  },
+  {
+    "id": "height",
+    "viewType": "EditText",
+    "title": "Height (in cm)",
+    "fieldName": "Height (in cm)",
+    "family": "bio_metrics",
+    "isSummary": false,
+    "isMandatory": false,
+    "isEnabled": true,
+    "visibility": "visible",
+    "hint": "Enter Height",
+    "errorMessage": "Height is required and must be in a range from 10 to 300",
+    "inputType": 8192,
+    "minValue": 10,
+    "maxValue": 300,
+    "isNotDefault": false,
+    "condition": [],
+    "orderId": 2
+  },
+  {
+    "id": "weight",
+    "viewType": "EditText",
+    "title": "Weight (in kg)",
+    "fieldName": "Weight (in kg)",
+    "family": "bio_metrics",
+    "isSummary": false,
+    "isMandatory": false,
+    "isEnabled": true,
+    "visibility": "visible",
+    "hint": "Enter Weight",
+    "errorMessage": "Weight is required and must be in a range from 10 to 400",
+    "inputType": 8192,
+    "minValue": 10,
+    "maxValue": 400,
+    "isNotDefault": false,
+    "condition": [],
+    "orderId": 3
+  },
+  {
+    "id": "is_regular_smoker",
+    "viewType": "RadioGroup",
+    "title": "Are you a regular smoker or have you been a regular smoker in the past 12 months?",
+    "fieldName": "Are you a regular smoker or have you been a regular smoker in the past 12 months?",
+    "family": "bio_metrics",
+    "isSummary": false,
+    "isMandatory": true,
+    "isEnabled": true,
+    "visibility": "visible",
+    "isNeededDefault": true,
+    "condition": [],
+    "optionType": "boolean",
+    "optionsList": [
+      {
+        "name": "Yes",
+        "id": true
+      },
+      {
+        "name": "No",
+        "id": false
+      }
+    ],
+    "orientation": 0,
+    "errorMessage": "Please select a valid option",
+    "orderId": 4
+  },
+  {
+    "viewType": "CardView",
+    "id": "bp_log",
+    "title": "Blood Pressure"
+  },
+  {
+    "id": "is_before_htn_diagnosis",
+    "viewType": "RadioGroup",
+    "title": "Have you been diagnosed with High Blood Pressure or Hypertension before?",
+    "fieldName": "Have you been diagnosed with High Blood Pressure or Hypertension before?",
+    "family": "bp_log",
+    "isSummary": false,
+    "isMandatory": true,
+    "isEnabled": true,
+    "visibility": "visible",
+    "isNeededDefault": true,
+    "condition": [],
+    "optionType": "boolean",
+    "optionsList": [
+      {
+        "name": "Yes",
+        "id": true
+      },
+      {
+        "name": "No",
+        "id": false
+      }
+    ],
+    "orientation": 0,
+    "errorMessage": "Please select a valid option",
+    "orderId": 0
+  },
+  {
+    "viewType": "BP",
+    "id": "bplog_details",
+    "title": "Blood Pressure",
+    "fieldName": "Blood Pressure",
+    "family": "bp_log",
+    "isSummary": true,
+    "isMandatory": true,
+    "isEnabled": true,
+    "visibility": "visible",
+    "isNeededDefault": true,
+    "maxValue": 300,
+    "minValue": 50,
+    "pulseMaxValue": 300,
+    "pulseMinValue": 35,
+    "totalCount": 2,
+    "errorMessage": "Please enter a blood pressure value",
+    "maxLength": 3,
+    "instructions": [
+      "Ensure participant has rested for at least 5 minutes before capturing readings.",
+      "Ensure participant is sitting calmly on a chair/stool with their feet flat on the floor, their back upright and supported.",
+      "Rest the participant's arm on a flat surface at heart level.",
+      "Place the bottom of the cuff above the bend of the elbow.",
+      "Take at least 2 readings (on separate arms of the participant) with a gap/break of 1 minute between the two readings and record both results."
+    ],
+    "orderId": 1
+  },
+  {
+    "viewType": "CardView",
+    "id": "glucose_log",
+    "title": "Blood Glucose"
+  },
+  {
+    "id": "is_before_diabetes_diagnosis",
+    "viewType": "RadioGroup",
+    "title": "Have you been diagnosed with High Blood Sugar or Diabetes before?",
+    "fieldName": "Have you been diagnosed with High Blood Sugar or Diabetes before?",
+    "family": "glucose_log",
+    "isSummary": false,
+    "isMandatory": true,
+    "isEnabled": true,
+    "visibility": "visible",
+    "isNeededDefault": true,
+    "condition": [],
+    "optionType": "boolean",
+    "optionsList": [
+      {
+        "name": "Yes",
+        "id": true
+      },
+      {
+        "name": "No",
+        "id": false
+      }
+    ],
+    "orientation": 0,
+    "errorMessage": "Please select a valid option",
+    "orderId": 0
+  },
+  {
+    "id": "blood_glucose",
+    "viewType": "EditText",
+    "title": "Blood Glucose (mmol/L)",
+    "fieldName": "Blood Glucose (mmol/L)",
+    "family": "glucose_log",
+    "isSummary": false,
+    "isMandatory": false,
+    "isEnabled": true,
+    "visibility": "visible",
+    "condition": [
+      {
+        "lengthGreaterThan": 0,
+        "targetId": "last_meal_time",
+        "enabled": true
+      }
+    ],
+    "hint": "Enter Glucose Reading",
+    "errorMessage": "",
+    "inputType": 8192,
+    "minValue": 0.6,
+    "maxValue": 33,
+    "isNotDefault": false,
+    "orderId": 1
+  },
+  {
+    "id": "last_meal_time",
+    "viewType": "TimeView",
+    "title": "Time of Last Meal",
+    "fieldName": "Time of Last Meal",
+    "family": "glucose_log",
+    "isSummary": false,
+    "isMandatory": false,
+    "isEnabled": false,
+    "visibility": "visible",
+    "isNotDefault": false,
+    "orderId": 2
+  },
+  {
+    "viewType": "CardView",
+    "id": "phq4",
+    "title": "Mental Health"
+  },
+  {
+    "viewType": "TextLabel",
+    "id": "health_text",
+    "title": "Over the last 2 weeks, how often have you been bothered by the following problems?",
+    "fieldName": "Over the last 2 weeks, how often have you been bothered by the following problems?",
+    "family": "phq4",
+    "isMandatory": false,
+    "orderId": 0
+  },
+  {
+    "id": "phq4_mental_health",
+    "viewType": "MentalHealthView",
+    "title": "Mental Health",
+    "fieldName": "Mental Health",
+    "family": "phq4",
+    "isSummary": false,
+    "isMandatory": true,
+    "isEnabled": true,
+    "visibility": "visible",
+    "localDataCache": "PHQ4",
+    "isNeededDefault": true,
+    "orderId": 1
+  },
+  {
+    "viewType": "Button",
+    "id": "btnSubmit",
+    "title": "Submit",
+    "fieldName": "Submit",
+    "action": "formSubmission"
+  }
+]

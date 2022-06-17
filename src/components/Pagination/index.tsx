@@ -4,7 +4,6 @@ import styles from './Pagination.module.scss';
 import Select from 'react-select';
 import APPCONSTANTS from '../../constants/appConstants';
 import PaginationInput from './PaginationInput';
-import CustomTooltip from '../tooltip';
 
 const Anchor = ({ content, onClick, className }: any) => (
   <li role='presentation' className={className} onClick={onClick}>
