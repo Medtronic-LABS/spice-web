@@ -18,6 +18,7 @@ import APPCONSTANTS from '../../constants/appConstants';
 import { formatedData } from './dynamicJSONformatter';
 import Loader from '../../components/loader/Loader';
 import { PROTECTED_ROUTES } from '../../constants/route';
+import IconButton from '../../components/button/IconButton';
 
 interface IMatchParams {
   regionId: string;
@@ -25,7 +26,7 @@ interface IMatchParams {
   form: string;
 }
 
-const FormCustomization = () => {
+const RegionFormCustomization = () => {
   const dispatch = useDispatch();
 
   const history = useHistory();
@@ -109,9 +110,7 @@ const FormCustomization = () => {
       {formData.length && groupOrder && !loading ? (
         <>
           <div className='d-flex justify-content-end my-1'>
-            <button onClick={() => setClickedFamilyOrder(true)} className='btn primary-btn px-1dot75'>
-              Edit Family Order
-            </button>
+            <IconButton label='Edit family order' isEdit={true} handleClick={() => setClickedFamilyOrder(true)} />
           </div>
           <AccordianView
             clickedFamilyOrder={clickedFamilyOrder}
@@ -131,4 +130,4 @@ const FormCustomization = () => {
   );
 };
 
-export default FormCustomization;
+export default RegionFormCustomization;

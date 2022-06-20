@@ -44,7 +44,7 @@ const ConditionConfig = ({
     <>
       <div className='d-flex align-items-center mt-1 mb-0dot5'>
         <span>Conditions</span>
-        {!obj[field].length && (
+        {!(obj[field] || []).length && (
           <div
             className={`theme-text ms-1 lh-1dot25 m-0dot5 ${!!obj.fieldName ? 'pointer' : 'not-allowed'}`}
             onClick={() => {

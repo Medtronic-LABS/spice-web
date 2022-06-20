@@ -55,6 +55,12 @@ const regionRoutes = [
     disabled: false
   },
   {
+    label: 'Account Workflow',
+    route: PROTECTED_ROUTES.accountWorkflowCustomization,
+    collapsible: true,
+    disabled: false
+  },
+  {
     label: 'Account Admin',
     route: PROTECTED_ROUTES.accountAdminByRegion,
     collapsible: true

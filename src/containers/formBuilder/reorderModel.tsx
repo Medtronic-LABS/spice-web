@@ -16,7 +16,8 @@ export const ReorderModel = ({
   formName,
   onSubmit,
   onCancel,
-  isRemoveItem
+  isRemoveItem,
+  reorderTitle = 'Edit Order'
 }: {
   initialValue: any;
   orderRef: any;
@@ -24,6 +25,7 @@ export const ReorderModel = ({
   onSubmit: () => void;
   onCancel: () => void;
   isRemoveItem?: boolean;
+  reorderTitle?: string;
 }) => {
   const checkDuplication = (value: any, values: any, i: number) => {
     let duplicateIndex: number | undefined;
@@ -50,7 +52,7 @@ export const ReorderModel = ({
   };
 
   return (
-    <ModalViewer show={true} title={`Edit field order`} handleCancel={onCancel} size='modal-md'>
+    <ModalViewer show={true} title={reorderTitle} handleCancel={onCancel} size='modal-md'>
       <Form
         onSubmit={() => undefined}
         mutators={{

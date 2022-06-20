@@ -8,7 +8,8 @@ export const PUBLIC_ROUTES = {
 
 export const PROTECTED_ROUTES = {
   screen: '/screening-form',
-  accordianViewCustomizationForm: '/region/:regionId/:tenantId/:form/customize',
+  accordianViewRegionCustomizationForm: '/region/:regionId/:tenantId/:form/regionCustomize',
+  accordianViewAccountWorlflowCustomizationForm: '/region/:regionId/:tenantId/:form/accountWorkflowCustomize',
   regionDashboard: '/region',
   accountDashboard: '/account',
   OUDashboard: '/OU',
@@ -19,6 +20,7 @@ export const PROTECTED_ROUTES = {
   createOUByRegion: '/region/:regionId/:tenantId/OU/create',
   createOUByAccount: '/account/:accountId/:tenantId/OU/create',
   customizationByRegion: '/region/:regionId/:tenantId/customize',
+  accountWorkflowCustomization: '/region/:regionId/:tenantId/customize/accountWorkflow',
 
   accountByRegion: '/region/:regionId/:tenantId/account',
 

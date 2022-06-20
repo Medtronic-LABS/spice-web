@@ -28,7 +28,7 @@ const CustomizationReOrder = ({
   const formName = 'field_reorder';
   const initialValue = useMemo<Array<Partial<IViewType>>>(
     // memoizing the initial value to prevent infinite render cycles
-    () => selectedFields || [],
+    () => selectedFields.filter((x) => x.viewType !== 'CardView') || [],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [selectedFields]
   );
@@ -48,7 +48,8 @@ const CustomizationReOrder = ({
             item.orderId = sortOrder[item.id];
             return item;
           })
-          .sort((a, b) => a.orderId - b.orderId);
+          .sort((a, b) => a.orderId - b.orderId)
+          .filter((x) => x.viewType !== 'CardView');
       }
     }
     for (const [, value] of Object.entries(formMeta)) {
@@ -66,6 +67,7 @@ const CustomizationReOrder = ({
   return (
     <ReorderModel
       onSubmit={reorderSubmit}
+      reorderTitle='Edit Field order'
       onCancel={onCancel}
       initialValue={initialValue}
       orderRef={orderRef}

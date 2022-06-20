@@ -70,7 +70,8 @@ const regionRoutes = [
   PROTECTED_ROUTES.programByRegion,
   PROTECTED_ROUTES.createProgramByRegion,
   PROTECTED_ROUTES.customizationByRegion,
-  PROTECTED_ROUTES.accordianViewCustomizationForm
+  PROTECTED_ROUTES.accordianViewRegionCustomizationForm,
+  PROTECTED_ROUTES.accordianViewAccountWorlflowCustomizationForm
 ];
 
 const siteRoutes = [
@@ -114,7 +115,8 @@ const customBreadcrumbs = [
   { route: PROTECTED_ROUTES.createProgramBySite, label: 'Create Program', appendParent: true },
   { route: PROTECTED_ROUTES.createLabTest, label: 'Create Lab Test', appendParent: true },
   { route: PROTECTED_ROUTES.editLabTest, label: 'Edit Lab Test', appendParent: true },
-  { route: PROTECTED_ROUTES.accordianViewCustomizationForm, label: 'Screening Form', appendParent: true }
+  { route: PROTECTED_ROUTES.accordianViewRegionCustomizationForm, label: 'Screening Form', appendParent: true },
+  { route: PROTECTED_ROUTES.accordianViewAccountWorlflowCustomizationForm, label: '', appendParent: true }
 ];
 
 /**
@@ -140,7 +142,18 @@ const Breadcrumb = (): React.ReactElement => {
       Boolean(matchPath(pathname, { path: route, exact: true }))
     );
     if (breadCrumb) {
-      if (Boolean(matchPath(pathname, { path: PROTECTED_ROUTES.accordianViewCustomizationForm, exact: true }))) {
+      if (
+        Boolean(
+          matchPath(pathname, {
+            path: PROTECTED_ROUTES.accordianViewRegionCustomizationForm,
+            exact: true
+          }) ||
+            matchPath(pathname, {
+              path: PROTECTED_ROUTES.accordianViewAccountWorlflowCustomizationForm,
+              exact: true
+            })
+        )
+      ) {
         const pathArray = pathname.split('/');
         const formName = pathArray[pathArray.length - 2];
         return {

@@ -2,16 +2,16 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 
 import { creatableViews, fieldMeta, getEmptyField, renderField } from './config';
 import { CustomizableFieldsKey, IFieldViews, IViewType } from './views/view';
+import { views } from './dynamicJSONformatter';
 import Accordian from '../../components/accordian/Accordian';
 import BinIcon from '../../assets/images/bin.svg';
 import plusIcon from '../../assets/images/plus.svg';
 import editIcon from '../../assets/images/edit.svg';
 import CustomizationReOrder from './CustomizationReOrder';
-import { views } from './dynamicJSONformatter';
-
-import styles from './FormBuilder.module.scss';
 import CardView from './views/cardView';
 import { ReorderModel } from './reorderModel';
+
+import styles from './FormBuilder.module.scss';
 
 type IOrderViewType = IViewType & { orderId: number };
 
@@ -34,6 +34,12 @@ const groupViewsByFamily = (obj: IFormMeta) => {
       const value: Partial<IOrderViewType> = view;
       value.orderId = res[(view as any).family].length;
       res[(view as any).family].push(value as IOrderViewType);
+    } else if ((view as any).viewType === 'CardView' && !(view as any).family) {
+      const newObj: any = new views['CardView' as keyof typeof views](view as any);
+      newObj.isNew = true;
+      res[newObj.id] = [];
+      delete newObj.title;
+      res[newObj.id].push(newObj as IOrderViewType);
     }
   });
   return res;
@@ -103,6 +109,12 @@ const AccordianView = ({
     isOpen: false,
     data: []
   });
+
+  useEffect(() => {
+    const screeningFormObject: { [k: string]: IViewType } = {};
+    (initialState || []).forEach((view) => (screeningFormObject[view.id] = view));
+    setFormMeta(screeningFormObject);
+  }, [initialState]);
   const presentableJson = useMemo(
     () =>
       JSON.stringify(
@@ -128,15 +140,22 @@ const AccordianView = ({
   const rowRef = useRef<any>([]);
   const foundError = Object.values(errorCollector).find((row) => !row.isValid);
 
-  const [collapsedGroup, setCollapsedGroup] = useState<{ [key in keyof typeof groupOrder]: boolean }>(
-    ((keys) => {
-      const res: { [k: string]: boolean } = {};
-      keys.forEach((key: string) => {
-        res[key] = false;
-      });
-      return res as { [key in keyof typeof groupOrder]: boolean };
-    })(Object.keys(groupOrder))
+  const collapsedGroupCalculation = (keys: string[]) => {
+    const res: { [k: string]: boolean } = {};
+    keys.forEach((key: string) => {
+      res[key] = false;
+    });
+    return res as { [key: string]: boolean };
+  };
+
+  const [collapsedGroup, setCollapsedGroup] = useState<{ [key: string]: boolean }>(
+    collapsedGroupCalculation(Object.keys(groupOrder))
   );
+
+  useEffect(() => {
+    setCollapsedGroup(collapsedGroupCalculation(Object.keys(groupOrder)));
+  }, [groupOrder]);
+
   const onToggle = (key: keyof typeof collapsedGroup) => {
     const prev = { ...collapsedGroup };
     Object.keys(prev).forEach((currKey: string) => {
@@ -314,6 +333,7 @@ const AccordianView = ({
                               id='edit-field-order'
                               data-bs-toggle='dropdown'
                               aria-expanded='false'
+                              disabled={groupedViews.length < 3}
                               onClick={() => editOrderModal(groupedViews)}
                             >
                               <img
@@ -362,93 +382,100 @@ const AccordianView = ({
                   }
                   body={
                     <div className='row'>
-                      {groupedViews.map((view, i) => (
-                        <Fragment key={view.id}>
-                          <div
-                            key={`${groupName}_${view.id}`}
-                            className={`col-12 py-1 position-relative bg-light rounded ps-2 pe-2`}
-                            ref={(ref) => {
-                              rowRef.current[`${groupName}_${view.id}`] = ref;
-                            }}
-                          >
-                            <div className='row align-items-stretch'>
-                              {(Object.keys(view.customizableFields) as CustomizableFieldsKey[])
-                                .sort(
-                                  (fieldA, fieldB) => (fieldMeta[fieldA]?.order || 0) - (fieldMeta[fieldB]?.order || 0)
-                                )
-                                .filter((fieldName) => {
-                                  if ((view as any).inputType === -1 && ((view as IFieldViews).isNew as boolean)) {
+                      {groupedViews.map((view, i) => {
+                        return view.viewType !== 'CardView' ? (
+                          <Fragment key={view.id}>
+                            <div
+                              key={`${groupName}_${view.id}` || i}
+                              className={`col-12 py-1 position-relative bg-light rounded ps-2 pe-2`}
+                              ref={(ref) => {
+                                rowRef.current[`${groupName}_${view.id}`] = ref;
+                              }}
+                            >
+                              <div className='row align-items-stretch'>
+                                {(Object.keys(view.customizableFields) as CustomizableFieldsKey[])
+                                  .sort(
+                                    (fieldA, fieldB) =>
+                                      (fieldMeta[fieldA]?.order || 0) - (fieldMeta[fieldB]?.order || 0)
+                                  )
+                                  .filter((fieldName) => {
+                                    if ((view as any).inputType === -1 && ((view as IFieldViews).isNew as boolean)) {
+                                      return (
+                                        (view[fieldName as keyof typeof view] !== undefined &&
+                                          view.customizableFields[fieldName as keyof typeof view.customizableFields] !==
+                                            false) ||
+                                        ['minLength', 'maxLength'].includes(fieldName)
+                                      );
+                                    } else {
+                                      return (
+                                        view[fieldName as keyof typeof view] ||
+                                        view.customizableFields[fieldName as keyof typeof view.customizableFields]
+                                      );
+                                    }
+                                  })
+                                  .map((field) => {
+                                    let type = fieldMeta[field]?.type;
+                                    if (type instanceof Function) {
+                                      type = type(view);
+                                    }
+                                    const typeClass = `${type === 'boolean' ? 'pt-222 col-4' : ''} ${
+                                      type !== 'boolean' && type === 'string[]' ? 'col-8' : 'col-4'
+                                    } ${type === 'condition' && 'col-12'}`;
                                     return (
-                                      (view[fieldName as keyof typeof view] !== undefined &&
-                                        view.customizableFields[fieldName as keyof typeof view.customizableFields] !==
-                                          false) ||
-                                      ['minLength', 'maxLength'].includes(fieldName)
+                                      <div className={typeClass} key={field}>
+                                        {renderField(
+                                          field,
+                                          view,
+                                          true,
+                                          setErrorCollector,
+                                          (id, value) => {
+                                            if (value && id && id !== value.key && formMeta[id]) {
+                                              formMeta[id].id = value.key;
+                                              delete value.type;
+                                              (formMeta as any)[id].fieldName = value;
+                                              const newObj: any = new views[
+                                                formMeta[id].viewType as keyof typeof views
+                                              ]({
+                                                ...formMeta[id]
+                                              } as any);
+                                              newObj.isNew = true;
+                                              setFormMeta((prev) => {
+                                                delete prev[id];
+                                                return {
+                                                  ...prev,
+                                                  [value.key]: newObj as any
+                                                };
+                                              });
+                                            } else {
+                                              setFormMeta({ ...formMeta });
+                                            }
+                                          },
+                                          unAddedFields,
+                                          [...allowedFields].sort((a, b) => (a.label > b.label ? 1 : -1)),
+                                          rowRef
+                                        )}
+                                      </div>
                                     );
-                                  } else {
-                                    return (
-                                      view[fieldName as keyof typeof view] ||
-                                      view.customizableFields[fieldName as keyof typeof view.customizableFields]
-                                    );
-                                  }
-                                })
-                                .map((field) => {
-                                  let type = fieldMeta[field]?.type;
-                                  if (type instanceof Function) {
-                                    type = type(view);
-                                  }
-                                  const typeClass = `${type === 'boolean' ? 'pt-222 col-4' : ''} ${
-                                    type !== 'boolean' && type === 'string[]' ? 'col-8' : 'col-4'
-                                  } ${type === 'condition' && 'col-12'}`;
-                                  return (
-                                    <div className={typeClass} key={field}>
-                                      {renderField(
-                                        field,
-                                        view,
-                                        true,
-                                        setErrorCollector,
-                                        (id, value) => {
-                                          if (value && id && id !== value.key && formMeta[id]) {
-                                            formMeta[id].id = value.key;
-                                            delete value.type;
-                                            (formMeta as any)[id].fieldName = value;
-                                            const newObj: any = new views[formMeta[id].viewType as keyof typeof views]({
-                                              ...formMeta[id]
-                                            } as any);
-                                            newObj.isNew = true;
-                                            setFormMeta((prev) => {
-                                              delete prev[id];
-                                              return {
-                                                ...prev,
-                                                [value.key]: newObj as any
-                                              };
-                                            });
-                                          } else {
-                                            setFormMeta({ ...formMeta });
-                                          }
-                                        },
-                                        unAddedFields,
-                                        [...allowedFields].sort((a, b) => (a.label > b.label ? 1 : -1)),
-                                        rowRef
-                                      )}
-                                    </div>
-                                  );
-                                })}
-                            </div>
-                            {((view as IFieldViews).isNotDefault as boolean) && (
-                              <div className={`col-12 d-flex justify-content-end mt-1 danger-text lh-1dot25`}>
-                                <div
-                                  onClick={() => handleDelete(groupName, view)}
-                                  className='pointer d-flex align-items-center'
-                                >
-                                  <img className='me-0dot5' title='Delete' src={BinIcon} alt='' />
-                                  <span className={`${styles.customizationFont}`}>Delete</span>
-                                </div>
+                                  })}
                               </div>
-                            )}
-                          </div>
-                          {groupedViews.length - 1 > i && <div className='col-12 divider m-0dot125' />}
-                        </Fragment>
-                      ))}
+                              {((view as IFieldViews).isNotDefault as boolean) && (
+                                <div className={`col-12 d-flex justify-content-end mt-1 danger-text lh-1dot25`}>
+                                  <div
+                                    onClick={() => handleDelete(groupName, view)}
+                                    className='pointer d-flex align-items-center'
+                                  >
+                                    <img className='me-0dot5' title='Delete' src={BinIcon} alt='' />
+                                    <span className={`${styles.customizationFont}`}>Delete</span>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                            {groupedViews.length - 1 > i && <div className='col-12 divider m-0dot125' />}
+                          </Fragment>
+                        ) : (
+                          <></>
+                        );
+                      })}
                     </div>
                   }
                 />
@@ -460,7 +487,11 @@ const AccordianView = ({
         <button type='button' className='btn secondary-btn me-0dot625 px-1dot125 ms-auto' onClick={onCancel}>
           Cancel
         </button>
-        <button className='btn primary-btn px-1dot75' onClick={handleSubmit}>
+        <button
+          disabled={initialState && initialState.length === 0}
+          className='btn primary-btn px-1dot75'
+          onClick={handleSubmit}
+        >
           Submit
         </button>
       </div>
@@ -483,6 +514,7 @@ const AccordianView = ({
       {editFamilyOrder.isOpen && (
         <ReorderModel
           onSubmit={reorderFamilySubmit}
+          reorderTitle='Edit Family order'
           onCancel={onCancelFamilyOrder}
           initialValue={editFamilyOrder.data}
           orderRef={orderRef}
