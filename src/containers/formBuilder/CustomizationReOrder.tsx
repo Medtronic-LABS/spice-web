@@ -1,17 +1,6 @@
 import { useMemo, useRef } from 'react';
-import arrayMutators from 'final-form-arrays';
-import { Field, Form } from 'react-final-form';
-import { FieldArray } from 'react-final-form-arrays';
-import { FormApi } from 'final-form';
-
-import ReorderContainer from '../../components/reorder/ReorderContainer';
-import ReorderItem from '../../components/reorder/ReorderItem';
-import ModalViewer from '../../components/modal/ModalViewer';
-import { composeValidators, convertToCaptilize, required } from '../../utils/validation';
 import { IViewType } from './views/view';
-import APPCONSTANTS from '../../constants/appConstants';
-
-import styles from './FormBuilder.module.scss';
+import { ReorderModel } from './reorderModel';
 
 type IOrderViewType = IViewType & { orderId: number };
 
@@ -21,7 +10,7 @@ interface IFormMeta {
 
 interface ICustomizationReOrderProps {
   selectedFields: IViewType[];
-  collapsedGroup: { [key in keyof typeof APPCONSTANTS.GROUP_ORDER]: boolean };
+  collapsedGroup: { [key: string]: boolean };
   groupedFields: { [groupName: string]: IOrderViewType[] };
   formMeta: IFormMeta;
   onCancel: () => void;
@@ -36,7 +25,6 @@ const CustomizationReOrder = ({
   onCancel,
   onSubmit
 }: ICustomizationReOrderProps) => {
-  const formRef = useRef<FormApi<any>>();
   const formName = 'field_reorder';
   const initialValue = useMemo<Array<Partial<IViewType>>>(
     // memoizing the initial value to prevent infinite render cycles
@@ -44,33 +32,7 @@ const CustomizationReOrder = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [selectedFields]
   );
-  const idRefs = useRef<string[]>(
-    (() => {
-      return initialValue.map((item) => item.id as string);
-    })()
-  );
   const orderRef = useRef<{ [k: string]: number }>({});
-  const onReorder = (order: { [itemId: string]: number }) => {
-    orderRef.current = { ...order };
-    idRefs.current.forEach((itemId: string, i: number) => {
-      formRef.current?.change(`${formName}[${i}].display_order` as keyof IViewType, String(order[itemId] ?? ''));
-    });
-  };
-
-  const checkDuplication = (value: any, values: any, i: number) => {
-    let duplicateIndex: number | undefined;
-    if (
-      values[formName]?.find((res: any, index: number) => {
-        if (res?.name === value && i !== index) {
-          duplicateIndex = index;
-          return true;
-        }
-        return false;
-      })
-    ) {
-      return `duplicate_${duplicateIndex}_${i}`;
-    }
-  };
 
   const reorderSubmit = () => {
     let sortName: string = '';
@@ -102,68 +64,13 @@ const CustomizationReOrder = ({
   };
 
   return (
-    <ModalViewer show={true} title={`Edit field order`} handleCancel={onCancel} size='modal-md'>
-      <Form
-        onSubmit={reorderSubmit}
-        mutators={{
-          ...arrayMutators
-        }}
-        initialValues={{ is_active: true }}
-        render={({ handleSubmit, form }: any) => {
-          formRef.current = form;
-          return (
-            <form onSubmit={handleSubmit}>
-              <div className={`modal-body ${styles.scroll}`}>
-                <FieldArray name={formName} initialValue={initialValue}>
-                  {({ fields }) => {
-                    return (
-                      <ReorderContainer onReorder={onReorder}>
-                        {fields.map((name, index) => {
-                          if (!idRefs.current[index]) {
-                            idRefs.current[index] = fields.value[index].id as string;
-                          }
-                          return (
-                            <ReorderItem
-                              initOrder={index}
-                              itemId={idRefs.current[index].toString()}
-                              key={idRefs.current[index].toString()}
-                            >
-                              <Field
-                                name={`${name}.name`}
-                                type='text'
-                                validate={composeValidators(required, (value: string, values: any) =>
-                                  checkDuplication(value, values, index)
-                                )}
-                                format={convertToCaptilize}
-                                parse={convertToCaptilize}
-                                render={() => {
-                                  return (
-                                    <div className={`${styles.customizationFont}`}>{fields.value[index].title}</div>
-                                  );
-                                }}
-                              />
-                              <Field name={`${name}.display_order`} initialValue={index + 1} render={() => null} />
-                            </ReorderItem>
-                          );
-                        })}
-                      </ReorderContainer>
-                    );
-                  }}
-                </FieldArray>
-              </div>
-              <div className='modal-footer py-0dot75 px-1dot25'>
-                <button type='button' className='btn secondary-btn me-0dot625 px-1dot125 ms-auto' onClick={onCancel}>
-                  Cancel
-                </button>
-                <button onClick={reorderSubmit} className='btn primary-btn px-1dot75'>
-                  Confirm
-                </button>
-              </div>
-            </form>
-          );
-        }}
-      />
-    </ModalViewer>
+    <ReorderModel
+      onSubmit={reorderSubmit}
+      onCancel={onCancel}
+      initialValue={initialValue}
+      orderRef={orderRef}
+      formName={formName}
+    />
   );
 };
 

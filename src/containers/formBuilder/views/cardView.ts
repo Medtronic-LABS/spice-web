@@ -3,6 +3,7 @@ interface ICardViewFields {
   id: string;
   title: string;
   isNew?: boolean;
+  familyOrder?: number;
 }
 
 type ICustomizableFields = { [key in keyof Omit<ICardViewFields, 'viewType' | 'id'>]: boolean };
@@ -13,6 +14,7 @@ export default class CardView {
       id: new Date().getTime().toString(),
       title: '',
       isNew: false,
+      familyOrder: -1,
       customizableFields: {
         title: true
       }
@@ -22,12 +24,14 @@ export default class CardView {
   public id: string;
   public title: string;
   public isNew?: boolean;
+  public familyOrder?: number;
 
   public customizableFields: ICustomizableFields;
 
   public constructor({
     id,
     title,
+    familyOrder,
     customizableFields
   }: Omit<ICardViewFields, 'viewType'> & {
     renderStyle?: number;
@@ -35,6 +39,7 @@ export default class CardView {
   }) {
     this.id = id;
     this.title = title;
+    this.familyOrder = familyOrder;
     this.customizableFields = {
       title: false,
       ...customizableFields

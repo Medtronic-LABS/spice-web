@@ -142,7 +142,8 @@ export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   isNeedAction: { order: 13.2, type: 'boolean', label: 'Action Needed' },
   isNew: { order: 0, type: 'boolean', label: 'isNew' },
   instructions: { order: 13.3, type: 'string[]', label: 'Instructions' },
-  condition: { order: 14.0, type: 'condition', label: 'Condition' }
+  condition: { order: 14.0, type: 'condition', label: 'Condition' },
+  familyOrder: { order: 0, type: 'number', label: 'FamilyOrder' }
 };
 
 export const SelectDefaultTypeWrapper = ({

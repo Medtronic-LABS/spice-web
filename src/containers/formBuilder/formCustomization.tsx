@@ -35,7 +35,8 @@ const FormCustomization = () => {
   const loading = useSelector(loadingSelector);
 
   const [formData, setFormData] = useState([] as IViewType[]);
-  const [groupOrder, setGroupOrder] = useState<{ [key in keyof typeof APPCONSTANTS.GROUP_ORDER]: number }>();
+  const [groupOrder, setGroupOrder] = useState<{ [key: string]: number }>();
+  const [clickedFamilyOrder, setClickedFamilyOrder] = useState<boolean>(false);
 
   useEffect(() => {
     dispatch(
@@ -102,16 +103,27 @@ const FormCustomization = () => {
       })
     );
   };
+
   return (
     <>
       {formData.length && groupOrder && !loading ? (
-        <AccordianView
-          initialState={formData}
-          groupOrder={groupOrder}
-          allowedFields={formGetMeta}
-          onSubmit={onSubmit}
-          onCancel={onCancel}
-        />
+        <>
+          <div className='d-flex justify-content-end my-1'>
+            <button onClick={() => setClickedFamilyOrder(true)} className='btn primary-btn px-1dot75'>
+              Edit Family Order
+            </button>
+          </div>
+          <AccordianView
+            clickedFamilyOrder={clickedFamilyOrder}
+            setClickedFamilyOrder={setClickedFamilyOrder}
+            initialState={formData}
+            groupOrder={groupOrder}
+            setGroupOrder={setGroupOrder}
+            allowedFields={formGetMeta}
+            onSubmit={onSubmit}
+            onCancel={onCancel}
+          />
+        </>
       ) : (
         <Loader />
       )}

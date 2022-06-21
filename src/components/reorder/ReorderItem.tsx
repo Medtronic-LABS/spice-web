@@ -9,9 +9,10 @@ interface IReorderItemProps {
   children: React.ReactNode;
   initOrder: number;
   removeBorderClass?: string;
+  isRemoveItem?: boolean;
 }
 
-const ReorderItem = ({ itemId, initOrder, children, removeBorderClass }: IReorderItemProps) => {
+const ReorderItem = ({ itemId, initOrder, children, removeBorderClass, isRemoveItem = false }: IReorderItemProps) => {
   const { initItem, removeItem, order, height, swapItems, spaceBetweenItemsInPx } = useContext(ReorderContext);
   const dragStartPageY = useRef<number>(); // pageY when the dragStart event triggered
   const dragCheckPoint = useRef<number>(); // pageY during the last order swap
@@ -23,7 +24,7 @@ const ReorderItem = ({ itemId, initOrder, children, removeBorderClass }: IReorde
   useEffect(() => {
     const { offsetHeight = 0 } = itemRef.current || {};
     initItem(itemId, initOrder, offsetHeight);
-    return () => removeItem(itemId);
+    return () => (isRemoveItem ? removeItem(itemId) : undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initItem, itemId, removeItem]);
 

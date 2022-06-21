@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 
 import { creatableViews, fieldMeta, getEmptyField, renderField } from './config';
 import { CustomizableFieldsKey, IFieldViews, IViewType } from './views/view';
@@ -10,7 +10,8 @@ import CustomizationReOrder from './CustomizationReOrder';
 import { views } from './dynamicJSONformatter';
 
 import styles from './FormBuilder.module.scss';
-import APPCONSTANTS from '../../constants/appConstants';
+import CardView from './views/cardView';
+import { ReorderModel } from './reorderModel';
 
 type IOrderViewType = IViewType & { orderId: number };
 
@@ -38,12 +39,28 @@ const groupViewsByFamily = (obj: IFormMeta) => {
   return res;
 };
 
+const groupByFamily = (obj: any) => {
+  const res: CardView[] = [];
+  Object.values(obj).forEach((view) => {
+    if ((view as any).viewType === 'CardView' && (view as any).familyOrder !== (null || undefined)) {
+      if (!res[(view as any).id]) {
+        res[(view as any).familyOrder] = {} as CardView;
+      }
+      res[(view as any).familyOrder] = view as CardView;
+    }
+  });
+  return res;
+};
+
 interface IAccordinaViewProps {
   initialState?: IViewType[];
-  groupOrder: { [key in keyof typeof APPCONSTANTS.GROUP_ORDER]: number };
+  groupOrder: { [key: string]: number };
   allowedFields: Array<{ key: string; label: string; type: string }>;
   onSubmit: (data: any) => void;
   onCancel: () => void;
+  setGroupOrder: React.Dispatch<React.SetStateAction<{ [key: string]: number } | undefined>>;
+  clickedFamilyOrder: boolean;
+  setClickedFamilyOrder: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export interface IFormValues {
@@ -58,7 +75,16 @@ interface IErrorCollector {
   subField?: string;
 }
 
-const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupOrder }: IAccordinaViewProps) => {
+const AccordianView = ({
+  initialState,
+  allowedFields,
+  onSubmit,
+  onCancel,
+  groupOrder,
+  setGroupOrder,
+  clickedFamilyOrder,
+  setClickedFamilyOrder
+}: IAccordinaViewProps) => {
   const [formMeta, setFormMeta] = useState(
     (() => {
       const screeningFormObject: { [k: string]: IViewType } = {};
@@ -68,7 +94,12 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
   );
   const [errorCollector, setErrorCollector] = useState<{ [key: string]: IErrorCollector }>({});
   const groupedFields = useMemo(() => groupViewsByFamily(formMeta), [formMeta]);
+  const groupedFamily = useMemo(() => groupByFamily(formMeta), [formMeta]);
   const [editGroupedFieldsOrder, setEditGroupedFieldsOrder] = useState<IModalState>({
+    isOpen: false,
+    data: []
+  });
+  const [editFamilyOrder, setEditFamilyOrder] = useState<IModalState>({
     isOpen: false,
     data: []
   });
@@ -198,6 +229,57 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
       data: []
     });
   };
+
+  const orderRef = useRef<{ [k: string]: number }>({});
+
+  useEffect(() => {
+    if (clickedFamilyOrder) {
+      setEditFamilyOrder({
+        isOpen: true,
+        data: [...groupedFamily]
+      });
+    }
+  }, [clickedFamilyOrder, groupedFamily]);
+
+  const reorderFamilySubmit = () => {
+    const sortCard: IViewType[] = [];
+    const remainingObj: IViewType[] = [];
+    let isOrderChanged = null;
+    for (const [key] of Object.entries(groupOrder)) {
+      if (groupOrder[key] === orderRef.current[key]) {
+        isOrderChanged = false;
+      } else {
+        isOrderChanged = true;
+        break;
+      }
+    }
+    if (Object.keys(orderRef.current).length && isOrderChanged) {
+      const sortOrder = orderRef.current;
+      setGroupOrder(sortOrder as any);
+      for (const [, value] of Object.entries(formMeta)) {
+        if (value.viewType === 'CardView') {
+          (value as CardView).familyOrder = sortOrder[value.id];
+          sortCard.push(value);
+        } else {
+          remainingObj.push(value);
+        }
+      }
+      const screeningFormObject: { [k: string]: IViewType } = {};
+      ([...sortCard, ...remainingObj] || []).forEach((view) => (screeningFormObject[view.id] = view));
+      setFormMeta(screeningFormObject);
+    }
+    onCancelFamilyOrder();
+  };
+
+  const onCancelFamilyOrder = () => {
+    orderRef.current = {};
+    setEditFamilyOrder({
+      isOpen: false,
+      data: []
+    });
+    setClickedFamilyOrder(false);
+  };
+
   const canSubmit = Object.values(errorCollector).every((value: any) => value?.isValid);
 
   return (
@@ -395,6 +477,16 @@ const AccordianView = ({ initialState, allowedFields, onSubmit, onCancel, groupO
           formMeta={formMeta}
           onCancel={closeGroupedFieldsOrder}
           onSubmit={reorderSubmit}
+        />
+      )}
+
+      {editFamilyOrder.isOpen && (
+        <ReorderModel
+          onSubmit={reorderFamilySubmit}
+          onCancel={onCancelFamilyOrder}
+          initialValue={editFamilyOrder.data}
+          orderRef={orderRef}
+          formName={'family_reorder'}
         />
       )}
     </div>
