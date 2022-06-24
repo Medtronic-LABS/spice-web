@@ -3,7 +3,7 @@ import { Component } from 'react';
 import { Field, Form } from 'react-final-form';
 import SelectInput from '../../components/formFields/SelectInput';
 import { required } from '../../utils/validation';
-import { creatableViews } from './config';
+import { creatableViews } from './config/config';
 import registeredFields from './registeredFields';
 
 interface IFormValues {

@@ -23,7 +23,6 @@ export class Spinner extends ViewTypeBaseClass {
       title: '',
       fieldName: '',
       family: '',
-      isEnabled: true,
       visibility: APPCONSTANTS.VALIDITY_OPTIONS.visible.key,
       optionsList: [],
       condition: [],
@@ -50,7 +49,6 @@ export class Spinner extends ViewTypeBaseClass {
   public isNotDefault?: boolean;
   public visibility: string;
   public errorMessage?: string;
-  public isEnabled: boolean;
 
   public customizableFields: ICustomizableFields;
 
@@ -65,7 +63,6 @@ export class Spinner extends ViewTypeBaseClass {
     this.optionsList = initObj.optionsList;
     this.errorMessage = initObj.errorMessage || '';
     this.visibility = initObj.visibility || APPCONSTANTS.VALIDITY_OPTIONS.visible.key;
-    this.isEnabled = initObj.isEnabled || true;
     this.customizableFields = {
       optionsList: true,
       condition: true,

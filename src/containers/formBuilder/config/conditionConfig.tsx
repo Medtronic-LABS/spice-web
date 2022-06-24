@@ -1,16 +1,16 @@
 import * as React from 'react';
 import { Field, Form } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
-import CustomTooltip from '../../components/tooltip';
-import styles from './FormBuilder.module.scss';
-import PlusIcon from '../../assets/images/plus_blue.svg';
-import BinIcon from '../../assets/images/bin.svg';
+import CustomTooltip from '../../../components/tooltip';
+import styles from '../FormBuilder.module.scss';
+import PlusIcon from '../../../assets/images/plus_blue.svg';
+import BinIcon from '../../../assets/images/bin.svg';
 import arrayMutators from 'final-form-arrays';
-import { ICondition } from './views/baseClass';
-import { CustomizableFieldsKey } from './views/view';
-import TextInput from '../../components/formFields/TextInput';
-import SelectInput, { ISelectFormOptions } from '../../components/formFields/SelectInput';
-import APPCONSTANTS from '../../constants/appConstants';
+import { ICondition } from '../views/baseClass';
+import { CustomizableFieldsKey } from '../views/view';
+import TextInput from '../../../components/formFields/TextInput';
+import SelectInput, { ISelectFormOptions } from '../../../components/formFields/SelectInput';
+import APPCONSTANTS from '../../../constants/appConstants';
 
 const visibilityOptions = [
   { label: APPCONSTANTS.VALIDITY_OPTIONS.gone.label, value: APPCONSTANTS.VALIDITY_OPTIONS.gone.key },
@@ -42,27 +42,21 @@ const ConditionConfig = ({
 }) => {
   return (
     <>
-      <div className='d-flex align-items-center mt-1 mb-0dot5'>
-        <span>Conditions</span>
-        {!(obj[field] || []).length && (
-          <div
-            className={`theme-text ms-1 lh-1dot25 m-0dot5 ${!!obj.fieldName ? 'pointer' : 'not-allowed'}`}
-            onClick={() => {
-              if (!!obj.fieldName) {
-                obj[field] = [null];
-                onChange?.();
-              }
-            }}
-          >
-            <CustomTooltip title={`${!!obj.fieldName ? 'Add' : 'Please select a field name'}`}>
-              <img
-                className={`me-0dot5 ${!!obj.fieldName ? '' : 'no-pointer-events'}`}
-                src={PlusIcon}
-                alt='plus-icon'
-              />
-            </CustomTooltip>
-          </div>
-        )}
+      <div className='d-flex align-items-center '>
+        <div
+          className={` d-flex mt-1 mb-0dot5 theme-text lh-1dot25 ${!!obj.fieldName ? 'pointer' : 'not-allowed'}`}
+          onClick={() => {
+            if (!!obj.fieldName) {
+              obj[field] = [null];
+              onChange?.();
+            }
+          }}
+        >
+          <CustomTooltip title={`${!!obj.fieldName ? 'Add' : 'Please select a field name'}`}>
+            <span className={`${styles.label} m-0 `}>Conditions</span>
+            <img className={`ms-0dot5 ${!!obj.fieldName ? '' : 'no-pointer-events'}`} src={PlusIcon} alt='plus-icon' />
+          </CustomTooltip>
+        </div>
       </div>
       {obj[field].length ? (
         <div className={`${styles.conditionsContainer}`}>

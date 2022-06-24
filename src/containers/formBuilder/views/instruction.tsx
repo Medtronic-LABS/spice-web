@@ -21,7 +21,6 @@ export default class Instruction extends ViewTypeBaseClass {
       fieldName: '',
       family: '',
       instructions: [],
-      isEnabled: true,
       visibility: APPCONSTANTS.VALIDITY_OPTIONS.visible.key,
       customizableFields: {
         isMandatory: true,
@@ -38,7 +37,6 @@ export default class Instruction extends ViewTypeBaseClass {
   public isNotDefault: boolean;
   public customizableFields: ICustomizableFields;
   public instructions: string[];
-  public isEnabled: boolean;
   public visibility: string;
 
   public constructor(
@@ -49,7 +47,6 @@ export default class Instruction extends ViewTypeBaseClass {
     this.isNotDefault = initObj.isNotDefault as boolean;
     this.isNew = false;
     this.instructions = initObj.instructions || [];
-    this.isEnabled = initObj.isEnabled || true;
     this.visibility = initObj.visibility || APPCONSTANTS.VALIDITY_OPTIONS.visible.key;
     this.customizableFields = {
       title: true,

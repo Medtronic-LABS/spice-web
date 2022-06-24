@@ -33,7 +33,6 @@ export default class TimeView extends ViewTypeBaseClass {
   public customizableFields: ICutomizableFields;
   public isNew?: boolean;
   public isNotDefault?: boolean;
-  public isEnabled: boolean;
   public visibility: string;
 
   public constructor(
@@ -44,7 +43,6 @@ export default class TimeView extends ViewTypeBaseClass {
     super({ ...initObj, viewType: 'TimeView' });
     this.isNew = false;
     this.isNotDefault = initObj.isNotDefault || false;
-    this.isEnabled = initObj.isEnabled || true;
     this.visibility = initObj.visibility || APPCONSTANTS.VALIDITY_OPTIONS.visible.key;
     this.customizableFields = {
       title: true,

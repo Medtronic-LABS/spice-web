@@ -14,6 +14,7 @@ import { composeValidators, convertToCaptilize, required, validateName } from '.
 import { FormApi } from 'final-form';
 import { views } from './dynamicJSONformatter';
 import Loader from '../../components/loader/Loader';
+import styles from './FormBuilder.module.scss';
 
 interface IMatchParams {
   regionId: string;
@@ -46,14 +47,15 @@ const AccountWorkflowFormCustomization = () => {
       const familyOrderNum = formData.filter((x) => x.viewType === 'CardView').length;
       const newObj: any = new views['CardView' as keyof typeof views]({
         viewType: 'CardView',
-        id: familyName.replace(/ /g, '_'),
+        id: familyName.toLowerCase().replace(/ /g, '_'),
         title: familyName,
         familyOrder: familyOrderNum
       } as any);
 
-      setGroupOrder((prev) => ({ ...prev, [familyName]: newObj.familyOrder }));
+      setGroupOrder((prev) => ({ ...prev, [newObj.id]: newObj.familyOrder }));
       setFormData((prev) => [...prev, newObj]);
-      formInstance.reset();
+      formInstance.change('familyName', undefined);
+      formInstance.resetFieldState('familyName');
     }
   };
   return (
@@ -61,13 +63,12 @@ const AccountWorkflowFormCustomization = () => {
       <div style={{ width: '100%' }} className='my-1'>
         <Form
           onSubmit={handleFormSubmit}
-          // tslint:disable-next-line: no-shadowed-variable
           render={({ handleSubmit, form, pristine, values }) => {
             formInstance = form;
             return (
               <form onSubmit={handleSubmit}>
                 <div className='d-flex justify-content-between'>
-                  <div className='d-flex justify-content-space-between' style={{ margin: '0dot25rem' }}>
+                  <div className='d-flex justify-content-space-between'>
                     <Field
                       name={`familyName`}
                       type='text'
@@ -78,28 +79,32 @@ const AccountWorkflowFormCustomization = () => {
                         <TextInput
                           {...input}
                           required={true}
-                          removeErrorContainer={true}
                           isShowLabel={false}
                           placeholder='Please Enter Family Name'
                           errorLabel='family name'
                           maxLength={APPCONSTANTS.FAMILY_NAME_LENGTH}
-                          error={(meta.touched && meta.error) || undefined}
+                          error={!!input.value ? meta.dirty && meta.error : meta.initial && meta.error}
                         />
                       )}
                     />
+                    <span className='px-0dot5' />
+                    <div className={styles.accWorkflowBtns}>
+                      <IconButton
+                        disabled={pristine || values.familyName === ''}
+                        type='submit'
+                        label='Add family'
+                        handleClick={() => null}
+                      />
+                    </div>
+                  </div>
+                  <div className={styles.accWorkflowBtns}>
                     <IconButton
-                      disabled={pristine || values.familyName === ''}
-                      type='submit'
-                      label='Add family'
-                      handleClick={() => null}
+                      disabled={Object.keys(groupOrder || {}).length < 2}
+                      label='Edit family order'
+                      isEdit={true}
+                      handleClick={() => setClickedFamilyOrder(true)}
                     />
                   </div>
-                  <IconButton
-                    disabled={Object.keys(groupOrder || {}).length < 2}
-                    label='Edit family order'
-                    isEdit={true}
-                    handleClick={() => setClickedFamilyOrder(true)}
-                  />
                 </div>
               </form>
             );

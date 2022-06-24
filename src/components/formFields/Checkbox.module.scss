@@ -14,8 +14,14 @@
     width: 1rem;
     &:checked {
       &::after {
+        content: '\2714';
         background: var(--checkbox-selection-color);
         border: none;
+      }
+    }
+    &:not(:checked) {
+      &::after {
+        padding-top: 9px;
       }
     }
     &:focus {
@@ -30,7 +36,7 @@
       height: 1rem;
       border: 0.063rem solid var(--secondary-btn-text-color);
       border-radius: 0.25rem;
-      content: '\2714';
+      content: '';
       display: flex;
       align-items: center;
       justify-content: center;

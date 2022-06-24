@@ -31,7 +31,6 @@ export default class EditText extends ViewTypeBaseClass {
       family: '',
       inputType: -1,
       condition: [],
-      isEnabled: true,
       visibility: APPCONSTANTS.VALIDITY_OPTIONS.visible.key,
       customizableFields: {
         visibility: true,
@@ -58,7 +57,6 @@ export default class EditText extends ViewTypeBaseClass {
   public minLength?: number | null;
   public contentLength?: number | null;
   public visibility: string;
-  public isEnabled: boolean;
   public errorMessage?: string;
   public inputType?: number;
   public defaultValue?: string;
@@ -82,7 +80,6 @@ export default class EditText extends ViewTypeBaseClass {
     this.defaultValue = initObj.defaultValue;
     this.minValue = initObj.minValue;
     this.maxValue = initObj.maxValue;
-    this.isEnabled = initObj.isEnabled || false;
     this.visibility = initObj.visibility || APPCONSTANTS.VALIDITY_OPTIONS.visible.key;
     this.contentLength = initObj.contentLength;
     this.isNeedAction = initObj.isNeedAction;

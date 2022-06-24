@@ -1,6 +1,6 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { creatableViews, fieldMeta, getEmptyField, renderField } from './config';
+import { creatableViews, fieldMeta, getEmptyField, renderField } from './config/config';
 import { CustomizableFieldsKey, IFieldViews, IViewType } from './views/view';
 import { views } from './dynamicJSONformatter';
 import Accordian from '../../components/accordian/Accordian';
@@ -40,19 +40,6 @@ const groupViewsByFamily = (obj: IFormMeta) => {
       res[newObj.id] = [];
       delete newObj.title;
       res[newObj.id].push(newObj as IOrderViewType);
-    }
-  });
-  return res;
-};
-
-const groupByFamily = (obj: any) => {
-  const res: CardView[] = [];
-  Object.values(obj).forEach((view) => {
-    if ((view as any).viewType === 'CardView' && (view as any).familyOrder !== (null || undefined)) {
-      if (!res[(view as any).id]) {
-        res[(view as any).familyOrder] = {} as CardView;
-      }
-      res[(view as any).familyOrder] = view as CardView;
     }
   });
   return res;
@@ -98,9 +85,21 @@ const AccordianView = ({
       return screeningFormObject;
     })()
   );
+  const groupByFamily = useCallback((obj: any) => {
+    const res: CardView[] = [];
+    Object.values(obj).forEach((view) => {
+      if ((view as any).viewType === 'CardView' && (view as any).familyOrder !== (null || undefined)) {
+        if (!res[(view as any).id]) {
+          res[(view as any).familyOrder] = {} as CardView;
+        }
+        res[(view as any).familyOrder] = view as CardView;
+      }
+    });
+    return res;
+  }, []);
   const [errorCollector, setErrorCollector] = useState<{ [key: string]: IErrorCollector }>({});
   const groupedFields = useMemo(() => groupViewsByFamily(formMeta), [formMeta]);
-  const groupedFamily = useMemo(() => groupByFamily(formMeta), [formMeta]);
+  const groupedFamily = useMemo(() => groupByFamily(formMeta), [formMeta, groupByFamily]);
   const [editGroupedFieldsOrder, setEditGroupedFieldsOrder] = useState<IModalState>({
     isOpen: false,
     data: []
@@ -194,12 +193,13 @@ const AccordianView = ({
   const handleDelete = (family: string, view: IViewType) => {
     const nxtFormMeta = { ...formMeta };
     setErrorCollector((prev) => {
-      Object.keys(prev).forEach((value) => {
+      const previousValue = { ...prev };
+      Object.keys(previousValue).forEach((value) => {
         if (value.includes(`${family}.${view.id}`)) {
-          delete prev[value];
+          delete previousValue[value];
         }
       });
-      return { ...prev };
+      return { ...previousValue };
     });
     delete nxtFormMeta[view.id];
     setFormMeta(nxtFormMeta);
@@ -408,7 +408,7 @@ const AccordianView = ({
                                       );
                                     } else {
                                       return (
-                                        view[fieldName as keyof typeof view] ||
+                                        view[fieldName as keyof typeof view] !== undefined ||
                                         view.customizableFields[fieldName as keyof typeof view.customizableFields]
                                       );
                                     }
@@ -418,7 +418,7 @@ const AccordianView = ({
                                     if (type instanceof Function) {
                                       type = type(view);
                                     }
-                                    const typeClass = `${type === 'boolean' ? 'pt-222 col-4' : ''} ${
+                                    const typeClass = `${type === 'boolean' ? 'pt-222 col-sm-4 col-lg-2' : ''} ${
                                       type !== 'boolean' && type === 'string[]' ? 'col-8' : 'col-4'
                                     } ${type === 'condition' && 'col-12'}`;
                                     return (
@@ -429,8 +429,10 @@ const AccordianView = ({
                                           true,
                                           setErrorCollector,
                                           (id, value) => {
-                                            if (value && id && id !== value.key && formMeta[id]) {
-                                              formMeta[id].id = value.key;
+                                            if (value && id && id !== (value.key || value) && formMeta[id]) {
+                                              formMeta[id].id = value.key
+                                                ? value.key
+                                                : value.toLowerCase().replace(/ /g, '_');
                                               delete value.type;
                                               (formMeta as any)[id].fieldName = value;
                                               const newObj: any = new views[
@@ -443,7 +445,7 @@ const AccordianView = ({
                                                 delete prev[id];
                                                 return {
                                                   ...prev,
-                                                  [value.key]: newObj as any
+                                                  [value.key || value.toLowerCase().replace(/ /g, '_')]: newObj as any
                                                 };
                                               });
                                             } else {

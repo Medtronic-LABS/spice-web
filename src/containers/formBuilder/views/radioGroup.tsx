@@ -27,7 +27,6 @@ export default class RadioGroup extends ViewTypeBaseClass {
       optionsList: [],
       condition: [],
       visibility: APPCONSTANTS.VALIDITY_OPTIONS.visible.key,
-      isEnabled: true,
       optionType: 'string',
       customizableFields: {
         orientation: true,
@@ -49,7 +48,6 @@ export default class RadioGroup extends ViewTypeBaseClass {
   public optionsList?: Array<{ name: string; id: string }>;
   public orientation: number;
   public visibility: string;
-  public isEnabled: boolean;
   public errorMessage?: string;
   public optionType?: string;
 
@@ -66,7 +64,6 @@ export default class RadioGroup extends ViewTypeBaseClass {
     this.errorMessage = initObj.errorMessage || '';
     this.optionType = initObj.optionType;
     this.isNotDefault = initObj.isNotDefault;
-    this.isEnabled = initObj.isEnabled || true;
     this.visibility = initObj.visibility || APPCONSTANTS.VALIDITY_OPTIONS.visible.key;
     this.customizableFields = {
       fieldName: this.isNew as boolean,
