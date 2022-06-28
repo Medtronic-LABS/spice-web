@@ -2,7 +2,8 @@
   {
     "viewType": "CardView",
     "id": "bio_data",
-    "title": "Bio Data"
+    "title": "Bio Data",
+    "familyOrder": 0
   },
   {
     "viewType": "EditText",
@@ -96,7 +97,6 @@
   {
     "viewType": "Spinner",
     "id": "phone_number_category",
-    "hint": "Choose Type",
     "defaultValue": "Personal",
     "title": "Mobile Number Category",
     "isEnabled": true,
@@ -131,7 +131,6 @@
     "family": "bio_data",
     "isEnabled": true,
     "visibility": "visible",
-    "hint": "Select country",
     "isMandatory": true,
     "isNeededDefault": true,
     "errorMessage": "",
@@ -147,7 +146,6 @@
     "isEnabled": true,
     "visibility": "visible",
     "family": "bio_data",
-    "hint": "Select county",
     "isMandatory": true,
     "errorMessage": "Please select a county",
     "condition": [],
@@ -161,7 +159,6 @@
     "family": "bio_data",
     "isEnabled": true,
     "visibility": "visible",
-    "hint": "Select sub county",
     "isMandatory": true,
     "errorMessage": "Please select a sub county",
     "condition": [],
@@ -192,7 +189,6 @@
     "family": "bio_data",
     "isEnabled": true,
     "visibility": "visible",
-    "hint": "Select an Occupation",
     "defaultValue": null,
     "isMandatory": true,
     "isNeededDefault": true,
@@ -221,7 +217,6 @@
     "family": "bio_data",
     "isEnabled": true,
     "visibility": "visible",
-    "hint": "Select a Level Of Education",
     "defaultValue": null,
     "isMandatory": true,
     "isNeededDefault": true,
@@ -307,7 +302,6 @@
     "fieldName": "Health Insurance Type",
     "family": "bio_data",
     "isEnabled": true,
-    "hint": "Select a health insurance type",
     "isMandatory": false,
     "isNeededDefault": false,
     "visibility": "gone",
@@ -377,7 +371,6 @@
     "title": "Program",
     "fieldName": "Program",
     "family": "bio_data",
-    "hint": "Select Program",
     "isEnabled": true,
     "visibility": "visible",
     "isMandatory": false,
@@ -388,7 +381,8 @@
   {
     "viewType": "CardView",
     "id": "bio_metrics",
-    "title": "Biometrics"
+    "title": "Biometrics",
+    "familyOrder": 1
   },
   {
     "viewType": "RadioGroup",
@@ -453,7 +447,7 @@
   },
   {
     "viewType": "Age",
-    "id": "dob_details",
+    "id": "age",
     "isMandatory": true,
     "isNeededDefault": true,
     "isSummary": true,

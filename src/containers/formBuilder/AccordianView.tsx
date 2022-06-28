@@ -418,9 +418,11 @@ const AccordianView = ({
                                     if (type instanceof Function) {
                                       type = type(view);
                                     }
-                                    const typeClass = `${type === 'boolean' ? 'pt-222 col-sm-4 col-lg-2' : ''} ${
-                                      type !== 'boolean' && type === 'string[]' ? 'col-8' : 'col-4'
-                                    } ${type === 'condition' && 'col-12'}`;
+                                    const typeClass = `${type === 'boolean' ? 'col-sm-4 col-lg-2' : ''}${
+                                      field === 'disableFutureDate' || field === 'isNeedAction' ? 'col-4' : ''
+                                    } ${type !== 'boolean' && type === 'string[]' ? 'col-12' : 'col-4'} ${
+                                      type === 'condition' && 'col-12'
+                                    }`;
                                     return (
                                       <div className={typeClass} key={field}>
                                         {renderField(

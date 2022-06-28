@@ -2,7 +2,8 @@
   {
     "viewType": "CardView",
     "id": "bio_data",
-    "title": "Bio Data"
+    "title": "Bio Data",
+    "familyOrder": 0
   },
   {
     "id": "first_name",
@@ -94,7 +95,6 @@
     "isEnabled": true,
     "visibility": "visible",
     "isNeededDefault": true,
-    "hint": "Choose Type",
     "defaultValue": "Personal",
     "condition": [],
     "optionsList": [
@@ -158,7 +158,8 @@
   {
     "viewType": "CardView",
     "id": "bio_metrics",
-    "title": "Biometrics"
+    "title": "Biometrics",
+    "familyOrder": 1
   },
   {
     "id": "gender",
@@ -192,7 +193,7 @@
     "orderId": 0
   },
   {
-    "id": "dob_details",
+    "id": "age",
     "viewType": "Age",
     "title": "Age",
     "fieldName": "Age",
@@ -273,7 +274,8 @@
   {
     "viewType": "CardView",
     "id": "bp_log",
-    "title": "Blood Pressure"
+    "title": "Blood Pressure",
+    "familyOrder": 2
   },
   {
     "id": "is_before_htn_diagnosis",
@@ -332,7 +334,8 @@
   {
     "viewType": "CardView",
     "id": "glucose_log",
-    "title": "Blood Glucose"
+    "title": "Blood Glucose",
+    "familyOrder": 3
   },
   {
     "id": "is_before_diabetes_diagnosis",
@@ -402,7 +405,8 @@
   {
     "viewType": "CardView",
     "id": "phq4",
-    "title": "Mental Health"
+    "title": "Mental Health",
+    "familyOrder": 4
   },
   {
     "viewType": "TextLabel",

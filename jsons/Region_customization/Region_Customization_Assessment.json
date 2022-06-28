@@ -2,7 +2,8 @@
   {
     "viewType": "CardView",
     "id": "bp_log",
-    "title": "Blood Pressure & Vitals"
+    "title": "Blood Pressure & Vitals",
+    "familyOrder": 0
   },
   {
     "viewType": "EditText",
@@ -84,7 +85,8 @@
   {
     "viewType": "CardView",
     "id": "glucose_log",
-    "title": "Blood Glucose"
+    "title": "Blood Glucose",
+    "familyOrder": 1
   },
   {
     "viewType": "EditText",
@@ -137,7 +139,8 @@
   {
     "viewType": "CardView",
     "id": "phq4",
-    "title": "Mental Health"
+    "title": "Mental Health",
+    "familyOrder": 2
   },
   {
     "viewType": "TextLabel",

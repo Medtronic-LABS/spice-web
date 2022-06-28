@@ -457,73 +457,75 @@ export const renderField = (
                 name={obj.id}
                 type='text'
                 render={({ input, meta }) => (
-                  <TagInput
-                    {...input}
-                    defaultValue={obj[field]?.map((value: { name: string }) => value.name) || []}
-                    onChange={(value: string[]) => {
-                      obj[field] = value.map((option: string) => ({
-                        name: option,
-                        id: option
-                      }));
-                      if (!!obj.defaultValue && !value.includes(obj.defaultValue)) {
-                        obj.defaultValue = null;
-                        const mainDiv = document.getElementById(`${obj.id}`);
-                        if (mainDiv) {
-                          const innerDivArray = mainDiv.getElementsByTagName('div');
-                          innerDivArray[2].innerText = '';
-                        }
-                      }
-                      const removedIndexes =
-                        (obj?.condition &&
-                          obj.condition
-                            .map((conditionObj: any, index: number) => {
-                              return conditionObj?.eq && !value.includes(conditionObj?.eq) ? index : undefined;
-                            })
-                            .filter((el: any) => el !== undefined)) ||
-                        [];
-
-                      if (!!removedIndexes.length) {
-                        removedIndexes.forEach((ind: number) => {
-                          const eqDiv = document.getElementById(`${obj.id}.condition[${ind}].eq`);
-                          if (eqDiv) {
-                            const divArray = eqDiv.getElementsByTagName('div');
-                            divArray[2].innerText = '';
+                  <div className='mb-0dot5'>
+                    <TagInput
+                      {...input}
+                      defaultValue={obj[field]?.map((value: { name: string }) => value.name) || []}
+                      onChange={(value: string[]) => {
+                        obj[field] = value.map((option: string) => ({
+                          name: option,
+                          id: option
+                        }));
+                        if (!!obj.defaultValue && !value.includes(obj.defaultValue)) {
+                          obj.defaultValue = null;
+                          const mainDiv = document.getElementById(`${obj.id}`);
+                          if (mainDiv) {
+                            const innerDivArray = mainDiv.getElementsByTagName('div');
+                            innerDivArray[2].innerText = '';
                           }
-                          obj.condition[ind].eq = '';
-                          setErrorCollector((prev) => ({
-                            ...prev,
-                            [`${obj.family}.${obj.id}.condition[${ind}]`]: {
-                              isValid: false,
-                              family: obj.family,
-                              id: obj.id,
-                              field: 'condition',
-                              subField: `condition[${ind}]`
-                            }
-                          }));
-                        });
-                      }
-                      onChange?.();
-                      setErrorCollector((prev) => ({
-                        ...prev,
-                        [`${obj.family}.${obj.id}.${field}`]: {
-                          isValid: !!obj[field].length,
-                          family: obj.family,
-                          id: obj.id,
-                          field
                         }
-                      }));
-                    }}
-                    label={showLabel ? fieldMeta[field]?.label || (field as string) : undefined}
-                    disabled={!obj.customizableFields?.[field]}
-                    error={
-                      !meta.touched && !obj[field].length
-                        ? ' '
-                        : '' || (meta.touched && !obj[field].length)
-                        ? 'Please add the ' + fieldMeta[field]?.label.toLowerCase() || (field as string)
-                        : ''
-                    }
-                    classChange={'optionsList'}
-                  />
+                        const removedIndexes =
+                          (obj?.condition &&
+                            obj.condition
+                              .map((conditionObj: any, index: number) => {
+                                return conditionObj?.eq && !value.includes(conditionObj?.eq) ? index : undefined;
+                              })
+                              .filter((el: any) => el !== undefined)) ||
+                          [];
+
+                        if (!!removedIndexes.length) {
+                          removedIndexes.forEach((ind: number) => {
+                            const eqDiv = document.getElementById(`${obj.id}.condition[${ind}].eq`);
+                            if (eqDiv) {
+                              const divArray = eqDiv.getElementsByTagName('div');
+                              divArray[2].innerText = '';
+                            }
+                            obj.condition[ind].eq = '';
+                            setErrorCollector((prev) => ({
+                              ...prev,
+                              [`${obj.family}.${obj.id}.condition[${ind}]`]: {
+                                isValid: false,
+                                family: obj.family,
+                                id: obj.id,
+                                field: 'condition',
+                                subField: `condition[${ind}]`
+                              }
+                            }));
+                          });
+                        }
+                        onChange?.();
+                        setErrorCollector((prev) => ({
+                          ...prev,
+                          [`${obj.family}.${obj.id}.${field}`]: {
+                            isValid: !!obj[field].length,
+                            family: obj.family,
+                            id: obj.id,
+                            field
+                          }
+                        }));
+                      }}
+                      label={showLabel ? fieldMeta[field]?.label || (field as string) : undefined}
+                      disabled={!obj.customizableFields?.[field]}
+                      error={
+                        !meta.touched && !obj[field].length
+                          ? ' '
+                          : '' || (meta.touched && !obj[field].length)
+                          ? 'Please add the ' + fieldMeta[field]?.label.toLowerCase() || (field as string)
+                          : ''
+                      }
+                      classChange={'optionsList'}
+                    />
+                  </div>
                 )}
               />
             )
@@ -532,7 +534,7 @@ export const renderField = (
       );
     case 'boolean':
       return (
-        <div className='h-100 d-flex align-item-center my-0dot5 '>
+        <div className='h-100 d-flex align-item-center py-1 '>
           <Checkbox
             label={showLabel ? fieldMeta[field]?.label || (field as string) : undefined}
             disabled={!obj.customizableFields?.[field]}
@@ -730,24 +732,6 @@ export const renderField = (
       );
     }
     case 'fieldName':
-      // if (!obj.isNew || true) {
-      //   return (
-      //     <TextInput
-      //       label={fieldMeta[field]?.label || (field as string)}
-      //       disabled={!obj.customizableFields?.[field]}
-      //       isShowLabel={showLabel}
-      //       required={true}
-      //       defaultValue={obj[field]}
-      //       readOnly={!obj.customizableFields?.[field]}
-      //       onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-      //         obj[field as keyof typeof obj] = e.target.value as any;
-      //         onChange?.();
-      //       }}
-      //     />
-      //   );
-      // } else {
-      //   return selectOptionWrapper(obj.isNew, obj[field]);
-      // }
       return (
         <FieldNameConfig
           fieldMeta={fieldMeta}
@@ -767,7 +751,7 @@ export const renderField = (
           }}
           render={() => (
             <Field
-              name='name'
+              name='fieldName'
               type='text'
               render={({ input, meta }) => (
                 <TextInput
