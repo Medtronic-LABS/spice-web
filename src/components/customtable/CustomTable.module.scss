@@ -2,7 +2,6 @@
 
 .customTable {
   overflow-x: auto;
-  padding-bottom: 1.25rem;
   width: 100%;
   table {
     border-collapse: collapse;
@@ -37,10 +36,13 @@
             color: $menu-item-hover-color;
           }
         }
+        box-shadow: inset 0 -0.5px 0 $field-placeholder-color;
+      }
+      tr:last-child {
+        box-shadow: none;
       }
     }
     td {
-      box-shadow: inset 0 -0.5px 0 $field-placeholder-color;
       color: var(--primary-title-text-color);
       padding: 0.5rem;
     }
