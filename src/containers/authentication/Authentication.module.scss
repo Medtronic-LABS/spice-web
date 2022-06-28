@@ -32,9 +32,15 @@
         left: 17.938rem;
         top: 2.5rem;
       }
+      .tickIcon {
+        cursor: pointer;
+        position: absolute;
+        left: 15.938rem;
+        top: 2.5rem;
+      }
     }
     .passwordBox {
-      padding-right: 2.5rem;
+      padding-right: 5rem;
     }
     .backToLoginFooter {
       bottom: 0;

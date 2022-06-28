@@ -18,6 +18,7 @@ import commonPassword from '../../utils/Common_Passwords';
 import CustomTooltip from '../../components/tooltip';
 import ShowPasswordIcon from '../../assets/images/showPass.svg';
 import HidePasswordIcon from '../../assets/images/hidePass.svg';
+import TickIcon from '../../assets/images/tick.svg';
 
 interface IDispatchProps {
   createPassword: ({
@@ -178,64 +179,69 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
           <Form
             onSubmit={this.onSubmitForm}
             initialValues={{ email }}
-            render={({ handleSubmit }) => (
-              <form onSubmit={handleSubmit}>
-                <div className={styles.togglePassword}>
-                  <Field
-                    name='password'
-                    type={isShowPassword ? 'text' : 'password'}
-                    validate={composeValidators(validatePassword, this.checkUsername)}
-                    render={({ input, meta }) => (
-                      <CustomTooltip title={APPCONSTANTS.PASSWORD_RULE}>
-                        <TextInput
-                          {...input}
-                          label='New Password'
-                          placeholder='Enter New Password'
-                          error={(meta.touched && meta.error) || undefined}
-                          className={styles.passwordBox}
-                        />
-                        <img
-                          className={styles.eyeIcon}
-                          title={isShowPassword ? 'Hide password' : 'Show password'}
-                          src={isShowPassword ? ShowPasswordIcon : HidePasswordIcon}
-                          onClick={this.setShowPassword}
-                          alt={isShowPassword ? 'Hide password' : 'Show password'}
-                        />
-                      </CustomTooltip>
-                    )}
-                  />
-                </div>
-                <div className={styles.togglePassword}>
-                  <Field
-                    name='confirmPassword'
-                    type={isShowConfirmPassword ? 'text' : 'password'}
-                    validate={this.validatePasswordMatch}
-                    render={({ input, meta }) => (
-                      <>
-                        <TextInput
-                          {...input}
-                          placeholder='Re-enter New Password'
-                          label='Confirm New Password'
-                          errorLabel=''
-                          error={(meta.touched && meta.error) || undefined}
-                          className={styles.passwordBox}
-                        />
-                        <img
-                          className={styles.eyeIcon}
-                          title={isShowConfirmPassword ? 'Hide password' : 'Show password'}
-                          src={isShowConfirmPassword ? ShowPasswordIcon : HidePasswordIcon}
-                          onClick={this.toggleShowConfirmPassword}
-                          alt={isShowConfirmPassword ? 'Hide password' : 'Show password'}
-                        />
-                      </>
-                    )}
-                  />
-                </div>
-                <button type='submit' className='mt-2 btn primary-btn w-100'>
-                  Submit
-                </button>
-              </form>
-            )}
+            render={({ handleSubmit, form }) => {
+              const formState = form.getState();
+              return (
+                <form onSubmit={handleSubmit}>
+                  <div className={styles.togglePassword}>
+                    <Field
+                      name='password'
+                      type={isShowPassword ? 'text' : 'password'}
+                      validate={composeValidators(validatePassword, this.checkUsername)}
+                      render={({ input, meta }) => (
+                        <CustomTooltip title={APPCONSTANTS.PASSWORD_RULE}>
+                          <TextInput
+                            {...input}
+                            label='New Password'
+                            placeholder='Enter New Password'
+                            error={!!input.value ? meta.dirty && meta.error : meta.initial && meta.error}
+                            className={styles.passwordBox}
+                          />
+                          {!meta.error && <img className={styles.tickIcon} src={TickIcon} alt='tick-icon' />}
+                          <img
+                            className={styles.eyeIcon}
+                            title={isShowPassword ? 'Hide password' : 'Show password'}
+                            src={isShowPassword ? ShowPasswordIcon : HidePasswordIcon}
+                            onClick={this.setShowPassword}
+                            alt={isShowPassword ? 'Hide password' : 'Show password'}
+                          />
+                        </CustomTooltip>
+                      )}
+                    />
+                  </div>
+                  <div className={styles.togglePassword}>
+                    <Field
+                      name='confirmPassword'
+                      type={isShowConfirmPassword ? 'text' : 'password'}
+                      validate={this.validatePasswordMatch}
+                      render={({ input, meta }) => (
+                        <>
+                          <TextInput
+                            {...input}
+                            placeholder='Re-enter New Password'
+                            label='Confirm New Password'
+                            errorLabel=''
+                            error={!!input.value ? meta.dirty && meta.error : meta.initial && meta.error}
+                            className={styles.passwordBox}
+                          />
+                          {!meta.error && <img className={styles.tickIcon} src={TickIcon} alt='tick-icon' />}
+                          <img
+                            className={styles.eyeIcon}
+                            title={isShowConfirmPassword ? 'Hide password' : 'Show password'}
+                            src={isShowConfirmPassword ? ShowPasswordIcon : HidePasswordIcon}
+                            onClick={this.toggleShowConfirmPassword}
+                            alt={isShowConfirmPassword ? 'Hide password' : 'Show password'}
+                          />
+                        </>
+                      )}
+                    />
+                  </div>
+                  <button disabled={!formState?.valid} type='submit' className='mt-2 btn primary-btn w-100'>
+                    Submit
+                  </button>
+                </form>
+              );
+            }}
           />
           <div className={styles.backToLoginFooter} onClick={this.backToLogin}>
             <Link to={PUBLIC_ROUTES.login}>Go to login page</Link>
