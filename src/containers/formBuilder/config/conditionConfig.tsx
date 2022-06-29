@@ -30,14 +30,14 @@ const ConditionConfig = ({
   obj,
   setErrorCollector,
   onChange,
-  allowedFields,
+  targetIds: allowedFields,
   rowRef
 }: {
   field: CustomizableFieldsKey;
   obj: any;
   setErrorCollector: React.Dispatch<React.SetStateAction<{}>>;
   onChange: (key?: string, val?: any) => void;
-  allowedFields: Array<{ key: string; label: string; type: string }>;
+  targetIds: Array<{ key: string; label: string }>;
   rowRef: any;
 }) => {
   return (

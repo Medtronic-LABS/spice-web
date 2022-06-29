@@ -299,6 +299,27 @@ const AccordianView = ({
     setClickedFamilyOrder(false);
   };
 
+  const targetIds = useMemo(
+    () =>
+      [...(Object.values(formMeta) || [])]
+        .filter(
+          (obj: any) =>
+            (!obj.isNeededDefault ||
+              (obj.isNeededDefault && obj.visibility && obj.visibility === 'gone') ||
+              (obj.isNeededDefault && obj.isEnabled === false)) &&
+            !!obj.family
+        )
+        .map(({ id }) => ({
+          key: id,
+          label: id
+            .split('_')
+            .map((str) => str.charAt(0).toUpperCase() + str.slice(1))
+            .join(' ')
+        }))
+        .sort((a, b) => (a.label > b.label ? 1 : -1)),
+    [formMeta]
+  );
+
   const canSubmit = Object.values(errorCollector).every((value: any) => value?.isValid);
 
   return (
@@ -455,7 +476,7 @@ const AccordianView = ({
                                             }
                                           },
                                           unAddedFields,
-                                          [...allowedFields].sort((a, b) => (a.label > b.label ? 1 : -1)),
+                                          targetIds,
                                           rowRef
                                         )}
                                       </div>

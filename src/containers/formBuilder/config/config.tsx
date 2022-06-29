@@ -235,7 +235,7 @@ export const renderField = (
   setErrorCollector: React.Dispatch<React.SetStateAction<{}>>,
   onChange?: (key?: string, val?: any) => void,
   unAddedFields?: Array<{ key: string; label: string; type: string }>,
-  allowedFields?: Array<{ key: string; label: string; type: string }>,
+  allowedFields?: Array<{ key: string; label: string }>,
   rowRef?: any
 ) => {
   let type = fieldMeta[field]?.type;
@@ -595,7 +595,7 @@ export const renderField = (
           obj={obj}
           setErrorCollector={setErrorCollector}
           onChange={onChange ? onChange : () => null}
-          allowedFields={allowedFields || []}
+          targetIds={allowedFields?.filter((val) => val.key !== obj.id) || []}
           rowRef={rowRef}
         />
       );
