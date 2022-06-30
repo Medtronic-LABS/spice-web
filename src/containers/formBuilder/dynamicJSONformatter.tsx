@@ -37,6 +37,11 @@ export const formatedData = (rawData: any[]) => {
     });
     if (item?.isNeededDefault) {
       obj.isMandatory = false;
+      obj.visibility = false;
+      obj.isEnabled = false;
+    } else {
+      obj.visibility = true;
+      obj.isEnabled = true;
     }
     newItems.customizableFields = obj;
     temp.push(newItems);
