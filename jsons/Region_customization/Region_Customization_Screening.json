@@ -415,6 +415,8 @@
     "fieldName": "Over the last 2 weeks, how often have you been bothered by the following problems?",
     "family": "phq4",
     "isMandatory": false,
+    "isEnabled": true,
+    "visibility": "visible",
     "orderId": 0
   },
   {

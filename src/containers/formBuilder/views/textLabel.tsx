@@ -6,6 +6,8 @@ interface ITextLabelFields {
   fieldName: string;
   isNew?: boolean;
   isMandatory?: boolean;
+  isEnabled?: boolean;
+  visibility?: string;
   isNotDefault?: boolean;
 }
 
@@ -23,6 +25,8 @@ export default class TextLabel {
       customizableFields: {
         title: true,
         isMandatory: true,
+        isEnabled: true,
+        visibility: true,
         fieldName: true
       },
       isNew: false,
@@ -36,6 +40,8 @@ export default class TextLabel {
   public isNew?: boolean;
   public fieldName: string;
   public isMandatory?: boolean;
+  public isEnabled?: boolean;
+  public visibility?: string;
   public isNotDefault?: boolean;
 
   public customizableFields: ICustomizableFields;
@@ -45,6 +51,8 @@ export default class TextLabel {
     title,
     family,
     isMandatory,
+    isEnabled,
+    visibility,
     fieldName,
     customizableFields = {}
   }: Omit<ITextLabelFields, 'viewType'> & {
@@ -54,11 +62,15 @@ export default class TextLabel {
     this.title = title;
     this.family = family;
     this.isMandatory = isMandatory;
+    this.isEnabled = isEnabled;
+    this.visibility = visibility;
     this.fieldName = fieldName;
     this.customizableFields = {
       title: true,
       fieldName: this.isNew as boolean,
       isMandatory: true,
+      isEnabled: true,
+      visibility: true,
       ...customizableFields
     };
   }
