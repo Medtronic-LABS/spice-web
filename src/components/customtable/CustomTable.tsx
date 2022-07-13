@@ -20,12 +20,19 @@ interface ICustomTableProps {
   isEdit: boolean;
   isDelete: boolean;
   isActivate?: boolean;
+  isCustom?: boolean;
+  customTitle?: string;
+  customIcon?: any;
   page?: number;
   count?: number;
   isRowEdit?: boolean;
   onRowEdit?: (data: any) => void;
+  onCustomConfirmed?: (data: any) => void;
   onActivateClick?: (data: any) => void;
+  isPopupNeeded?: boolean;
   confirmationTitle?: string;
+  customConfirmationTitle?: string;
+  customPopupTitle?: string;
   activateConfirmationTitle?: string;
   loading?: boolean;
   onDeleteClick?: (deleteData: { data: any; index: number; pageNo: number }) => void;
@@ -55,6 +62,8 @@ interface ICustomTableState {
   openDialog: boolean;
   deleteClicked: boolean;
   activateClicked: boolean;
+  customIconClicked?: boolean;
+  data?: any;
 }
 
 export default class CustomTable extends React.PureComponent<ICustomTableProps, ICustomTableState> {
@@ -68,7 +77,9 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
     this.state = {
       openDialog: false,
       deleteClicked: false,
-      activateClicked: false
+      activateClicked: false,
+      customIconClicked: false,
+      data: {} as any
     };
   }
 
@@ -116,6 +127,21 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
     }
   };
 
+  handleCustomIconClick = (
+    e: React.MouseEvent<HTMLSpanElement, MouseEvent>,
+    data: any,
+    index: number,
+    isPopupNeeded = false
+  ) => {
+    e.stopPropagation();
+    if (this.props.onCustomConfirmed && !isPopupNeeded) {
+      this.props.onCustomConfirmed({ ...data, index });
+    }
+    if (isPopupNeeded) {
+      this.setState({ customIconClicked: true, data: { ...data, index } });
+    }
+  };
+
   handleActivate = (e: React.MouseEvent<HTMLSpanElement, MouseEvent>, data: any, index: number) => {
     e.stopPropagation();
     this.currentActivateObj = { ...data, index };
@@ -128,6 +154,17 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
   handleConfirmationClose = () => {
     this.currentDeleteObj = {};
     this.setState({ openDialog: false, deleteClicked: false, activateClicked: false });
+  };
+
+  handleCustomConfirmationClose = () => {
+    this.setState({ customIconClicked: false, data: {} });
+  };
+
+  handleCustomConfirmed = () => {
+    if (this.props.onCustomConfirmed) {
+      this.props.onCustomConfirmed(this.state.data);
+    }
+    this.handleCustomConfirmationClose();
   };
 
   /**
@@ -165,21 +202,27 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
       rowData,
       isEdit,
       isDelete,
-      isActivate,
+      isActivate = false,
+      isCustom = false,
+      isPopupNeeded = false,
       loading,
       showRowHover = false,
       confirmationTitle,
+      customConfirmationTitle = '',
+      customPopupTitle = '',
       activateConfirmationTitle,
       deleteTitle,
       activateTitle,
       page,
       rowsPerPage,
       count,
+      customTitle = '',
+      customIcon = null,
       isRowEdit,
       handleRowClick
     } = this.props;
-    const { openDialog, activateClicked } = this.state;
-    const actions = isEdit || isDelete || isActivate;
+    const { openDialog, activateClicked, customIconClicked = false } = this.state;
+    const actions = isEdit || isDelete || isActivate || isCustom;
     const length = actions ? columnsDef.length + 1 : columnsDef.length;
     return (
       <div className={styles.customTable}>
@@ -208,7 +251,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
                   <tr
                     key={idx}
                     onClick={() => this.navigateToDetail(data)}
-                    className={( showRowHover || handleRowClick) ? styles.showRowHover : ''}
+                    className={showRowHover || handleRowClick ? styles.showRowHover : ''}
                   >
                     {columnsDef &&
                       columnsDef.map((column: IColumns) => (
@@ -230,6 +273,16 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
                             <div className={styles.activateIcon} onClick={(e) => this.handleActivate(e, data, idx)}>
                               <CustomTooltip title={'Activate'}>
                                 <img src={ActivateIcon} alt='activate-icon' />
+                              </CustomTooltip>
+                            </div>
+                          )}
+                          {isCustom && (
+                            <div
+                              className={styles.customIcon}
+                              onClick={(e) => this.handleCustomIconClick(e, data, idx, isPopupNeeded)}
+                            >
+                              <CustomTooltip title={customTitle}>
+                                <img src={customIcon} alt='custom-icon' />
                               </CustomTooltip>
                             </div>
                           )}
@@ -256,6 +309,19 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
             )}
           </tbody>
         </table>
+        {(customConfirmationTitle || customPopupTitle) && (
+          <ModalForm
+            show={customIconClicked}
+            title={customPopupTitle}
+            cancelText='Cancel'
+            submitText='Ok'
+            handleCancel={this.handleCustomConfirmationClose}
+            handleFormSubmit={this.handleCustomConfirmed}
+            size='modal-md'
+          >
+            <>{customConfirmationTitle}</>
+          </ModalForm>
+        )}
         {(confirmationTitle || activateConfirmationTitle) && (
           <ModalForm
             show={openDialog}

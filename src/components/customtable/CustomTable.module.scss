@@ -73,6 +73,27 @@
     }
   }
 
+  .customIcon {
+    height: 1.5rem;
+    margin-right: 0.5rem;
+    min-width: 1.5rem;
+    width: 1.5rem;
+    cursor: pointer;
+    &:hover,
+    &:active {
+      height: 1.6rem !important;
+      width: 1.6rem !important;
+      overflow: hidden;
+      border-radius: 50%;
+      border: 1px solid var(--secondary-btn-border-color);
+    }
+    &:active {
+      background-color: var(--secondary-btn-border-color);
+      img {
+        filter: brightness(0) invert(1);
+      }
+    }
+  }
   .editIcon,
   .activateIcon {
     height: 1.5rem;

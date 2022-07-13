@@ -35,7 +35,14 @@ import {
   IUpdateUserFailure,
   IFetchCountryListSuccessPayload,
   IAddToken,
-  IRemoveToken
+  IRemoveToken,
+  IFetchLockedUsersPayload,
+  IFetchLockedUsersRequest,
+  IFetchLockedUsersSuccess,
+  IFetchLockedUsersFailure,
+  IUnlockUsersRequest,
+  IUnlockUsersSuccess,
+  IUnlockUsersFailure
 } from './types';
 
 export const loginRequest = ({
@@ -284,4 +291,60 @@ export const fetchCountryListSuccess = (payload: IFetchCountryListSuccessPayload
 
 export const fetchCountryListFailure = () => ({
   type: USER_TYPES.FETCH_COUNTRY_LIST_FAILURE
+});
+
+export const fetchLockedUsersRequest = ({
+  tenantId,
+  skip,
+  limit,
+  search,
+  successCb,
+  failureCb
+}: {
+  tenantId?: string;
+  skip: number;
+  limit: number | null;
+  search?: string;
+  successCb?: (payload: IFetchLockedUsersPayload) => void;
+  failureCb?: (error: Error) => void;
+}): IFetchLockedUsersRequest => ({
+  type: USER_TYPES.FETCH_LOCKED_USERS_REQUEST,
+  tenantId,
+  skip,
+  limit,
+  search,
+  successCb,
+  failureCb
+});
+
+export const fetchLockedUsersSuccess = (payload: IFetchLockedUsersPayload): IFetchLockedUsersSuccess => ({
+  type: USER_TYPES.FETCH_LOCKED_USERS_SUCCESS,
+  payload
+});
+
+export const fetchLockedUsersFailure = (): IFetchLockedUsersFailure => ({
+  type: USER_TYPES.FETCH_LOCKED_USERS_FAILURE
+});
+
+export const unlockUsersRequest = ({
+  userId,
+  successCb,
+  failureCb
+}: {
+  userId: string;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}): IUnlockUsersRequest => ({
+  type: USER_TYPES.UNLOCK_USERS_REQUEST,
+  userId,
+  successCb,
+  failureCb
+});
+
+export const unlockUsersSuccess = (): IUnlockUsersSuccess => ({
+  type: USER_TYPES.UNLOCK_USERS_SUCCESS
+});
+
+export const unlockUsersFailure = (): IUnlockUsersFailure => ({
+  type: USER_TYPES.UNLOCK_USERS_FAILURE
 });

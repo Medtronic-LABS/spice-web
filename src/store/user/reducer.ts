@@ -32,7 +32,9 @@ const initialStateGetter: () => IUserState = () => ({
   timezoneList: [],
   errorMessage: '',
   showLoader: false,
-  countryList: []
+  countryList: [],
+  lockedUsers: [],
+  totalLockedUsers: 0
 });
 
 const userReducer = (state = initialStateGetter(), action: UserActions): IUserState => {
@@ -101,17 +103,29 @@ const userReducer = (state = initialStateGetter(), action: UserActions): IUserSt
     case USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET:
     case USERTYPES.CREATE_PASSWORD_REQUEST:
     case USERTYPES.FETCH_USER_BY_ID_REQUEST:
+    case USERTYPES.FETCH_LOCKED_USERS_REQUEST:
+    case USERTYPES.UNLOCK_USERS_REQUEST:
       return {
         ...state,
         loading: true
       };
+    case USERTYPES.FETCH_LOCKED_USERS_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        lockedUsers: action.payload.lockedUsers,
+        totalLockedUsers: action.payload.total
+      };
     case USERTYPES.USER_FORGOT_PASSWORD_SUCCESS:
     case USERTYPES.USER_FORGOT_PASSWORD_FAIL:
+    case USERTYPES.UNLOCK_USERS_SUCCESS:
+    case USERTYPES.UNLOCK_USERS_FAILURE:
     case USERTYPES.RESET_PASSWORD_FAIL:
     case USERTYPES.RESET_PASSWORD_SUCCESS:
     case USERTYPES.CREATE_PASSWORD_SUCCESS:
     case USERTYPES.CREATE_PASSWORD_FAIL:
     case USERTYPES.FETCH_USER_BY_ID_FAILURE:
+    case USERTYPES.FETCH_LOCKED_USERS_FAILURE:
     case USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET_FAIL:
       return {
         ...state,

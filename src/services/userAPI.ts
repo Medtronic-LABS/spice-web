@@ -128,3 +128,22 @@ export const fetchCountryList = () =>
     method: 'GET',
     url: '/forms/country?$limit=null&is_tenant_not_required=true'
   });
+
+export const fetchLockedUsers = (tenantId: string, skip: number, limit: number | null, search?: string) =>
+  axios({
+    method: 'POST',
+    url: 'user/locked-users',
+    data: {
+      tenant_id: tenantId,
+      skip,
+      limit,
+      ...(search ? { searchName: search } : {})
+    }
+  });
+
+export const unlockUsers = (_id: string) =>
+  axios({
+    method: 'POST',
+    url: 'user/unlock',
+    data: { _id }
+  });

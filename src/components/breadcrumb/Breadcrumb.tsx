@@ -108,6 +108,7 @@ const customBreadcrumbs = [
   { route: PROTECTED_ROUTES.profile, label: 'Settings' },
   { route: PROTECTED_ROUTES.superAdmin, label: 'Super Admin' },
   { route: PROTECTED_ROUTES.deactivatedRecords, label: 'Deactivated Records' },
+  { route: PROTECTED_ROUTES.lockedUsers, label: 'Locked Users' },
   { route: PROTECTED_ROUTES.legalTerms, label: 'Legal Terms' },
   { route: PROTECTED_ROUTES.createProgramByRegion, label: 'Create Program', appendParent: true },
   { route: PROTECTED_ROUTES.createProgramByOU, label: 'Create Program', appendParent: true },

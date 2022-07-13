@@ -44,6 +44,7 @@ import RegionFormCustomization from './containers/formBuilder/regionFormCustomiz
 import RegionCustomization from './containers/region/RegionCustomization';
 import AccountWorkflowCustomization from './containers/account/AccountWorkflowCustomization';
 import AccountWorkflowFormCustomization from './containers/formBuilder/AccountWorkflowFormCusomization';
+import LockedUsers from './containers/lockedUsers/LockedUsers';
 
 interface IRoute {
   path: string;
@@ -55,12 +56,12 @@ interface IProtectedRoute extends IRoute {
   authorisedRoles?: string[];
 }
 
+export const { SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN, OPERATING_UNIT_ADMIN } = APPCONSTANTS.ROLES;
+export const SU_SA = [SUPER_USER, SUPER_ADMIN];
+export const SU_SA_RA = [...SU_SA, REGION_ADMIN];
+export const SU_SA_RA_AA = [...SU_SA_RA, ACCOUNT_ADMIN];
+export const SU_SA_RA_AA_OUA = [...SU_SA_RA_AA, OPERATING_UNIT_ADMIN];
 const protectedRoutes: IProtectedRoute[] = (() => {
-  const { SUPER_USER, SUPER_ADMIN, REGION_ADMIN, ACCOUNT_ADMIN, OPERATING_UNIT_ADMIN } = APPCONSTANTS.ROLES;
-  const SU_SA = [SUPER_USER, SUPER_ADMIN];
-  const SU_SA_RA = [...SU_SA, REGION_ADMIN];
-  const SU_SA_RA_AA = [...SU_SA_RA, ACCOUNT_ADMIN];
-  const SU_SA_RA_AA_OUA = [...SU_SA_RA_AA, OPERATING_UNIT_ADMIN];
   return [
     {
       path: PROTECTED_ROUTES.regionDashboard,
@@ -241,6 +242,12 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       exact: true,
       component: DeactivatedRecords,
       authorisedRoles: SU_SA_RA
+    },
+    {
+      path: PROTECTED_ROUTES.lockedUsers,
+      exact: true,
+      component: LockedUsers,
+      authorisedRoles: SU_SA_RA_AA_OUA
     },
     {
       path: PROTECTED_ROUTES.OUSummary,

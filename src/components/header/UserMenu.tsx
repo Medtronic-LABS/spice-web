@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import IconGlobal from '../../assets/images/icon-global.svg';
 import IconAdmin from '../../assets/images/icon-admin.svg';
 import IconDeactivated from '../../assets/images/icon-deactivated.svg';
+import LockedUserIcon from '../../assets/images/user-lock.svg';
 import IconLegal from '../../assets/images/icon-legal.svg';
 import IconProfile from '../../assets/images/icon-profile.svg';
 import { PROTECTED_ROUTES } from '../../constants/route';
@@ -11,6 +12,7 @@ import APPCONSTANTS from '../../constants/appConstants';
 import { formDataIdSelector, tenantIdSelector } from '../../store/user/selectors';
 
 import styles from './Header.module.scss';
+import { SU_SA, SU_SA_RA, SU_SA_RA_AA, SU_SA_RA_AA_OUA } from '../../routes';
 
 interface IUserMenuItem {
   label: string;
@@ -33,7 +35,7 @@ const UserMenu = ({ role }: IUserMenuProps) => {
       label: 'Super Admins',
       icon: IconAdmin,
       route: PROTECTED_ROUTES.superAdmin,
-      roles: [ROLES.SUPER_USER, ROLES.SUPER_ADMIN]
+      roles: SU_SA
     },
     {
       label: 'Region Details',
@@ -57,13 +59,19 @@ const UserMenu = ({ role }: IUserMenuProps) => {
       label: 'Deactivated Records',
       icon: IconDeactivated,
       route: PROTECTED_ROUTES.deactivatedRecords,
-      roles: [ROLES.SUPER_USER, ROLES.SUPER_ADMIN, ROLES.REGION_ADMIN]
+      roles: SU_SA_RA
+    },
+    {
+      label: 'Locked Users',
+      icon: LockedUserIcon,
+      route: PROTECTED_ROUTES.lockedUsers,
+      roles: SU_SA_RA_AA_OUA
     },
     {
       label: 'Legal Terms',
       icon: IconLegal,
       route: PROTECTED_ROUTES.legalTerms,
-      roles: [ROLES.SUPER_USER, ROLES.SUPER_ADMIN, ROLES.REGION_ADMIN, ROLES.ACCOUNT_ADMIN]
+      roles: SU_SA_RA_AA
     },
     {
       label: 'My Profile',

@@ -80,6 +80,7 @@ export const PROTECTED_ROUTES = {
   superAdmin: '/super-admin',
   profile: '/profile',
   deactivatedRecords: '/deactivated-records',
+  lockedUsers: '/locked-users',
   legalTerms: '/legal-terms'
 };
 

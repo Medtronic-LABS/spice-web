@@ -5,7 +5,16 @@ import crypto from 'crypto';
 import * as userActions from './actions';
 import { IActionProps, GeneratorFunction } from '../../typings/global';
 import * as USERTYPES from './actionTypes';
-import { IFetchUserByIdRequest, IFetchUserByEmail, ILoginRequest, IUser, IUpdateUserRequest, roleType } from './types';
+import {
+  IFetchUserByIdRequest,
+  IFetchUserByEmail,
+  ILoginRequest,
+  IUser,
+  IUpdateUserRequest,
+  roleType,
+  IFetchLockedUsersRequest,
+  IUnlockUsersRequest
+} from './types';
 import * as userService from '../../services/userAPI';
 import APPCONSTANTS from '../../constants/appConstants';
 import sessionStorageServices from '../../global/sessionStorageServices';
@@ -267,6 +276,41 @@ export function* fetchCountryList() {
   }
 }
 
+export function* fetchLockedUsers({
+  tenantId,
+  skip,
+  limit,
+  search,
+  successCb,
+  failureCb
+}: IFetchLockedUsersRequest): SagaIterator {
+  try {
+    const {
+      data: { data: lockedUsers, total }
+    } = yield call(userService.fetchLockedUsers as any, tenantId, skip, limit, search);
+    successCb?.(lockedUsers);
+    yield put(userActions.fetchLockedUsersSuccess({ lockedUsers, total }));
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(userActions.fetchLockedUsersFailure());
+    }
+  }
+}
+
+export function* unlockUsers({ userId, successCb, failureCb }: IUnlockUsersRequest): SagaIterator {
+  try {
+    yield call(userService.unlockUsers as any, userId);
+    successCb?.();
+    yield put(userActions.unlockUsersSuccess());
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(userActions.unlockUsersFailure());
+    }
+  }
+}
+
 /*
   Starts worker saga on latest dispatched `LOGIN_REQUEST` action.
   Allows concurrent increments.
@@ -285,6 +329,8 @@ function* userSaga() {
   yield all([takeLatest(USERTYPES.FETCH_USER_BY_ID_REQUEST, fetchUserById)]);
   yield all([takeLatest(USERTYPES.UPDATE_USER_REQUEST, updateUser)]);
   yield all([takeLatest(USERTYPES.FETCH_COUNTRY_LIST_REQUEST, fetchCountryList)]);
+  yield all([takeLatest(USERTYPES.FETCH_LOCKED_USERS_REQUEST, fetchLockedUsers)]);
+  yield all([takeLatest(USERTYPES.UNLOCK_USERS_REQUEST, unlockUsers)]);
 }
 
 export default userSaga;

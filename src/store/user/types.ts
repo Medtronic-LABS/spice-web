@@ -60,6 +60,8 @@ export interface IUserState {
   showLoader: boolean;
   countryList: ICountryCode[];
   token: string;
+  lockedUsers?: ILockedUsers[];
+  totalLockedUsers?: number;
 }
 
 export type ILoginSuccessPayload = IUser;
@@ -302,6 +304,52 @@ export interface IFetchCountryListFailure {
   type: typeof USER_TYPES.FETCH_COUNTRY_LIST_FAILURE;
 }
 
+export interface ILockedUsers {
+  _id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+}
+
+export interface IFetchLockedUsersPayload {
+  lockedUsers: ILockedUsers[];
+  total: number;
+}
+
+export interface IFetchLockedUsersRequest {
+  type: typeof USER_TYPES.FETCH_LOCKED_USERS_REQUEST;
+  skip: number;
+  limit: number | null;
+  tenantId?: string;
+  search?: string;
+  successCb?: (payload: IFetchLockedUsersPayload) => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchLockedUsersSuccess {
+  type: typeof USER_TYPES.FETCH_LOCKED_USERS_SUCCESS;
+  payload: IFetchLockedUsersPayload;
+}
+
+export interface IFetchLockedUsersFailure {
+  type: typeof USER_TYPES.FETCH_LOCKED_USERS_FAILURE;
+}
+
+export interface IUnlockUsersRequest {
+  type: typeof USER_TYPES.UNLOCK_USERS_REQUEST;
+  userId: string;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IUnlockUsersSuccess {
+  type: typeof USER_TYPES.UNLOCK_USERS_SUCCESS;
+}
+
+export interface IUnlockUsersFailure {
+  type: typeof USER_TYPES.UNLOCK_USERS_FAILURE;
+}
+
 export type UserActions =
   | ILoginRequest
   | ILoginSuccess
@@ -345,4 +393,10 @@ export type UserActions =
   | IFetchCountryListSuccess
   | IFetchCountryListFailure
   | IAddToken
-  | IRemoveToken;
+  | IRemoveToken
+  | IFetchLockedUsersRequest
+  | IFetchLockedUsersSuccess
+  | IFetchLockedUsersFailure
+  | IUnlockUsersRequest
+  | IUnlockUsersSuccess
+  | IUnlockUsersFailure;
