@@ -101,6 +101,7 @@ export interface IRegionDetail {
   users: IRegionAdmin[];
   name: string;
   country_code: string;
+  unit_measurement: string;
   tenant_id: string;
 }
 

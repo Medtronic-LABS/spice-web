@@ -13,7 +13,7 @@ import {
   validateCountryCode
 } from '../../utils/validation';
 
-const unitMeasurementOptions = [
+export const unitMeasurementOptions = [
   { label: 'Metric System', value: 'metric' },
   { label: 'Imperial System', value: 'imperial' }
 ];

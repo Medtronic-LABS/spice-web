@@ -30,7 +30,7 @@ import {
 } from '../../store/region/types';
 import Modal from '../../components/modal/ModalForm';
 import { AppState } from '../../store/rootReducer';
-import RegionForm from '../createRegion/RegionForm';
+import RegionForm, { unitMeasurementOptions } from '../createRegion/RegionForm';
 import { ITimezone, roleType } from '../../store/user/types';
 import { composeValidators, required } from '../../utils/validation';
 import SelectInput from '../../components/formFields/SelectInput';
@@ -274,11 +274,15 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
    */
   private getSummaryDetails = () => {
     const {
-      detail: { name, country_code }
+      detail: { name, country_code, unit_measurement }
     } = this.props;
     return [
       { label: 'Region Name', value: name },
-      { label: 'Country Code', value: country_code && `+${country_code}` }
+      { label: 'Country Code', value: country_code && `+${country_code}` },
+      {
+        label: 'Unit Measurement',
+        value: unitMeasurementOptions.find((units) => units.value === unit_measurement)?.label || '--'
+      }
     ];
   };
 

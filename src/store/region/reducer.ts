@@ -12,6 +12,7 @@ const initialState: IRegionState = {
     _id: '',
     name: '',
     country_code: '',
+    unit_measurement: '',
     users: [],
     tenant_id: ''
   }
