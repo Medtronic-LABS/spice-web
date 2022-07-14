@@ -25,8 +25,9 @@ export interface IRegionFormValues {
     name: string;
     country_code: string;
     geographicFields: ISelectOption;
-    unitMeasurements: ISelectOption;
+    unit_measurement: ISelectOption;
     algorithms: ISelectOption;
+    tenant_id?: string;
   };
   users: IUserFormValues[];
 }
@@ -137,8 +138,10 @@ class CreateRegion extends React.Component<Props, ICreateRegionState> {
    * @param values
    */
   private onSubmit = ({ region, users }: IRegionFormValues) => {
+    const unitValue = region.unit_measurement?.value || 'metric';
     const data = {
       ...region,
+      unit_measurement: unitValue,
       users: users.map((user) => ({
         ...user,
         first_name: user.first_name.trim(),

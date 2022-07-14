@@ -38,6 +38,7 @@ import TextAreaInput from '../../components/formFields/TextAreaInput';
 import InfoIcon from '../../assets/images/Info-blue.svg';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import UserForm from '../../components/userForm/UserForm';
+import { IRegionFormValues } from '../createRegion/CreateRegion';
 
 interface IMatchParams {
   regionId: string;
@@ -423,9 +424,14 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
    * Handler for region edit form submit.
    * @param values
    */
-  private handleRegionFormSubmit = (values?: object) => {
+  private handleRegionFormSubmit = (values: IRegionFormValues) => {
     const data = JSON.parse(JSON.stringify(values));
     delete data.region.users;
+    const unitValue =
+      typeof values?.region?.unit_measurement === 'string'
+        ? values.region.unit_measurement
+        : values.region.unit_measurement.value;
+    data.region.unit_measurement = unitValue || 'metric';
     this.props.updateRegionDetail({
       data: data.region,
       successCb: () => {

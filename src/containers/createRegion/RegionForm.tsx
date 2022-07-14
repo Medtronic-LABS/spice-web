@@ -1,5 +1,6 @@
 import React from 'react';
 import { Field } from 'react-final-form';
+import SelectInput from '../../components/formFields/SelectInput';
 
 import TextInput from '../../components/formFields/TextInput';
 import {
@@ -11,6 +12,11 @@ import {
   minLength,
   validateCountryCode
 } from '../../utils/validation';
+
+const unitMeasurementOptions = [
+  { label: 'Metric System', value: 'metric' },
+  { label: 'Imperial System', value: 'imperial' }
+];
 
 /**
  * Renders the fields for region form
@@ -49,6 +55,34 @@ const RegionForm = (): React.ReactElement => {
               error={(meta.touched && meta.error) || undefined}
             />
           )}
+        />
+      </div>
+      <div className='col-sm-6 col-12'>
+        <Field
+          name='region.unit_measurement'
+          type='text'
+          render={({ input, meta }) => {
+            const selectedUnit = unitMeasurementOptions.find((units) => units.value === input.value);
+            return (
+              <SelectInput
+                {...(input as any)}
+                required={false}
+                label='Unit Measurement'
+                errorLabel='unit measurement'
+                isModel={true}
+                value={
+                  !input.value
+                    ? unitMeasurementOptions[0]
+                    : typeof input.value === 'string'
+                    ? selectedUnit
+                    : input.value
+                }
+                options={unitMeasurementOptions}
+                loadingOptions={false}
+                error={(meta.touched && meta.error) || undefined}
+              />
+            );
+          }}
         />
       </div>
     </div>
