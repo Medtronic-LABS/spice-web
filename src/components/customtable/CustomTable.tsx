@@ -224,8 +224,9 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
     const { openDialog, activateClicked, customIconClicked = false } = this.state;
     const actions = isEdit || isDelete || isActivate || isCustom;
     const length = actions ? columnsDef.length + 1 : columnsDef.length;
+
     return (
-      <div className={styles.customTable}>
+      <div className={`${styles.customTable} ${(count || 0) > 10 ? 'pb-1' : ''}`}>
         <table>
           {
             <thead>
@@ -247,57 +248,62 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
           <tbody className={handleRowClick || isRowEdit ? 'pointer' : ''}>
             {rowData.length && !loading ? (
               <>
-                {rowData.map((data: IAnyObject, idx: number) => (
-                  <tr
-                    key={idx}
-                    onClick={() => this.navigateToDetail(data)}
-                    className={showRowHover || handleRowClick ? styles.showRowHover : ''}
-                  >
-                    {columnsDef &&
-                      columnsDef.map((column: IColumns) => (
-                        <td key={column.id}>
-                          {column.cellFormatter ? column.cellFormatter(data, column) : data[column.name]}
+                {rowData.map((data: IAnyObject, idx: number) => {
+                  const isLastChild = (rowData.length || 0) === idx + 1;
+                  return (
+                    <tr
+                      key={idx}
+                      onClick={() => this.navigateToDetail(data)}
+                      className={`${showRowHover || handleRowClick ? styles.showRowHover : ''} ${
+                        (count || 0) < (rowsPerPage || 10) && isLastChild ? '' : styles.showDivider
+                      }`}
+                    >
+                      {columnsDef &&
+                        columnsDef.map((column: IColumns) => (
+                          <td key={column.id}>
+                            {column.cellFormatter ? column.cellFormatter(data, column) : data[column.name]}
+                          </td>
+                        ))}
+                      {actions && (
+                        <td key={idx} className='text-center'>
+                          <div className='d-inline-flex'>
+                            {isEdit && (
+                              <div className={styles.editIcon} onClick={(e) => this.handleEdit(e, data, idx)}>
+                                <CustomTooltip title={'Edit'}>
+                                  <img src={EditIcon} alt='edit-icon' />
+                                </CustomTooltip>
+                              </div>
+                            )}
+                            {isActivate && (
+                              <div className={styles.activateIcon} onClick={(e) => this.handleActivate(e, data, idx)}>
+                                <CustomTooltip title={'Activate'}>
+                                  <img src={ActivateIcon} alt='activate-icon' />
+                                </CustomTooltip>
+                              </div>
+                            )}
+                            {isCustom && (
+                              <div
+                                className={styles.customIcon}
+                                onClick={(e) => this.handleCustomIconClick(e, data, idx, isPopupNeeded)}
+                              >
+                                <CustomTooltip title={customTitle}>
+                                  <img src={customIcon} alt='custom-icon' />
+                                </CustomTooltip>
+                              </div>
+                            )}
+                            {isDelete && (
+                              <div className={styles.deleteIcon} onClick={(e) => this.handleDelete(e, data, idx)}>
+                                <CustomTooltip title={'Delete'}>
+                                  <img src={DeleteIcon} alt='delete-icon' />
+                                </CustomTooltip>
+                              </div>
+                            )}
+                          </div>
                         </td>
-                      ))}
-                    {actions && (
-                      <td key={idx} className='text-center'>
-                        <div className='d-inline-flex'>
-                          {isEdit && (
-                            <div className={styles.editIcon} onClick={(e) => this.handleEdit(e, data, idx)}>
-                              <CustomTooltip title={'Edit'}>
-                                <img src={EditIcon} alt='edit-icon' />
-                              </CustomTooltip>
-                            </div>
-                          )}
-                          {isActivate && (
-                            <div className={styles.activateIcon} onClick={(e) => this.handleActivate(e, data, idx)}>
-                              <CustomTooltip title={'Activate'}>
-                                <img src={ActivateIcon} alt='activate-icon' />
-                              </CustomTooltip>
-                            </div>
-                          )}
-                          {isCustom && (
-                            <div
-                              className={styles.customIcon}
-                              onClick={(e) => this.handleCustomIconClick(e, data, idx, isPopupNeeded)}
-                            >
-                              <CustomTooltip title={customTitle}>
-                                <img src={customIcon} alt='custom-icon' />
-                              </CustomTooltip>
-                            </div>
-                          )}
-                          {isDelete && (
-                            <div className={styles.deleteIcon} onClick={(e) => this.handleDelete(e, data, idx)}>
-                              <CustomTooltip title={'Delete'}>
-                                <img src={DeleteIcon} alt='delete-icon' />
-                              </CustomTooltip>
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                ))}
+                      )}
+                    </tr>
+                  );
+                })}
               </>
             ) : (
               <tr className='cursor-default'>

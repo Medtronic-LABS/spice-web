@@ -184,7 +184,7 @@ class Pagination extends React.Component<IPaginationProps, IPagintaionState> {
     const currentOption = paginationLengthOptions.find(({ value }) => Number(value) === length);
     return (
       <div className={`${styles.pagination} d-flex justify-content-between `}>
-        <div className='d-none d-md-flex align-items-center me-2'>
+        <div className='d-none d-md-flex align-items-center me-1'>
           <span className='d-none d-lg-flex pr-4 me-1'>Rows per page</span>
           <div className={styles.selectEl}>
             <Select
