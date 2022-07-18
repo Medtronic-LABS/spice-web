@@ -35,7 +35,10 @@ export const formatedData = (rawData: any[]) => {
         obj[items] = newItems.customizableFields[items as keyof typeof newItems.customizableFields];
       }
     });
-    if (item?.isNeededDefault) {
+    if (item?.viewType === 'Instruction') {
+      delete obj.isMandatory;
+      delete obj.isEnabled;
+    } else if (item?.isNeededDefault) {
       obj.isMandatory = false;
       obj.visibility = false;
       obj.isEnabled = false;

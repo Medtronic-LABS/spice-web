@@ -23,11 +23,9 @@ export default class Instruction extends ViewTypeBaseClass {
       instructions: [],
       visibility: APPCONSTANTS.VALIDITY_OPTIONS.visible.key,
       customizableFields: {
-        isMandatory: true,
         instructions: true,
         fieldName: true,
         visibility: true,
-        isEnabled: true
       }
     });
 
@@ -51,9 +49,7 @@ export default class Instruction extends ViewTypeBaseClass {
     this.customizableFields = {
       title: true,
       fieldName: this.isNew as boolean,
-      isMandatory: true,
       instructions: true,
-      isEnabled: false,
       visibility: false,
       ...initObj.customizableFields
     };
