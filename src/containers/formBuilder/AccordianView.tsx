@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { creatableViews, fieldMeta, getEmptyField, renderField } from './config/config';
+import { creatableViews, fieldMeta, getEmptyField, renderField, unitMeasurementFields } from './config/config';
 import { CustomizableFieldsKey, IFieldViews, IViewType } from './views/view';
 import { views } from './dynamicJSONformatter';
 import Accordian from '../../components/accordian/Accordian';
@@ -420,6 +420,9 @@ const AccordianView = ({
                                       (fieldMeta[fieldA]?.order || 0) - (fieldMeta[fieldB]?.order || 0)
                                   )
                                   .filter((fieldName) => {
+                                    if (fieldName === 'unitMeasurement' && view.viewType === 'EditText') {
+                                      return unitMeasurementFields.includes(view.id);
+                                    }
                                     if ((view as any).inputType === -1 && ((view as IFieldViews).isNew as boolean)) {
                                       return (
                                         (view[fieldName as keyof typeof view] !== undefined &&

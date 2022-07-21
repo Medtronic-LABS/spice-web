@@ -1,4 +1,5 @@
 import APPCONSTANTS from '../../../constants/appConstants';
+import { unitMeasurementFields } from '../config/config';
 import ViewTypeBaseClass, { IBaseFields } from './baseClass';
 
 interface IEditTextFields extends IBaseFields {
@@ -14,6 +15,7 @@ interface IEditTextFields extends IBaseFields {
   isNew?: boolean;
   isNotDefault?: boolean;
   isNeedAction?: boolean;
+  unitMeasurement?: string;
 }
 
 type ICustomizableFields = {
@@ -31,6 +33,7 @@ export default class EditText extends ViewTypeBaseClass {
       family: '',
       inputType: -1,
       condition: [],
+      unitMeasurement: 'mmol/L',
       visibility: APPCONSTANTS.VALIDITY_OPTIONS.visible.key,
       customizableFields: {
         visibility: true,
@@ -67,6 +70,7 @@ export default class EditText extends ViewTypeBaseClass {
   public isNew?: boolean;
   public isNotDefault?: boolean;
   public isNeedAction?: boolean;
+  public unitMeasurement?: string;
 
   public constructor(
     initObj: Omit<IEditTextFields, 'viewType'> & { customizableFields: Partial<ICustomizableFields> }
@@ -83,6 +87,7 @@ export default class EditText extends ViewTypeBaseClass {
     this.visibility = initObj.visibility || APPCONSTANTS.VALIDITY_OPTIONS.visible.key;
     this.contentLength = initObj.contentLength;
     this.isNeedAction = initObj.isNeedAction;
+    this.unitMeasurement = initObj.unitMeasurement;
     this.customizableFields = {
       title: true,
       fieldName: this.isNew as boolean,
@@ -100,6 +105,7 @@ export default class EditText extends ViewTypeBaseClass {
       inputType: false,
       isEnabled: false,
       visibility: false,
+      unitMeasurement: true,
       ...initObj.customizableFields
     };
     this.isNew = false;
@@ -108,6 +114,9 @@ export default class EditText extends ViewTypeBaseClass {
 
   public getJSON = () => {
     const result: Partial<EditText> = { ...this };
+    if (result.id && !unitMeasurementFields.includes(result.id)) {
+      delete result.unitMeasurement;
+    }
     delete result.customizableFields;
     delete result.getJSON;
     if (result.inputType === 0) {

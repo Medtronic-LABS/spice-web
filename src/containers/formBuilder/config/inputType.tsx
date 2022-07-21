@@ -10,6 +10,56 @@ export const InputTypes = {
   DEFAULT: -1
 };
 
+export const inputTypesSwitch = (
+  obj: any,
+  fieldValue: number,
+  setErrorCollector: React.Dispatch<React.SetStateAction<{}>>,
+  isUnitChanged = false
+) => {
+  if (obj.isNew || isUnitChanged) {
+    const inputTypeChangeFn = (trueFields: string[]) => {
+      const inputTypeRelatedFields = {
+        minValue: false,
+        maxValue: false,
+        maxLength: false,
+        minLength: false,
+        contentLength: false
+      };
+      trueFields.forEach((field) => ((inputTypeRelatedFields as any)[field] = true));
+      let currentErrorCollector = {};
+      for (const [key, value] of Object.entries(inputTypeRelatedFields)) {
+        currentErrorCollector = {
+          ...currentErrorCollector,
+          [`${obj.family}.${obj.id}.${key}`]: {
+            isValid: !value,
+            family: obj.family,
+            id: obj.id,
+            field: key
+          }
+        };
+        obj.customizableFields[key] = value;
+        obj[key] = value ? null : undefined;
+      }
+      setErrorCollector((prev) => ({
+        ...prev,
+        ...currentErrorCollector
+      }));
+    };
+    switch (fieldValue) {
+      case InputTypes.NUMBER:
+      case InputTypes.DECIMAL:
+        inputTypeChangeFn(['minValue', 'maxValue']);
+        break;
+      case InputTypes.PHONE_NUMBER:
+        inputTypeChangeFn(['contentLength']);
+        break;
+      case InputTypes.DEFAULT:
+      default:
+        inputTypeChangeFn(['minLength', 'maxLength']);
+    }
+  }
+};
+
 const InputTypeConfig = ({
   fieldMeta,
   field,
@@ -25,152 +75,9 @@ const InputTypeConfig = ({
   onChange: (key?: string, val?: any) => void;
   setErrorCollector: React.Dispatch<React.SetStateAction<{}>>;
 }) => {
-  const inputTypesSwitch = (fieldValue: number, isClicked = false) => {
-    if (obj.isNew) {
-      switch (fieldValue) {
-        case InputTypes.NUMBER:
-        case InputTypes.DECIMAL:
-          if (isClicked) {
-            obj.maxValue = null;
-            obj.minValue = null;
-            setErrorCollector((prev) => ({
-              ...prev,
-              [`${obj.family}.${obj.id}.minLength`]: {
-                isValid: true,
-                family: obj.family,
-                id: obj.id,
-                field: 'minLength'
-              },
-              [`${obj.family}.${obj.id}.maxLength`]: {
-                isValid: true,
-                family: obj.family,
-                id: obj.id,
-                field: 'maxLength'
-              },
-              [`${obj.family}.${obj.id}.minValue`]: {
-                isValid: false,
-                family: obj.family,
-                id: obj.id,
-                field: 'minValue'
-              },
-              [`${obj.family}.${obj.id}.maxValue`]: {
-                isValid: false,
-                family: obj.family,
-                id: obj.id,
-                field: 'maxValue'
-              },
-              [`${obj.family}.${obj.id}.contentLength`]: {
-                isValid: true,
-                family: obj.family,
-                id: obj.id,
-                field: 'contentLength'
-              }
-            }));
-          }
-          obj.maxLength = undefined;
-          obj.minLength = undefined;
-          obj.contentLength = undefined;
-          obj.customizableFields.minValue = true;
-          obj.customizableFields.maxValue = true;
-          obj.customizableFields.maxLength = false;
-          obj.customizableFields.minLength = false;
-          obj.customizableFields.contentLength = false;
-          break;
-        case InputTypes.PHONE_NUMBER:
-          obj.minValue = undefined;
-          obj.maxValue = undefined;
-          obj.maxLength = undefined;
-          obj.minLength = undefined;
-          obj.customizableFields.maxLength = false;
-          obj.customizableFields.minLength = false;
-          obj.customizableFields.contentLength = true;
-          obj.customizableFields.minValue = false;
-          obj.customizableFields.maxValue = false;
-          if (isClicked) {
-            setErrorCollector((prev) => ({
-              ...prev,
-              [`${obj.family}.${obj.id}.minLength`]: {
-                isValid: true,
-                family: obj.family,
-                id: obj.id,
-                field: 'minLength'
-              },
-              [`${obj.family}.${obj.id}.maxLength`]: {
-                isValid: true,
-                family: obj.family,
-                id: obj.id,
-                field: 'maxLength'
-              },
-              [`${obj.family}.${obj.id}.minValue`]: {
-                isValid: true,
-                family: obj.family,
-                id: obj.id,
-                field: 'minValue'
-              },
-              [`${obj.family}.${obj.id}.maxValue`]: {
-                isValid: true,
-                family: obj.family,
-                id: obj.id,
-                field: 'maxValue'
-              },
-              [`${obj.family}.${obj.id}.contentLength`]: {
-                isValid: false,
-                family: obj.family,
-                id: obj.id,
-                field: 'contentLength'
-              }
-            }));
-          }
-          break;
-        case InputTypes.DEFAULT:
-        default:
-          if (isClicked) {
-            setErrorCollector((prev) => ({
-              ...prev,
-              [`${obj.family}.${obj.id}.minLength`]: {
-                isValid: false,
-                family: obj.family,
-                id: obj.id,
-                field: 'minLength'
-              },
-              [`${obj.family}.${obj.id}.maxLength`]: {
-                isValid: false,
-                family: obj.family,
-                id: obj.id,
-                field: 'maxLength'
-              },
-              [`${obj.family}.${obj.id}.minValue`]: {
-                isValid: true,
-                family: obj.family,
-                id: obj.id,
-                field: 'minValue'
-              },
-              [`${obj.family}.${obj.id}.maxValue`]: {
-                isValid: true,
-                family: obj.family,
-                id: obj.id,
-                field: 'maxValue'
-              },
-              [`${obj.family}.${obj.id}.contentLength`]: {
-                isValid: true,
-                family: obj.family,
-                id: obj.id,
-                field: 'contentLength'
-              }
-            }));
-          }
-          obj.minValue = undefined;
-          obj.maxValue = undefined;
-          obj.contentLength = undefined;
-          obj.customizableFields.minValue = false;
-          obj.customizableFields.maxValue = false;
-          obj.customizableFields.contentLength = false;
-          obj.customizableFields.minLength = true;
-          obj.customizableFields.maxLength = true;
-      }
-    }
-    return '';
-  };
+  React.useEffect(() => {
+    inputTypesSwitch(obj, obj[field], setErrorCollector);
+  }, [field, obj, setErrorCollector]);
   return (
     <>
       <SelectWrapper
@@ -187,12 +94,11 @@ const InputTypeConfig = ({
         disabled={!obj.customizableFields?.[field]}
         onChange={(value: { label: string; key: string }) => {
           obj[field] = value?.key || value;
+          inputTypesSwitch(obj, obj[field], setErrorCollector);
           onChange?.(field, obj[field]);
-          inputTypesSwitch(obj[field], true);
         }}
         options={(fieldMeta[field]?.options || []) as ISelectFormOptions[]}
       />
-      {inputTypesSwitch(obj[field])}
     </>
   );
 };

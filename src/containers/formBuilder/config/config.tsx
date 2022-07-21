@@ -26,7 +26,7 @@ import APPCONSTANTS from '../../../constants/appConstants';
 import styles from '../FormBuilder.module.scss';
 import FieldNameConfig from './fieldNameConfig';
 import OptionTypes from './optionType';
-import InputTypeConfig, { InputTypes } from './inputType';
+import InputTypeConfig, { InputTypes, inputTypesSwitch } from './inputType';
 
 export const creatableViews = [
   { label: 'BP Input', value: 'BP' },
@@ -41,6 +41,7 @@ export const creatableViews = [
 interface IFieldMeta {
   type: string | ((view: IViewType) => string);
   options?: Array<{ key: string | number; label: string }>;
+  defaultValue?: { key: string; label: string };
   label: string;
   order: number;
 }
@@ -63,12 +64,26 @@ export const visibilityOptions = [
   { ...APPCONSTANTS.VALIDITY_OPTIONS.visible }
 ];
 
+export const unitMeasurementOptions = [
+  { label: 'mmol/L', key: 'mmol/L' },
+  { label: 'mg/dL', key: 'mg/dL' }
+];
+
+export const unitMeasurementFields = ['blood_glucose', 'hba1c'];
+
 export const fieldMeta: { [key in CustomizableFieldsKey]: IFieldMeta } = {
   family: { order: 1.0, type: 'family', label: 'Family' },
   fieldName: { order: 1.2, type: 'fieldName', label: 'Field Name' },
   title: { order: 1.3, type: 'title', label: 'Display Name' },
   isSummary: { order: 0, type: 'boolean', label: 'Shown In Summary' },
   action: { order: 1.6, type: 'string', label: 'Action' },
+  unitMeasurement: {
+    order: 2,
+    type: 'select',
+    label: 'Unit Measurement',
+    options: unitMeasurementOptions,
+    defaultValue: unitMeasurementOptions[0]
+  },
   minValue: { order: 2.1, type: 'mandatoryNumber', label: 'Min Value' },
   maxValue: { order: 2.2, type: 'mandatoryNumber', label: 'Max Value' },
   minLength: { order: 2.3, type: 'mandatoryNumber', label: 'Min Length' },
@@ -181,6 +196,7 @@ export const SelectWrapper = ({
   label = '',
   onChange,
   defaultValue,
+  initialValue,
   options,
   disabled,
   labelKey = 'label',
@@ -192,6 +208,7 @@ export const SelectWrapper = ({
   label?: string;
   onChange: (option: ISelectFormOptions) => void;
   defaultValue?: ISelectFormOptions;
+  initialValue?: ISelectFormOptions;
   options: ISelectFormOptions[];
   disabled?: boolean;
   labelKey?: string;
@@ -200,7 +217,7 @@ export const SelectWrapper = ({
   error?: string;
   errorLabel?: string;
 }) => {
-  const [value, setValue] = useState(defaultValue);
+  const [value, setValue] = useState(initialValue);
   return (
     <SelectInput
       label={label}
@@ -209,7 +226,7 @@ export const SelectWrapper = ({
       error={error}
       errorLabel={errorLabel}
       input={{
-        value,
+        value: value || defaultValue,
         onChange: (nxtvalue: ISelectFormOptions) => {
           setValue(nxtvalue);
           onChange(nxtvalue);
@@ -579,10 +596,14 @@ export const renderField = (
       return (
         <SelectWrapper
           label={showLabel ? fieldMeta[field]?.label : undefined}
-          defaultValue={(fieldMeta[field]?.options || []).find(({ key }) => obj[field] === key) as ISelectFormOptions}
+          initialValue={(fieldMeta[field]?.options || []).find(({ key }) => obj[field] === key) as ISelectFormOptions}
+          defaultValue={fieldMeta[field].defaultValue || undefined}
           disabled={!obj.customizableFields?.[field]}
           onChange={(value: { label: string; key: string }) => {
             obj[field] = value?.key || value;
+            if (field === 'unitMeasurement') {
+              inputTypesSwitch(obj, obj.inputType, setErrorCollector, true);
+            }
             onChange?.();
           }}
           options={(fieldMeta[field]?.options || []) as ISelectFormOptions[]}

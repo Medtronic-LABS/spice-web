@@ -25,7 +25,7 @@ export default class Instruction extends ViewTypeBaseClass {
       customizableFields: {
         instructions: true,
         fieldName: true,
-        visibility: true,
+        visibility: true
       }
     });
 
