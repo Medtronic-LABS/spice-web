@@ -1,5 +1,5 @@
 import { FormApi } from 'final-form';
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Field } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
 import { useDispatch, useSelector } from 'react-redux';
@@ -12,9 +12,17 @@ import { timezoneListSelector } from '../../store/user/selectors';
 import PlusIcon from '../../assets/images/plus_blue.svg';
 import CloseIcon from '../../assets/images/close-red.svg';
 import TickIcon from '../../assets/images/tick.svg';
+import RangesIcon from '../../assets/images/ranges.svg';
 
-import { ILabResult, ILabTestFormValues } from '../../store/labTest/types';
+import { ILabResult, ILabResultUnit, ILabTestFormValues } from '../../store/labTest/types';
+import { saveLabResultUnitListRequest } from '../../store/labTest/actions';
 import CustomTooltip from '../../components/tooltip';
+
+import Modal from '../../components/modal/ModalForm';
+import LabTestResultUnitForm from './LabTestResultUnitForm';
+import arrayMutators from 'final-form-arrays';
+import APPCONSTANTS from '../../constants/appConstants';
+import toastCenter from '../../utils/toastCenter';
 
 export interface IUserFormValues {
   email: string;
@@ -51,6 +59,17 @@ export interface ICheckDuplicateValidation {
   isUpdate?: boolean;
   isSubmitted?: boolean;
   submitCb?: () => void;
+}
+
+export interface ICheckUnitsDuplicateValidation {
+  fields: any;
+  index: number;
+  isFirstChild: boolean;
+  initialValue?: Partial<ILabResultUnit>;
+  isUpdate?: boolean;
+  isSubmitted?: boolean;
+  submitCb?: () => void;
+  finalSubmit?: boolean;
 }
 
 /**
@@ -132,6 +151,161 @@ const LabTestResultForm = ({
     },
     [form.mutators, previousFieldValue, setInternalFormState]
   );
+
+  /****    Result Unit Modal Section     ******/
+
+  const [resultUnit, setResultUnit] = useState<any>({ open: false, selectedLabResult: {} });
+  const [addLabResultUnitForm, setAddLabResultUnitForm] = useState({
+    previousFieldValue: {} as any,
+    internalFormState: [] as Array<{ isValueChanged: boolean; isValid: boolean }>
+  });
+
+  // memoizing the initial value to prevent infinite render cycles
+  const initialUnitValue = useMemo<Array<Partial<ILabResultUnit>>>(() => [{}], []);
+
+  const openUnitRangeModal = useCallback(({ value }: any, index: number) => {
+    setResultUnit((prevState: any) => ({
+      ...prevState,
+      open: true,
+      selectedLabResult: value[index] || {}
+    }));
+  }, []);
+
+  const closeUnitRangeModal = useCallback(() => {
+    setResultUnit((prevState: any) => ({
+      ...prevState,
+      open: false,
+      selectedLabResult: {}
+    }));
+  }, []);
+
+  /**
+   * Sets the new field row value or Removes the specific field row values by index
+   */
+  const setUnitsPreviousFieldValue = useCallback(
+    (value: ILabResultUnit | null, index: number, isRemove = false) => {
+      const newFieldValues = addLabResultUnitForm.previousFieldValue.lab_result_units
+        ? [...addLabResultUnitForm.previousFieldValue.lab_result_units]
+        : [];
+      if (isRemove) {
+        newFieldValues.splice(index, 1);
+      } else if (!isRemove && value) {
+        newFieldValues[index] = value;
+      }
+      setAddLabResultUnitForm((previous) => ({
+        ...previous,
+        previousFieldValue: { ...previous.previousFieldValue, lab_result_units: newFieldValues }
+      }));
+    },
+    [addLabResultUnitForm]
+  );
+
+  /**
+   * Sets the new form state for value changes and validation or Removes the specific state by index
+   */
+  const setUnitsInternalFormState = useCallback(
+    (value: { isValueChanged: boolean; isValid: boolean } | null, index: number, isRemove = false) => {
+      const valueUpdates = [...addLabResultUnitForm.internalFormState];
+      if (isRemove) {
+        valueUpdates.splice(index, 1);
+      } else if (!isRemove && value) {
+        valueUpdates[index] = value;
+      }
+      setAddLabResultUnitForm((previous: any) => ({
+        ...previous,
+        internalFormState: [...valueUpdates]
+      }));
+    },
+    [addLabResultUnitForm]
+  );
+
+  /**
+   * This function checks for duplicate data validation with existing form values and existing values in database
+   */
+  const checkUnitsDuplicateValidation = useCallback(
+    ({
+      fields,
+      index,
+      isFirstChild,
+      isUpdate = false,
+      isSubmitted = false,
+      submitCb,
+      finalSubmit = false
+    }: ICheckUnitsDuplicateValidation): boolean => {
+      const currentRecord = fields.value[index];
+      // contains all the field values except the value of current index to check for duplicates.
+      const oldRecords = fields.value.filter((_record: ILabResultUnit, fieldIndex: number) => fieldIndex !== index);
+
+      // checks if current row values exists in the previous row values in the form
+      const isRecordExists = oldRecords.some((record: any) => {
+        let result: boolean;
+        try {
+          result = record.unit?._id === currentRecord.unit?._id;
+        } catch {
+          result = false;
+        }
+        return result;
+      });
+      if (isRecordExists && !isFirstChild) {
+        // shows popup if duplicate values entered in the form
+        toastCenter.error(
+          APPCONSTANTS.OOPS,
+          APPCONSTANTS.RESULT_UNIT_REENTERED_ERROR.replace('this unit', `"${currentRecord.unit?.unit}"`)
+        );
+      } else if (isFirstChild || !isRecordExists) {
+        // no duplicates found in the database
+        if (!isUpdate && !isSubmitted && !isRecordExists) {
+          fields.push({ ...initialUnitValue[0] });
+        }
+        setUnitsPreviousFieldValue(fields.value[index], index);
+        setUnitsInternalFormState({ isValueChanged: false, isValid: true }, index);
+        // if submitted and no duplicates found then the below callback
+        submitCb?.();
+        if (finalSubmit) {
+          return true;
+        }
+      }
+      return false;
+    },
+    [initialUnitValue, setUnitsInternalFormState, setUnitsPreviousFieldValue]
+  );
+
+  const handleSubmitResultUnit = useCallback(
+    (form: any) => {
+      const isValid = checkUnitsDuplicateValidation({
+        fields: { value: form.lab_result_units },
+        index: form?.lab_result_units?.length - 1,
+        isFirstChild: form?.lab_result_units?.length === 1,
+        isUpdate: false,
+        isSubmitted: true,
+        finalSubmit: true
+      });
+      if (!isValid) return;
+      let data: ILabResultUnit[] = Object.assign([], form.lab_result_units || []);
+      data = data.map((item: any) => ({ ...item, unit: item.unit?._id }));
+      dispatch(saveLabResultUnitListRequest({ data }));
+    },
+    [checkUnitsDuplicateValidation, dispatch]
+  );
+
+  /**
+   * Renderer for result unit Add Edit Form
+   * @param values
+   */
+  const unitFormRederer = (form?: FormApi<any>) => {
+    return (
+      <LabTestResultUnitForm
+        form={form as FormApi<any>}
+        disableOptions={false}
+        previousFieldValue={addLabResultUnitForm.previousFieldValue}
+        setPreviousFieldValue={setUnitsPreviousFieldValue}
+        setInternalFormState={setUnitsInternalFormState}
+        checkDuplicateValidation={checkUnitsDuplicateValidation}
+        initialValue={initialUnitValue}
+      />
+    );
+  };
+
   return (
     <>
       <div style={{ display: 'flex', flexDirection: 'row', minWidth: '100%' }}>
@@ -201,6 +375,18 @@ const LabTestResultForm = ({
                     />
                   </div>
                   <div className='col-1 d-flex'>
+                    {!disableOptions && isEdit && (
+                      <div style={{ height: '2.5rem', display: 'flex', alignItems: 'center' }}>
+                        <div
+                          className='danger-text lh-1dot25 pointer '
+                          onClick={() => openUnitRangeModal(fields, index)}
+                        >
+                          <CustomTooltip title='Units'>
+                            <img className='me-0dot5' src={RangesIcon} alt='ranges-icon' />
+                          </CustomTooltip>
+                        </div>
+                      </div>
+                    )}
                     <div style={{ height: '2.5rem', display: 'flex', alignItems: 'center' }}>
                       {!disableOptions && (
                         <div className='d-flex flex-row'>
@@ -298,6 +484,19 @@ const LabTestResultForm = ({
           })
         }
       </FieldArray>
+      {resultUnit.open && (
+        <Modal
+          show={resultUnit.open}
+          title={`${resultUnit?.selectedLabResult?.name || ''}`}
+          cancelText='Cancel'
+          submitText='Submit'
+          size='modal-xl'
+          handleCancel={closeUnitRangeModal}
+          handleFormSubmit={handleSubmitResultUnit}
+          render={unitFormRederer}
+          mutators={{ ...arrayMutators }}
+        />
+      )}
     </>
   );
 };

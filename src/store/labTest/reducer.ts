@@ -14,7 +14,10 @@ const initialState: ILabtestState = {
   ],
   total: 0,
   loading: false,
-  error: null
+  error: null,
+  units: [],
+  unitsLoading: true,
+  lab_result_units: []
 };
 
 const labtestReducer = (state = initialState, action: LabtestActions): ILabtestState => {
@@ -24,6 +27,7 @@ const labtestReducer = (state = initialState, action: LabtestActions): ILabtestS
     case ACTION_TYPES.UPDATE_LABTEST_REQUEST:
     case ACTION_TYPES.DELETE_LABTEST_REQUEST:
     case ACTION_TYPES.FETCH_LABTEST_BY_ID_REQUEST:
+    case ACTION_TYPES.FETCH_LABTEST_RESULT_UNIT_LIST_REQUEST:
       return {
         ...state,
         loading: true
@@ -48,12 +52,48 @@ const labtestReducer = (state = initialState, action: LabtestActions): ILabtestS
     case ACTION_TYPES.FETCH_LABTEST_FAILURE:
     case ACTION_TYPES.UPDATE_LABTEST_FAILURE:
     case ACTION_TYPES.DELETE_LABTEST_FAILURE:
+    case ACTION_TYPES.FETCH_LABTEST_RESULT_UNIT_LIST_FAILURE:
+    case ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_FAILURE:
       return {
         ...state,
         loading: false,
         error: action.error
       };
     case ACTION_TYPES.CREATE_LABTEST_FAILURE:
+      return {
+        ...state,
+        loading: false
+      };
+    case ACTION_TYPES.FETCH_UNIT_LIST_REQUEST:
+      return {
+        ...state,
+        unitsLoading: true
+      };
+    case ACTION_TYPES.FETCH_UNIT_LIST_SUCCESS:
+      return {
+        ...state,
+        units: action.payload,
+        unitsLoading: false
+      };
+    case ACTION_TYPES.FETCH_UNIT_LIST_FAILURE:
+      return {
+        ...state,
+        unitsLoading: false,
+        error: action.error
+      };
+    case ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_REQUEST:
+      return {
+        ...state,
+        loading: true,
+        lab_result_units: []
+      };
+    case ACTION_TYPES.FETCH_LABTEST_RESULT_UNIT_LIST_SUCCESS:
+      return {
+        ...state,
+        units: action.payload,
+        loading: false
+      };
+    case ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_SUCCESS:
       return {
         ...state,
         loading: false

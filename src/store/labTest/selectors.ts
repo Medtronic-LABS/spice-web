@@ -6,8 +6,20 @@ const getLabtests = (state: AppState) => state.labtest.lab_tests;
 
 const getLabtestsCount = (state: AppState) => state.labtest.total;
 
+const getUnits = (state: AppState) => state.labtest.units;
+
+const getUnitsLoading = (state: AppState) => state.labtest.unitsLoading;
+
+const getLabResultUnits = (state: AppState) => state.labtest.lab_result_units;
+
 export const labtestLoadingSelector = createSelector(getLoading, (loading) => loading);
 
 export const labtestsSelector = createSelector(getLabtests, (labtests) => labtests);
 
 export const labtestCountSelector = createSelector(getLabtestsCount, (labtestCount) => labtestCount);
+
+export const unitsSelector = createSelector(getUnits, (units) => units);
+
+export const unitsLoadingSelector = createSelector(getUnitsLoading, (unitsLoading) => unitsLoading);
+
+export const labResultUnitSelector = createSelector(getLabResultUnits, (lab_result_units) => lab_result_units);

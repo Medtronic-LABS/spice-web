@@ -17,11 +17,34 @@ export interface ILabTestFormValues {
   lab_results: ILabResult[];
   display_order: number;
 }
+
+export interface ILabResultUnit {
+  _id?: string;
+  display_order?: number;
+  display_name: string;
+  unit: string;
+  minimum_value?: number;
+  maximum_value?: number;
+  labtest_id?: string;
+  labtest_result_id?: string;
+}
+
+export interface ILabResultUnitFormValues {
+  lab_result_units: ILabResultUnit[];
+}
+
+export interface IUnit {
+  _id: string;
+  unit: string;
+}
 export interface ILabtestState {
   lab_tests: ILabTest[];
   loading: boolean;
   total: number;
   error: string | null | Error;
+  units: IUnit[];
+  unitsLoading: boolean;
+  lab_result_units: ILabResultUnit[];
 }
 
 export interface ILabResult {
@@ -149,6 +172,68 @@ export interface IDeleteLabtestFailure {
   error: Error;
 }
 
+/* Drop down Units List */
+export interface IFetchUnitListRequestPayload {
+  tenant_id: string;
+}
+
+export interface IFetchUnitListRequest {
+  type: typeof ACTION_TYPES.FETCH_UNIT_LIST_REQUEST;
+  data: IFetchUnitListRequestPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchUnitListSuccess {
+  type: typeof ACTION_TYPES.FETCH_UNIT_LIST_SUCCESS;
+  payload: any;
+}
+
+export interface IFetchUnitListFailure {
+  type: typeof ACTION_TYPES.FETCH_UNIT_LIST_FAILURE;
+  error: Error;
+}
+
+/* List of labtest result units */
+
+export interface IFetchLabResultUnitListRequestPayload {
+  tenant_id: string;
+  labtest_id?: string;
+  labtest_result_id: string;
+}
+
+export interface IFetchLabResultUnitListRequest {
+  type: typeof ACTION_TYPES.FETCH_LABTEST_RESULT_UNIT_LIST_REQUEST;
+  data: IFetchLabResultUnitListRequestPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchLabResultUnitListSuccess {
+  type: typeof ACTION_TYPES.FETCH_LABTEST_RESULT_UNIT_LIST_SUCCESS;
+  payload: any;
+}
+
+export interface IFetchLabResultUnitListFailure {
+  type: typeof ACTION_TYPES.FETCH_LABTEST_RESULT_UNIT_LIST_FAILURE;
+  error: Error;
+}
+
+/* Save labtest result unit */
+export interface ISaveLabtestResultUnitRequest {
+  type: typeof ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_REQUEST;
+  data: ILabResultUnit[];
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+export interface ISaveLabtestResultUnitSuccess {
+  type: typeof ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_SUCCESS;
+}
+export interface ISaveLabtestResultUnitFailure {
+  type: typeof ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_FAILURE;
+  error: Error;
+}
+
 export type LabtestActions =
   | ICreateLabtestRequest
   | ICreateLabtestSuccess
@@ -164,4 +249,13 @@ export type LabtestActions =
   | IUpdateLabtestFailure
   | IDeleteLabtestRequest
   | IDeleteLabtestSuccess
-  | IDeleteLabtestFailure;
+  | IDeleteLabtestFailure
+  | IFetchUnitListRequest
+  | IFetchUnitListSuccess
+  | IFetchUnitListFailure
+  | IFetchLabResultUnitListRequest
+  | IFetchLabResultUnitListSuccess
+  | IFetchLabResultUnitListFailure
+  | ISaveLabtestResultUnitRequest
+  | ISaveLabtestResultUnitSuccess
+  | ISaveLabtestResultUnitFailure;

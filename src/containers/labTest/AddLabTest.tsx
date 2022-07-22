@@ -310,6 +310,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
                 <LabTestForm form={form} isEdit={!!labTestId} isValid={valid} />
                 <LabTestResultForm
                   form={form}
+                  isEdit={!!labTestId}
                   checkDuplicateValidation={checkDuplicateValidation}
                   previousFieldValue={previousFieldValue}
                   internalFormState={internalFormState}

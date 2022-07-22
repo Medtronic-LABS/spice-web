@@ -20,7 +20,7 @@ interface IModalProps {
   render?: (form?: FormApi<any>) => React.ReactElement;
   mutators?: object;
   initialValues?: object;
-  size?: 'modal-md' | 'modal-lg';
+  size?: 'modal-md' | 'modal-lg' | 'modal-xl';
   isDeactivateModal?: boolean;
 }
 

@@ -20,7 +20,18 @@ import {
   ILabTest,
   IFetchLabtestByIdRequest,
   IFetchLabtestByIdSuccess,
-  IFetchLabtestByIdFailure
+  IFetchLabtestByIdFailure,
+  IFetchUnitListRequest,
+  IFetchUnitListSuccess,
+  IFetchUnitListFailure,
+  IUnit,
+  IFetchLabResultUnitListSuccess,
+  IFetchLabResultUnitListFailure,
+  IFetchLabResultUnitListRequest,
+  ILabResultUnit,
+  ISaveLabtestResultUnitFailure,
+  ISaveLabtestResultUnitSuccess,
+  ISaveLabtestResultUnitRequest
 } from './types';
 
 export const createLabtestRequest = ({
@@ -128,5 +139,71 @@ export const deleteLabtestSuccess = (): IDeleteLabtestSuccess => ({
 
 export const deleteLabtestFail = (error: Error): IDeleteLabtestFailure => ({
   type: ACTION_TYPES.DELETE_LABTEST_FAILURE,
+  error
+});
+
+export const fetchUnitListRequest = ({
+  data,
+  successCb,
+  failureCb
+}: Omit<IFetchUnitListRequest, 'type'>): IFetchUnitListRequest => ({
+  type: ACTION_TYPES.FETCH_UNIT_LIST_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const fetchUnitListSuccess = (payload: ILabResultUnit[]): IFetchUnitListSuccess => ({
+  type: ACTION_TYPES.FETCH_UNIT_LIST_SUCCESS,
+  payload
+});
+
+export const fetchUnitListFail = (error: Error): IFetchUnitListFailure => ({
+  type: ACTION_TYPES.FETCH_UNIT_LIST_FAILURE,
+  error
+});
+
+/* labtest result unit list */
+
+export const fetchLabResultUnitListRequest = ({
+  data,
+  successCb,
+  failureCb
+}: Omit<IFetchLabResultUnitListRequest, 'type'>): IFetchLabResultUnitListRequest => ({
+  type: ACTION_TYPES.FETCH_LABTEST_RESULT_UNIT_LIST_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const fetchLabResultUnitListSuccess = (payload: IUnit[]): IFetchLabResultUnitListSuccess => ({
+  type: ACTION_TYPES.FETCH_LABTEST_RESULT_UNIT_LIST_SUCCESS,
+  payload
+});
+
+export const fetchLabResultUnitListFail = (error: Error): IFetchLabResultUnitListFailure => ({
+  type: ACTION_TYPES.FETCH_LABTEST_RESULT_UNIT_LIST_FAILURE,
+  error
+});
+
+/* save labtest result unit */
+
+export const saveLabResultUnitListRequest = ({
+  data,
+  successCb,
+  failureCb
+}: Omit<ISaveLabtestResultUnitRequest, 'type'>): ISaveLabtestResultUnitRequest => ({
+  type: ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const saveLabResultUnitListSuccess = (): ISaveLabtestResultUnitSuccess => ({
+  type: ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_SUCCESS
+});
+
+export const saveLabResultUnitListFail = (error: Error): ISaveLabtestResultUnitFailure => ({
+  type: ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_FAILURE,
   error
 });

@@ -42,6 +42,7 @@ interface ISelectBoxProps {
   loadInputOptions?: (value: string) => Promise<any>;
   appendPlus?: boolean;
   isModel?: boolean;
+  isShowLabel?: boolean;
 }
 
 export const handleChange = (input: any, onChange: (e: any) => void, value: any) => {
@@ -78,6 +79,7 @@ const SelectInput = ({
   disabled = false,
   appendPlus = false,
   isModel = false,
+  isShowLabel = true,
   ...rest
 }: ISelectBoxProps): React.ReactElement => {
   const getOptionLabel = (option: any) => {
@@ -101,10 +103,12 @@ const SelectInput = ({
   };
   return (
     <div className={`d-flex flex-column ${styles.selectInputContainer}`}>
-      <label className='mb-0dot5 fs-0dot875 lh-1dot25'>
-        {label}
-        {required && <span className='input-asterisk'>*</span>}
-      </label>
+      {isShowLabel && (
+        <label className='mb-0dot5 fs-0dot875 lh-1dot25'>
+          {label}
+          {required && <span className='input-asterisk'>*</span>}
+        </label>
+      )}
       <Select
         {...rest}
         {...input}

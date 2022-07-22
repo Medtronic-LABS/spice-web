@@ -7,6 +7,8 @@ import {
   IDeleteLabtestRequest,
   IFetchLabtestByIdRequest,
   IFetchLabtestsRequest,
+  IFetchUnitListRequest,
+  ISaveLabtestResultUnitRequest,
   IUpdateLabtestRequest
 } from './types';
 import * as labtestActions from './actions';
@@ -15,6 +17,9 @@ import {
   DELETE_LABTEST_REQUEST,
   FETCH_LABTEST_BY_ID_REQUEST,
   FETCH_LABTEST_REQUEST,
+  FETCH_LABTEST_RESULT_UNIT_LIST_REQUEST,
+  FETCH_UNIT_LIST_REQUEST,
+  SAVE_LABTEST_RESULT_UNIT_REQUEST,
   UPDATE_LABTEST_REQUEST
 } from './actionTypes';
 
@@ -85,6 +90,44 @@ function* deleteLabtest({ data, successCb, failureCb }: IDeleteLabtestRequest): 
   }
 }
 
+function* fetchUnitList({ data, successCb, failureCb }: IFetchUnitListRequest): SagaIterator {
+  try {
+    const units: any = [];
+    yield put(labtestActions.fetchUnitListSuccess(units));
+    successCb?.();
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(labtestActions.fetchUnitListFail(e));
+    }
+  }
+}
+
+function* fetchLabResultUnitList({ data, successCb, failureCb }: IFetchUnitListRequest): SagaIterator {
+  try {
+    const lab_result_units: any = [];
+    yield put(labtestActions.fetchUnitListSuccess(lab_result_units));
+    successCb?.();
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(labtestActions.fetchLabResultUnitListFail(e));
+    }
+  }
+}
+
+function* saveLabTestResultUnit({ data, successCb, failureCb }: ISaveLabtestResultUnitRequest): SagaIterator {
+  try {
+    yield put(labtestActions.saveLabResultUnitListSuccess());
+    successCb?.();
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(labtestActions.saveLabResultUnitListFail(e));
+    }
+  }
+}
+
 /*
   Starts worker saga on latest dispatched specific action.
 */
@@ -94,6 +137,9 @@ function* labtestSaga() {
   yield all([takeLatest(UPDATE_LABTEST_REQUEST, updateLabTest)]);
   yield all([takeLatest(DELETE_LABTEST_REQUEST, deleteLabtest)]);
   yield all([takeLatest(FETCH_LABTEST_BY_ID_REQUEST, fetchLabTestById)]);
+  yield all([takeLatest(FETCH_UNIT_LIST_REQUEST, fetchUnitList)]);
+  yield all([takeLatest(FETCH_LABTEST_RESULT_UNIT_LIST_REQUEST, fetchLabResultUnitList)]);
+  yield all([takeLatest(SAVE_LABTEST_RESULT_UNIT_REQUEST, saveLabTestResultUnit)]);
 }
 
 export default labtestSaga;
