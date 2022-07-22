@@ -201,7 +201,7 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
                           <img
                             className={styles.eyeIcon}
                             title={isShowPassword ? 'Hide password' : 'Show password'}
-                            src={isShowPassword ? ShowPasswordIcon : HidePasswordIcon}
+                            src={isShowPassword ? HidePasswordIcon : ShowPasswordIcon}
                             onClick={this.setShowPassword}
                             alt={isShowPassword ? 'Hide password' : 'Show password'}
                           />
@@ -228,7 +228,7 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
                           <img
                             className={styles.eyeIcon}
                             title={isShowConfirmPassword ? 'Hide password' : 'Show password'}
-                            src={isShowConfirmPassword ? ShowPasswordIcon : HidePasswordIcon}
+                            src={isShowConfirmPassword ? HidePasswordIcon : ShowPasswordIcon}
                             onClick={this.toggleShowConfirmPassword}
                             alt={isShowConfirmPassword ? 'Hide password' : 'Show password'}
                           />
