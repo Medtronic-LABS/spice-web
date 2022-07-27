@@ -6,21 +6,17 @@
     "familyOrder": 0
   },
   {
-    "viewType": "EditText",
     "id": "height",
-    "title": "Height (in cm)",
-    "inputType": 8192,
-    "minValue": 10,
-    "maxValue": 300,
+    "viewType": "Height",
+    "title": "Height",
+    "fieldName": "Height",
+    "family": "bp_log",
+    "isMandatory": true,
+    "isNeededDefault": true,
     "isEnabled": true,
     "visibility": "visible",
-    "hint": "Enter Height",
-    "errorMessage": "Height is required and must be in a range from 10 to 300",
-    "fieldName": "Height (in cm)",
-    "family": "bp_log",
-    "condition": [],
-    "isMandatory": true,
-    "isNeededDefault": true
+    "errorMessage": "Please enter a valid value",
+    "condition": []
   },
   {
     "viewType": "EditText",
@@ -42,18 +38,18 @@
   {
     "viewType": "EditText",
     "id": "temperature",
-    "title": "Temperature (in °c)",
+    "title": "Temperature (in °C)",
+    "fieldName": "Temperature (in °C)",
     "inputType": 8192,
-    "isMandatory": false,
     "minValue": 1,
     "maxValue": 100,
     "maxLength": 4,
     "isEnabled": true,
+    "isMandatory": false,
     "visibility": "visible",
     "hint": "Temperature",
     "errorMessage": "",
     "condition": [],
-    "fieldName": "Temperature (in °c)",
     "family": "bp_log"
   },
   {
@@ -68,7 +64,7 @@
     "isEnabled": true,
     "visibility": "visible",
     "maxValue": 300,
-    "minValue": 50,
+    "minValue": 30,
     "pulseMaxValue": 300,
     "pulseMinValue": 35,
     "totalCount": 3,
@@ -91,7 +87,7 @@
   {
     "viewType": "EditText",
     "id": "blood_glucose",
-    "title": "Blood Glucose (mmol/L)",
+    "title": "Blood Glucose",
     "inputType": 8192,
     "isMandatory": false,
     "isEnabled": true,
@@ -100,8 +96,9 @@
     "minValue": 0.6,
     "hint": "Enter Glucose Reading",
     "errorMessage": "",
-    "fieldName": "Blood Glucose (mmol/L)",
+    "fieldName": "Blood Glucose",
     "family": "glucose_log",
+    "unitMeasurement": "mmol/L",
     "condition": [
       {
         "lengthGreaterThan": 0,
@@ -123,7 +120,7 @@
   {
     "viewType": "EditText",
     "id": "hba1c",
-    "title": "HbA1c (mmol/mol)",
+    "title": "HbA1c",
     "inputType": 8192,
     "maxValue": 33,
     "minValue": 0.6,
@@ -131,8 +128,9 @@
     "visibility": "visible",
     "isMandatory": false,
     "hint": "Enter HbA1c Reading",
-    "fieldName": "HbA1c (mmol/mol)",
+    "fieldName": "HbA1c",
     "family": "glucose_log",
+    "unitMeasurement": "mmol/L",
     "condition": [],
     "errorMessage": ""
   },

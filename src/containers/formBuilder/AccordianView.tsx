@@ -500,9 +500,7 @@ const AccordianView = ({
                             </div>
                             {groupedViews.length - 1 > i && <div className='col-12 divider m-0dot125' />}
                           </Fragment>
-                        ) : (
-                          <></>
-                        );
+                        ) : null;
                       })}
                     </div>
                   }

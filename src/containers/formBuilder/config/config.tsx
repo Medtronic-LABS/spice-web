@@ -27,11 +27,13 @@ import styles from '../FormBuilder.module.scss';
 import FieldNameConfig from './fieldNameConfig';
 import OptionTypes from './optionType';
 import InputTypeConfig, { InputTypes, inputTypesSwitch } from './inputType';
+import Height from '../views/height';
 
 export const creatableViews = [
   { label: 'BP Input', value: 'BP' },
   { label: 'Radio Input', value: 'RadioGroup' },
   { label: 'Age Input', value: 'Age' },
+  { label: 'Height Input', value: 'Height' },
   { label: 'Time View', value: 'TimeView' },
   { label: 'Text Input', value: 'EditText' },
   { label: 'Select Input', value: 'Spinner' },
@@ -842,6 +844,8 @@ export const getEmptyField = (family: string) => {
       return BP.getEmptyData();
     case 'RadioGroup':
       return RadioGroup.getEmptyData();
+    case 'Height':
+      return Height.getEmptyData();
     case 'Age':
       return Age.getEmptyData();
     case 'TimeView':

@@ -3,6 +3,7 @@ import BP from './bp';
 import Button from './button';
 import CardView from './cardView';
 import EditText from './editText';
+import Height from './height';
 import MentalHealthView from './mentalHealthView';
 import RadioGroup from './radioGroup';
 import { Spinner } from './spinner';
@@ -11,6 +12,7 @@ import TimeView from './timeView';
 
 export type IViewType =
   | Age
+  | Height
   | BP
   | Button
   | CardView
@@ -21,11 +23,22 @@ export type IViewType =
   | TextLabel
   | TimeView;
 
-export type IFieldViews = Age | BP | Button | EditText | MentalHealthView | RadioGroup | Spinner | TextLabel | TimeView;
+export type IFieldViews =
+  | Age
+  | Height
+  | BP
+  | Button
+  | EditText
+  | MentalHealthView
+  | RadioGroup
+  | Spinner
+  | TextLabel
+  | TimeView;
 
 export type ViewsWithOptionsList = RadioGroup | MentalHealthView | Spinner;
 
 export type CustomizableFieldsKey = keyof (Age['customizableFields'] &
+  Height['customizableFields'] &
   BP['customizableFields'] &
   Button['customizableFields'] &
   CardView['customizableFields'] &

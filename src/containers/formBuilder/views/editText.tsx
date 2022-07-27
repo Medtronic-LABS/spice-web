@@ -51,6 +51,7 @@ export default class EditText extends ViewTypeBaseClass {
         inputType: true,
         title: true,
         condition: true,
+        unitMeasurement: true,
         fieldName: true
       }
     });

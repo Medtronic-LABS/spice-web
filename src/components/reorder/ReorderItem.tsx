@@ -84,11 +84,7 @@ const ReorderItem = ({ itemId, initOrder, children, removeBorderClass, isRemoveI
       className={`position-absolute d-flex w-100 ${styles.reorderItem} ${dragging ? styles.dragging : ''} ${
         styles[removeBorderClass as string]
       }`}
-      style={{
-        backgroundImage: 'linear-gradient(10deg, var(--medium-blue), var(--medium-blue-3))',
-        minHeight: '1.8rem',
-        ...reorderItemStyle
-      }}
+      style={reorderItemStyle}
       onDragStart={onDragStart}
       onDrag={onDrag}
       onDragEnd={onDragEnd}

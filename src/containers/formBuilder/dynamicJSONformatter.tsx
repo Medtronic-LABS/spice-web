@@ -6,6 +6,7 @@ import MentalHealthView from './views/mentalHealthView';
 import TextLabel from './views/textLabel';
 import TimeView from './views/timeView';
 import Age from './views/age';
+import Height from './views/height';
 import RadioGroup from './views/radioGroup';
 import { Spinner } from './views/spinner';
 import Instruction from './views/instruction';
@@ -19,6 +20,7 @@ export const views = {
   TextLabel,
   TimeView,
   Age,
+  Height,
   RadioGroup,
   Spinner,
   Instruction
