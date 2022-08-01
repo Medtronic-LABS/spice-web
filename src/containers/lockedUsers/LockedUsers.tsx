@@ -80,7 +80,12 @@ const LockedUsers = (): React.ReactElement => {
   return (
     <div className='row g-0dot625'>
       <div className='col-12'>
-        <DetailCard header='Locked Users' isSearch={true} onSearch={handleSearch}>
+        <DetailCard
+          header='Locked Users'
+          searchPlaceholder={APPCONSTANTS.SEARCH_BY_EMAIL}
+          isSearch={true}
+          onSearch={handleSearch}
+        >
           <CustomTable
             loading={false}
             rowData={lockedUsersList}

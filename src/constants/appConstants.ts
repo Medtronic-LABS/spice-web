@@ -168,6 +168,7 @@ const APPCONSTANTS = {
   ],
   SEARCH_BY_NAME_EMAIL: 'First Name / Email',
   SEARCH_BY_NAME: 'Search Name',
+  SEARCH_BY_EMAIL: 'Search Email',
   OPERATING_UNIT_DELETE_CONFIRMATION: 'Are you sure want to delete the operating unit?',
   OPERATING_UNIT_DELETE_TITLE: 'Delete Operating Unit',
   OPERATING_UNIT_ADMIN_DELETE_SUCCESS: 'Operating Unit admin deleted successfully.',
