@@ -260,7 +260,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
                 </div>
               </div>
             ) : (
-              <RegionForm />
+              <RegionForm isEdit={true} />
             )}
           </Modal>
         </div>

@@ -1,172 +1,180 @@
-[
-  {
-    "viewType": "CardView",
-    "id": "bp_log",
-    "title": "Blood Pressure & Vitals",
-    "familyOrder": 0
-  },
-  {
-    "id": "height",
-    "viewType": "Height",
-    "title": "Height",
-    "fieldName": "Height",
-    "family": "bp_log",
-    "isMandatory": true,
-    "isNeededDefault": true,
-    "isEnabled": true,
-    "visibility": "visible",
-    "errorMessage": "Please enter a valid value",
-    "condition": []
-  },
-  {
-    "viewType": "EditText",
-    "id": "weight",
-    "title": "Weight (in kg)",
-    "inputType": 8192,
-    "minValue": 10,
-    "maxValue": 400,
-    "isEnabled": true,
-    "visibility": "visible",
-    "hint": "Enter Weight",
-    "errorMessage": "Weight is required and must be in a range from 10 to 400",
-    "fieldName": "Weight (in kg)",
-    "family": "bp_log",
-    "condition": [],
-    "isMandatory": true,
-    "isNeededDefault": true
-  },
-  {
-    "viewType": "EditText",
-    "id": "temperature",
-    "title": "Temperature (in °C)",
-    "fieldName": "Temperature (in °C)",
-    "inputType": 8192,
-    "minValue": 1,
-    "maxValue": 100,
-    "maxLength": 4,
-    "isEnabled": true,
-    "isMandatory": false,
-    "visibility": "visible",
-    "hint": "Temperature",
-    "errorMessage": "",
-    "condition": [],
-    "family": "bp_log"
-  },
-  {
-    "viewType": "BP",
-    "id": "bplog_details",
-    "title": "Blood Pressure",
-    "fieldName": "Blood Pressure",
-    "family": "bp_log",
-    "isSummary": true,
-    "isMandatory": true,
-    "isNeededDefault": true,
-    "isEnabled": true,
-    "visibility": "visible",
-    "maxValue": 300,
-    "minValue": 30,
-    "pulseMaxValue": 300,
-    "pulseMinValue": 35,
-    "totalCount": 3,
-    "errorMessage": "Please enter a blood pressure value",
-    "maxLength": 3,
-    "instructions": [
-      "Ensure participant has rested for at least 5 minutes before capturing readings.",
-      "Ensure participant is sitting calmly on a chair/stool with their feet flat on the floor, their back upright and supported.",
-      "Rest the participant's arm on a flat surface at heart level.",
-      "Place the bottom of the cuff above the bend of the elbow.",
-      "Take at least 2 readings (on separate arms of the participant) with a gap/break of 1 minute between the two readings and record both results."
-    ]
-  },
-  {
-    "viewType": "CardView",
-    "id": "glucose_log",
-    "title": "Blood Glucose",
-    "familyOrder": 1
-  },
-  {
-    "viewType": "EditText",
-    "id": "blood_glucose",
-    "title": "Blood Glucose",
-    "inputType": 8192,
-    "isMandatory": false,
-    "isEnabled": true,
-    "visibility": "visible",
-    "maxValue": 33,
-    "minValue": 0.6,
-    "hint": "Enter Glucose Reading",
-    "errorMessage": "",
-    "fieldName": "Blood Glucose",
-    "family": "glucose_log",
-    "unitMeasurement": "mmol/L",
-    "condition": [
-      {
-        "lengthGreaterThan": 0,
-        "targetId": "last_meal_time",
-        "enabled": true
-      }
-    ]
-  },
-  {
-    "viewType": "TimeView",
-    "id": "last_meal_time",
-    "isEnabled": false,
-    "isMandatory": false,
-    "visibility": "visible",
-    "title": "Time of Last Meal",
-    "fieldName": "Time of Last Meal",
-    "family": "glucose_log"
-  },
-  {
-    "viewType": "EditText",
-    "id": "hba1c",
-    "title": "HbA1c",
-    "inputType": 8192,
-    "maxValue": 33,
-    "minValue": 0.6,
-    "isEnabled": true,
-    "visibility": "visible",
-    "isMandatory": false,
-    "hint": "Enter HbA1c Reading",
-    "fieldName": "HbA1c",
-    "family": "glucose_log",
-    "unitMeasurement": "mmol/L",
-    "condition": [],
-    "errorMessage": ""
-  },
-  {
-    "viewType": "CardView",
-    "id": "phq4",
-    "title": "Mental Health",
-    "familyOrder": 2
-  },
-  {
-    "viewType": "TextLabel",
-    "family": "phq4",
-    "id": "health_text",
-    "isEnabled": true,
-    "visibility": "visible",
-    "isMandatory": false,
-    "title": "Over the last 2 weeks, how often have you been bothered by the following problems?",
-    "fieldName": "Over the last 2 weeks, how often have you been bothered by the following problems?"
-  },
-  {
-    "viewType": "MentalHealthView",
-    "title": "Mental Health",
-    "fieldName": "Mental Health",
-    "family": "phq4",
-    "isEnabled": true,
-    "visibility": "visible",
-    "isMandatory": true,
-    "isNeededDefault": true,
-    "id": "phq4_mental_health",
-    "localDataCache": "PHQ4"
-  },
-  {
-    "viewType": "Button",
-    "title": "Submit",
-    "fieldName": "Submit",
-    "id": "btnSubmit",
-    "action": "formSubmission"
-  }
-]
+{
+  "time": 1658993682722,
+  "formLayout": [
+    {
+      "viewType": "CardView",
+      "id": "bp_log",
+      "title": "Blood Pressure & Vitals",
+      "familyOrder": 0
+    },
+    {
+      "id": "height",
+      "title": "Height (in cm)",
+      "fieldName": "Height",
+      "viewType": "EditText",
+      "inputType": 8192,
+      "minValue": 10,
+      "maxValue": 300,
+      "isEnabled": true,
+      "visibility": "visible",
+      "hint": "Enter Height",
+      "errorMessage": "Height is required and must be in a range from 10 to 300",
+      "family": "bp_log",
+      "condition": [],
+      "isMandatory": true,
+      "isNeededDefault": true,
+      "isNotDefault": true
+    },
+    {
+      "viewType": "EditText",
+      "id": "weight",
+      "title": "Weight (in kg)",
+      "inputType": 8192,
+      "minValue": 10,
+      "maxValue": 400,
+      "isEnabled": true,
+      "visibility": "visible",
+      "hint": "Enter Weight",
+      "errorMessage": "Weight is required and must be in a range from 10 to 400",
+      "fieldName": "Weight (in kg)",
+      "family": "bp_log",
+      "condition": [],
+      "isMandatory": true,
+      "isNeededDefault": true
+    },
+    {
+      "viewType": "EditText",
+      "id": "temperature",
+      "title": "Temperature (in °C)",
+      "fieldName": "Temperature (in °C)",
+      "inputType": 8192,
+      "minValue": 1,
+      "maxValue": 100,
+      "maxLength": 4,
+      "isEnabled": true,
+      "isMandatory": false,
+      "visibility": "visible",
+      "hint": "Temperature",
+      "errorMessage": "",
+      "condition": [],
+      "family": "bp_log"
+    },
+    {
+      "viewType": "BP",
+      "id": "bplog_details",
+      "title": "Blood Pressure",
+      "fieldName": "Blood Pressure",
+      "family": "bp_log",
+      "isSummary": true,
+      "isMandatory": true,
+      "isNeededDefault": true,
+      "isEnabled": true,
+      "visibility": "visible",
+      "maxValue": 300,
+      "minValue": 30,
+      "pulseMaxValue": 300,
+      "pulseMinValue": 35,
+      "totalCount": 3,
+      "errorMessage": "Please enter a blood pressure value",
+      "maxLength": 3,
+      "instructions": [
+        "Ensure participant has rested for at least 5 minutes before capturing readings.",
+        "Ensure participant is sitting calmly on a chair/stool with their feet flat on the floor, their back upright and supported.",
+        "Rest the participant's arm on a flat surface at heart level.",
+        "Place the bottom of the cuff above the bend of the elbow.",
+        "Take at least 2 readings (on separate arms of the participant) with a gap/break of 1 minute between the two readings and record both results."
+      ]
+    },
+    {
+      "viewType": "CardView",
+      "id": "glucose_log",
+      "title": "Blood Glucose",
+      "familyOrder": 1
+    },
+    {
+      "viewType": "EditText",
+      "id": "blood_glucose",
+      "title": "Blood Glucose",
+      "inputType": 8192,
+      "isMandatory": false,
+      "isEnabled": true,
+      "visibility": "visible",
+      "maxValue": 33,
+      "minValue": 0.6,
+      "hint": "Enter Glucose Reading",
+      "errorMessage": "",
+      "fieldName": "Blood Glucose",
+      "family": "glucose_log",
+      "unitMeasurement": "mmol/L",
+      "condition": [
+        {
+          "lengthGreaterThan": 0,
+          "targetId": "last_meal_time",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "viewType": "TimeView",
+      "id": "last_meal_time",
+      "isEnabled": false,
+      "isMandatory": false,
+      "visibility": "visible",
+      "title": "Time of Last Meal",
+      "fieldName": "Time of Last Meal",
+      "family": "glucose_log"
+    },
+    {
+      "viewType": "EditText",
+      "id": "hba1c",
+      "title": "HbA1c",
+      "inputType": 8192,
+      "maxValue": 33,
+      "minValue": 0.6,
+      "isEnabled": true,
+      "visibility": "visible",
+      "isMandatory": false,
+      "hint": "Enter HbA1c Reading",
+      "fieldName": "HbA1c",
+      "family": "glucose_log",
+      "unitMeasurement": "mmol/L",
+      "condition": [],
+      "errorMessage": ""
+    },
+    {
+      "viewType": "CardView",
+      "id": "phq4",
+      "title": "Mental Health",
+      "familyOrder": 2
+    },
+    {
+      "viewType": "TextLabel",
+      "family": "phq4",
+      "id": "health_text",
+      "isEnabled": true,
+      "visibility": "visible",
+      "isMandatory": false,
+      "title": "Over the last 2 weeks, how often have you been bothered by the following problems?",
+      "fieldName": "Over the last 2 weeks, how often have you been bothered by the following problems?"
+    },
+    {
+      "viewType": "MentalHealthView",
+      "title": "Mental Health",
+      "fieldName": "Mental Health",
+      "family": "phq4",
+      "isEnabled": true,
+      "visibility": "visible",
+      "isMandatory": true,
+      "isNeededDefault": true,
+      "id": "phq4_mental_health",
+      "localDataCache": "PHQ4"
+    },
+    {
+      "viewType": "Button",
+      "title": "Submit",
+      "fieldName": "Submit",
+      "id": "btnSubmit",
+      "action": "formSubmission"
+    }
+  ]
+}

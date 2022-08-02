@@ -22,7 +22,7 @@ export const unitMeasurementOptions = [
  * Renders the fields for region form
  * @returns {React.ReactElement}
  */
-const RegionForm = (): React.ReactElement => {
+const RegionForm = ({ isEdit = false }): React.ReactElement => {
   return (
     <div className='row gx-1dot25'>
       <div className='col-sm-6 col-12'>
@@ -70,6 +70,7 @@ const RegionForm = (): React.ReactElement => {
                 label='Unit Measurement'
                 errorLabel='unit measurement'
                 isModel={true}
+                disabled={isEdit}
                 value={
                   !input.value
                     ? unitMeasurementOptions[0]
