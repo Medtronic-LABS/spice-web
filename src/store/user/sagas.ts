@@ -24,6 +24,9 @@ import { success, error } from '../../utils/toastCenter';
 import ApiError from '../../global/ApiError';
 import ERRORS from '../../constants/errors';
 
+const checkRoles = (rolesArray: string[] = [], roles: string[] = []) =>
+  roles.length && rolesArray.find((role) => roles.includes(role));
+
 /*
   Worker Saga: Fired on LOGIN_REQUEST action
 */
@@ -51,15 +54,20 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
       }
     } = yield call(userService.fetchLoggedInUser);
     const { data: roles } = yield call(userService.fetchUserRoles, userId);
-    const filteredRoles: roleType[] | undefined =
-      roles?.length && Object.values(APPCONSTANTS.ROLES).filter((role) => role === roles[0]);
-    if (!filteredRoles?.length) {
-      sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
-      yield put(userActions.removeToken());
-      throw new Error(APPCONSTANTS.LOGIN_GENERAL_ERROR);
-    } else if (APPCONSTANTS.SITE_ROLE_NAMES.includes(filteredRoles[0])) {
-      yield call(logout);
-      throw new Error(ERRORS.UNAUTHORIZED.message);
+    const filteredAdminRole: roleType | any = checkRoles(Object.values(APPCONSTANTS.ROLES), roles);
+    if (!filteredAdminRole) {
+      const filteredAllRoles: roleType | any = checkRoles(
+        [...APPCONSTANTS.SITE_ROLE_NAMES, ...APPCONSTANTS.REPORTING_ROLE_NAMES],
+        roles
+      );
+      if (!!filteredAllRoles) {
+        yield call(logout);
+        throw new Error(ERRORS.UNAUTHORIZED.message);
+      } else {
+        sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
+        yield put(userActions.removeToken());
+        throw new Error(APPCONSTANTS.LOGIN_GENERAL_ERROR);
+      }
     }
     sessionStorageServices.setItem(APPCONSTANTS.TENANT_ID, tenantId);
     updateRememberMe(username, password, rememberMe);
@@ -68,7 +76,7 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
       firstName,
       lastName,
       userId,
-      role: filteredRoles[0],
+      role: filteredAdminRole,
       tenantId,
       formDataId: organizations?.form_data_id,
       countryId
@@ -186,19 +194,24 @@ export function* fetchLoggedInUser(): GeneratorFunction {
       }
     } = yield call(userService.fetchLoggedInUser);
     const { data: roles } = yield call(userService.fetchUserRoles, userId);
-    const filteredRoles: roleType[] | undefined =
-      roles?.length && Object.values(APPCONSTANTS.ROLES).filter((role) => role === roles[0]);
-    if (!filteredRoles?.length) {
-      sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
-      yield put(userActions.removeToken());
-      throw new Error(APPCONSTANTS.LOGIN_GENERAL_ERROR);
+    const filteredAdminRole: roleType | any = checkRoles(Object.values(APPCONSTANTS.ROLES), roles);
+    if (!filteredAdminRole) {
+      const filteredAllRoles: roleType | any = checkRoles(
+        [...APPCONSTANTS.SITE_ROLE_NAMES, ...APPCONSTANTS.REPORTING_ROLE_NAMES],
+        roles
+      );
+      if (!filteredAllRoles) {
+        sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
+        yield put(userActions.removeToken());
+        throw new Error(APPCONSTANTS.LOGIN_GENERAL_ERROR);
+      }
     }
     const payload: IUser = {
       email,
       firstName,
       lastName,
       userId,
-      role: filteredRoles[0],
+      role: filteredAdminRole,
       tenantId,
       formDataId: organizations?.form_data_id,
       countryId

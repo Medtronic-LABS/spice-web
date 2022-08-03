@@ -58,7 +58,7 @@ const MyProfile = (): React.ReactElement => {
       { label: 'Gender', value: userDetails?.gender },
       {
         label: 'Role',
-        value: userDetails && ROLE_LABELS[userDetails?.role_name as keyof typeof APPCONSTANTS.ROLES]
+        value: userDetails && ROLE_LABELS[userDetails?.role_name as keyof typeof APPCONSTANTS.ALL_ROLES]
       },
       { label: 'Timezone', value: userDetails?.timezone?.description, colClassName: 'col-12 col-sm-12' }
     ],
