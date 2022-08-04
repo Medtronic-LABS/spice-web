@@ -45,6 +45,7 @@ import RegionCustomization from './containers/region/RegionCustomization';
 import AccountWorkflowCustomization from './containers/account/AccountWorkflowCustomization';
 import AccountWorkflowFormCustomization from './containers/formBuilder/AccountWorkflowFormCusomization';
 import LockedUsers from './containers/lockedUsers/LockedUsers';
+import PrivacyPolicy from './containers/privacy/privacyPolicy';
 
 interface IRoute {
   path: string;
@@ -429,6 +430,11 @@ const publicRoutes = [
     path: PUBLIC_ROUTES.resetPassword,
     exact: true,
     component: ResetPassword
+  },
+  {
+    path: PUBLIC_ROUTES.privacyPolicy,
+    exact: true,
+    component: PrivacyPolicy
   }
 ];
 
