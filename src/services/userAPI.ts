@@ -126,7 +126,7 @@ export const updateUser = (payload: IUserDetail) =>
 export const fetchCountryList = () =>
   axios({
     method: 'GET',
-    url: '/forms/country?$limit=null&is_tenant_not_required=true'
+    url: '/forms/country?$limit=null&is_tenant_not_required=true&is_active=true'
   });
 
 export const fetchLockedUsers = (tenantId: string, skip: number, limit: number | null, search?: string) =>
