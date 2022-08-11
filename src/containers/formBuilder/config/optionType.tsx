@@ -62,7 +62,9 @@ const OptionTypes = ({
                     obj.optionsList = stringOptions;
                   }
                   obj.condition.forEach((_: any, index: number) => {
-                    obj.condition[index].eq = '';
+                    if (obj.condition[index]) {
+                      obj.condition[index].eq = '';
+                    }
                     setErrorCollector((prev) => ({
                       ...prev,
                       [`${obj.family}.${obj.id}.condition[${index}]`]: {

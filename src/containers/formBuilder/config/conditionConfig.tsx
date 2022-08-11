@@ -54,7 +54,11 @@ const ConditionConfig = ({
         >
           <CustomTooltip title={`${!!obj.fieldName ? 'Add' : 'Please select a field name'}`}>
             <span className={`${styles.label} m-0 `}>Conditions</span>
-            <img className={`ms-0dot5 ${!!obj.fieldName ? '' : 'no-pointer-events'}`} src={PlusIcon} alt='plus-icon' />
+            <img
+              className={`ms-0dot5 ${!!obj.fieldName ? '' : 'no-pointer-events'} ${obj[field].length && 'd-none'}`}
+              src={PlusIcon}
+              alt='plus-icon'
+            />
           </CustomTooltip>
         </div>
       </div>
