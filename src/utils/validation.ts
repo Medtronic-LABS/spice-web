@@ -160,7 +160,7 @@ export function validateMinValue(min: number) {
 }
 
 export function validateCountryCode(code: string) {
-  const regex = /^\d{2,5}$/;
+  const regex = /^\d{1,5}$/;
   return regex.test(code) ? '' : 'Please enter a valid ';
 }
 
