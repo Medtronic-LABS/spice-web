@@ -30,6 +30,9 @@ import AccountForm from '../createAccount/AccountForm';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import Deactivation from '../../components/deactivate/Deactivation';
 import { useTablePaginationHook } from '../../hooks/tablePagination';
+import { getOpenedConsentFormName } from '../../utils/consentFormHelpers';
+import ConsentForm from '../ConsentForm/ConsentForm';
+import IconLegal from '../../assets/images/icon-legal.svg';
 
 interface IMatchParams {
   regionId: string;
@@ -55,6 +58,9 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
   const [isOpenAccountModal, setOpenAccountModal] = useState(false);
   const [isOpenDeactivateModal, setOpenDeactivateModal] = useState(false);
   const accountToBeEdited = useRef<IAccountDetail>({} as IAccountDetail);
+  const formTypeLabel = useRef('');
+  const [openConsentForm, setOpenConsentForm] = useState(false);
+  const [editorContent, setEditorContent] = useState('');
 
   const fetchDetails = useCallback(() => {
     dispatch(
@@ -181,6 +187,18 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
     return isOpenDeactivateModal ? <Deactivation formName='account' /> : <AccountForm form={form} />;
   };
 
+  const handleConsentFormOpen = (data: { name: string; index: number }) => {
+    formTypeLabel.current = getOpenedConsentFormName(data.name, 'Account');
+    setOpenConsentForm(true);
+  };
+  const handleConsentFormClose = () => {
+    setOpenConsentForm(false);
+  };
+  const submitConsentForm = () => {
+    try {
+    } catch (error: any) {}
+  };
+
   return (
     <>
       {loading && <Loader />}
@@ -217,11 +235,23 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
               count={accountsCount}
               onRowEdit={openAccountEditModal}
               handlePageChange={handlePage}
+              onCustomConfirmed={handleConsentFormOpen}
+              customIcon={IconLegal}
+              isCustom={true}
               isRowEdit={true}
               handleRowClick={handleRowClick}
             />
           </DetailCard>
         </div>
+        {openConsentForm && (
+          <ConsentForm
+            title={formTypeLabel.current + ' - Consent Form'}
+            handleClose={handleConsentFormClose}
+            submitConsentForm={submitConsentForm}
+            editorContent={editorContent}
+            setEditorContent={setEditorContent}
+          />
+        )}
         <Modal
           show={isOpenAccountModal}
           title={isOpenDeactivateModal ? 'Deactivate Account' : 'Edit Account'}

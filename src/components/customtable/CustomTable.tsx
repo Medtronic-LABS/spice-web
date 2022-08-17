@@ -283,7 +283,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
                             )}
                             {isCustom && (
                               <div
-                                className={styles.customIcon}
+                                className={data.hideCustomIcon ? `${styles.customIcon} invisible` : styles.customIcon}
                                 onClick={(e) => this.handleCustomIconClick(e, data, idx, isPopupNeeded)}
                               >
                                 <CustomTooltip title={customTitle}>
