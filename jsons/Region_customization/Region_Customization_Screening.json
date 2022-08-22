@@ -221,7 +221,7 @@
       "hint": "Enter Height",
       "errorMessage": "Height is required and must be in a range from 10 to 300",
       "inputType": 8192,
-      "minValue": 10,
+      "minValue": 50,
       "maxValue": 300,
       "isNotDefault": true,
       "condition": [],

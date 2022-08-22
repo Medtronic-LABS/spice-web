@@ -326,6 +326,9 @@ const APPCONSTANTS = {
   ],
   FORM_CUSTOMIZATION_SUCCESS: 'Dynamic form customization updated successfully.',
   FORM_CUSTOMIZATION_ERROR: 'Unable to update the dynamic form customization. Please try after sometime.',
+  CONSENT_FORM_CUSTOMIZATION_SUCCESS: 'consent form updated successfully.',
+  CONSENT_FORM_CUSTOMIZATION_ERROR: 'consent form updation failed. Please try after sometime.',
+  FETCH_CONSENT_FORM_ERROR: 'Unable to fetch the consent form data. Please try after sometime.',
   FETCH_FORM_META_ERROR: 'Unable to fetch the form meta data. Please try after sometime.',
   GROUP_ORDER: {
     bio_data: 1,

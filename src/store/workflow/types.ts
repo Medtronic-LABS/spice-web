@@ -5,6 +5,7 @@ export type FormType = 'screening' | 'enrollment' | 'assessment';
 
 export interface IWorkflowState {
   formJSON: null | any;
+  consentForm: null | any;
   formMeta: null | any;
   loading: boolean;
   loadingMeta: boolean;
@@ -14,6 +15,7 @@ export interface IFetchCustomizationFormRequest {
   type: typeof ACTION_TYPES.FETCH_CUSTOMIZATION_FORM_REQUEST;
   tenantId: string;
   formType: string;
+  category: string;
   countryId: string;
   successCb?: (payload: any) => void;
   failureCb?: (error: Error) => void;
@@ -26,6 +28,16 @@ export interface IFetchCustomizationFormSuccess {
 
 export interface IFetchCustomizationFormFailure {
   type: typeof ACTION_TYPES.FETCH_CUSTOMIZATION_FORM_FAILURE;
+  error: any;
+}
+
+export interface IFetchConsentFormSuccess {
+  type: typeof ACTION_TYPES.FETCH_CONSENT_FORM_SUCCESS;
+  payload: any;
+}
+
+export interface IFetchConsentFormFailure {
+  type: typeof ACTION_TYPES.FETCH_CONSENT_FORM_FAILURE;
   error: any;
 }
 
@@ -49,6 +61,7 @@ export interface ICustomizeFormRequest {
   type: typeof ACTION_TYPES.CUSTOMIZE_FORM_REQUEST;
   formType: FormType;
   formId: string;
+  category: string;
   tenantId: string;
   regionId: string;
   payload: any;
@@ -76,6 +89,8 @@ export type WorkflowActions =
   | IFetchCustomizationFormRequest
   | IFetchCustomizationFormSuccess
   | IFetchCustomizationFormFailure
+  | IFetchConsentFormSuccess
+  | IFetchConsentFormFailure
   | ICustomizeFormRequest
   | ICustomizeFormSuccess
   | ICustomizeFormFailure

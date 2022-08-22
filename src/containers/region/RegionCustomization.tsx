@@ -1,12 +1,16 @@
 import { useRef, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useParams } from 'react-router-dom';
 import IconLegal from '../../assets/images/icon-legal.svg';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import APPCONSTANTS from '../../constants/appConstants';
 import { PROTECTED_ROUTES } from '../../constants/route';
-import { getOpenedConsentFormName } from '../../utils/consentFormHelpers';
 import ConsentForm from '../ConsentForm/ConsentForm';
+import { customizeFormRequest, fetchCustomizationFormRequest } from '../../store/workflow/actions';
+import { FormType } from '../../store/workflow/types';
+import { consentFormSelector } from '../../store/workflow/selectors';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 
 interface IMatchParams {
   regionId?: string;
@@ -19,28 +23,30 @@ export const FormTypes = {
   Assessment: 'assessment'
 };
 
+export const findCurrentFormType = (index: number) => {
+  switch (index) {
+    case 0:
+      return FormTypes.Screening;
+    case 1:
+      return FormTypes.Enrollment;
+    case 2:
+      return FormTypes.Assessment;
+    default:
+      return '';
+  }
+};
+
 const RegionCustomization = (): React.ReactElement => {
+  const dispatch = useDispatch();
   const history = useHistory();
+  const { _id: formId } = useSelector(consentFormSelector) || {};
   const { regionId, tenantId } = useParams<IMatchParams>();
   const [openConsentForm, setOpenConsentForm] = useState(false);
   const [editorContent, setEditorContent] = useState('');
-  const formTypeLabel = useRef('');
-
-  const formTypeCalculation = (index: number) => {
-    switch (index) {
-      case 0:
-        return FormTypes.Screening;
-      case 1:
-        return FormTypes.Enrollment;
-      case 2:
-        return FormTypes.Assessment;
-      default:
-        return '';
-    }
-  };
+  const formTypeLabel = useRef({} as any);
 
   const handleRowEdit = ({ index }: { index: number }) => {
-    const formType = formTypeCalculation(index);
+    const formType = findCurrentFormType(index);
     history.push(
       PROTECTED_ROUTES.accordianViewRegionCustomizationForm
         .replace(':tenantId', tenantId)
@@ -49,18 +55,54 @@ const RegionCustomization = (): React.ReactElement => {
     );
   };
 
-  const handleConsentFormOpen = (data: { name: string; index: number }) => {
-    formTypeLabel.current = getOpenedConsentFormName(data.name);
+  const handleConsentFormOpen = (data: any) => {
+    formTypeLabel.current = data;
+    formTypeLabel.current.form = findCurrentFormType(data.index);
+    dispatch(
+      fetchCustomizationFormRequest({
+        tenantId,
+        countryId: regionId || '',
+        formType: formTypeLabel.current.form as FormType,
+        category: 'Consent_form',
+        successCb: ({ form_input: formInput }) => {
+          setEditorContent(formInput);
+        },
+        failureCb: (e) => {
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.FETCH_CONSENT_FORM_ERROR));
+        }
+      })
+    );
     setOpenConsentForm(true);
   };
+
+  const formName = formTypeLabel.current?.form
+    ? formTypeLabel.current.form.charAt(0).toUpperCase() + formTypeLabel.current.form.slice(1)
+    : '';
 
   const handleConsentFormClose = () => {
     setOpenConsentForm(false);
   };
 
-  const submitConsentForm = () => {
-    try {
-    } catch (error: any) {}
+  const submitConsentForm = (data: any) => {
+    dispatch(
+      customizeFormRequest({
+        formType: formTypeLabel.current.form as FormType,
+        formId,
+        tenantId,
+        regionId: regionId ? regionId : '',
+        category: 'Consent_form',
+        payload: data,
+        successCb: () => {
+          toastCenter.success(APPCONSTANTS.SUCCESS, `${formName} ${APPCONSTANTS.CONSENT_FORM_CUSTOMIZATION_SUCCESS}`);
+        },
+        failureCb: (e) => {
+          toastCenter.error(
+            ...getErrorToastArgs(e, APPCONSTANTS.ERROR, `${formName} ${APPCONSTANTS.CONSENT_FORM_CUSTOMIZATION_ERROR}`)
+          );
+        }
+      })
+    );
+    setOpenConsentForm(false);
   };
 
   return (
@@ -85,11 +127,11 @@ const RegionCustomization = (): React.ReactElement => {
             isCustom={true}
           />
         </DetailCard>
-        {openConsentForm && (
+        {openConsentForm && editorContent && (
           <ConsentForm
             editorContent={editorContent}
             setEditorContent={setEditorContent}
-            title={formTypeLabel.current + ' - Consent Form'}
+            title={formName + ' - Consent Form'}
             isAccount={false}
             handleClose={handleConsentFormClose}
             submitConsentForm={submitConsentForm}

@@ -14,14 +14,24 @@ function* fetchCustomizationForm({
   tenantId,
   countryId,
   formType,
+  category,
   successCb,
   failureCb
 }: IFetchCustomizationFormRequest): SagaIterator {
   try {
-    const { data } = yield call(workflowService.fetchCustomizationForm, { tenantId, countryId, formType } as any);
-    const newData = { ...data, form_input: JSON.parse(data.form_input) };
-    successCb?.(newData);
-    yield put(workflowActions.fetchCustomizationFormSuccess({ payload: newData }));
+    const { data } = yield call(workflowService.fetchCustomizationForm, {
+      tenantId,
+      countryId,
+      formType,
+      category
+    } as any);
+    successCb?.(data);
+    if (category === 'Input_form') {
+      const newData = { ...data, form_input: JSON.parse(data.form_input) };
+      yield put(workflowActions.fetchCustomizationFormSuccess({ payload: newData }));
+    } else if (category === 'Consent_form') {
+      yield put(workflowActions.fetchConsentFormSuccess({ payload: data }));
+    }
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
@@ -87,6 +97,7 @@ function* fetchFormMeta({ formType, successCb, failureCb }: IFetchFormMetaReques
 function* customizeForm({
   formType,
   formId,
+  category,
   payload,
   tenantId,
   regionId,
@@ -98,6 +109,7 @@ function* customizeForm({
     yield call(workflowService.updateRegionCustomization as any, {
       formType: newFormType,
       formId,
+      category,
       payload,
       tenantId,
       regionId

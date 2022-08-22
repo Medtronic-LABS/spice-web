@@ -11,13 +11,16 @@ import {
   IFetchCustomizationFormRequest,
   IFetchCustomizationFormSuccess,
   IFetchCustomizationFormFailure,
-  IClearFormJSON
+  IClearFormJSON,
+  IFetchConsentFormSuccess,
+  IFetchConsentFormFailure
 } from './types';
 
 export const fetchCustomizationFormRequest = ({
   tenantId,
   countryId,
   formType,
+  category,
   successCb,
   failureCb
 }: Omit<IFetchCustomizationFormRequest, 'type'>): IFetchCustomizationFormRequest => ({
@@ -25,6 +28,7 @@ export const fetchCustomizationFormRequest = ({
   tenantId,
   countryId,
   formType,
+  category,
   successCb,
   failureCb
 });
@@ -38,6 +42,18 @@ export const fetchCustomizationFormSuccess = ({
 
 export const fetchCustomizationFormFailure = (error: any): IFetchCustomizationFormFailure => ({
   type: WORKFLOW_TYPES.FETCH_CUSTOMIZATION_FORM_FAILURE,
+  error
+});
+
+export const fetchConsentFormSuccess = ({
+  payload
+}: Omit<IFetchConsentFormSuccess, 'type'>): IFetchConsentFormSuccess => ({
+  type: WORKFLOW_TYPES.FETCH_CONSENT_FORM_SUCCESS,
+  payload
+});
+
+export const fetchConsentFormFailure = (error: any): IFetchConsentFormFailure => ({
+  type: WORKFLOW_TYPES.FETCH_CONSENT_FORM_FAILURE,
   error
 });
 
@@ -77,6 +93,7 @@ export const clearFormJSON = (): IClearFormJSON => ({
 export const customizeFormRequest = ({
   formType,
   formId,
+  category,
   payload,
   tenantId,
   regionId,
@@ -89,6 +106,7 @@ export const customizeFormRequest = ({
   regionId,
   formType,
   formId,
+  category,
   successCb,
   failureCb
 });

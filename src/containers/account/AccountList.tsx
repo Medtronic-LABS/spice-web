@@ -196,7 +196,10 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
   };
   const submitConsentForm = () => {
     try {
-    } catch (error: any) {}
+      // TODO: To be added with account level consent form
+    } catch (error: any) {
+      // TODO: To be added with account level consent form
+    }
   };
 
   return (

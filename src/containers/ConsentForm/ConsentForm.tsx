@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import SelectInput from '../../components/formFields/SelectInput';
 import ModalViewer from '../../components/modal/ModalViewer';
+import TextEditor from '../../components/editor/WysiwygEditor';
 import styles from './ConsentForm.module.scss';
+
 export interface IProps {
   title: string;
   handleClose: () => void;
-  submitConsentForm: () => void;
+  submitConsentForm: (data: any) => void;
   editorContent: string;
   setEditorContent: any;
   isAccount?: boolean;
+  setSelectedFormType?: React.Dispatch<React.SetStateAction<number>>;
 }
 
 const ConsentForm = ({
@@ -17,12 +20,16 @@ const ConsentForm = ({
   submitConsentForm,
   isAccount = true,
   editorContent,
-  setEditorContent
+  setEditorContent,
+  setSelectedFormType
 }: IProps) => {
   const [isFormTypeSelected, setIsFormTypeSelected] = useState(false);
   const formTypeLabel = isFormTypeSelected ? 'Form Type' : 'Please select a form type';
 
-  const onChange = (e: { name: string; id: string }) => {
+  const onChange = ({ id }: { id: number }) => {
+    if (setSelectedFormType) {
+      setSelectedFormType(id);
+    }
     setIsFormTypeSelected(true);
   };
 
@@ -44,18 +51,27 @@ const ConsentForm = ({
                 labelKey={'name'}
                 valueKey={'id'}
                 options={[
-                  { name: 'Screening', id: '0' },
-                  { name: 'Enrollment', id: '1' }
+                  { name: 'Screening', id: 0 },
+                  { name: 'Enrollment', id: 1 }
                 ]}
               />
             </div>
           </div>
         )}
+        <TextEditor
+          editorConfig={{ height: 340, disabled: isAccount && !isFormTypeSelected }}
+          editorContent={editorContent}
+          setEditorContent={setEditorContent}
+        />
         <div className='d-flex justify-content-end m-0dot5'>
           <button onClick={handleClose} className='btn secondary-btn me-0dot5'>
             Cancel
           </button>
-          <button disabled={isAccount && !isFormTypeSelected} onClick={submitConsentForm} className='btn primary-btn'>
+          <button
+            disabled={isAccount && !isFormTypeSelected}
+            onClick={() => submitConsentForm(editorContent)}
+            className='btn primary-btn'
+          >
             Submit
           </button>
         </div>

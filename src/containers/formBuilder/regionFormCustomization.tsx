@@ -45,8 +45,9 @@ const RegionFormCustomization = () => {
         tenantId,
         countryId: regionId,
         formType: form as FormType,
-        successCb: ({ form_input: { formLayout: formJSON } }) => {
-          const formatedFormData = formatedData(formJSON);
+        category: 'Input_form',
+        successCb: ({ form_input: formInput }) => {
+          const formatedFormData = formatedData(JSON.parse(formInput).formLayout);
           setFormData(formatedFormData.data);
           setGroupOrder(formatedFormData.groupOrder);
         }
@@ -86,6 +87,7 @@ const RegionFormCustomization = () => {
       customizeFormRequest({
         formType: form as FormType,
         formId,
+        category: 'Input_form',
         tenantId,
         regionId,
         payload: newData,
