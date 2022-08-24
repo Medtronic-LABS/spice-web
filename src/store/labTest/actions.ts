@@ -24,14 +24,16 @@ import {
   IFetchUnitListRequest,
   IFetchUnitListSuccess,
   IFetchUnitListFailure,
-  IUnit,
-  IFetchLabResultUnitListSuccess,
-  IFetchLabResultUnitListFailure,
-  IFetchLabResultUnitListRequest,
-  ILabResultUnit,
+  IFetchLabResultRangeListSuccess,
+  IFetchLabResultRangeListFailure,
+  IFetchLabResultRangeListRequest,
+  ILabResultRange,
   ISaveLabtestResultUnitFailure,
   ISaveLabtestResultUnitSuccess,
-  ISaveLabtestResultUnitRequest
+  ISaveLabtestResultUnitRequest,
+  ILabTestResultRangeDeleteRequest,
+  ILabTestResultRangeDeleteSuccess,
+  ILabTestResultRangeDeleteFailure
 } from './types';
 
 export const createLabtestRequest = ({
@@ -153,7 +155,7 @@ export const fetchUnitListRequest = ({
   failureCb
 });
 
-export const fetchUnitListSuccess = (payload: ILabResultUnit[]): IFetchUnitListSuccess => ({
+export const fetchUnitListSuccess = (payload: ILabResultRange[]): IFetchUnitListSuccess => ({
   type: ACTION_TYPES.FETCH_UNIT_LIST_SUCCESS,
   payload
 });
@@ -165,24 +167,24 @@ export const fetchUnitListFail = (error: Error): IFetchUnitListFailure => ({
 
 /* labtest result unit list */
 
-export const fetchLabResultUnitListRequest = ({
+export const fetchLabResultRangeList = ({
   data,
   successCb,
   failureCb
-}: Omit<IFetchLabResultUnitListRequest, 'type'>): IFetchLabResultUnitListRequest => ({
-  type: ACTION_TYPES.FETCH_LABTEST_RESULT_UNIT_LIST_REQUEST,
+}: Omit<IFetchLabResultRangeListRequest, 'type'>): IFetchLabResultRangeListRequest => ({
+  type: ACTION_TYPES.FETCH_LABTEST_RESULT_RANGE_LIST_REQUEST,
   data,
   successCb,
   failureCb
 });
 
-export const fetchLabResultUnitListSuccess = (payload: IUnit[]): IFetchLabResultUnitListSuccess => ({
-  type: ACTION_TYPES.FETCH_LABTEST_RESULT_UNIT_LIST_SUCCESS,
+export const fetchLabResultRangeListSuccess = (payload: ILabResultRange[]): IFetchLabResultRangeListSuccess => ({
+  type: ACTION_TYPES.FETCH_LABTEST_RESULT_RANGE_LIST_SUCCESS,
   payload
 });
 
-export const fetchLabResultUnitListFail = (error: Error): IFetchLabResultUnitListFailure => ({
-  type: ACTION_TYPES.FETCH_LABTEST_RESULT_UNIT_LIST_FAILURE,
+export const fetchLabResultRangeListFail = (error: Error): IFetchLabResultRangeListFailure => ({
+  type: ACTION_TYPES.FETCH_LABTEST_RESULT_RANGE_LIST_FAILURE,
   error
 });
 
@@ -205,5 +207,25 @@ export const saveLabResultUnitListSuccess = (): ISaveLabtestResultUnitSuccess =>
 
 export const saveLabResultUnitListFail = (error: Error): ISaveLabtestResultUnitFailure => ({
   type: ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_FAILURE,
+  error
+});
+
+export const deleteLabTestRange = ({
+  data,
+  successCb,
+  failureCb
+}: Omit<ILabTestResultRangeDeleteRequest, 'type'>): ILabTestResultRangeDeleteRequest => ({
+  type: ACTION_TYPES.LABTEST_RESULT_RANGE_DELETE_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const deleteLabTestRangeSuccess = (): ILabTestResultRangeDeleteSuccess => ({
+  type: ACTION_TYPES.LABTEST_RESULT_RANGE_DELETE_SUCCESS
+});
+
+export const deleteLabTestRangeFaliure = (error: Error): ILabTestResultRangeDeleteFailure => ({
+  type: ACTION_TYPES.LABTEST_RESULT_RANGE_DELETE_FAILURE,
   error
 });

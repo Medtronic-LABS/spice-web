@@ -10,7 +10,7 @@ const getUnits = (state: AppState) => state.labtest.units;
 
 const getUnitsLoading = (state: AppState) => state.labtest.unitsLoading;
 
-const getLabResultUnits = (state: AppState) => state.labtest.lab_result_units;
+const getLabResultUnits = (state: AppState) => state.labtest.labResultRanges;
 
 export const labtestLoadingSelector = createSelector(getLoading, (loading) => loading);
 
@@ -22,4 +22,4 @@ export const unitsSelector = createSelector(getUnits, (units) => units);
 
 export const unitsLoadingSelector = createSelector(getUnitsLoading, (unitsLoading) => unitsLoading);
 
-export const labResultUnitSelector = createSelector(getLabResultUnits, (lab_result_units) => lab_result_units);
+export const labResultRangesSelector = createSelector(getLabResultUnits, (labResultRanges) => labResultRanges);

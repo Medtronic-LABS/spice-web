@@ -7,6 +7,8 @@ import close from '../../assets/images/close.svg';
 
 import styles from './ModalForm.module.scss';
 
+export type IModalSize = 'modal-md' | 'modal-lg' | 'modal-xl';
+
 interface IModalProps {
   title: string;
   cancelText?: string;
@@ -20,7 +22,7 @@ interface IModalProps {
   render?: (form?: FormApi<any>) => React.ReactElement;
   mutators?: object;
   initialValues?: object;
-  size?: 'modal-md' | 'modal-lg' | 'modal-xl';
+  size?: IModalSize;
   isDeactivateModal?: boolean;
 }
 

@@ -5,9 +5,11 @@ import * as labtestService from '../../services/labtestAPI';
 import {
   ICreateLabtestRequest,
   IDeleteLabtestRequest,
+  IFetchLabResultRangeListRequest,
   IFetchLabtestByIdRequest,
   IFetchLabtestsRequest,
   IFetchUnitListRequest,
+  ILabTestResultRangeDeleteRequest,
   ISaveLabtestResultUnitRequest,
   IUpdateLabtestRequest
 } from './types';
@@ -17,8 +19,9 @@ import {
   DELETE_LABTEST_REQUEST,
   FETCH_LABTEST_BY_ID_REQUEST,
   FETCH_LABTEST_REQUEST,
-  FETCH_LABTEST_RESULT_UNIT_LIST_REQUEST,
+  FETCH_LABTEST_RESULT_RANGE_LIST_REQUEST,
   FETCH_UNIT_LIST_REQUEST,
+  LABTEST_RESULT_RANGE_DELETE_REQUEST,
   SAVE_LABTEST_RESULT_UNIT_REQUEST,
   UPDATE_LABTEST_REQUEST
 } from './actionTypes';
@@ -103,21 +106,34 @@ function* fetchUnitList({ data, successCb, failureCb }: IFetchUnitListRequest): 
   }
 }
 
-function* fetchLabResultUnitList({ data, successCb, failureCb }: IFetchUnitListRequest): SagaIterator {
+function* fetchLabResultUnitList({ data, successCb, failureCb }: IFetchLabResultRangeListRequest): SagaIterator {
   try {
-    const lab_result_units: any = [];
-    yield put(labtestActions.fetchUnitListSuccess(lab_result_units));
-    successCb?.();
+    const { data: labResultRangeList } = yield call(labtestService.fetchLabTestRange, data);
+    yield put(labtestActions.fetchLabResultRangeListSuccess(labResultRangeList));
+    successCb?.(labResultRangeList);
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
-      yield put(labtestActions.fetchLabResultUnitListFail(e));
+      yield put(labtestActions.fetchLabResultRangeListFail(e));
     }
   }
 }
 
 function* saveLabTestResultUnit({ data, successCb, failureCb }: ISaveLabtestResultUnitRequest): SagaIterator {
   try {
+    yield put(labtestActions.saveLabResultUnitListSuccess());
+    successCb?.();
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(labtestActions.saveLabResultUnitListFail(e));
+    }
+  }
+}
+
+function* deleteLabTestRange({ data, successCb, failureCb }: ILabTestResultRangeDeleteRequest): SagaIterator {
+  try {
+    yield call(labtestService.deleteLabTestRange, data);
     yield put(labtestActions.saveLabResultUnitListSuccess());
     successCb?.();
   } catch (e) {
@@ -138,8 +154,9 @@ function* labtestSaga() {
   yield all([takeLatest(DELETE_LABTEST_REQUEST, deleteLabtest)]);
   yield all([takeLatest(FETCH_LABTEST_BY_ID_REQUEST, fetchLabTestById)]);
   yield all([takeLatest(FETCH_UNIT_LIST_REQUEST, fetchUnitList)]);
-  yield all([takeLatest(FETCH_LABTEST_RESULT_UNIT_LIST_REQUEST, fetchLabResultUnitList)]);
+  yield all([takeLatest(FETCH_LABTEST_RESULT_RANGE_LIST_REQUEST, fetchLabResultUnitList)]);
   yield all([takeLatest(SAVE_LABTEST_RESULT_UNIT_REQUEST, saveLabTestResultUnit)]);
+  yield all([takeLatest(LABTEST_RESULT_RANGE_DELETE_REQUEST, deleteLabTestRange)]);
 }
 
 export default labtestSaga;

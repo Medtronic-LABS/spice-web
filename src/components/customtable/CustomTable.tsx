@@ -6,7 +6,7 @@ import Loader from '../loader/Loader';
 import DeleteIcon from '../../assets/images/bin.svg';
 import ActivateIcon from '../../assets/images/icon-activate.svg';
 import APPCONSTANTS from '../../constants/appConstants';
-import ModalForm from '../modal/ModalForm';
+import ConfirmationModalPopup from './ConfirmationModalPopup';
 import Pagination from '../Pagination';
 import CustomTooltip from '../tooltip';
 export interface IAnyObject {
@@ -316,30 +316,28 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
           </tbody>
         </table>
         {(customConfirmationTitle || customPopupTitle) && (
-          <ModalForm
-            show={customIconClicked}
-            title={customPopupTitle}
+          <ConfirmationModalPopup
+            isOpen={customIconClicked}
+            popupTitle={customPopupTitle}
             cancelText='Cancel'
             submitText='Ok'
             handleCancel={this.handleCustomConfirmationClose}
-            handleFormSubmit={this.handleCustomConfirmed}
-            size='modal-md'
-          >
-            <>{customConfirmationTitle}</>
-          </ModalForm>
+            handleSubmit={this.handleCustomConfirmed}
+            popupSize='modal-md'
+            confirmationMessage={customConfirmationTitle}
+          />
         )}
         {(confirmationTitle || activateConfirmationTitle) && (
-          <ModalForm
-            show={openDialog}
-            title={(activateClicked ? activateTitle : deleteTitle) || ''}
+          <ConfirmationModalPopup
+            isOpen={openDialog}
+            popupTitle={(activateClicked ? activateTitle : deleteTitle) || ''}
             cancelText='Cancel'
             submitText='Ok'
             handleCancel={this.handleConfirmationClose}
-            handleFormSubmit={this.handleConfirmationSuccess}
-            size='modal-md'
-          >
-            <>{activateClicked ? activateConfirmationTitle : confirmationTitle}</>
-          </ModalForm>
+            handleSubmit={this.handleConfirmationSuccess}
+            popupSize='modal-md'
+            confirmationMessage={activateClicked ? activateConfirmationTitle : confirmationTitle}
+          />
         )}
         {page && rowsPerPage && count && count > APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE ? (
           <div className={styles.paginationWrapper}>

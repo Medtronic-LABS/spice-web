@@ -14,15 +14,17 @@ import CloseIcon from '../../assets/images/close-red.svg';
 import TickIcon from '../../assets/images/tick.svg';
 import RangesIcon from '../../assets/images/ranges.svg';
 
-import { ILabResult, ILabResultUnit, ILabTestFormValues } from '../../store/labTest/types';
-import { saveLabResultUnitListRequest } from '../../store/labTest/actions';
+import { ILabResult, ILabResultRange, ILabTestFormValues } from '../../store/labTest/types';
+import { fetchLabResultRangeList, saveLabResultUnitListRequest } from '../../store/labTest/actions';
 import CustomTooltip from '../../components/tooltip';
 
 import Modal from '../../components/modal/ModalForm';
-import LabTestResultUnitForm from './LabTestResultUnitForm';
+import LabTestResultUnitForm, { IMatchParams } from './LabTestResultUnitForm';
 import arrayMutators from 'final-form-arrays';
 import APPCONSTANTS from '../../constants/appConstants';
-import toastCenter from '../../utils/toastCenter';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
+import { useParams } from 'react-router-dom';
+import { labResultRangesSelector } from '../../store/labTest/selectors';
 
 export interface IUserFormValues {
   email: string;
@@ -65,7 +67,7 @@ export interface ICheckUnitsDuplicateValidation {
   fields: any;
   index: number;
   isFirstChild: boolean;
-  initialValue?: Partial<ILabResultUnit>;
+  initialRangeValue?: Partial<ILabResultRange>;
   isUpdate?: boolean;
   isSubmitted?: boolean;
   submitCb?: () => void;
@@ -90,16 +92,16 @@ const LabTestResultForm = ({
 }: ILabtestResultFormProps): React.ReactElement => {
   const formName = 'lab_results';
   const dispatch = useDispatch();
-  const initialValue = useMemo<Array<Partial<ILabResult>>>(
-    // memoizing the initial value to prevent infinite render cycles
-    () => [{}],
-    []
-  );
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const initialEditData = useMemo<Array<Partial<any>>>(() => [initialEditValue], []);
+  const { tenantId } = useParams<IMatchParams>();
 
   const timezoneList = useSelector(timezoneListSelector);
+  const labResultRangesList = useSelector(labResultRangesSelector);
+
+  // memoizing the initial value to prevent infinite render cycles
+  const initialValue = useMemo<Array<Partial<ILabResult>>>(() => [{}], []);
+
+  const initialEditData = useMemo<Array<Partial<any>>>(() => [initialEditValue], [initialEditValue]);
+
   useEffect(() => {
     if (!timezoneList.length) {
       dispatch(fetchTimezoneListRequest());
@@ -152,113 +154,118 @@ const LabTestResultForm = ({
     [form.mutators, previousFieldValue, setInternalFormState]
   );
 
-  /****    Result Unit Modal Section     ******/
+  /****    Result Range Modal Section     ******/
 
-  const [resultUnit, setResultUnit] = useState<any>({ open: false, selectedLabResult: {} });
-  const [addLabResultUnitForm, setAddLabResultUnitForm] = useState({
+  const [resultRange, setResultRange] = useState<{ open: boolean; selectedLabResult: any }>({
+    open: false,
+    selectedLabResult: {}
+  });
+  const [addLabResultRangeForm, setAddLabResultRangeForm] = useState({
     previousFieldValue: {} as any,
     internalFormState: [] as Array<{ isValueChanged: boolean; isValid: boolean }>
   });
 
-  // memoizing the initial value to prevent infinite render cycles
-  const initialUnitValue = useMemo<Array<Partial<ILabResultUnit>>>(() => [{}], []);
-
-  const openUnitRangeModal = useCallback(({ value }: any, index: number) => {
-    setResultUnit((prevState: any) => ({
-      ...prevState,
-      open: true,
-      selectedLabResult: value[index] || {}
-    }));
-  }, []);
+  const openUnitRangeModal = useCallback(
+    ({ value }: any, index: number) => {
+      dispatch(
+        fetchLabResultRangeList({
+          data: { tenant_id: tenantId, labtest_result_id: value[index]?._id },
+          failureCb: (e) => {
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.LABTEST_RANGE_DELETE_ERROR));
+          }
+        })
+      );
+      setResultRange({ open: true, selectedLabResult: value[index] || {} });
+    },
+    [dispatch, tenantId]
+  );
 
   const closeUnitRangeModal = useCallback(() => {
-    setResultUnit((prevState: any) => ({
-      ...prevState,
-      open: false,
-      selectedLabResult: {}
-    }));
+    setResultRange({ open: false, selectedLabResult: {} });
   }, []);
 
   /**
    * Sets the new field row value or Removes the specific field row values by index
    */
-  const setUnitsPreviousFieldValue = useCallback(
-    (value: ILabResultUnit | null, index: number, isRemove = false) => {
-      const newFieldValues = addLabResultUnitForm.previousFieldValue.lab_result_units
-        ? [...addLabResultUnitForm.previousFieldValue.lab_result_units]
+  const setRangesPreviousFieldValue = useCallback(
+    (value: ILabResultRange | null, index: number, isRemove = false) => {
+      const newFieldValues = addLabResultRangeForm.previousFieldValue.lab_result_units
+        ? [...addLabResultRangeForm.previousFieldValue.lab_result_units]
         : [];
       if (isRemove) {
         newFieldValues.splice(index, 1);
       } else if (!isRemove && value) {
         newFieldValues[index] = value;
       }
-      setAddLabResultUnitForm((previous) => ({
+      setAddLabResultRangeForm((previous) => ({
         ...previous,
         previousFieldValue: { ...previous.previousFieldValue, lab_result_units: newFieldValues }
       }));
     },
-    [addLabResultUnitForm]
+    [addLabResultRangeForm]
   );
 
   /**
    * Sets the new form state for value changes and validation or Removes the specific state by index
    */
-  const setUnitsInternalFormState = useCallback(
+  const setRangesInternalFormState = useCallback(
     (value: { isValueChanged: boolean; isValid: boolean } | null, index: number, isRemove = false) => {
-      const valueUpdates = [...addLabResultUnitForm.internalFormState];
+      const valueUpdates = [...addLabResultRangeForm.internalFormState];
       if (isRemove) {
         valueUpdates.splice(index, 1);
       } else if (!isRemove && value) {
         valueUpdates[index] = value;
       }
-      setAddLabResultUnitForm((previous: any) => ({
+      setAddLabResultRangeForm((previous: any) => ({
         ...previous,
         internalFormState: [...valueUpdates]
       }));
     },
-    [addLabResultUnitForm]
+    [addLabResultRangeForm]
   );
 
   /**
    * This function checks for duplicate data validation with existing form values and existing values in database
    */
-  const checkUnitsDuplicateValidation = useCallback(
+  const checkRangesDuplicateValidation = useCallback(
     ({
       fields,
       index,
       isFirstChild,
       isUpdate = false,
       isSubmitted = false,
+      initialRangeValue = {} as Partial<ILabResultRange>,
       submitCb,
       finalSubmit = false
     }: ICheckUnitsDuplicateValidation): boolean => {
       const currentRecord = fields.value[index];
       // contains all the field values except the value of current index to check for duplicates.
-      const oldRecords = fields.value.filter((_record: ILabResultUnit, fieldIndex: number) => fieldIndex !== index);
+      const oldRecords = fields.value.filter((_record: ILabResultRange, fieldIndex: number) => fieldIndex !== index);
 
       // checks if current row values exists in the previous row values in the form
       const isRecordExists = oldRecords.some((record: any) => {
         let result: boolean;
         try {
-          result = record.unit?._id === currentRecord.unit?._id;
+          result =
+            record?.unit === currentRecord?.unit &&
+            Number(record?.minimum_value) === Number(currentRecord?.minimum_value) &&
+            Number(record?.maximum_value) === Number(currentRecord?.maximum_value);
         } catch {
           result = false;
         }
         return result;
       });
+
       if (isRecordExists && !isFirstChild) {
         // shows popup if duplicate values entered in the form
-        toastCenter.error(
-          APPCONSTANTS.OOPS,
-          APPCONSTANTS.RESULT_UNIT_REENTERED_ERROR.replace('this unit', `"${currentRecord.unit?.unit}"`)
-        );
+        toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.RESULT_UNIT_REENTERED_ERROR);
       } else if (isFirstChild || !isRecordExists) {
         // no duplicates found in the database
         if (!isUpdate && !isSubmitted && !isRecordExists) {
-          fields.push({ ...initialUnitValue[0] });
+          fields.push({ ...initialRangeValue });
         }
-        setUnitsPreviousFieldValue(fields.value[index], index);
-        setUnitsInternalFormState({ isValueChanged: false, isValid: true }, index);
+        setRangesPreviousFieldValue(fields.value[index], index);
+        setRangesInternalFormState({ isValueChanged: false, isValid: true }, index);
         // if submitted and no duplicates found then the below callback
         submitCb?.();
         if (finalSubmit) {
@@ -267,41 +274,42 @@ const LabTestResultForm = ({
       }
       return false;
     },
-    [initialUnitValue, setUnitsInternalFormState, setUnitsPreviousFieldValue]
+    [setRangesInternalFormState, setRangesPreviousFieldValue]
   );
 
-  const handleSubmitResultUnit = useCallback(
-    (form: any) => {
-      const isValid = checkUnitsDuplicateValidation({
-        fields: { value: form.lab_result_units },
-        index: form?.lab_result_units?.length - 1,
-        isFirstChild: form?.lab_result_units?.length === 1,
+  const handleSubmitResultRanges = useCallback(
+    (formData: any) => {
+      const isValid = checkRangesDuplicateValidation({
+        fields: { value: formData.lab_result_units },
+        index: formData?.lab_result_units?.length - 1,
+        isFirstChild: formData?.lab_result_units?.length === 1,
         isUpdate: false,
         isSubmitted: true,
         finalSubmit: true
       });
-      if (!isValid) return;
-      let data: ILabResultUnit[] = Object.assign([], form.lab_result_units || []);
-      data = data.map((item: any) => ({ ...item, unit: item.unit?._id }));
-      dispatch(saveLabResultUnitListRequest({ data }));
+      if (isValid) {
+        const data = (formData.lab_result_units || []).map((item: any) => ({ ...item, unit: item.unit?._id }));
+        dispatch(saveLabResultUnitListRequest({ data }));
+      }
     },
-    [checkUnitsDuplicateValidation, dispatch]
+    [checkRangesDuplicateValidation, dispatch]
   );
 
   /**
    * Renderer for result unit Add Edit Form
    * @param values
    */
-  const unitFormRederer = (form?: FormApi<any>) => {
+  const rangesFormRederer = (formData?: FormApi<any>) => {
     return (
       <LabTestResultUnitForm
-        form={form as FormApi<any>}
+        isEdit={!!labResultRangesList.length}
+        form={formData as FormApi<any>}
         disableOptions={false}
-        previousFieldValue={addLabResultUnitForm.previousFieldValue}
-        setPreviousFieldValue={setUnitsPreviousFieldValue}
-        setInternalFormState={setUnitsInternalFormState}
-        checkDuplicateValidation={checkUnitsDuplicateValidation}
-        initialValue={initialUnitValue}
+        previousFieldValue={addLabResultRangeForm.previousFieldValue}
+        setPreviousFieldValue={setRangesPreviousFieldValue}
+        setInternalFormState={setRangesInternalFormState}
+        checkDuplicateValidation={checkRangesDuplicateValidation}
+        initialEditValue={labResultRangesList}
       />
     );
   };
@@ -484,16 +492,16 @@ const LabTestResultForm = ({
           })
         }
       </FieldArray>
-      {resultUnit.open && (
+      {resultRange.open && (
         <Modal
-          show={resultUnit.open}
-          title={`${resultUnit?.selectedLabResult?.name || ''}`}
+          show={resultRange.open}
+          title={`${resultRange?.selectedLabResult?.name || ''}`}
           cancelText='Cancel'
           submitText='Submit'
           size='modal-xl'
           handleCancel={closeUnitRangeModal}
-          handleFormSubmit={handleSubmitResultUnit}
-          render={unitFormRederer}
+          handleFormSubmit={handleSubmitResultRanges}
+          render={rangesFormRederer}
           mutators={{ ...arrayMutators }}
         />
       )}

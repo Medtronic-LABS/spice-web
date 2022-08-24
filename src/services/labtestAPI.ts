@@ -36,6 +36,20 @@ export const deleteLabtest = (data: { tenant_id: string; _id: string }) =>
     data
   });
 
+export const fetchLabTestRange = (data: { tenant_id: string; labtest_result_id: string }) =>
+  axios({
+    method: 'POST',
+    url: '/labtest-result-range/list',
+    data
+  });
+
+export const deleteLabTestRange = (data: { tenant_id: string; _id: string }) =>
+  axios({
+    method: 'POST',
+    url: '/labtest-result-range/remove',
+    data
+  });
+
 export const validateLabTest = (data: { name: string; tenant_id: string; country: string }) =>
   axios({
     method: 'POST',

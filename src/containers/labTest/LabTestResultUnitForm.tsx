@@ -1,38 +1,45 @@
 import { FormApi } from 'final-form';
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Field } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
 import { useDispatch, useSelector } from 'react-redux';
 
 import TextInput from '../../components/formFields/TextInput';
-import { composeValidators, convertToCaptilize, required, normalizePhone } from '../../utils/validation';
+import { composeValidators, required, normalizePhone } from '../../utils/validation';
 import BinIcon from '../../assets/images/bin.svg';
 import PlusIcon from '../../assets/images/plus_blue.svg';
 import CloseIcon from '../../assets/images/close-red.svg';
 import TickIcon from '../../assets/images/tick.svg';
 
-import { ILabResultUnit, ILabResultUnitFormValues } from '../../store/labTest/types';
+import { ILabResultRange, ILabResultUnitFormValues } from '../../store/labTest/types';
 import CustomTooltip from '../../components/tooltip';
 import SelectInput from '../../components/formFields/SelectInput';
 import { unitsLoadingSelector, unitsSelector } from '../../store/labTest/selectors';
-import { fetchUnitListRequest } from '../../store/labTest/actions';
+import { deleteLabTestRange, fetchUnitListRequest } from '../../store/labTest/actions';
 import { ICheckUnitsDuplicateValidation } from './LabTestResultForm';
+import ConfirmationModalPopup from '../../components/customtable/ConfirmationModalPopup';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
+import APPCONSTANTS from '../../constants/appConstants';
+import { useParams } from 'react-router-dom';
 
 interface ILabtestResultUnitFormProps {
   form: FormApi<any>;
-  initialValue: Partial<ILabResultUnit>[];
+  initialEditValue: Array<Partial<ILabResultRange>>;
   disableOptions?: boolean;
   isEdit?: boolean;
   checkDuplicateValidation?: (data: ICheckUnitsDuplicateValidation) => boolean;
 
   previousFieldValue?: ILabResultUnitFormValues;
-  setPreviousFieldValue: (value: ILabResultUnit | null, index: number, isRemove?: boolean) => void;
+  setPreviousFieldValue: (value: ILabResultRange | null, index: number, isRemove?: boolean) => void;
   internalFormState?: Array<{ isValueChanged: boolean; isValid: boolean }>;
   setInternalFormState: (
     value: { isValueChanged: boolean; isValid: boolean } | null,
     index: number,
     isRemove?: boolean
   ) => void;
+}
+export interface IMatchParams {
+  tenantId: string;
 }
 
 /**
@@ -42,7 +49,7 @@ interface ILabtestResultUnitFormProps {
  */
 const LabTestResultUnitForm = ({
   form,
-  initialValue,
+  initialEditValue,
   disableOptions = false,
   isEdit,
   previousFieldValue,
@@ -53,12 +60,29 @@ const LabTestResultUnitForm = ({
 }: ILabtestResultUnitFormProps): React.ReactElement => {
   const formName = 'lab_result_units';
   const dispatch = useDispatch();
-
-  // // eslint-disable-next-line react-hooks/exhaustive-deps
-  const initialEditData = useMemo<Array<Partial<any>>>(() => [{}], []);
+  const { tenantId } = useParams<IMatchParams>();
 
   const units = useSelector(unitsSelector);
   const unitsLoading = useSelector(unitsLoadingSelector);
+  const [deleteRowData, setDeleteRowData] = useState({
+    isPopupOpen: false,
+    deleteData: {} as { fields: any; index: number }
+  });
+
+  // // eslint-disable-next-line react-hooks/exhaustive-deps
+  const initialEditData = useMemo<Array<Partial<ILabResultRange>>>(() => [...initialEditValue], [initialEditValue]);
+  const initialValue = useMemo<Array<Partial<ILabResultRange>>>(
+    () => [
+      {
+        display_order: 0,
+        display_name: '',
+        unit: '',
+        minimum_value: null,
+        maximum_value: null
+      }
+    ],
+    []
+  );
 
   // Note: Get result units by ID and use as initialEditdata
   useEffect(() => {
@@ -76,9 +100,9 @@ const LabTestResultUnitForm = ({
   const detectFieldChange = useCallback(
     (value: any, index: number) => {
       if (previousFieldValue?.lab_result_units?.length && previousFieldValue?.lab_result_units[index] !== undefined) {
-        const result_unit = previousFieldValue.lab_result_units[index];
+        const resultUnit = previousFieldValue.lab_result_units[index];
         const isValueChanged: boolean =
-          !Object.values(result_unit.display_name).includes(value) || !Object.values(result_unit.unit).includes(value);
+          !Object.values(resultUnit.display_name).includes(value) || !Object.values(resultUnit.unit).includes(value);
         setInternalFormState?.({ isValueChanged, isValid: !isValueChanged }, index);
       } else {
         setInternalFormState?.({ isValueChanged: false, isValid: false }, index);
@@ -107,14 +131,40 @@ const LabTestResultUnitForm = ({
   /**
    * Removes the current row by index
    */
-  const onRemoveFormRow = useCallback(
-    (fields: any, index: number) => {
-      setPreviousFieldValue?.(null, index, true);
-      setInternalFormState?.(null, index, true);
-      fields.remove(index);
-    },
-    [setPreviousFieldValue, setInternalFormState]
-  );
+  const onRemoveFormRow = useCallback(() => {
+    if (deleteRowData.deleteData) {
+      const { fields, index } = deleteRowData.deleteData;
+      const { _id } = fields.value[index];
+      if (_id) {
+        dispatch(
+          deleteLabTestRange({
+            data: { tenant_id: tenantId, _id },
+            successCb: () => {
+              setPreviousFieldValue?.(null, index, true);
+              setInternalFormState?.(null, index, true);
+              fields.remove(index);
+            },
+            failureCb: (e) => {
+              toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.LABTEST_RANGE_DELETE_ERROR));
+            }
+          })
+        );
+      } else {
+        setPreviousFieldValue?.(null, index, true);
+        setInternalFormState?.(null, index, true);
+        fields.remove(index);
+      }
+    }
+    deletePopupCancel();
+  }, [deleteRowData.deleteData, dispatch, setInternalFormState, setPreviousFieldValue, tenantId]);
+
+  const deleteButtonClick = useCallback((data: any) => {
+    setDeleteRowData({ isPopupOpen: true, deleteData: data });
+  }, []);
+
+  const deletePopupCancel = () => {
+    setDeleteRowData({ isPopupOpen: false, deleteData: {} as { fields: any; index: number } });
+  };
 
   return (
     <>
@@ -209,8 +259,6 @@ const LabTestResultUnitForm = ({
                       name={`${name}.display_name`}
                       type='text'
                       validate={composeValidators(required)}
-                      format={convertToCaptilize}
-                      parse={convertToCaptilize}
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
@@ -259,16 +307,16 @@ const LabTestResultUnitForm = ({
                           {/* plus icon to add a new field row and checks for duplicate validation */}
                           {isLastChild && (
                             <>
-                              {
+                              {!isFirstChild && (
                                 <div
                                   className='danger-text lh-1dot25 pointer'
-                                  onClick={() => onRemoveFormRow(fields, index)}
+                                  onClick={() => deleteButtonClick({ fields, index })}
                                 >
                                   <CustomTooltip title='Delete'>
                                     <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
                                   </CustomTooltip>
                                 </div>
-                              }
+                              )}
                               <div
                                 className={addNewRowEnabledClass}
                                 onClick={() => {
@@ -277,7 +325,7 @@ const LabTestResultUnitForm = ({
                                       fields,
                                       index,
                                       isFirstChild,
-                                      initialValue: initialValue[0],
+                                      initialRangeValue: initialValue[0],
                                       isUpdate: false
                                     });
                                   }
@@ -313,7 +361,7 @@ const LabTestResultUnitForm = ({
                                       fields,
                                       index,
                                       isFirstChild,
-                                      initialValue: initialValue[0],
+                                      initialRangeValue: initialValue[0],
                                       isUpdate: true
                                     });
                                   }
@@ -333,7 +381,7 @@ const LabTestResultUnitForm = ({
                             // Delete icon: removes the current field row
                             <div
                               className='danger-text lh-1dot25 pointer '
-                              onClick={() => onRemoveFormRow(fields, index)}
+                              onClick={() => deleteButtonClick({ fields, index })}
                             >
                               <CustomTooltip title='Delete'>
                                 <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
@@ -350,6 +398,16 @@ const LabTestResultUnitForm = ({
           })
         }
       </FieldArray>
+      <ConfirmationModalPopup
+        isOpen={deleteRowData.isPopupOpen}
+        popupTitle={APPCONSTANTS.LABT_RESULT_RANGE_DELETE_TITLE}
+        cancelText='Cancel'
+        submitText='Ok'
+        handleCancel={deletePopupCancel}
+        handleSubmit={onRemoveFormRow}
+        popupSize='modal-md'
+        confirmationMessage={APPCONSTANTS.LABT_RESULT_RANGE_DELETE_CONFIRMATION}
+      />
     </>
   );
 };

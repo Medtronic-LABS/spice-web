@@ -18,19 +18,17 @@ export interface ILabTestFormValues {
   display_order: number;
 }
 
-export interface ILabResultUnit {
+export interface ILabResultRange {
   _id?: string;
   display_order?: number;
   display_name: string;
   unit: string;
-  minimum_value?: number;
-  maximum_value?: number;
-  labtest_id?: string;
-  labtest_result_id?: string;
+  minimum_value?: number | null;
+  maximum_value?: number | null;
 }
 
 export interface ILabResultUnitFormValues {
-  lab_result_units: ILabResultUnit[];
+  lab_result_units: ILabResultRange[];
 }
 
 export interface IUnit {
@@ -44,7 +42,7 @@ export interface ILabtestState {
   error: string | null | Error;
   units: IUnit[];
   unitsLoading: boolean;
-  lab_result_units: ILabResultUnit[];
+  labResultRanges: ILabResultRange[];
 }
 
 export interface ILabResult {
@@ -196,33 +194,32 @@ export interface IFetchUnitListFailure {
 
 /* List of labtest result units */
 
-export interface IFetchLabResultUnitListRequestPayload {
+export interface IFetchLabResultRangeListRequestPayload {
   tenant_id: string;
-  labtest_id?: string;
   labtest_result_id: string;
 }
 
-export interface IFetchLabResultUnitListRequest {
-  type: typeof ACTION_TYPES.FETCH_LABTEST_RESULT_UNIT_LIST_REQUEST;
-  data: IFetchLabResultUnitListRequestPayload;
-  successCb?: () => void;
+export interface IFetchLabResultRangeListRequest {
+  type: typeof ACTION_TYPES.FETCH_LABTEST_RESULT_RANGE_LIST_REQUEST;
+  data: IFetchLabResultRangeListRequestPayload;
+  successCb?: (data: ILabResultRange[]) => void;
   failureCb?: (error: Error) => void;
 }
 
-export interface IFetchLabResultUnitListSuccess {
-  type: typeof ACTION_TYPES.FETCH_LABTEST_RESULT_UNIT_LIST_SUCCESS;
-  payload: any;
+export interface IFetchLabResultRangeListSuccess {
+  type: typeof ACTION_TYPES.FETCH_LABTEST_RESULT_RANGE_LIST_SUCCESS;
+  payload: ILabResultRange[];
 }
 
-export interface IFetchLabResultUnitListFailure {
-  type: typeof ACTION_TYPES.FETCH_LABTEST_RESULT_UNIT_LIST_FAILURE;
+export interface IFetchLabResultRangeListFailure {
+  type: typeof ACTION_TYPES.FETCH_LABTEST_RESULT_RANGE_LIST_FAILURE;
   error: Error;
 }
 
 /* Save labtest result unit */
 export interface ISaveLabtestResultUnitRequest {
   type: typeof ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_REQUEST;
-  data: ILabResultUnit[];
+  data: ILabResultRange[];
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
@@ -231,6 +228,21 @@ export interface ISaveLabtestResultUnitSuccess {
 }
 export interface ISaveLabtestResultUnitFailure {
   type: typeof ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_FAILURE;
+  error: Error;
+}
+
+export interface ILabTestResultRangeDeleteRequest {
+  type: typeof ACTION_TYPES.LABTEST_RESULT_RANGE_DELETE_REQUEST;
+  data: IDeleteLabtestRequestPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface ILabTestResultRangeDeleteSuccess {
+  type: typeof ACTION_TYPES.LABTEST_RESULT_RANGE_DELETE_SUCCESS;
+}
+export interface ILabTestResultRangeDeleteFailure {
+  type: typeof ACTION_TYPES.LABTEST_RESULT_RANGE_DELETE_FAILURE;
   error: Error;
 }
 
@@ -253,9 +265,12 @@ export type LabtestActions =
   | IFetchUnitListRequest
   | IFetchUnitListSuccess
   | IFetchUnitListFailure
-  | IFetchLabResultUnitListRequest
-  | IFetchLabResultUnitListSuccess
-  | IFetchLabResultUnitListFailure
+  | IFetchLabResultRangeListRequest
+  | IFetchLabResultRangeListSuccess
+  | IFetchLabResultRangeListFailure
   | ISaveLabtestResultUnitRequest
   | ISaveLabtestResultUnitSuccess
-  | ISaveLabtestResultUnitFailure;
+  | ISaveLabtestResultUnitFailure
+  | ILabTestResultRangeDeleteRequest
+  | ILabTestResultRangeDeleteSuccess
+  | ILabTestResultRangeDeleteFailure;
