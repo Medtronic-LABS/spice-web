@@ -22,7 +22,7 @@ export interface ILabResultRange {
   _id?: string;
   display_order?: number;
   display_name: string;
-  unit: string;
+  unit_id: IUnit;
   minimum_value?: number | null;
   maximum_value?: number | null;
 }
@@ -169,17 +169,8 @@ export interface IDeleteLabtestFailure {
   type: typeof ACTION_TYPES.DELETE_LABTEST_FAILURE;
   error: Error;
 }
-
-/* Drop down Units List */
-export interface IFetchUnitListRequestPayload {
-  tenant_id: string;
-}
-
 export interface IFetchUnitListRequest {
   type: typeof ACTION_TYPES.FETCH_UNIT_LIST_REQUEST;
-  data: IFetchUnitListRequestPayload;
-  successCb?: () => void;
-  failureCb?: (error: Error) => void;
 }
 
 export interface IFetchUnitListSuccess {
@@ -217,9 +208,14 @@ export interface IFetchLabResultRangeListFailure {
 }
 
 /* Save labtest result unit */
+export interface ISaveLabtestResultUnitRequestPayload {
+  tenant_id: string;
+  labtest_result_id: string;
+  labtestResultRanges: ILabResultRange[];
+}
 export interface ISaveLabtestResultUnitRequest {
   type: typeof ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_REQUEST;
-  data: ILabResultRange[];
+  data: ISaveLabtestResultUnitRequestPayload;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }

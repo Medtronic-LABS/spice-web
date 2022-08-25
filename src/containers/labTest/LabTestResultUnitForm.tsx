@@ -11,7 +11,7 @@ import PlusIcon from '../../assets/images/plus_blue.svg';
 import CloseIcon from '../../assets/images/close-red.svg';
 import TickIcon from '../../assets/images/tick.svg';
 
-import { ILabResultRange, ILabResultUnitFormValues } from '../../store/labTest/types';
+import { ILabResultRange, ILabResultUnitFormValues, IUnit } from '../../store/labTest/types';
 import CustomTooltip from '../../components/tooltip';
 import SelectInput from '../../components/formFields/SelectInput';
 import { unitsLoadingSelector, unitsSelector } from '../../store/labTest/selectors';
@@ -74,9 +74,8 @@ const LabTestResultUnitForm = ({
   const initialValue = useMemo<Array<Partial<ILabResultRange>>>(
     () => [
       {
-        display_order: 0,
         display_name: '',
-        unit: '',
+        unit_id: { unit: '', _id: '' },
         minimum_value: null,
         maximum_value: null
       }
@@ -88,7 +87,7 @@ const LabTestResultUnitForm = ({
   useEffect(() => {
     if (!units.length) {
       setTimeout(() => {
-        dispatch(fetchUnitListRequest({ data: { tenant_id: '' } }));
+        dispatch(fetchUnitListRequest());
       }, 3000);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -102,7 +101,8 @@ const LabTestResultUnitForm = ({
       if (previousFieldValue?.lab_result_units?.length && previousFieldValue?.lab_result_units[index] !== undefined) {
         const resultUnit = previousFieldValue.lab_result_units[index];
         const isValueChanged: boolean =
-          !Object.values(resultUnit.display_name).includes(value) || !Object.values(resultUnit.unit).includes(value);
+          !Object.values(resultUnit.display_name).includes(value) ||
+          !Object.values(resultUnit.unit_id?.unit).includes(value);
         setInternalFormState?.({ isValueChanged, isValid: !isValueChanged }, index);
       } else {
         setInternalFormState?.({ isValueChanged: false, isValid: false }, index);
@@ -184,9 +184,13 @@ const LabTestResultUnitForm = ({
                   <Field name={`${name}._id`} render={() => null} />{' '}
                   <div className='col-2'>
                     <Field
-                      name={`${name}.unit`}
+                      name={`${name}.unit_id`}
                       type='text'
                       validate={composeValidators(required)}
+                      parse={(nextValue: IUnit) => {
+                        detectFieldChange(nextValue, index);
+                        return nextValue as any;
+                      }}
                       render={(props) => (
                         <SelectInput
                           {...(props as any)}
@@ -198,9 +202,6 @@ const LabTestResultUnitForm = ({
                           loadingOptions={unitsLoading}
                           error={(props.meta.touched && props.meta.error) || undefined}
                           errorLabel='unit'
-                          onChange={(value) => {
-                            detectFieldChange(value, index);
-                          }}
                           isModel={true}
                         />
                       )}
@@ -280,12 +281,13 @@ const LabTestResultUnitForm = ({
                     <Field
                       name={`${name}.display_order`}
                       type='text'
-                      parse={normalizePhone}
+                      defaultValue={(index + 1).toString()}
+                      validate={composeValidators(required)}
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
                           isShowLabel={isFirstChild}
-                          required={false}
+                          required={true}
                           label='Order'
                           errorLabel='order'
                           error={(meta.touched && meta.error) || undefined}

@@ -8,9 +8,9 @@ import {
   IFetchLabResultRangeListRequest,
   IFetchLabtestByIdRequest,
   IFetchLabtestsRequest,
-  IFetchUnitListRequest,
   ILabTestResultRangeDeleteRequest,
   ISaveLabtestResultUnitRequest,
+  IUnit,
   IUpdateLabtestRequest
 } from './types';
 import * as labtestActions from './actions';
@@ -93,14 +93,18 @@ function* deleteLabtest({ data, successCb, failureCb }: IDeleteLabtestRequest): 
   }
 }
 
-function* fetchUnitList({ data, successCb, failureCb }: IFetchUnitListRequest): SagaIterator {
+function* fetchUnitList(): SagaIterator {
   try {
-    const units: any = [];
+    const {
+      data: { data }
+    } = yield call(labtestService.fetchUnitList);
+    const units: IUnit[] = data.map(({ unit, _id }: IUnit) => ({
+      unit,
+      _id
+    }));
     yield put(labtestActions.fetchUnitListSuccess(units));
-    successCb?.();
   } catch (e) {
     if (e instanceof Error) {
-      failureCb?.(e);
       yield put(labtestActions.fetchUnitListFail(e));
     }
   }
@@ -121,6 +125,7 @@ function* fetchLabResultUnitList({ data, successCb, failureCb }: IFetchLabResult
 
 function* saveLabTestResultUnit({ data, successCb, failureCb }: ISaveLabtestResultUnitRequest): SagaIterator {
   try {
+    yield call(labtestService.saveLabTestResultUnit, data);
     yield put(labtestActions.saveLabResultUnitListSuccess());
     successCb?.();
   } catch (e) {

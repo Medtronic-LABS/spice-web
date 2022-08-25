@@ -1,5 +1,11 @@
 import axios from 'axios';
-import { IFetchLabtest, ILabTest, ILabTestCreateReqPayload } from '../store/labTest/types';
+import {
+  IFetchLabtest,
+  ILabTest,
+  ILabTestCreateReqPayload,
+  ISaveLabtestResultUnitRequestPayload
+} from '../store/labTest/types';
+import { constructUrl } from '../utils/constructURL';
 
 export const fetchLabTest = (data: IFetchLabtest) =>
   axios({
@@ -54,5 +60,21 @@ export const validateLabTest = (data: { name: string; tenant_id: string; country
   axios({
     method: 'POST',
     url: 'labtest/validation',
+    data
+  });
+
+export const fetchUnitList = () =>
+  axios({
+    method: 'GET',
+    url: constructUrl({
+      resource: '/forms/unit',
+      query: { limit: 'null', filters: 'is_tenant_not_required=true' }
+    })
+  });
+
+export const saveLabTestResultUnit = (data: ISaveLabtestResultUnitRequestPayload) =>
+  axios({
+    method: 'POST',
+    url: 'labtest-result-range/create',
     data
   });

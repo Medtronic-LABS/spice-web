@@ -33,7 +33,8 @@ import {
   ISaveLabtestResultUnitRequest,
   ILabTestResultRangeDeleteRequest,
   ILabTestResultRangeDeleteSuccess,
-  ILabTestResultRangeDeleteFailure
+  ILabTestResultRangeDeleteFailure,
+  IUnit
 } from './types';
 
 export const createLabtestRequest = ({
@@ -144,18 +145,11 @@ export const deleteLabtestFail = (error: Error): IDeleteLabtestFailure => ({
   error
 });
 
-export const fetchUnitListRequest = ({
-  data,
-  successCb,
-  failureCb
-}: Omit<IFetchUnitListRequest, 'type'>): IFetchUnitListRequest => ({
-  type: ACTION_TYPES.FETCH_UNIT_LIST_REQUEST,
-  data,
-  successCb,
-  failureCb
+export const fetchUnitListRequest = (): IFetchUnitListRequest => ({
+  type: ACTION_TYPES.FETCH_UNIT_LIST_REQUEST
 });
 
-export const fetchUnitListSuccess = (payload: ILabResultRange[]): IFetchUnitListSuccess => ({
+export const fetchUnitListSuccess = (payload: IUnit[]): IFetchUnitListSuccess => ({
   type: ACTION_TYPES.FETCH_UNIT_LIST_SUCCESS,
   payload
 });

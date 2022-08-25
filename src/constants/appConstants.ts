@@ -290,6 +290,8 @@ const APPCONSTANTS = {
   LABTEST_DELETE_CONFIRMATION: 'Are you sure want to delete the lab test?',
   LABT_RESULT_RANGE_DELETE_TITLE: 'Delete Lab test result range',
   LABT_RESULT_RANGE_DELETE_CONFIRMATION: 'Are you sure want to delete the lab test result range?',
+  LABTEST_RESULT_RANGES_CREATE_SUCCESS: 'Labtest result ranges created successfully.',
+  LABTEST_RESULT_RANGES_CREATE_FAIL: 'Unable to create lab result ranges. Please try after sometime.',
   GROUP_FETCH_ERROR: 'Unable to load groups. Please try after sometime.',
   GROUP_DELETE_SUCCESS: 'Group deleted successfully.',
   GROUP_DELETE_FAIL: 'Unable to delete the group. Please try after sometime.',
