@@ -89,7 +89,7 @@ const RegionFormCustomization = () => {
         formId,
         category: 'Input_form',
         tenantId,
-        regionId,
+        countryId: regionId ? regionId : '',
         payload: newData,
         successCb: () => {
           toastCenter.success(

@@ -17,6 +17,7 @@ export interface IFetchCustomizationFormRequest {
   formType: string;
   category: string;
   countryId: string;
+  accountId?: string;
   successCb?: (payload: any) => void;
   failureCb?: (error: Error) => void;
 }
@@ -63,8 +64,9 @@ export interface ICustomizeFormRequest {
   formId: string;
   category: string;
   tenantId: string;
-  regionId: string;
+  countryId: string;
   payload: any;
+  accountId?: string;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
@@ -85,6 +87,10 @@ export interface IClearFormJSON {
   type: typeof ACTION_TYPES.CLEAR_FORM_JSON;
 }
 
+export interface IClearConsentForm {
+  type: typeof ACTION_TYPES.CLEAR_CONSENT_FORM;
+}
+
 export type WorkflowActions =
   | IFetchCustomizationFormRequest
   | IFetchCustomizationFormSuccess
@@ -98,4 +104,5 @@ export type WorkflowActions =
   | IFetchFormMetaSuccess
   | IFetchFormMetaFailure
   | IClearFormMeta
-  | IClearFormJSON;
+  | IClearFormJSON
+  | IClearConsentForm;

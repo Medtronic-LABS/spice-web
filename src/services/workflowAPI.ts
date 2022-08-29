@@ -1,15 +1,22 @@
 import axios from 'axios';
 import { FormLogType, ICustomizeFormRequest, IFetchCustomizationFormRequest } from '../store/workflow/types';
 
-export const fetchCustomizationForm = ({ tenantId, formType, category, countryId }: IFetchCustomizationFormRequest) =>
+export const fetchCustomizationForm = ({
+  tenantId,
+  formType,
+  category,
+  countryId,
+  accountId
+}: IFetchCustomizationFormRequest) =>
   axios({
     method: 'POST',
-    url: '/region-customization/details',
+    url: `/${accountId ? 'account' : 'region'}-customization/details`,
     data: {
       tenant_id: tenantId,
       type: formType,
       category,
-      country: countryId
+      country: countryId,
+      account: accountId
     }
   });
 
@@ -20,21 +27,23 @@ export const fetchFormMeta = (formType: FormLogType) =>
     data: { form: formType }
   });
 
-export const updateRegionCustomization = ({
+export const updateCustomizationForm = ({
   formType,
   formId,
   category,
   tenantId,
   payload,
-  regionId
+  countryId,
+  accountId
 }: ICustomizeFormRequest) =>
   axios({
     method: 'POST',
-    url: '/region-customization/update',
+    url: `/${accountId ? 'account' : 'region'}-customization/${formId ? 'update' : 'create'}`,
     data: {
       type: formType,
-      country: regionId,
+      country: countryId,
       tenant_id: tenantId,
+      account: accountId,
       category,
       form_input: payload,
       _id: formId

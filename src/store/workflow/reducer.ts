@@ -56,6 +56,11 @@ const workflowReducer = (state = initialState, action: WorkflowActions): IWorkfl
         ...state,
         formJSON: null
       };
+    case WORKFLOW_TYPES.CLEAR_CONSENT_FORM:
+      return {
+        ...state,
+        consentForm: null
+      };
     default:
       return {
         ...state

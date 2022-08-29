@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useParams } from 'react-router-dom';
 import IconLegal from '../../assets/images/icon-legal.svg';
@@ -7,7 +7,7 @@ import DetailCard from '../../components/detailCard/DetailCard';
 import APPCONSTANTS from '../../constants/appConstants';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import ConsentForm from '../ConsentForm/ConsentForm';
-import { customizeFormRequest, fetchCustomizationFormRequest } from '../../store/workflow/actions';
+import { clearConsentForm, customizeFormRequest, fetchCustomizationFormRequest } from '../../store/workflow/actions';
 import { FormType } from '../../store/workflow/types';
 import { consentFormSelector } from '../../store/workflow/selectors';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
@@ -44,6 +44,16 @@ const RegionCustomization = (): React.ReactElement => {
   const [openConsentForm, setOpenConsentForm] = useState(false);
   const [editorContent, setEditorContent] = useState('');
   const formTypeLabel = useRef({} as any);
+
+  /**
+   * To remove Consent form cache in store
+   */
+  useEffect(() => {
+    return () => {
+      dispatch(clearConsentForm());
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleRowEdit = ({ index }: { index: number }) => {
     const formType = findCurrentFormType(index);
@@ -89,7 +99,7 @@ const RegionCustomization = (): React.ReactElement => {
         formType: formTypeLabel.current.form as FormType,
         formId,
         tenantId,
-        regionId: regionId ? regionId : '',
+        countryId: regionId ? regionId : '',
         category: 'Consent_form',
         payload: data,
         successCb: () => {

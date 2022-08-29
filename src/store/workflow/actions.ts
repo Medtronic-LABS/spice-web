@@ -19,6 +19,7 @@ import {
 export const fetchCustomizationFormRequest = ({
   tenantId,
   countryId,
+  accountId,
   formType,
   category,
   successCb,
@@ -27,6 +28,7 @@ export const fetchCustomizationFormRequest = ({
   type: WORKFLOW_TYPES.FETCH_CUSTOMIZATION_FORM_REQUEST,
   tenantId,
   countryId,
+  accountId,
   formType,
   category,
   successCb,
@@ -96,17 +98,19 @@ export const customizeFormRequest = ({
   category,
   payload,
   tenantId,
-  regionId,
+  countryId,
+  accountId,
   successCb,
   failureCb
 }: Omit<ICustomizeFormRequest, 'type'>): ICustomizeFormRequest => ({
   type: WORKFLOW_TYPES.CUSTOMIZE_FORM_REQUEST,
   payload,
   tenantId,
-  regionId,
+  countryId,
   formType,
   formId,
   category,
+  accountId,
   successCb,
   failureCb
 });
@@ -117,4 +121,8 @@ export const customizeFormSuccess = (): ICustomizeFormSuccess => ({
 
 export const customizeFormFailure = (): ICustomizeFormFailure => ({
   type: WORKFLOW_TYPES.CUSTOMIZE_FORM_FAILURE
+});
+
+export const clearConsentForm = () => ({
+  type: WORKFLOW_TYPES.CLEAR_CONSENT_FORM
 });

@@ -9,9 +9,9 @@ export interface IProps {
   handleClose: () => void;
   submitConsentForm: (data: any) => void;
   editorContent: string;
-  setEditorContent: any;
+  setEditorContent: React.Dispatch<React.SetStateAction<any>>;
   isAccount?: boolean;
-  setSelectedFormType?: React.Dispatch<React.SetStateAction<number>>;
+  setSelectedFormType?: React.Dispatch<React.SetStateAction<{ name: string; id: number }>>;
 }
 
 const ConsentForm = ({
@@ -26,9 +26,9 @@ const ConsentForm = ({
   const [isFormTypeSelected, setIsFormTypeSelected] = useState(false);
   const formTypeLabel = isFormTypeSelected ? 'Form Type' : 'Please select a form type';
 
-  const onChange = ({ id }: { id: number }) => {
+  const onChange = (data: { name: string; id: number }) => {
     if (setSelectedFormType) {
-      setSelectedFormType(id);
+      setSelectedFormType(data);
     }
     setIsFormTypeSelected(true);
   };

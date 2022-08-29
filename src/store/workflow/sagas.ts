@@ -13,6 +13,7 @@ import { CUSTOMIZE_FORM_REQUEST, FETCH_FORM_META_REQUEST, FETCH_CUSTOMIZATION_FO
 function* fetchCustomizationForm({
   tenantId,
   countryId,
+  accountId,
   formType,
   category,
   successCb,
@@ -22,6 +23,7 @@ function* fetchCustomizationForm({
     const { data } = yield call(workflowService.fetchCustomizationForm, {
       tenantId,
       countryId,
+      accountId,
       formType,
       category
     } as any);
@@ -100,19 +102,21 @@ function* customizeForm({
   category,
   payload,
   tenantId,
-  regionId,
+  countryId,
+  accountId,
   successCb,
   failureCb
 }: ICustomizeFormRequest): SagaIterator {
   try {
     const newFormType = formType.charAt(0).toUpperCase() + formType.slice(1);
-    yield call(workflowService.updateRegionCustomization as any, {
+    yield call(workflowService.updateCustomizationForm as any, {
       formType: newFormType,
       formId,
       category,
       payload,
       tenantId,
-      regionId
+      countryId,
+      accountId
     });
     successCb?.();
     yield put(workflowActions.customizeFormSuccess());
