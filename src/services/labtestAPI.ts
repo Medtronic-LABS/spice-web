@@ -3,7 +3,7 @@ import {
   IFetchLabtest,
   ILabTest,
   ILabTestCreateReqPayload,
-  ISaveLabtestResultUnitRequestPayload
+  ISaveUpdateLabResultRangesRequestPayload
 } from '../store/labTest/types';
 import { constructUrl } from '../utils/constructURL';
 
@@ -72,9 +72,9 @@ export const fetchUnitList = () =>
     })
   });
 
-export const saveLabTestResultUnit = (data: ISaveLabtestResultUnitRequestPayload) =>
+export const saveUpdateLabTestResultRanges = (data: ISaveUpdateLabResultRangesRequestPayload, isUpdate: boolean) =>
   axios({
     method: 'POST',
-    url: 'labtest-result-range/create',
+    url: `labtest-result-range/${isUpdate ? 'update' : 'create'}`,
     data
   });

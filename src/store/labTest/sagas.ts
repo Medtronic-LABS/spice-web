@@ -9,7 +9,7 @@ import {
   IFetchLabtestByIdRequest,
   IFetchLabtestsRequest,
   ILabTestResultRangeDeleteRequest,
-  ISaveLabtestResultUnitRequest,
+  ISaveUpdateLabResultRangesRequest,
   IUnit,
   IUpdateLabtestRequest
 } from './types';
@@ -22,7 +22,7 @@ import {
   FETCH_LABTEST_RESULT_RANGE_LIST_REQUEST,
   FETCH_UNIT_LIST_REQUEST,
   LABTEST_RESULT_RANGE_DELETE_REQUEST,
-  SAVE_LABTEST_RESULT_UNIT_REQUEST,
+  SAVE_LABTEST_RESULT_RANGES_REQUEST,
   UPDATE_LABTEST_REQUEST
 } from './actionTypes';
 
@@ -123,15 +123,20 @@ function* fetchLabResultUnitList({ data, successCb, failureCb }: IFetchLabResult
   }
 }
 
-function* saveLabTestResultUnit({ data, successCb, failureCb }: ISaveLabtestResultUnitRequest): SagaIterator {
+function* saveLabTestResultUnit({
+  data,
+  isUpdate,
+  successCb,
+  failureCb
+}: ISaveUpdateLabResultRangesRequest): SagaIterator {
   try {
-    yield call(labtestService.saveLabTestResultUnit, data);
-    yield put(labtestActions.saveLabResultUnitListSuccess());
+    yield call(labtestService.saveUpdateLabTestResultRanges, data, isUpdate);
+    yield put(labtestActions.saveUpdateLabResultRangesSuccess());
     successCb?.();
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
-      yield put(labtestActions.saveLabResultUnitListFail(e));
+      yield put(labtestActions.saveUpdateLabResultRangesFail(e));
     }
   }
 }
@@ -139,12 +144,12 @@ function* saveLabTestResultUnit({ data, successCb, failureCb }: ISaveLabtestResu
 function* deleteLabTestRange({ data, successCb, failureCb }: ILabTestResultRangeDeleteRequest): SagaIterator {
   try {
     yield call(labtestService.deleteLabTestRange, data);
-    yield put(labtestActions.saveLabResultUnitListSuccess());
+    yield put(labtestActions.deleteLabTestRangeSuccess());
     successCb?.();
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
-      yield put(labtestActions.saveLabResultUnitListFail(e));
+      yield put(labtestActions.deleteLabTestRangeFaliure(e));
     }
   }
 }
@@ -160,7 +165,7 @@ function* labtestSaga() {
   yield all([takeLatest(FETCH_LABTEST_BY_ID_REQUEST, fetchLabTestById)]);
   yield all([takeLatest(FETCH_UNIT_LIST_REQUEST, fetchUnitList)]);
   yield all([takeLatest(FETCH_LABTEST_RESULT_RANGE_LIST_REQUEST, fetchLabResultUnitList)]);
-  yield all([takeLatest(SAVE_LABTEST_RESULT_UNIT_REQUEST, saveLabTestResultUnit)]);
+  yield all([takeLatest(SAVE_LABTEST_RESULT_RANGES_REQUEST, saveLabTestResultUnit)]);
   yield all([takeLatest(LABTEST_RESULT_RANGE_DELETE_REQUEST, deleteLabTestRange)]);
 }
 

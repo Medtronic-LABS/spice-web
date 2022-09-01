@@ -28,9 +28,9 @@ import {
   IFetchLabResultRangeListFailure,
   IFetchLabResultRangeListRequest,
   ILabResultRange,
-  ISaveLabtestResultUnitFailure,
-  ISaveLabtestResultUnitSuccess,
-  ISaveLabtestResultUnitRequest,
+  ISaveUpdateLabResultRangesFailure,
+  ISaveUpdateLabResultRangesSuccess,
+  ISaveUpdateLabResultRangesRequest,
   ILabTestResultRangeDeleteRequest,
   ILabTestResultRangeDeleteSuccess,
   ILabTestResultRangeDeleteFailure,
@@ -184,23 +184,25 @@ export const fetchLabResultRangeListFail = (error: Error): IFetchLabResultRangeL
 
 /* save labtest result unit */
 
-export const saveLabResultUnitListRequest = ({
+export const saveUpdateLabResultRanges = ({
   data,
+  isUpdate,
   successCb,
   failureCb
-}: Omit<ISaveLabtestResultUnitRequest, 'type'>): ISaveLabtestResultUnitRequest => ({
-  type: ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_REQUEST,
+}: Omit<ISaveUpdateLabResultRangesRequest, 'type'>): ISaveUpdateLabResultRangesRequest => ({
+  type: ACTION_TYPES.SAVE_LABTEST_RESULT_RANGES_REQUEST,
   data,
+  isUpdate,
   successCb,
   failureCb
 });
 
-export const saveLabResultUnitListSuccess = (): ISaveLabtestResultUnitSuccess => ({
-  type: ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_SUCCESS
+export const saveUpdateLabResultRangesSuccess = (): ISaveUpdateLabResultRangesSuccess => ({
+  type: ACTION_TYPES.SAVE_LABTEST_RESULT_RANGES_SUCCESS
 });
 
-export const saveLabResultUnitListFail = (error: Error): ISaveLabtestResultUnitFailure => ({
-  type: ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_FAILURE,
+export const saveUpdateLabResultRangesFail = (error: Error): ISaveUpdateLabResultRangesFailure => ({
+  type: ACTION_TYPES.SAVE_LABTEST_RESULT_RANGES_FAILURE,
   error
 });
 

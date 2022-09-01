@@ -59,9 +59,23 @@ export function composeValidators(...validators: any) {
  * @param value
  * @returns {string}
  */
-export function convertToNumber(value: string): string {
+export function convertToNumber(value: string) {
   if (value) {
     value = value.replace(/[^\d]/g, '');
+    return value;
+  } else {
+    return value;
+  }
+}
+
+/**
+ * Removes all characters except numerics with decimal in the given string
+ * @param value
+ * @returns {string}
+ */
+export function convertToFloatNumber(value: string) {
+  if (value) {
+    value = value.replace(/[^\d+.]/g, '');
     return value;
   } else {
     return value;
@@ -148,12 +162,24 @@ export function validateEntityName(value: string) {
 }
 
 /**
- * To verify minimum value to enter in form inputs
+ * To verify if the values is less than the max value
+ * @param max Input number
+ */
+export function checkIfLessThan(max: number) {
+  return (value: any) => {
+    if (value && Number(value) >= Number(max)) {
+      return 'Please enter a valid ';
+    }
+  };
+}
+
+/**
+ * To verify if the values is greater than the min value
  * @param min Input number
  */
-export function validateMinValue(min: number) {
+export function checkIfGreater(min: number) {
   return (value: any) => {
-    if (value && value < min) {
+    if (value && Number(value) <= Number(min)) {
       return 'Please enter a valid ';
     }
   };

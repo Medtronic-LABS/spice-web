@@ -22,7 +22,7 @@ export interface ILabResultRange {
   _id?: string;
   display_order?: number;
   display_name: string;
-  unit_id: IUnit;
+  unit_id?: IUnit;
   minimum_value?: number | null;
   maximum_value?: number | null;
 }
@@ -207,23 +207,24 @@ export interface IFetchLabResultRangeListFailure {
   error: Error;
 }
 
-/* Save labtest result unit */
-export interface ISaveLabtestResultUnitRequestPayload {
+/* Save & Update labtest result ranges */
+export interface ISaveUpdateLabResultRangesRequestPayload {
   tenant_id: string;
   labtest_result_id: string;
   labtestResultRanges: ILabResultRange[];
 }
-export interface ISaveLabtestResultUnitRequest {
-  type: typeof ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_REQUEST;
-  data: ISaveLabtestResultUnitRequestPayload;
+export interface ISaveUpdateLabResultRangesRequest {
+  type: typeof ACTION_TYPES.SAVE_LABTEST_RESULT_RANGES_REQUEST;
+  data: ISaveUpdateLabResultRangesRequestPayload;
+  isUpdate: boolean;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
-export interface ISaveLabtestResultUnitSuccess {
-  type: typeof ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_SUCCESS;
+export interface ISaveUpdateLabResultRangesSuccess {
+  type: typeof ACTION_TYPES.SAVE_LABTEST_RESULT_RANGES_SUCCESS;
 }
-export interface ISaveLabtestResultUnitFailure {
-  type: typeof ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_FAILURE;
+export interface ISaveUpdateLabResultRangesFailure {
+  type: typeof ACTION_TYPES.SAVE_LABTEST_RESULT_RANGES_FAILURE;
   error: Error;
 }
 
@@ -264,9 +265,9 @@ export type LabtestActions =
   | IFetchLabResultRangeListRequest
   | IFetchLabResultRangeListSuccess
   | IFetchLabResultRangeListFailure
-  | ISaveLabtestResultUnitRequest
-  | ISaveLabtestResultUnitSuccess
-  | ISaveLabtestResultUnitFailure
+  | ISaveUpdateLabResultRangesRequest
+  | ISaveUpdateLabResultRangesSuccess
+  | ISaveUpdateLabResultRangesFailure
   | ILabTestResultRangeDeleteRequest
   | ILabTestResultRangeDeleteSuccess
   | ILabTestResultRangeDeleteFailure;

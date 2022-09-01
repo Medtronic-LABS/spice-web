@@ -303,7 +303,6 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
         initialValues={{ is_active: true }}
         render={({ handleSubmit, valid, form }: FormRenderProps<ILabTestFormValues>) => {
           formRef.current = form;
-          const { previousFieldValue, internalFormState } = addLabtestForm;
           return (
             <form onSubmit={handleSubmit}>
               <FormContainer label='Lab Test Details' icon={AddLabTestIcon}>
@@ -312,8 +311,8 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
                   form={form}
                   isEdit={!!labTestId}
                   checkDuplicateValidation={checkDuplicateValidation}
-                  previousFieldValue={previousFieldValue}
-                  internalFormState={internalFormState}
+                  previousFieldValue={addLabtestForm.previousFieldValue}
+                  internalFormState={addLabtestForm.internalFormState}
                   setPreviousFieldValue={setPreviousFieldValue}
                   setInternalFormState={setInternalFormState}
                 />

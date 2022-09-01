@@ -53,7 +53,7 @@ const labtestReducer = (state = initialState, action: LabtestActions): ILabtestS
     case ACTION_TYPES.UPDATE_LABTEST_FAILURE:
     case ACTION_TYPES.DELETE_LABTEST_FAILURE:
     case ACTION_TYPES.FETCH_LABTEST_RESULT_RANGE_LIST_FAILURE:
-    case ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_FAILURE:
+    case ACTION_TYPES.SAVE_LABTEST_RESULT_RANGES_FAILURE:
       return {
         ...state,
         loading: false,
@@ -81,7 +81,7 @@ const labtestReducer = (state = initialState, action: LabtestActions): ILabtestS
         unitsLoading: false,
         error: action.error
       };
-    case ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_REQUEST:
+    case ACTION_TYPES.SAVE_LABTEST_RESULT_RANGES_REQUEST:
       return {
         ...state,
         loading: true,
@@ -93,7 +93,7 @@ const labtestReducer = (state = initialState, action: LabtestActions): ILabtestS
         labResultRanges: action.payload,
         loading: false
       };
-    case ACTION_TYPES.SAVE_LABTEST_RESULT_UNIT_SUCCESS:
+    case ACTION_TYPES.SAVE_LABTEST_RESULT_RANGES_SUCCESS:
       return {
         ...state,
         loading: false

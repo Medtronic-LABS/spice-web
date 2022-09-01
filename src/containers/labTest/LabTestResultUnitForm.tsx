@@ -5,13 +5,19 @@ import { FieldArray } from 'react-final-form-arrays';
 import { useDispatch, useSelector } from 'react-redux';
 
 import TextInput from '../../components/formFields/TextInput';
-import { composeValidators, required, normalizePhone } from '../../utils/validation';
+import {
+  composeValidators,
+  required,
+  convertToFloatNumber,
+  checkIfGreater,
+  checkIfLessThan
+} from '../../utils/validation';
 import BinIcon from '../../assets/images/bin.svg';
 import PlusIcon from '../../assets/images/plus_blue.svg';
 import CloseIcon from '../../assets/images/close-red.svg';
 import TickIcon from '../../assets/images/tick.svg';
 
-import { ILabResultRange, ILabResultUnitFormValues, IUnit } from '../../store/labTest/types';
+import { ILabResultRange, IUnit } from '../../store/labTest/types';
 import CustomTooltip from '../../components/tooltip';
 import SelectInput from '../../components/formFields/SelectInput';
 import { unitsLoadingSelector, unitsSelector } from '../../store/labTest/selectors';
@@ -29,7 +35,7 @@ interface ILabtestResultUnitFormProps {
   isEdit?: boolean;
   checkDuplicateValidation?: (data: ICheckUnitsDuplicateValidation) => boolean;
 
-  previousFieldValue?: ILabResultUnitFormValues;
+  previousFieldValue?: ILabResultRange[];
   setPreviousFieldValue: (value: ILabResultRange | null, index: number, isRemove?: boolean) => void;
   internalFormState?: Array<{ isValueChanged: boolean; isValid: boolean }>;
   setInternalFormState: (
@@ -37,6 +43,7 @@ interface ILabtestResultUnitFormProps {
     index: number,
     isRemove?: boolean
   ) => void;
+  labResultRangesRef: any;
 }
 export interface IMatchParams {
   tenantId: string;
@@ -56,7 +63,8 @@ const LabTestResultUnitForm = ({
   setPreviousFieldValue,
   internalFormState,
   setInternalFormState,
-  checkDuplicateValidation
+  checkDuplicateValidation,
+  labResultRangesRef
 }: ILabtestResultUnitFormProps): React.ReactElement => {
   const formName = 'lab_result_units';
   const dispatch = useDispatch();
@@ -97,12 +105,10 @@ const LabTestResultUnitForm = ({
    * Detects the existing field value changes and updates the internal form state accordingly
    */
   const detectFieldChange = useCallback(
-    (value: any, index: number) => {
-      if (previousFieldValue?.lab_result_units?.length && previousFieldValue?.lab_result_units[index] !== undefined) {
-        const resultUnit = previousFieldValue.lab_result_units[index];
-        const isValueChanged: boolean =
-          !Object.values(resultUnit.display_name).includes(value) ||
-          !Object.values(resultUnit.unit_id?.unit).includes(value);
+    (value: any, index: number, key?: string) => {
+      if (previousFieldValue?.length && previousFieldValue[index] !== undefined) {
+        const resultUnit = previousFieldValue[index];
+        const isValueChanged: boolean = resultUnit[key as keyof typeof resultUnit] !== value;
         setInternalFormState?.({ isValueChanged, isValid: !isValueChanged }, index);
       } else {
         setInternalFormState?.({ isValueChanged: false, isValid: false }, index);
@@ -122,7 +128,7 @@ const LabTestResultUnitForm = ({
   const onResetEditChanges = useCallback(
     (fields: any, index: number) => {
       form.mutators?.resetFields?.(`${formName}[${index}]`);
-      fields.update(index, { ...previousFieldValue?.lab_result_units?.[index] });
+      fields.update(index, { ...previousFieldValue?.[index] });
       setInternalFormState?.({ isValueChanged: false, isValid: true }, index);
     },
     [form.mutators, previousFieldValue, setInternalFormState]
@@ -142,6 +148,7 @@ const LabTestResultUnitForm = ({
             successCb: () => {
               setPreviousFieldValue?.(null, index, true);
               setInternalFormState?.(null, index, true);
+              labResultRangesRef.current.splice(index, 1);
               fields.remove(index);
             },
             failureCb: (e) => {
@@ -156,7 +163,7 @@ const LabTestResultUnitForm = ({
       }
     }
     deletePopupCancel();
-  }, [deleteRowData.deleteData, dispatch, setInternalFormState, setPreviousFieldValue, tenantId]);
+  }, [deleteRowData.deleteData, dispatch, labResultRangesRef, setInternalFormState, setPreviousFieldValue, tenantId]);
 
   const deleteButtonClick = useCallback((data: any) => {
     setDeleteRowData({ isPopupOpen: true, deleteData: data });
@@ -211,8 +218,17 @@ const LabTestResultUnitForm = ({
                     <Field
                       name={`${name}.minimum_value`}
                       type='text'
-                      validate={composeValidators(required)}
-                      parse={normalizePhone}
+                      validate={composeValidators(
+                        required,
+                        checkIfLessThan(
+                          (fields?.value?.[index]?.maximum_value as number) ||
+                            (fields?.value?.[index]?.minimum_value as number) + 1
+                        )
+                      )}
+                      parse={(val) => {
+                        detectFieldChange(val, index, 'minimum_value');
+                        return convertToFloatNumber(val);
+                      }}
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
@@ -221,12 +237,6 @@ const LabTestResultUnitForm = ({
                           label='Min Value'
                           errorLabel='min value'
                           error={(meta.touched && meta.error) || undefined}
-                          onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                            input.onChange(event);
-                            const timerId = 0;
-                            clearTimeout(timerId);
-                            setTimeout(() => detectFieldChange(event.target.value, index), 500);
-                          }}
                         />
                       )}
                     />
@@ -235,8 +245,14 @@ const LabTestResultUnitForm = ({
                     <Field
                       name={`${name}.maximum_value`}
                       type='text'
-                      validate={composeValidators(required)}
-                      parse={normalizePhone}
+                      validate={composeValidators(
+                        required,
+                        checkIfGreater(fields.value[index]?.minimum_value as number)
+                      )}
+                      parse={(val) => {
+                        detectFieldChange(val, index, 'maximum_value');
+                        return convertToFloatNumber(val);
+                      }}
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
@@ -245,12 +261,6 @@ const LabTestResultUnitForm = ({
                           label='Max Value'
                           errorLabel='max value'
                           error={(meta.touched && meta.error) || undefined}
-                          onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                            input.onChange(event);
-                            const timerId = 0;
-                            clearTimeout(timerId);
-                            setTimeout(() => detectFieldChange(event.target.value, index), 500);
-                          }}
                         />
                       )}
                     />
@@ -260,6 +270,10 @@ const LabTestResultUnitForm = ({
                       name={`${name}.display_name`}
                       type='text'
                       validate={composeValidators(required)}
+                      parse={(val) => {
+                        detectFieldChange(val, index, 'display_name');
+                        return val;
+                      }}
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
@@ -267,12 +281,6 @@ const LabTestResultUnitForm = ({
                           label='Display Range'
                           errorLabel='display range'
                           error={(meta.touched && meta.error) || undefined}
-                          onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                            input.onChange(event);
-                            const timerId = 0;
-                            clearTimeout(timerId);
-                            setTimeout(() => detectFieldChange(event.target.value, index), 500);
-                          }}
                         />
                       )}
                     />
@@ -283,6 +291,10 @@ const LabTestResultUnitForm = ({
                       type='text'
                       defaultValue={(index + 1).toString()}
                       validate={composeValidators(required)}
+                      parse={(val) => {
+                        detectFieldChange(val, index, 'display_order');
+                        return convertToFloatNumber(val);
+                      }}
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
