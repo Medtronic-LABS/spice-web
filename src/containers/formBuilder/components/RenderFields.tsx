@@ -2,7 +2,7 @@ import { Field } from 'react-final-form';
 import { matchPath, useLocation } from 'react-router-dom';
 import Checkbox from '../../../components/formFields/Checkbox';
 import { PROTECTED_ROUTES } from '../../../constants/route';
-import { checkifNumberIncDecimal } from '../../../utils/validation';
+import { checkifNumberIncDecimal, convertToCaptilize } from '../../../utils/validation';
 import { InputTypes } from '../config/BaseFieldConfig';
 import { inputTypesSwitch, unitMeasurementFields } from '../utils/FieldUtils';
 import ConditionConfig from './fieldUI/ConditionConfig';
@@ -27,10 +27,10 @@ const RenderFields = ({
 }: any) => {
   // Toggle text field component to select component on disable mode
   const { pathname } = useLocation();
+  const isAccountCustomization = Boolean(
+    matchPath(pathname, { path: PROTECTED_ROUTES.accordianViewAccountWorlflowCustomizationForm, exact: true })
+  );
   if (fieldName === 'fieldName') {
-    const isAccountCustomization = Boolean(
-      matchPath(pathname, { path: PROTECTED_ROUTES.accordianViewAccountWorlflowCustomizationForm, exact: true })
-    );
     inputProps.component = !isNew || isAccountCustomization ? 'TEXT_FIELD' : 'SELECT_INPUT';
   }
   // change to questionaire component on mental health view
@@ -54,6 +54,9 @@ const RenderFields = ({
       let parseFn = (value: any) => value;
       if (fieldName === 'title') {
         parseFn = (value: any) => value.trimStart();
+      }
+      if (fieldName === 'fieldName') {
+        parseFn = (value: any) => convertToCaptilize(value) as any;
       }
       if (inputProps?.type === 'number') {
         parseFn = (value: any) => (!!Number(value) ? Number(value) : null);

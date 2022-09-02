@@ -54,13 +54,12 @@ const regionRoutes = [
     collapsible: true,
     disabled: false
   },
-  // To enable when we start with Account Workflow
-  // {
-  //   label: 'Account Workflow',
-  //   route: PROTECTED_ROUTES.accountWorkflowCustomization,
-  //   collapsible: true,
-  //   disabled: false
-  // },
+  {
+    label: 'Account Workflow',
+    route: PROTECTED_ROUTES.accountWorkflowCustomization,
+    collapsible: true,
+    disabled: false
+  },
   {
     label: 'Account Admin',
     route: PROTECTED_ROUTES.accountAdminByRegion,
