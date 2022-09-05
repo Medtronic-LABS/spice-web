@@ -1,0 +1,104 @@
+import { useRef, useState } from 'react';
+import { IComponentConfig } from '../types/ComponentConfig';
+import { FormApi } from 'final-form';
+import { getConfigByViewType } from '../utils/FieldUtils';
+import { ISelectFormOptions } from '../../../components/formFields/SelectInput';
+import APPCONSTANTS from '../../../constants/appConstants';
+
+const useFormCustomization = () => {
+  const [formData, setFormData] = useState<any>({});
+  const [isFamilyOrderModelOpen, setFamilyOrderModelOpen] = useState<boolean>(false);
+  const [editGroupedFieldsOrder, setEditGroupedFieldsOrder] = useState<any>({
+    isOpen: false,
+    familyName: ''
+  });
+
+  const formRef = useRef<FormApi<any>>();
+
+  const addedFieldRef = useRef<string[]>([]);
+  const addedFields = addedFieldRef.current;
+
+  const targetIdRef = useRef<ISelectFormOptions[]>([]);
+  const targetIds = targetIdRef.current;
+
+  const resetCollapsedCalculation = (keys: string[]) => {
+    const res: { [k: string]: boolean } = {};
+    keys.forEach((key: string) => {
+      res[key] = false;
+    });
+    return res as { [key: string]: boolean };
+  };
+
+  const [collapsedGroup, setCollapsedGroup] = useState<{ [key: string]: boolean }>(
+    resetCollapsedCalculation(Object.keys(formData))
+  );
+
+  // format initial data by family
+  const groupViewsByFamily = (obj: any) => {
+    const res: { [groupName: string]: any } = {};
+    Object.values(obj).forEach((view: any) => {
+      if (view.family) {
+        res[view.family] = { ...res[view.family], ...{ [view.id]: view } };
+      } else if (view.viewType === 'CardView' && !view.family) {
+        res[view.id] = { [view.id]: view };
+      } else if (view.viewType !== 'CardView' && !view.family) {
+        res[APPCONSTANTS.NO_FAMILY] = { [view.id]: view };
+      }
+      addedFields.push(view.id);
+      // add targetIds based on condition
+      if (
+        (!view.isNeededDefault ||
+          (view.isNeededDefault && view.visibility && view.visibility === 'gone') ||
+          (view.isNeededDefault && view.isEnabled === false)) &&
+        !!view.family
+      ) {
+        targetIds.push({
+          key: view.id,
+          label: view.id
+            .split('_')
+            .map((str: string) => str.charAt(0).toUpperCase() + str.slice(1))
+            .join(' ')
+        });
+      }
+    });
+    return res;
+  };
+
+  const presentableJson = (values: any) => {
+    const data: any = [];
+    Object.keys(values).forEach((familyName) => {
+      Object.keys(values[familyName]).forEach((fieldGroupName) => {
+        const obj = values[familyName][fieldGroupName];
+        const componentConfig: IComponentConfig = getConfigByViewType(obj?.viewType);
+        const json = componentConfig.getJSON?.(obj);
+        if (json) {
+          data.push(json);
+        }
+      });
+    });
+    return data;
+  };
+
+  return {
+    formRef,
+    formData,
+    setFormData,
+
+    // accordion props
+    groupViewsByFamily,
+    addedFields,
+    targetIds,
+    collapsedGroup,
+    setCollapsedGroup,
+    resetCollapsedCalculation,
+    presentableJson,
+
+    // reorder props
+    isFamilyOrderModelOpen,
+    setFamilyOrderModelOpen,
+    editGroupedFieldsOrder,
+    setEditGroupedFieldsOrder
+  };
+};
+
+export default useFormCustomization;

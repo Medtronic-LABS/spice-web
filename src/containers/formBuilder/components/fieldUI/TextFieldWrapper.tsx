@@ -1,0 +1,39 @@
+import { Field } from 'react-final-form';
+import TextInput from '../../../../components/formFields/TextInput';
+import { composeValidators, formValidators } from '../../../../utils/validation';
+
+const TextFieldWrapper = ({ name, inputProps, customParseFn, customValue, customError }: any) => {
+  const parseFn = customParseFn ? customParseFn : (val: any) => val;
+  const value = customValue ? customValue : null;
+  return (
+    <Field
+      name={name || 'text'}
+      parse={parseFn}
+      type={'text'}
+      value={value}
+      validate={inputProps?.disabledValidation ? () => null : composeValidators(...formValidators(inputProps))}
+    >
+      {({ input, meta }) => (
+        <>
+          <TextInput
+            {...input}
+            label={inputProps?.label || 'Label'}
+            error={
+              (meta.error && customError && customError.toString()) ||
+              (meta.error && inputProps.error && inputProps.error + ' ' + inputProps?.label.toLowerCase()) ||
+              (meta.error &&
+                inputProps.type === 'number' &&
+                'Please enter a valid ' + inputProps?.label.toLowerCase()) ||
+              (meta.error && meta.error + ' ' + inputProps?.label.toLowerCase())
+            }
+            isShowLabel={inputProps?.visible}
+            required={inputProps?.required}
+            disabled={inputProps?.disabled}
+          />
+        </>
+      )}
+    </Field>
+  );
+};
+
+export default TextFieldWrapper;

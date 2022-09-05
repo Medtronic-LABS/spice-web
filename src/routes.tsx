@@ -40,10 +40,10 @@ import GroupList from './containers/group/GroupList';
 import CreateGroup from './containers/createGroup/CreateGroup';
 import ProgramList from './containers/program/ProgramList';
 import CreateProgram from './containers/program/CreateProgram';
-import RegionFormCustomization from './containers/formBuilder/regionFormCustomization';
+import RegionFormCustomization from './containers/formBuilder/RegionFormCustomization';
 import RegionCustomization from './containers/region/RegionCustomization';
 import AccountWorkflowCustomization from './containers/account/AccountWorkflowCustomization';
-import AccountWorkflowFormCustomization from './containers/formBuilder/AccountWorkflowFormCusomization';
+// import AccountWorkflowFormCustomization from './containers/formBuilder/AccountWorkflowFormCusomization';
 import LockedUsers from './containers/lockedUsers/LockedUsers';
 import PrivacyPolicy from './containers/privacyPolicy/PrivacyPolicy';
 
@@ -388,12 +388,12 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       component: RegionFormCustomization,
       authorisedRoles: SU_SA_RA
     },
-    {
-      path: PROTECTED_ROUTES.accordianViewAccountWorlflowCustomizationForm,
-      exact: true,
-      component: AccountWorkflowFormCustomization,
-      authorisedRoles: SU_SA_RA
-    },
+    // {
+    //   path: PROTECTED_ROUTES.accordianViewAccountWorlflowCustomizationForm,
+    //   exact: true,
+    //   component: AccountWorkflowFormCustomization,
+    //   authorisedRoles: SU_SA_RA
+    // },
     {
       path: PROTECTED_ROUTES.editLabTest,
       exact: true,

@@ -346,7 +346,8 @@ const APPCONSTANTS = {
   VALIDITY_OPTIONS: {
     gone: { key: 'gone', label: 'Hide' },
     visible: { key: 'visible', label: 'Show' }
-  }
+  },
+  NO_FAMILY: 'NO_FAMILY'
 };
 
 export const ROLE_LABELS = {

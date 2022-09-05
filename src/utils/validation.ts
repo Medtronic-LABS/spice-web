@@ -13,6 +13,10 @@ export function required(value: string) {
   if (isEmpty(value)) {
     return 'Please enter ';
   }
+
+  if (Array.isArray(value) && !value.length) {
+    return 'Please enter ';
+  }
 }
 
 /**
@@ -259,4 +263,29 @@ export function formatDate(value: string | number | Date, options: IDateOptions)
   const year = fullDate.getFullYear();
 
   return options.format.replace('YYYY', `${year}`).replace('MM', `${month}`).replace('DD', `${day}`);
+}
+
+/**
+ * Form validators based on input props
+ * @param inputProps object
+ */
+export function formValidators(inputProps: any) {
+  const validationList: any = [];
+  Object.keys(inputProps).forEach((attributes: string, index: any) => {
+    switch (attributes) {
+      case 'required': {
+        if (inputProps[attributes]) {
+          validationList.push(required);
+        }
+        break;
+      }
+      case 'minLength': {
+        if (inputProps[attributes] !== null || inputProps[attributes] !== undefined) {
+          validationList.push(minLength(inputProps[attributes]));
+        }
+        break;
+      }
+    }
+  });
+  return validationList;
 }
