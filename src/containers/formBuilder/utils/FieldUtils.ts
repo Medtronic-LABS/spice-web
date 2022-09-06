@@ -25,6 +25,17 @@ export const creatableViews = [
 
 export const unitMeasurementFields = ['blood_glucose', 'hba1c'];
 
+export const isEditableFields = [
+  'first_name',
+  'middle_name',
+  'last_name',
+  'phone_number',
+  'phone_number_category',
+  'landmark',
+  'occupation',
+  'insurance_status'
+];
+
 export const getConfigByViewType = (viewType: string): IComponentConfig => {
   switch (viewType) {
     case 'BP':

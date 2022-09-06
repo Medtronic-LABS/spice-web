@@ -49,6 +49,7 @@ export interface IBaseFieldMeta {
   disableFutureDate?: IAttributeProps;
   isNeedAction?: IAttributeProps;
   isNew?: IAttributeProps;
+  isEditable?: IAttributeProps;
   instructions?: IAttributeProps;
   optionType?: IAttributeProps;
   optionsList?: IAttributeProps;

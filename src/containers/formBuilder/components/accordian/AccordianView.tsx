@@ -9,7 +9,7 @@ import Accordian from '../../../../components/accordian/Accordian';
 import APPCONSTANTS from '../../../../constants/appConstants';
 import styles from '../../styles/FormBuilder.module.scss';
 import { IFieldViewType as IViewType } from '../../types/ComponentConfig';
-import { creatableViews, getConfigByViewType } from '../../utils/FieldUtils';
+import { creatableViews, getConfigByViewType, isEditableFields, unitMeasurementFields } from '../../utils/FieldUtils';
 import RenderFieldGroups from '../RenderFieldGroups';
 
 interface IAccordinaViewProps {
@@ -288,7 +288,20 @@ const AccordianView = ({
     formValues[familyName][newFieldName] = formValues[familyName][currentFieldID];
     formValues[familyName][newFieldName].id = newFieldName;
     formValues[familyName][newFieldName].fieldName = newFieldLabel;
+
+    // toggle fields based on fieldname
+    if (isEditableFields.includes(newFieldName)) {
+      formValues[familyName][newFieldName].isEditable = false;
+    } else if ('isEditable' in formValues[familyName][newFieldName]) {
+      delete formValues[familyName][newFieldName].isEditable;
+    }
+    if (unitMeasurementFields.includes(newFieldName)) {
+      formValues[familyName][newFieldName].unitMeasurement = undefined;
+    } else if ('unitMeasurement' in formValues[familyName][newFieldName]) {
+      delete formValues[familyName][newFieldName].unitMeasurement;
+    }
     delete formValues[familyName][currentFieldID];
+
     // update newly added ids
     const index = newlyAddedIds.indexOf(currentFieldID);
     if (index > -1) {

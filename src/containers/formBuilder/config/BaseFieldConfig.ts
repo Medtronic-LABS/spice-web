@@ -140,7 +140,8 @@ export const baseFieldMeta: IBaseFieldMeta = {
   disableFutureDate: { order: 13.1, label: 'Disable Future Dates', component: 'CHECKBOX' },
   isNeedAction: { order: 13.2, label: 'Action Needed', component: 'CHECKBOX' },
   isNew: { order: 0, label: 'isNew', component: 'CHECKBOX' },
-  instructions: { order: 13.3, label: 'Instructions', component: 'INSTRUCTIONS' },
+  isEditable: { order: 13.3, label: 'Is Editable', component: 'CHECKBOX' },
+  instructions: { order: 13.4, label: 'Instructions', component: 'INSTRUCTIONS' },
   condition: { order: 14.0, label: 'Condition', component: 'CONDITION_CONFIG' },
   familyOrder: {
     order: 0,

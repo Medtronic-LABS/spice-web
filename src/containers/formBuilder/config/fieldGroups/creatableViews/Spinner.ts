@@ -40,7 +40,9 @@ const customizableFieldMeta: IBaseFieldMeta = {
   fieldName: {},
   optionsList: {},
   condition: {},
-  errorMessage: {}
+  errorMessage: {},
+  isEditable: {},
+  unitMeasurement: {}
 };
 
 const getJSON = (json: any): IFieldViewType => {

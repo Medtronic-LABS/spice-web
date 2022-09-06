@@ -15,4 +15,6 @@ export interface IBaseFields {
   isNeededDefault?: string;
   localDataCache?: string;
   totalCount?: number;
+  unitMeasurement?: string;
+  isEditable?: boolean;
 }

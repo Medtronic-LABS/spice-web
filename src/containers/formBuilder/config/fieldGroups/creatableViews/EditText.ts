@@ -15,7 +15,6 @@ export interface IEditTextFields extends IBaseFields {
   minValue?: number;
   maxValue?: number;
   isNeedAction?: boolean;
-  unitMeasurement?: string;
   isNotDefault?: boolean;
 }
 
@@ -54,8 +53,9 @@ const customizableFieldMeta: IBaseFieldMeta = {
   inputType: {},
   title: {},
   condition: {},
+  fieldName: {},
   unitMeasurement: {},
-  fieldName: {}
+  isEditable: {}
 };
 
 const getJSON = (json: any): IFieldViewType => {

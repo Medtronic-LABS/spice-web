@@ -27,7 +27,9 @@ const customizableFieldMeta: IBaseFieldMeta = {
   title: {},
   fieldName: {},
   visibility: {},
-  isEnabled: {}
+  isEnabled: {},
+  isEditable: {},
+  unitMeasurement: {}
 };
 
 const getJSON = (json: any): IFieldViewType => {

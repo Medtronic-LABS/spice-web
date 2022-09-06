@@ -48,7 +48,9 @@ const customizableFieldMeta: IBaseFieldMeta = {
   pulseMinValue: {},
   pulseMaxValue: {},
   isEnabled: {},
-  visibility: {}
+  visibility: {},
+  isEditable: {},
+  unitMeasurement: {}
 };
 
 const getJSON = (json: any): IFieldViewType => {

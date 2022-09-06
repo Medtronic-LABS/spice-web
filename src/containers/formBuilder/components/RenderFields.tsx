@@ -4,7 +4,7 @@ import Checkbox from '../../../components/formFields/Checkbox';
 import { PROTECTED_ROUTES } from '../../../constants/route';
 import { checkifNumberIncDecimal, convertToCaptilize } from '../../../utils/validation';
 import { InputTypes } from '../config/BaseFieldConfig';
-import { inputTypesSwitch, unitMeasurementFields } from '../utils/FieldUtils';
+import { inputTypesSwitch, isEditableFields, unitMeasurementFields } from '../utils/FieldUtils';
 import ConditionConfig from './fieldUI/ConditionConfig';
 import OptionList from './fieldUI/OptionList';
 import OptionTypes from './fieldUI/OptionType';
@@ -46,6 +46,13 @@ const RenderFields = ({
     (fieldName === 'isMandatory' || fieldName === 'visibility' || fieldName === 'isEnabled')
   ) {
     inputProps.disabled = true;
+  }
+  // hide fields based on run time condition
+  if (fieldName === 'isEditable' && !isEditableFields.includes(obj.id)) {
+    return null;
+  }
+  if (fieldName === 'unitMeasurement' && !unitMeasurementFields.includes(obj.id)) {
+    return null;
   }
 
   switch (inputProps?.component) {
@@ -133,17 +140,12 @@ const RenderFields = ({
         };
       }
       if (fieldName === 'unitMeasurement') {
-        // show unit measurement only for specific fields
-        if (unitMeasurementFields.includes(obj.id)) {
-          options = inputProps?.options;
-          parseFn = (val: any) => {
-            inputTypesSwitch(obj.inputType, obj);
-            return val?.key;
-          };
-          value = options.find(({ key }: any) => obj[fieldName] === key) || inputProps?.options[0];
-        } else {
-          return null;
-        }
+        options = inputProps?.options;
+        parseFn = (val: any) => {
+          inputTypesSwitch(obj.inputType, obj);
+          return val?.key;
+        };
+        value = options.find(({ key }: any) => obj[fieldName] === key) || inputProps?.options[0];
       }
       // parse with custom options list
       if (fieldName === 'fieldName') {
