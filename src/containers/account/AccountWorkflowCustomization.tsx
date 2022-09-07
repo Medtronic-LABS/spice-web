@@ -9,6 +9,8 @@ import { PROTECTED_ROUTES } from '../../constants/route';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { createAccountWorkflowModule, fetchClinicalWorkflow } from '../../store/account/actions';
 import { getClinicalWorkflowSelector } from '../../store/account/selectors';
+import { IClinicalWorkflow } from '../../store/account/types';
+import { convertToCaptilize } from '../../utils/validation';
 import AccountWorkflowForm from './AccountWorkflowForm';
 
 interface IMatchParams {
@@ -29,13 +31,13 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
     isOpen: false
   });
 
+  const { regionId, tenantId } = useParams<IMatchParams>();
   useEffect(() => {
-    if (!clinicalWorkflows.length) {
-      dispatch(fetchClinicalWorkflow());
+    if (regionId && !clinicalWorkflows.length) {
+      dispatch(fetchClinicalWorkflow(regionId || ''));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const { regionId, tenantId } = useParams<IMatchParams>();
+  }, [regionId]);
 
   const handleRowEdit = ({ index }: { index: number }) => {
     history.push(
@@ -88,10 +90,19 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
               label: 'Name',
               width: '200px',
               cellFormatter: formatName
+            },
+            {
+              id: 2,
+              name: 'module_type',
+              label: 'Type',
+              width: '200px',
+              cellFormatter: (clinicalWorkflow: IClinicalWorkflow) =>
+                convertToCaptilize(clinicalWorkflow?.module_type || '')
             }
           ]}
           isEdit={true}
           isDelete={false}
+          hideEditIcon={(rowData: IClinicalWorkflow) => rowData.module_type === 'clinical'}
           onRowEdit={handleRowEdit}
         />
       </DetailCard>

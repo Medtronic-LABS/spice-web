@@ -255,18 +255,20 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
     const {
       account: { name, max_no_of_users, clinicalworkflow }
     } = this.props;
-    const workflowValues = clinicalworkflow
-      ? (clinicalworkflow as Array<IClinicalWorkflow | string>)
-          .map((workflow: IClinicalWorkflow | string) =>
-            typeof workflow !== 'string' ? convertToCaptilize(workflow?.name) : null
-          )
-          .filter(Boolean)
-          .join(', ')
-      : '';
+    const getWorkflowValues = (moduleType: string) =>
+      clinicalworkflow
+        ? (clinicalworkflow as Array<IClinicalWorkflow | string>)
+            .filter((item: IClinicalWorkflow | string) => typeof item !== 'string' && item.module_type === moduleType)
+            .map((workflow: IClinicalWorkflow | string) =>
+              typeof workflow !== 'string' ? convertToCaptilize(workflow?.name) : null
+            )
+            .join(', ')
+        : '';
     return [
       { label: 'Account Name', value: name },
       { label: 'Maximum No. of Users', value: max_no_of_users },
-      { label: 'Clinical Workflows', value: workflowValues }
+      { label: 'Clinical Workflows', value: getWorkflowValues('clinical') },
+      { label: 'Customized Workflows', value: getWorkflowValues('customized') }
     ];
   };
 

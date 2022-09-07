@@ -134,10 +134,13 @@ export const fetchAccountAdmins = (data: IFetchAccounts) =>
     }
   });
 
-export const fetchClinicalWorkflows = () =>
+export const fetchClinicalWorkflows = (country: string) =>
   axios({
     method: 'POST',
-    url: '/workflow/details'
+    url: 'clinical-workflow/list',
+    data: {
+      country
+    }
   });
 
 export const createAccountWorkflowModule = (data: ICreateAccountWorkflowModuleReqPayload) =>

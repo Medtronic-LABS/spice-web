@@ -16,7 +16,9 @@ import {
   IFetchAccountAdminRequest,
   IActivateAccountReq,
   IAccount,
-  ICreateAccountWorkflowModule
+  ICreateAccountWorkflowModule,
+  IFetchClinicalWorkflowReq,
+  IClinicalWorkflow
 } from './types';
 import * as accountActions from './actions';
 import {
@@ -248,12 +250,15 @@ function* fetchAccountAdmins({ data, successCb, failureCb }: IFetchAccountAdminR
   }
 }
 
-function* fetchClinicalWorkflows(): SagaIterator {
+function* fetchClinicalWorkflows({ country }: IFetchClinicalWorkflowReq): SagaIterator {
   try {
     const {
-      data: { items: workflows }
-    } = yield call(accountService.fetchClinicalWorkflows);
-    yield put(accountActions.fetchClinicalWorkflowSuccess(workflows));
+      data: { data: workflows }
+    } = yield call(accountService.fetchClinicalWorkflows, country);
+    const sortedWokflows = workflows.sort((workflowA: IClinicalWorkflow, workflowB: IClinicalWorkflow) =>
+      (workflowA.module_type || 0) > (workflowB.module_type || 0) ? 1 : -1
+    );
+    yield put(accountActions.fetchClinicalWorkflowSuccess(sortedWokflows as IClinicalWorkflow[]));
   } catch (e) {
     if (e instanceof Error) {
       yield put(accountActions.fetchClinicalWorkflowFailure());

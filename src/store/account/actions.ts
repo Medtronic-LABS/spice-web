@@ -354,8 +354,9 @@ export const clearAccountAdmin = (): IClearAccountAdmin => ({
   type: ACCOUNT_TYPES.CLEAR_ACCOUNT_ADMIN
 });
 
-export const fetchClinicalWorkflow = (): IFetchClinicalWorkflowReq => ({
-  type: ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_REQUEST
+export const fetchClinicalWorkflow = (country: string): IFetchClinicalWorkflowReq => ({
+  type: ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_REQUEST,
+  country
 });
 
 export const fetchClinicalWorkflowSuccess = (payload: IClinicalWorkflow[]): IFetchClinicalWorkflowSuccess => ({

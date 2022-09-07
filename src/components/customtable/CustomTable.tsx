@@ -18,6 +18,7 @@ interface ICustomTableProps {
   columnsDef: IColumns[];
   rowData: any;
   isEdit: boolean;
+  hideEditIcon?: (rowData: any) => boolean;
   isDelete: boolean;
   isActivate?: boolean;
   isCustom?: boolean;
@@ -201,6 +202,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
       columnsDef,
       rowData,
       isEdit,
+      hideEditIcon,
       isDelete,
       isActivate = false,
       isCustom = false,
@@ -267,7 +269,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
                       {actions && (
                         <td key={idx} className='text-center'>
                           <div className='d-inline-flex'>
-                            {isEdit && (
+                            {isEdit && (!hideEditIcon || (hideEditIcon && !hideEditIcon(data))) && (
                               <div className={styles.editIcon} onClick={(e) => this.handleEdit(e, data, idx)}>
                                 <CustomTooltip title={'Edit'}>
                                   <img src={EditIcon} alt='edit-icon' />

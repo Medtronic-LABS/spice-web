@@ -2,11 +2,12 @@ import { FormApi } from 'final-form';
 import React, { useEffect } from 'react';
 import { Field } from 'react-final-form';
 import { useDispatch, useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
 import Checkbox from '../../components/formFields/Checkbox';
 
 import TextInput from '../../components/formFields/TextInput';
 import { fetchClinicalWorkflow } from '../../store/account/actions';
-import { getClinicalWorkflowSelector } from '../../store/account/selectors';
+import { accountSelector, getClinicalWorkflowSelector } from '../../store/account/selectors';
 import { IClinicalWorkflow } from '../../store/account/types';
 import {
   convertToNumber,
@@ -17,16 +18,49 @@ import {
 } from '../../utils/validation';
 
 /**
+ * Renders the workflow fields for account form
+ * @returns {React.ReactElement}
+ */
+const renderWorkflowByModuleType = (clinicalWorkflows: IClinicalWorkflow[], moduleType: string) => (
+  <div className='col-12 mb-1'>
+    <div className='mb-0dot5 input-field-label'>{`${convertToCaptilize(moduleType)} Workflows involved`}</div>
+    <div className='row'>
+      {clinicalWorkflows.map((workflow) => {
+        if (workflow.module_type === moduleType) {
+          return (
+            <div key={workflow.name} className='col-sm-6 col-12'>
+              <Field
+                name={'account.clinicalworkflow'}
+                key={workflow.name}
+                type='checkbox'
+                value={workflow._id}
+                render={({ input }) => (
+                  <Checkbox label={convertToCaptilize(workflow.name)} disabled={workflow.is_default} {...input} />
+                )}
+              />
+            </div>
+          );
+        } else {
+          return null;
+        }
+      })}
+    </div>
+  </div>
+);
+
+/**
  * Renders the fields for account form
  * @returns {React.ReactElement}
  */
 const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
   const dispatch = useDispatch();
   const clinicalWorkflows = useSelector(getClinicalWorkflowSelector);
-
+  const { country } = useSelector(accountSelector);
+  const { regionId } = useParams<{ regionId: string }>();
   useEffect(() => {
-    if (!clinicalWorkflows.length) {
-      dispatch(fetchClinicalWorkflow());
+    const countryId = regionId || country?._id;
+    if (countryId && !clinicalWorkflows.length) {
+      dispatch(fetchClinicalWorkflow(countryId));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -87,26 +121,8 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
           )}
         />
       </div>
-      <div className='col-12'>
-        <div className='mb-0dot5 input-field-label'>Clinical Workflows involved</div>
-        <div className='row'>
-          {clinicalWorkflows.map((workflow) => {
-            return (
-              <div key={workflow.name} className='col-sm-6 col-12'>
-                <Field
-                  name={'account.clinicalworkflow'}
-                  key={workflow.name}
-                  type='checkbox'
-                  value={workflow._id}
-                  render={({ input }) => (
-                    <Checkbox label={convertToCaptilize(workflow.name)} disabled={workflow.is_default} {...input} />
-                  )}
-                />
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      {renderWorkflowByModuleType(clinicalWorkflows, 'clinical')}
+      {renderWorkflowByModuleType(clinicalWorkflows, 'customized')}
     </div>
   );
 };

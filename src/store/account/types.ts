@@ -388,10 +388,15 @@ export interface IClinicalWorkflow {
   updated_by?: string;
   created_at?: string;
   updated_at?: string;
+  module_type?: string;
+  country?: string;
+  tenant_id?: string;
+  view_screens: string[];
 }
 
 export interface IFetchClinicalWorkflowReq {
   type: typeof ACTION_TYPES.FETCH_CLINICAL_WORKFLOW_REQUEST;
+  country: string;
 }
 
 export interface IFetchClinicalWorkflowSuccess {
