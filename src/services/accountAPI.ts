@@ -4,7 +4,8 @@ import {
   IAccountInfo,
   IAccountAdmin,
   IAccountDeactivate,
-  IFetchAccounts
+  IFetchAccounts,
+  ICreateAccountWorkflowModuleReqPayload
 } from '../store/account/types';
 
 export const fetchAccounts = (
@@ -137,4 +138,11 @@ export const fetchClinicalWorkflows = () =>
   axios({
     method: 'POST',
     url: '/workflow/details'
+  });
+
+export const createAccountWorkflowModule = (data: ICreateAccountWorkflowModuleReqPayload) =>
+  axios({
+    method: 'POST',
+    url: '/clinical-workflow/create',
+    data
   });

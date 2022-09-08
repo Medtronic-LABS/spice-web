@@ -4,8 +4,10 @@ import { useHistory, useParams } from 'react-router-dom';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import ModalForm from '../../components/modal/ModalForm';
+import APPCONSTANTS from '../../constants/appConstants';
 import { PROTECTED_ROUTES } from '../../constants/route';
-import { fetchClinicalWorkflow } from '../../store/account/actions';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
+import { createAccountWorkflowModule, fetchClinicalWorkflow } from '../../store/account/actions';
 import { getClinicalWorkflowSelector } from '../../store/account/selectors';
 import AccountWorkflowForm from './AccountWorkflowForm';
 
@@ -50,8 +52,21 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
   const closeAddWorkflowModal = () => {
     setAddWorkflowModal({ isOpen: false });
   };
-  const handleAddWorkflowSubmit = () => {
-    // To Be Done
+  const handleAddWorkflowSubmit = ({ account }: { account: any }) => {
+    dispatch(
+      createAccountWorkflowModule({
+        data: { ...account, country: regionId, tenant_id: tenantId },
+        successCb: () => {
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_WORKFLOW_MODULE_CREATE_SUCCESS);
+          closeAddWorkflowModal();
+        },
+        failureCb: (e) => {
+          toastCenter.error(
+            ...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_WORKFLOW_MODULE_CREATE_FAIL)
+          );
+        }
+      })
+    );
   };
 
   const formatName = (account: any) => `${account.name.charAt(0).toUpperCase() + account.name.slice(1)}`;

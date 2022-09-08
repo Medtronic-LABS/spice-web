@@ -56,7 +56,10 @@ import {
   IFetchClinicalWorkflowReq,
   IFetchClinicalWorkflowSuccess,
   IFetchClinicalWorkflowFailure,
-  IClinicalWorkflow
+  IClinicalWorkflow,
+  ICreateAccountWorkflowModule,
+  ICreateAccountWorkflowModuleSuccess,
+  ICreateAccountWorkflowModuleFail
 } from './types';
 
 export const fetchAccountsRequest = ({
@@ -362,4 +365,24 @@ export const fetchClinicalWorkflowSuccess = (payload: IClinicalWorkflow[]): IFet
 
 export const fetchClinicalWorkflowFailure = (): IFetchClinicalWorkflowFailure => ({
   type: ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_FAILURE
+});
+
+export const createAccountWorkflowModule = ({
+  data,
+  successCb,
+  failureCb
+}: Omit<ICreateAccountWorkflowModule, 'type'>): ICreateAccountWorkflowModule => ({
+  type: ACCOUNT_TYPES.CREATE_ACCOUNT_WORKFLOW_MODULE_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const createAccountWorkflowModuleSuccess = (): ICreateAccountWorkflowModuleSuccess => ({
+  type: ACCOUNT_TYPES.CREATE_ACCOUNT_WORKFLOW_MODULE_SUCCESS
+});
+
+export const createAccountWorkflowModuleFailure = (error: Error): ICreateAccountWorkflowModuleFail => ({
+  type: ACCOUNT_TYPES.CREATE_ACCOUNT_WORKFLOW_MODULE_FAILURE,
+  error
 });

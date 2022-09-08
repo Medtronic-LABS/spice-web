@@ -213,6 +213,8 @@ const APPCONSTANTS = {
   ],
   ACCOUNT_CREATION_SUCCESS: 'Account created successfully.',
   ACCOUNT_CREATION_FAIL: 'Unable to create account. Please try after somtime.',
+  ACCOUNT_WORKFLOW_MODULE_CREATE_SUCCESS: 'Account workflow module created successfully.',
+  ACCOUNT_WORKFLOW_MODULE_CREATE_FAIL: 'Unable to create account workflow module. Please try after somtime.',
   VIEW_REPORTS: [
     { value: 'Yes', label: 'Yes' },
     { value: 'No', label: 'No' }

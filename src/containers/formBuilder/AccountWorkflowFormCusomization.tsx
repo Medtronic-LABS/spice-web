@@ -13,12 +13,7 @@ import { FormApi } from 'final-form';
 import Loader from '../../components/loader/Loader';
 import styles from './styles/FormBuilder.module.scss';
 import AccordianView from './components/accordian/AccordianView';
-import {
-  clearFormJSON,
-  clearFormMeta,
-  fetchCustomizationFormRequest,
-  fetchFormMetaRequest
-} from '../../store/workflow/actions';
+import { clearFormJSON, clearFormMeta, fetchFormMetaRequest } from '../../store/workflow/actions';
 import { FormType } from '../../store/workflow/types';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import ReorderView from './components/reorder/ReorderView';
@@ -46,7 +41,7 @@ const AccountWorkflowFormCustomization = () => {
     setFormData,
 
     // accordion props
-    groupViewsByFamily,
+    // groupViewsByFamily,
     addedFields,
     targetIds,
     collapsedGroup,
@@ -96,12 +91,12 @@ const AccountWorkflowFormCustomization = () => {
   };
 
   const onSubmit = (data: any) => {
-    const formatData = presentableJson(data);
-
-    const newData = JSON.stringify({
-      time: Date.now(),
-      formLayout: formatData
-    }).toString();
+    // TODO: to be added later
+    // const formatData = presentableJson(data);
+    // const newData = JSON.stringify({
+    //   time: Date.now(),
+    //   formLayout: formatData
+    // }).toString();
   };
 
   const handleFormSubmit = ({ familyName }: { familyName: string }) => {
