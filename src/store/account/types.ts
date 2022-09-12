@@ -408,16 +408,17 @@ export interface IFetchClinicalWorkflowFailure {
   type: typeof ACTION_TYPES.FETCH_CLINICAL_WORKFLOW_FAILURE;
 }
 
-export interface ICreateAccountWorkflowModuleReqPayload {
-  name: string;
+export interface IAccountWorkflowModuleReqPayload {
+  name?: string;
   view_screens: string[];
-  country: string;
+  country?: string;
   tenant_id: string;
+  _id?: string;
 }
 
 export interface ICreateAccountWorkflowModule {
   type: typeof ACTION_TYPES.CREATE_ACCOUNT_WORKFLOW_MODULE_REQUEST;
-  data: ICreateAccountWorkflowModuleReqPayload;
+  data: IAccountWorkflowModuleReqPayload;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
@@ -428,6 +429,22 @@ export interface ICreateAccountWorkflowModuleSuccess {
 
 export interface ICreateAccountWorkflowModuleFail {
   type: typeof ACTION_TYPES.CREATE_ACCOUNT_WORKFLOW_MODULE_FAILURE;
+  error: Error;
+}
+
+export interface IUpdateAccountWorkflowModule {
+  type: typeof ACTION_TYPES.UPDATE_ACCOUNT_WORKFLOW_MODULE_REQUEST;
+  data: IAccountWorkflowModuleReqPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IUpdateAccountWorkflowModuleSuccess {
+  type: typeof ACTION_TYPES.UPDATE_ACCOUNT_WORKFLOW_MODULE_SUCCESS;
+}
+
+export interface IUpdateAccountWorkflowModuleFail {
+  type: typeof ACTION_TYPES.UPDATE_ACCOUNT_WORKFLOW_MODULE_FAILURE;
   error: Error;
 }
 
@@ -479,4 +496,7 @@ export type AccountActions =
   | IFetchClinicalWorkflowFailure
   | ICreateAccountWorkflowModule
   | ICreateAccountWorkflowModuleSuccess
-  | ICreateAccountWorkflowModuleFail;
+  | ICreateAccountWorkflowModuleFail
+  | IUpdateAccountWorkflowModule
+  | IUpdateAccountWorkflowModuleSuccess
+  | IUpdateAccountWorkflowModuleFail;

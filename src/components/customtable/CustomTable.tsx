@@ -19,11 +19,13 @@ interface ICustomTableProps {
   rowData: any;
   isEdit: boolean;
   hideEditIcon?: (rowData: any) => boolean;
+  hideCustomIcon?: (rowData: any) => boolean;
   isDelete: boolean;
   isActivate?: boolean;
   isCustom?: boolean;
   customTitle?: string;
   customIcon?: any;
+  customIconStyle?: any;
   page?: number;
   count?: number;
   isRowEdit?: boolean;
@@ -203,6 +205,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
       rowData,
       isEdit,
       hideEditIcon,
+      hideCustomIcon,
       isDelete,
       isActivate = false,
       isCustom = false,
@@ -220,6 +223,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
       count,
       customTitle = '',
       customIcon = null,
+      customIconStyle,
       isRowEdit,
       handleRowClick
     } = this.props;
@@ -283,13 +287,15 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
                                 </CustomTooltip>
                               </div>
                             )}
-                            {isCustom && (
+                            {isCustom && (!hideCustomIcon || (hideCustomIcon && !hideCustomIcon(data))) && (
                               <div
-                                className={data.hideCustomIcon ? `${styles.customIcon} invisible` : styles.customIcon}
+                                className={
+                                  data.isCustomIconInvisible ? `${styles.customIcon} invisible` : styles.customIcon
+                                }
                                 onClick={(e) => this.handleCustomIconClick(e, data, idx, isPopupNeeded)}
                               >
                                 <CustomTooltip title={customTitle}>
-                                  <img src={customIcon} alt='custom-icon' />
+                                  <img src={customIcon} style={customIconStyle} alt='custom-icon' />
                                 </CustomTooltip>
                               </div>
                             )}

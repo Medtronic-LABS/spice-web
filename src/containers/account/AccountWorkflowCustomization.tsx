@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useParams } from 'react-router-dom';
 import CustomTable from '../../components/customtable/CustomTable';
@@ -7,11 +7,16 @@ import ModalForm from '../../components/modal/ModalForm';
 import APPCONSTANTS from '../../constants/appConstants';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
-import { createAccountWorkflowModule, fetchClinicalWorkflow } from '../../store/account/actions';
+import {
+  createAccountWorkflowModule,
+  fetchClinicalWorkflow,
+  updateAccountWorkflowModule
+} from '../../store/account/actions';
 import { getClinicalWorkflowSelector } from '../../store/account/selectors';
 import { IClinicalWorkflow } from '../../store/account/types';
 import { convertToCaptilize } from '../../utils/validation';
 import AccountWorkflowForm from './AccountWorkflowForm';
+import WorkflowEdit from '../../assets/images/workflow-edit.svg';
 
 interface IMatchParams {
   regionId?: string;
@@ -21,23 +26,34 @@ interface IMatchParams {
 
 interface IModalState {
   isOpen: boolean;
+  isEdit: boolean;
+  data?: IClinicalWorkflow;
 }
 
 const AccountWorkflowCustomization = (): React.ReactElement => {
   const dispatch = useDispatch();
   const history = useHistory();
-  const clinicalWorkflows = useSelector(getClinicalWorkflowSelector);
-  const [addWorkflowModal, setAddWorkflowModal] = useState<IModalState>({
-    isOpen: false
+  const [workflowModal, setWorkflowModal] = useState<IModalState>({
+    isOpen: false,
+    isEdit: false,
+    data: {} as IClinicalWorkflow
   });
+  const clinicalWorkflows = useSelector(getClinicalWorkflowSelector);
 
   const { regionId, tenantId } = useParams<IMatchParams>();
+
   useEffect(() => {
-    if (regionId && !clinicalWorkflows.length) {
-      dispatch(fetchClinicalWorkflow(regionId || ''));
+    if (!clinicalWorkflows.length) {
+      getClinicalWorkflow();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [regionId]);
+
+  const getClinicalWorkflow = useCallback(() => {
+    if (regionId) {
+      dispatch(fetchClinicalWorkflow(regionId || ''));
+    }
+  }, [dispatch, regionId]);
 
   const handleRowEdit = ({ index }: { index: number }) => {
     history.push(
@@ -49,22 +65,45 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
   };
 
   const addWorkFlow = () => {
-    setAddWorkflowModal({ isOpen: true });
+    setWorkflowModal({ isOpen: true, isEdit: false });
   };
-  const closeAddWorkflowModal = () => {
-    setAddWorkflowModal({ isOpen: false });
+  const closeWorkflowModal = () => {
+    setWorkflowModal({ isOpen: false, isEdit: false, data: {} as IClinicalWorkflow });
   };
-  const handleAddWorkflowSubmit = ({ account }: { account: any }) => {
+  const handleAddWorkflowSubmit = (account: IClinicalWorkflow) => {
     dispatch(
       createAccountWorkflowModule({
-        data: { ...account, country: regionId, tenant_id: tenantId },
+        data: { ...account, country: regionId || '', tenant_id: tenantId },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_WORKFLOW_MODULE_CREATE_SUCCESS);
-          closeAddWorkflowModal();
+          closeWorkflowModal();
         },
         failureCb: (e) => {
           toastCenter.error(
             ...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_WORKFLOW_MODULE_CREATE_FAIL)
+          );
+        }
+      })
+    );
+  };
+
+  const handleWorkflowEditOpen = (data: IClinicalWorkflow) => {
+    setWorkflowModal({ isOpen: true, isEdit: true, data });
+  };
+
+  const handleEditWorkflowSubmit = (account: IClinicalWorkflow) => {
+    const data = { _id: account._id, view_screens: account.view_screens, tenant_id: tenantId };
+    dispatch(
+      updateAccountWorkflowModule({
+        data,
+        successCb: () => {
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_WORKFLOW_MODULE_UPDATE_SUCCESS);
+          getClinicalWorkflow();
+          closeWorkflowModal();
+        },
+        failureCb: (e) => {
+          toastCenter.error(
+            ...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_WORKFLOW_MODULE_UPDATE_FAIL)
           );
         }
       })
@@ -103,18 +142,24 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
           isEdit={true}
           isDelete={false}
           hideEditIcon={(rowData: IClinicalWorkflow) => rowData.module_type === 'clinical'}
-          onRowEdit={handleRowEdit}
+          hideCustomIcon={(rowData: IClinicalWorkflow) => rowData.module_type === 'clinical'}
+          onRowEdit={handleWorkflowEditOpen}
+          onCustomConfirmed={handleRowEdit}
+          customIcon={WorkflowEdit}
+          customTitle='Customize Workflow'
+          isCustom={true}
+          customIconStyle={{ width: 22 }}
         />
       </DetailCard>
       <ModalForm
-        show={addWorkflowModal.isOpen}
-        title={'Add Account Workflow'}
+        show={workflowModal.isOpen}
+        title={`${workflowModal.isEdit ? 'Edit' : 'Add'} Account Workflow`}
         cancelText='Cancel'
         submitText='Submit'
-        handleCancel={closeAddWorkflowModal}
-        handleFormSubmit={handleAddWorkflowSubmit}
-        initialValues={{}}
-        render={() => <AccountWorkflowForm />}
+        handleCancel={closeWorkflowModal}
+        handleFormSubmit={workflowModal.isEdit ? handleEditWorkflowSubmit : handleAddWorkflowSubmit}
+        initialValues={workflowModal.isEdit ? workflowModal.data : {}}
+        render={() => <AccountWorkflowForm isEdit={workflowModal.isEdit} />}
         size='modal-lg'
       />
     </div>

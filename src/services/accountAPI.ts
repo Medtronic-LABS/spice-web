@@ -5,7 +5,7 @@ import {
   IAccountAdmin,
   IAccountDeactivate,
   IFetchAccounts,
-  ICreateAccountWorkflowModuleReqPayload
+  IAccountWorkflowModuleReqPayload
 } from '../store/account/types';
 
 export const fetchAccounts = (
@@ -143,9 +143,16 @@ export const fetchClinicalWorkflows = (country: string) =>
     }
   });
 
-export const createAccountWorkflowModule = (data: ICreateAccountWorkflowModuleReqPayload) =>
+export const createAccountWorkflowModule = (data: IAccountWorkflowModuleReqPayload) =>
   axios({
     method: 'POST',
     url: '/clinical-workflow/create',
+    data
+  });
+
+export const updateAccountWorkflowModule = (data: IAccountWorkflowModuleReqPayload) =>
+  axios({
+    method: 'POST',
+    url: '/clinical-workflow/update',
     data
   });

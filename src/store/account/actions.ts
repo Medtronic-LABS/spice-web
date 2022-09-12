@@ -59,7 +59,10 @@ import {
   IClinicalWorkflow,
   ICreateAccountWorkflowModule,
   ICreateAccountWorkflowModuleSuccess,
-  ICreateAccountWorkflowModuleFail
+  ICreateAccountWorkflowModuleFail,
+  IUpdateAccountWorkflowModule,
+  IUpdateAccountWorkflowModuleSuccess,
+  IUpdateAccountWorkflowModuleFail
 } from './types';
 
 export const fetchAccountsRequest = ({
@@ -385,5 +388,25 @@ export const createAccountWorkflowModuleSuccess = (): ICreateAccountWorkflowModu
 
 export const createAccountWorkflowModuleFailure = (error: Error): ICreateAccountWorkflowModuleFail => ({
   type: ACCOUNT_TYPES.CREATE_ACCOUNT_WORKFLOW_MODULE_FAILURE,
+  error
+});
+
+export const updateAccountWorkflowModule = ({
+  data,
+  successCb,
+  failureCb
+}: Omit<IUpdateAccountWorkflowModule, 'type'>): IUpdateAccountWorkflowModule => ({
+  type: ACCOUNT_TYPES.UPDATE_ACCOUNT_WORKFLOW_MODULE_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const updateAccountWorkflowModuleSuccess = (): IUpdateAccountWorkflowModuleSuccess => ({
+  type: ACCOUNT_TYPES.UPDATE_ACCOUNT_WORKFLOW_MODULE_SUCCESS
+});
+
+export const updateAccountWorkflowModuleFailure = (error: Error): IUpdateAccountWorkflowModuleFail => ({
+  type: ACCOUNT_TYPES.UPDATE_ACCOUNT_WORKFLOW_MODULE_FAILURE,
   error
 });

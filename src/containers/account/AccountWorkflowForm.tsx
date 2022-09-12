@@ -15,12 +15,12 @@ const viewScreens = [
  * @param param0
  * @returns {React.ReactElement}
  */
-const AccountWorkflowForm = (): React.ReactElement => {
+const AccountWorkflowForm = ({ isEdit = false }: { isEdit: boolean }): React.ReactElement => {
   return (
     <div className='row gx-1dot25'>
       <div className='col-12 col-md-6'>
         <Field
-          name='account.name'
+          name='name'
           type='text'
           validate={composeValidators(required, minLength(2))}
           format={convertToCaptilize}
@@ -29,6 +29,7 @@ const AccountWorkflowForm = (): React.ReactElement => {
               {...input}
               label='Account Workflow Name'
               errorLabel='account workflow name'
+              disabled={isEdit}
               error={(meta.touched && meta.error) || undefined}
             />
           )}
@@ -41,7 +42,7 @@ const AccountWorkflowForm = (): React.ReactElement => {
             return (
               <div key={forms.name} className='col-sm-6 col-12'>
                 <Field
-                  name={'account.view_screens'}
+                  name={'view_screens'}
                   key={forms.name}
                   type='checkbox'
                   value={forms._id}

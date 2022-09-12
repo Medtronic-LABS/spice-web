@@ -18,7 +18,8 @@ import {
   IAccount,
   ICreateAccountWorkflowModule,
   IFetchClinicalWorkflowReq,
-  IClinicalWorkflow
+  IClinicalWorkflow,
+  IUpdateAccountWorkflowModule
 } from './types';
 import * as accountActions from './actions';
 import {
@@ -35,7 +36,8 @@ import {
   FETCH_ACCOUNT_ADMIN_REQUEST,
   ACTIVATE_ACCOUNT_REQUEST,
   FETCH_CLINICAL_WORKFLOW_REQUEST,
-  CREATE_ACCOUNT_WORKFLOW_MODULE_REQUEST
+  CREATE_ACCOUNT_WORKFLOW_MODULE_REQUEST,
+  UPDATE_ACCOUNT_WORKFLOW_MODULE_REQUEST
 } from './actionTypes';
 import { fetchUser } from '../../services/userAPI';
 import { AppState } from '../rootReducer';
@@ -279,6 +281,19 @@ function* createAccountWorkflowRequest({ data, successCb, failureCb }: ICreateAc
   }
 }
 
+function* updateAccountWorkflowRequest({ data, successCb, failureCb }: IUpdateAccountWorkflowModule): SagaIterator {
+  try {
+    yield call(accountService.updateAccountWorkflowModule, data);
+    successCb?.();
+    yield put(accountActions.updateAccountWorkflowModuleSuccess());
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(accountActions.updateAccountWorkflowModuleFailure(e));
+    }
+  }
+}
+
 /*
   Starts worker saga on latest dispatched specific action.
 */
@@ -297,6 +312,7 @@ function* accountSaga() {
   yield all([takeLatest(FETCH_ACCOUNT_ADMIN_REQUEST, fetchAccountAdmins)]);
   yield all([takeLatest(FETCH_CLINICAL_WORKFLOW_REQUEST, fetchClinicalWorkflows)]);
   yield all([takeLatest(CREATE_ACCOUNT_WORKFLOW_MODULE_REQUEST, createAccountWorkflowRequest)]);
+  yield all([takeLatest(UPDATE_ACCOUNT_WORKFLOW_MODULE_REQUEST, updateAccountWorkflowRequest)]);
 }
 
 export default accountSaga;
