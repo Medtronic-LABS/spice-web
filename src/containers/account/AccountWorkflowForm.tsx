@@ -1,6 +1,7 @@
+import { FormApi } from 'final-form';
 import { Field } from 'react-final-form';
 import Checkbox from '../../components/formFields/Checkbox';
-
+import styles from './AccountWorkflowForm.module.scss';
 import TextInput from '../../components/formFields/TextInput';
 import { composeValidators, required, minLength, convertToCaptilize } from '../../utils/validation';
 
@@ -15,7 +16,15 @@ const viewScreens = [
  * @param param0
  * @returns {React.ReactElement}
  */
-const AccountWorkflowForm = ({ isEdit = false }: { isEdit: boolean }): React.ReactElement => {
+const AccountWorkflowForm = ({
+  isEdit = false,
+  form
+}: {
+  isEdit: boolean;
+  form: FormApi | undefined;
+}): React.ReactElement => {
+  const viewScreenError = required(form?.getState().values.view_screens);
+  const viewScreenTouched = form?.getState().touched?.view_screens;
   return (
     <div className='row gx-1dot25'>
       <div className='col-12 col-md-6'>
@@ -36,7 +45,10 @@ const AccountWorkflowForm = ({ isEdit = false }: { isEdit: boolean }): React.Rea
         />
       </div>
       <div className='col-12 col-md-6'>
-        <div className='mb-0dot5 input-field-label'>View Screens</div>
+        <div className='mb-0dot5 input-field-label'>
+          View Screens
+          <span className='input-asterisk'>*</span>
+        </div>
         <div className='row'>
           {viewScreens.map((forms) => {
             return (
@@ -44,6 +56,7 @@ const AccountWorkflowForm = ({ isEdit = false }: { isEdit: boolean }): React.Rea
                 <Field
                   name={'view_screens'}
                   key={forms.name}
+                  validate={composeValidators(required)}
                   type='checkbox'
                   value={forms._id}
                   render={({ input }) => <Checkbox label={convertToCaptilize(forms.name)} {...input} />}
@@ -51,6 +64,7 @@ const AccountWorkflowForm = ({ isEdit = false }: { isEdit: boolean }): React.Rea
               </div>
             );
           })}
+          {viewScreenTouched && viewScreenError && <p className={styles.error}>Please select a View Screen</p>}
         </div>
       </div>
     </div>

@@ -13,11 +13,12 @@ import {
   updateAccountWorkflowModule,
   deleteAccountWorkflowModule
 } from '../../store/account/actions';
-import { getClinicalWorkflowSelector } from '../../store/account/selectors';
+import { getClinicalWorkflowsCountSelector, getClinicalWorkflowSelector } from '../../store/account/selectors';
 import { IClinicalWorkflow } from '../../store/account/types';
 import { convertToCaptilize } from '../../utils/validation';
 import AccountWorkflowForm from './AccountWorkflowForm';
 import WorkflowEdit from '../../assets/images/workflow-edit.svg';
+import { useTablePaginationHook } from '../../hooks/tablePagination';
 
 interface IMatchParams {
   regionId?: string;
@@ -32,6 +33,7 @@ interface IModalState {
 }
 
 const AccountWorkflowCustomization = (): React.ReactElement => {
+  const { listParams, handleSearch, handlePage } = useTablePaginationHook();
   const dispatch = useDispatch();
   const history = useHistory();
   const [workflowModal, setWorkflowModal] = useState<IModalState>({
@@ -40,21 +42,27 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
     data: {} as IClinicalWorkflow
   });
   const clinicalWorkflows = useSelector(getClinicalWorkflowSelector);
+  const clinicalWorkflowsCount = useSelector(getClinicalWorkflowsCountSelector);
 
   const { regionId, tenantId } = useParams<IMatchParams>();
 
-  useEffect(() => {
-    if (!clinicalWorkflows.length) {
-      getClinicalWorkflow();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [regionId]);
-
   const getClinicalWorkflow = useCallback(() => {
     if (regionId) {
-      dispatch(fetchClinicalWorkflow(regionId || ''));
+      dispatch(
+        fetchClinicalWorkflow({
+          country: regionId || '',
+          skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
+          limit: listParams.rowsPerPage,
+          search_name: listParams.searchTerm
+        })
+      );
     }
-  }, [dispatch, regionId]);
+  }, [dispatch, regionId, listParams]);
+
+  useEffect(() => {
+    getClinicalWorkflow();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [regionId, getClinicalWorkflow]);
 
   const handleRowEdit = ({ index }: { index: number }) => {
     history.push(
@@ -79,6 +87,7 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_WORKFLOW_MODULE_CREATE_SUCCESS);
           getClinicalWorkflow();
           closeWorkflowModal();
+          handlePage(Math.ceil((clinicalWorkflowsCount + 1) / listParams.rowsPerPage));
         },
         failureCb: (e) => {
           toastCenter.error(
@@ -118,6 +127,7 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
         data: { _id, tenant_id: country },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_WORKFLOW_DELETE_SUCCESS);
+          handlePage((clinicalWorkflowsCount - 1) % 10 === 0 ? listParams.page - 1 : listParams.page);
         },
         failureCb: (e: any) =>
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_WORKFLOW_DELETE_ERROR))
@@ -133,7 +143,8 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
         header='Account Workflow Customization'
         buttonLabel='Add Account Workflow'
         onButtonClick={addWorkFlow}
-        isSearch={false}
+        isSearch={true}
+        onSearch={handleSearch}
       >
         <CustomTable
           rowData={clinicalWorkflows}
@@ -170,6 +181,10 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
           onDeleteClick={handleAccountWorkflowDelete}
           confirmationTitle={APPCONSTANTS.ACCOUNT_WORKFLOW_DELETE_CONFIRMATION}
           deleteTitle={APPCONSTANTS.ACCOUNT_WORKFLOW_DELETE_TITLE}
+          page={listParams.page}
+          rowsPerPage={listParams.rowsPerPage}
+          count={clinicalWorkflowsCount}
+          handlePageChange={handlePage}
         />
       </DetailCard>
       <ModalForm
@@ -180,7 +195,7 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
         handleCancel={closeWorkflowModal}
         handleFormSubmit={workflowModal.isEdit ? handleEditWorkflowSubmit : handleAddWorkflowSubmit}
         initialValues={workflowModal.isEdit ? workflowModal.data : {}}
-        render={() => <AccountWorkflowForm isEdit={workflowModal.isEdit} />}
+        render={(form) => <AccountWorkflowForm isEdit={workflowModal.isEdit} form={form} />}
         size='modal-lg'
       />
     </div>

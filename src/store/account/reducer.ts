@@ -19,6 +19,7 @@ const initialState: IAccountState = {
   loading: false,
   dashboardList: [],
   clinicalWorkflows: [],
+  clinicalWorkflowsCount: 0,
   loadingMore: false,
   loadingOptions: false,
   error: null
@@ -185,7 +186,8 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
     case ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_SUCCESS:
       return {
         ...state,
-        clinicalWorkflows: action.payload || [],
+        clinicalWorkflows: action.payload?.data || [],
+        clinicalWorkflowsCount: action.payload?.total,
         loading: false
       };
 

@@ -60,7 +60,14 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
   useEffect(() => {
     const countryId = regionId || country?._id;
     if (countryId && !clinicalWorkflows.length) {
-      dispatch(fetchClinicalWorkflow(countryId));
+      dispatch(
+        fetchClinicalWorkflow({
+          country: countryId || '',
+          skip: 0,
+          limit: 0,
+          search_name: ''
+        })
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

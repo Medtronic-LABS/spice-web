@@ -50,6 +50,7 @@ export interface IAccountState {
   error: string | null | Error;
   dashboardList: IDashboardAccounts[];
   clinicalWorkflows: IClinicalWorkflow[];
+  clinicalWorkflowsCount: number;
   loadingMore: boolean;
 }
 
@@ -396,14 +397,24 @@ export interface IClinicalWorkflow {
   view_screens?: string[];
 }
 
+export interface IFetchClinicalWorkflowReqPayload {
+  country: string;
+  limit: number;
+  skip: number;
+  search_name: string;
+}
 export interface IFetchClinicalWorkflowReq {
   type: typeof ACTION_TYPES.FETCH_CLINICAL_WORKFLOW_REQUEST;
-  country: string;
+  data: IFetchClinicalWorkflowReqPayload;
 }
 
+export interface IFetchClinicalWorkflowSuccessPayload {
+  data: IClinicalWorkflow[];
+  total: number;
+}
 export interface IFetchClinicalWorkflowSuccess {
   type: typeof ACTION_TYPES.FETCH_CLINICAL_WORKFLOW_SUCCESS;
-  payload: IClinicalWorkflow[];
+  payload: IFetchClinicalWorkflowSuccessPayload;
 }
 
 export interface IFetchClinicalWorkflowFailure {

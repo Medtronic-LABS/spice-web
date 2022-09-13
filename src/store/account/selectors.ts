@@ -12,6 +12,7 @@ const getAccountDashboardList = (state: AppState) => state.account.dashboardList
 const getLoadMore = (state: AppState) => state.account.loadingMore;
 const getAccountAdmins = (state: AppState) => state.account.admins;
 const getClinicalWorkflows = (state: AppState) => state.account.clinicalWorkflows;
+const getClinicalWorkflowsCount = (state: AppState) => state.account.clinicalWorkflowsCount;
 
 export const accountsLoadingSelector = createSelector(getLoading, (loading) => loading);
 
@@ -34,3 +35,5 @@ export const accountOptionsLoadingSelector = createSelector(
 export const getAccountAdminSelector = createSelector(getAccountAdmins, (admins) => admins);
 
 export const getClinicalWorkflowSelector = createSelector(getClinicalWorkflows, (workflows) => workflows);
+
+export const getClinicalWorkflowsCountSelector = createSelector(getClinicalWorkflowsCount, (workflows) => workflows);

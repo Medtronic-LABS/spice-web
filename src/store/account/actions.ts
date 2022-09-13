@@ -56,7 +56,6 @@ import {
   IFetchClinicalWorkflowReq,
   IFetchClinicalWorkflowSuccess,
   IFetchClinicalWorkflowFailure,
-  IClinicalWorkflow,
   ICreateAccountWorkflowModule,
   ICreateAccountWorkflowModuleSuccess,
   ICreateAccountWorkflowModuleFail,
@@ -65,7 +64,9 @@ import {
   IUpdateAccountWorkflowModuleFail,
   IDeleteAccountWorkflowModule,
   IDeleteAccountWorkflowModuleSuccess,
-  IDeleteAccountWorkflowModuleFail
+  IDeleteAccountWorkflowModuleFail,
+  IFetchClinicalWorkflowReqPayload,
+  IFetchClinicalWorkflowSuccessPayload
 } from './types';
 
 export const fetchAccountsRequest = ({
@@ -360,12 +361,14 @@ export const clearAccountAdmin = (): IClearAccountAdmin => ({
   type: ACCOUNT_TYPES.CLEAR_ACCOUNT_ADMIN
 });
 
-export const fetchClinicalWorkflow = (country: string): IFetchClinicalWorkflowReq => ({
+export const fetchClinicalWorkflow = (data: IFetchClinicalWorkflowReqPayload): IFetchClinicalWorkflowReq => ({
   type: ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_REQUEST,
-  country
+  data
 });
 
-export const fetchClinicalWorkflowSuccess = (payload: IClinicalWorkflow[]): IFetchClinicalWorkflowSuccess => ({
+export const fetchClinicalWorkflowSuccess = (
+  payload: IFetchClinicalWorkflowSuccessPayload
+): IFetchClinicalWorkflowSuccess => ({
   type: ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_SUCCESS,
   payload
 });
