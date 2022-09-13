@@ -54,7 +54,7 @@ const RegionFormCustomization = () => {
     setFamilyOrderModelOpen,
     editGroupedFieldsOrder,
     setEditGroupedFieldsOrder
-  } = useFormCustomization();
+  } = useFormCustomization(true);
 
   useEffect(() => {
     dispatch(

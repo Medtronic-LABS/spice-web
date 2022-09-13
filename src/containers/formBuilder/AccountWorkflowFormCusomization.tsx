@@ -114,6 +114,7 @@ const AccountWorkflowFormCustomization = () => {
         nxtView.id = id;
         nxtView.title = familyName;
         nxtView.familyOrder = familyOrderNum;
+        nxtView.isCustomWorkflow = true;
         formValues[id] = {};
         formValues[id][id] = nxtView;
         setCollapsedGroup(resetCollapsedCalculation(Object.keys(formValues)));

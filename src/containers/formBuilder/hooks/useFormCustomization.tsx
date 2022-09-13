@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 import { IComponentConfig } from '../types/ComponentConfig';
 import { FormApi } from 'final-form';
-import { getConfigByViewType } from '../utils/FieldUtils';
+import { getConfigByViewType, isEditableFields, unitMeasurementFields } from '../utils/FieldUtils';
 import { ISelectFormOptions } from '../../../components/formFields/SelectInput';
 import APPCONSTANTS from '../../../constants/appConstants';
 
-const useFormCustomization = () => {
+const useFormCustomization = (isRegionFormCustomization?: boolean) => {
   const [formData, setFormData] = useState<any>({});
   const [isFamilyOrderModelOpen, setFamilyOrderModelOpen] = useState<boolean>(false);
   const [editGroupedFieldsOrder, setEditGroupedFieldsOrder] = useState<any>({
@@ -59,6 +59,14 @@ const useFormCustomization = () => {
             .map((str: string) => str.charAt(0).toUpperCase() + str.slice(1))
             .join(' ')
         });
+      }
+      if (isRegionFormCustomization) {
+        if (isEditableFields.includes(view.id) && !('isEditable' in view)) {
+          view.isEditable = false;
+        }
+        if (unitMeasurementFields.includes(view.id) && !('unitMeasurement' in view)) {
+          view.unitMeasurement = undefined;
+        }
       }
     });
     return res;

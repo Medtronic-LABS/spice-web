@@ -10,7 +10,8 @@ import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import {
   createAccountWorkflowModule,
   fetchClinicalWorkflow,
-  updateAccountWorkflowModule
+  updateAccountWorkflowModule,
+  deleteAccountWorkflowModule
 } from '../../store/account/actions';
 import { getClinicalWorkflowSelector } from '../../store/account/selectors';
 import { IClinicalWorkflow } from '../../store/account/types';
@@ -101,11 +102,24 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
           getClinicalWorkflow();
           closeWorkflowModal();
         },
-        failureCb: (e) => {
+        failureCb: (e: any) => {
           toastCenter.error(
             ...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_WORKFLOW_MODULE_UPDATE_FAIL)
           );
         }
+      })
+    );
+  };
+
+  const handleAccountWorkflowDelete = ({ data: { _id, country } }: any) => {
+    dispatch(
+      deleteAccountWorkflowModule({
+        data: { _id, tenant_id: country },
+        successCb: () => {
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_WORKFLOW_DELETE_SUCCESS);
+        },
+        failureCb: (e: any) =>
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_WORKFLOW_DELETE_ERROR))
       })
     );
   };
@@ -139,16 +153,22 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
                 convertToCaptilize(clinicalWorkflow?.module_type || '')
             }
           ]}
+          actionFormattor={{
+            hideEditIcon: (rowData: IClinicalWorkflow) => rowData.module_type === 'clinical',
+            hideDeleteIcon: (rowData: IClinicalWorkflow) => rowData.module_type === 'clinical',
+            hideCustomIcon: (rowData: IClinicalWorkflow) => rowData.module_type === 'clinical'
+          }}
           isEdit={true}
-          isDelete={false}
-          hideEditIcon={(rowData: IClinicalWorkflow) => rowData.module_type === 'clinical'}
-          hideCustomIcon={(rowData: IClinicalWorkflow) => rowData.module_type === 'clinical'}
           onRowEdit={handleWorkflowEditOpen}
           onCustomConfirmed={handleRowEdit}
           customIcon={WorkflowEdit}
           customTitle='Customize Workflow'
           isCustom={true}
           customIconStyle={{ width: 22 }}
+          isDelete={true}
+          onDeleteClick={handleAccountWorkflowDelete}
+          confirmationTitle={APPCONSTANTS.ACCOUNT_WORKFLOW_DELETE_CONFIRMATION}
+          deleteTitle={APPCONSTANTS.ACCOUNT_WORKFLOW_DELETE_TITLE}
         />
       </DetailCard>
       <ModalForm

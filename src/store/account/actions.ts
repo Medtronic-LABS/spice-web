@@ -62,7 +62,10 @@ import {
   ICreateAccountWorkflowModuleFail,
   IUpdateAccountWorkflowModule,
   IUpdateAccountWorkflowModuleSuccess,
-  IUpdateAccountWorkflowModuleFail
+  IUpdateAccountWorkflowModuleFail,
+  IDeleteAccountWorkflowModule,
+  IDeleteAccountWorkflowModuleSuccess,
+  IDeleteAccountWorkflowModuleFail
 } from './types';
 
 export const fetchAccountsRequest = ({
@@ -408,5 +411,25 @@ export const updateAccountWorkflowModuleSuccess = (): IUpdateAccountWorkflowModu
 
 export const updateAccountWorkflowModuleFailure = (error: Error): IUpdateAccountWorkflowModuleFail => ({
   type: ACCOUNT_TYPES.UPDATE_ACCOUNT_WORKFLOW_MODULE_FAILURE,
+  error
+});
+
+export const deleteAccountWorkflowModule = ({
+  data,
+  successCb,
+  failureCb
+}: Omit<IDeleteAccountWorkflowModule, 'type'>): IDeleteAccountWorkflowModule => ({
+  type: ACCOUNT_TYPES.DELETE_ACCOUNT_WORKFLOW_MODULE_REQUEST,
+  data,
+  successCb,
+  failureCb
+});
+
+export const deleteAccountWorkflowModuleSuccess = (): IDeleteAccountWorkflowModuleSuccess => ({
+  type: ACCOUNT_TYPES.DELETE_ACCOUNT_WORKFLOW_MODULE_SUCCESS
+});
+
+export const deleteAccountWorkflowModuleFailure = (error: Error): IDeleteAccountWorkflowModuleFail => ({
+  type: ACCOUNT_TYPES.DELETE_ACCOUNT_WORKFLOW_MODULE_FAILURE,
   error
 });

@@ -39,6 +39,7 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
     case ACCOUNT_TYPES.UPDATE_ACCOUNT_ADMIN_REQUEST:
     case ACCOUNT_TYPES.CREATE_ACCOUNT_WORKFLOW_MODULE_REQUEST:
     case ACCOUNT_TYPES.UPDATE_ACCOUNT_WORKFLOW_MODULE_REQUEST:
+    case ACCOUNT_TYPES.DELETE_ACCOUNT_WORKFLOW_MODULE_REQUEST:
       return {
         ...state,
         loading: true
@@ -63,6 +64,7 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
     case ACCOUNT_TYPES.UPDATE_ACCOUNT_DETAIL_FAIL:
     case ACCOUNT_TYPES.CREATE_ACCOUNT_WORKFLOW_MODULE_FAILURE:
     case ACCOUNT_TYPES.UPDATE_ACCOUNT_WORKFLOW_MODULE_FAILURE:
+    case ACCOUNT_TYPES.DELETE_ACCOUNT_WORKFLOW_MODULE_FAILURE:
       return {
         ...state,
         loading: false,
@@ -87,6 +89,7 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
     case ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_FAILURE:
     case ACCOUNT_TYPES.CREATE_ACCOUNT_WORKFLOW_MODULE_SUCCESS:
     case ACCOUNT_TYPES.UPDATE_ACCOUNT_WORKFLOW_MODULE_SUCCESS:
+    case ACCOUNT_TYPES.DELETE_ACCOUNT_WORKFLOW_MODULE_SUCCESS:
       return {
         ...state,
         loading: false,

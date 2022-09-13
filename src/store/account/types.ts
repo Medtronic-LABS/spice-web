@@ -415,7 +415,10 @@ export interface IAccountWorkflowModuleReqPayload {
   tenant_id: string;
   _id?: string;
 }
-
+export interface IDeleteAccountWorkflowModuleReqPayload {
+  _id: string;
+  tenant_id: string;
+}
 export interface ICreateAccountWorkflowModule {
   type: typeof ACTION_TYPES.CREATE_ACCOUNT_WORKFLOW_MODULE_REQUEST;
   data: IAccountWorkflowModuleReqPayload;
@@ -438,6 +441,12 @@ export interface IUpdateAccountWorkflowModule {
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
+export interface IDeleteAccountWorkflowModule {
+  type: typeof ACTION_TYPES.DELETE_ACCOUNT_WORKFLOW_MODULE_REQUEST;
+  data: IDeleteAccountWorkflowModuleReqPayload;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
 
 export interface IUpdateAccountWorkflowModuleSuccess {
   type: typeof ACTION_TYPES.UPDATE_ACCOUNT_WORKFLOW_MODULE_SUCCESS;
@@ -445,6 +454,14 @@ export interface IUpdateAccountWorkflowModuleSuccess {
 
 export interface IUpdateAccountWorkflowModuleFail {
   type: typeof ACTION_TYPES.UPDATE_ACCOUNT_WORKFLOW_MODULE_FAILURE;
+  error: Error;
+}
+export interface IDeleteAccountWorkflowModuleSuccess {
+  type: typeof ACTION_TYPES.DELETE_ACCOUNT_WORKFLOW_MODULE_SUCCESS;
+}
+
+export interface IDeleteAccountWorkflowModuleFail {
+  type: typeof ACTION_TYPES.DELETE_ACCOUNT_WORKFLOW_MODULE_FAILURE;
   error: Error;
 }
 
@@ -499,4 +516,7 @@ export type AccountActions =
   | ICreateAccountWorkflowModuleFail
   | IUpdateAccountWorkflowModule
   | IUpdateAccountWorkflowModuleSuccess
-  | IUpdateAccountWorkflowModuleFail;
+  | IUpdateAccountWorkflowModuleFail
+  | IDeleteAccountWorkflowModule
+  | IDeleteAccountWorkflowModuleSuccess
+  | IDeleteAccountWorkflowModuleFail;
