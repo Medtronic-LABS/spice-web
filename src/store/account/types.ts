@@ -10,6 +10,7 @@ export interface IAccount {
   tenant_id: string;
   updated_at?: string;
   clinicalworkflow?: IClinicalWorkflow[] | string[];
+  customizedworkflow?: IClinicalWorkflow[] | string[];
   country?: {
     tenant_id?: string;
     _id?: string;
@@ -23,6 +24,7 @@ export interface IAccountDetail {
   max_no_of_users: string;
   tenant_id: string;
   clinicalworkflow: string[];
+  customizedworkflow: string[];
 }
 
 export interface IAccountOption {
@@ -391,7 +393,7 @@ export interface IClinicalWorkflow {
   module_type?: string;
   country?: string;
   tenant_id?: string;
-  view_screens: string[];
+  view_screens?: string[];
 }
 
 export interface IFetchClinicalWorkflowReq {
@@ -410,7 +412,7 @@ export interface IFetchClinicalWorkflowFailure {
 
 export interface IAccountWorkflowModuleReqPayload {
   name?: string;
-  view_screens: string[];
+  view_screens?: string[];
   country?: string;
   tenant_id: string;
   _id?: string;

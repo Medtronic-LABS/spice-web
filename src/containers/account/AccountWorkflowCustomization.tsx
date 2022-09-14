@@ -77,6 +77,7 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
         data: { ...account, country: regionId || '', tenant_id: tenantId },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_WORKFLOW_MODULE_CREATE_SUCCESS);
+          getClinicalWorkflow();
           closeWorkflowModal();
         },
         failureCb: (e) => {

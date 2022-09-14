@@ -30,12 +30,12 @@ const renderWorkflowByModuleType = (clinicalWorkflows: IClinicalWorkflow[], modu
           return (
             <div key={workflow.name} className='col-sm-6 col-12'>
               <Field
-                name={'account.clinicalworkflow'}
+                name={`account.${moduleType}workflow`}
                 key={workflow.name}
                 type='checkbox'
                 value={workflow._id}
                 render={({ input }) => (
-                  <Checkbox label={convertToCaptilize(workflow.name)} disabled={workflow.is_default} {...input} />
+                  <Checkbox {...input} label={convertToCaptilize(workflow.name)} disabled={workflow.is_default} />
                 )}
               />
             </div>
@@ -69,24 +69,36 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
     if (clinicalWorkflows.length) {
       form.initialize((data) => {
         const accountWorkflow = data?.account?.clinicalworkflow || [];
+        const accountCustomizedWorkflow = data?.account?.customizedworkflow || [];
         const clinicalWorkflow = accountWorkflow.length ? accountWorkflow : clinicalWorkflows;
-        const newClinicalWorkflow = clinicalWorkflow
-          .map((workflow: IClinicalWorkflow) => {
-            if (accountWorkflow.length) {
-              return workflow._id;
-            } else {
-              if (workflow?.is_default) {
-                return workflow._id;
+        const newClinicalWorkflow = (newWorkflow: IClinicalWorkflow[], moduleType: string) =>
+          newWorkflow
+            .map((workflow: IClinicalWorkflow) => {
+              if (workflow.module_type === moduleType) {
+                if (accountWorkflow.length) {
+                  return workflow._id;
+                } else {
+                  if (workflow?.is_default) {
+                    return workflow._id;
+                  }
+                }
               }
-            }
-            return null;
-          })
-          .filter(Boolean);
-        return { ...data, account: { ...data?.account, clinicalworkflow: newClinicalWorkflow } };
+              return null;
+            })
+            .filter(Boolean);
+        return {
+          ...data,
+          account: {
+            ...data?.account,
+            clinicalworkflow: newClinicalWorkflow(clinicalWorkflow, 'clinical'),
+            customizedworkflow: newClinicalWorkflow(accountCustomizedWorkflow, 'customized')
+          }
+        };
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clinicalWorkflows]);
+
   return (
     <div className='row gx-1dot25'>
       <div className='col-sm-6 col-12'>
