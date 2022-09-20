@@ -68,7 +68,7 @@ export const fetchUnitList = () =>
     method: 'GET',
     url: constructUrl({
       resource: '/forms/unit',
-      query: { limit: 'null', filters: 'is_tenant_not_required=true' }
+      query: { limit: 'null', filters: 'is_tenant_not_required=true&type=LABTEST' }
     })
   });
 

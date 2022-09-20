@@ -5,19 +5,13 @@ import { FieldArray } from 'react-final-form-arrays';
 import { useDispatch, useSelector } from 'react-redux';
 
 import TextInput from '../../components/formFields/TextInput';
-import {
-  composeValidators,
-  required,
-  convertToFloatNumber,
-  checkIfGreater,
-  checkIfLessThan
-} from '../../utils/validation';
+import { required, convertToFloatNumber } from '../../utils/validation';
 import BinIcon from '../../assets/images/bin.svg';
 import PlusIcon from '../../assets/images/plus_blue.svg';
 import CloseIcon from '../../assets/images/close-red.svg';
 import TickIcon from '../../assets/images/tick.svg';
 
-import { ILabResultRange, IUnit } from '../../store/labTest/types';
+import { ILabResultRange } from '../../store/labTest/types';
 import CustomTooltip from '../../components/tooltip';
 import SelectInput from '../../components/formFields/SelectInput';
 import { unitsLoadingSelector, unitsSelector } from '../../store/labTest/selectors';
@@ -84,7 +78,7 @@ const LabTestResultUnitForm = ({
       {
         display_name: '',
         unit_id: { unit: '', _id: '' },
-        minimum_value: null,
+        minimum_value: 0,
         maximum_value: null
       }
     ],
@@ -98,6 +92,7 @@ const LabTestResultUnitForm = ({
         dispatch(fetchUnitListRequest());
       }, 3000);
     }
+    setInternalFormState?.({ isValueChanged: false, isValid: false }, 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -106,12 +101,16 @@ const LabTestResultUnitForm = ({
    */
   const detectFieldChange = useCallback(
     (value: any, index: number, key?: string) => {
-      if (previousFieldValue?.length && previousFieldValue[index] !== undefined) {
+      if (previousFieldValue?.length && previousFieldValue?.[index] !== undefined) {
         const resultUnit = previousFieldValue[index];
         const isValueChanged: boolean = resultUnit[key as keyof typeof resultUnit] !== value;
-        setInternalFormState?.({ isValueChanged, isValid: !isValueChanged }, index);
-      } else {
-        setInternalFormState?.({ isValueChanged: false, isValid: false }, index);
+        if (isValueChanged) {
+          setInternalFormState?.({ isValueChanged, isValid: !isValueChanged }, index);
+        } else {
+          setInternalFormState?.({ isValueChanged: false, isValid: false }, index);
+        }
+      } else if ((!previousFieldValue?.length || previousFieldValue?.[index] === undefined) && value) {
+        setInternalFormState?.({ isValueChanged: false, isValid: true }, index);
       }
     },
     [previousFieldValue, setInternalFormState]
@@ -178,10 +177,25 @@ const LabTestResultUnitForm = ({
       <FieldArray name={formName} initialValue={isEdit ? initialEditData || [] : initialValue}>
         {({ fields }) =>
           fields.map((name, index) => {
+            const {
+              unit_id,
+              display_order,
+              minimum_value: minValue,
+              maximum_value: maxValue,
+              display_name
+            } = fields.value[index];
+
             const isLastChild = (fields?.length || 0) === index + 1;
             const isFirstChild = !index;
             const isFieldValueChanged = internalFormState?.[index] && internalFormState[index]?.isValueChanged;
-            const addNewRowEnabled = form.getState().valid && (!isFieldValueChanged || isLastChild);
+            const addNewRowEnabled =
+              form.getState().valid &&
+              !isFieldValueChanged &&
+              !!unit_id?.unit &&
+              minValue !== null &&
+              maxValue !== null &&
+              display_order !== null &&
+              !!display_name;
             const addNewRowEnabledClass = `theme-text lh-1dot25 ${addNewRowEnabled ? 'pointer' : 'not-allowed'}`;
             const plusIconClass = `me-0dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`;
 
@@ -193,83 +207,94 @@ const LabTestResultUnitForm = ({
                     <Field
                       name={`${name}.unit_id`}
                       type='text'
-                      validate={composeValidators(required)}
-                      parse={(nextValue: IUnit) => {
-                        detectFieldChange(nextValue, index);
-                        return nextValue as any;
+                      validate={required}
+                      render={(props) => {
+                        const { unit_id: unitValue } = fields.value[index];
+                        return (
+                          <SelectInput
+                            {...(props as any)}
+                            label='Unit'
+                            required={true}
+                            isShowLabel={isFirstChild}
+                            labelKey='unit'
+                            valueKey='_id'
+                            options={units}
+                            loadingOptions={unitsLoading}
+                            errorLabel='Please enter a valid unit'
+                            error={(props.meta.touched && !unitValue?.unit) || undefined}
+                            onChange={(value) => detectFieldChange(value, index)}
+                            isModel={true}
+                          />
+                        );
                       }}
-                      render={(props) => (
-                        <SelectInput
-                          {...(props as any)}
-                          label='Unit'
-                          isShowLabel={isFirstChild}
-                          labelKey='unit'
-                          valueKey='_id'
-                          options={units}
-                          loadingOptions={unitsLoading}
-                          error={(props.meta.touched && props.meta.error) || undefined}
-                          errorLabel='unit'
-                          isModel={true}
-                        />
-                      )}
                     />
                   </div>
                   <div className='col-2'>
                     <Field
                       name={`${name}.minimum_value`}
                       type='text'
-                      validate={composeValidators(
-                        required,
-                        checkIfLessThan(
-                          (fields?.value?.[index]?.maximum_value as number) ||
-                            (fields?.value?.[index]?.minimum_value as number) + 1
-                        )
-                      )}
-                      parse={(val) => {
-                        detectFieldChange(val, index, 'minimum_value');
-                        return convertToFloatNumber(val);
+                      validate={required}
+                      render={({ input, meta }) => {
+                        const { minimum_value, maximum_value } = fields.value[index];
+                        return (
+                          <TextInput
+                            {...input}
+                            isShowLabel={isFirstChild}
+                            required={true}
+                            label='Min Value'
+                            error={
+                              meta.touched &&
+                              !(
+                                minimum_value !== null &&
+                                minimum_value !== undefined &&
+                                minimum_value >= 0 &&
+                                minimum_value < (maximum_value ? maximum_value : minimum_value + 1)
+                              )
+                                ? 'Please enter a valid min value'
+                                : ''
+                            }
+                            onChange={({ target: { value: e } }) => {
+                              detectFieldChange(e, index, 'minimum_value');
+                              input.onChange(e);
+                              return Number(convertToFloatNumber(e));
+                            }}
+                          />
+                        );
                       }}
-                      render={({ input, meta }) => (
-                        <TextInput
-                          {...input}
-                          isShowLabel={isFirstChild}
-                          required={true}
-                          label='Min Value'
-                          errorLabel='min value'
-                          error={(meta.touched && meta.error) || undefined}
-                        />
-                      )}
                     />
                   </div>
                   <div className='col-2'>
                     <Field
                       name={`${name}.maximum_value`}
                       type='text'
-                      validate={composeValidators(
-                        required,
-                        checkIfGreater(fields.value[index]?.minimum_value as number)
-                      )}
-                      parse={(val) => {
-                        detectFieldChange(val, index, 'maximum_value');
-                        return convertToFloatNumber(val);
+                      validate={required}
+                      parse={(e) => {
+                        detectFieldChange(e, index, 'maximum_value');
+                        return convertToFloatNumber(e);
                       }}
-                      render={({ input, meta }) => (
-                        <TextInput
-                          {...input}
-                          isShowLabel={isFirstChild}
-                          required={true}
-                          label='Max Value'
-                          errorLabel='max value'
-                          error={(meta.touched && meta.error) || undefined}
-                        />
-                      )}
+                      render={({ input, meta }) => {
+                        const { minimum_value, maximum_value } = fields.value[index];
+                        return (
+                          <TextInput
+                            {...input}
+                            isShowLabel={isFirstChild}
+                            required={true}
+                            label='Max Value'
+                            error={
+                              meta.touched && (!maximum_value || maximum_value < (minimum_value || 0))
+                                ? 'Please enter a valid max value'
+                                : ''
+                            }
+                          />
+                        );
+                      }}
                     />
                   </div>
                   <div className='col-3'>
                     <Field
                       name={`${name}.display_name`}
                       type='text'
-                      validate={composeValidators(required)}
+                      validate={required}
                       parse={(val) => {
                         detectFieldChange(val, index, 'display_name');
                         return val;
@@ -279,6 +304,7 @@ const LabTestResultUnitForm = ({
                           {...input}
                           isShowLabel={isFirstChild}
                           label='Display Range'
+                          required={true}
                           errorLabel='display range'
                           error={(meta.touched && meta.error) || undefined}
                         />
@@ -290,7 +316,7 @@ const LabTestResultUnitForm = ({
                       name={`${name}.display_order`}
                       type='text'
                       defaultValue={(index + 1).toString()}
-                      validate={composeValidators(required)}
+                      validate={required}
                       parse={(val) => {
                         detectFieldChange(val, index, 'display_order');
                         return convertToFloatNumber(val);
@@ -301,7 +327,7 @@ const LabTestResultUnitForm = ({
                           isShowLabel={isFirstChild}
                           required={true}
                           label='Order'
-                          errorLabel='order'
+                          errorLabel='an order'
                           error={(meta.touched && meta.error) || undefined}
                         />
                       )}

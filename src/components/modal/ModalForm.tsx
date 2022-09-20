@@ -13,6 +13,7 @@ interface IModalProps {
   title: string;
   cancelText?: string;
   submitText: string;
+  submitDisabled?: boolean;
   children?: React.ReactElement;
   show: boolean;
   handleCancel: () => void;
@@ -34,6 +35,7 @@ const ModalForm = React.memo(
     title,
     cancelText,
     submitText,
+    submitDisabled,
     deactivateLabel,
     handleFormSubmit,
     handleDeactivate,
@@ -89,7 +91,7 @@ const ModalForm = React.memo(
                           {cancelText}
                         </button>
                       )}
-                      <button type='submit' className='btn primary-btn'>
+                      <button type='submit' className='btn primary-btn' disabled={submitDisabled}>
                         {submitText}
                       </button>
                     </div>

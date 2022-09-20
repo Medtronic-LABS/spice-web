@@ -269,10 +269,7 @@ const LabTestResultForm = ({
       const isRecordExists = oldRecords.some((record: any) => {
         let result: boolean;
         try {
-          result =
-            record?.unit_id?.unit === currentRecord?.unit_id?.unit &&
-            Number(record?.minimum_value) === Number(currentRecord?.minimum_value) &&
-            Number(record?.maximum_value) === Number(currentRecord?.maximum_value);
+          result = record?.unit_id?.unit === currentRecord?.unit_id?.unit;
         } catch {
           result = false;
         }
@@ -287,7 +284,7 @@ const LabTestResultForm = ({
         if (!isUpdate && !isSubmitted && !isRecordExists) {
           fields.push({ ...initialRangeValue });
         }
-        const { maximum_value, minimum_value, display_order, ...rest } = fields.value[index];
+        const { maximum_value, minimum_value, display_order, ...rest } = (fields.value[index] || []) as ILabResultRange;
         const preValue = {
           ...rest,
           maximum_value: Number(maximum_value),
@@ -318,6 +315,58 @@ const LabTestResultForm = ({
       _id: item?._id
     }));
 
+  const [rangesFormDataModified, setRangesFormData] = useState(false);
+
+  const changedValues = (array1: any[], array2: any[]) =>
+    array1.filter(
+      (newValue: any) =>
+        !array2.some(
+          (oldValue: any) =>
+            oldValue.unit === newValue.unit &&
+            Number(oldValue.minimum_value) === Number(newValue.minimum_value) &&
+            Number(oldValue.maximum_value) === Number(newValue.maximum_value) &&
+            Number(oldValue.display_order) === Number(newValue.display_order) &&
+            oldValue.display_name === newValue.display_name
+        )
+    );
+
+  const saveAndUpdateRanges = useCallback(
+    (labtestResultRanges: ILabResultRange[], oldRanges: ILabResultRange[]) => {
+      const isUpdate = !!oldRanges.length;
+      dispatch(
+        saveUpdateLabResultRanges({
+          data: {
+            tenant_id: tenantId,
+            labtest_result_id: resultRange?.selectedLabResult?._id,
+            labtestResultRanges
+          },
+          isUpdate,
+          failureCb: (e) => {
+            toastCenter.error(
+              ...getErrorToastArgs(
+                e,
+                APPCONSTANTS.OOPS,
+                isUpdate
+                  ? APPCONSTANTS.LABTEST_RESULT_RANGES_UPDATE_FAIL
+                  : APPCONSTANTS.LABTEST_RESULT_RANGES_CREATE_FAIL
+              )
+            );
+          },
+          successCb: () => {
+            toastCenter.success(
+              APPCONSTANTS.SUCCESS,
+              isUpdate
+                ? APPCONSTANTS.LABTEST_RESULT_RANGES_UPDATE_SUCCESS
+                : APPCONSTANTS.LABTEST_RESULT_RANGES_CREATE_SUCCESS
+            );
+            closeUnitRangeModal();
+          }
+        })
+      );
+    },
+    [closeUnitRangeModal, dispatch, resultRange?.selectedLabResult?._id, tenantId]
+  );
+
   const handleSubmitResultRanges = useCallback(
     ({ lab_result_units: newLabResultRanges = [] as ILabResultRange[] }: { lab_result_units: ILabResultRange[] }) => {
       const isValid = checkRangesDuplicateValidation({
@@ -328,72 +377,77 @@ const LabTestResultForm = ({
         isSubmitted: true,
         finalSubmit: true
       });
-      if (isValid) {
-        const postData = [] as ILabResultRange[];
+      const {
+        unit_id: unitId,
+        display_name,
+        display_order,
+        minimum_value: minValue = 0,
+        maximum_value: maxValue = 0
+      } = (newLabResultRanges[newLabResultRanges.length - 1] || []) as ILabResultRange;
+
+      if (
+        isValid &&
+        unitId?.unit &&
+        display_order !== null &&
+        display_order !== undefined &&
+        minValue !== null &&
+        maxValue !== null &&
+        display_name
+      ) {
+        let updatedData = [] as ILabResultRange[];
         const newRanges = getRangesData(newLabResultRanges);
         const oldRanges = getRangesData(labTestRangesRef.current);
         if (oldRanges.length) {
-          newRanges.forEach((newValue) => {
-            const isValueSame = oldRanges.some(
-              (oldValue) =>
-                oldValue.unit === newValue.unit &&
-                oldValue.minimum_value === newValue.minimum_value &&
-                oldValue.maximum_value === newValue.maximum_value &&
-                oldValue.display_name === newValue.display_name &&
-                oldValue.display_order === newValue.display_order
-            );
-            if (!isValueSame) {
-              postData.push(newValue);
-            }
-          });
+          updatedData = changedValues(newRanges, oldRanges) as ILabResultRange[];
         }
-        if (oldRanges.length ? postData.length : newRanges.length) {
-          dispatch(
-            saveUpdateLabResultRanges({
-              data: {
-                tenant_id: tenantId,
-                labtest_result_id: resultRange?.selectedLabResult?._id,
-                labtestResultRanges: oldRanges.length ? postData : newRanges
-              },
-              isUpdate: !!oldRanges.length,
-              failureCb: (e) => {
-                toastCenter.error(
-                  ...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.LABTEST_RESULT_RANGES_CREATE_FAIL)
-                );
-              },
-              successCb: () => {
-                toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.LABTEST_RESULT_RANGES_CREATE_SUCCESS);
-                closeUnitRangeModal();
-              }
-            })
-          );
+        if (oldRanges.length) {
+          if (!updatedData.length) {
+            closeUnitRangeModal();
+          } else if (updatedData.length) {
+            saveAndUpdateRanges(updatedData, oldRanges);
+          }
+        } else {
+          saveAndUpdateRanges(newRanges, oldRanges);
         }
       }
     },
-    [checkRangesDuplicateValidation, dispatch, tenantId, resultRange?.selectedLabResult?._id, closeUnitRangeModal]
+    [checkRangesDuplicateValidation, closeUnitRangeModal, saveAndUpdateRanges]
   );
 
   /**
    * Renderer for result unit Add Edit Form
    * @param values
    */
-  const rangesFormRederer = (formData?: FormApi<any>) => {
-    return !loading ? (
-      <LabTestResultUnitForm
-        isEdit={!!labResultRangesList.length}
-        form={formData as FormApi<any>}
-        previousFieldValue={addLabResultRangeForm.previousFieldValue}
-        internalFormState={addLabResultRangeForm.internalFormState}
-        setPreviousFieldValue={setRangesPreviousFieldValue}
-        setInternalFormState={setRangesInternalFormState}
-        checkDuplicateValidation={checkRangesDuplicateValidation}
-        initialEditValue={labResultRangesList}
-        labResultRangesRef={labTestRangesRef}
-      />
-    ) : (
-      <></>
-    );
-  };
+  const rangesFormRederer = useCallback(
+    (formData?: FormApi<any>) => {
+      setTimeout(() => {
+        setRangesFormData(formData?.getState().dirty || false);
+      }, 0);
+      return !loading ? (
+        <LabTestResultUnitForm
+          isEdit={!!labResultRangesList.length}
+          form={formData as FormApi<any>}
+          previousFieldValue={addLabResultRangeForm.previousFieldValue}
+          internalFormState={addLabResultRangeForm.internalFormState}
+          setPreviousFieldValue={setRangesPreviousFieldValue}
+          setInternalFormState={setRangesInternalFormState}
+          checkDuplicateValidation={checkRangesDuplicateValidation}
+          initialEditValue={labResultRangesList}
+          labResultRangesRef={labTestRangesRef}
+        />
+      ) : (
+        <></>
+      );
+    },
+    [
+      addLabResultRangeForm,
+      checkRangesDuplicateValidation,
+      labResultRangesList,
+      loading,
+      setRangesInternalFormState,
+      setRangesPreviousFieldValue
+    ]
+  );
 
   return (
     <>
@@ -582,6 +636,7 @@ const LabTestResultForm = ({
           handleFormSubmit={handleSubmitResultRanges}
           render={rangesFormRederer}
           mutators={{ ...arrayMutators }}
+          submitDisabled={!rangesFormDataModified}
         />
       )}
     </>
