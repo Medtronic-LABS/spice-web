@@ -28,7 +28,6 @@ interface IMatchParams {
 }
 
 const AccountWorkflowFormCustomization = () => {
-  let addFamilyForm: FormApi<any>;
   const dispatch = useDispatch();
   const history = useHistory();
   const { tenantId, regionId, form: formType } = useParams<IMatchParams>();
@@ -55,7 +54,6 @@ const AccountWorkflowFormCustomization = () => {
     editGroupedFieldsOrder,
     setEditGroupedFieldsOrder
   } = useFormCustomization();
-
   useEffect(() => {
     // dispatch(
     //   fetchCustomizationFormRequest({
@@ -63,11 +61,15 @@ const AccountWorkflowFormCustomization = () => {
     //     countryId: regionId,
     //     formType: form as FormType,
     //     successCb: ({ form_input: { formLayout: formJSON } }) => {
-    //       setFormData(formJSON ? groupViewsByFamily(formJSON) : {});
+    //       if (formJSON){
+    //         setFormData(groupViewsByFamily(formJSON));
+    //       } else {
+    //         handleAddDefaultFamily(formType);
+    //       }
     //     }
     //   })
     // );
-    setFormData({});
+    handleAddDefaultFamily(formType);
     dispatch(
       fetchFormMetaRequest({
         formType: formType as FormType,
@@ -99,84 +101,22 @@ const AccountWorkflowFormCustomization = () => {
     // }).toString();
   };
 
-  const handleFormSubmit = ({ familyName }: { familyName: string }) => {
-    if (familyName && familyName !== '') {
-      const finalFormState = { ...formRef.current?.getState() };
-      const formValues = cloneDeep(finalFormState.values);
-      const isFamilyExist = Object.keys(formValues).filter((id: any) => {
-        return id === familyName.toLowerCase().replace(/ /g, '_');
-      });
-      if (!isFamilyExist.length) {
-        const familyOrderNum = Object.keys(formData).filter((x: any) => x !== APPCONSTANTS.NO_FAMILY).length;
-        const id = familyName.toLowerCase().replace(/ /g, '_');
-        const nxtView: any = getConfigByViewType('CardView').getEmptyData();
-        nxtView.viewType = 'CardView';
-        nxtView.id = id;
-        nxtView.title = familyName;
-        nxtView.familyOrder = familyOrderNum;
-        nxtView.isCustomWorkflow = true;
-        formValues[id] = {};
-        formValues[id][id] = nxtView;
-        setCollapsedGroup(resetCollapsedCalculation(Object.keys(formValues)));
-        setFormData(formValues);
-      }
-      addFamilyForm.change('familyName', undefined);
-      addFamilyForm.resetFieldState('familyName');
-    }
+  const handleAddDefaultFamily = (familyName: string) => {
+    const formValues: any = {};
+    const id = familyName.toLowerCase().replace(/ /g, '_');
+    const nxtView: any = getConfigByViewType('CardView').getEmptyData();
+    nxtView.viewType = 'CardView';
+    nxtView.id = id;
+    nxtView.title = familyName;
+    nxtView.familyOrder = 0;
+    nxtView.isCustomWorkflow = true;
+    formValues[id] = {};
+    formValues[id][id] = nxtView;
+    setCollapsedGroup(resetCollapsedCalculation(Object.keys(formValues)));
+    setFormData(formValues);
   };
   return (
     <>
-      <div style={{ width: '100%' }} className='my-1'>
-        <Form
-          onSubmit={handleFormSubmit}
-          render={({ handleSubmit, form, pristine, values }) => {
-            addFamilyForm = form;
-            return (
-              <form onSubmit={handleSubmit}>
-                <div className='d-flex justify-content-between'>
-                  <div className='d-flex justify-content-space-between'>
-                    <Field
-                      name={`familyName`}
-                      type='text'
-                      validate={composeValidators(validateName, required)}
-                      format={convertToCaptilize}
-                      parse={convertToCaptilize}
-                      render={({ input, meta }) => (
-                        <TextInput
-                          {...input}
-                          required={true}
-                          isShowLabel={false}
-                          placeholder='Please Enter Family Name'
-                          errorLabel='family name'
-                          maxLength={APPCONSTANTS.FAMILY_NAME_LENGTH}
-                          error={!!input.value ? meta.dirty && meta.error : meta.initial && meta.error}
-                        />
-                      )}
-                    />
-                    <span className='px-0dot5' />
-                    <div className={styles.accWorkflowBtns}>
-                      <IconButton
-                        disabled={pristine || values.familyName === ''}
-                        type='submit'
-                        label='Add family'
-                        handleClick={() => null}
-                      />
-                    </div>
-                  </div>
-                  <div className={styles.accWorkflowBtns}>
-                    <IconButton
-                      disabled={Object.keys(formData).length < 2}
-                      label='Edit family order'
-                      isEdit={true}
-                      handleClick={() => setFamilyOrderModelOpen(true)}
-                    />
-                  </div>
-                </div>
-              </form>
-            );
-          }}
-        />
-      </div>
       {formData && !loading ? (
         <>
           <AccordianView
