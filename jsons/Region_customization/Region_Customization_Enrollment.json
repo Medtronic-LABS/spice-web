@@ -41,7 +41,8 @@
       "maxLength": 100,
       "minLength": 1,
       "condition": [],
-      "errorMessage": "First name is required and must be length of 1 to 100"
+      "errorMessage": "First name is required and must be length of 1 to 100",
+      "isEditable": true
     },
     {
       "viewType": "EditText",
@@ -59,7 +60,8 @@
       "maxLength": 100,
       "minLength": 1,
       "condition": [],
-      "errorMessage": ""
+      "errorMessage": "",
+      "isEditable": true
     },
     {
       "viewType": "EditText",
@@ -77,7 +79,8 @@
       "maxLength": 100,
       "minLength": 1,
       "condition": [],
-      "errorMessage": "Last name is required and  must be length of 1 to 100"
+      "errorMessage": "Last name is required and  must be length of 1 to 100",
+      "isEditable": true
     },
     {
       "viewType": "EditText",
@@ -94,7 +97,8 @@
       "family": "bio_data",
       "isMandatory": true,
       "condition": [],
-      "isNeededDefault": true
+      "isNeededDefault": true,
+      "isEditable": true
     },
     {
       "viewType": "Spinner",
@@ -122,7 +126,8 @@
           "name": "Friend",
           "id": "Friend"
         }
-      ]
+      ],
+      "isEditable": true
     },
     {
       "viewType": "Spinner",
@@ -181,7 +186,8 @@
       "errorMessage": "",
       "condition": [],
       "maxLength": 100,
-      "minLength": 1
+      "minLength": 1,
+      "isEditable": true
     },
     {
       "viewType": "Spinner",
@@ -209,7 +215,8 @@
           "name": "Unemployed",
           "id": "Unemployed"
         }
-      ]
+      ],
+      "isEditable": true
     },
     {
       "viewType": "Spinner",
@@ -295,7 +302,8 @@
           "targetId": "other_insurance",
           "visibility": "gone"
         }
-      ]
+      ],
+      "isEditable": true
     },
     {
       "viewType": "Spinner",

@@ -291,7 +291,7 @@ const AccordianView = ({
 
     // toggle fields based on fieldname
     if (isEditableFields.includes(newFieldName)) {
-      formValues[familyName][newFieldName].isEditable = false;
+      formValues[familyName][newFieldName].isEditable = true;
     } else if ('isEditable' in formValues[familyName][newFieldName]) {
       delete formValues[familyName][newFieldName].isEditable;
     }

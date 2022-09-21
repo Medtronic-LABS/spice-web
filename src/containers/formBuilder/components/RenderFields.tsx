@@ -1,5 +1,5 @@
 import { Field } from 'react-final-form';
-import { matchPath, useLocation } from 'react-router-dom';
+import { matchPath, useLocation, useParams } from 'react-router-dom';
 import Checkbox from '../../../components/formFields/Checkbox';
 import { PROTECTED_ROUTES } from '../../../constants/route';
 import { checkifNumberIncDecimal, convertToCaptilize } from '../../../utils/validation';
@@ -12,6 +12,10 @@ import Questionnaire from './fieldUI/Questionnaire';
 import SelectFieldWrapper from './fieldUI/SelectFieldWrapper';
 import TextFieldWrapper from './fieldUI/TextFieldWrapper';
 import TextInputArray from './fieldUI/TextInputArray';
+
+interface IMatchParams {
+  form: string;
+}
 
 const RenderFields = ({
   obj,
@@ -27,6 +31,8 @@ const RenderFields = ({
 }: any) => {
   // Toggle text field component to select component on disable mode
   const { pathname } = useLocation();
+  const { form: formType } = useParams<IMatchParams>();
+
   const isAccountCustomization = Boolean(
     matchPath(pathname, { path: PROTECTED_ROUTES.accordianViewAccountWorlflowCustomizationForm, exact: true })
   );
@@ -48,7 +54,7 @@ const RenderFields = ({
     inputProps.disabled = true;
   }
   // hide fields based on run time condition
-  if (fieldName === 'isEditable' && !isEditableFields.includes(obj.id)) {
+  if (fieldName === 'isEditable' && (!isEditableFields.includes(obj.id) || formType !== 'enrollment')) {
     return null;
   }
   if (fieldName === 'unitMeasurement' && !unitMeasurementFields.includes(obj.id)) {
@@ -113,19 +119,19 @@ const RenderFields = ({
       if (fieldName === 'orientation') {
         options = inputProps?.options;
         parseFn = (val: any) => Number(val?.key);
-        value = options.find(({ key }: any) => obj[fieldName] === Number(key)) || null;
+        value = options?.find(({ key }: any) => obj[fieldName] === Number(key)) || null;
       }
       // parse as string
       if (fieldName === 'visibility' || fieldName === 'family' || fieldName === 'totalCount') {
         options = inputProps?.options;
         parseFn = (val: any) => val?.key;
-        value = options.find(({ key }: any) => obj[fieldName] === key) || null;
+        value = options?.find(({ key }: any) => obj[fieldName] === key) || null;
       }
       // parse with custom key
       if (fieldName === 'defaultValue') {
         options = obj.optionsList;
         parseFn = (val: any) => val?.id;
-        value = options.find(({ id }: any) => obj[fieldName] === id) || null;
+        value = options?.find(({ id }: any) => obj[fieldName] === id) || null;
       }
       // parse with custom logic
       if (fieldName === 'inputType') {
@@ -134,7 +140,7 @@ const RenderFields = ({
           inputTypesSwitch(Number(val?.key), obj);
           return Number(val?.key);
         };
-        value = options.find(({ key }: any) => obj[fieldName] === Number(key)) || {
+        value = options?.find(({ key }: any) => obj[fieldName] === Number(key)) || {
           key: -1,
           label: 'Text'
         };
@@ -145,7 +151,7 @@ const RenderFields = ({
           inputTypesSwitch(obj.inputType, obj);
           return val?.key;
         };
-        value = options.find(({ key }: any) => obj[fieldName] === key) || inputProps?.options[0];
+        value = options?.find(({ key }: any) => obj[fieldName] === key) || inputProps?.options[0];
       }
       // parse with custom options list
       if (fieldName === 'fieldName') {
@@ -159,7 +165,7 @@ const RenderFields = ({
           }
           return val?.label;
         };
-        value = options.find(({ label }: any) => obj[fieldName] === label);
+        value = options?.find(({ label }: any) => obj[fieldName] === label);
       }
 
       return (
