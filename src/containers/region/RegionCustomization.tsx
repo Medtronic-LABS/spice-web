@@ -91,6 +91,7 @@ const RegionCustomization = (): React.ReactElement => {
 
   const handleConsentFormClose = () => {
     setOpenConsentForm(false);
+    setEditorContent('');
   };
 
   const submitConsentForm = (data: any) => {

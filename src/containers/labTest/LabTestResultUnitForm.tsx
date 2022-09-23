@@ -219,7 +219,7 @@ const LabTestResultUnitForm = ({
                   max >= 0 &&
                   minValue !== null &&
                   minValue !== undefined &&
-                  max > minValue
+                  Number(max) > Number(minValue)
                 )
               ) {
                 return errorDefault;
@@ -273,6 +273,7 @@ const LabTestResultUnitForm = ({
                             required={true}
                             label='Min Value'
                             errorLabel='min value'
+                            placeholder='Number'
                             error={(meta.touched && meta.error) || undefined}
                             onChange={({ target: { value: e } }) => {
                               detectFieldChange(e, index, 'minimum_value');
@@ -296,6 +297,7 @@ const LabTestResultUnitForm = ({
                             isShowLabel={isFirstChild}
                             required={true}
                             label='Max Value'
+                            placeholder='Number'
                             errorLabel='max value'
                             error={(meta.touched && meta.error) || undefined}
                             onChange={({ target: { value: e } }) => {

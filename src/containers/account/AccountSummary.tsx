@@ -38,6 +38,8 @@ import Deactivation from '../../components/deactivate/Deactivation';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import UserForm from '../../components/userForm/UserForm';
 import { convertToCaptilize } from '../../utils/validation';
+import IconLegal from '../../assets/images/icon-legal.svg';
+import AccountConsentForm from './AccountConsentForm';
 
 interface IMatchParams {
   accountId: string;
@@ -101,6 +103,8 @@ interface IAccountDetailState {
   adminInitialValues: IAccountAdmin;
   isAdd: boolean;
   isOpenDeactivateModal: boolean;
+  selectedAccount: any;
+  openConsentForm: boolean;
 }
 
 type Props = IMatchProps & IDispatchProps & IStateProps;
@@ -117,7 +121,9 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
       isOpenAccountModal: false,
       adminInitialValues: {} as IAccountAdmin,
       isAdd: false,
-      isOpenDeactivateModal: false
+      isOpenDeactivateModal: false,
+      openConsentForm: false,
+      selectedAccount: {}
     };
   }
 
@@ -127,6 +133,18 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
 
   editDeactivateModalRender = (form: any) => {
     return this.state.isOpenDeactivateModal ? <Deactivation formName='account' /> : <AccountForm form={form} />;
+  };
+
+  handleConsentFormOpen = (data: any) => {
+    const { countryId } = this.props;
+    this.setState({
+      selectedAccount: { ...data, regionId: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) },
+      openConsentForm: true
+    });
+  };
+
+  handleConsentFormClose = () => {
+    this.setState({ selectedAccount: {}, openConsentForm: false });
   };
 
   public render() {
@@ -140,6 +158,9 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
           <div className='col-12'>
             <DetailCard
               buttonLabel={isReadOnly ? undefined : 'Edit Account'}
+              customLabel='Consent form'
+              onCustomClick={() => this.handleConsentFormOpen(account)}
+              customButtonIcon={IconLegal}
               isEdit={true}
               header='Account Summary'
               onButtonClick={this.openAccountEditModal}
@@ -197,6 +218,11 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
               />
             </DetailCard>
           </div>
+          <AccountConsentForm
+            isOpen={this.state.openConsentForm}
+            consentFormConfig={this.state.selectedAccount}
+            handleConsentFormClose={this.handleConsentFormClose}
+          />
           <Modal
             show={isOpenAdminModal}
             title={`${isAdd ? 'Add' : 'Edit'} Account Admin`}

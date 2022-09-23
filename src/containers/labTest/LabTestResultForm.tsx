@@ -525,7 +525,7 @@ const LabTestResultForm = ({
                         }`}
                         onClick={fields.value[index]?._id && (() => openUnitRangeModal(fields, index))}
                       >
-                        <CustomTooltip title='Units'>
+                        <CustomTooltip title='Ranges'>
                           <img className='me-0dot5' src={RangesIcon} alt='ranges-icon' />
                         </CustomTooltip>
                       </div>

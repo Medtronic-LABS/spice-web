@@ -3,17 +3,22 @@ import React from 'react';
 import APPCONSTANTS from '../../constants/appConstants';
 import IconButton from '../button/IconButton';
 import Searchbar from '../searchbar/Searchbar';
+import CustomTooltip from '../tooltip';
 import styles from './DetailCard.module.scss';
 
 interface IDetailCardProps {
   header: string;
   buttonLabel?: string;
+  customLabel?: string;
+  customIcon?: string;
+  customButtonIcon?: string;
   isEdit?: boolean;
   children: React.ReactElement;
   onSearch?: (searchStr: string) => void;
   searchPlaceholder?: string;
   isSearch?: boolean;
   onButtonClick?: () => void;
+  onCustomClick?: (data: any) => void;
   className?: string;
   bodyClassName?: string;
 }
@@ -26,12 +31,16 @@ interface IDetailCardProps {
 const DetailCard = ({
   header,
   buttonLabel,
+  customLabel,
+  customIcon,
+  customButtonIcon,
   isEdit,
   children,
   onSearch,
   searchPlaceholder = APPCONSTANTS.SEARCH_BY_NAME,
   isSearch = false,
   onButtonClick,
+  onCustomClick,
   className = '',
   bodyClassName = ''
 }: IDetailCardProps): React.ReactElement => {
@@ -55,6 +64,17 @@ const DetailCard = ({
           ) : (
             <span />
           )}
+          {customLabel && onCustomClick ? (
+            <div className={`${customIcon ? styles.customIcon : searchClass} me-1`} onClick={onCustomClick}>
+              {customIcon ? (
+                <CustomTooltip title={customLabel}>
+                  <img src={customIcon} alt='custom-icon' />
+                </CustomTooltip>
+              ) : (
+                <IconButton customIcon={customButtonIcon} label={customLabel} handleClick={() => null} />
+              )}
+            </div>
+          ) : null}
           {buttonLabel && onButtonClick ? (
             <div className={searchClass}>
               <IconButton label={buttonLabel} isEdit={isEdit} handleClick={onButtonClick} />

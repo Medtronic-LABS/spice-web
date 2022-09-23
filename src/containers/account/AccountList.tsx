@@ -1,4 +1,4 @@
-import React, { useCallback, useState, useEffect, useRef, useMemo } from 'react';
+import React, { useCallback, useState, useEffect, useRef } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -30,11 +30,9 @@ import AccountForm from '../createAccount/AccountForm';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import Deactivation from '../../components/deactivate/Deactivation';
 import { useTablePaginationHook } from '../../hooks/tablePagination';
-import ConsentForm from '../ConsentForm/ConsentForm';
 import IconLegal from '../../assets/images/icon-legal.svg';
-import { clearConsentForm, customizeFormRequest, fetchCustomizationFormRequest } from '../../store/workflow/actions';
-import { FormType } from '../../store/workflow/types';
-import { consentFormSelector } from '../../store/workflow/selectors';
+import { clearConsentForm } from '../../store/workflow/actions';
+import AccountConsentForm from './AccountConsentForm';
 
 interface IMatchParams {
   regionId: string;
@@ -57,14 +55,11 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
   const loading = useSelector(accountsLoadingSelector);
   const accountList = useSelector(getAccountsSelector);
   const accountsCount = useSelector(accountsCountSelector);
-  const { _id: formId } = useSelector(consentFormSelector) || {};
   const [isOpenAccountModal, setOpenAccountModal] = useState(false);
   const [isOpenDeactivateModal, setOpenDeactivateModal] = useState(false);
   const accountToBeEdited = useRef<IAccountDetail>({} as IAccountDetail);
-  const selectedAccount = useRef({} as any);
+  const consentFormConfig = useRef({} as any);
   const [openConsentForm, setOpenConsentForm] = useState(false);
-  const [editorContent, setEditorContent] = useState('');
-  const [selectedFormType, setSelectedFormType] = useState({ name: '', id: -1 } as { name: string; id: number });
 
   const fetchDetails = useCallback(() => {
     dispatch(
@@ -193,68 +188,13 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
   };
 
   const handleConsentFormOpen = (data: { name: string; index: number }) => {
-    selectedAccount.current = data;
+    consentFormConfig.current = { ...data, regionId: props.match.params.regionId || '' };
     setOpenConsentForm(true);
   };
 
-  const getCustomizationFormDataTypes = useMemo(
-    () => ({
-      formId,
-      tenantId: selectedAccount.current.tenant_id,
-      countryId: props.match.params.regionId || '',
-      formType: selectedFormType.name as FormType,
-      category: 'Consent_form',
-      accountId: selectedAccount.current._id
-    }),
-    [formId, props.match.params.regionId, selectedFormType.name]
-  );
-
-  useEffect(() => {
-    if (selectedFormType.id !== -1) {
-      dispatch(
-        fetchCustomizationFormRequest({
-          ...getCustomizationFormDataTypes,
-          successCb: ({ form_input: formInput }) => {
-            setEditorContent('');
-            setEditorContent(formInput);
-          },
-          failureCb: (e) => {
-            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.FETCH_CONSENT_FORM_ERROR));
-          }
-        })
-      );
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedFormType]);
-
   const handleConsentFormClose = () => {
-    setEditorContent('');
     setOpenConsentForm(false);
-  };
-
-  const submitConsentForm = (data: any) => {
-    dispatch(
-      customizeFormRequest({
-        ...getCustomizationFormDataTypes,
-        payload: data,
-        successCb: () => {
-          toastCenter.success(
-            APPCONSTANTS.SUCCESS,
-            `${selectedFormType.name} ${APPCONSTANTS.CONSENT_FORM_CUSTOMIZATION_SUCCESS}`
-          );
-          handleConsentFormClose();
-        },
-        failureCb: (e) => {
-          toastCenter.error(
-            ...getErrorToastArgs(
-              e,
-              APPCONSTANTS.ERROR,
-              `${selectedFormType.name} ${APPCONSTANTS.CONSENT_FORM_CUSTOMIZATION_ERROR}`
-            )
-          );
-        }
-      })
-    );
+    consentFormConfig.current = {};
   };
 
   return (
@@ -295,22 +235,18 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
               handlePageChange={handlePage}
               onCustomConfirmed={handleConsentFormOpen}
               customIcon={IconLegal}
+              customTitle='Consent Form'
               isCustom={true}
               isRowEdit={true}
               handleRowClick={handleRowClick}
             />
           </DetailCard>
         </div>
-        {openConsentForm && (
-          <ConsentForm
-            title={selectedAccount.current?.name + ' - Consent Form'}
-            handleClose={handleConsentFormClose}
-            submitConsentForm={submitConsentForm}
-            editorContent={editorContent}
-            setEditorContent={setEditorContent}
-            setSelectedFormType={setSelectedFormType}
-          />
-        )}
+        <AccountConsentForm
+          isOpen={openConsentForm}
+          consentFormConfig={consentFormConfig.current}
+          handleConsentFormClose={handleConsentFormClose}
+        />
         <Modal
           show={isOpenAccountModal}
           title={isOpenDeactivateModal ? 'Deactivate Account' : 'Edit Account'}
