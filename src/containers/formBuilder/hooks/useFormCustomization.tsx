@@ -78,9 +78,9 @@ const useFormCustomization = (isRegionFormCustomization?: boolean) => {
     return res;
   };
 
-  const presentableJson = (values: any) => {
+  const presentableJson = (values: any, sortedFamily: string[] = []) => {
     const data: any = [];
-    Object.keys(values).forEach((familyName) => {
+    (sortedFamily.length ? sortedFamily : Object.keys(values)).forEach((familyName) => {
       Object.keys(values[familyName]).forEach((fieldGroupName) => {
         const obj = values[familyName][fieldGroupName];
         const componentConfig: IComponentConfig = getConfigByViewType(obj?.viewType);

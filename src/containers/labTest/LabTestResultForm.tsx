@@ -377,30 +377,12 @@ const LabTestResultForm = ({
         isSubmitted: true,
         finalSubmit: true
       });
-      const {
-        unit_id: unitId,
-        display_name,
-        display_order,
-        minimum_value: minValue = 0,
-        maximum_value: maxValue = 0
-      } = (newLabResultRanges[newLabResultRanges.length - 1] || []) as ILabResultRange;
-
-      if (
-        isValid &&
-        unitId?.unit &&
-        display_order !== null &&
-        display_order !== undefined &&
-        minValue !== null &&
-        maxValue !== null &&
-        display_name
-      ) {
+      if (isValid) {
         let updatedData = [] as ILabResultRange[];
         const newRanges = getRangesData(newLabResultRanges);
         const oldRanges = getRangesData(labTestRangesRef.current);
         if (oldRanges.length) {
           updatedData = changedValues(newRanges, oldRanges) as ILabResultRange[];
-        }
-        if (oldRanges.length) {
           if (!updatedData.length) {
             closeUnitRangeModal();
           } else if (updatedData.length) {
@@ -420,8 +402,25 @@ const LabTestResultForm = ({
    */
   const rangesFormRederer = useCallback(
     (formData?: FormApi<any>) => {
+      const isValueChanged = addLabResultRangeForm?.internalFormState.some((value) => value?.isValueChanged);
+      const isValid = addLabResultRangeForm?.internalFormState.every((value) => value?.isValid);
       setTimeout(() => {
-        setRangesFormData((formData?.getState().dirty && formData?.getState().valid) || false);
+        setRangesFormData(
+          ((isValueChanged ? isValid : true) &&
+            formData?.getState().dirty &&
+            formData
+              ?.getState()
+              ?.values?.lab_result_units?.every(
+                (value: any) =>
+                  !!value.unit_id.unit &&
+                  Number(value.minimum_value) >= 0 &&
+                  !!Number(value.maximum_value) &&
+                  Number(value.minimum_value) < Number(value.maximum_value) &&
+                  !!Number(value.display_order) &&
+                  !!value.display_name
+              )) ||
+            false
+        );
       }, 0);
       return !loading ? (
         <LabTestResultUnitForm

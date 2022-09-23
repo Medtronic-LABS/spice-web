@@ -92,7 +92,11 @@ const RegionFormCustomization = () => {
   };
 
   const onSubmit = (data: any) => {
-    const formatData = presentableJson(data);
+    const sortedData = Object.entries(data).sort(([val1, obj1]: [any, any], [val2, obj2]: [any, any]) =>
+      obj1[val1]?.familyOrder >= 0 && obj2[val2]?.familyOrder >= 0 ? obj1[val1].familyOrder - obj2[val2].familyOrder : 1
+    );
+    const newfields = sortedData.map(([val1, obj1]: [any, any]) => val1);
+    const formatData = [...presentableJson(data, newfields)];
     const newData = JSON.stringify({
       time: Date.now(),
       formLayout: formatData

@@ -183,31 +183,24 @@ const LabTestResultUnitForm = ({
               minimum_value: minValue,
               maximum_value: maxValue,
               display_name
-            } = fields.value[index];
+            } = form?.getState()?.values?.lab_result_units[index];
 
             const isLastChild = (fields?.length || 0) === index + 1;
             const isFirstChild = !index;
             const isFieldValueChanged = internalFormState?.[index] && internalFormState[index]?.isValueChanged;
-            const addNewRowEnabled =
-              form.getState().valid &&
-              !isFieldValueChanged &&
+            const isFieldRowValid =
               !!unit_id?.unit &&
-              minValue !== null &&
-              maxValue !== null &&
-              display_order !== null &&
+              Number(minValue) >= 0 &&
+              !!Number(maxValue) &&
+              Number(minValue) < Number(maxValue) &&
+              !!Number(display_order) &&
               !!display_name;
+            const addNewRowEnabled = !isFieldValueChanged && isFieldRowValid;
             const addNewRowEnabledClass = `theme-text lh-1dot25 ${addNewRowEnabled ? 'pointer' : 'not-allowed'}`;
             const plusIconClass = `me-0dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`;
             const errorDefault = 'Please enter a valid';
             function minCheck(min: any) {
-              if (
-                !(
-                  min !== null &&
-                  min !== undefined &&
-                  min >= 0 &&
-                  Number(min) < (Number(maxValue) ? Number(maxValue) : min + 1)
-                )
-              ) {
+              if (!(min !== null && min !== undefined && Number(min) >= 0 && Number(min) < Number(maxValue))) {
                 return errorDefault;
               }
             }
@@ -216,7 +209,7 @@ const LabTestResultUnitForm = ({
                 !(
                   max !== null &&
                   max !== undefined &&
-                  max >= 0 &&
+                  !isNaN(max) &&
                   minValue !== null &&
                   minValue !== undefined &&
                   Number(max) > Number(minValue)
@@ -252,7 +245,7 @@ const LabTestResultUnitForm = ({
                             options={units}
                             loadingOptions={unitsLoading}
                             errorLabel='unit'
-                            error={(props.meta.touched && props.meta.error) || undefined}
+                            error={props.meta.touched && props.meta.error}
                             onChange={(value) => detectFieldChange(value, index)}
                             isModel={true}
                           />
@@ -274,11 +267,13 @@ const LabTestResultUnitForm = ({
                             label='Min Value'
                             errorLabel='min value'
                             placeholder='Number'
-                            error={(meta.touched && meta.error) || undefined}
+                            error={meta.touched && meta.error && maxCheck(maxValue) && minCheck(minValue)}
                             onChange={({ target: { value: e } }) => {
-                              detectFieldChange(e, index, 'minimum_value');
-                              input.onChange(e);
-                              return Number(convertToFloatNumber(e));
+                              if (!isNaN(Number(e))) {
+                                detectFieldChange(e, index, 'minimum_value');
+                                input.onChange(e);
+                                return Number(convertToFloatNumber(e));
+                              }
                             }}
                           />
                         );
@@ -299,11 +294,13 @@ const LabTestResultUnitForm = ({
                             label='Max Value'
                             placeholder='Number'
                             errorLabel='max value'
-                            error={(meta.touched && meta.error) || undefined}
+                            error={meta.touched && meta.error && maxCheck(maxValue) && minCheck(minValue)}
                             onChange={({ target: { value: e } }) => {
-                              detectFieldChange(e, index, 'maximum_value');
-                              input.onChange(e);
-                              return Number(convertToFloatNumber(e));
+                              if (!isNaN(Number(e))) {
+                                detectFieldChange(e, index, 'maximum_value');
+                                input.onChange(e);
+                                return Number(convertToFloatNumber(e));
+                              }
                             }}
                           />
                         );
