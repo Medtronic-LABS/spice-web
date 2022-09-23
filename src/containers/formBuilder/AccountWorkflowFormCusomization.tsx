@@ -5,20 +5,13 @@ import { useHistory, useParams } from 'react-router-dom';
 import { formMetaSelector, loadingSelector } from '../../store/workflow/selectors';
 import APPCONSTANTS from '../../constants/appConstants';
 import { PROTECTED_ROUTES } from '../../constants/route';
-import IconButton from '../../components/button/IconButton';
-import TextInput from '../../components/formFields/TextInput';
-import { Field, Form } from 'react-final-form';
-import { composeValidators, convertToCaptilize, required, validateName } from '../../utils/validation';
-import { FormApi } from 'final-form';
 import Loader from '../../components/loader/Loader';
-import styles from './styles/FormBuilder.module.scss';
 import AccordianView from './components/accordian/AccordianView';
 import { clearFormJSON, clearFormMeta, fetchFormMetaRequest } from '../../store/workflow/actions';
 import { FormType } from '../../store/workflow/types';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import ReorderView from './components/reorder/ReorderView';
 import { getConfigByViewType } from './utils/FieldUtils';
-import { cloneDeep } from 'lodash';
 import useFormCustomization from './hooks/useFormCustomization';
 
 interface IMatchParams {

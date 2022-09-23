@@ -5,7 +5,7 @@ import { FieldArray } from 'react-final-form-arrays';
 import { useDispatch, useSelector } from 'react-redux';
 
 import TextInput from '../../components/formFields/TextInput';
-import { required, convertToFloatNumber } from '../../utils/validation';
+import { required, convertToFloatNumber, composeValidators, checkIfFloatNumber } from '../../utils/validation';
 import BinIcon from '../../assets/images/bin.svg';
 import PlusIcon from '../../assets/images/plus_blue.svg';
 import CloseIcon from '../../assets/images/close-red.svg';
@@ -198,6 +198,38 @@ const LabTestResultUnitForm = ({
               !!display_name;
             const addNewRowEnabledClass = `theme-text lh-1dot25 ${addNewRowEnabled ? 'pointer' : 'not-allowed'}`;
             const plusIconClass = `me-0dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`;
+            const errorDefault = 'Please enter a valid';
+            function minCheck(min: any) {
+              if (
+                !(
+                  min !== null &&
+                  min !== undefined &&
+                  min >= 0 &&
+                  Number(min) < (Number(maxValue) ? Number(maxValue) : min + 1)
+                )
+              ) {
+                return errorDefault;
+              }
+            }
+            function maxCheck(max: any) {
+              if (
+                !(
+                  max !== null &&
+                  max !== undefined &&
+                  max >= 0 &&
+                  minValue !== null &&
+                  minValue !== undefined &&
+                  max > minValue
+                )
+              ) {
+                return errorDefault;
+              }
+            }
+            function unitValidate(value: any) {
+              if (!value?.unit) {
+                return errorDefault;
+              }
+            }
 
             return (
               <span key={`form_${name}`}>
@@ -207,9 +239,8 @@ const LabTestResultUnitForm = ({
                     <Field
                       name={`${name}.unit_id`}
                       type='text'
-                      validate={required}
+                      validate={composeValidators(required, unitValidate)}
                       render={(props) => {
-                        const { unit_id: unitValue } = fields.value[index];
                         return (
                           <SelectInput
                             {...(props as any)}
@@ -220,8 +251,8 @@ const LabTestResultUnitForm = ({
                             valueKey='_id'
                             options={units}
                             loadingOptions={unitsLoading}
-                            errorLabel='Please enter a valid unit'
-                            error={(props.meta.touched && !unitValue?.unit) || undefined}
+                            errorLabel='unit'
+                            error={(props.meta.touched && props.meta.error) || undefined}
                             onChange={(value) => detectFieldChange(value, index)}
                             isModel={true}
                           />
@@ -233,26 +264,16 @@ const LabTestResultUnitForm = ({
                     <Field
                       name={`${name}.minimum_value`}
                       type='text'
-                      validate={required}
+                      validate={composeValidators(required, minCheck, checkIfFloatNumber)}
                       render={({ input, meta }) => {
-                        const { minimum_value, maximum_value } = fields.value[index];
                         return (
                           <TextInput
                             {...input}
                             isShowLabel={isFirstChild}
                             required={true}
                             label='Min Value'
-                            error={
-                              meta.touched &&
-                              !(
-                                minimum_value !== null &&
-                                minimum_value !== undefined &&
-                                minimum_value >= 0 &&
-                                minimum_value < (maximum_value ? maximum_value : minimum_value + 1)
-                              )
-                                ? 'Please enter a valid min value'
-                                : ''
-                            }
+                            errorLabel='min value'
+                            error={(meta.touched && meta.error) || undefined}
                             onChange={({ target: { value: e } }) => {
                               detectFieldChange(e, index, 'minimum_value');
                               input.onChange(e);
@@ -267,24 +288,21 @@ const LabTestResultUnitForm = ({
                     <Field
                       name={`${name}.maximum_value`}
                       type='text'
-                      validate={required}
-                      parse={(e) => {
-                        detectFieldChange(e, index, 'maximum_value');
-                        return convertToFloatNumber(e);
-                      }}
+                      validate={composeValidators(required, maxCheck, checkIfFloatNumber)}
                       render={({ input, meta }) => {
-                        const { minimum_value, maximum_value } = fields.value[index];
                         return (
                           <TextInput
                             {...input}
                             isShowLabel={isFirstChild}
                             required={true}
                             label='Max Value'
-                            error={
-                              meta.touched && (!maximum_value || maximum_value < (minimum_value || 0))
-                                ? 'Please enter a valid max value'
-                                : ''
-                            }
+                            errorLabel='max value'
+                            error={(meta.touched && meta.error) || undefined}
+                            onChange={({ target: { value: e } }) => {
+                              detectFieldChange(e, index, 'maximum_value');
+                              input.onChange(e);
+                              return Number(convertToFloatNumber(e));
+                            }}
                           />
                         );
                       }}
@@ -305,7 +323,7 @@ const LabTestResultUnitForm = ({
                           isShowLabel={isFirstChild}
                           label='Display Range'
                           required={true}
-                          errorLabel='display range'
+                          errorLabel='the display range'
                           error={(meta.touched && meta.error) || undefined}
                         />
                       )}
@@ -327,7 +345,7 @@ const LabTestResultUnitForm = ({
                           isShowLabel={isFirstChild}
                           required={true}
                           label='Order'
-                          errorLabel='an order'
+                          errorLabel='the order'
                           error={(meta.touched && meta.error) || undefined}
                         />
                       )}

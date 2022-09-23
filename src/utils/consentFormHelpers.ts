@@ -15,7 +15,9 @@ export const removeEditorContentIfAddedHTMLPlugins = (htmlString: string) => {
   const doctype = '<!DOCTYPE html>';
   const htmlContent = htmlObject.documentElement.outerHTML;
   const htmlConvertedToString = doctype + htmlContent;
-  return JSON.stringify(htmlConvertedToString);
+  return body.innerHTML.replaceAll('&nbsp;', '').replaceAll(' ', '').replaceAll('<p><br></p>', '') === ''
+    ? null
+    : JSON.stringify(htmlConvertedToString);
 };
 
 export const getOpenedConsentFormName = (completeFormName: string, formType: string = 'Region') => {

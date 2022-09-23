@@ -421,7 +421,7 @@ const LabTestResultForm = ({
   const rangesFormRederer = useCallback(
     (formData?: FormApi<any>) => {
       setTimeout(() => {
-        setRangesFormData(formData?.getState().dirty || false);
+        setRangesFormData((formData?.getState().dirty && formData?.getState().valid) || false);
       }, 0);
       return !loading ? (
         <LabTestResultUnitForm

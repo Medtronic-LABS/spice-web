@@ -86,6 +86,12 @@ export function convertToFloatNumber(value: string) {
   }
 }
 
+export function checkIfFloatNumber(value: string) {
+  if (!(Number(value) >= 0)) {
+    return 'Please enter a valid';
+  }
+}
+
 export function checkifNumberIncDecimal(value: string): boolean {
   const regex = /^-?\d*\.?\d*$/;
   return regex.test(value);
