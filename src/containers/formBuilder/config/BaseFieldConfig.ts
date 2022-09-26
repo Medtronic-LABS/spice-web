@@ -36,7 +36,6 @@ export const baseFieldMeta: IBaseFieldMeta = {
     type: 'text',
     label: 'Field Name',
     required: true,
-    error: 'Please select a',
     component: 'TEXT_FIELD'
   },
   title: {
@@ -127,7 +126,6 @@ export const baseFieldMeta: IBaseFieldMeta = {
     required: false,
     component: 'TEXT_FIELD'
   },
-  errorMessage: { order: 11, label: 'Error Message', type: 'text', required: false, component: 'TEXT_FIELD' },
   visibility: {
     order: 9,
     label: 'Visibility',
@@ -135,14 +133,37 @@ export const baseFieldMeta: IBaseFieldMeta = {
     component: 'SELECT_INPUT'
   },
   hint: { order: 10, label: 'Placeholder', type: 'text', required: false, component: 'TEXT_FIELD' },
-  isMandatory: { order: 12.0, label: 'Is Mandatory', component: 'CHECKBOX' },
-  isEnabled: { order: 13, label: 'Is Enabled', component: 'CHECKBOX' },
-  disableFutureDate: { order: 13.1, label: 'Disable Future Dates', component: 'CHECKBOX' },
-  isNeedAction: { order: 13.2, label: 'Action Needed', component: 'CHECKBOX' },
+  startValue: {
+    order: 11.0,
+    label: 'Start Value',
+    type: 'decimal',
+    required: true,
+    component: 'TEXT_FIELD'
+  },
+  endValue: {
+    order: 11.1,
+    label: 'End Value',
+    type: 'decimal',
+    required: true,
+    component: 'TEXT_FIELD'
+  },
+  interval: {
+    order: 11.2,
+    label: 'Interval',
+    type: 'decimal',
+    required: true,
+    component: 'TEXT_FIELD'
+  },
+  errorMessage: { order: 12, label: 'Error Message', type: 'text', required: false, component: 'TEXT_FIELD' },
+  isAboveUpperLimit: { order: 13, label: 'Is Above Upper Limit', component: 'CHECKBOX' },
+  isMandatory: { order: 14.0, label: 'Is Mandatory', component: 'CHECKBOX' },
+  isEnabled: { order: 15, label: 'Is Enabled', component: 'CHECKBOX' },
+  disableFutureDate: { order: 15.1, label: 'Disable Future Dates', component: 'CHECKBOX' },
+  isNeedAction: { order: 15.2, label: 'Action Needed', component: 'CHECKBOX' },
   isNew: { order: 0, label: 'isNew', component: 'CHECKBOX' },
-  isEditable: { order: 13.3, label: 'Is Editable', component: 'CHECKBOX' },
-  instructions: { order: 13.4, label: 'Instructions', component: 'INSTRUCTIONS' },
-  condition: { order: 14.0, label: 'Condition', component: 'CONDITION_CONFIG' },
+  isEditable: { order: 15.3, label: 'Is Editable', component: 'CHECKBOX' },
+  instructions: { order: 15.4, label: 'Instructions', component: 'INSTRUCTIONS' },
+  condition: { order: 16.0, label: 'Condition', component: 'CONDITION_CONFIG' },
   familyOrder: {
     order: 0,
     type: 'number',

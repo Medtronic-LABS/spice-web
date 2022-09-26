@@ -74,7 +74,7 @@ const RenderFields = ({
       if (inputProps?.type === 'number') {
         parseFn = (value: any) => (!!Number(value) ? Number(value) : null);
       }
-      if (obj.inputType === InputTypes.DECIMAL) {
+      if (inputProps?.type === 'decimal' || obj.inputType === InputTypes.DECIMAL) {
         parseFn = (value: any) => (checkifNumberIncDecimal(value) ? value : null);
       }
 

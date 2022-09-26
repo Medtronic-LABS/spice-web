@@ -27,6 +27,9 @@ export interface IBaseFieldMeta {
   maxValue?: ITextAttributeProps;
   minLength?: ITextAttributeProps;
   maxLength?: ITextAttributeProps;
+  startValue?: ITextAttributeProps;
+  endValue?: ITextAttributeProps;
+  interval?: ITextAttributeProps;
   contentLength?: ITextAttributeProps;
   pulseMinValue?: ITextAttributeProps;
   pulseMaxValue?: ITextAttributeProps;
@@ -46,6 +49,7 @@ export interface IBaseFieldMeta {
   unitMeasurement?: ISelectAttributeProps;
   isMandatory?: IAttributeProps;
   isEnabled?: IAttributeProps;
+  isAboveUpperLimit?: IAttributeProps;
   disableFutureDate?: IAttributeProps;
   isNeedAction?: IAttributeProps;
   isNew?: IAttributeProps;

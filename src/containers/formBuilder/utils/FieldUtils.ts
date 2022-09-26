@@ -4,6 +4,7 @@ import AGE_CONFIG from '../config/fieldGroups/creatableViews/Age';
 import BP_CONFIG from '../config/fieldGroups/creatableViews/BPInput';
 import EDIT_TEXT_CONFIG from '../config/fieldGroups/creatableViews/EditText';
 import HEIGHT_CONFIG from '../config/fieldGroups/creatableViews/Height';
+import SCALE_INDICATOR_CONFIG from '../config/fieldGroups/creatableViews/ScaleIndicator';
 import INSTRUCTION_CONFIG from '../config/fieldGroups/creatableViews/Instruction';
 import RADIO_GROUP_CONFIG from '../config/fieldGroups/creatableViews/RadioGroup';
 import SPINNER_CONFIG from '../config/fieldGroups/creatableViews/Spinner';
@@ -20,6 +21,7 @@ export const creatableViews = [
   { label: 'Time View', value: 'TimeView' },
   { label: 'Text Input', value: 'EditText' },
   { label: 'Select Input', value: 'Spinner' },
+  { label: 'Slider', value: 'ScaleIndicator' },
   { label: 'Instructions', value: 'Instruction' }
 ];
 
@@ -52,6 +54,8 @@ export const getConfigByViewType = (viewType: string): IComponentConfig => {
       return EDIT_TEXT_CONFIG;
     case 'Spinner':
       return SPINNER_CONFIG;
+    case 'ScaleIndicator':
+      return SCALE_INDICATOR_CONFIG;
     case 'Instruction':
       return INSTRUCTION_CONFIG;
     case 'MentalHealthView':
