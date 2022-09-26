@@ -7,7 +7,12 @@ import APPCONSTANTS from '../../constants/appConstants';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import Loader from '../../components/loader/Loader';
 import AccordianView from './components/accordian/AccordianView';
-import { clearFormJSON, clearFormMeta, fetchFormMetaRequest } from '../../store/workflow/actions';
+import {
+  clearFormJSON,
+  clearFormMeta,
+  fetchCustomizationFormRequest,
+  fetchFormMetaRequest
+} from '../../store/workflow/actions';
 import { FormType } from '../../store/workflow/types';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import ReorderView from './components/reorder/ReorderView';
@@ -18,12 +23,15 @@ interface IMatchParams {
   regionId: string;
   tenantId: string;
   form: string;
+  clinicalWorkflowId: string;
+  workflowId: string;
 }
 
 const AccountWorkflowFormCustomization = () => {
   const dispatch = useDispatch();
   const history = useHistory();
-  const { tenantId, regionId, form: formType } = useParams<IMatchParams>();
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { tenantId, regionId, form: formType, clinicalWorkflowId, workflowId } = useParams<IMatchParams>();
   const formGetMeta = useSelector(formMetaSelector) || [];
   const loading = useSelector(loadingSelector);
 
@@ -33,7 +41,7 @@ const AccountWorkflowFormCustomization = () => {
     setFormData,
 
     // accordion props
-    // groupViewsByFamily,
+    groupViewsByFamily,
     addedFields,
     targetIds,
     collapsedGroup,
@@ -47,21 +55,24 @@ const AccountWorkflowFormCustomization = () => {
     editGroupedFieldsOrder,
     setEditGroupedFieldsOrder
   } = useFormCustomization();
+
   useEffect(() => {
-    // dispatch(
-    //   fetchCustomizationFormRequest({
-    //     tenantId,
-    //     countryId: regionId,
-    //     formType: form as FormType,
-    //     successCb: ({ form_input: { formLayout: formJSON } }) => {
-    //       if (formJSON){
-    //         setFormData(groupViewsByFamily(formJSON));
-    //       } else {
-    //         handleAddDefaultFamily(formType);
-    //       }
-    //     }
-    //   })
-    // );
+    dispatch(
+      fetchCustomizationFormRequest({
+        tenantId,
+        countryId: regionId,
+        formType: 'Module',
+        category: 'Input_form',
+        clinicalWorkflowId,
+        successCb: ({ form_input: { formLayout: formJSON } }) => {
+          if (formJSON) {
+            setFormData(groupViewsByFamily(formJSON));
+          } else {
+            handleAddDefaultFamily(formType);
+          }
+        }
+      })
+    );
     handleAddDefaultFamily(formType);
     dispatch(
       fetchFormMetaRequest({

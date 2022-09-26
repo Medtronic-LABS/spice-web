@@ -22,6 +22,7 @@ export const fetchCustomizationFormRequest = ({
   accountId,
   formType,
   category,
+  clinicalWorkflowId,
   successCb,
   failureCb
 }: Omit<IFetchCustomizationFormRequest, 'type'>): IFetchCustomizationFormRequest => ({
@@ -31,6 +32,7 @@ export const fetchCustomizationFormRequest = ({
   accountId,
   formType,
   category,
+  clinicalWorkflowId,
   successCb,
   failureCb
 });

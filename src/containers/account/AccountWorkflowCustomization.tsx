@@ -64,12 +64,14 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [regionId, getClinicalWorkflow]);
 
-  const handleRowEdit = ({ index }: { index: number }) => {
+  const handleRowEdit = ({ index, _id, workflow_id }: { index: number; _id: string; workflow_id: string }) => {
     history.push(
       PROTECTED_ROUTES.accordianViewAccountWorlflowCustomizationForm
         .replace(':tenantId', tenantId)
         .replace(':regionId', regionId as string)
         .replace(':form', clinicalWorkflows[index].name)
+        .replace(':clinicalWorkflowId', _id)
+        .replace(':workflowId', workflow_id)
     );
   };
 

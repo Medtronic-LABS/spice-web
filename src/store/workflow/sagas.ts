@@ -16,6 +16,7 @@ function* fetchCustomizationForm({
   accountId,
   formType,
   category,
+  clinicalWorkflowId,
   successCb,
   failureCb
 }: IFetchCustomizationFormRequest): SagaIterator {
@@ -25,7 +26,8 @@ function* fetchCustomizationForm({
       countryId,
       accountId,
       formType,
-      category
+      category,
+      clinicalWorkflowId
     } as any);
     successCb?.(data);
     if (category === 'Input_form') {

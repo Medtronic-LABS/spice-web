@@ -156,7 +156,7 @@ const Breadcrumb = (): React.ReactElement => {
         )
       ) {
         const pathArray = pathname.split('/');
-        const formName = pathArray[pathArray.length - 2];
+        const formName = pathArray[4];
         return {
           ...breadCrumb,
           label: `${formName.charAt(0).toUpperCase() + formName.slice(1)} Form`,

@@ -6,17 +6,19 @@ export const fetchCustomizationForm = ({
   formType,
   category,
   countryId,
-  accountId
+  accountId,
+  clinicalWorkflowId
 }: IFetchCustomizationFormRequest) =>
   axios({
     method: 'POST',
-    url: `/${accountId ? 'account' : 'region'}-customization/details`,
+    url: `/${accountId || clinicalWorkflowId ? 'account' : 'region'}-customization/details`,
     data: {
       tenant_id: tenantId,
       type: formType,
       category,
       country: countryId,
-      account: accountId
+      account: accountId,
+      clinicalworkflow_id: clinicalWorkflowId
     }
   });
 

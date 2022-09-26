@@ -10,7 +10,8 @@ export const PUBLIC_ROUTES = {
 export const PROTECTED_ROUTES = {
   screen: '/screening-form',
   accordianViewRegionCustomizationForm: '/region/:regionId/:tenantId/:form/regionCustomize',
-  accordianViewAccountWorlflowCustomizationForm: '/region/:regionId/:tenantId/:form/accountWorkflowCustomize',
+  accordianViewAccountWorlflowCustomizationForm:
+    '/region/:regionId/:tenantId/:form/accountCustomize/:clinicalWorkflowId/:workflowId',
   regionDashboard: '/region',
   accountDashboard: '/account',
   OUDashboard: '/OU',

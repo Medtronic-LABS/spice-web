@@ -18,6 +18,7 @@ export interface IFetchCustomizationFormRequest {
   category: string;
   countryId: string;
   accountId?: string;
+  clinicalWorkflowId?: string;
   successCb?: (payload: any) => void;
   failureCb?: (error: Error) => void;
 }
