@@ -294,6 +294,7 @@ const APPCONSTANTS = {
   LABTEST_DELETE_SUCCESS: 'Lab test deleted successfully.',
   LABTEST_DELETE_ERROR: 'Unable to delete the lab test. Please try after sometime.',
   LABTEST_RANGE_DELETE_ERROR: 'Unable to delete the lab test range. Please try after sometime.',
+  LABTEST_RANGE_FETCH_ERROR: 'Unable to load the lab test range. Please try after sometime.',
   LABTEST_DELETE_TITLE: 'Delete Lab test',
   LABTEST_DELETE_CONFIRMATION: 'Are you sure want to delete the lab test?',
   LABT_RESULT_RANGE_DELETE_TITLE: 'Delete Lab test result range',

@@ -18,6 +18,7 @@ interface IModalProps {
   show: boolean;
   handleCancel: () => void;
   deactivateLabel?: string;
+  handleForceSubmit?: boolean;
   handleFormSubmit: (values?: any) => void;
   handleDeactivate?: () => void;
   render?: (form?: FormApi<any>) => React.ReactElement;
@@ -37,6 +38,7 @@ const ModalForm = React.memo(
     submitText,
     submitDisabled,
     deactivateLabel,
+    handleForceSubmit = false,
     handleFormSubmit,
     handleDeactivate,
     initialValues = {},
@@ -61,12 +63,22 @@ const ModalForm = React.memo(
               </div>
             </div>
             <Form
-              onSubmit={handleFormSubmit}
+              onSubmit={(value) => {
+                if (!handleForceSubmit) {
+                  handleFormSubmit(value);
+                }
+              }}
               initialValues={initialValues}
               mutators={{ ...mutators }}
-              render={({ handleSubmit, form }) => {
+              render={({ handleSubmit, form, values }) => {
                 return (
-                  <form onSubmit={handleSubmit}>
+                  <form
+                    onSubmit={(val) => {
+                      if (!handleForceSubmit) {
+                        handleSubmit(val);
+                      }
+                    }}
+                  >
                     <div className={`${styles.scroll} modal-body px-1dot25 py-1dot5`}>
                       {render ? render(form) : children}
                     </div>
@@ -91,7 +103,20 @@ const ModalForm = React.memo(
                           {cancelText}
                         </button>
                       )}
-                      <button type='submit' className='btn primary-btn' disabled={submitDisabled}>
+                      <button
+                        type='submit'
+                        className='btn primary-btn'
+                        disabled={submitDisabled}
+                        onClick={
+                          handleForceSubmit
+                            ? (e) => {
+                                e.stopPropagation();
+                                e.preventDefault();
+                                handleFormSubmit(values);
+                              }
+                            : () => null
+                        }
+                      >
                         {submitText}
                       </button>
                     </div>

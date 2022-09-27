@@ -116,11 +116,6 @@ const LabTestResultUnitForm = ({
     [previousFieldValue, setInternalFormState]
   );
 
-  // checks if current row has any form validation errors
-  const checkIfFieldValid = (index: number) => {
-    return form.getState().errors?.lab_result_units?.[index] === undefined;
-  };
-
   /**
    * Reverts the changes made on the existing field values
    */
@@ -195,7 +190,7 @@ const LabTestResultUnitForm = ({
               Number(minValue) < Number(maxValue) &&
               !!Number(display_order) &&
               !!display_name;
-            const addNewRowEnabled = !isFieldValueChanged && isFieldRowValid;
+            const addNewRowEnabled = isFirstChild && isLastChild ? true : !isFieldValueChanged && isFieldRowValid;
             const addNewRowEnabledClass = `theme-text lh-1dot25 ${addNewRowEnabled ? 'pointer' : 'not-allowed'}`;
             const plusIconClass = `me-0dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`;
             const errorDefault = 'Please enter a valid';
@@ -409,11 +404,9 @@ const LabTestResultUnitForm = ({
 
                               {/* Update icon: updates the existing field value changes */}
                               <div
-                                className={`danger-text lh-1dot25  ${
-                                  checkIfFieldValid(index) ? 'pointer' : 'not-allowed'
-                                }`}
+                                className={`danger-text lh-1dot25  ${isFieldRowValid ? 'pointer' : 'not-allowed'}`}
                                 onClick={() => {
-                                  if (checkIfFieldValid(index) && checkDuplicateValidation) {
+                                  if (isFieldRowValid && checkDuplicateValidation) {
                                     checkDuplicateValidation({
                                       fields,
                                       index,
@@ -426,7 +419,7 @@ const LabTestResultUnitForm = ({
                               >
                                 <CustomTooltip title='Update'>
                                   <img
-                                    className={`me-0dot5  ${checkIfFieldValid(index) ? '' : 'no-pointer-events'}`}
+                                    className={`me-0dot5  ${isFieldRowValid ? '' : 'no-pointer-events'}`}
                                     src={TickIcon}
                                     alt='tick-icon'
                                   />

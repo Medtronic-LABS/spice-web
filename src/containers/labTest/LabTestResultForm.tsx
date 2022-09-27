@@ -238,7 +238,7 @@ const LabTestResultForm = ({
             }
           },
           failureCb: (e) => {
-            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.LABTEST_RANGE_DELETE_ERROR));
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.LABTEST_RANGE_FETCH_ERROR));
           }
         })
       );
@@ -404,21 +404,20 @@ const LabTestResultForm = ({
     (formData?: FormApi<any>) => {
       const isValueChanged = addLabResultRangeForm?.internalFormState.some((value) => value?.isValueChanged);
       const isValid = addLabResultRangeForm?.internalFormState.every((value) => value?.isValid);
+      const rangeValues = formData?.getState()?.values?.lab_result_units;
       setTimeout(() => {
         setRangesFormData(
-          ((isValueChanged ? isValid : true) &&
+          ((isValueChanged ? (rangeValues.length === 1 ? isValueChanged : isValid) : true) &&
             formData?.getState().dirty &&
-            formData
-              ?.getState()
-              ?.values?.lab_result_units?.every(
-                (value: any) =>
-                  !!value.unit_id.unit &&
-                  Number(value.minimum_value) >= 0 &&
-                  !!Number(value.maximum_value) &&
-                  Number(value.minimum_value) < Number(value.maximum_value) &&
-                  !!Number(value.display_order) &&
-                  !!value.display_name
-              )) ||
+            rangeValues?.every(
+              (value: any) =>
+                !!value.unit_id.unit &&
+                Number(value.minimum_value) >= 0 &&
+                !!Number(value.maximum_value) &&
+                Number(value.minimum_value) < Number(value.maximum_value) &&
+                !!Number(value.display_order) &&
+                !!value.display_name
+            )) ||
             false
         );
       }, 0);
@@ -632,6 +631,7 @@ const LabTestResultForm = ({
           submitText='Submit'
           size='modal-xl'
           handleCancel={closeUnitRangeModal}
+          handleForceSubmit={true}
           handleFormSubmit={handleSubmitResultRanges}
           render={rangesFormRederer}
           mutators={{ ...arrayMutators }}
