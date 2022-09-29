@@ -1,5 +1,5 @@
 import { FormApi } from 'final-form';
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Field } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
 import { useDispatch, useSelector } from 'react-redux';
@@ -103,11 +103,17 @@ const UserForm = ({
   const isTmezoneListLoading = useSelector(loadingSelector);
   const countryList = useSelector(countryListSelector);
   const isCountryListLoading = useSelector(loadingSelector);
+
+  const [autoFetched, setAutoFetched] = useState(false);
+
   useEffect(() => {
     if (!timezoneList.length) {
       dispatch(fetchTimezoneListRequest());
     }
     dispatch(fetchCountryListRequest());
+    return () => {
+      setAutoFetched(false);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -120,6 +126,11 @@ const UserForm = ({
       form.change(`${formName}[${index}].timezone`, user.timezone);
       form.change(`${formName}[${index}].phone_number`, user.phone_number);
       form.change(`${formName}[${index}].country`, { country_code: user.country_code });
+      form.change(
+        `${formName}[${index}].role_name`,
+        APPCONSTANTS.SITE_ROLES.find((roles) => roles.value === user.roleNames[0] || user.role_name)
+      );
+      setAutoFetched(true);
     });
   };
 
@@ -290,8 +301,13 @@ const UserForm = ({
                               label='Role'
                               errorLabel='role'
                               options={APPCONSTANTS.SITE_ROLES}
-                              disabled={isEdit}
+                              disabled={isEdit ? isEdit : autoFetched}
                               error={(meta.touched && meta.error) || undefined}
+                              onChange={(v) => {
+                                if (!isEdit || !autoFetched) {
+                                  input.onChange(v);
+                                }
+                              }}
                             />
                           )}
                         />

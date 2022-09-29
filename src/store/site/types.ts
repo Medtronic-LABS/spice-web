@@ -175,6 +175,7 @@ export interface ISiteUser {
   role_name?: string | ISelectOption;
   country?: string;
   country_code?: string;
+  is_redrisk?: boolean;
 }
 
 export interface ISiteEditUser extends Omit<ISiteUser, 'timezone'> {

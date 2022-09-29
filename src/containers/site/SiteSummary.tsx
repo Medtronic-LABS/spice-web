@@ -302,7 +302,8 @@ const SiteSummary = (): React.ReactElement => {
       timezone: user.timezone._id,
       role_name: user.role_name.value,
       country_code: user.country.country_code,
-      country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+      country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
+      is_redrisk: user.is_redrisk || false
     };
   };
 
