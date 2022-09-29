@@ -58,6 +58,9 @@ const getJSON = (json: any): IFieldViewType => {
   if (json.interval) {
     json.interval = Number(json.interval);
   }
+  if ('newlyAddedAccFieldId' in json) {
+    delete json.newlyAddedAccFieldId;
+  }
   return json;
 };
 

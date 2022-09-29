@@ -43,7 +43,6 @@ export const baseFieldMeta: IBaseFieldMeta = {
     label: 'Display Name',
     type: 'text',
     required: true,
-    error: 'Please enter the',
     component: 'TEXT_FIELD'
   },
   isSummary: { order: 0, label: 'Shown In Summary', component: 'CHECKBOX' },

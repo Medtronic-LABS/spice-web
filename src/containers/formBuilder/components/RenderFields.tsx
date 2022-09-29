@@ -1,7 +1,6 @@
 import { Field } from 'react-final-form';
-import { matchPath, useLocation, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import Checkbox from '../../../components/formFields/Checkbox';
-import { PROTECTED_ROUTES } from '../../../constants/route';
 import { checkifNumberIncDecimal, convertToCaptilize } from '../../../utils/validation';
 import { InputTypes } from '../config/BaseFieldConfig';
 import { inputTypesSwitch, isEditableFields, unitMeasurementFields } from '../utils/FieldUtils';
@@ -27,15 +26,13 @@ const RenderFields = ({
   targetIds,
   isNew,
   newlyAddedIds,
-  handleUpdateFieldName
+  handleUpdateFieldName,
+  isAccountCustomization,
+  newlyAddedAccCustmIds
 }: any) => {
   // Toggle text field component to select component on disable mode
-  const { pathname } = useLocation();
   const { form: formType } = useParams<IMatchParams>();
 
-  const isAccountCustomization = Boolean(
-    matchPath(pathname, { path: PROTECTED_ROUTES.accordianViewAccountWorlflowCustomizationForm, exact: true })
-  );
   if (fieldName === 'fieldName') {
     inputProps.component = !isNew || isAccountCustomization ? 'TEXT_FIELD' : 'SELECT_INPUT';
   }
@@ -57,6 +54,9 @@ const RenderFields = ({
   if (fieldName === 'isEditable' && (!isEditableFields.includes(obj.id) || formType !== 'enrollment')) {
     return null;
   }
+  if (fieldName === 'fieldName' && isAccountCustomization) {
+    return null;
+  }
   if (fieldName === 'unitMeasurement' && !unitMeasurementFields.includes(obj.id)) {
     return null;
   }
@@ -65,8 +65,50 @@ const RenderFields = ({
     case 'TEXT_FIELD':
     default: {
       let parseFn = (value: any) => value;
+      let customOnBlurFn = (value: any) => value;
+
+      inputProps.customValidator = (value: any) => {
+        let error = '';
+        const otherDisplayNames: any[] = [];
+        Object.entries(newlyAddedAccCustmIds).forEach(([key, value]) => {
+          if (key !== obj['newlyAddedAccFieldId']) {
+            otherDisplayNames.push(value);
+          }
+        });
+        if (value?.includes('.')) {
+          error = 'Cannot have "." in ';
+        }
+        if (!isNaN(value)) {
+          error = 'Invalid ';
+        }
+        if (otherDisplayNames.includes(value)) {
+          error = 'Cannot enter duplicate ';
+        }
+        return error;
+      };
+
       if (fieldName === 'title') {
-        parseFn = (value: any) => value.trimStart();
+        customOnBlurFn = ({ target: { value: displayName } }: any) => {
+          newlyAddedAccCustmIds[obj['newlyAddedAccFieldId']] = displayName;
+          const otherDisplayNames: any[] = [];
+          Object.entries(newlyAddedAccCustmIds).forEach(([key, value]) => {
+            if (key !== obj['newlyAddedAccFieldId']) {
+              otherDisplayNames.push(value);
+            }
+          });
+          if (
+            !otherDisplayNames.includes(displayName) &&
+            !newlyAddedIds.includes(displayName) &&
+            displayName &&
+            isNaN(displayName) &&
+            !displayName.includes('.')
+          ) {
+            handleUpdateFieldName(obj.family, obj.id, displayName, displayName);
+          }
+        };
+        parseFn = (value: any) => {
+          return value.trimStart();
+        };
       }
       if (fieldName === 'fieldName') {
         parseFn = (value: any) => convertToCaptilize(value) as any;
@@ -85,6 +127,7 @@ const RenderFields = ({
             customValue={obj.fieldName}
             customParseFn={parseFn}
             inputProps={inputProps}
+            customOnBlurFn={customOnBlurFn}
           />
         </div>
       );

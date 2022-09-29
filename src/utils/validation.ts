@@ -291,6 +291,11 @@ export function formValidators(inputProps: any) {
         }
         break;
       }
+      case 'customValidator': {
+        if (inputProps[attributes]) {
+          validationList.push(inputProps[attributes]);
+        }
+      }
     }
   });
   return validationList;

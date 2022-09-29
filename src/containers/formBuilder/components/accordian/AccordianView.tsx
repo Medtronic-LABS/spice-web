@@ -2,11 +2,13 @@ import arrayMutators from 'final-form-arrays';
 import { cloneDeep } from 'lodash';
 import { Fragment, useMemo, useRef } from 'react';
 import { Form } from 'react-final-form';
+import { matchPath, useLocation } from 'react-router-dom';
 import BinIcon from '../../../../assets/images/bin.svg';
 import editIcon from '../../../../assets/images/edit.svg';
 import plusIcon from '../../../../assets/images/plus.svg';
 import Accordian from '../../../../components/accordian/Accordian';
 import APPCONSTANTS from '../../../../constants/appConstants';
+import { PROTECTED_ROUTES } from '../../../../constants/route';
 import styles from '../../styles/FormBuilder.module.scss';
 import { IFieldViewType as IViewType } from '../../types/ComponentConfig';
 import { creatableViews, getConfigByViewType, isEditableFields, unitMeasurementFields } from '../../utils/FieldUtils';
@@ -102,7 +104,9 @@ const AccordianBody = ({
   unAddedFields,
   targetIds,
   handleDeleteField,
-  handleUpdateFieldName
+  handleUpdateFieldName,
+  isAccountCustomization,
+  newlyAddedAccCustmIds
 }: any) => {
   return (
     <div className='row'>
@@ -133,6 +137,8 @@ const AccordianBody = ({
                     newlyAddedIds={newlyAddedIds}
                     isNew={isNew}
                     handleUpdateFieldName={handleUpdateFieldName}
+                    isAccountCustomization={isAccountCustomization}
+                    newlyAddedAccCustmIds={newlyAddedAccCustmIds}
                   />
                 </div>
                 {(isNew || currentFamilyGroup[fieldGroupName]?.isNotDefault) && (
@@ -174,7 +180,7 @@ const AccordianFooter = ({ initialState, submitting, values, onCancel, presentab
       </div>
       {/* <div className='mt-1 bg-black p-2'>
         <code>
-          <pre style={{ fontSize: '1rem' }}>{JSON.stringify(presentableJson(values), null, 2)}</pre>
+          <pre style={{ fontSize: '1rem' }}>{JSON.stringify(presentableJson(cloneDeep(values)), null, 2)}</pre>
         </code>
       </div> */}
     </>
@@ -199,6 +205,13 @@ const AccordianView = ({
   const fieldGroupRef = useRef<any>([]);
   const newlyAddedIdsRef = useRef<any>([]);
   const newlyAddedIds = newlyAddedIdsRef.current;
+  const newlyAddedAccCustmIdsRef = useRef<any>([]);
+  const newlyAddedAccCustmIds = newlyAddedAccCustmIdsRef.current;
+
+  const { pathname } = useLocation();
+  const isAccountCustomization = Boolean(
+    matchPath(pathname, { path: PROTECTED_ROUTES.accordianViewAccountWorlflowCustomizationForm, exact: true })
+  );
 
   const unAddedFields = useMemo(
     () =>
@@ -271,6 +284,11 @@ const AccordianView = ({
     nxtView.orderId = Object.values(formValues[family]).filter((item: any) => item.viewType !== 'CardView').length + 1;
     newlyAddedIds.push(nxtView.id);
     formValues[family][nxtView.id] = nxtView;
+    if (isAccountCustomization) {
+      const newlyAddedAccFieldId = new Date().getTime().toString() + 'fieldId';
+      formValues[family][nxtView.id]['newlyAddedAccFieldId'] = newlyAddedAccFieldId;
+      newlyAddedAccCustmIds[newlyAddedAccFieldId] = '';
+    }
     setFormMeta(formValues);
     setTimeout(() => {
       accordianRef?.current[family].scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -337,12 +355,22 @@ const AccordianView = ({
     changeValue(state, fieldName, () => value);
   };
 
+  const setError = ([fieldName, error]: any, state: any) => {
+    if (error !== undefined) {
+      const { fields } = state;
+      const field = fields[fieldName];
+      field.data.customError = error;
+      field.touched = true;
+    }
+  };
+
   return (
     <div className={`${styles.formBuilderViewTwo} container-fluid px-0 w-100`}>
       <Form
         mutators={{
           ...arrayMutators,
-          setValue
+          setValue,
+          setError
         }}
         initialValues={formMeta}
         // tslint:disable-next-line:no-empty
@@ -391,6 +419,8 @@ const AccordianView = ({
                               targetIds={targetIds}
                               handleUpdateFieldName={handleUpdateFieldName}
                               handleDeleteField={handleDeleteField}
+                              isAccountCustomization={isAccountCustomization}
+                              newlyAddedAccCustmIds={newlyAddedAccCustmIds}
                             />
                           }
                         />

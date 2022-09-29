@@ -2,9 +2,10 @@ import { Field } from 'react-final-form';
 import TextInput from '../../../../components/formFields/TextInput';
 import { composeValidators, formValidators } from '../../../../utils/validation';
 
-const TextFieldWrapper = ({ name, inputProps, customParseFn, customValue, customError }: any) => {
+const TextFieldWrapper = ({ name, inputProps, customParseFn, customValue, customError, customOnBlurFn }: any) => {
   const parseFn = customParseFn ? customParseFn : (val: any) => val;
   const value = customValue ? customValue : null;
+  const onBlurFn = customOnBlurFn ? customOnBlurFn : (val: any) => val;
   return (
     <Field
       name={name || 'text'}
@@ -18,7 +19,9 @@ const TextFieldWrapper = ({ name, inputProps, customParseFn, customValue, custom
           <TextInput
             {...input}
             label={inputProps?.label || 'Label'}
+            onBlurCapture={onBlurFn}
             error={
+              (meta.data?.customError && meta.data?.customError.toString()) ||
               (meta.error && customError && customError.toString()) ||
               (meta.error && inputProps.error && inputProps.error + ' ' + inputProps?.label.toLowerCase()) ||
               (meta.error &&

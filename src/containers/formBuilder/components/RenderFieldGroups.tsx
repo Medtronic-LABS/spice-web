@@ -12,7 +12,9 @@ const RenderFieldGroups = ({
   targetIds,
   isNew,
   newlyAddedIds,
-  handleUpdateFieldName
+  handleUpdateFieldName,
+  isAccountCustomization,
+  newlyAddedAccCustmIds
 }: any) => {
   const componentConfig: IComponentConfig = getConfigByViewType(obj?.viewType);
   return (
@@ -42,6 +44,8 @@ const RenderFieldGroups = ({
                 isNew={isNew}
                 newlyAddedIds={newlyAddedIds}
                 handleUpdateFieldName={handleUpdateFieldName}
+                isAccountCustomization={isAccountCustomization}
+                newlyAddedAccCustmIds={newlyAddedAccCustmIds}
               />
             );
           } else {
