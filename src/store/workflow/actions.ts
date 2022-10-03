@@ -102,6 +102,8 @@ export const customizeFormRequest = ({
   tenantId,
   countryId,
   accountId,
+  workflowId,
+  clinicalWorkflowId,
   successCb,
   failureCb
 }: Omit<ICustomizeFormRequest, 'type'>): ICustomizeFormRequest => ({
@@ -113,6 +115,8 @@ export const customizeFormRequest = ({
   formId,
   category,
   accountId,
+  workflowId,
+  clinicalWorkflowId,
   successCb,
   failureCb
 });

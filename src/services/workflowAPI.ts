@@ -36,11 +36,13 @@ export const updateCustomizationForm = ({
   tenantId,
   payload,
   countryId,
-  accountId
+  accountId,
+  workflowId,
+  clinicalWorkflowId
 }: ICustomizeFormRequest) =>
   axios({
     method: 'POST',
-    url: `/${accountId ? 'account' : 'region'}-customization/${formId ? 'update' : 'create'}`,
+    url: `/${accountId || clinicalWorkflowId ? 'account' : 'region'}-customization/${formId ? 'update' : 'create'}`,
     data: {
       type: formType,
       country: countryId,
@@ -48,6 +50,8 @@ export const updateCustomizationForm = ({
       account: accountId,
       category,
       form_input: payload,
-      _id: formId
+      _id: formId,
+      workflow_id: workflowId,
+      clinicalworkflow_id: clinicalWorkflowId
     }
   });

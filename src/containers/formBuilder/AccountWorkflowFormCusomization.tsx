@@ -2,18 +2,12 @@ import { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useHistory, useParams } from 'react-router-dom';
 
-import { formMetaSelector, loadingSelector } from '../../store/workflow/selectors';
+import { formJSONSelector, formMetaSelector, loadingSelector } from '../../store/workflow/selectors';
 import APPCONSTANTS from '../../constants/appConstants';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import Loader from '../../components/loader/Loader';
 import AccordianView from './components/accordian/AccordianView';
-import {
-  clearFormJSON,
-  clearFormMeta,
-  fetchCustomizationFormRequest,
-  fetchFormMetaRequest
-} from '../../store/workflow/actions';
-import { FormType } from '../../store/workflow/types';
+import { clearFormJSON, customizeFormRequest, fetchCustomizationFormRequest } from '../../store/workflow/actions';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import ReorderView from './components/reorder/ReorderView';
 import { getConfigByViewType } from './utils/FieldUtils';
@@ -30,9 +24,9 @@ interface IMatchParams {
 const AccountWorkflowFormCustomization = () => {
   const dispatch = useDispatch();
   const history = useHistory();
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { tenantId, regionId, form: formType, clinicalWorkflowId, workflowId } = useParams<IMatchParams>();
   const formGetMeta = useSelector(formMetaSelector) || [];
+  const { _id: formId } = useSelector(formJSONSelector) || {};
   const loading = useSelector(loadingSelector);
 
   const {
@@ -64,7 +58,8 @@ const AccountWorkflowFormCustomization = () => {
         formType: 'Module',
         category: 'Input_form',
         clinicalWorkflowId,
-        successCb: ({ form_input: { formLayout: formJSON } }) => {
+        successCb: ({ form_input }) => {
+          const formJSON = JSON.parse(form_input)?.formLayout;
           if (formJSON) {
             setFormData(groupViewsByFamily(formJSON));
           } else {
@@ -74,18 +69,9 @@ const AccountWorkflowFormCustomization = () => {
       })
     );
     handleAddDefaultFamily(formType);
-    dispatch(
-      fetchFormMetaRequest({
-        formType: formType as FormType,
-        failureCb: (e) => {
-          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.FETCH_FORM_META_ERROR));
-        }
-      })
-    );
     return () => {
       dispatch(clearFormJSON());
       setFormData(undefined);
-      dispatch(clearFormMeta(formType as FormType));
     };
     // eslint-disable-next-line
   }, [dispatch, formType, regionId, tenantId]);
@@ -97,12 +83,42 @@ const AccountWorkflowFormCustomization = () => {
   };
 
   const onSubmit = (data: any) => {
-    // TODO: to be added later
-    // const formatData = presentableJson(data);
-    // const newData = JSON.stringify({
-    //   time: Date.now(),
-    //   formLayout: formatData
-    // }).toString();
+    const formatData = presentableJson(data);
+    const newData = JSON.stringify({
+      time: Date.now(),
+      formLayout: formatData
+    }).toString();
+    dispatch(
+      customizeFormRequest({
+        formType: 'Module',
+        formId,
+        category: 'Input_form',
+        tenantId,
+        countryId: regionId ? regionId : '',
+        payload: newData,
+        workflowId,
+        clinicalWorkflowId,
+        successCb: () => {
+          toastCenter.success(
+            APPCONSTANTS.SUCCESS,
+            APPCONSTANTS.FORM_CUSTOMIZATION_SUCCESS.replace(
+              'Dynamic',
+              formType.charAt(0).toUpperCase() + formType.slice(1)
+            )
+          );
+          onCancel();
+        },
+        failureCb: (e) => {
+          toastCenter.error(
+            ...getErrorToastArgs(
+              e,
+              APPCONSTANTS.ERROR,
+              APPCONSTANTS.FORM_CUSTOMIZATION_ERROR.replace('dynamic', formType)
+            )
+          );
+        }
+      })
+    );
   };
 
   const handleAddDefaultFamily = (familyName: string) => {

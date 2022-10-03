@@ -286,7 +286,7 @@ const AccordianView = ({
     formValues[family][nxtView.id] = nxtView;
     if (isAccountCustomization) {
       const newlyAddedAccFieldId = new Date().getTime().toString() + 'fieldId';
-      formValues[family][nxtView.id]['newlyAddedAccFieldId'] = newlyAddedAccFieldId;
+      formValues[family][nxtView.id].newlyAddedAccFieldId = newlyAddedAccFieldId;
       newlyAddedAccCustmIds[newlyAddedAccFieldId] = '';
     }
     setFormMeta(formValues);

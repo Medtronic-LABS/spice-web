@@ -106,6 +106,8 @@ function* customizeForm({
   tenantId,
   countryId,
   accountId,
+  clinicalWorkflowId,
+  workflowId,
   successCb,
   failureCb
 }: ICustomizeFormRequest): SagaIterator {
@@ -118,7 +120,9 @@ function* customizeForm({
       payload,
       tenantId,
       countryId,
-      accountId
+      accountId,
+      clinicalWorkflowId,
+      workflowId
     });
     successCb?.();
     yield put(workflowActions.customizeFormSuccess());

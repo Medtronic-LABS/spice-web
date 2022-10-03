@@ -1,7 +1,7 @@
 import * as ACTION_TYPES from './actionTypes';
 
 export type FormLogType = 'screeninglog' | 'bplog' | 'glucoselog' | 'patient';
-export type FormType = 'screening' | 'enrollment' | 'assessment';
+export type FormType = 'screening' | 'enrollment' | 'assessment' | 'Module';
 
 export interface IWorkflowState {
   formJSON: null | any;
@@ -68,6 +68,8 @@ export interface ICustomizeFormRequest {
   countryId: string;
   payload: any;
   accountId?: string;
+  clinicalWorkflowId?: string;
+  workflowId?: string;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
