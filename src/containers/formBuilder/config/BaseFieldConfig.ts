@@ -81,7 +81,6 @@ export const baseFieldMeta: IBaseFieldMeta = {
     ],
     component: 'SELECT_INPUT'
   },
-  optionType: { order: 5.0, label: 'Option Type', component: 'OPTION_TYPES' },
   optionsList: {
     order: 5.1,
     label: 'Options',

@@ -78,6 +78,15 @@ const useFormCustomization = (isRegionFormCustomization?: boolean) => {
     return res;
   };
 
+  const getSortedData = (data: any) =>
+    Object.entries(data)
+      .sort(([val1, obj1]: [any, any], [val2, obj2]: [any, any]) =>
+        obj1[val1]?.familyOrder >= 0 && obj2[val2]?.familyOrder >= 0
+          ? obj1[val1].familyOrder - obj2[val2].familyOrder
+          : 1
+      )
+      .map(([val1]: [any, any]) => val1);
+
   const presentableJson = (values: any, sortedFamily: string[] = []) => {
     const data: any = [];
     (sortedFamily.length ? sortedFamily : Object.keys(values)).forEach((familyName) => {
@@ -105,6 +114,7 @@ const useFormCustomization = (isRegionFormCustomization?: boolean) => {
     collapsedGroup,
     setCollapsedGroup,
     resetCollapsedCalculation,
+    getSortedData,
     presentableJson,
 
     // reorder props

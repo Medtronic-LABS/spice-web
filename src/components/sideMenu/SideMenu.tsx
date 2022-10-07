@@ -49,14 +49,14 @@ const regionRoutes = [
     collapsible: false
   },
   {
-    label: 'Account',
-    route: PROTECTED_ROUTES.accountByRegion,
+    label: 'Account Workflow',
+    route: PROTECTED_ROUTES.accountWorkflowCustomization,
     collapsible: true,
     disabled: false
   },
   {
-    label: 'Account Workflow',
-    route: PROTECTED_ROUTES.accountWorkflowCustomization,
+    label: 'Account',
+    route: PROTECTED_ROUTES.accountByRegion,
     collapsible: true,
     disabled: false
   },

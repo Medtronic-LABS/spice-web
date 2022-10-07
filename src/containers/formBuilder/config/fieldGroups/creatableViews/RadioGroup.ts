@@ -8,7 +8,6 @@ export interface IRadioGroupFields extends IBaseFields {
   visibility: string;
   defaultValue?: string;
   optionsList: Array<{ name: string; id: string }>;
-  optionType?: string;
   errorMessage?: string;
   isNotDefault?: boolean;
 }
@@ -27,7 +26,6 @@ const getEmptyData = (): IRadioGroupFields => ({
   optionsList: [],
   orientation: 0,
   errorMessage: '',
-  optionType: 'string',
   isNotDefault: true
 });
 
@@ -38,7 +36,6 @@ const customizableFieldMeta: IBaseFieldMeta = {
   fieldName: {},
   isMandatory: {},
   optionsList: {},
-  optionType: {},
   condition: {},
   errorMessage: {},
   isEnabled: {},

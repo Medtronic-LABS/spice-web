@@ -17,7 +17,7 @@ import { getClinicalWorkflowsCountSelector, getClinicalWorkflowSelector } from '
 import { IClinicalWorkflow } from '../../store/account/types';
 import { convertToCaptilize } from '../../utils/validation';
 import AccountWorkflowForm from './AccountWorkflowForm';
-import WorkflowEdit from '../../assets/images/workflow-edit.svg';
+import CustomizeIcon from '../../assets/images/account-customize.svg';
 import { useTablePaginationHook } from '../../hooks/tablePagination';
 
 interface IMatchParams {
@@ -175,10 +175,10 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
           isEdit={true}
           onRowEdit={handleWorkflowEditOpen}
           onCustomConfirmed={handleRowEdit}
-          customIcon={WorkflowEdit}
+          customIcon={CustomizeIcon}
           customTitle='Customize Workflow'
           isCustom={true}
-          customIconStyle={{ width: 22 }}
+          customIconStyle={{ width: 16 }}
           isDelete={true}
           onDeleteClick={handleAccountWorkflowDelete}
           confirmationTitle={APPCONSTANTS.ACCOUNT_WORKFLOW_DELETE_CONFIRMATION}

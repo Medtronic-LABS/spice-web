@@ -6,7 +6,6 @@ import { InputTypes } from '../config/BaseFieldConfig';
 import { inputTypesSwitch, isEditableFields, unitMeasurementFields } from '../utils/FieldUtils';
 import ConditionConfig from './fieldUI/ConditionConfig';
 import OptionList from './fieldUI/OptionList';
-import OptionTypes from './fieldUI/OptionType';
 import Questionnaire from './fieldUI/Questionnaire';
 import SelectFieldWrapper from './fieldUI/SelectFieldWrapper';
 import TextFieldWrapper from './fieldUI/TextFieldWrapper';
@@ -15,6 +14,10 @@ import TextInputArray from './fieldUI/TextInputArray';
 interface IMatchParams {
   form: string;
 }
+
+const filterByGetMetaViewTypes: { [K: string]: string[] } = {
+  RadioGroup: ['checkbox', 'radio']
+};
 
 const RenderFields = ({
   obj,
@@ -200,7 +203,13 @@ const RenderFields = ({
         // Ignore current field id
         const newlyAddedFieldIds: any = newlyAddedIds.filter((fieldId: string) => fieldId !== obj.id);
         // filter newly added fields from allowed fields
-        options = unAddedFields.filter((item: any) => !newlyAddedFieldIds.includes(item.key));
+        const filteredOptions = unAddedFields.filter((item: any) => !newlyAddedFieldIds.includes(item.key));
+        // filter allowed fields based on getMeta types
+        options = filteredOptions.filter(({ type }: { type: any }) =>
+          Object.keys(filterByGetMetaViewTypes).includes(obj?.viewType)
+            ? filterByGetMetaViewTypes[obj?.viewType].includes(type)
+            : !([].concat(...(Object.values(filterByGetMetaViewTypes) as any[])) as any[]).includes(type)
+        );
         parseFn = (val: any) => {
           if (val?.label && val?.label !== obj[fieldName]) {
             handleUpdateFieldName(obj.family, obj.id, val.key, val.label);
@@ -242,13 +251,6 @@ const RenderFields = ({
               </>
             )}
           </Field>
-        </div>
-      );
-    }
-    case 'OPTION_TYPES': {
-      return (
-        <div className='col-4'>
-          <OptionTypes field={fieldName} name={name} obj={obj} form={form} />
         </div>
       );
     }

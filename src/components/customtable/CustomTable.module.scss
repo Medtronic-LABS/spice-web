@@ -60,6 +60,9 @@
     height: 1.6rem;
     min-width: 1.5rem;
     width: 1.6rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     &:hover,
     &:active {
       @extend .iconHover;
@@ -77,11 +80,14 @@
     margin-right: 0.5rem;
     min-width: 1.5rem;
     width: 1.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     cursor: pointer;
     &:hover,
     &:active {
-      height: 1.6rem !important;
-      width: 1.6rem !important;
+      height: 1.5rem !important;
+      width: 1.5rem !important;
       overflow: hidden;
       border-radius: 50%;
       border: 1px solid var(--secondary-btn-border-color);
