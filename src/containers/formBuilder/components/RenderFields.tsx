@@ -67,27 +67,26 @@ const RenderFields = ({
       let parseFn = (value: any) => value;
       let customOnBlurFn = (value: any) => value;
 
-      inputProps.customValidator = (propsValue: any) => {
-        let error = '';
-        const otherDisplayNames: any[] = [];
-        Object.entries(newlyAddedAccCustmIds).forEach(([key, value]) => {
-          if (key !== obj.newlyAddedAccFieldId) {
-            otherDisplayNames.push(value);
-          }
-        });
-        if (propsValue?.includes('.')) {
-          error = 'Cannot have "." in ';
-        }
-        if (!isNaN(propsValue)) {
-          error = 'Invalid ';
-        }
-        if (otherDisplayNames.includes(propsValue)) {
-          error = 'Cannot enter duplicate ';
-        }
-        return error;
-      };
-
       if (fieldName === 'title') {
+        inputProps.customValidator = (propsValue: any) => {
+          let error = '';
+          const otherDisplayNames: any[] = [];
+          Object.entries(newlyAddedAccCustmIds).forEach(([key, value]) => {
+            if (key !== obj.newlyAddedAccFieldId) {
+              otherDisplayNames.push(value);
+            }
+          });
+          if (propsValue?.includes('.')) {
+            error = 'Cannot have "." in ';
+          }
+          if (!isNaN(propsValue)) {
+            error = 'Invalid ';
+          }
+          if (otherDisplayNames.includes(propsValue)) {
+            error = 'Cannot enter duplicate ';
+          }
+          return error;
+        };
         customOnBlurFn = ({ target: { value: displayName } }: any) => {
           newlyAddedAccCustmIds[obj.newlyAddedAccFieldId] = displayName;
           const otherDisplayNames: any[] = [];
