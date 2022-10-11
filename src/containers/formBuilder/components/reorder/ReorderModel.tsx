@@ -8,7 +8,7 @@ import ModalViewer from '../../../../components/modal/ModalViewer';
 import ReorderContainer from '../../../../components/reorder/ReorderContainer';
 import ReorderItem from '../../../../components/reorder/ReorderItem';
 import APPCONSTANTS from '../../../../constants/appConstants';
-import { composeValidators, convertToCaptilize, required } from '../../../../utils/validation';
+import { composeValidators, convertToCaptilize, required, convertToSubString } from '../../../../utils/validation';
 import styles from '../../styles/FormBuilder.module.scss';
 import { IFieldViewType as IViewType } from '../../types/ComponentConfig';
 export const ReorderModel = ({
@@ -121,7 +121,7 @@ export const ReorderModel = ({
                                 parse={convertToCaptilize}
                                 render={() => {
                                   return (
-                                    <div className={`${styles.customizationFont}`}>{fields.value[index].title}</div>
+                                    <div className={`${styles.customizationFont}`}>{convertToSubString(fields.value[index].title)}</div>
                                   );
                                 }}
                               />

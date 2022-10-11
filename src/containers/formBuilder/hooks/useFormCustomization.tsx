@@ -88,16 +88,18 @@ const useFormCustomization = (isRegionFormCustomization?: boolean) => {
       .map(([val1]: [any, any]) => val1);
 
   const presentableJson = (values: any, sortedFamily: string[] = []) => {
-    const data: any = [];
+    let data: any = [];
     (sortedFamily.length ? sortedFamily : Object.keys(values)).forEach((familyName) => {
+      const familyData: any = [];
       Object.keys(values[familyName]).forEach((fieldGroupName) => {
         const obj = values[familyName][fieldGroupName];
         const componentConfig: IComponentConfig = getConfigByViewType(obj?.viewType);
         const json = componentConfig.getJSON?.(obj);
         if (json) {
-          data.push(json);
+          familyData.push(json);
         }
       });
+      data = data.concat(familyData.sort((a: any, b: any) => a.orderId - b.orderId));
     });
     return data;
   };

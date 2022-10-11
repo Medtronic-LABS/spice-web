@@ -106,6 +106,15 @@ export function convertToCaptilize(value: string) {
 }
 
 /**
+ * Converts the text into substring with certain characters
+ * @param {string} value Text to convert substring
+ * @param {number} charLength optional param, no of character to be displayed.
+ */
+ export function convertToSubString(value: string, charLength: number = 55) {
+  return value && value.trim().length > charLength ? `${value.substring(0, charLength)}...` : value;
+}
+
+/**
  * To check value contains only character
  * @param value input value
  */
