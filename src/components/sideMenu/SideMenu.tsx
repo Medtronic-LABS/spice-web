@@ -51,7 +51,7 @@ const regionRoutes = [
   {
     label: 'Account Workflow',
     route: PROTECTED_ROUTES.accountWorkflowCustomization,
-    collapsible: true,
+    collapsible: false,
     disabled: false
   },
   {
@@ -198,7 +198,7 @@ const SideMenu = ({ className }: ISideMenuProps) => {
     let choosenRoutes: ISideMenuItem[] = [];
     const pathParams: Array<[string, string]> = [];
     if (regionId && regionTenantId) {
-      choosenRoutes = [...(role === APPCONSTANTS.ROLES.REGION_ADMIN ? regionRoutes.slice(0, 4) : regionRoutes)];
+      choosenRoutes = [...(role === APPCONSTANTS.ROLES.REGION_ADMIN ? regionRoutes.slice(0, 5) : regionRoutes)];
       pathParams.push([':regionId', regionId], [':tenantId', regionTenantId]);
     }
     if (accountId && accountTenantId) {

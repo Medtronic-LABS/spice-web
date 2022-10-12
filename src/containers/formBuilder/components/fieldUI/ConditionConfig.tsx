@@ -114,7 +114,7 @@ const ConditionConfig = ({ name, obj, field, form, targetIds, unAddedFields, new
             validate={(values) => {
               // custom validation to check all fields are valid
               const conditions: any = [];
-              values.forEach((item: any) => {
+              (values || []).forEach((item: any) => {
                 const errors: any = {};
                 Object.keys(item).forEach((key: any) => {
                   const error = required(item[key]);

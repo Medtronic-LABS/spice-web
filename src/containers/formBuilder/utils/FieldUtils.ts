@@ -35,7 +35,10 @@ export const isEditableFields = [
   'phone_number_category',
   'landmark',
   'occupation',
-  'insurance_status'
+  'insurance_status',
+  'insurance_type',
+  'insurance_id',
+  'other_insurance'
 ];
 
 export const getConfigByViewType = (viewType: string): IComponentConfig => {

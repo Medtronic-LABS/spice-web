@@ -1,4 +1,5 @@
 import JoditEditor from 'jodit-react';
+import { IJodit } from 'jodit/types';
 import { TOOLBAR_BUTTONS } from './ToolBarButtons';
 
 interface IExtraButton {
@@ -60,7 +61,7 @@ const TextEditor = ({ editorContent, setEditorContent, editorConfig }: ITextEdit
     <div>
       <JoditEditor
         value={editorContent}
-        config={{ ...basicEditorConfig, ...initialEditorConfig }}
+        config={{ ...basicEditorConfig, ...initialEditorConfig } as unknown as IJodit['options']}
         onBlur={(newContent) => setEditorContent(newContent)}
       />
     </div>

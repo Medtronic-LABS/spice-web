@@ -121,7 +121,9 @@ export const ReorderModel = ({
                                 parse={convertToCaptilize}
                                 render={() => {
                                   return (
-                                    <div className={`${styles.customizationFont}`}>{convertToSubString(fields.value[index].title)}</div>
+                                    <div className={`${styles.customizationFont}`}>
+                                      {convertToSubString(fields.value[index].title)}
+                                    </div>
                                   );
                                 }}
                               />

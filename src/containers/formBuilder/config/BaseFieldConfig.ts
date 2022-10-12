@@ -134,21 +134,21 @@ export const baseFieldMeta: IBaseFieldMeta = {
   startValue: {
     order: 11.0,
     label: 'Start Value',
-    type: 'decimal',
+    type: 'sliderValue',
     required: true,
     component: 'TEXT_FIELD'
   },
   endValue: {
     order: 11.1,
     label: 'End Value',
-    type: 'decimal',
+    type: 'sliderValue',
     required: true,
     component: 'TEXT_FIELD'
   },
   interval: {
     order: 11.2,
     label: 'Interval',
-    type: 'decimal',
+    type: 'interval',
     required: true,
     component: 'TEXT_FIELD'
   },

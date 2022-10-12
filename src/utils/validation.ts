@@ -92,6 +92,11 @@ export function checkIfFloatNumber(value: string) {
   }
 }
 
+export function isWholeNumber(value: string): boolean {
+  const regex = /^-?\d*\d*$/;
+  return regex.test(value);
+}
+
 export function checkifNumberIncDecimal(value: string): boolean {
   const regex = /^-?\d*\.?\d*$/;
   return regex.test(value);
@@ -110,7 +115,7 @@ export function convertToCaptilize(value: string) {
  * @param {string} value Text to convert substring
  * @param {number} charLength optional param, no of character to be displayed.
  */
- export function convertToSubString(value: string, charLength: number = 55) {
+export function convertToSubString(value: string, charLength: number = 55) {
   return value && value.trim().length > charLength ? `${value.substring(0, charLength)}...` : value;
 }
 

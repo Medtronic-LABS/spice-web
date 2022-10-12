@@ -1,7 +1,7 @@
 import { Field } from 'react-final-form';
 import { useParams } from 'react-router-dom';
 import Checkbox from '../../../components/formFields/Checkbox';
-import { checkifNumberIncDecimal, convertToCaptilize } from '../../../utils/validation';
+import { checkifNumberIncDecimal, isWholeNumber, convertToCaptilize } from '../../../utils/validation';
 import { InputTypes } from '../config/BaseFieldConfig';
 import { inputTypesSwitch, isEditableFields, unitMeasurementFields } from '../utils/FieldUtils';
 import ConditionConfig from './fieldUI/ConditionConfig';
@@ -65,75 +65,6 @@ const RenderFields = ({
   }
 
   switch (inputProps?.component) {
-    case 'TEXT_FIELD':
-    default: {
-      let parseFn = (value: any) => value;
-      let customOnBlurFn = (value: any) => value;
-
-      if (fieldName === 'title') {
-        inputProps.customValidator = (propsValue: any) => {
-          let error = '';
-          const otherDisplayNames: any[] = [];
-          Object.entries(newlyAddedAccCustmIds).forEach(([key, value]) => {
-            if (key !== obj.newlyAddedAccFieldId) {
-              otherDisplayNames.push(value);
-            }
-          });
-          if (propsValue?.includes('.')) {
-            error = 'Cannot have "." in ';
-          }
-          if (!isNaN(propsValue)) {
-            error = 'Invalid ';
-          }
-          if (otherDisplayNames.includes(propsValue)) {
-            error = 'Cannot enter duplicate ';
-          }
-          return error;
-        };
-        customOnBlurFn = ({ target: { value: displayName } }: any) => {
-          newlyAddedAccCustmIds[obj.newlyAddedAccFieldId] = displayName;
-          const otherDisplayNames: any[] = [];
-          Object.entries(newlyAddedAccCustmIds).forEach(([key, value]) => {
-            if (key !== obj.newlyAddedAccFieldId) {
-              otherDisplayNames.push(value);
-            }
-          });
-          if (
-            !otherDisplayNames.includes(displayName) &&
-            !newlyAddedIds.includes(displayName) &&
-            displayName &&
-            isNaN(displayName) &&
-            !displayName.includes('.')
-          ) {
-            handleUpdateFieldName(obj.family, obj.id, displayName, displayName);
-          }
-        };
-        parseFn = (value: any) => {
-          return value.trimStart();
-        };
-      }
-      if (fieldName === 'fieldName') {
-        parseFn = (value: any) => convertToCaptilize(value) as any;
-      }
-      if (inputProps?.type === 'number') {
-        parseFn = (value: any) => (!!Number(value) ? Number(value) : null);
-      }
-      if (inputProps?.type === 'decimal' || obj.inputType === InputTypes.DECIMAL) {
-        parseFn = (value: any) => (checkifNumberIncDecimal(value) ? value : null);
-      }
-
-      return (
-        <div className='col-4'>
-          <TextFieldWrapper
-            name={`${name}.${fieldName}`}
-            customValue={obj.fieldName}
-            customParseFn={parseFn}
-            inputProps={inputProps}
-            customOnBlurFn={customOnBlurFn}
-          />
-        </div>
-      );
-    }
     case 'CHECKBOX': {
       return (
         <div className={`col-sm-4 ${fieldName === 'disableFutureDate' ? 'col-4' : 'col-lg-2'}`}>
@@ -284,6 +215,96 @@ const RenderFields = ({
           unAddedFields={unAddedFields}
           newlyAddedIds={newlyAddedIds}
         />
+      );
+    }
+    case 'TEXT_FIELD':
+    default: {
+      let parseFn = (value: any) => value;
+      let customOnBlurFn = (value: any) => value;
+
+      if (fieldName === 'title') {
+        inputProps.customValidator = (propsValue: any) => {
+          let error = '';
+          const otherDisplayNames: any[] = [];
+          Object.entries(newlyAddedAccCustmIds).forEach(([key, value]) => {
+            if (key !== obj.newlyAddedAccFieldId) {
+              otherDisplayNames.push(value);
+            }
+          });
+          if (propsValue?.includes('.')) {
+            error = 'Cannot have "." in ';
+          }
+          if (!isNaN(propsValue)) {
+            error = 'Invalid ';
+          }
+          if (otherDisplayNames.includes(propsValue)) {
+            error = 'Cannot enter duplicate ';
+          }
+          return error;
+        };
+        customOnBlurFn = ({ target: { value: displayName } }: any) => {
+          newlyAddedAccCustmIds[obj.newlyAddedAccFieldId] = displayName;
+          const otherDisplayNames: any[] = [];
+          Object.entries(newlyAddedAccCustmIds).forEach(([key, value]) => {
+            if (key !== obj.newlyAddedAccFieldId) {
+              otherDisplayNames.push(value);
+            }
+          });
+          if (
+            !otherDisplayNames.includes(displayName) &&
+            !newlyAddedIds.includes(displayName) &&
+            displayName &&
+            isNaN(displayName) &&
+            !displayName.includes('.')
+          ) {
+            handleUpdateFieldName(obj.family, obj.id, displayName, displayName);
+          }
+        };
+        parseFn = (value: any) => {
+          return value.trimStart();
+        };
+      }
+
+      if (fieldName === 'interval' && inputProps?.type === 'interval') {
+        inputProps.customValidator = (propsValue: any) => {
+          const intervalCount = (Number(obj.endValue) - Number(obj.startValue)) / 15;
+          const roundedInterval = Math.round(intervalCount);
+          const showIntervalError =
+            intervalCount <= 0 ||
+            Number(propsValue) <= roundedInterval ||
+            Number(propsValue) >= obj.endValue ||
+            Number(propsValue) <= 0;
+          return showIntervalError ? `The interval value should be between ${roundedInterval} and ${obj.endValue}` : '';
+        };
+        parseFn = (value: any) => (isWholeNumber(value) ? value : null);
+      }
+
+      if (inputProps?.type === 'sliderValue') {
+        parseFn = (value: any) => {
+          obj.interval = null;
+          return isWholeNumber(value) ? value : null;
+        };
+      }
+      if (fieldName === 'fieldName') {
+        parseFn = (value: any) => convertToCaptilize(value) as any;
+      }
+      if (inputProps?.type === 'number') {
+        parseFn = (value: any) => (!!Number(value) ? Number(value) : null);
+      }
+      if (inputProps?.type === 'decimal' || obj.inputType === InputTypes.DECIMAL) {
+        parseFn = (value: any) => (checkifNumberIncDecimal(value) ? value : null);
+      }
+
+      return (
+        <div className='col-4'>
+          <TextFieldWrapper
+            name={`${name}.${fieldName}`}
+            customValue={obj.fieldName}
+            customParseFn={parseFn}
+            inputProps={inputProps}
+            customOnBlurFn={customOnBlurFn}
+          />
+        </div>
       );
     }
   }
