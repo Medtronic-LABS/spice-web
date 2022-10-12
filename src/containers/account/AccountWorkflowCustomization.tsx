@@ -11,7 +11,8 @@ import {
   createAccountWorkflowModule,
   fetchClinicalWorkflow,
   updateAccountWorkflowModule,
-  deleteAccountWorkflowModule
+  deleteAccountWorkflowModule,
+  resetClinicalWorkflow
 } from '../../store/account/actions';
 import { getClinicalWorkflowsCountSelector, getClinicalWorkflowSelector } from '../../store/account/selectors';
 import { IClinicalWorkflow } from '../../store/account/types';
@@ -58,6 +59,18 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
       );
     }
   }, [dispatch, regionId, listParams]);
+
+  useEffect(() => {
+    if (clinicalWorkflows.length) {
+      dispatch(resetClinicalWorkflow());
+    }
+    return () => {
+      if (clinicalWorkflows.length) {
+        dispatch(resetClinicalWorkflow());
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch, resetClinicalWorkflow]);
 
   useEffect(() => {
     getClinicalWorkflow();

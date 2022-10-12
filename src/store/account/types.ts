@@ -399,7 +399,7 @@ export interface IClinicalWorkflow {
 
 export interface IFetchClinicalWorkflowReqPayload {
   country: string;
-  limit: number;
+  limit: number | null;
   skip: number;
   search_name: string;
 }
@@ -478,6 +478,10 @@ export interface IDeleteAccountWorkflowModuleFail {
   error: Error;
 }
 
+export interface IResetAccountWorkFlowModule {
+  type: typeof ACTION_TYPES.RESET_CLINICAL_WORKFLOW_REQUEST;
+}
+
 export type AccountActions =
   | IFetchAccountsRequest
   | IFetchAccountsSuccess
@@ -532,4 +536,5 @@ export type AccountActions =
   | IUpdateAccountWorkflowModuleFail
   | IDeleteAccountWorkflowModule
   | IDeleteAccountWorkflowModuleSuccess
-  | IDeleteAccountWorkflowModuleFail;
+  | IDeleteAccountWorkflowModuleFail
+  | IResetAccountWorkFlowModule;

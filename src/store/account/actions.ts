@@ -436,3 +436,7 @@ export const deleteAccountWorkflowModuleFailure = (error: Error): IDeleteAccount
   type: ACCOUNT_TYPES.DELETE_ACCOUNT_WORKFLOW_MODULE_FAILURE,
   error
 });
+
+export const resetClinicalWorkflow = () => ({
+  type: ACCOUNT_TYPES.RESET_CLINICAL_WORKFLOW_REQUEST
+});

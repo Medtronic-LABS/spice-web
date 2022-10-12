@@ -219,7 +219,7 @@ const APPCONSTANTS = {
   ACCOUNT_WORKFLOW_MODULE_UPDATE_FAIL: 'Unable to update account workflow module. Please try after somtime.',
   ACCOUNT_WORKFLOW_DELETE_TITLE: 'Delete Account workflow',
   ACCOUNT_WORKFLOW_DELETE_CONFIRMATION: 'Are you sure want to delete the account workflow?',
-  ACCOUNT_WORKFLOW_DELETE_SUCCESS: 'Account workflow deleted successfully.',
+  ACCOUNT_WORKFLOW_DELETE_SUCCESS: 'Account workflow module deleted successfully.',
   ACCOUNT_WORKFLOW_DELETE_ERROR: 'Unable to delete the account workflow. Please try after sometime.',
   VIEW_REPORTS: [
     { value: 'Yes', label: 'Yes' },

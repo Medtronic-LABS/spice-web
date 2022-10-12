@@ -190,6 +190,12 @@ const accountReducer = (state = initialState, action: AccountActions): IAccountS
         clinicalWorkflowsCount: action.payload?.total,
         loading: false
       };
+    case ACCOUNT_TYPES.RESET_CLINICAL_WORKFLOW_REQUEST:
+      return {
+        ...state,
+        clinicalWorkflows: [],
+        clinicalWorkflowsCount: 0
+      };
 
     default:
       return {

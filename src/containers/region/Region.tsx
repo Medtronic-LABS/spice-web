@@ -22,9 +22,10 @@ import { PROTECTED_ROUTES } from '../../constants/route';
 import { fetchTimezoneListRequest } from '../../store/user/actions';
 import { timezoneListSelector } from '../../store/user/selectors';
 import { clearSiteSummary } from '../../store/site/actions';
-import { clearAccountDetails } from '../../store/account/actions';
+import { clearAccountDetails, resetClinicalWorkflow } from '../../store/account/actions';
 import { clearOperatingUnitDetail } from '../../store/operatingUnit/actions';
 import { IRegionDetail } from '../../store/region/types';
+import { getClinicalWorkflowSelector } from '../../store/account/selectors';
 
 const regionDropdownMenuItems = [
   {
@@ -47,6 +48,7 @@ const Region = (): React.ReactElement => {
   const loading = useSelector(getRegionsLoadingSelector);
   const loadingMore = useSelector(getRegionsLoadingMoreSelector);
   const timezoneList = useSelector(timezoneListSelector);
+  const clinicalWorkflows = useSelector(getClinicalWorkflowSelector);
   const { isLastPage, loadMore, resetPage } = useLoadMorePagination({
     total: regionsCount,
     itemsPerPage: APPCONSTANTS.REGIONS_PER_PAGE,
@@ -75,6 +77,9 @@ const Region = (): React.ReactElement => {
     );
     if (!timezoneList?.length) {
       dispatch(fetchTimezoneListRequest());
+    }
+    if (clinicalWorkflows.length) {
+      dispatch(resetClinicalWorkflow());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch]);

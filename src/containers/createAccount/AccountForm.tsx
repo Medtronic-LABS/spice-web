@@ -64,7 +64,7 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
         fetchClinicalWorkflow({
           country: countryId || '',
           skip: 0,
-          limit: 0,
+          limit: null,
           search_name: ''
         })
       );
