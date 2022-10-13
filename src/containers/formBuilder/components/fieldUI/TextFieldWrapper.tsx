@@ -2,7 +2,15 @@ import { Field } from 'react-final-form';
 import TextInput from '../../../../components/formFields/TextInput';
 import { composeValidators, formValidators } from '../../../../utils/validation';
 
-const TextFieldWrapper = ({ name, inputProps, customParseFn, customValue, customError, customOnBlurFn }: any) => {
+const TextFieldWrapper = ({
+  name,
+  inputProps,
+  customParseFn,
+  customValue,
+  customError,
+  customOnBlurFn,
+  fieldName
+}: any) => {
   const parseFn = customParseFn ? customParseFn : (val: any) => val;
   const value = customValue ? customValue : null;
   const onBlurFn = customOnBlurFn ? customOnBlurFn : (val: any) => val;
@@ -27,7 +35,10 @@ const TextFieldWrapper = ({ name, inputProps, customParseFn, customValue, custom
               (meta.error &&
                 inputProps.type === 'number' &&
                 'Please enter a valid ' + inputProps?.label.toLowerCase()) ||
-              (meta.error && meta.error + ' ' + inputProps?.label.toLowerCase())
+              (meta.error &&
+                meta.error +
+                  ' ' +
+                  (fieldName.toLowerCase() === 'interval' && input.value ? '' : inputProps?.label.toLowerCase()))
             }
             isShowLabel={inputProps?.visible}
             required={inputProps?.required}

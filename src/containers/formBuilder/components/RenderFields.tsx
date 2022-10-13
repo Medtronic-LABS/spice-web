@@ -223,43 +223,45 @@ const RenderFields = ({
       let customOnBlurFn = (value: any) => value;
 
       if (fieldName === 'title') {
-        inputProps.customValidator = (propsValue: any) => {
-          let error = '';
-          const otherDisplayNames: any[] = [];
-          Object.entries(newlyAddedAccCustmIds).forEach(([key, value]) => {
-            if (key !== obj.newlyAddedAccFieldId) {
-              otherDisplayNames.push(value);
+        if (isAccountCustomization) {
+          inputProps.customValidator = (propsValue: any) => {
+            let error = '';
+            const otherDisplayNames: any[] = [];
+            Object.entries(newlyAddedAccCustmIds).forEach(([key, value]) => {
+              if (!!obj.newlyAddedAccFieldId && key !== obj.newlyAddedAccFieldId) {
+                otherDisplayNames.push(value);
+              }
+            });
+            if (propsValue?.includes('.')) {
+              error = 'Cannot have "." in ';
             }
-          });
-          if (propsValue?.includes('.')) {
-            error = 'Cannot have "." in ';
-          }
-          if (!isNaN(propsValue)) {
-            error = 'Invalid ';
-          }
-          if (otherDisplayNames.includes(propsValue)) {
-            error = 'Cannot enter duplicate ';
-          }
-          return error;
-        };
-        customOnBlurFn = ({ target: { value: displayName } }: any) => {
-          newlyAddedAccCustmIds[obj.newlyAddedAccFieldId] = displayName;
-          const otherDisplayNames: any[] = [];
-          Object.entries(newlyAddedAccCustmIds).forEach(([key, value]) => {
-            if (key !== obj.newlyAddedAccFieldId) {
-              otherDisplayNames.push(value);
+            if (!isNaN(propsValue)) {
+              error = 'Invalid ';
             }
-          });
-          if (
-            !otherDisplayNames.includes(displayName) &&
-            !newlyAddedIds.includes(displayName) &&
-            displayName &&
-            isNaN(displayName) &&
-            !displayName.includes('.')
-          ) {
-            handleUpdateFieldName(obj.family, obj.id, displayName, displayName);
-          }
-        };
+            if (otherDisplayNames.includes(propsValue)) {
+              error = 'Cannot enter duplicate ';
+            }
+            return error;
+          };
+          customOnBlurFn = ({ target: { value: displayName } }: any) => {
+            newlyAddedAccCustmIds[obj.newlyAddedAccFieldId] = displayName;
+            const otherDisplayNames: any[] = [];
+            Object.entries(newlyAddedAccCustmIds).forEach(([key, value]) => {
+              if (!!obj.newlyAddedAccFieldId && key !== obj.newlyAddedAccFieldId) {
+                otherDisplayNames.push(value);
+              }
+            });
+            if (
+              !otherDisplayNames.includes(displayName) &&
+              !newlyAddedIds.includes(displayName) &&
+              displayName &&
+              isNaN(displayName) &&
+              !displayName.includes('.')
+            ) {
+              handleUpdateFieldName(obj.family, obj.id, displayName, displayName);
+            }
+          };
+        }
         parseFn = (value: any) => {
           return value.trimStart();
         };
@@ -303,6 +305,7 @@ const RenderFields = ({
             customParseFn={parseFn}
             inputProps={inputProps}
             customOnBlurFn={customOnBlurFn}
+            fieldName={fieldName}
           />
         </div>
       );
