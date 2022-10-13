@@ -64,11 +64,6 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
     if (clinicalWorkflows.length) {
       dispatch(resetClinicalWorkflow());
     }
-    return () => {
-      if (clinicalWorkflows.length) {
-        dispatch(resetClinicalWorkflow());
-      }
-    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, resetClinicalWorkflow]);
 

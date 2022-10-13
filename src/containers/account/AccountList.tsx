@@ -11,12 +11,18 @@ import {
   decactivateAccountReq,
   fetchAccountDetailReq,
   fetchAccountsRequest,
+  resetClinicalWorkflow,
   setAccountDetails,
   updateAccountDetail
 } from '../../store/account/actions';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
-import { accountsLoadingSelector, getAccountsSelector, accountsCountSelector } from '../../store/account/selectors';
+import {
+  accountsLoadingSelector,
+  getAccountsSelector,
+  accountsCountSelector,
+  getClinicalWorkflowSelector
+} from '../../store/account/selectors';
 import Loader from '../../components/loader/Loader';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import {
@@ -55,6 +61,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
   const loading = useSelector(accountsLoadingSelector);
   const accountList = useSelector(getAccountsSelector);
   const accountsCount = useSelector(accountsCountSelector);
+  const clinicalWorkflows = useSelector(getClinicalWorkflowSelector);
   const [isOpenAccountModal, setOpenAccountModal] = useState(false);
   const [isOpenDeactivateModal, setOpenDeactivateModal] = useState(false);
   const accountToBeEdited = useRef<IAccountDetail>({} as IAccountDetail);
@@ -83,6 +90,9 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
    * To remove Account List and Consent form cache in store
    */
   useEffect(() => {
+    if (clinicalWorkflows.length) {
+      dispatch(resetClinicalWorkflow());
+    }
     return () => {
       dispatch(clearAccounts());
       dispatch(clearConsentForm());

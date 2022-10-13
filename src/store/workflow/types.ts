@@ -80,6 +80,22 @@ export interface ICustomizeFormSuccess {
 export interface ICustomizeFormFailure {
   type: typeof ACTION_TYPES.CUSTOMIZE_FORM_FAILURE;
 }
+export interface IDeactivateConsentRequest {
+  type: typeof ACTION_TYPES.DEACTIVATE_CONSENT_FORM_REQUEST;
+  formType: FormType;
+  formId: string;
+  category: string;
+  tenantId: string;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IDeactivateConsentSuccess {
+  type: typeof ACTION_TYPES.DEACTIVATE_CONSENT_FORM_SUCCESS;
+}
+export interface IDeactivateConsentFailure {
+  type: typeof ACTION_TYPES.DEACTIVATE_CONSENT_FORM_FAILURE;
+}
 
 export interface IClearFormMeta {
   type: typeof ACTION_TYPES.CLEAR_FORM_META;
@@ -108,4 +124,7 @@ export type WorkflowActions =
   | IFetchFormMetaFailure
   | IClearFormMeta
   | IClearFormJSON
-  | IClearConsentForm;
+  | IClearConsentForm
+  | IDeactivateConsentRequest
+  | IDeactivateConsentSuccess
+  | IDeactivateConsentFailure;

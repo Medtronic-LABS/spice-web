@@ -2,10 +2,21 @@ import { SagaIterator } from 'redux-saga';
 import { all, call, put, takeLatest } from 'redux-saga/effects';
 
 import * as workflowService from '../../services/workflowAPI';
-import { FormLogType, ICustomizeFormRequest, IFetchFormMetaRequest, IFetchCustomizationFormRequest } from './types';
+import {
+  FormLogType,
+  ICustomizeFormRequest,
+  IFetchFormMetaRequest,
+  IFetchCustomizationFormRequest,
+  IDeactivateConsentRequest
+} from './types';
 import * as workflowActions from './actions';
 import { FormTypes } from '../../containers/region/RegionCustomization';
-import { CUSTOMIZE_FORM_REQUEST, FETCH_FORM_META_REQUEST, FETCH_CUSTOMIZATION_FORM_REQUEST } from './actionTypes';
+import {
+  CUSTOMIZE_FORM_REQUEST,
+  FETCH_FORM_META_REQUEST,
+  FETCH_CUSTOMIZATION_FORM_REQUEST,
+  DEACTIVATE_CONSENT_FORM_REQUEST
+} from './actionTypes';
 
 /*
   Worker Saga: Fired on FETCH_JSON_FORM_REQUEST action
@@ -134,6 +145,32 @@ function* customizeForm({
   }
 }
 
+function* deactivateConsentForm({
+  formType,
+  formId,
+  category,
+  tenantId,
+  successCb,
+  failureCb
+}: IDeactivateConsentRequest): SagaIterator {
+  try {
+    const newFormType = formType.charAt(0).toUpperCase() + formType.slice(1);
+    yield call(workflowService.deactivateConsentForm as any, {
+      formType: newFormType,
+      formId,
+      category,
+      tenantId
+    });
+    successCb?.();
+    yield put(workflowActions.deactivateConsentSuccess());
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(workflowActions.deactivateConsentFailure());
+    }
+  }
+}
+
 /*
   Starts worker saga on latest dispatched specific action.
 */
@@ -141,6 +178,7 @@ function* workflowSaga() {
   yield all([takeLatest(FETCH_CUSTOMIZATION_FORM_REQUEST, fetchCustomizationForm)]);
   yield all([takeLatest(FETCH_FORM_META_REQUEST, fetchFormMeta)]);
   yield all([takeLatest(CUSTOMIZE_FORM_REQUEST, customizeForm)]);
+  yield all([takeLatest(DEACTIVATE_CONSENT_FORM_REQUEST, deactivateConsentForm)]);
 }
 
 export default workflowSaga;

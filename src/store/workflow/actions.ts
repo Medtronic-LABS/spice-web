@@ -13,7 +13,10 @@ import {
   IFetchCustomizationFormFailure,
   IClearFormJSON,
   IFetchConsentFormSuccess,
-  IFetchConsentFormFailure
+  IFetchConsentFormFailure,
+  IDeactivateConsentRequest,
+  IDeactivateConsentSuccess,
+  IDeactivateConsentFailure
 } from './types';
 
 export const fetchCustomizationFormRequest = ({
@@ -127,6 +130,31 @@ export const customizeFormSuccess = (): ICustomizeFormSuccess => ({
 
 export const customizeFormFailure = (): ICustomizeFormFailure => ({
   type: WORKFLOW_TYPES.CUSTOMIZE_FORM_FAILURE
+});
+
+export const deactivateConsentRequest = ({
+  formType,
+  formId,
+  category,
+  tenantId,
+  successCb,
+  failureCb
+}: Omit<IDeactivateConsentRequest, 'type'>): IDeactivateConsentRequest => ({
+  type: WORKFLOW_TYPES.DEACTIVATE_CONSENT_FORM_REQUEST,
+  tenantId,
+  formType,
+  formId,
+  category,
+  successCb,
+  failureCb
+});
+
+export const deactivateConsentSuccess = (): IDeactivateConsentSuccess => ({
+  type: WORKFLOW_TYPES.DEACTIVATE_CONSENT_FORM_SUCCESS
+});
+
+export const deactivateConsentFailure = (): IDeactivateConsentFailure => ({
+  type: WORKFLOW_TYPES.DEACTIVATE_CONSENT_FORM_FAILURE
 });
 
 export const clearConsentForm = () => ({

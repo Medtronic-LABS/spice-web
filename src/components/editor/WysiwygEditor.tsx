@@ -51,7 +51,7 @@ const TextEditor = ({ editorContent, setEditorContent, editorConfig }: ITextEdit
   const initialEditorConfig: ITextEditorConfigs = {
     disabled: editorConfig?.disabled || false,
     readonly: editorConfig?.readonly || false,
-    placeholder: editorConfig?.placeholder || 'Start typing...',
+    placeholder: editorConfig?.placeholder || '',
     toolbarButtonSize: editorConfig?.toolbarButtonSize || 'small',
     height: editorConfig?.height || 400,
     buttons: editorConfig?.buttons || TOOLBAR_BUTTONS.toString()

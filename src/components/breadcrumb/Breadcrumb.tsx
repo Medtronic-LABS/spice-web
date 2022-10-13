@@ -71,7 +71,8 @@ const regionRoutes = [
   PROTECTED_ROUTES.createProgramByRegion,
   PROTECTED_ROUTES.customizationByRegion,
   PROTECTED_ROUTES.accordianViewRegionCustomizationForm,
-  PROTECTED_ROUTES.accordianViewAccountWorlflowCustomizationForm
+  PROTECTED_ROUTES.accordianViewAccountWorlflowCustomizationForm,
+  PROTECTED_ROUTES.accountWorkflowCustomization
 ];
 
 const siteRoutes = [

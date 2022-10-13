@@ -4,10 +4,16 @@ import { useDispatch, useSelector } from 'react-redux';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
 import ConsentForm from '../ConsentForm/ConsentForm';
-import { clearConsentForm, customizeFormRequest, fetchCustomizationFormRequest } from '../../store/workflow/actions';
+import {
+  clearConsentForm,
+  customizeFormRequest,
+  deactivateConsentRequest,
+  fetchCustomizationFormRequest
+} from '../../store/workflow/actions';
 import { FormType } from '../../store/workflow/types';
 import { consentFormSelector } from '../../store/workflow/selectors';
 import { removeEditorContentIfAddedHTMLPlugins } from '../../utils/consentFormHelpers';
+import ConfirmationModalPopup from '../../components/customtable/ConfirmationModalPopup';
 
 interface IProps {
   isOpen?: boolean;
@@ -29,6 +35,7 @@ const AccountConsentForm = ({
   const dispatch = useDispatch();
   const { _id: formId } = useSelector(consentFormSelector) || {};
   const [editorContent, setEditorContent] = useState('');
+  const [isDeactivatePopupOpen, setDeactivatePopupOpen] = useState(false);
   const [selectedFormType, setSelectedFormType] = useState({ name: '', id: -1 } as { name: string; id: number });
 
   /**
@@ -101,6 +108,44 @@ const AccountConsentForm = ({
     }
   };
 
+  const handleDeactivate = () => {
+    setDeactivatePopupOpen(true);
+  };
+
+  const deactivatePopupCancel = () => {
+    setDeactivatePopupOpen(false);
+  };
+
+  const deactivateSubmit = () => {
+    if (formId) {
+      dispatch(
+        deactivateConsentRequest({
+          ...getCustomizationFormDataTypes,
+          successCb: () => {
+            toastCenter.success(
+              APPCONSTANTS.SUCCESS,
+              `${selectedFormType.name} ${APPCONSTANTS.DEACTIVATE_CONSENT_SUCCESS}`
+            );
+            handleConsentFormClose();
+            setEditorContent('');
+          },
+          failureCb: (e) => {
+            toastCenter.error(
+              ...getErrorToastArgs(
+                e,
+                APPCONSTANTS.ERROR,
+                `${selectedFormType.name} ${APPCONSTANTS.DEACTIVATE_CONSENT_FAILURE}`
+              )
+            );
+          }
+        })
+      );
+      deactivatePopupCancel();
+    } else {
+      toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.DEACTIVATE_CONSENT_NO_DATA);
+    }
+  };
+
   return (
     <>
       {isOpen && (
@@ -110,12 +155,27 @@ const AccountConsentForm = ({
             handleConsentFormClose();
             setEditorContent('');
           }}
+          handleDeactivate={handleDeactivate}
           submitConsentForm={submitConsentForm}
           editorContent={editorContent}
           setEditorContent={setEditorContent}
           setSelectedFormType={setSelectedFormType}
+          disableDeleteConsentBtn={!formId}
         />
       )}
+      <ConfirmationModalPopup
+        isOpen={isDeactivatePopupOpen}
+        popupTitle={APPCONSTANTS.DELETE_CONSENT_TITLE.replace('Account', selectedFormType.name)}
+        cancelText='Cancel'
+        submitText='Ok'
+        handleCancel={deactivatePopupCancel}
+        handleSubmit={deactivateSubmit}
+        popupSize='modal-md'
+        confirmationMessage={APPCONSTANTS.DELETE_CONSENT_CONFIRMATION.replace(
+          'account',
+          selectedFormType.name.toLowerCase()
+        )}
+      />
     </>
   );
 };

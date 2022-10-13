@@ -1,5 +1,10 @@
 import axios from 'axios';
-import { FormLogType, ICustomizeFormRequest, IFetchCustomizationFormRequest } from '../store/workflow/types';
+import {
+  FormLogType,
+  ICustomizeFormRequest,
+  IDeactivateConsentRequest,
+  IFetchCustomizationFormRequest
+} from '../store/workflow/types';
 
 export const fetchCustomizationForm = ({
   tenantId,
@@ -53,5 +58,17 @@ export const updateCustomizationForm = ({
       _id: formId,
       workflow_id: workflowId,
       clinicalworkflow_id: clinicalWorkflowId
+    }
+  });
+
+export const deactivateConsentForm = ({ formType, formId, category, tenantId }: IDeactivateConsentRequest) =>
+  axios({
+    method: 'POST',
+    url: `/account-customization/remove`,
+    data: {
+      type: formType,
+      tenant_id: tenantId,
+      category,
+      _id: formId
     }
   });

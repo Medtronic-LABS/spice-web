@@ -8,9 +8,11 @@ export interface IProps {
   title: string;
   handleClose: () => void;
   submitConsentForm: (data: any) => void;
+  handleDeactivate?: (data: any) => void;
   editorContent: string;
   setEditorContent: React.Dispatch<React.SetStateAction<any>>;
   isAccount?: boolean;
+  disableDeleteConsentBtn?: boolean;
   setSelectedFormType?: React.Dispatch<React.SetStateAction<{ name: string; id: number }>>;
 }
 
@@ -18,13 +20,15 @@ const ConsentForm = ({
   title,
   handleClose,
   submitConsentForm,
+  handleDeactivate,
   isAccount = true,
   editorContent,
+  disableDeleteConsentBtn = true,
   setEditorContent,
   setSelectedFormType
 }: IProps) => {
   const [isFormTypeSelected, setIsFormTypeSelected] = useState(false);
-  const formTypeLabel = isFormTypeSelected ? 'Form Type' : 'Please select a form type';
+  const formTypeLabel = 'Form Type';
 
   const onChange = (data: { name: string; id: number }) => {
     if (setSelectedFormType) {
@@ -64,6 +68,15 @@ const ConsentForm = ({
           setEditorContent={setEditorContent}
         />
         <div className='d-flex justify-content-end m-0dot5'>
+          <button
+            type='button'
+            className='btn danger-btn me-auto'
+            data-dismiss='modal'
+            disabled={(isAccount && !isFormTypeSelected) || !editorContent || disableDeleteConsentBtn}
+            onClick={handleDeactivate}
+          >
+            Delete Consent
+          </button>
           <button onClick={handleClose} className='btn secondary-btn me-0dot5'>
             Cancel
           </button>

@@ -18,6 +18,12 @@ const workflowReducer = (state = initialState, action: WorkflowActions): IWorkfl
         loading: false,
         consentForm: action.payload
       };
+    case WORKFLOW_TYPES.DEACTIVATE_CONSENT_FORM_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        consentForm: null
+      };
     case WORKFLOW_TYPES.FETCH_CUSTOMIZATION_FORM_SUCCESS:
       return {
         ...state,
@@ -25,6 +31,7 @@ const workflowReducer = (state = initialState, action: WorkflowActions): IWorkfl
         formJSON: action.payload
       };
     case WORKFLOW_TYPES.FETCH_CUSTOMIZATION_FORM_REQUEST:
+    case WORKFLOW_TYPES.DEACTIVATE_CONSENT_FORM_REQUEST:
     case WORKFLOW_TYPES.FETCH_FORM_META_REQUEST:
     case WORKFLOW_TYPES.CUSTOMIZE_FORM_REQUEST:
       return {
@@ -39,6 +46,7 @@ const workflowReducer = (state = initialState, action: WorkflowActions): IWorkfl
       };
     case WORKFLOW_TYPES.CUSTOMIZE_FORM_SUCCESS:
     case WORKFLOW_TYPES.CUSTOMIZE_FORM_FAILURE:
+    case WORKFLOW_TYPES.DEACTIVATE_CONSENT_FORM_FAILURE:
     case WORKFLOW_TYPES.FETCH_FORM_META_FAILURE:
     case WORKFLOW_TYPES.FETCH_CUSTOMIZATION_FORM_FAILURE:
     case WORKFLOW_TYPES.FETCH_CONSENT_FORM_FAILURE:
