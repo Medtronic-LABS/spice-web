@@ -38,7 +38,8 @@ const AccordianHeader = ({
   familyName,
   currentFamilyGroup,
   setEditGroupedFieldsOrder,
-  handleAddNewField
+  handleAddNewField,
+  isAccountCustomization
 }: any) => {
   return (
     <div className='row g-0 w-100'>
@@ -70,6 +71,7 @@ const AccordianHeader = ({
             </button>
             <ul className='dropdown-menu' aria-labelledby='newfieldoptions' id='dropdownMenu'>
               {[...creatableViews]
+                .filter((views) => (isAccountCustomization ? views.isAccountCustomizable : true))
                 .sort((a, b) => (a.label > b.label ? 1 : -1))
                 .map((view, index) => {
                   return (
@@ -406,6 +408,7 @@ const AccordianView = ({
                               collapsedGroup={collapsedGroup}
                               setEditGroupedFieldsOrder={setEditGroupedFieldsOrder}
                               handleAddNewField={handleAddNewField}
+                              isAccountCustomization={isAccountCustomization}
                             />
                           }
                           body={

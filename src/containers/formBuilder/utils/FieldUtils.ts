@@ -14,15 +14,15 @@ import TEXT_LABEL_CONFIG from '../config/fieldGroups/TextLabel';
 import { IComponentConfig } from '../types/ComponentConfig';
 
 export const creatableViews = [
-  { label: 'BP Input', value: 'BP' },
-  { label: 'Radio Input', value: 'RadioGroup' },
-  { label: 'Age Input', value: 'Age' },
-  { label: 'Height Input', value: 'Height' },
-  { label: 'Time View', value: 'TimeView' },
-  { label: 'Text Input', value: 'EditText' },
-  { label: 'Select Input', value: 'Spinner' },
-  { label: 'Slider', value: 'ScaleIndicator' },
-  { label: 'Instructions', value: 'Instruction' }
+  { label: 'BP Input', value: 'BP', isAccountCustomizable: false },
+  { label: 'Radio Input', value: 'RadioGroup', isAccountCustomizable: true },
+  { label: 'Age Input', value: 'Age', isAccountCustomizable: false },
+  { label: 'Height Input', value: 'Height', isAccountCustomizable: false },
+  { label: 'Time View', value: 'TimeView', isAccountCustomizable: false },
+  { label: 'Text Input', value: 'EditText', isAccountCustomizable: true },
+  { label: 'Select Input', value: 'Spinner', isAccountCustomizable: true },
+  { label: 'Slider', value: 'ScaleIndicator', isAccountCustomizable: true },
+  { label: 'Instructions', value: 'Instruction', isAccountCustomizable: true }
 ];
 
 export const unitMeasurementFields = ['blood_glucose', 'hba1c'];
