@@ -131,10 +131,10 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
     );
   };
 
-  const handleAccountWorkflowDelete = ({ data: { _id, country } }: any) => {
+  const handleAccountWorkflowDelete = ({ data: { _id, tenant_id } }: any) => {
     dispatch(
       deleteAccountWorkflowModule({
-        data: { _id, tenant_id: country },
+        data: { _id, tenant_id },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_WORKFLOW_DELETE_SUCCESS);
           handlePage((clinicalWorkflowsCount - 1) % 10 === 0 ? listParams.page - 1 : listParams.page);
