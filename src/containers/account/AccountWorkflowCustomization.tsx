@@ -14,12 +14,17 @@ import {
   deleteAccountWorkflowModule,
   resetClinicalWorkflow
 } from '../../store/account/actions';
-import { getClinicalWorkflowsCountSelector, getClinicalWorkflowSelector } from '../../store/account/selectors';
+import {
+  accountsLoadingSelector,
+  getClinicalWorkflowsCountSelector,
+  getClinicalWorkflowSelector
+} from '../../store/account/selectors';
 import { IClinicalWorkflow } from '../../store/account/types';
 import { convertToCaptilize } from '../../utils/validation';
 import AccountWorkflowForm from './AccountWorkflowForm';
 import CustomizeIcon from '../../assets/images/account-customize.svg';
 import { useTablePaginationHook } from '../../hooks/tablePagination';
+import Loader from '../../components/loader/Loader';
 
 interface IMatchParams {
   regionId?: string;
@@ -44,6 +49,7 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
   });
   const clinicalWorkflows = useSelector(getClinicalWorkflowSelector);
   const clinicalWorkflowsCount = useSelector(getClinicalWorkflowsCountSelector);
+  const loading = useSelector(accountsLoadingSelector);
 
   const { regionId, tenantId } = useParams<IMatchParams>();
 
@@ -208,6 +214,11 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
         render={(form) => <AccountWorkflowForm isEdit={workflowModal.isEdit} form={form} />}
         size='modal-lg'
       />
+      {loading && (
+        <div className={`d-flex align-items-center justify-content-center mt-2dot5`}>
+          <Loader isFulllScreen={true} className='translate-x-minus50' />
+        </div>
+      )}
     </div>
   );
 };
