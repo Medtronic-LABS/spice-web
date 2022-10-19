@@ -163,7 +163,7 @@ const AccordianBody = ({
   );
 };
 
-const AccordianFooter = ({ initialState, submitting, values, onCancel, presentableJson }: any) => {
+const AccordianFooter = ({ initialState, submitting, values, onCancel, _presentableJson }: any) => {
   return (
     <>
       <div className='col-12 mt-1dot25 d-flex'>
@@ -182,7 +182,7 @@ const AccordianFooter = ({ initialState, submitting, values, onCancel, presentab
       </div>
       {/* <div className='mt-1 bg-black p-2'>
         <code>
-          <pre style={{ fontSize: '1rem' }}>{JSON.stringify(presentableJson(cloneDeep(values)), null, 2)}</pre>
+          <pre style={{ fontSize: '1rem' }}>{JSON.stringify(_presentableJson(cloneDeep(values)), null, 2)}</pre>
         </code>
       </div> */}
     </>
@@ -376,7 +376,9 @@ const AccordianView = ({
         }}
         initialValues={formMeta}
         // tslint:disable-next-line:no-empty
-        onSubmit={() => {}}
+        onSubmit={() => {
+          //
+        }}
         render={({ form, submitting, values }) => {
           formRef.current = form;
           return (

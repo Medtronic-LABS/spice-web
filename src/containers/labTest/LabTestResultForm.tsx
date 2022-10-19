@@ -406,8 +406,9 @@ const LabTestResultForm = ({
       const isValid = addLabResultRangeForm?.internalFormState.every((value) => value?.isValid);
       const rangeValues = formData?.getState()?.values?.lab_result_units;
       setTimeout(() => {
+        const initialFieldCondition = rangeValues.length === 1 ? isValueChanged : isValid;
         setRangesFormData(
-          ((isValueChanged ? (rangeValues.length === 1 ? isValueChanged : isValid) : true) &&
+          ((isValueChanged ? initialFieldCondition : true) &&
             formData?.getState().dirty &&
             rangeValues?.every(
               (value: any) =>

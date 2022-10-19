@@ -59,7 +59,7 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
   const { regionId } = useParams<{ regionId: string }>();
   useEffect(() => {
     const countryId = regionId || country?._id;
-    if (countryId && !clinicalWorkflows.length) {
+    if (!(clinicalWorkflows || []).length) {
       dispatch(
         fetchClinicalWorkflow({
           country: countryId || '',

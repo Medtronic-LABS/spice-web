@@ -16,6 +16,7 @@ const SelectFieldWrapper = ({
   const parseFn = customParseFn ? customParseFn : (val: any) => val;
   const value = customValue ? customValue : null;
   const formatFn = customFormatFn ? customFormatFn : (val: any) => val;
+  let object = { ...obj };
   return (
     <Field
       name={name || 'select'}
@@ -41,7 +42,8 @@ const SelectFieldWrapper = ({
           input={{
             value,
             onChange: (nxtvalue: ISelectFormOptions) => {
-              obj = nxtvalue;
+              object = nxtvalue || {};
+              obj = object;
             }
           }}
         />

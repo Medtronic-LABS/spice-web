@@ -169,7 +169,7 @@ const RenderFields = ({
       return (
         <div className='col-12'>
           <Field name={`${name}.${fieldName}`}>
-            {(props) => (
+            {(_props) => (
               <>
                 <TextInputArray
                   label={inputProps?.label || ''}
@@ -221,17 +221,19 @@ const RenderFields = ({
     default: {
       let parseFn = (value: any) => value;
       let customOnBlurFn = (value: any) => value;
+      const filterDuplicatesById = (otherDisplayNames: any[]) =>
+        Object.entries(newlyAddedAccCustmIds).forEach(([key, value]) => {
+          if (!!obj.newlyAddedAccFieldId && key !== obj.newlyAddedAccFieldId) {
+            otherDisplayNames.push(value);
+          }
+        });
 
       if (fieldName === 'title') {
         if (isAccountCustomization) {
           inputProps.customValidator = (propsValue: any) => {
             let error = '';
             const otherDisplayNames: any[] = [];
-            Object.entries(newlyAddedAccCustmIds).forEach(([key, value]) => {
-              if (!!obj.newlyAddedAccFieldId && key !== obj.newlyAddedAccFieldId) {
-                otherDisplayNames.push(value);
-              }
-            });
+            filterDuplicatesById(otherDisplayNames);
             if (propsValue?.includes('.')) {
               error = 'Cannot have "." in ';
             }
@@ -246,11 +248,7 @@ const RenderFields = ({
           customOnBlurFn = ({ target: { value: displayName } }: any) => {
             newlyAddedAccCustmIds[obj.newlyAddedAccFieldId] = displayName;
             const otherDisplayNames: any[] = [];
-            Object.entries(newlyAddedAccCustmIds).forEach(([key, value]) => {
-              if (!!obj.newlyAddedAccFieldId && key !== obj.newlyAddedAccFieldId) {
-                otherDisplayNames.push(value);
-              }
-            });
+            filterDuplicatesById(otherDisplayNames);
             if (
               !otherDisplayNames.includes(displayName) &&
               !newlyAddedIds.includes(displayName) &&

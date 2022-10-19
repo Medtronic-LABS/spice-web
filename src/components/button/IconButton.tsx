@@ -22,18 +22,20 @@ const IconButton = ({
   customIcon,
   type = 'button',
   handleClick,
-  ...props
+  ..._props
 }: IProps): React.ReactElement => {
+  const buttonIconElmt = () => {
+    if (customIcon) {
+      return <img src={customIcon} className={styles.btnImg} alt='custom-icon' />;
+    } else if (isEdit) {
+      return <img src={EditIcon} className={styles.btnImg} alt='edit-icon' />;
+    } else {
+      return <img src={PlusIcon} className={styles.btnImg} alt='plus-icon' />;
+    }
+  };
   return (
     <button type={type} disabled={disabled} className={`btn primary-btn ${styles.iconButton}`} onClick={handleClick}>
-      {customIcon ? (
-        <img src={customIcon} className={styles.btnImg} alt='custom-icon' />
-      ) : isEdit ? (
-        <img src={EditIcon} className={styles.btnImg} alt='edit-icon' />
-      ) : (
-        <img src={PlusIcon} className={styles.btnImg} alt='plus-icon' />
-      )}
-
+      {buttonIconElmt()}
       <span className={styles.btnLabel}>{label}</span>
     </button>
   );

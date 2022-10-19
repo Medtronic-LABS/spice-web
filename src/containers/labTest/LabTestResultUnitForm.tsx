@@ -105,7 +105,7 @@ const LabTestResultUnitForm = ({
         const resultUnit = previousFieldValue[index];
         const isValueChanged: boolean = resultUnit[key as keyof typeof resultUnit] !== value;
         if (isValueChanged) {
-          setInternalFormState?.({ isValueChanged, isValid: !isValueChanged }, index);
+          setInternalFormState?.({ isValueChanged, isValid: false }, index);
         } else {
           setInternalFormState?.({ isValueChanged: false, isValid: false }, index);
         }

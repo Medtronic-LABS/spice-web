@@ -19,19 +19,13 @@ interface IProps {
   isOpen?: boolean;
   consentFormConfig: any;
   handleConsentFormClose: () => void;
-  setOpenConsent?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 /**
  * Shows the account list
  * @returns {React.ReactElement}
  */
-const AccountConsentForm = ({
-  isOpen,
-  consentFormConfig,
-  handleConsentFormClose,
-  setOpenConsent
-}: IProps): React.ReactElement => {
+const AccountConsentForm = ({ isOpen, consentFormConfig, handleConsentFormClose }: IProps): React.ReactElement => {
   const dispatch = useDispatch();
   const { _id: formId } = useSelector(consentFormSelector) || {};
   const [editorContent, setEditorContent] = useState('');

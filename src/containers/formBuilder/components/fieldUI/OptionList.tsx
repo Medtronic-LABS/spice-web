@@ -17,7 +17,7 @@ const BooleanOptionsRender = ({ name, obj, field }: any) => {
     <div className='d-flex'>
       {obj[field] && (
         <FieldArray name={name}>
-          {(props) =>
+          {(_props) =>
             obj[field].map((item: any, index: any) => (
               <div key={index} className='col'>
                 <Field
@@ -85,7 +85,7 @@ const StringOptionsRender = ({ name, obj, field, inputProps }: any) => {
           id: option
         }));
       }}
-      render={({ input, meta }) => (
+      render={({ input }) => (
         <div className='mb-0dot5'>
           <TagInput
             {...input}

@@ -71,7 +71,7 @@ const TagInput = ({
 
   const taginputClass = `${styles.items} ${disabled ? 'no-pointer-events ' + styles.disabledItems : ''}`;
   return (
-    <div className={`${styles.tagInput} ${styles[`${classChange}`]}`}>
+    <div className={`${styles.tagInput} ${styles[classChange]}`}>
       {label && (
         <>
           <label>

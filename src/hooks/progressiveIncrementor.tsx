@@ -21,7 +21,8 @@ export const useProgressiveIncrementorHook = (props: { displayProgress: boolean;
     tick.current = timestamp - previousTimeStamp.current;
 
     function trigger() {
-      setTimerVal((prev) => (prev += 100 / (timerConfig.stopAt / timerConfig.frequency)));
+      const stopAtByFrequency = timerConfig.stopAt / timerConfig.frequency;
+      setTimerVal((prev) => prev + 100 / stopAtByFrequency);
     }
     if (tick.current >= seconds) {
       trigger();

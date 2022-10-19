@@ -43,7 +43,7 @@ import CreateProgram from './containers/program/CreateProgram';
 import RegionFormCustomization from './containers/formBuilder/RegionFormCustomization';
 import RegionCustomization from './containers/region/RegionCustomization';
 import AccountWorkflowCustomization from './containers/account/AccountWorkflowCustomization';
-import AccountWorkflowFormCustomization from './containers/formBuilder/AccountWorkflowFormCusomization';
+import AccountWorkflowFormCustomization from './containers/formBuilder/AccountWorkflowFormCustomization';
 import LockedUsers from './containers/lockedUsers/LockedUsers';
 import PrivacyPolicy from './containers/privacyPolicy/PrivacyPolicy';
 

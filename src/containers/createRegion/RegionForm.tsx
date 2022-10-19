@@ -63,6 +63,15 @@ const RegionForm = ({ isEdit = false }): React.ReactElement => {
           type='text'
           render={({ input, meta }) => {
             const selectedUnit = unitMeasurementOptions.find((units) => units.value === input.value);
+            const calculateValue = (value: any) => {
+              if (value) {
+                return unitMeasurementOptions[0];
+              } else if (typeof value === 'string') {
+                return selectedUnit;
+              } else {
+                return value;
+              }
+            };
             return (
               <SelectInput
                 {...(input as any)}
@@ -71,13 +80,7 @@ const RegionForm = ({ isEdit = false }): React.ReactElement => {
                 errorLabel='unit measurement'
                 isModel={true}
                 disabled={isEdit}
-                value={
-                  !input.value
-                    ? unitMeasurementOptions[0]
-                    : typeof input.value === 'string'
-                    ? selectedUnit
-                    : input.value
-                }
+                value={calculateValue(input.value)}
                 options={unitMeasurementOptions}
                 loadingOptions={false}
                 error={(meta.touched && meta.error) || undefined}

@@ -71,7 +71,7 @@ class ForgotPassword extends React.Component<Props, {}> {
   }
 }
 
-const mapStateToProps = (state: AppState) => ({});
+const mapStateToProps = (_state: AppState) => ({});
 
 const mapDispatchToProps = (dispatch: Dispatch): IDispatchProps => ({
   forgotPassword: ({ email, successCB }: { email: string; successCB: () => void }) =>
