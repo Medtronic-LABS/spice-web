@@ -37,7 +37,7 @@ const initialStateGetter: () => IUserState = () => ({
   totalLockedUsers: 0
 });
 
-const userReducer = (state = initialStateGetter(), action: UserActions): IUserState => {
+const userReducer = (state = initialStateGetter(), action = {} as UserActions): IUserState => {
   switch (action.type) {
     case USERTYPES.LOGIN_REQUEST:
       return {

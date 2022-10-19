@@ -20,7 +20,7 @@ const initialState: IGroupState = {
   error: null
 };
 
-const groupReducer = (state: IGroupState = initialState, action: GroupActions) => {
+const groupReducer = (state: IGroupState = initialState, action = {} as GroupActions) => {
   switch (action.type) {
     case GROUP_ACTION_TYPES.FETCH_GROUP_LIST_REQUEST:
     case GROUP_ACTION_TYPES.FETCH_GROUP_DETAIL_REQUEST:

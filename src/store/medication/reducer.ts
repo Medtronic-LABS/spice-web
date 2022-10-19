@@ -14,7 +14,7 @@ const initialState: IMedicationState = {
   dosageForms: []
 };
 
-const medicationReducer = (state = initialState, action: MedicationActions): IMedicationState => {
+const medicationReducer = (state = initialState, action = {} as MedicationActions): IMedicationState => {
   switch (action.type) {
     case MEDICATION_TYPES.FETCH_MEDICATIONS_LIST_REQUEST:
     case MEDICATION_TYPES.CREATE_MEDICATION_REQUEST:

@@ -79,7 +79,7 @@ const initialState: ISiteState = {
   siteDropdownOptions: []
 };
 
-const siteReducer = (state: ISiteState = initialState, action: SiteActions) => {
+const siteReducer = (state: ISiteState = initialState, action = {} as SiteActions) => {
   switch (action.type) {
     case SITE_ACTION_TYPES.FETCH_SITE_DASHBOARD_LIST_REQUEST:
       return {

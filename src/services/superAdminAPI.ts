@@ -4,8 +4,8 @@ import { ICreateSuperAdmin, IDeleteSuperAdminPayload } from '../store/superAdmin
 import { constructUrl } from '../utils/constructURL';
 
 export const fetchSuperAdmins = (
-  limit: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
   pageNo: number,
+  limit: number = APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE,
   search?: string
 ) =>
   axios({

@@ -35,7 +35,7 @@ function* fetchSuperAdmins({ pageNo, limit, search, successCb, failureCb }: IFet
   try {
     const {
       data: { data: superAdmins, total }
-    } = yield call(superAdminService.fetchSuperAdmins as any, limit, pageNo, search);
+    } = yield call(superAdminService.fetchSuperAdmins as any, pageNo, limit, search);
     const payload = { superAdmins, total };
     successCb?.(payload);
     yield put(fetchSuperAdminsSuccess(payload));

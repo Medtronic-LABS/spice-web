@@ -20,7 +20,7 @@ const initialState: ILabtestState = {
   labResultRanges: []
 };
 
-const labtestReducer = (state = initialState, action: LabtestActions): ILabtestState => {
+const labtestReducer = (state = initialState, action = {} as LabtestActions): ILabtestState => {
   switch (action.type) {
     case ACTION_TYPES.CREATE_LABTEST_REQUEST:
     case ACTION_TYPES.FETCH_LABTEST_REQUEST:
@@ -60,6 +60,7 @@ const labtestReducer = (state = initialState, action: LabtestActions): ILabtestS
         error: action.error
       };
     case ACTION_TYPES.CREATE_LABTEST_FAILURE:
+    case ACTION_TYPES.SAVE_LABTEST_RESULT_RANGES_SUCCESS:
       return {
         ...state,
         loading: false
@@ -91,11 +92,6 @@ const labtestReducer = (state = initialState, action: LabtestActions): ILabtestS
       return {
         ...state,
         labResultRanges: action.payload,
-        loading: false
-      };
-    case ACTION_TYPES.SAVE_LABTEST_RESULT_RANGES_SUCCESS:
-      return {
-        ...state,
         loading: false
       };
     default:

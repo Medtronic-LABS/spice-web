@@ -25,7 +25,7 @@ const initialState: IAccountState = {
   error: null
 };
 
-const accountReducer = (state = initialState, action: AccountActions): IAccountState => {
+const accountReducer = (state = initialState, action = {} as AccountActions): IAccountState => {
   switch (action.type) {
     case ACCOUNT_TYPES.FETCH_ACCOUNTS_REQUEST:
     case ACCOUNT_TYPES.FETCH_ACCOUNT_ADMIN_REQUEST:

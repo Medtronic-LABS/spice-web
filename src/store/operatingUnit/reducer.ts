@@ -30,7 +30,7 @@ const initialState: IOperatingUnitState = {
 
 const operatingUnitReducer = (
   state: IOperatingUnitState = initialState,
-  action: OperatingUnitActions
+  action = {} as OperatingUnitActions
 ): IOperatingUnitState => {
   switch (action.type) {
     case ACTION_TYPES.FETCH_OPERATING_UNIT_DASHBOARD_LIST_REQUEST:

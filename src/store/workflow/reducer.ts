@@ -10,7 +10,7 @@ const initialState: IWorkflowState = {
   loadingMeta: false
 };
 
-const workflowReducer = (state = initialState, action: WorkflowActions): IWorkflowState => {
+const workflowReducer = (state = initialState, action = {} as WorkflowActions): IWorkflowState => {
   switch (action.type) {
     case WORKFLOW_TYPES.FETCH_CONSENT_FORM_SUCCESS:
       return {

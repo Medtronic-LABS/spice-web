@@ -18,7 +18,7 @@ const initialState: IRegionState = {
   }
 };
 
-const regionReducer = (state = initialState, action: RegionActions): IRegionState => {
+const regionReducer = (state = initialState, action = {} as RegionActions): IRegionState => {
   switch (action.type) {
     case REGION_TYPES.FETCH_REGIONS_REQUEST:
       return {

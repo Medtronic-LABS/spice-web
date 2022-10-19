@@ -19,7 +19,7 @@ const initialState: IProgramState = {
   error: null
 };
 
-const programReducer = (state: IProgramState = initialState, action: ProgramActions) => {
+const programReducer = (state: IProgramState = initialState, action = {} as ProgramActions) => {
   switch (action.type) {
     case PROGRAM_ACTION_TYPES.FETCH_PROGRAM_LIST_REQUEST:
     case PROGRAM_ACTION_TYPES.CREATE_PROGRAM_REQUEST:
