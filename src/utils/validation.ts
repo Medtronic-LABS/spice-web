@@ -87,18 +87,18 @@ export function convertToFloatNumber(value: string) {
 }
 
 export function checkIfFloatNumber(value: string) {
-  if (!(Number(value) >= 0)) {
+  if (Number(value) < 0) {
     return 'Please enter a valid';
   }
 }
 
 export function isWholeNumber(value: string): boolean {
-  const regex = /^-?\d*\d*$/;
+  const regex = /\d/g;
   return regex.test(value);
 }
 
 export function checkifNumberIncDecimal(value: string): boolean {
-  const regex = /^-?\d*\.?\d*$/;
+  const regex = /[\d+.]/g;
   return regex.test(value);
 }
 
@@ -181,7 +181,7 @@ export function validateMobile(mobileNo: string) {
  * @param {string} value
  */
 export function validateEntityName(value: string) {
-  const regex = /^(?=.*[A-Za-z])[a-zA-Z0-9'./,&/()+-\s]{2,64}$/;
+  const regex = /^(?=.*[A-Za-z])[a-zA-Z0-9'./,&()+-\s]{2,64}$/;
   return regex.test(value) ? '' : 'Please enter a valid ';
 }
 
@@ -291,7 +291,7 @@ export function formatDate(value: string | number | Date, options: IDateOptions)
  */
 export function formValidators(inputProps: any) {
   const validationList: any = [];
-  Object.keys(inputProps).forEach((attributes: string, index: any) => {
+  Object.keys(inputProps).forEach((attributes: string) => {
     switch (attributes) {
       case 'required': {
         if (inputProps[attributes]) {

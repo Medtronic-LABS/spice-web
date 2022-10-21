@@ -202,7 +202,7 @@ const PrivacyPolicy = () => {
             eliminate your personal information or ask for non-disclosure (
           </span>
           <span>
-            <a href='http://www.medtroniclabs.org' style={{ color: 'blue', textDecoration: 'underline' }}>
+            <a href='https://www.medtroniclabs.org' style={{ color: 'blue', textDecoration: 'underline' }}>
               <span>www.medtroniclabs.org</span>
             </a>
           </span>

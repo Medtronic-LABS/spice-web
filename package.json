@@ -34,7 +34,8 @@
     "winBuild": "set \"GENERATE_SOURCEMAP=false\" && react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-    "lint": "tslint -c tslint.json src/**/*.{ts,tsx}"
+    "lint": "tslint -c tslint.json src/**/*.{ts,tsx}",
+    "sonar": "node sonarqube.js"
   },
   "eslintConfig": {
     "extends": "react-app"
@@ -73,6 +74,7 @@
     "@types/redux-saga": "^0.10.5",
     "husky": "^7.0.2",
     "sass": "^1.38.2",
+    "sonarqube-scanner": "^2.8.2",
     "stylelint": "^13.13.1",
     "stylelint-config-prettier": "^8.0.2",
     "stylelint-config-recommended": "^5.0.0",
