@@ -5,7 +5,7 @@ interface IUrl {
   query: IRequestQuery;
 }
 
-export const constructUrl = (requestUrl: IUrl) =>  {
+export const constructUrl = (requestUrl: IUrl) => {
   const { resource, query } = requestUrl;
   const { pageNo, limit, sortField, sortOrder, filters, search, coreFilters } = query;
   let url = `${resource}`;
@@ -16,8 +16,8 @@ export const constructUrl = (requestUrl: IUrl) =>  {
       paramAdded = true;
     }
     if (limit !== 'all' && typeof limit === 'number') {
-    url += `${paramAdded ? '&' : '?'}$limit=${limit}&$skip=${pageNo ? limit * pageNo : 0}`;
-    paramAdded = true;
+      url += `${paramAdded ? '&' : '?'}$limit=${limit}&$skip=${pageNo ? limit * pageNo : 0}`;
+      paramAdded = true;
     }
   }
   if (sortOrder && sortField) {
@@ -25,7 +25,7 @@ export const constructUrl = (requestUrl: IUrl) =>  {
     paramAdded = true;
   }
   if (search && search.length) {
-    for (let idx = 0 ; idx < search.length; idx++) {
+    for (let idx = 0; idx < search.length; idx++) {
       url += `${paramAdded ? '&' : '?'}$or[${idx}][${search[idx].field}][$search]=${search[idx].value}`;
       paramAdded = true;
     }
@@ -33,7 +33,7 @@ export const constructUrl = (requestUrl: IUrl) =>  {
   if (coreFilters) {
     url += `${paramAdded ? '&' : '?'}$or[${0}][${coreFilters.field}]`;
     const filterValues = coreFilters.value;
-    for (let idx = 0 ; idx < filterValues.length; idx++) {
+    for (let idx = 0; idx < filterValues.length; idx++) {
       url += `[$in]=${coreFilters.value[idx]}`;
       paramAdded = true;
     }

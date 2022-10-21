@@ -65,7 +65,7 @@ const getJSON = (json: any): IFieldViewType => {
   if (json.inputType === 0) {
     delete json.inputType;
   }
-  json.fieldName = (json.fieldName as any)?.label ? (json.fieldName as any).label : json.fieldName;
+  json.fieldName = json.fieldName?.label ? json.fieldName.label : json.fieldName;
   json.condition = json.condition?.filter((val: any) => !!val);
   if (json.minValue) {
     json.minValue = Number(json.minValue);
