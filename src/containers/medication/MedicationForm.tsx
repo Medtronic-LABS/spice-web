@@ -208,6 +208,208 @@ const MedicationForm = ({
     [form.mutators, loadBrands, previousFieldValue, setInternalFormState]
   );
 
+  const handleAddAnotherMedication = (addNewRowEnabled: boolean, fields: any, index: number, isFirstChild: boolean) => {
+    if (addNewRowEnabled && checkDuplicateValidation) {
+      checkDuplicateValidation({
+        fields,
+        index,
+        isFirstChild,
+        initialValue: initialValue[0],
+        isUpdate: false
+      });
+    }
+  };
+  const renderActionIcons = (fields: any, index: number, isFirstChild: boolean, isLastChild: boolean) => {
+    const isFieldValueChanged = internalFormState?.[index] && internalFormState[index]?.isValueChanged;
+    const addNewRowEnabled = form.getState().valid && !isFieldValueChanged;
+    return (
+      !disableOptions && (
+        <div className='d-flex justify-content-center flex-row flex-lg-column'>
+          {/* plus icon to add a new field row and checks for duplicate validation */}
+          {isLastChild && (
+            <div className={`${styles.actionIcons} ${isFirstChild ? styles.actionIconTop : ''}`}>
+              <div
+                className={`theme-text lh-1dot25 pb-lg-1 ${addNewRowEnabled ? 'pointer' : 'not-allowed'}`}
+                onClick={() => handleAddAnotherMedication(addNewRowEnabled, fields, index, isFirstChild)}
+              >
+                <CustomTooltip title='Add'>
+                  <img
+                    className={`me-0dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`}
+                    src={PlusIcon}
+                    alt='plus-icon'
+                  />
+                </CustomTooltip>
+              </div>
+              {!isFirstChild && (
+                <div className={`danger-text lh-1dot25 pointer pb-lg-1`} onClick={() => onRemoveFormRow(fields, index)}>
+                  <CustomTooltip title='Delete'>
+                    <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
+                  </CustomTooltip>
+                </div>
+              )}
+            </div>
+          )}{' '}
+          {!isLastChild && isFieldValueChanged && (
+            // shows update and reset action icons if existing field value changes
+            <div className={`${styles.updateIcons}`}>
+              {/* Reset icon: resets the existing field value changes */}
+              <div className='danger-text lh-1dot25 pb-lg-1 pointer' onClick={() => onResetEditChanges(fields, index)}>
+                <CustomTooltip title='Reset'>
+                  <img className='me-0dot5 no-pointer-events' src={CloseIcon} alt='close-icon' />
+                </CustomTooltip>
+              </div>
+              {/* Update icon: updates the existing field value changes */}
+              <div
+                className={`danger-text lh-1dot25 pb-lg-1 ${checkIfFieldValid(index) ? 'pointer' : 'not-allowed'}`}
+                onClick={() => {
+                  if (checkIfFieldValid(index) && checkDuplicateValidation) {
+                    checkDuplicateValidation({
+                      fields,
+                      index,
+                      isFirstChild,
+                      initialValue: initialValue[0],
+                      isUpdate: true
+                    });
+                  }
+                }}
+              >
+                <CustomTooltip title='Update'>
+                  <img
+                    className={`me-0dot5  ${checkIfFieldValid(index) ? '' : 'no-pointer-events'}`}
+                    src={TickIcon}
+                    alt='tick-icon'
+                  />
+                </CustomTooltip>
+              </div>
+            </div>
+          )}{' '}
+          {!isLastChild && !isFieldValueChanged && (
+            // Delete icon: removes the current field row
+            <div
+              className={`danger-text lh-1dot25 pointer pb-lg-1 ${styles.actionIcons} ${styles.actionIconTop}`}
+              onClick={() => onRemoveFormRow(fields, index)}
+            >
+              <CustomTooltip title='Delete'>
+                <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
+              </CustomTooltip>
+            </div>
+          )}
+        </div>
+      )
+    );
+  };
+
+  const renderMedicationName = (name: any, index: number) => {
+    return (
+      <div className={`${disableOptions ? 'col-6' : 'col-6 col-lg-3'}`}>
+        <Field
+          name={`${name}.name`}
+          type='text'
+          validate={composeValidators(required, validateEntityName)}
+          format={convertToCaptilize}
+          render={({ input, meta }) => (
+            <TextInput
+              {...input}
+              label='Medication Name'
+              errorLabel='medication name'
+              disabled={disableOptions}
+              error={(meta.touched && meta.error) || undefined}
+              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                input.onChange(event);
+                const timerId = 0;
+                clearTimeout(timerId);
+                setTimeout(() => detectFieldChange(event.target.value, index), 500);
+              }}
+            />
+          )}
+        />
+      </div>
+    );
+  };
+
+  const renderClassification = (name: any, fields: any, index: number) => {
+    return (
+      <div className={`${disableOptions ? 'col-6' : 'col-6 col-lg-3'}`}>
+        <Field
+          name={`${name}.classification`}
+          type='text'
+          validate={required}
+          render={(props) => (
+            <SelectInput
+              {...(props as any)}
+              label='Classification'
+              errorLabel='classification'
+              labelKey={['classification', 'name']}
+              valueKey={['classification', '_id']}
+              nestedObject={true}
+              options={classificationOptions}
+              loadingOptions={isClassificationsLoading}
+              error={(props.meta.touched && props.meta.error) || undefined}
+              onChange={(value) => {
+                detectFieldChange(value, index);
+                loadBrands(value, fields, index);
+              }}
+              isModel={initialEditValue ? true : false}
+            />
+          )}
+        />
+      </div>
+    );
+  };
+
+  const renderBrand = (name: any, index: number) => {
+    return (
+      <div className={`${disableOptions ? 'col-6' : 'col-6 col-lg-3'}`}>
+        <Field
+          name={`${name}.brand`}
+          type='text'
+          validate={required}
+          render={(props) => (
+            <SelectInput
+              {...(props as any)}
+              label='Brand'
+              errorLabel='brand'
+              labelKey={['brand', 'name']}
+              valueKey={['brand', '_id']}
+              nestedObject={true}
+              options={brandOptions[index]}
+              loadingOptions={isBrandsLoading && internalFormState?.[index]?.isValueChanged}
+              error={(props.meta.touched && props.meta.error) || undefined}
+              onChange={(value) => detectFieldChange(value, index)}
+              isModel={initialEditValue ? true : false}
+            />
+          )}
+        />
+      </div>
+    );
+  };
+
+  const renderDosageForm = (name: any, index: number) => {
+    return (
+      <div className={`${disableOptions ? 'col-6' : 'col-6 col-lg-3'}`}>
+        <Field
+          name={`${name}.dosage_form`}
+          type='text'
+          validate={required}
+          render={(props) => (
+            <SelectInput
+              {...(props as any)}
+              label='Dosage Form'
+              errorLabel='dosage form'
+              labelKey='name'
+              valueKey='_id'
+              options={dosageFormOptions}
+              loadingOptions={isDosageFormsLoading}
+              error={(props.meta.touched && props.meta.error) || undefined}
+              onChange={(value) => detectFieldChange(value, index)}
+              isModel={initialEditValue ? true : false}
+            />
+          )}
+        />
+      </div>
+    );
+  };
+
   return (
     <>
       {isLoading && !initialEditValue && <Loader />}
@@ -216,8 +418,7 @@ const MedicationForm = ({
           fields.map((name, index) => {
             const isLastChild = (fields?.length || 0) === index + 1;
             const isFirstChild = !index;
-            const isFieldValueChanged = internalFormState?.[index] && internalFormState[index]?.isValueChanged;
-            const addNewRowEnabled = form.getState().valid && !isFieldValueChanged;
+
             return (
               <span key={`form_${name}`}>
                 <div className={`position-relative w-100  ${isLastChild ? '' : styles.borderBottom}`}>
@@ -226,190 +427,12 @@ const MedicationForm = ({
                       isFirstChild ? '' : 'mt-1dot5'
                     }`}
                   >
-                    <div className={`${disableOptions ? 'col-6' : 'col-6 col-lg-3'}`}>
-                      <Field
-                        name={`${name}.name`}
-                        type='text'
-                        validate={composeValidators(required, validateEntityName)}
-                        format={convertToCaptilize}
-                        render={({ input, meta }) => (
-                          <TextInput
-                            {...input}
-                            label='Medication Name'
-                            errorLabel='medication name'
-                            disabled={disableOptions}
-                            error={(meta.touched && meta.error) || undefined}
-                            onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                              input.onChange(event);
-                              const timerId = 0;
-                              clearTimeout(timerId);
-                              setTimeout(() => detectFieldChange(event.target.value, index), 500);
-                            }}
-                          />
-                        )}
-                      />
-                    </div>
-                    <div className={`${disableOptions ? 'col-6' : 'col-6 col-lg-3'}`}>
-                      <Field
-                        name={`${name}.classification`}
-                        type='text'
-                        validate={required}
-                        render={(props) => (
-                          <SelectInput
-                            {...(props as any)}
-                            label='Classification'
-                            errorLabel='classification'
-                            labelKey={['classification', 'name']}
-                            valueKey={['classification', '_id']}
-                            nestedObject={true}
-                            options={classificationOptions}
-                            loadingOptions={isClassificationsLoading}
-                            error={(props.meta.touched && props.meta.error) || undefined}
-                            onChange={(value) => {
-                              detectFieldChange(value, index);
-                              loadBrands(value, fields, index);
-                            }}
-                            isModel={initialEditValue ? true : false}
-                          />
-                        )}
-                      />
-                    </div>
-                    <div className={`${disableOptions ? 'col-6' : 'col-6 col-lg-3'}`}>
-                      <Field
-                        name={`${name}.brand`}
-                        type='text'
-                        validate={required}
-                        render={(props) => (
-                          <SelectInput
-                            {...(props as any)}
-                            label='Brand'
-                            errorLabel='brand'
-                            labelKey={['brand', 'name']}
-                            valueKey={['brand', '_id']}
-                            nestedObject={true}
-                            options={brandOptions[index]}
-                            loadingOptions={isBrandsLoading && internalFormState?.[index]?.isValueChanged}
-                            error={(props.meta.touched && props.meta.error) || undefined}
-                            onChange={(value) => detectFieldChange(value, index)}
-                            isModel={initialEditValue ? true : false}
-                          />
-                        )}
-                      />
-                    </div>
-                    <div className={`${disableOptions ? 'col-6' : 'col-6 col-lg-3'}`}>
-                      <Field
-                        name={`${name}.dosage_form`}
-                        type='text'
-                        validate={required}
-                        render={(props) => (
-                          <SelectInput
-                            {...(props as any)}
-                            label='Dosage Form'
-                            errorLabel='dosage form'
-                            labelKey='name'
-                            valueKey='_id'
-                            options={dosageFormOptions}
-                            loadingOptions={isDosageFormsLoading}
-                            error={(props.meta.touched && props.meta.error) || undefined}
-                            onChange={(value) => detectFieldChange(value, index)}
-                            isModel={initialEditValue ? true : false}
-                          />
-                        )}
-                      />
-                    </div>
+                    {renderMedicationName(name, index)}
+                    {renderClassification(name, fields, index)}
+                    {renderBrand(name, index)}
+                    {renderDosageForm(name, index)}
                   </div>
-                  {!disableOptions && (
-                    <div className='d-flex justify-content-center flex-row flex-lg-column'>
-                      {/* plus icon to add a new field row and checks for duplicate validation */}
-                      {isLastChild && (
-                        <div className={`${styles.actionIcons} ${isFirstChild ? styles.actionIconTop : ''}`}>
-                          <div
-                            className={`theme-text lh-1dot25 pb-lg-1 ${addNewRowEnabled ? 'pointer' : 'not-allowed'}`}
-                            onClick={() => {
-                              if (addNewRowEnabled && checkDuplicateValidation) {
-                                checkDuplicateValidation({
-                                  fields,
-                                  index,
-                                  isFirstChild,
-                                  initialValue: initialValue[0],
-                                  isUpdate: false
-                                });
-                              }
-                            }}
-                          >
-                            <CustomTooltip title='Add'>
-                              <img
-                                className={`me-0dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`}
-                                src={PlusIcon}
-                                alt='plus-icon'
-                              />
-                            </CustomTooltip>
-                          </div>
-                          {!isFirstChild && (
-                            <div
-                              className={`danger-text lh-1dot25 pointer pb-lg-1`}
-                              onClick={() => onRemoveFormRow(fields, index)}
-                            >
-                              <CustomTooltip title='Delete'>
-                                <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
-                              </CustomTooltip>
-                            </div>
-                          )}
-                        </div>
-                      )}{' '}
-                      {!isLastChild && isFieldValueChanged && (
-                        // shows update and reset action icons if existing field value changes
-                        <div className={`${styles.updateIcons}`}>
-                          {/* Reset icon: resets the existing field value changes */}
-                          <div
-                            className='danger-text lh-1dot25 pb-lg-1 pointer'
-                            onClick={() => onResetEditChanges(fields, index)}
-                          >
-                            <CustomTooltip title='Reset'>
-                              <img className='me-0dot5 no-pointer-events' src={CloseIcon} alt='close-icon' />
-                            </CustomTooltip>
-                          </div>
-
-                          {/* Update icon: updates the existing field value changes */}
-                          <div
-                            className={`danger-text lh-1dot25 pb-lg-1 ${
-                              checkIfFieldValid(index) ? 'pointer' : 'not-allowed'
-                            }`}
-                            onClick={() => {
-                              if (checkIfFieldValid(index) && checkDuplicateValidation) {
-                                checkDuplicateValidation({
-                                  fields,
-                                  index,
-                                  isFirstChild,
-                                  initialValue: initialValue[0],
-                                  isUpdate: true
-                                });
-                              }
-                            }}
-                          >
-                            <CustomTooltip title='Update'>
-                              <img
-                                className={`me-0dot5  ${checkIfFieldValid(index) ? '' : 'no-pointer-events'}`}
-                                src={TickIcon}
-                                alt='tick-icon'
-                              />
-                            </CustomTooltip>
-                          </div>
-                        </div>
-                      )}{' '}
-                      {!isLastChild && !isFieldValueChanged && (
-                        // Delete icon: removes the current field row
-                        <div
-                          className={`danger-text lh-1dot25 pointer pb-lg-1 ${styles.actionIcons} ${styles.actionIconTop}`}
-                          onClick={() => onRemoveFormRow(fields, index)}
-                        >
-                          <CustomTooltip title='Delete'>
-                            <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
-                          </CustomTooltip>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                  {renderActionIcons(fields, index, isFirstChild, isLastChild)}
                 </div>
                 {isLastChild ? null : <div className='divider mx-neg-1dot25' />}
               </span>

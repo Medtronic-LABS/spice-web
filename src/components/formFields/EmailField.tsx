@@ -101,30 +101,35 @@ const EmailField = forwardRef(
       [form, formName, duplicationError, index]
     );
 
+    const isValidEmail = (email?: string, checkSameEmailAgain?: boolean) => {
+      return email && !validateEmail(email) && (lastCheckedEmail.current !== email || checkSameEmailAgain);
+    };
+
     const validateUser = useCallback(
       async (email: string, checkSameEmailAgain?: boolean) => {
         try {
-          if (email && !validateEmail(email) && (lastCheckedEmail.current !== email || checkSameEmailAgain)) {
-            setValidating(true);
-            setLoading(true);
-            await fetchUserByEmail(email, parentOrgId, tenantId).then((res) => {
-              const { data } = res;
-              if (enableAutoPopulate && data?.email === email) {
-                onFindExistingUser?.(data);
-                setDisabled(true);
-                setError('');
-              } else if (!enableAutoPopulate) {
-                setError('_id' in data ? alreadyExistError : '');
-              } else if (!data?.email) {
-                setError('');
-              }
-              setValidating(false);
-              setLoading(false);
-              lastCheckedEmail.current = email;
-              form.change?.(`${name}.email`, email + ' '); // to trigger onchange space added
-              form.change?.(`${name}.email`, email);
-            });
+          if (!isValidEmail(email, checkSameEmailAgain)) {
+            return;
           }
+          setValidating(true);
+          setLoading(true);
+          await fetchUserByEmail(email, parentOrgId, tenantId).then((res) => {
+            const { data } = res;
+            if (enableAutoPopulate && data?.email === email) {
+              onFindExistingUser?.(data);
+              setDisabled(true);
+              setError('');
+            } else if (!enableAutoPopulate) {
+              setError('_id' in data ? alreadyExistError : '');
+            } else if (!data?.email) {
+              setError('');
+            }
+            setValidating(false);
+            setLoading(false);
+            lastCheckedEmail.current = email;
+            form.change?.(`${name}.email`, email + ' '); // to trigger onchange space added
+            form.change?.(`${name}.email`, email);
+          });
         } catch (e) {
           setLoading(false);
           if (e instanceof ApiError && parentOrgId && (e.statusCode === 406 || e.statusCode === 409)) {

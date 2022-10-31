@@ -125,6 +125,54 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
     this.getRegionDetail();
   }
 
+  renderModalForm = () => {
+    return this.state.isOpenDeactivateModal ? (
+      <div className='row gx-1dot25'>
+        <div className='col-sm-6 col-12'>
+          <Field
+            name='reason'
+            type='text'
+            validate={composeValidators(required)}
+            render={({ input, meta }) => (
+              <SelectInput
+                {...(input as any)}
+                label='Reason'
+                errorLabel='reason'
+                options={APPCONSTANTS.DEACTIVATE_REASON}
+                error={(meta.touched && meta.error) || undefined}
+              />
+            )}
+          />
+        </div>
+        <div className='col-12'>
+          <Field
+            name='reason_description'
+            type='text'
+            render={({ input, meta }) => (
+              <TextAreaInput
+                {...input}
+                label='Describe the reason in detail'
+                error={(meta.touched && meta.error) || undefined}
+                rows={3}
+              />
+            )}
+          />
+        </div>
+        <div className='d-inline-flex'>
+          <span className='pe-0dot75'>
+            <img src={InfoIcon} alt='info-icon' />
+          </span>
+          <span className='deactivateInfo'>
+            Deactivating the region will no longer let the region admin and their subordinates access the region and its
+            data but you can reactivate the region anytime back from the profile menu.{' '}
+          </span>
+        </div>
+      </div>
+    ) : (
+      <RegionForm isEdit={true} />
+    );
+  };
+
   public render() {
     const { loading, detail, role } = this.props;
     const { isOpenAdminModal, adminInitialValues, isOpenRegionModal, isAdd, isOpenDeactivateModal } = this.state;
@@ -217,51 +265,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
             // handleDeactivate={this.showDeactivateModal}
             // isDeactivateModal={isOpenDeactivateModal}
           >
-            {isOpenDeactivateModal ? (
-              <div className='row gx-1dot25'>
-                <div className='col-sm-6 col-12'>
-                  <Field
-                    name='reason'
-                    type='text'
-                    validate={composeValidators(required)}
-                    render={({ input, meta }) => (
-                      <SelectInput
-                        {...(input as any)}
-                        label='Reason'
-                        errorLabel='reason'
-                        options={APPCONSTANTS.DEACTIVATE_REASON}
-                        error={(meta.touched && meta.error) || undefined}
-                      />
-                    )}
-                  />
-                </div>
-                <div className='col-12'>
-                  <Field
-                    name='reason_description'
-                    type='text'
-                    render={({ input, meta }) => (
-                      <TextAreaInput
-                        {...input}
-                        label='Describe the reason in detail'
-                        error={(meta.touched && meta.error) || undefined}
-                        rows={3}
-                      />
-                    )}
-                  />
-                </div>
-                <div className='d-inline-flex'>
-                  <span className='pe-0dot75'>
-                    <img src={InfoIcon} alt='info-icon' />
-                  </span>
-                  <span className='deactivateInfo'>
-                    Deactivating the region will no longer let the region admin and their subordinates access the region
-                    and its data but you can reactivate the region anytime back from the profile menu.{' '}
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <RegionForm isEdit={true} />
-            )}
+            {this.renderModalForm()}
           </Modal>
         </div>
       </>
@@ -466,9 +470,9 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
   /**
    * Handler to show the region deactivate modal
    */
-  private showDeactivateModal = () => {
-    this.setState({ isOpenDeactivateModal: true });
-  };
+  //  private showDeactivateModal = () => {
+  //   this.setState({ isOpenDeactivateModal: true });
+  // };
 
   private handleDeactivate = () => {
     const { tenant_id } = this.props.detail;

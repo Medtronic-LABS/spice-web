@@ -39,6 +39,24 @@ const useFormCustomization = (isRegionFormCustomization?: boolean) => {
     resetCollapsedCalculation(Object.keys(formData))
   );
 
+  // add targetIds based on condition
+  const getTargetIds = (view: any) => {
+    if (
+      (!view.isNeededDefault ||
+        (view.isNeededDefault && view.visibility && view.visibility === 'gone') ||
+        (view.isNeededDefault && view.isEnabled === false)) &&
+      !!view.family
+    ) {
+      targetIds.push({
+        key: view.id,
+        label: view.id
+          .split('_')
+          .map((str: string) => str.charAt(0).toUpperCase() + str.slice(1))
+          .join(' ')
+      });
+    }
+  };
+
   // format initial data by family
   const groupViewsByFamily = (obj: any) => {
     const res: { [groupName: string]: any } = {};
@@ -51,28 +69,16 @@ const useFormCustomization = (isRegionFormCustomization?: boolean) => {
         res[APPCONSTANTS.NO_FAMILY] = { [view.id]: view };
       }
       addedFields.push(view.id);
-      // add targetIds based on condition
-      if (
-        (!view.isNeededDefault ||
-          (view.isNeededDefault && view.visibility && view.visibility === 'gone') ||
-          (view.isNeededDefault && view.isEnabled === false)) &&
-        !!view.family
-      ) {
-        targetIds.push({
-          key: view.id,
-          label: view.id
-            .split('_')
-            .map((str: string) => str.charAt(0).toUpperCase() + str.slice(1))
-            .join(' ')
-        });
+      getTargetIds(view);
+
+      if (!isRegionFormCustomization) {
+        return;
       }
-      if (isRegionFormCustomization) {
-        if (formType === 'enrollment' && isEditableFields.includes(view.id) && !('isEditable' in view)) {
-          view.isEditable = true;
-        }
-        if (unitMeasurementFields.includes(view.id) && !('unitMeasurement' in view)) {
-          view.unitMeasurement = undefined;
-        }
+      if (formType === 'enrollment' && isEditableFields.includes(view.id) && !('isEditable' in view)) {
+        view.isEditable = true;
+      }
+      if (unitMeasurementFields.includes(view.id) && !('unitMeasurement' in view)) {
+        view.unitMeasurement = undefined;
       }
     });
     return res;

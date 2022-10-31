@@ -169,6 +169,17 @@ const Breadcrumb = (): React.ReactElement => {
     }
   }, [pathname]);
 
+  const showSite = activeRoute.includes(':siteId');
+  const showOU =
+    (role !== APPCONSTANTS.ROLES.OPERATING_UNIT_ADMIN || OURoutes.includes(activeRoute)) &&
+    (showSite || activeRoute.includes(':OUId'));
+  const showAccount =
+    (role !== APPCONSTANTS.ROLES.ACCOUNT_ADMIN || accountRoutes.includes(activeRoute)) &&
+    (showOU || activeRoute.includes(':accountId'));
+  const showRegion =
+    (role !== APPCONSTANTS.ROLES.REGION_ADMIN || regionRoutes.includes(activeRoute)) &&
+    (showAccount || activeRoute.includes(':regionId'));
+
   const sections: ISection[] = useMemo(() => {
     const result = [];
     if (customBreadcrumb && !customBreadcrumb.appendParent) {
@@ -177,16 +188,6 @@ const Breadcrumb = (): React.ReactElement => {
       result.push(customBreadcrumb);
       return result; // function execution ends here
     }
-    const showSite = activeRoute.includes(':siteId');
-    const showOU =
-      (role !== APPCONSTANTS.ROLES.OPERATING_UNIT_ADMIN || OURoutes.includes(activeRoute)) &&
-      (showSite || activeRoute.includes(':OUId'));
-    const showAccount =
-      (role !== APPCONSTANTS.ROLES.ACCOUNT_ADMIN || accountRoutes.includes(activeRoute)) &&
-      (showOU || activeRoute.includes(':accountId'));
-    const showRegion =
-      (role !== APPCONSTANTS.ROLES.REGION_ADMIN || regionRoutes.includes(activeRoute)) &&
-      (showAccount || activeRoute.includes(':regionId'));
     if (region?.name && showRegion) {
       result.push({
         label: region.name,
@@ -230,20 +231,22 @@ const Breadcrumb = (): React.ReactElement => {
     return result;
   }, [
     customBreadcrumb,
-    activeRoute,
-    role,
     region.name,
     region._id,
     region.tenant_id,
+    showRegion,
     account.name,
     account._id,
     account.tenant_id,
+    showAccount,
     operatingUnit.name,
     operatingUnit._id,
     operatingUnit.tenant_id,
-    site?.name,
-    site?._id,
-    site?.tenant_id
+    showOU,
+    site.name,
+    site._id,
+    site.tenant_id,
+    showSite
   ]);
 
   const dispatchData = useCallback((routeObject: any, name: string) => {
@@ -253,6 +256,52 @@ const Breadcrumb = (): React.ReactElement => {
       name
     };
   }, []);
+
+  const urlRouteIdDispatch = useCallback(
+    (label: any, routeInitArray?: string[], currentRouteArr?: any[]) => {
+      let routeObject: any = {};
+      if (routeInitArray && currentRouteArr && routeInitArray.length === currentRouteArr.length) {
+        routeInitArray?.forEach((route: string, i: number) => {
+          routeObject = { ...routeObject, [i === 1 ? 'name' : route]: currentRouteArr[i] };
+        });
+        if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.REGION) {
+          dispatch(setRegionDetails(dispatchData(routeObject, label)));
+        }
+        if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.ACCOUNT) {
+          dispatch(setAccountDetails(dispatchData(routeObject, label)));
+        }
+        if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.OU) {
+          dispatch(setOperatingUnitDetails(dispatchData(routeObject, label)));
+        }
+        if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.SITE) {
+          dispatch(setSiteSummary(dispatchData(routeObject, label)));
+        }
+      }
+    },
+    [dispatch, dispatchData]
+  );
+
+  const dataPersistOnRefresh = useCallback(() => {
+    const storedBC = sessionStorageServices.getItem('breadCrumbs');
+    if (storedBC) {
+      const breadCrumbs = JSON.parse(storedBC);
+      breadCrumbs.forEach((bc: ISection) => {
+        const isCustomPath = Boolean(
+          customBreadcrumbs.find(({ route }) => Boolean(matchPath(bc.route, { path: route, exact: true })))
+        );
+        if (!isCustomPath) {
+          const routeMatch = Object.values(PROTECTED_ROUTES).find((route) =>
+            Boolean(matchPath(bc.route, { path: route, exact: true }))
+          );
+          const routeInitArray = routeMatch?.split('/');
+          const currentRouteArr = bc.route?.split('/');
+
+          urlRouteIdDispatch(bc.label, routeInitArray, currentRouteArr);
+        }
+      });
+      sessionStorageServices.deleteItem('breadCrumbs');
+    }
+  }, [urlRouteIdDispatch]);
 
   const prevPathname = useRef(pathname);
   // Clearing the region/account/ou/site data in reducer, to prevent showing wrong data in breadcrumb
@@ -305,42 +354,8 @@ const Breadcrumb = (): React.ReactElement => {
       }
       prevPathname.current = pathname;
     }
-    const storedBC = sessionStorageServices.getItem('breadCrumbs');
-    if (storedBC) {
-      const breadCrumbs = JSON.parse(storedBC);
-      breadCrumbs.forEach((bc: ISection) => {
-        const isCustomPath = Boolean(
-          customBreadcrumbs.find(({ route }) => Boolean(matchPath(bc.route, { path: route, exact: true })))
-        );
-        if (!isCustomPath) {
-          const routeMatch = Object.values(PROTECTED_ROUTES).find((route) =>
-            Boolean(matchPath(bc.route, { path: route, exact: true }))
-          );
-          const routeInitArray = routeMatch?.split('/');
-          const currentRouteArr = bc.route?.split('/');
-          let routeObject: any = {};
-          if (routeInitArray && currentRouteArr && routeInitArray.length === currentRouteArr.length) {
-            routeInitArray?.forEach((route: string, i: number) => {
-              routeObject = { ...routeObject, [i === 1 ? 'name' : route]: currentRouteArr[i] };
-            });
-            if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.REGION) {
-              dispatch(setRegionDetails(dispatchData(routeObject, bc.label)));
-            }
-            if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.ACCOUNT) {
-              dispatch(setAccountDetails(dispatchData(routeObject, bc.label)));
-            }
-            if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.OU) {
-              dispatch(setOperatingUnitDetails(dispatchData(routeObject, bc.label)));
-            }
-            if (routeObject.name === APPCONSTANTS.ROUTE_NAMES.SITE) {
-              dispatch(setSiteSummary(dispatchData(routeObject, bc.label)));
-            }
-          }
-        }
-      });
-      sessionStorageServices.deleteItem('breadCrumbs');
-    }
-  }, [account, dispatch, dispatchData, operatingUnit, pathname, region, site]);
+    dataPersistOnRefresh();
+  }, [account, dataPersistOnRefresh, dispatch, dispatchData, operatingUnit, pathname, region, site]);
 
   const sessionStoreEvent = useCallback(() => {
     sessionStorageServices.setItem(`breadCrumbs`, `${JSON.stringify(sections)}`);

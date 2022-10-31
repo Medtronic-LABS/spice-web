@@ -5,42 +5,64 @@ interface IUrl {
   query: IRequestQuery;
 }
 
+const limitParamsFn = (urlOptions: any, limit: any, pageNo?: number) => {
+  if (limit) {
+    if (limit === 'all') {
+      urlOptions.paramAdded = true;
+      urlOptions.url += `${urlOptions.paramAdded ? '&' : '?'}$limit=null`;
+    }
+    if (limit !== 'all' && typeof limit === 'number') {
+      urlOptions.paramAdded = true;
+      urlOptions.url += `${urlOptions.paramAdded ? '&' : '?'}$limit=${limit}&$skip=${pageNo ? limit * pageNo : 0}`;
+    }
+  }
+};
+
+const sortParamsFn = (urlOptions: any, sortField: any, sortOrder: any) => {
+  if (sortOrder && sortField) {
+    urlOptions.url += `${urlOptions.paramAdded ? '&' : '?'}$sort[${sortField}]=${sortOrder}`;
+    urlOptions.paramAdded = true;
+  }
+};
+
+const searchParamsFn = (urlOptions: any, search: any) => {
+  if (search && search.length) {
+    for (let idx = 0; idx < search.length; idx++) {
+      urlOptions.url += `${urlOptions.paramAdded ? '&' : '?'}$or[${idx}][${search[idx].field}][$search]=${
+        search[idx].value
+      }`;
+      urlOptions.paramAdded = true;
+    }
+  }
+};
+
+const coreFilterParamsFn = (urlOptions: any, coreFilters: any) => {
+  if (coreFilters) {
+    urlOptions.url += `${urlOptions.paramAdded ? '&' : '?'}$or[${0}][${coreFilters.field}]`;
+    const filterValues = coreFilters.value;
+    for (let idx = 0; idx < filterValues.length; idx++) {
+      urlOptions.url += `[$in]=${coreFilters.value[idx]}`;
+      urlOptions.paramAdded = true;
+    }
+  }
+};
+
+const filterParamsFn = (urlOptions: any, filters: any) => {
+  if (filters) {
+    urlOptions.url += `${urlOptions.paramAdded ? '&' : '?'}${filters}`;
+  }
+};
+
 export const constructUrl = (requestUrl: IUrl) => {
   const { resource, query } = requestUrl;
   const { pageNo, limit, sortField, sortOrder, filters, search, coreFilters } = query;
-  let url = `${resource}`;
-  let paramAdded = false;
-  if (limit) {
-    if (limit === 'all') {
-      url += `${paramAdded ? '&' : '?'}$limit=null`;
-      paramAdded = true;
-    }
-    if (limit !== 'all' && typeof limit === 'number') {
-      url += `${paramAdded ? '&' : '?'}$limit=${limit}&$skip=${pageNo ? limit * pageNo : 0}`;
-      paramAdded = true;
-    }
-  }
-  if (sortOrder && sortField) {
-    url += `${paramAdded ? '&' : '?'}$sort[${sortField}]=${sortOrder}`;
-    paramAdded = true;
-  }
-  if (search && search.length) {
-    for (let idx = 0; idx < search.length; idx++) {
-      url += `${paramAdded ? '&' : '?'}$or[${idx}][${search[idx].field}][$search]=${search[idx].value}`;
-      paramAdded = true;
-    }
-  }
-  if (coreFilters) {
-    url += `${paramAdded ? '&' : '?'}$or[${0}][${coreFilters.field}]`;
-    const filterValues = coreFilters.value;
-    for (let idx = 0; idx < filterValues.length; idx++) {
-      url += `[$in]=${coreFilters.value[idx]}`;
-      paramAdded = true;
-    }
-  }
-  if (filters) {
-    url += `${paramAdded ? '&' : '?'}${filters}`;
-    paramAdded = true;
-  }
-  return url;
+  const urlOptions = { url: `${resource}`, paramAdded: false };
+
+  limitParamsFn(urlOptions, limit, pageNo);
+  sortParamsFn(urlOptions, sortField, sortOrder);
+  searchParamsFn(urlOptions, search);
+  coreFilterParamsFn(urlOptions, coreFilters);
+  filterParamsFn(urlOptions, filters);
+
+  return urlOptions.url;
 };

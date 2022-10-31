@@ -72,6 +72,19 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const getAccountWorkflowIds = (accountWorkflow: any[], workflow: IClinicalWorkflow, moduleType: string) => {
+    if (workflow.module_type === moduleType) {
+      if (accountWorkflow.length) {
+        return workflow._id;
+      } else {
+        if (workflow?.is_default) {
+          return workflow._id;
+        }
+      }
+    }
+    return null;
+  };
+
   useEffect(() => {
     if (clinicalWorkflows.length) {
       form.initialize((data) => {
@@ -80,18 +93,7 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
         const clinicalWorkflow = accountWorkflow.length ? accountWorkflow : clinicalWorkflows;
         const newClinicalWorkflow = (newWorkflow: IClinicalWorkflow[], moduleType: string) =>
           newWorkflow
-            .map((workflow: IClinicalWorkflow) => {
-              if (workflow.module_type === moduleType) {
-                if (accountWorkflow.length) {
-                  return workflow._id;
-                } else {
-                  if (workflow?.is_default) {
-                    return workflow._id;
-                  }
-                }
-              }
-              return null;
-            })
+            .map((workflow: IClinicalWorkflow) => getAccountWorkflowIds(accountWorkflow, workflow, moduleType))
             .filter(Boolean);
         return {
           ...data,

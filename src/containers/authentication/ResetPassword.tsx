@@ -166,6 +166,14 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
     this.setState((prevState) => ({ isShowConfirmPassword: !prevState.isShowConfirmPassword }));
   };
 
+  handleShowPasswordText = () => (this.state.isShowPassword ? 'Hide password' : 'Show password');
+
+  handleShowPasswordIcon = () => (this.state.isShowPassword ? HidePasswordIcon : ShowPasswordIcon);
+
+  handleShowTickIcon = (meta: any) => !meta.error && <img className={styles.tickIcon} src={TickIcon} alt='tick-icon' />;
+
+  handleIsError = (input: any, meta: any) => (!!input.value ? meta.dirty && meta.error : meta.initial && meta.error);
+
   render() {
     const { email } = this.props;
     const { isShowPassword, isShowConfirmPassword } = this.state;
@@ -194,16 +202,16 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
                             {...input}
                             label='New Password'
                             placeholder='Enter New Password'
-                            error={!!input.value ? meta.dirty && meta.error : meta.initial && meta.error}
+                            error={this.handleIsError(input, meta)}
                             className={styles.passwordBox}
                           />
-                          {!meta.error && <img className={styles.tickIcon} src={TickIcon} alt='tick-icon' />}
+                          {this.handleShowTickIcon(meta)}
                           <img
                             className={styles.eyeIcon}
-                            title={isShowPassword ? 'Hide password' : 'Show password'}
-                            src={isShowPassword ? HidePasswordIcon : ShowPasswordIcon}
+                            title={this.handleShowPasswordText()}
+                            src={this.handleShowPasswordIcon()}
                             onClick={this.setShowPassword}
-                            alt={isShowPassword ? 'Hide password' : 'Show password'}
+                            alt={this.handleShowPasswordText()}
                           />
                         </CustomTooltip>
                       )}
@@ -221,7 +229,7 @@ class ResetPassword extends React.PureComponent<Props, IResetPasswordState> {
                             placeholder='Re-enter New Password'
                             label='Confirm New Password'
                             errorLabel=''
-                            error={!!input.value ? meta.dirty && meta.error : meta.initial && meta.error}
+                            error={this.handleIsError(input, meta)}
                             className={styles.passwordBox}
                           />
                           {!meta.error && <img className={styles.tickIcon} src={TickIcon} alt='tick-icon' />}

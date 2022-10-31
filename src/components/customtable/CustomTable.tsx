@@ -77,7 +77,6 @@ interface ICustomTableState {
 export default class CustomTable extends React.PureComponent<ICustomTableProps, ICustomTableState> {
   currentDeleteObj: any = {};
   currentActivateObj: any = {};
-  currentEditObj = {};
   tableRef: React.RefObject<HTMLInputElement>;
   constructor(props: ICustomTableProps) {
     super(props);
@@ -204,58 +203,192 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
     }
   };
 
-  render() {
+  isAction = () => {
+    const { isEdit, isDelete, isActivate = false, isCustom = false } = this.props;
+    return isEdit || isDelete || isActivate || isCustom;
+  };
+
+  getActionsLength = (actions: boolean) => {
+    const { columnsDef } = this.props;
+    return actions ? columnsDef.length + 1 : columnsDef.length;
+  };
+
+  handleApplyBorderBotttom = () => {
+    const { count = 0 } = this.props;
+    return count > 10 ? 'pb-1' : '';
+  };
+
+  handleShowColumnHeaders = (columnsDef: IColumns[]) => {
+    return (
+      columnsDef &&
+      columnsDef.map((column: IColumns, index: number) => (
+        <th key={index} style={{ width: column.width }}>
+          {column.label}
+        </th>
+      ))
+    );
+  };
+
+  handleShowActionHeader = (actions: boolean) => {
+    return (
+      actions && (
+        <th className='text-center' style={{ width: '80px' }}>
+          Actions
+        </th>
+      )
+    );
+  };
+
+  handleRowStyle = (isLastChild: boolean) => {
+    const { showRowHover = false, handleRowClick, count = 0, rowsPerPage = 10 } = this.props;
+    return `${showRowHover || handleRowClick ? styles.showRowHover : ''} ${
+      count < rowsPerPage && isLastChild ? '' : styles.showDivider
+    }`;
+  };
+
+  handleCursorPointerStyle = () => {
+    const { handleRowClick, isRowEdit } = this.props;
+    return handleRowClick || isRowEdit ? 'pointer' : '';
+  };
+
+  handleShowEditIcon = (data: IAnyObject, idx: number) => {
+    const { isEdit, actionFormattor } = this.props;
+    return (
+      isEdit &&
+      (!actionFormattor?.hideEditIcon || (actionFormattor?.hideEditIcon && !actionFormattor?.hideEditIcon(data))) && (
+        <div className={styles.editIcon} onClick={(e) => this.handleEdit(e, data, idx)}>
+          <CustomTooltip title={'Edit'}>
+            <img src={EditIcon} alt='edit-icon' />
+          </CustomTooltip>
+        </div>
+      )
+    );
+  };
+
+  handleShowActivateIcon = (data: IAnyObject, idx: number) => {
+    const { isActivate = false } = this.props;
+    return (
+      isActivate && (
+        <div className={styles.activateIcon} onClick={(e) => this.handleActivate(e, data, idx)}>
+          <CustomTooltip title={'Activate'}>
+            <img src={ActivateIcon} alt='activate-icon' />
+          </CustomTooltip>
+        </div>
+      )
+    );
+  };
+
+  handleShowCustomIcon = (data: IAnyObject, idx: number) => {
     const {
-      columnsDef,
-      rowData,
-      isEdit,
-      actionFormattor,
-      isDelete,
-      isActivate = false,
       isCustom = false,
+      actionFormattor,
       isPopupNeeded = false,
-      loading,
-      showRowHover = false,
-      confirmationTitle,
-      customConfirmationTitle = '',
-      customPopupTitle = '',
-      activateConfirmationTitle,
-      deleteTitle,
-      activateTitle,
-      page,
-      rowsPerPage,
-      count,
       customTitle = '',
       customIcon = null,
-      customIconStyle,
-      isRowEdit,
-      handleRowClick
+      customIconStyle
     } = this.props;
-    const { openDialog, activateClicked, customIconClicked = false } = this.state;
-    const actions = isEdit || isDelete || isActivate || isCustom;
-    const length = actions ? columnsDef.length + 1 : columnsDef.length;
+    return (
+      isCustom &&
+      (!actionFormattor?.hideCustomIcon ||
+        (actionFormattor?.hideCustomIcon && !actionFormattor?.hideCustomIcon(data))) && (
+        <div
+          className={data.isCustomIconInvisible ? `${styles.customIcon} invisible` : styles.customIcon}
+          onClick={(e) => this.handleCustomIconClick(e, data, idx, isPopupNeeded)}
+        >
+          <CustomTooltip title={customTitle}>
+            <img src={customIcon} style={customIconStyle} alt='custom-icon' />
+          </CustomTooltip>
+        </div>
+      )
+    );
+  };
+
+  handleShowDeleteIcon = (data: IAnyObject, idx: number) => {
+    const { isDelete, actionFormattor } = this.props;
+    return (
+      isDelete &&
+      (!actionFormattor?.hideDeleteIcon ||
+        (actionFormattor?.hideDeleteIcon && !actionFormattor?.hideDeleteIcon(data))) && (
+        <div className={styles.deleteIcon} onClick={(e) => this.handleDelete(e, data, idx)}>
+          <CustomTooltip title={'Delete'}>
+            <img src={DeleteIcon} alt='delete-icon' />
+          </CustomTooltip>
+        </div>
+      )
+    );
+  };
+
+  handleShowPagination = () => {
+    const { page, rowsPerPage, count } = this.props;
+    return page && rowsPerPage && count && count > APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE ? (
+      <div className={styles.paginationWrapper}>
+        <Pagination
+          initialPage={page}
+          total={count}
+          length={rowsPerPage}
+          currentPage={page}
+          onChangePage={this.handlePageChange}
+          onChangeRowsPerPage={this.handleChangeRowsPerPage}
+        />
+      </div>
+    ) : null;
+  };
+
+  handleActivateConfirmationPopup = () => {
+    const { confirmationTitle, activateConfirmationTitle, deleteTitle, activateTitle } = this.props;
+    const { openDialog, activateClicked } = this.state;
+    return (
+      (confirmationTitle || activateConfirmationTitle) && (
+        <ConfirmationModalPopup
+          isOpen={openDialog}
+          popupTitle={(activateClicked ? activateTitle : deleteTitle) || ''}
+          cancelText='Cancel'
+          submitText='Ok'
+          handleCancel={this.handleConfirmationClose}
+          handleSubmit={this.handleConfirmationSuccess}
+          popupSize='modal-md'
+          confirmationMessage={activateClicked ? activateConfirmationTitle : confirmationTitle}
+        />
+      )
+    );
+  };
+
+  handleCustomPopup = () => {
+    const { customConfirmationTitle = '', customPopupTitle = '' } = this.props;
+    const { customIconClicked = false } = this.state;
+    return (
+      (customConfirmationTitle || customPopupTitle) && (
+        <ConfirmationModalPopup
+          isOpen={customIconClicked}
+          popupTitle={customPopupTitle}
+          cancelText='Cancel'
+          submitText='Ok'
+          handleCancel={this.handleCustomConfirmationClose}
+          handleSubmit={this.handleCustomConfirmed}
+          popupSize='modal-md'
+          confirmationMessage={customConfirmationTitle}
+        />
+      )
+    );
+  };
+
+  render() {
+    const { columnsDef, rowData, loading } = this.props;
+    const actions = this.isAction();
+    const length = this.getActionsLength(actions);
 
     return (
-      <div className={`${styles.customTable} ${(count || 0) > 10 ? 'pb-1' : ''}`}>
+      <div className={`${styles.customTable} ${this.handleApplyBorderBotttom()}`}>
         <table>
           {
             <thead>
               <tr>
-                {columnsDef &&
-                  columnsDef.map((column: IColumns, index: number) => (
-                    <th key={index} style={{ width: column.width }}>
-                      {column.label}
-                    </th>
-                  ))}
-                {actions && (
-                  <th className='text-center' style={{ width: '80px' }}>
-                    Actions
-                  </th>
-                )}
+                {this.handleShowColumnHeaders(columnsDef)}
+                {this.handleShowActionHeader(actions)}
               </tr>
             </thead>
           }
-          <tbody className={handleRowClick || isRowEdit ? 'pointer' : ''}>
+          <tbody className={this.handleCursorPointerStyle()}>
             {rowData.length && !loading ? (
               <>
                 {rowData.map((data: IAnyObject, idx: number) => {
@@ -264,9 +397,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
                     <tr
                       key={idx}
                       onClick={() => this.navigateToDetail(data)}
-                      className={`${showRowHover || handleRowClick ? styles.showRowHover : ''} ${
-                        (count || 0) < (rowsPerPage || 10) && isLastChild ? '' : styles.showDivider
-                      }`}
+                      className={this.handleRowStyle(isLastChild)}
                     >
                       {columnsDef &&
                         columnsDef.map((column: IColumns) => (
@@ -277,45 +408,10 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
                       {actions && (
                         <td key={idx} className='text-center'>
                           <div className='d-inline-flex'>
-                            {isEdit &&
-                              (!actionFormattor?.hideEditIcon ||
-                                (actionFormattor?.hideEditIcon && !actionFormattor?.hideEditIcon(data))) && (
-                                <div className={styles.editIcon} onClick={(e) => this.handleEdit(e, data, idx)}>
-                                  <CustomTooltip title={'Edit'}>
-                                    <img src={EditIcon} alt='edit-icon' />
-                                  </CustomTooltip>
-                                </div>
-                              )}
-                            {isActivate && (
-                              <div className={styles.activateIcon} onClick={(e) => this.handleActivate(e, data, idx)}>
-                                <CustomTooltip title={'Activate'}>
-                                  <img src={ActivateIcon} alt='activate-icon' />
-                                </CustomTooltip>
-                              </div>
-                            )}
-                            {isCustom &&
-                              (!actionFormattor?.hideCustomIcon ||
-                                (actionFormattor?.hideCustomIcon && !actionFormattor?.hideCustomIcon(data))) && (
-                                <div
-                                  className={
-                                    data.isCustomIconInvisible ? `${styles.customIcon} invisible` : styles.customIcon
-                                  }
-                                  onClick={(e) => this.handleCustomIconClick(e, data, idx, isPopupNeeded)}
-                                >
-                                  <CustomTooltip title={customTitle}>
-                                    <img src={customIcon} style={customIconStyle} alt='custom-icon' />
-                                  </CustomTooltip>
-                                </div>
-                              )}
-                            {isDelete &&
-                              (!actionFormattor?.hideDeleteIcon ||
-                                (actionFormattor?.hideDeleteIcon && !actionFormattor?.hideDeleteIcon(data))) && (
-                                <div className={styles.deleteIcon} onClick={(e) => this.handleDelete(e, data, idx)}>
-                                  <CustomTooltip title={'Delete'}>
-                                    <img src={DeleteIcon} alt='delete-icon' />
-                                  </CustomTooltip>
-                                </div>
-                              )}
+                            {this.handleShowEditIcon(data, idx)}
+                            {this.handleShowActivateIcon(data, idx)}
+                            {this.handleShowCustomIcon(data, idx)}
+                            {this.handleShowDeleteIcon(data, idx)}
                           </div>
                         </td>
                       )}
@@ -333,42 +429,9 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
             )}
           </tbody>
         </table>
-        {(customConfirmationTitle || customPopupTitle) && (
-          <ConfirmationModalPopup
-            isOpen={customIconClicked}
-            popupTitle={customPopupTitle}
-            cancelText='Cancel'
-            submitText='Ok'
-            handleCancel={this.handleCustomConfirmationClose}
-            handleSubmit={this.handleCustomConfirmed}
-            popupSize='modal-md'
-            confirmationMessage={customConfirmationTitle}
-          />
-        )}
-        {(confirmationTitle || activateConfirmationTitle) && (
-          <ConfirmationModalPopup
-            isOpen={openDialog}
-            popupTitle={(activateClicked ? activateTitle : deleteTitle) || ''}
-            cancelText='Cancel'
-            submitText='Ok'
-            handleCancel={this.handleConfirmationClose}
-            handleSubmit={this.handleConfirmationSuccess}
-            popupSize='modal-md'
-            confirmationMessage={activateClicked ? activateConfirmationTitle : confirmationTitle}
-          />
-        )}
-        {page && rowsPerPage && count && count > APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE ? (
-          <div className={styles.paginationWrapper}>
-            <Pagination
-              initialPage={page}
-              total={count}
-              length={rowsPerPage}
-              currentPage={page}
-              onChangePage={this.handlePageChange}
-              onChangeRowsPerPage={this.handleChangeRowsPerPage}
-            />
-          </div>
-        ) : null}
+        {this.handleCustomPopup()}
+        {this.handleActivateConfirmationPopup()}
+        {this.handleShowPagination()}
       </div>
     );
   }

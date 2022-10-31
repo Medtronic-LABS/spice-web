@@ -134,6 +134,56 @@ const UserForm = ({
     });
   };
 
+  const isError = (meta: any) => (meta.touched && meta.error) || undefined;
+
+  const handleShowAddIcon = (isLastChild: boolean, fields: any) => {
+    return (
+      isLastChild && (
+        <div
+          className={`theme-text lh-1dot25 pointer d-flex align-items-center ${isFormInvalid ? 'not-allowed' : ''}`}
+          onClick={
+            isFormInvalid
+              ? undefined
+              : () => {
+                  idRefs.current.push(new Date().getTime());
+                  fields.push({ ...initialValue[0] });
+                }
+          }
+        >
+          <img className='me-0dot5' src={PlusIcon} alt='' />
+          {isSiteUser ? 'Add Another User' : 'Add Another Admin'}
+        </div>
+      )
+    );
+  };
+
+  const handleShowRemoveIcon = (fields: any, index: number) => {
+    return (
+      Number(fields?.length) > 1 && (
+        <div
+          className='danger-text lh-1dot25 pointer'
+          onClick={() => {
+            idRefs.current = idRefs.current.filter((id) => idRefs.current[index] !== id);
+            fields.remove(index);
+          }}
+        >
+          <img className='me-0dot5' src={BinIcon} alt='' />
+          {isSiteUser ? 'Remove User' : 'Remove Admin'}
+        </div>
+      )
+    );
+  };
+
+  const disableSiteRoles = () => (isEdit ? isEdit : autoFetched);
+
+  const formatCountryCode = (value: string) => (value ? `+${value}` : '');
+
+  const siteRolesChange = (input: any, v: any) => {
+    if (!isEdit || !autoFetched) {
+      input.onChange(v);
+    }
+  };
+
   return (
     <>
       <FieldArray name={formName} initialValue={isEdit ? initialEditData : initialValue}>
@@ -175,7 +225,7 @@ const UserForm = ({
                           label='First Name'
                           errorLabel='first name'
                           maxLength={APPCONSTANTS.FIRST_NAME_LENGTH}
-                          error={(meta.touched && meta.error) || undefined}
+                          error={isError(meta)}
                         />
                       )}
                     />
@@ -193,7 +243,7 @@ const UserForm = ({
                           label='Last Name'
                           errorLabel='last name'
                           maxLength={APPCONSTANTS.LAST_NAME_LENGTH}
-                          error={(meta.touched && meta.error) || undefined}
+                          error={isError(meta)}
                         />
                       )}
                     />
@@ -218,14 +268,9 @@ const UserForm = ({
                         type='text'
                         validate={required}
                         parse={convertToNumber}
-                        format={(value: string) => (value ? `+${value}` : '')}
+                        format={(value: string) => formatCountryCode(value)}
                         render={({ input, meta }) => (
-                          <TextInput
-                            {...input}
-                            label='Country Code'
-                            errorLabel='country code'
-                            error={(meta.touched && meta.error) || undefined}
-                          />
+                          <TextInput {...input} label='Country Code' errorLabel='country code' error={isError(meta)} />
                         )}
                       />
                     </div>
@@ -245,7 +290,7 @@ const UserForm = ({
                             appendPlus={true}
                             options={countryList}
                             loadingOptions={isCountryListLoading}
-                            error={(meta.touched && meta.error) || undefined}
+                            error={isError(meta)}
                             isModel={true}
                           />
                         )}
@@ -259,12 +304,7 @@ const UserForm = ({
                       validate={composeValidators(required, validateMobile)}
                       parse={normalizePhone}
                       render={({ input, meta }) => (
-                        <TextInput
-                          {...input}
-                          label='Phone Number'
-                          errorLabel='phone number'
-                          error={(meta.touched && meta.error) || undefined}
-                        />
+                        <TextInput {...input} label='Phone Number' errorLabel='phone number' error={isError(meta)} />
                       )}
                     />
                   </div>
@@ -282,7 +322,7 @@ const UserForm = ({
                           valueKey='_id'
                           options={timezoneList}
                           loadingOptions={isTmezoneListLoading}
-                          error={(meta.touched && meta.error) || undefined}
+                          error={isError(meta)}
                           isModel={true}
                         />
                       )}
@@ -301,13 +341,9 @@ const UserForm = ({
                               label='Role'
                               errorLabel='role'
                               options={APPCONSTANTS.SITE_ROLES}
-                              disabled={isEdit ? isEdit : autoFetched}
-                              error={(meta.touched && meta.error) || undefined}
-                              onChange={(v) => {
-                                if (!isEdit || !autoFetched) {
-                                  input.onChange(v);
-                                }
-                              }}
+                              disabled={disableSiteRoles()}
+                              error={isError(meta)}
+                              onChange={(v) => siteRolesChange(input, v)}
                             />
                           )}
                         />
@@ -323,36 +359,8 @@ const UserForm = ({
                   )}
                   {!disableOptions && (
                     <div className={`col-12 d-flex justify-content-between mt-0dot5 ${isLastChild ? '' : 'mb-2'}`}>
-                      {isLastChild && (
-                        <div
-                          className={`theme-text lh-1dot25 pointer d-flex align-items-center ${
-                            isFormInvalid ? 'not-allowed' : ''
-                          }`}
-                          onClick={
-                            isFormInvalid
-                              ? undefined
-                              : () => {
-                                  idRefs.current.push(new Date().getTime());
-                                  fields.push({ ...initialValue[0] });
-                                }
-                          }
-                        >
-                          <img className='me-0dot5' src={PlusIcon} alt='' />
-                          {isSiteUser ? 'Add Another User' : 'Add Another Admin'}
-                        </div>
-                      )}
-                      {Number(fields?.length) > 1 && (
-                        <div
-                          className='danger-text lh-1dot25 pointer'
-                          onClick={() => {
-                            idRefs.current = idRefs.current.filter((id) => idRefs.current[index] !== id);
-                            fields.remove(index);
-                          }}
-                        >
-                          <img className='me-0dot5' src={BinIcon} alt='' />
-                          {isSiteUser ? 'Remove User' : 'Remove Admin'}
-                        </div>
-                      )}
+                      {handleShowAddIcon(isLastChild, fields)}
+                      {handleShowRemoveIcon(fields, index)}
                       <div
                         className='theme-text lh-1dot25 pointer'
                         onClick={() => {

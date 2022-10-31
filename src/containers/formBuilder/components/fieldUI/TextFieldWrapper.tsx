@@ -20,7 +20,7 @@ const TextFieldWrapper = ({
       parse={parseFn}
       type={'text'}
       value={value}
-      validate={inputProps?.disabledValidation ? () => null : composeValidators(...formValidators(inputProps))}
+      validate={inputProps?.disabledValidation ? () => null : composeValidators(...formValidators(inputProps || {}))}
     >
       {({ input, meta }) => (
         <>

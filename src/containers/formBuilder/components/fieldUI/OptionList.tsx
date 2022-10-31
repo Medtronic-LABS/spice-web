@@ -13,6 +13,20 @@ const BooleanOptionsRender = ({ name, obj, field }: any) => {
     { id: false, label: 'Negative Label', className: 'falseLabel', error: 'Please add the negative value' }
   ];
 
+  const parseValue = (item: any, value: any) => {
+    // reset eq condition field on remove options list value
+    if ('condition' in obj) {
+      obj.condition.forEach((condition: any, ind: number) => {
+        if ('eq' in condition) {
+          if (condition.eq === item.name) {
+            obj.condition[ind].eq = '';
+          }
+        }
+      });
+    }
+    return value;
+  };
+
   return (
     <div className='d-flex'>
       {obj[field] && (
@@ -20,23 +34,7 @@ const BooleanOptionsRender = ({ name, obj, field }: any) => {
           {(_props) =>
             obj[field].map((item: any, index: any) => (
               <div key={index} className='col'>
-                <Field
-                  parse={(value) => {
-                    // reset eq condition field on remove options list value
-                    if ('condition' in obj) {
-                      obj.condition.forEach((condition: any, ind: number) => {
-                        if ('eq' in condition) {
-                          if (condition.eq === item.name) {
-                            obj.condition[ind].eq = '';
-                          }
-                        }
-                      });
-                    }
-                    return value;
-                  }}
-                  name={`${name}[${index}].name`}
-                  validate={required}
-                >
+                <Field parse={(value) => parseValue(item, value)} name={`${name}[${index}].name`} validate={required}>
                   {({ input, meta }) => {
                     const config = booleanFieldConfig.find((fieldConfig: any) => fieldConfig.id === item.id);
                     return (

@@ -404,7 +404,7 @@ const LabTestResultForm = ({
     (formData?: FormApi<any>) => {
       const isValueChanged = addLabResultRangeForm?.internalFormState.some((value) => value?.isValueChanged);
       const isValid = addLabResultRangeForm?.internalFormState.every((value) => value?.isValid);
-      const rangeValues = formData?.getState()?.values?.lab_result_units;
+      const rangeValues = formData?.getState()?.values?.lab_result_units || [];
       setTimeout(() => {
         const initialFieldCondition = rangeValues.length === 1 ? isValueChanged : isValid;
         setRangesFormData(
@@ -448,6 +448,111 @@ const LabTestResultForm = ({
     ]
   );
 
+  const onClickTickIcon = (addNewRowEnabled: boolean, fields: any, index: number, isFirstChild: boolean) => {
+    if (addNewRowEnabled && checkDuplicateValidation) {
+      checkDuplicateValidation({
+        fields,
+        index,
+        isFirstChild,
+        initialValue: initialValue[0],
+        isUpdate: false
+      });
+    }
+  };
+
+  const actionsIconRenderer = (fields: any, index: number) => {
+    const isLastChild = (fields?.length || 0) === index + 1;
+    const isFirstChild = !index;
+    const isFieldValueChanged = internalFormState?.[index] && internalFormState[index]?.isValueChanged;
+    const addNewRowEnabled = form.getState().valid && (!isFieldValueChanged || isLastChild);
+    const addNewRowEnabledClass = `theme-text lh-1dot25 ${addNewRowEnabled ? 'pointer' : 'not-allowed'}`;
+    const plusIconClass = `me-0dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`;
+    return (
+      <div style={{ height: '2.5rem', display: 'flex', alignItems: 'center' }}>
+        <div className='d-flex flex-row'>
+          {/* plus icon to add a new field row and checks for duplicate validation */}
+          {isLastChild && (
+            <>
+              {!isFirstChild && (
+                <div className='danger-text lh-1dot25 pointer' onClick={() => onRemoveFormRow(fields, index)}>
+                  <CustomTooltip title='Delete'>
+                    <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
+                  </CustomTooltip>
+                </div>
+              )}
+              <div
+                className={addNewRowEnabledClass}
+                onClick={() => onClickTickIcon(addNewRowEnabled, fields, index, isFirstChild)}
+              >
+                <CustomTooltip title='Add'>
+                  <img className={plusIconClass} src={PlusIcon} alt='plus-icon' />
+                </CustomTooltip>
+              </div>
+            </>
+          )}
+          {!isLastChild && isFieldValueChanged && (
+            // shows update and reset action icons if existing field value changes
+            <div className='d-flex'>
+              {/* Reset icon: resets the existing field value changes */}
+              <div className='danger-text lh-1dot25  pointer' onClick={() => onResetEditChanges(fields, index)}>
+                <CustomTooltip title='Reset'>
+                  <img className='me-0dot5 no-pointer-events' src={CloseIcon} alt='close-icon' />
+                </CustomTooltip>
+              </div>
+
+              {/* Update icon: updates the existing field value changes */}
+              <div
+                className={`danger-text lh-1dot25  ${checkIfFieldValid(index) ? 'pointer' : 'not-allowed'}`}
+                onClick={() => {
+                  if (checkIfFieldValid(index) && checkDuplicateValidation) {
+                    checkDuplicateValidation({
+                      fields,
+                      index,
+                      isFirstChild,
+                      initialValue: initialValue[0],
+                      isUpdate: true
+                    });
+                  }
+                }}
+              >
+                <CustomTooltip title='Update'>
+                  <img
+                    className={`me-0dot5  ${checkIfFieldValid(index) ? '' : 'no-pointer-events'}`}
+                    src={TickIcon}
+                    alt='tick-icon'
+                  />
+                </CustomTooltip>
+              </div>
+            </div>
+          )}{' '}
+          {!isLastChild && !isFieldValueChanged && (
+            // Delete icon: removes the current field row
+            <div className='danger-text lh-1dot25 pointer ' onClick={() => onRemoveFormRow(fields, index)}>
+              <CustomTooltip title='Delete'>
+                <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
+              </CustomTooltip>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const rangesIconRender = (fields: any, index: number) => {
+    return (
+      <div style={{ height: '2.5rem', display: 'flex', alignItems: 'center' }}>
+        <div
+          className={`danger-text lh-1dot25 pointer ${fields.value[index]?._id ? 'visible' : 'invisible'}`}
+          onClick={fields.value[index]?._id && (() => openUnitRangeModal(fields, index))}
+        >
+          <CustomTooltip title='Ranges'>
+            <img className='me-0dot5' src={RangesIcon} alt='ranges-icon' />
+          </CustomTooltip>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <>
       <div style={{ display: 'flex', flexDirection: 'row', minWidth: '100%' }}>
@@ -463,12 +568,6 @@ const LabTestResultForm = ({
       <FieldArray name={formName} initialValue={isEdit ? initialEditData : initialValue}>
         {({ fields }) =>
           fields.map((name, index) => {
-            const isLastChild = (fields?.length || 0) === index + 1;
-            const isFirstChild = !index;
-            const isFieldValueChanged = internalFormState?.[index] && internalFormState[index]?.isValueChanged;
-            const addNewRowEnabled = form.getState().valid && (!isFieldValueChanged || isLastChild);
-            const addNewRowEnabledClass = `theme-text lh-1dot25 ${addNewRowEnabled ? 'pointer' : 'not-allowed'}`;
-            const plusIconClass = `me-0dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`;
             return (
               <span key={`form_${name}`}>
                 <div className='row'>
@@ -517,106 +616,8 @@ const LabTestResultForm = ({
                     />
                   </div>
                   <div className='col-1 d-flex'>
-                    <div style={{ height: '2.5rem', display: 'flex', alignItems: 'center' }}>
-                      <div
-                        className={`danger-text lh-1dot25 pointer ${
-                          fields.value[index]?._id ? 'visible' : 'invisible'
-                        }`}
-                        onClick={fields.value[index]?._id && (() => openUnitRangeModal(fields, index))}
-                      >
-                        <CustomTooltip title='Ranges'>
-                          <img className='me-0dot5' src={RangesIcon} alt='ranges-icon' />
-                        </CustomTooltip>
-                      </div>
-                    </div>
-                    <div style={{ height: '2.5rem', display: 'flex', alignItems: 'center' }}>
-                      <div className='d-flex flex-row'>
-                        {/* plus icon to add a new field row and checks for duplicate validation */}
-                        {isLastChild && (
-                          <>
-                            {!isFirstChild && (
-                              <div
-                                className='danger-text lh-1dot25 pointer'
-                                onClick={() => onRemoveFormRow(fields, index)}
-                              >
-                                <CustomTooltip title='Delete'>
-                                  <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
-                                </CustomTooltip>
-                              </div>
-                            )}
-                            <div
-                              className={addNewRowEnabledClass}
-                              onClick={() => {
-                                if (addNewRowEnabled && checkDuplicateValidation) {
-                                  checkDuplicateValidation({
-                                    fields,
-                                    index,
-                                    isFirstChild,
-                                    initialValue: initialValue[0],
-                                    isUpdate: false
-                                  });
-                                }
-                              }}
-                            >
-                              <CustomTooltip title='Add'>
-                                <img className={plusIconClass} src={PlusIcon} alt='plus-icon' />
-                              </CustomTooltip>
-                            </div>
-                          </>
-                        )}
-                        {!isLastChild && isFieldValueChanged && (
-                          // shows update and reset action icons if existing field value changes
-                          <div className='d-flex'>
-                            {/* Reset icon: resets the existing field value changes */}
-                            <div
-                              className='danger-text lh-1dot25  pointer'
-                              onClick={() => onResetEditChanges(fields, index)}
-                            >
-                              <CustomTooltip title='Reset'>
-                                <img className='me-0dot5 no-pointer-events' src={CloseIcon} alt='close-icon' />
-                              </CustomTooltip>
-                            </div>
-
-                            {/* Update icon: updates the existing field value changes */}
-                            <div
-                              className={`danger-text lh-1dot25  ${
-                                checkIfFieldValid(index) ? 'pointer' : 'not-allowed'
-                              }`}
-                              onClick={() => {
-                                if (checkIfFieldValid(index) && checkDuplicateValidation) {
-                                  checkDuplicateValidation({
-                                    fields,
-                                    index,
-                                    isFirstChild,
-                                    initialValue: initialValue[0],
-                                    isUpdate: true
-                                  });
-                                }
-                              }}
-                            >
-                              <CustomTooltip title='Update'>
-                                <img
-                                  className={`me-0dot5  ${checkIfFieldValid(index) ? '' : 'no-pointer-events'}`}
-                                  src={TickIcon}
-                                  alt='tick-icon'
-                                />
-                              </CustomTooltip>
-                            </div>
-                          </div>
-                        )}{' '}
-                        {!isLastChild && !isFieldValueChanged && (
-                          // Delete icon: removes the current field row
-                          <div
-                            className='danger-text lh-1dot25 pointer '
-                            onClick={() => onRemoveFormRow(fields, index)}
-                          >
-                            <CustomTooltip title='Delete'>
-                              <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
-                            </CustomTooltip>
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                    {rangesIconRender(fields, index)}
+                    {actionsIconRenderer(fields, index)}
                   </div>
                 </div>
               </span>

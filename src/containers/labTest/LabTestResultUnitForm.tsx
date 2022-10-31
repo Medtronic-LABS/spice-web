@@ -167,57 +167,199 @@ const LabTestResultUnitForm = ({
     setDeleteRowData({ isPopupOpen: false, deleteData: {} as { fields: any; index: number } });
   };
 
+  const ActionButtons = ({
+    fields,
+    index,
+    plusIconClass,
+    isFirstChild,
+    isLastChild,
+    isFieldRowValid,
+    isFieldValueChanged,
+    addNewRowEnabled,
+    addNewRowEnabledClass
+  }: any) => {
+    return (
+      <div className='col-1 d-flex'>
+        <div
+          style={{
+            height: '2.5rem',
+            display: 'flex',
+            alignItems: 'center',
+            ...(isFirstChild && { paddingTop: '3rem' })
+          }}
+        >
+          {!disableOptions && (
+            <div className='d-flex flex-row'>
+              {/* plus icon to add a new field row and checks for duplicate validation */}
+              {isLastChild && (
+                <>
+                  {!isFirstChild && (
+                    <div className='danger-text lh-1dot25 pointer' onClick={() => deleteButtonClick({ fields, index })}>
+                      <CustomTooltip title='Delete'>
+                        <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
+                      </CustomTooltip>
+                    </div>
+                  )}
+                  <div
+                    className={addNewRowEnabledClass}
+                    onClick={() => {
+                      if (addNewRowEnabled && checkDuplicateValidation) {
+                        checkDuplicateValidation({
+                          fields,
+                          index,
+                          isFirstChild,
+                          initialRangeValue: initialValue[0],
+                          isUpdate: false
+                        });
+                      }
+                    }}
+                  >
+                    <CustomTooltip title='Add'>
+                      <img className={plusIconClass} src={PlusIcon} alt='plus-icon' />
+                    </CustomTooltip>
+                  </div>
+                </>
+              )}
+              {!isLastChild && isFieldValueChanged && (
+                // shows update and reset action icons if existing field value changes
+                <div className='d-flex'>
+                  {/* Reset icon: resets the existing field value changes */}
+                  <div className='danger-text lh-1dot25  pointer' onClick={() => onResetEditChanges(fields, index)}>
+                    <CustomTooltip title='Reset'>
+                      <img className='me-0dot5 no-pointer-events' src={CloseIcon} alt='close-icon' />
+                    </CustomTooltip>
+                  </div>
+
+                  {/* Update icon: updates the existing field value changes */}
+                  <div
+                    className={`danger-text lh-1dot25  ${isFieldRowValid ? 'pointer' : 'not-allowed'}`}
+                    onClick={() => {
+                      if (isFieldRowValid && checkDuplicateValidation) {
+                        checkDuplicateValidation({
+                          fields,
+                          index,
+                          isFirstChild,
+                          initialRangeValue: initialValue[0],
+                          isUpdate: true
+                        });
+                      }
+                    }}
+                  >
+                    <CustomTooltip title='Update'>
+                      <img
+                        className={`me-0dot5  ${isFieldRowValid ? '' : 'no-pointer-events'}`}
+                        src={TickIcon}
+                        alt='tick-icon'
+                      />
+                    </CustomTooltip>
+                  </div>
+                </div>
+              )}{' '}
+              {!isLastChild && !isFieldValueChanged && (
+                // Delete icon: removes the current field row
+                <div className='danger-text lh-1dot25 pointer ' onClick={() => deleteButtonClick({ fields, index })}>
+                  <CustomTooltip title='Delete'>
+                    <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
+                  </CustomTooltip>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const fieldArrayHelperFn = (fields: any, index: number) => {
+    const {
+      unit_id,
+      display_order,
+      minimum_value: minValue,
+      maximum_value: maxValue,
+      display_name
+    } = form?.getState()?.values?.lab_result_units[index];
+
+    const isLastChild = (fields?.length || 0) === index + 1;
+    const isFirstChild = !index;
+    const isFieldValueChanged = internalFormState?.[index] && internalFormState[index]?.isValueChanged;
+    const isFieldRowValid =
+      !!unit_id?.unit &&
+      Number(minValue) >= 0 &&
+      !!Number(maxValue) &&
+      Number(minValue) < Number(maxValue) &&
+      !!Number(display_order) &&
+      !!display_name;
+    const addNewRowEnabled = isFirstChild && isLastChild ? true : !isFieldValueChanged && isFieldRowValid;
+    const addNewRowEnabledClass = `theme-text lh-1dot25 ${addNewRowEnabled ? 'pointer' : 'not-allowed'}`;
+    const plusIconClass = `me-0dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`;
+    const errorDefault = 'Please enter a valid';
+    function minCheck(min: any) {
+      if (!(min !== null && min !== undefined && Number(min) >= 0 && Number(min) < Number(maxValue))) {
+        return errorDefault;
+      }
+    }
+    function maxCheck(max: any) {
+      if (
+        !(
+          max !== null &&
+          max !== undefined &&
+          !isNaN(max) &&
+          minValue !== null &&
+          minValue !== undefined &&
+          Number(max) > Number(minValue)
+        )
+      ) {
+        return errorDefault;
+      }
+    }
+
+    return {
+      isLastChild,
+      isFirstChild,
+      minValue,
+      maxValue,
+      isFieldValueChanged,
+      isFieldRowValid,
+      addNewRowEnabled,
+      addNewRowEnabledClass,
+      plusIconClass,
+      minCheck,
+      maxCheck
+    };
+  };
+
+  const minMaxOnChangeFn = ({ target: { value: e } }: any, input: any, index: number, str: string) => {
+    if (!isNaN(Number(e))) {
+      detectFieldChange(e, index, str);
+      input.onChange(e);
+      return Number(convertToFloatNumber(e));
+    }
+  };
+
   return (
     <>
       <FieldArray name={formName} initialValue={isEdit ? initialEditData || [] : initialValue}>
         {({ fields }) =>
           fields.map((name, index) => {
             const {
-              unit_id,
-              display_order,
-              minimum_value: minValue,
-              maximum_value: maxValue,
-              display_name
-            } = form?.getState()?.values?.lab_result_units[index];
-
-            const isLastChild = (fields?.length || 0) === index + 1;
-            const isFirstChild = !index;
-            const isFieldValueChanged = internalFormState?.[index] && internalFormState[index]?.isValueChanged;
-            const isFieldRowValid =
-              !!unit_id?.unit &&
-              Number(minValue) >= 0 &&
-              !!Number(maxValue) &&
-              Number(minValue) < Number(maxValue) &&
-              !!Number(display_order) &&
-              !!display_name;
-            const addNewRowEnabled = isFirstChild && isLastChild ? true : !isFieldValueChanged && isFieldRowValid;
-            const addNewRowEnabledClass = `theme-text lh-1dot25 ${addNewRowEnabled ? 'pointer' : 'not-allowed'}`;
-            const plusIconClass = `me-0dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`;
-            const errorDefault = 'Please enter a valid';
-            function minCheck(min: any) {
-              if (!(min !== null && min !== undefined && Number(min) >= 0 && Number(min) < Number(maxValue))) {
-                return errorDefault;
-              }
-            }
-            function maxCheck(max: any) {
-              if (
-                !(
-                  max !== null &&
-                  max !== undefined &&
-                  !isNaN(max) &&
-                  minValue !== null &&
-                  minValue !== undefined &&
-                  Number(max) > Number(minValue)
-                )
-              ) {
-                return errorDefault;
-              }
-            }
+              isLastChild,
+              isFirstChild,
+              minValue,
+              maxValue,
+              isFieldValueChanged,
+              isFieldRowValid,
+              addNewRowEnabled,
+              addNewRowEnabledClass,
+              plusIconClass,
+              minCheck,
+              maxCheck
+            } = fieldArrayHelperFn(fields, index);
             function unitValidate(value: any) {
               if (!value?.unit) {
-                return errorDefault;
+                return 'Please enter a valid';
               }
             }
+            const minMaxErrorFn = maxCheck(maxValue) && minCheck(minValue);
 
             return (
               <span key={`form_${name}`}>
@@ -262,14 +404,8 @@ const LabTestResultUnitForm = ({
                             label='Min Value'
                             errorLabel='min value'
                             placeholder='Number'
-                            error={meta.touched && meta.error && maxCheck(maxValue) && minCheck(minValue)}
-                            onChange={({ target: { value: e } }) => {
-                              if (!isNaN(Number(e))) {
-                                detectFieldChange(e, index, 'minimum_value');
-                                input.onChange(e);
-                                return Number(convertToFloatNumber(e));
-                              }
-                            }}
+                            error={meta.touched && meta.error && minMaxErrorFn}
+                            onChange={(e) => minMaxOnChangeFn(e, input, index, 'minimum_value')}
                           />
                         );
                       }}
@@ -289,14 +425,8 @@ const LabTestResultUnitForm = ({
                             label='Max Value'
                             placeholder='Number'
                             errorLabel='max value'
-                            error={meta.touched && meta.error && maxCheck(maxValue) && minCheck(minValue)}
-                            onChange={({ target: { value: e } }) => {
-                              if (!isNaN(Number(e))) {
-                                detectFieldChange(e, index, 'maximum_value');
-                                input.onChange(e);
-                                return Number(convertToFloatNumber(e));
-                              }
-                            }}
+                            error={meta.touched && meta.error && minMaxErrorFn}
+                            onChange={(e) => minMaxOnChangeFn(e, input, index, 'maximum_value')}
                           />
                         );
                       }}
@@ -345,103 +475,17 @@ const LabTestResultUnitForm = ({
                       )}
                     />
                   </div>
-                  <div className='col-1 d-flex'>
-                    <div
-                      style={{
-                        height: '2.5rem',
-                        display: 'flex',
-                        alignItems: 'center',
-                        ...(isFirstChild && { paddingTop: '3rem' })
-                      }}
-                    >
-                      {!disableOptions && (
-                        <div className='d-flex flex-row'>
-                          {/* plus icon to add a new field row and checks for duplicate validation */}
-                          {isLastChild && (
-                            <>
-                              {!isFirstChild && (
-                                <div
-                                  className='danger-text lh-1dot25 pointer'
-                                  onClick={() => deleteButtonClick({ fields, index })}
-                                >
-                                  <CustomTooltip title='Delete'>
-                                    <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
-                                  </CustomTooltip>
-                                </div>
-                              )}
-                              <div
-                                className={addNewRowEnabledClass}
-                                onClick={() => {
-                                  if (addNewRowEnabled && checkDuplicateValidation) {
-                                    checkDuplicateValidation({
-                                      fields,
-                                      index,
-                                      isFirstChild,
-                                      initialRangeValue: initialValue[0],
-                                      isUpdate: false
-                                    });
-                                  }
-                                }}
-                              >
-                                <CustomTooltip title='Add'>
-                                  <img className={plusIconClass} src={PlusIcon} alt='plus-icon' />
-                                </CustomTooltip>
-                              </div>
-                            </>
-                          )}
-                          {!isLastChild && isFieldValueChanged && (
-                            // shows update and reset action icons if existing field value changes
-                            <div className='d-flex'>
-                              {/* Reset icon: resets the existing field value changes */}
-                              <div
-                                className='danger-text lh-1dot25  pointer'
-                                onClick={() => onResetEditChanges(fields, index)}
-                              >
-                                <CustomTooltip title='Reset'>
-                                  <img className='me-0dot5 no-pointer-events' src={CloseIcon} alt='close-icon' />
-                                </CustomTooltip>
-                              </div>
-
-                              {/* Update icon: updates the existing field value changes */}
-                              <div
-                                className={`danger-text lh-1dot25  ${isFieldRowValid ? 'pointer' : 'not-allowed'}`}
-                                onClick={() => {
-                                  if (isFieldRowValid && checkDuplicateValidation) {
-                                    checkDuplicateValidation({
-                                      fields,
-                                      index,
-                                      isFirstChild,
-                                      initialRangeValue: initialValue[0],
-                                      isUpdate: true
-                                    });
-                                  }
-                                }}
-                              >
-                                <CustomTooltip title='Update'>
-                                  <img
-                                    className={`me-0dot5  ${isFieldRowValid ? '' : 'no-pointer-events'}`}
-                                    src={TickIcon}
-                                    alt='tick-icon'
-                                  />
-                                </CustomTooltip>
-                              </div>
-                            </div>
-                          )}{' '}
-                          {!isLastChild && !isFieldValueChanged && (
-                            // Delete icon: removes the current field row
-                            <div
-                              className='danger-text lh-1dot25 pointer '
-                              onClick={() => deleteButtonClick({ fields, index })}
-                            >
-                              <CustomTooltip title='Delete'>
-                                <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
-                              </CustomTooltip>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                  <ActionButtons
+                    fields={fields}
+                    index={index}
+                    plusIconClass={plusIconClass}
+                    isFirstChild={isFirstChild}
+                    isLastChild={isLastChild}
+                    isFieldRowValid={isFieldRowValid}
+                    isFieldValueChanged={isFieldValueChanged}
+                    addNewRowEnabled={addNewRowEnabled}
+                    addNewRowEnabledClass={addNewRowEnabledClass}
+                  />
                 </div>
               </span>
             );

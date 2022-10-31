@@ -65,6 +65,35 @@ const routesWithoutBreadcrumb = [
   PROTECTED_ROUTES.siteDashboard
 ];
 
+const header = (
+  isBCDisabled: boolean,
+  menuTogglable: boolean,
+  sideMenuDisabled: boolean,
+  styleVisible: any,
+  setIsMenuVisible: any
+) => {
+  return (
+    !isBCDisabled && (
+      <header className={`${styles.header} mb-1dot375 d-flex align-items-center`}>
+        {menuTogglable && !sideMenuDisabled && (
+          <div
+            className={`me-0dot5 ${styles.menuIcon} ${styleVisible}`}
+            onClick={(e) => {
+              stopPropogation(e);
+              setIsMenuVisible((prevState: any) => !prevState);
+            }}
+          >
+            <div />
+            <div />
+            <div />
+          </div>
+        )}
+        <Breadcrumb />
+      </header>
+    )
+  );
+};
+
 export const AppLayout = ({ children }: IAppLayout) => {
   const role = useSelector(roleSelector);
   const { pathname } = useLocation();
@@ -112,43 +141,23 @@ export const AppLayout = ({ children }: IAppLayout) => {
     }
   }, [isMenuTogglable, isMenuVisible]);
 
+  const pyChange = isBreadcrumbDisabled ? '' : 'py-1dot875';
+  const pxForSideMenu = isSideMenuDisabled ? '' : 'px-3dot125';
+  const isStyleVisible = isMenuVisible ? styles.visible : '';
+  const isSideMenuWidth = isSideMenuDisabled ? 'w-100' : '';
+
   return (
-    <div
-      className={`position-relative ${isBreadcrumbDisabled ? '' : 'py-1dot875'} ${styles.layout} ${
-        isSideMenuDisabled ? '' : 'px-3dot125'
-      } d-flex justify-content-center`}
-    >
+    <div className={`position-relative ${pyChange} ${styles.layout} ${pxForSideMenu} d-flex justify-content-center`}>
       {!initializingApp && (
         <div className={`px-md-3 px-1  ${styles.contentCenter}`}>
-          {!isBreadcrumbDisabled && (
-            <header className={`${styles.header} mb-1dot375 d-flex align-items-center`}>
-              {isMenuTogglable && !isSideMenuDisabled && (
-                <div
-                  className={`me-0dot5 ${styles.menuIcon} ${isMenuVisible ? styles.visible : ''}`}
-                  onClick={(e) => {
-                    stopPropogation(e);
-                    setIsMenuVisible((prevState) => !prevState);
-                  }}
-                >
-                  <div />
-                  <div />
-                  <div />
-                </div>
-              )}
-              <Breadcrumb />
-            </header>
-          )}
+          {header(isBreadcrumbDisabled, isMenuTogglable, isSideMenuDisabled, isStyleVisible, setIsMenuVisible)}
           <div className={`row gx-1dot25 ${styles.body}`}>
             {!isSideMenuDisabled && (
-              <div
-                className={`col-auto ${styles.sidemenu} ${isMenuTogglable && styles.togglable} ${
-                  isMenuVisible ? styles.visible : ''
-                }`}
-              >
+              <div className={`col-auto ${styles.sidemenu} ${isMenuTogglable && styles.togglable} ${isStyleVisible}`}>
                 <SideMenu className={styles.customSidemenuClass} />
               </div>
             )}
-            <div className={`col ${isSideMenuDisabled ? 'w-100' : ''}`}>
+            <div className={`col ${isSideMenuWidth}`}>
               <ErrorBoundary pathname={pathname}>{children}</ErrorBoundary>
             </div>
           </div>

@@ -15,6 +15,87 @@ const enabledOptions = [
   { label: 'False', key: false }
 ];
 
+const SelectInputComponent = ({
+  name,
+  fieldName,
+  item,
+  obj,
+  config,
+  index,
+  newlyAddedIds,
+  unAddedFields,
+  targetIds
+}: any) => {
+  let options: any = config?.options || [];
+  let parseFn = (val: any) => val;
+  let value = item[fieldName] || null;
+
+  if (fieldName === 'enabled' || fieldName === 'visibility') {
+    options = config?.options;
+    parseFn = (val: any) => val?.key;
+    value = options.find(({ key }: any) => item[fieldName] === key) || null;
+  }
+
+  if (fieldName === 'eq') {
+    options = config?.options.filter((optionItem: any) => optionItem.name !== '');
+    parseFn = (val) => val.name;
+    value = options.find(({ name: optionName }: any) => item[fieldName] === optionName) || null;
+  }
+
+  if (fieldName === 'targetId') {
+    // filter items which has valid field Ids
+    const unAddedFieldIds = unAddedFields.map((fieldItem: any) => fieldItem?.key);
+    const filteredValidIds = newlyAddedIds.filter((key: string) => unAddedFieldIds.includes(key));
+    // create newly added field ids as target id
+    let filteredOptions = filteredValidIds.map((id: any) => ({
+      key: id,
+      label: id
+        .split('_')
+        .map((str: any) => str.charAt(0).toUpperCase() + str.slice(1))
+        .join(' ')
+    }));
+    // ignore current obj Id
+    const filteredTargetIds = targetIds.filter(({ key }: any) => obj.id !== key);
+    // concat newly add fields to target Ids
+    filteredOptions = filteredOptions.concat(filteredTargetIds);
+    options = filteredOptions.sort((a: any, b: any) => (a.label > b.label ? 1 : -1));
+    parseFn = (val: any) => val?.key;
+    value = options.find(({ key }: any) => item[fieldName] === key) || '';
+  }
+
+  return (
+    <div className='col-4'>
+      <SelectFieldWrapper
+        name={`${name}[${index}]${config?.name}`}
+        customValue={value}
+        customError={config.error}
+        customOptions={options}
+        customParseFn={parseFn}
+        inputProps={config}
+      />
+    </div>
+  );
+};
+
+const TextInputComponent = ({ name, fieldName, item, config, index }: any) => {
+  let parseFn = (parseValue: any) => parseValue;
+  const value = item[fieldName] || null;
+  if (config?.type === 'number') {
+    parseFn = (newParseValue: any) => (!!Number(newParseValue) ? Number(newParseValue) : null);
+  }
+  return (
+    <div className='col-4'>
+      <TextFieldWrapper
+        name={`${name}[${index}]${config.name}`}
+        customValue={value}
+        customError={config.error}
+        customParseFn={parseFn}
+        inputProps={config}
+      />
+    </div>
+  );
+};
+
 const ConditionConfig = ({ name, obj, field, form, targetIds, unAddedFields, newlyAddedIds }: any) => {
   const conditionFieldConfigs: any = {
     lengthGreaterThan: {
@@ -141,77 +222,32 @@ const ConditionConfig = ({ name, obj, field, form, targetIds, unAddedFields, new
                             const config = conditionFieldConfigs[fieldName];
                             switch (config?.component) {
                               case 'SELECT_INPUT': {
-                                let options: any = config?.options || [];
-                                let parseFn = (val: any) => val;
-                                let value = item[fieldName] || null;
-
-                                if (fieldName === 'enabled' || fieldName === 'visibility') {
-                                  options = config?.options;
-                                  parseFn = (val: any) => val?.key;
-                                  value = options.find(({ key }: any) => item[fieldName] === key) || null;
-                                }
-
-                                if (fieldName === 'eq') {
-                                  options = config?.options.filter((optionItem: any) => optionItem.name !== '');
-                                  parseFn = (val) => val.name;
-                                  value =
-                                    options.find(({ name: optionName }: any) => item[fieldName] === optionName) || null;
-                                }
-
-                                if (fieldName === 'targetId') {
-                                  // filter items which has valid field Ids
-                                  const unAddedFieldIds = unAddedFields.map((fieldItem: any) => fieldItem?.key);
-                                  const filteredValidIds = newlyAddedIds.filter((key: string) =>
-                                    unAddedFieldIds.includes(key)
-                                  );
-                                  // create newly added field ids as target id
-                                  let filteredOptions = filteredValidIds.map((id: any) => ({
-                                    key: id,
-                                    label: id
-                                      .split('_')
-                                      .map((str: any) => str.charAt(0).toUpperCase() + str.slice(1))
-                                      .join(' ')
-                                  }));
-                                  // ignore current obj Id
-                                  const filteredTargetIds = targetIds.filter(({ key }: any) => obj.id !== key);
-                                  // concat newly add fields to target Ids
-                                  filteredOptions = filteredOptions.concat(filteredTargetIds);
-                                  options = filteredOptions.sort((a: any, b: any) => (a.label > b.label ? 1 : -1));
-                                  parseFn = (val: any) => val?.key;
-                                  value = options.find(({ key }: any) => item[fieldName] === key) || '';
-                                }
-
                                 return (
-                                  <div className='col-4' key={`${name}[${index}]${config.name}`}>
-                                    <SelectFieldWrapper
-                                      name={`${name}[${index}]${config.name}`}
-                                      customValue={value}
-                                      customError={config.error}
-                                      customOptions={options}
-                                      customParseFn={parseFn}
-                                      inputProps={config}
-                                    />
-                                  </div>
+                                  <SelectInputComponent
+                                    name={name}
+                                    key={fieldName}
+                                    fieldName={fieldName}
+                                    item={item}
+                                    obj={obj}
+                                    config={config}
+                                    index={index}
+                                    newlyAddedIds={newlyAddedIds}
+                                    unAddedFields={unAddedFields}
+                                    targetIds={targetIds}
+                                  />
                                 );
                               }
                               case 'TEXT_INPUT':
                               default: {
-                                let parseFn = (parseValue: any) => parseValue;
-                                const value = item[fieldName] || null;
-                                if (config?.type === 'number') {
-                                  parseFn = (newParseValue: any) =>
-                                    !!Number(newParseValue) ? Number(newParseValue) : null;
-                                }
                                 return (
-                                  <div className='col-4' key={`${name}[${index}]${config.name}`}>
-                                    <TextFieldWrapper
-                                      name={`${name}[${index}]${config.name}`}
-                                      customValue={value}
-                                      customError={config.error}
-                                      customParseFn={parseFn}
-                                      inputProps={config}
-                                    />
-                                  </div>
+                                  <TextInputComponent
+                                    name={name}
+                                    key={fieldName}
+                                    fieldName={fieldName}
+                                    item={item}
+                                    config={config}
+                                    index={index}
+                                  />
                                 );
                               }
                             }

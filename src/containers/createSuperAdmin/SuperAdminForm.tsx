@@ -59,6 +59,13 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
     },
     [initialValue, form.mutators]
   );
+
+  const firstChildStyle = (isFirstChild: boolean) => (isFirstChild ? '' : 'mt-1dot5');
+
+  const formatCountryCode = (value: string) => (value ? `+${value}` : '');
+
+  const isError = (meta: any) => (meta.touched && meta.error) || undefined;
+
   return (
     <>
       <FieldArray name={formName} initialValue={initialValue}>
@@ -70,10 +77,10 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
               <span key={`form_${name}`}>
                 <div className='pe-1dot5 position-relative '>
                   <div className='row gx-1dot25'>
-                    <div className={`col-12 col-lg-6 col-md-12 ${isFirstChild ? '' : 'mt-1dot5'}`}>
+                    <div className={`col-12 col-lg-6 col-md-12 ${firstChildStyle(isFirstChild)}`}>
                       <EmailField isEdit={false} name={name} formName={formName} index={index} form={form} />
                     </div>
-                    <div className={`col-12 col-lg-3 col-md-6 ${isFirstChild ? '' : 'mt-1dot5'}`}>
+                    <div className={`col-12 col-lg-3 col-md-6 ${firstChildStyle(isFirstChild)}`}>
                       <Field
                         name={`${name}.first_name`}
                         type='text'
@@ -85,12 +92,12 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                             label='First Name'
                             errorLabel='first name'
                             maxLength={APPCONSTANTS.FIRST_NAME_LENGTH}
-                            error={(meta.touched && meta.error) || undefined}
+                            error={isError(meta)}
                           />
                         )}
                       />
                     </div>
-                    <div className={`col-12 col-lg-3 col-md-6 ${isFirstChild ? '' : 'mt-1dot5'}`}>
+                    <div className={`col-12 col-lg-3 col-md-6 ${firstChildStyle(isFirstChild)}`}>
                       <Field
                         name={`${name}.last_name`}
                         type='text'
@@ -102,7 +109,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                             label='Last Name'
                             errorLabel='last name'
                             maxLength={APPCONSTANTS.LAST_NAME_LENGTH}
-                            error={(meta.touched && meta.error) || undefined}
+                            error={isError(meta)}
                           />
                         )}
                       />
@@ -141,14 +148,9 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         type='text'
                         validate={required}
                         parse={convertToNumber}
-                        format={(value: string) => (value ? `+${value}` : '')}
+                        format={(value: string) => formatCountryCode(value)}
                         render={({ input, meta }) => (
-                          <TextInput
-                            {...input}
-                            label='Country Code'
-                            errorLabel='country code'
-                            error={(meta.touched && meta.error) || undefined}
-                          />
+                          <TextInput {...input} label='Country Code' errorLabel='country code' error={isError(meta)} />
                         )}
                       />
                     </div>
@@ -159,12 +161,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         validate={composeValidators(required, validateMobile)}
                         parse={normalizePhone}
                         render={({ input, meta }) => (
-                          <TextInput
-                            {...input}
-                            label='Phone Number'
-                            errorLabel='phone number'
-                            error={(meta.touched && meta.error) || undefined}
-                          />
+                          <TextInput {...input} label='Phone Number' errorLabel='phone number' error={isError(meta)} />
                         )}
                       />
                     </div>
@@ -181,7 +178,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                             labelKey='description'
                             valueKey='_id'
                             options={timezoneList}
-                            error={(meta.touched && meta.error) || undefined}
+                            error={isError(meta)}
                           />
                         )}
                       />
