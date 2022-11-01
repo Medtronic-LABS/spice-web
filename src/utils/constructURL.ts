@@ -8,12 +8,12 @@ interface IUrl {
 const limitParamsFn = (urlOptions: any, limit: any, pageNo?: number) => {
   if (limit) {
     if (limit === 'all') {
-      urlOptions.paramAdded = true;
       urlOptions.url += `${urlOptions.paramAdded ? '&' : '?'}$limit=null`;
+      urlOptions.paramAdded = true;
     }
     if (limit !== 'all' && typeof limit === 'number') {
-      urlOptions.paramAdded = true;
       urlOptions.url += `${urlOptions.paramAdded ? '&' : '?'}$limit=${limit}&$skip=${pageNo ? limit * pageNo : 0}`;
+      urlOptions.paramAdded = true;
     }
   }
 };
@@ -50,6 +50,7 @@ const coreFilterParamsFn = (urlOptions: any, coreFilters: any) => {
 const filterParamsFn = (urlOptions: any, filters: any) => {
   if (filters) {
     urlOptions.url += `${urlOptions.paramAdded ? '&' : '?'}${filters}`;
+    urlOptions.paramAdded = true;
   }
 };
 
