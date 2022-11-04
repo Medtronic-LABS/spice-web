@@ -328,7 +328,7 @@ const RenderFields = ({
     case 'SELECT_INPUT': {
       return (
         <SelectInputValues
-          name={name}
+          name={`${name}.${fieldName}`}
           fieldName={fieldName}
           inputProps={inputProps}
           obj={obj}
