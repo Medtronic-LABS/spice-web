@@ -10,7 +10,8 @@ import {
   IDeleteRegionAdminReq,
   ICreateRegionAdminReq,
   IUpdateRegionAdminReq,
-  IUpdateRegionReq
+  IUpdateRegionReq,
+  IGetRegionTenantIdReq
 } from './types';
 import {
   createRegionSuccess,
@@ -29,7 +30,9 @@ import {
   deleteRegionAdminSuccess,
   deleteRegionAdminFail,
   deactivateRegionFail,
-  deactivateRegionSuccess
+  deactivateRegionSuccess,
+  getRegionTenantIdSuccess,
+  getRegionTenantIdFail
 } from './actions';
 import {
   CREATE_REGION_ADMIN_REQUEST,
@@ -38,6 +41,7 @@ import {
   DELETE_REGION_ADMIN_REQUEST,
   FETCH_REGIONS_REQUEST,
   FETCH_REGION_DETAIL_REQUEST,
+  GET_REGION_TENANT_ID_REQUEST,
   UPDATE_REGION_ADMIN_REQUEST,
   UPDATE_REGION_DETAIL_REQUEST
 } from './actionTypes';
@@ -167,6 +171,19 @@ function* deactivateRegion(action: IDeactivateRegionReq): SagaIterator {
   }
 }
 
+function* getRegionTenantId(action: IGetRegionTenantIdReq): SagaIterator {
+  const { countryId, failureCb } = action.payload;
+  try {
+    const response = yield call(regionService.getRegionTenantId, countryId);
+    yield put(getRegionTenantIdSuccess(response.data.tenant_id));
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb(e);
+      yield put(getRegionTenantIdFail(e));
+    }
+  }
+}
+
 /*
   Starts worker saga on latest dispatched specific action.
   Allows concurrent increments.
@@ -180,6 +197,7 @@ function* regionSaga() {
   yield all([takeLatest(CREATE_REGION_ADMIN_REQUEST, createRegionAdminInfo)]);
   yield all([takeLatest(DELETE_REGION_ADMIN_REQUEST, removeRegionAdmin)]);
   yield all([takeLatest(DEACTIVATE_REGION_REQUEST, deactivateRegion)]);
+  yield all([takeLatest(GET_REGION_TENANT_ID_REQUEST, getRegionTenantId)]);
 }
 
 export default regionSaga;

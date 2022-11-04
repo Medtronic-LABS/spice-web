@@ -9,10 +9,8 @@ const initialState: IProgramState = {
   program: {
     _id: '',
     name: '',
-    site: { name: '', _id: '' },
-    operating_unit: { name: '', _id: '', tenant_id: '' },
-    account: { name: '', _id: '' },
-    country: { name: '', _id: '' },
+    sites: [],
+    country: { name: '', _id: '', tenant_id: '' },
     tenant_id: '',
     is_active: false
   },

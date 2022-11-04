@@ -69,6 +69,7 @@ const regionReducer = (state = initialState, action = {} as RegionActions): IReg
     case REGION_TYPES.UPDATE_REGION_ADMIN_REQUEST:
     case REGION_TYPES.DELETE_REGION_ADMIN_REQUEST:
     case REGION_TYPES.DEACTIVATE_REGION_REQUEST:
+    case REGION_TYPES.GET_REGION_TENANT_ID_REQUEST:
       return {
         ...state,
         loading: true
@@ -95,6 +96,7 @@ const regionReducer = (state = initialState, action = {} as RegionActions): IReg
     case REGION_TYPES.CREATE_REGION_FAILURE:
     case REGION_TYPES.UPDATE_REGION_DETAIL_FAIL:
     case REGION_TYPES.DEACTIVATE_REGION_FAIL:
+    case REGION_TYPES.GET_REGION_TENANT_ID_FAIL:
       return {
         ...state,
         loading: false,
@@ -104,6 +106,12 @@ const regionReducer = (state = initialState, action = {} as RegionActions): IReg
       return {
         ...state,
         detail: { ...state.detail, ...action.data }
+      };
+    case REGION_TYPES.GET_REGION_TENANT_ID_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        detail: { ...state.detail, tenant_id: action.tenantId }
       };
     default:
       return {

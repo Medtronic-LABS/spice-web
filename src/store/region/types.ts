@@ -225,6 +225,7 @@ export interface IDeactivateReqPayload {
   successCb: () => void;
   failureCb: (e: Error) => void;
 }
+
 export interface IDeactivateRegionReq {
   type: typeof ACTION_TYPES.DEACTIVATE_REGION_REQUEST;
   payload: IDeactivateReqPayload;
@@ -242,6 +243,26 @@ export interface IDeactivateRegionFail {
 export interface ISetRegionDetails {
   type: typeof ACTION_TYPES.SET_REGION_DETAILS;
   data?: Partial<IRegionDetail>;
+}
+
+export interface IGetRegionTenantIdReqPayload {
+  countryId: string;
+  failureCb: (e: Error) => void;
+}
+
+export interface IGetRegionTenantIdReq {
+  type: typeof ACTION_TYPES.GET_REGION_TENANT_ID_REQUEST;
+  payload: IGetRegionTenantIdReqPayload;
+}
+
+export interface IGetRegionTenantIdSuccess {
+  type: typeof ACTION_TYPES.GET_REGION_TENANT_ID_SUCCESS;
+  tenantId: string;
+}
+
+export interface IGetRegionTenantIdFail {
+  type: typeof ACTION_TYPES.GET_REGION_TENANT_ID_FAIL;
+  error: Error;
 }
 
 export type RegionActions =
@@ -271,4 +292,7 @@ export type RegionActions =
   | IDeactivateRegionSuccess
   | IDeactivateRegionFail
   | ISetRegionDetails
-  | IClearRegionDetail;
+  | IClearRegionDetail
+  | IGetRegionTenantIdReq
+  | IGetRegionTenantIdSuccess
+  | IGetRegionTenantIdFail;

@@ -1,5 +1,5 @@
 import React from 'react';
-import Select from 'react-select';
+import Select, { CSSObjectWithLabel } from 'react-select';
 import Async from 'react-select/async';
 
 import InfoIcon from '../../assets/images/info-grey.svg';
@@ -43,6 +43,7 @@ interface ISelectBoxProps {
   appendPlus?: boolean;
   isModel?: boolean;
   isShowLabel?: boolean;
+  isMulti?: boolean;
 }
 
 export const handleChange = (input: any, onChange: (e: any) => void, value: any) => {
@@ -80,6 +81,7 @@ const SelectInput = ({
   appendPlus = false,
   isModel = false,
   isShowLabel = true,
+  isMulti = false,
   ...rest
 }: ISelectBoxProps): React.ReactElement => {
   const getOptionLabel = (option: any) => {
@@ -101,6 +103,13 @@ const SelectInput = ({
       return option.value;
     }
   };
+
+  const defaultStyles = () => {
+    return {
+      valueContainer: (base: CSSObjectWithLabel) => ({ ...base, maxHeight: '200px', overflowY: 'auto' })
+    };
+  };
+
   return (
     <div className={`d-flex flex-column ${styles.selectInputContainer}`}>
       {isShowLabel && (
@@ -117,14 +126,15 @@ const SelectInput = ({
         styles={
           isModel
             ? {
-                menuPortal: (base) => ({ ...base, zIndex: 9999 })
-              }
-            : {}
+              ...defaultStyles(), menuPortal: (base) => ({ ...base, zIndex: 9999 })
+            }
+            : defaultStyles()
         }
         menuPortalTarget={isModel ? document.body : false}
         className={`select-field ${error ? 'danger' : ''}`}
         classNamePrefix='select-field'
         onFocus={onFocus}
+        isMulti={isMulti}
         onBlur={onBlur}
         onChange={(value) => handleChange(input, onChange as (e: any) => void, value)}
         placeholder={placeholder || ''}
@@ -188,8 +198,8 @@ export const AsyncSelectInput = ({
         styles={
           isModel
             ? {
-                menuPortal: (base) => ({ ...base, zIndex: 9999 })
-              }
+              menuPortal: (base) => ({ ...base, zIndex: 9999 })
+            }
             : {}
         }
         className={`select-field ${error ? 'danger' : ''}`}

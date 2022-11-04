@@ -139,6 +139,7 @@ const APPCONSTANTS = {
   REGION_ADMIN_DELETE_CONFIRMATION: 'Are you sure want to delete region admin?',
   REGION_ADMIN_DELETE_TITLE: 'Delete Region Admin',
   SITE_USER_DELETE_CONFIRMATION: 'Are you sure want to delete the site user?',
+  REGION_TENANT_ERROR: 'Unable to get region information. Please try after sometime.',
   SITE_USER_DELETE_TITLE: 'Delete Site User',
   ACTIVATE_ACCOUNT_CONFIRMATION: 'Are you sure want to activate the account?',
   ACTIVATE_ACCOUNT_TITLE: 'Activate Account',

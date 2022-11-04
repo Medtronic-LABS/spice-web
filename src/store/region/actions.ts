@@ -35,7 +35,11 @@ import {
   IDeactivateReqPayload,
   ISetRegionDetails,
   IRegionAdminAddPayload,
-  IClearRegionDetail
+  IClearRegionDetail,
+  IGetRegionTenantIdSuccess,
+  IGetRegionTenantIdReq,
+  IGetRegionTenantIdFail,
+  IGetRegionTenantIdReqPayload
 } from './types';
 
 export const fetchRegionsRequest = ({
@@ -230,4 +234,19 @@ export const deactivateRegionFail = (error: Error): IDeactivateRegionFail => ({
 export const setRegionDetails = (data?: Partial<IRegionDetail>): ISetRegionDetails => ({
   type: REGION_TYPES.SET_REGION_DETAILS,
   data
+});
+
+export const getRegionTenantIdReq = (payload: IGetRegionTenantIdReqPayload): IGetRegionTenantIdReq => ({
+  type: REGION_TYPES.GET_REGION_TENANT_ID_REQUEST,
+  payload
+});
+
+export const getRegionTenantIdSuccess = (tenantId: string): IGetRegionTenantIdSuccess => ({
+  type: REGION_TYPES.GET_REGION_TENANT_ID_SUCCESS,
+  tenantId
+});
+
+export const getRegionTenantIdFail = (error: Error): IGetRegionTenantIdFail => ({
+  type: REGION_TYPES.GET_REGION_TENANT_ID_FAIL,
+  error
 });

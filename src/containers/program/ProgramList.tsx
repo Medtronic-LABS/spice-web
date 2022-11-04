@@ -10,6 +10,7 @@ import { formatDate } from '../../utils/validation';
 import Loader from '../../components/loader/Loader';
 import ModalForm from '../../components/modal/ModalForm';
 import { PROTECTED_ROUTES } from '../../constants/route';
+import { countryIdSelector } from '../../store/user/selectors';
 import { programListSelector, programListTotalSelector, programLoadingSelector } from '../../store/program/selectors';
 import { IProgramDetails, IProgramList } from '../../store/program/types';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
@@ -45,6 +46,7 @@ const ProgramList = (): React.ReactElement => {
 
   const dispatch = useDispatch();
   const programCount = useSelector(programListTotalSelector);
+  const countryId = useSelector(countryIdSelector);
   const programs = useSelector(programListSelector);
   const loading = useSelector(programLoadingSelector);
 
@@ -63,17 +65,9 @@ const ProgramList = (): React.ReactElement => {
    */
   const fetchList = useCallback(() => {
     const query = {
-      country: regionId,
       tenant_id: tenantId,
-      account: accountId,
-      operating_unit: OUId,
-      site: siteId
+      country: regionId || countryId
     };
-    Object.keys(query).forEach((key) => {
-      if (!query[key as keyof typeof query]) {
-        delete query[key as keyof typeof query];
-      }
-    });
     dispatch(
       fetchProgramListRequest({
         data: {
@@ -85,7 +79,7 @@ const ProgramList = (): React.ReactElement => {
         failureCb: (e) => requestFailure(e, APPCONSTANTS.PROGRAM_FETCH_ERROR)
       })
     );
-  }, [dispatch, accountId, OUId, regionId, tenantId, siteId, listParams]);
+  }, [dispatch, countryId, regionId, tenantId, listParams]);
 
   useEffect(() => {
     fetchList();
@@ -134,7 +128,9 @@ const ProgramList = (): React.ReactElement => {
   const handleProgramEditSubmit = ({ program }: { program: IProgramDetails }) => {
     const data = {
       _id: program._id,
-      tenant_id: program.operating_unit.tenant_id,
+      tenant_id: tenantId,
+      region_tenant_id: program.country.tenant_id,
+      sites: program.sites.map(site => site._id),
       is_active: program.is_active
     };
     dispatch(updateProgram({ data, successCb: onUpdateSuccess, failureCb: onUpdateFail }));
@@ -156,7 +152,18 @@ const ProgramList = (): React.ReactElement => {
     });
   };
 
-  const editProgramModalRender = (form: any) => <ProgramForm tenantId={tenantId} form={form} isEdit={true} />;
+  const editProgramModalRender = (form: any) => {
+    if (editProgramDetailsModal.data) {
+      return <ProgramForm
+        isEdit={true}
+        tenantId={tenantId}
+        regionTenantId={editProgramDetailsModal.data.country.tenant_id}
+        form={form} />;
+    } else {
+      toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_TENANT_ERROR);
+      return <></>;
+    }
+  };
 
   /**
    * To delete program
@@ -201,12 +208,6 @@ const ProgramList = (): React.ReactElement => {
               },
               {
                 id: 2,
-                name: 'site',
-                label: 'Site Name',
-                width: '110px'
-              },
-              {
-                id: 3,
                 name: 'created_at',
                 label: 'Created At',
                 width: '140px',
@@ -214,7 +215,7 @@ const ProgramList = (): React.ReactElement => {
                   data?.created_at ? formatDate(data.created_at, { month: 'short', format: 'YYYY-MM-DD' }) : ''
               },
               {
-                id: 4,
+                id: 3,
                 name: 'is_active',
                 label: 'Status',
                 width: '140px',

@@ -61,3 +61,12 @@ export const deactivateRegion = (data: { tenant_id: string }) =>
     method: 'POST',
     data
   });
+
+  export const getRegionTenantId = (countryId: string) =>
+  axios({
+    url: 'region/tenant',
+    method: 'POST',
+    data: {
+      _id: countryId
+    }
+  });

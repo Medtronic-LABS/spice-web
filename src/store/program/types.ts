@@ -12,9 +12,13 @@ export interface IProgramList {
   _id: string;
   name: string;
   tenant_id: string;
-  site: string;
   is_active: boolean;
   created_at: string;
+}
+
+export interface ISites {
+  name: string;
+  _id: string;
 }
 
 export interface IFetchProgramListSuccessPayload {
@@ -24,9 +28,7 @@ export interface IFetchProgramListSuccessPayload {
 }
 export interface IProgramFormValues {
   name: string;
-  site: { name: string; _id: string };
-  operating_unit: { name: string; _id: string; tenant_id: string };
-  account: { name: string; _id: string };
+  sites: ISites[];
 }
 
 export interface IFetchProgramListRequest {
@@ -60,7 +62,7 @@ export interface IClearProgramList {
 }
 export interface IProgramDetails extends IProgramFormValues {
   _id: string;
-  country: { name: string; _id: string };
+  country: { name: string; _id: string, tenant_id: string };
   tenant_id: string;
   is_active: boolean;
 }
