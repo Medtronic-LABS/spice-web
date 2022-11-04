@@ -38,7 +38,7 @@ const SelectInputComponent = ({
 
   if (fieldName === 'eq') {
     options = config?.options.filter((optionItem: any) => optionItem.name !== '');
-    parseFn = (val) => val.name;
+    parseFn = (val) => val?.name;
     value = options.find(({ name: optionName }: any) => item[fieldName] === optionName) || null;
   }
 

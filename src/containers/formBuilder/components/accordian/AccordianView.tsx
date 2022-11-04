@@ -268,6 +268,17 @@ const AccordianView = ({
     if (index > -1) {
       newlyAddedIds.splice(index, 1);
     }
+    const targetIndex = targetIds.findIndex((value: any) => value.key === fieldGroupName);
+    if (targetIndex >= 0) {
+      if (isAccountCustomization) {
+        targetIds.splice(targetIndex, 1);
+        Object.entries(newlyAddedAccCustmIds).forEach(([key, value]) => {
+          if (value === fieldGroupName) {
+            delete newlyAddedAccCustmIds[key];
+          }
+        });
+      }
+    }
     delete formValues[familyName][fieldGroupName];
     setFormMeta(formValues);
   };
@@ -301,7 +312,8 @@ const AccordianView = ({
     familyName: string,
     currentFieldID: string,
     newFieldName: string,
-    newFieldLabel: string
+    newFieldLabel: string,
+    callBack?: (formValues: any) => void
   ) => {
     const finalFormState = { ...formRef.current.getState() };
     const formValues = cloneDeep(finalFormState.values);
@@ -329,6 +341,9 @@ const AccordianView = ({
     }
     newlyAddedIds.push(newFieldName);
     setFormMeta(formValues);
+    if (callBack) {
+      return callBack(formValues);
+    }
   };
 
   const handleFormSubmit = (event: any) => {
@@ -438,7 +453,7 @@ const AccordianView = ({
                 submitting={submitting}
                 values={values}
                 onCancel={onCancel}
-                presentableJson={presentableJson}
+                _presentableJson={presentableJson}
               />
             </form>
           );

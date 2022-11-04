@@ -50,13 +50,15 @@ interface IComponentProps {
   fieldName: string;
   inputProps: any;
   obj?: any;
+  targetIds?: any[];
   newlyAddedIds?: any[];
   unAddedFields?: any[];
   handleUpdateFieldName?: (
     familyName: string,
     currentFieldID: string,
     newFieldName: string,
-    newFieldLabel: string
+    newFieldLabel: string,
+    callBack?: (formValues: any) => void
   ) => void;
   newlyAddedAccCustmIds?: any[];
   isAccountCustomization?: boolean;
@@ -193,6 +195,7 @@ const TextFieldComponent = ({
   fieldName,
   obj,
   inputProps,
+  targetIds,
   newlyAddedIds,
   handleUpdateFieldName,
   newlyAddedAccCustmIds,
@@ -234,14 +237,22 @@ const TextFieldComponent = ({
           displayName &&
           isNaN(displayName) &&
           !displayName.includes('.') &&
-          handleUpdateFieldName
+          handleUpdateFieldName &&
+          targetIds
         ) {
-          handleUpdateFieldName(obj.family, obj.id, displayName, displayName);
+          handleUpdateFieldName(obj.family, obj.id, displayName, displayName, (formValues) => {
+            const formData = { ...formValues[obj.family] };
+            Object.values(formData)
+              .filter((v) => v)
+              .forEach((values: any, index) => {
+                targetIds[index] = { key: values.fieldName, label: values.fieldName };
+              });
+          });
         }
       };
     }
     parseFn = (value: any) => {
-      return value.trimStart();
+      return convertToCaptilize(value.trimStart());
     };
   }
 
@@ -401,6 +412,7 @@ const RenderFields = ({
           fieldName={fieldName}
           obj={obj}
           inputProps={inputProps}
+          targetIds={targetIds}
           newlyAddedIds={newlyAddedIds}
           handleUpdateFieldName={handleUpdateFieldName}
           newlyAddedAccCustmIds={newlyAddedAccCustmIds}
