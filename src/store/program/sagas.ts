@@ -32,9 +32,9 @@ function* fetchProgramList({ data, failureCb }: IFetchProgramListRequest): SagaI
   }
 }
 
-function* deleteProgram({ id, tenantId, successCb, failureCb }: IDeleteProgramRequest): SagaIterator {
+function* deleteProgram({ id, tenantId, regionTenantId, successCb, failureCb }: IDeleteProgramRequest): SagaIterator {
   try {
-    yield call(programService.deletProgram as any, id, tenantId);
+    yield call(programService.deletProgram as any, id, tenantId, regionTenantId);
     successCb?.();
     yield put(programActions.deleteProgramSuccess());
   } catch (e) {

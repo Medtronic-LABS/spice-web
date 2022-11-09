@@ -169,11 +169,12 @@ const ProgramList = (): React.ReactElement => {
    * To delete program
    */
   const handleProgramDelete = useCallback(
-    ({ data: { _id, tenant_id }, pageNo }: { data: IProgramList; index: number; pageNo: number }) => {
+    ({ data: { _id, tenant_id: regionTenantId }, pageNo }: { data: IProgramList; index: number; pageNo: number }) => {
       dispatch(
         deleteProgramRequest({
           id: _id,
-          tenantId: tenant_id,
+          tenantId,
+          regionTenantId,
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PROGRAM_DELETE_SUCCESS);
             handlePage(pageNo);
@@ -183,7 +184,7 @@ const ProgramList = (): React.ReactElement => {
         })
       );
     },
-    [dispatch, handlePage]
+    [dispatch, tenantId, handlePage]
   );
 
   return (
