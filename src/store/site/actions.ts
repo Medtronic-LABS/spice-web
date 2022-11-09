@@ -405,10 +405,12 @@ export const setSiteSummary = (data: Partial<ISiteSummary>): ISetSiteSummary => 
   data
 });
 
-export const fetchSiteDropdownRequest = ({ tenantId }: { tenantId: string }): IFetchSiteDropdownRequest => ({
-  type: SITE_TYPES.FETCH_SITE_DROPDOWN_REQUEST,
-  tenantId
-});
+export const fetchSiteDropdownRequest = ({ tenantId, regionTenantId }:
+  { tenantId: string, regionTenantId?: string }): IFetchSiteDropdownRequest => ({
+    type: SITE_TYPES.FETCH_SITE_DROPDOWN_REQUEST,
+    tenantId,
+    regionTenantId
+  });
 
 export const fetchSiteDropdownSuccess = (payload: IFetchSiteDropdownSuccessPayload): IFetchSiteDropdownSuccess => ({
   type: SITE_TYPES.FETCH_SITE_DROPDOWN_SUCCESS,

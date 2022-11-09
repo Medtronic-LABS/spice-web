@@ -8,6 +8,7 @@ import Checkbox from '../../components/formFields/Checkbox';
 import {
   siteListDropdownLoadingSelector,
   siteListDropdownSelector,
+  cachedRegionTenantIdSelector,
   siteLoadingSelector
 } from '../../store/site/selectors';
 import { fetchSiteDropdownRequest } from '../../store/site/actions';
@@ -39,12 +40,15 @@ const ProgramForm = (props: IProgramFormProps & IMatchParams): React.ReactElemen
   const dispatch = useDispatch();
 
   const siteList = useSelector(siteListDropdownSelector);
+  const cachedRegionTenantId = useSelector(cachedRegionTenantIdSelector);
   const siteListLoading = useSelector(siteListDropdownLoadingSelector);
   const regionLoading = useSelector(getRegionsLoadingSelector);
 
   useEffect(() => {
-    dispatch(fetchSiteDropdownRequest({ tenantId }));
-  }, [dispatch, regionTenantId, tenantId]);
+    if (regionTenantId && regionTenantId !== cachedRegionTenantId) {
+      dispatch(fetchSiteDropdownRequest({ tenantId, regionTenantId }));
+    }
+  }, [dispatch, regionTenantId, cachedRegionTenantId, tenantId]);
 
   const siteLoading = useSelector(siteLoadingSelector);
 

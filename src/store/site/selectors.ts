@@ -15,6 +15,7 @@ const getCultureDropdownLoading = (state: AppState) => state.site.cultureListLoa
 const getLoadingMore = (state: AppState) => state.site.loadingMore;
 const getSiteDashboardList = (state: AppState) => state.site.siteDashboardList;
 const getSiteListDropdown = (state: AppState) => state.site.siteDropdownOptions;
+const getCachedRegionTenantId = (state: AppState) => state.site.cachedRegionTenantId;
 const getSiteListDropdownLoading = (state: AppState) => state.site.siteDropdownLoading;
 
 export const siteSelector = createSelector(getSite, (site) => site);
@@ -31,6 +32,7 @@ export const cultureDropdownLoadingSelector = createSelector(getCultureDropdownL
 export const siteDashboardListSelector = createSelector(getSiteDashboardList, (siteDashboardList) => siteDashboardList);
 export const siteLoadingMoreSelector = createSelector(getLoadingMore, (loadingMore) => loadingMore);
 export const siteListDropdownSelector = createSelector(getSiteListDropdown, (siteListDropdown) => siteListDropdown);
+export const cachedRegionTenantIdSelector = createSelector(getCachedRegionTenantId, (cachedRegionTenantId) => cachedRegionTenantId);
 export const siteListDropdownLoadingSelector = createSelector(
   getSiteListDropdownLoading,
   (siteListDropdownLoading) => siteListDropdownLoading

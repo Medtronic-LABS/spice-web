@@ -103,7 +103,7 @@ const ProgramList = (): React.ReactElement => {
   const openEditDialogue = (data: IProgramList) => {
     dispatch(
       fetchProgramDetailsRequest({
-        tenantId: data.tenant_id,
+        tenantId,
         id: data._id,
         successCb: openProgramEditModal,
         failureCb: (e) =>

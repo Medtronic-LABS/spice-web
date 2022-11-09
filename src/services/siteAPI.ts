@@ -142,12 +142,13 @@ export const getCoordinates = (locationId: string) =>
     }
   });
 
-export const getSitesForDropdown = (parms: { tenantId: string }) =>
+export const getSitesForDropdown = (parms: { tenantId: string, regionTenantId?: string }) =>
   axios({
     method: 'POST',
     url: '/site/list',
     data: {
       tenant_id: parms.tenantId,
+      region_tenant_id: parms.regionTenantId,
       is_paginated: false
     }
   });

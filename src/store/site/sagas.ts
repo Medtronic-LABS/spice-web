@@ -301,12 +301,12 @@ function* fetchSiteDashboardList({
   }
 }
 
-function* fetchSitesForDropdown({ tenantId }: IFetchSiteDropdownRequest): SagaIterator {
+function* fetchSitesForDropdown({ tenantId, regionTenantId }: IFetchSiteDropdownRequest): SagaIterator {
   try {
     const {
       data: { data: siteList, total, limit }
-    } = yield call(siteListService.getSitesForDropdown as any, { tenantId });
-    const payload = { siteList, total, limit };
+    } = yield call(siteListService.getSitesForDropdown as any, { tenantId, regionTenantId });
+    const payload = { siteList, total, limit, cachedRegionTenantId: regionTenantId || '' };
     yield put(fetchSiteDropdownSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {
