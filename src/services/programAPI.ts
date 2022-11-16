@@ -40,5 +40,5 @@ export const deletProgram = (id: string, tenantId: string, regionTenantId: strin
   axios({
     method: 'POST',
     url: '/program/remove',
-    data: { _id: id, tenant_id: tenantId, region_tenant_id: regionTenantId }
+    data: { _id: id, tenant_id: tenantId }
   });

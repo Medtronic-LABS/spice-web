@@ -57,7 +57,7 @@ const GroupDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps 
 
   const accountList = useSelector(accountOptionsSelector);
   const operatingUnitList = useSelector(operatingUnitDropdownSelector);
-  const siteList = useSelector(siteListDropdownSelector);
+  const siteList = useSelector(siteListDropdownSelector).list;
   const languageList = useSelector(languageDropdownSelector);
   const accountListLoading = useSelector(accountOptionsLoadingSelector);
   const operatingUnitListLoading = useSelector(operatingUnitDropdownLoadingSelector);

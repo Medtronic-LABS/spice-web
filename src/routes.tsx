@@ -212,25 +212,7 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.programByRegion,
       exact: true,
       component: ProgramList,
-      authorisedRoles: SU_SA
-    },
-    {
-      path: PROTECTED_ROUTES.programByAccount,
-      exact: true,
-      component: ProgramList,
-      authorisedRoles: SU_SA_RA_AA
-    },
-    {
-      path: PROTECTED_ROUTES.programByOU,
-      exact: true,
-      component: ProgramList,
-      authorisedRoles: SU_SA_RA_AA_OUA
-    },
-    {
-      path: PROTECTED_ROUTES.programBySite,
-      exact: true,
-      component: ProgramList,
-      authorisedRoles: SU_SA_RA_AA_OUA
+      authorisedRoles: SU_SA_RA
     },
     {
       path: PROTECTED_ROUTES.superAdmin,
@@ -363,24 +345,6 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       exact: true,
       component: CreateProgram,
       authorisedRoles: SU_SA_RA
-    },
-    {
-      path: PROTECTED_ROUTES.createProgramByAccount,
-      exact: true,
-      component: CreateProgram,
-      authorisedRoles: SU_SA_RA_AA
-    },
-    {
-      path: PROTECTED_ROUTES.createProgramByOU,
-      exact: true,
-      component: CreateProgram,
-      authorisedRoles: SU_SA_RA_AA_OUA
-    },
-    {
-      path: PROTECTED_ROUTES.createProgramBySite,
-      exact: true,
-      component: CreateProgram,
-      authorisedRoles: Object.values(APPCONSTANTS.ROLES)
     },
     {
       path: PROTECTED_ROUTES.accordianViewRegionCustomizationForm,

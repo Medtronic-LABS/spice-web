@@ -10,7 +10,6 @@ import { formatDate } from '../../utils/validation';
 import Loader from '../../components/loader/Loader';
 import ModalForm from '../../components/modal/ModalForm';
 import { PROTECTED_ROUTES } from '../../constants/route';
-import { countryIdSelector } from '../../store/user/selectors';
 import { programListSelector, programListTotalSelector, programLoadingSelector } from '../../store/program/selectors';
 import { IProgramDetails, IProgramList } from '../../store/program/types';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
@@ -37,7 +36,7 @@ interface IMatchParams {
 }
 
 const ProgramList = (): React.ReactElement => {
-  const { regionId, tenantId, accountId, OUId, siteId } = useParams<IMatchParams>();
+  const { regionId, tenantId } = useParams<IMatchParams>();
   const history = useHistory();
   const { listParams, handleSearch, handlePage } = useTablePaginationHook();
   const [editProgramDetailsModal, setEditProgramDetailsModal] = useState<IModalState>({
@@ -46,7 +45,6 @@ const ProgramList = (): React.ReactElement => {
 
   const dispatch = useDispatch();
   const programCount = useSelector(programListTotalSelector);
-  const countryId = useSelector(countryIdSelector);
   const programs = useSelector(programListSelector);
   const loading = useSelector(programLoadingSelector);
 
@@ -66,7 +64,7 @@ const ProgramList = (): React.ReactElement => {
   const fetchList = useCallback(() => {
     const query = {
       tenant_id: tenantId,
-      country: regionId || countryId
+      country: regionId
     };
     dispatch(
       fetchProgramListRequest({
@@ -79,7 +77,7 @@ const ProgramList = (): React.ReactElement => {
         failureCb: (e) => requestFailure(e, APPCONSTANTS.PROGRAM_FETCH_ERROR)
       })
     );
-  }, [dispatch, countryId, regionId, tenantId, listParams]);
+  }, [dispatch, regionId, tenantId, listParams]);
 
   useEffect(() => {
     fetchList();
@@ -89,14 +87,11 @@ const ProgramList = (): React.ReactElement => {
     toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, errorMessage));
 
   const openCreateProgram = () => {
-    const url = ((regionId && PROTECTED_ROUTES.createProgramByRegion) ||
-      (accountId && PROTECTED_ROUTES.createProgramByAccount) ||
-      (OUId && PROTECTED_ROUTES.createProgramByOU) ||
-      (siteId && PROTECTED_ROUTES.createProgramBySite)) as string;
+    const url = (regionId && PROTECTED_ROUTES.createProgramByRegion) as string;
     history.push(
       url
         .replace(':tenantId', tenantId)
-        .replace(/(:regionId)|(:accountId)|(:OUId)|(:siteId)/, (regionId || OUId || accountId || siteId) as string)
+        .replace(/(:regionId)/, regionId as string)
     );
   };
 
@@ -129,7 +124,6 @@ const ProgramList = (): React.ReactElement => {
     const data = {
       _id: program._id,
       tenant_id: tenantId,
-      region_tenant_id: program.country.tenant_id,
       sites: program.sites.map(site => site._id),
       is_active: program.is_active
     };
@@ -157,7 +151,6 @@ const ProgramList = (): React.ReactElement => {
       return <ProgramForm
         isEdit={true}
         tenantId={tenantId}
-        regionTenantId={editProgramDetailsModal.data.country.tenant_id}
         form={form} />;
     } else {
       toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_TENANT_ERROR);
@@ -169,12 +162,11 @@ const ProgramList = (): React.ReactElement => {
    * To delete program
    */
   const handleProgramDelete = useCallback(
-    ({ data: { _id, tenant_id: regionTenantId }, pageNo }: { data: IProgramList; index: number; pageNo: number }) => {
+    ({ data: { _id }, pageNo }: { data: IProgramList; index: number; pageNo: number }) => {
       dispatch(
         deleteProgramRequest({
           id: _id,
           tenantId,
-          regionTenantId,
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PROGRAM_DELETE_SUCCESS);
             handlePage(pageNo);

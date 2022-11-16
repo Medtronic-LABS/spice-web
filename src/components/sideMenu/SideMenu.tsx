@@ -23,7 +23,8 @@ const regionRoutes = [
   {
     label: 'Summary & Admin',
     route: PROTECTED_ROUTES.regionSummary,
-    collapsible: false
+    collapsible: false,
+    type: 'regionAdmin'
   },
   // need to work on this functionality later
   // {
@@ -35,24 +36,28 @@ const regionRoutes = [
   {
     label: 'Region Customization',
     route: PROTECTED_ROUTES.customizationByRegion,
-    collapsible: false
+    collapsible: false,
+    type: 'regionAdmin'
   },
   {
     label: 'Medication Database',
     route: PROTECTED_ROUTES.medicationByRegion,
     collapsible: false,
-    disabled: false
+    disabled: false,
+    type: 'regionAdmin'
   },
   {
     label: 'Lab Test Database',
     route: PROTECTED_ROUTES.labTestByRegion,
-    collapsible: false
+    collapsible: false,
+    type: 'regionAdmin'
   },
   {
     label: 'Account Workflow',
     route: PROTECTED_ROUTES.accountWorkflowCustomization,
     collapsible: false,
-    disabled: false
+    disabled: false,
+    type: 'regionAdmin'
   },
   {
     label: 'Account',
@@ -92,7 +97,8 @@ const regionRoutes = [
   {
     label: 'Program',
     route: PROTECTED_ROUTES.programByRegion,
-    collapsible: true
+    collapsible: true,
+    type: 'regionAdmin'
   },
   {
     label: 'User',
@@ -121,11 +127,6 @@ const accountRoutes = [
   },
   { label: 'Site', route: PROTECTED_ROUTES.siteByAccount, collapsible: true },
   // { label: 'Group', route: PROTECTED_ROUTES.groupByAccount, collapsible: true, disabled: true },
-  {
-    label: 'Program',
-    route: PROTECTED_ROUTES.programByAccount,
-    collapsible: true
-  },
   { label: 'User', route: PROTECTED_ROUTES.userByAccount, collapsible: true }
 ];
 
@@ -133,14 +134,12 @@ const ouRoutes = [
   { label: 'Summary & Admin', route: PROTECTED_ROUTES.OUSummary },
   { label: 'Site', route: PROTECTED_ROUTES.siteByOU },
   // { label: 'Group', route: PROTECTED_ROUTES.groupByOU, disabled: true },
-  { label: 'Program', route: PROTECTED_ROUTES.programByOU },
   { label: 'User', route: PROTECTED_ROUTES.userByOU }
 ];
 
 const siteRoutes = [
-  { label: 'Summary & Admin', route: PROTECTED_ROUTES.siteSummary },
+  { label: 'Summary & Admin', route: PROTECTED_ROUTES.siteSummary }
   // { label: 'Group', route: PROTECTED_ROUTES.groupBySite, disabled: true },
-  { label: 'Program', route: PROTECTED_ROUTES.programBySite }
 ];
 
 const SideMenu = ({ className }: ISideMenuProps) => {
@@ -198,7 +197,7 @@ const SideMenu = ({ className }: ISideMenuProps) => {
     let choosenRoutes: ISideMenuItem[] = [];
     const pathParams: Array<[string, string]> = [];
     if (regionId && regionTenantId) {
-      choosenRoutes = [...(role === APPCONSTANTS.ROLES.REGION_ADMIN ? regionRoutes.slice(0, 5) : regionRoutes)];
+      choosenRoutes = [...(role === APPCONSTANTS.ROLES.REGION_ADMIN ? regionRoutes.filter((route) => route.type === 'regionAdmin') : regionRoutes)];
       pathParams.push([':regionId', regionId], [':tenantId', regionTenantId]);
     }
     if (accountId && accountTenantId) {
@@ -237,7 +236,7 @@ const SideMenu = ({ className }: ISideMenuProps) => {
             key={`label_${i}`}
             className={`d-block lh-1dot375 py-0dot625 ps-1 pe-1dot25 my-0dot25 pointer ${styles.menuItem} ${
               isActive ? styles.selected : ''
-            } ${disabled ? 'no-pointer-events' : ''}`}
+              } ${disabled ? 'no-pointer-events' : ''}`}
           >
             {label}
           </NavLink>
@@ -252,7 +251,7 @@ const SideMenu = ({ className }: ISideMenuProps) => {
               key={`label_${i}`}
               className={`d-block lh-1dot375 py-0dot625 ps-1 pe-1dot25 my-0dot25 pointer ${styles.menuItem} ${
                 isActive ? styles.selected : ''
-              } ${disabled ? 'no-pointer-events' : ''}`}
+                } ${disabled ? 'no-pointer-events' : ''}`}
             >
               {label}
             </NavLink>

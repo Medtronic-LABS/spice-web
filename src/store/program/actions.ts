@@ -105,14 +105,12 @@ export const updateProgramFail = (): IUpdateProgramFail => ({
 export const deleteProgramRequest = ({
   id,
   tenantId,
-  regionTenantId,
   successCb,
   failureCb
 }: Omit<IDeleteProgramRequest, 'type'>): IDeleteProgramRequest => ({
   type: PROGRAM_TYPES.DELETE_PROGRAM_REQUEST,
   id,
   tenantId,
-  regionTenantId,
   successCb,
   failureCb
 });

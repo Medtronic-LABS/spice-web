@@ -245,26 +245,6 @@ export interface ISetRegionDetails {
   data?: Partial<IRegionDetail>;
 }
 
-export interface IGetRegionTenantIdReqPayload {
-  countryId: string;
-  failureCb: (e: Error) => void;
-}
-
-export interface IGetRegionTenantIdReq {
-  type: typeof ACTION_TYPES.GET_REGION_TENANT_ID_REQUEST;
-  payload: IGetRegionTenantIdReqPayload;
-}
-
-export interface IGetRegionTenantIdSuccess {
-  type: typeof ACTION_TYPES.GET_REGION_TENANT_ID_SUCCESS;
-  tenantId: string;
-}
-
-export interface IGetRegionTenantIdFail {
-  type: typeof ACTION_TYPES.GET_REGION_TENANT_ID_FAIL;
-  error: Error;
-}
-
 export type RegionActions =
   | IFetchRegionsRequest
   | IFetchRegionsSuccess
@@ -292,7 +272,4 @@ export type RegionActions =
   | IDeactivateRegionSuccess
   | IDeactivateRegionFail
   | ISetRegionDetails
-  | IClearRegionDetail
-  | IGetRegionTenantIdReq
-  | IGetRegionTenantIdSuccess
-  | IGetRegionTenantIdFail;
+  | IClearRegionDetail;

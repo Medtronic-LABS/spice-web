@@ -31,9 +31,7 @@ const OURoutes = [
   PROTECTED_ROUTES.userByOU,
   PROTECTED_ROUTES.groupByOU,
   PROTECTED_ROUTES.createSiteByOU,
-  PROTECTED_ROUTES.createGroupByOU,
-  PROTECTED_ROUTES.programByOU,
-  PROTECTED_ROUTES.createProgramByOU
+  PROTECTED_ROUTES.createGroupByOU
 ];
 
 const accountRoutes = [
@@ -45,9 +43,7 @@ const accountRoutes = [
   PROTECTED_ROUTES.groupByAccount,
   PROTECTED_ROUTES.createOUByAccount,
   PROTECTED_ROUTES.createSiteByAccount,
-  PROTECTED_ROUTES.createGroupByAccount,
-  PROTECTED_ROUTES.programByAccount,
-  PROTECTED_ROUTES.createProgramByAccount
+  PROTECTED_ROUTES.createGroupByAccount
 ];
 
 const regionRoutes = [
@@ -79,9 +75,7 @@ const siteRoutes = [
   PROTECTED_ROUTES.siteSummary,
   PROTECTED_ROUTES.siteByRegion,
   PROTECTED_ROUTES.groupBySite,
-  PROTECTED_ROUTES.createGroupBySite,
-  PROTECTED_ROUTES.programBySite,
-  PROTECTED_ROUTES.createProgramBySite
+  PROTECTED_ROUTES.createGroupBySite
 ];
 
 const dashboardRoutes = [
@@ -112,9 +106,6 @@ const customBreadcrumbs = [
   { route: PROTECTED_ROUTES.lockedUsers, label: 'Locked Users' },
   { route: PROTECTED_ROUTES.legalTerms, label: 'Legal Terms' },
   { route: PROTECTED_ROUTES.createProgramByRegion, label: 'Create Program', appendParent: true },
-  { route: PROTECTED_ROUTES.createProgramByOU, label: 'Create Program', appendParent: true },
-  { route: PROTECTED_ROUTES.createProgramByAccount, label: 'Create Program', appendParent: true },
-  { route: PROTECTED_ROUTES.createProgramBySite, label: 'Create Program', appendParent: true },
   { route: PROTECTED_ROUTES.createLabTest, label: 'Create Lab Test', appendParent: true },
   { route: PROTECTED_ROUTES.editLabTest, label: 'Edit Lab Test', appendParent: true },
   { route: PROTECTED_ROUTES.accordianViewRegionCustomizationForm, label: 'Screening Form', appendParent: true },

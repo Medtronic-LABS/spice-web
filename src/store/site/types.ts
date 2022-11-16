@@ -27,8 +27,10 @@ export interface ISiteState {
   loadingMore?: boolean;
   siteDashboardList: ISiteDashboard[];
   siteDropdownLoading: boolean;
-  siteDropdownOptions: ISiteDropdownList[];
-  cachedRegionTenantId: string;
+  siteDropdownOptions: {
+    list: ISiteDropdownList[];
+    regionTenantId: string;
+  };
 }
 
 export interface ISiteList {
@@ -521,7 +523,7 @@ export interface IFetchSiteDropdownSuccessPayload {
     tenant_id: string;
   }>;
   limit: number | null;
-  cachedRegionTenantId: string
+  regionTenantId: string;
 }
 
 export interface IFetchSiteDropdownRequest {

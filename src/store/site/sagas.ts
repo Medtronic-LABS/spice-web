@@ -305,8 +305,8 @@ function* fetchSitesForDropdown({ tenantId, regionTenantId }: IFetchSiteDropdown
   try {
     const {
       data: { data: siteList, total, limit }
-    } = yield call(siteListService.getSitesForDropdown as any, { tenantId, regionTenantId });
-    const payload = { siteList, total, limit, cachedRegionTenantId: regionTenantId || '' };
+    } = yield call(siteListService.getSitesForDropdown as any, { tenantId });
+    const payload = { siteList, total, limit, regionTenantId: regionTenantId || '' };
     yield put(fetchSiteDropdownSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {

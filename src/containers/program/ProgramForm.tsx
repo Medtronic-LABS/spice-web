@@ -8,26 +8,16 @@ import Checkbox from '../../components/formFields/Checkbox';
 import {
   siteListDropdownLoadingSelector,
   siteListDropdownSelector,
-  cachedRegionTenantIdSelector,
   siteLoadingSelector
 } from '../../store/site/selectors';
 import { fetchSiteDropdownRequest } from '../../store/site/actions';
-import { getRegionsLoadingSelector } from '../../store/region/selectors';
 import { IProgramFormValues } from '../../store/program/types';
 import { composeValidators, required, minLength, convertToCaptilize } from '../../utils/validation';
 
 interface IProgramFormProps {
   form: FormApi<{ program: IProgramFormValues }>;
   tenantId: string;
-  regionTenantId: string;
   isEdit?: boolean;
-}
-
-interface IMatchParams {
-  regionId?: string;
-  OUId?: string;
-  accountId?: string;
-  siteId?: string;
 }
 
 /**
@@ -35,20 +25,19 @@ interface IMatchParams {
  * @param param0
  * @returns {React.ReactElement}
  */
-const ProgramForm = (props: IProgramFormProps & IMatchParams): React.ReactElement => {
-  const { tenantId, regionTenantId, isEdit = false } = props;
+const ProgramForm = (props: IProgramFormProps): React.ReactElement => {
+  const { tenantId, isEdit = false } = props;
+
   const dispatch = useDispatch();
 
-  const siteList = useSelector(siteListDropdownSelector);
-  const cachedRegionTenantId = useSelector(cachedRegionTenantIdSelector);
+  const siteListDropdown = useSelector(siteListDropdownSelector);
   const siteListLoading = useSelector(siteListDropdownLoadingSelector);
-  const regionLoading = useSelector(getRegionsLoadingSelector);
 
   useEffect(() => {
-    if (regionTenantId && regionTenantId !== cachedRegionTenantId) {
-      dispatch(fetchSiteDropdownRequest({ tenantId, regionTenantId }));
+    if (tenantId !== siteListDropdown.regionTenantId) {
+      dispatch(fetchSiteDropdownRequest({ tenantId, regionTenantId: tenantId }));
     }
-  }, [dispatch, regionTenantId, cachedRegionTenantId, tenantId]);
+  }, [dispatch, tenantId, siteListDropdown.regionTenantId]);
 
   const siteLoading = useSelector(siteLoadingSelector);
 
@@ -85,8 +74,8 @@ const ProgramForm = (props: IProgramFormProps & IMatchParams): React.ReactElemen
               labelKey='name'
               isMulti={true}
               isModel={isEdit}
-              options={siteList}
-              loadingOptions={siteListLoading || siteLoading || regionLoading}
+              options={siteListDropdown.list}
+              loadingOptions={siteListLoading || siteLoading}
               error={(meta.touched && meta.error) || undefined}
             />
           )}

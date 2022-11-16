@@ -138,7 +138,6 @@ export interface IDeleteProgramRequest {
   type: typeof ACTION_TYPES.DELETE_PROGRAM_REQUEST;
   id: string;
   tenantId: string;
-  regionTenantId: string;
   successCb?: () => void;
   failureCb?: (e: Error) => void;
 }

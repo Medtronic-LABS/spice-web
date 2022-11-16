@@ -76,8 +76,10 @@ const initialState: ISiteState = {
   cultureListLoading: false,
   loadingMore: false,
   siteDropdownLoading: false,
-  siteDropdownOptions: [],
-  cachedRegionTenantId: ''
+  siteDropdownOptions: {
+    list: [],
+    regionTenantId: ''
+  }
 };
 
 const siteReducer = (state: ISiteState = initialState, action = {} as SiteActions) => {
@@ -250,15 +252,13 @@ const siteReducer = (state: ISiteState = initialState, action = {} as SiteAction
       return {
         ...state,
         siteDropdownLoading: false,
-        siteDropdownOptions: action.payload.siteList || [],
-        cachedRegionTenantId: action.payload.cachedRegionTenantId
+        siteDropdownOptions: { list: action.payload.siteList || [], regionTenantId: action.payload.regionTenantId }
       };
     case SITE_ACTION_TYPES.FETCH_SITE_DROPDOWN_REQUEST:
       return {
         ...state,
         siteDropdownLoading: true,
-        siteDropdownOptions: [],
-        cachedRegionTenantId: ''
+        siteDropdownOptions: { list: [], regionTenantId: '' }
       };
     case SITE_ACTION_TYPES.FETCH_SITE_DROPDOWN_FAILURE:
       return {
@@ -270,8 +270,7 @@ const siteReducer = (state: ISiteState = initialState, action = {} as SiteAction
       return {
         ...state,
         siteDropdownLoading: false,
-        cachedRegionTenantId: '',
-        siteDropdownOptions: []
+        siteDropdownOptions: { list: [], regionTenantId: '' }
       };
     default:
       return state;
