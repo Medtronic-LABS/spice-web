@@ -61,9 +61,6 @@ const getJSON = (json: any): IFieldViewType => {
   if (json.maxValue) {
     json.maxValue = Number(json.maxValue);
   }
-  if ('newlyAddedAccFieldId' in json) {
-    delete json.newlyAddedAccFieldId;
-  }
   return json;
 };
 

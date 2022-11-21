@@ -42,6 +42,7 @@ const AccountWorkflowFormCustomization = () => {
     setCollapsedGroup,
     resetCollapsedCalculation,
     presentableJson,
+    hashFieldIdsWithTitle,
 
     // reorder props
     isFamilyOrderModelOpen,
@@ -152,6 +153,7 @@ const AccountWorkflowFormCustomization = () => {
             presentableJson={presentableJson}
             collapsedGroup={collapsedGroup}
             setCollapsedGroup={setCollapsedGroup}
+            hashFieldIdsWithTitle={hashFieldIdsWithTitle}
           />
           <ReorderView
             formRef={formRef}

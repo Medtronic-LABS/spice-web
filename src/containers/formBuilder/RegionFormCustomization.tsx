@@ -49,6 +49,7 @@ const RegionFormCustomization = () => {
     resetCollapsedCalculation,
     getSortedData,
     presentableJson,
+    hashFieldIdsWithTitle,
 
     // reorder props
     isFamilyOrderModelOpen,
@@ -142,6 +143,7 @@ const RegionFormCustomization = () => {
             presentableJson={presentableJson}
             collapsedGroup={collapsedGroup}
             setCollapsedGroup={setCollapsedGroup}
+            hashFieldIdsWithTitle={hashFieldIdsWithTitle}
           />
           <ReorderView
             formRef={formRef}

@@ -6,7 +6,7 @@ export const isEmpty = (value: string | undefined | null) =>
  * @param {string} value
  * @returns {string}
  */
-export function required(value: string) {
+export function required(value: any) {
   if (value && typeof value === 'string') {
     value = value.trim();
   }

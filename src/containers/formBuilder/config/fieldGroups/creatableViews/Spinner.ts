@@ -48,9 +48,6 @@ const customizableFieldMeta: IBaseFieldMeta = {
 const getJSON = (json: any): IFieldViewType => {
   json.fieldName = json.fieldName?.label ? json.fieldName.label : json.fieldName;
   json.condition = json.condition?.filter((val: any) => !!val);
-  if ('newlyAddedAccFieldId' in json) {
-    delete json.newlyAddedAccFieldId;
-  }
   return json;
 };
 

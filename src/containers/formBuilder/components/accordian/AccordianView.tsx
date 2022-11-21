@@ -27,6 +27,7 @@ interface IAccordinaViewProps {
   setCollapsedGroup: any;
   addedFields: any;
   allowedFields: any;
+  hashFieldIdsWithTitle: any;
 }
 
 export interface IFormValues {
@@ -108,7 +109,7 @@ const AccordianBody = ({
   handleDeleteField,
   handleUpdateFieldName,
   isAccountCustomization,
-  newlyAddedAccCustmIds
+  hashFieldIdsWithTitle
 }: any) => {
   return (
     <div className='row'>
@@ -140,7 +141,7 @@ const AccordianBody = ({
                     isNew={isNew}
                     handleUpdateFieldName={handleUpdateFieldName}
                     isAccountCustomization={isAccountCustomization}
-                    newlyAddedAccCustmIds={newlyAddedAccCustmIds}
+                    hashFieldIdsWithTitle={hashFieldIdsWithTitle}
                   />
                 </div>
                 {(isNew || currentFamilyGroup[fieldGroupName]?.isNotDefault) && (
@@ -201,14 +202,13 @@ const AccordianView = ({
   collapsedGroup,
   setCollapsedGroup,
   addedFields,
-  allowedFields
+  allowedFields,
+  hashFieldIdsWithTitle
 }: IAccordinaViewProps) => {
   const accordianRef = useRef<any>([]);
   const fieldGroupRef = useRef<any>([]);
   const newlyAddedIdsRef = useRef<any>([]);
   const newlyAddedIds = newlyAddedIdsRef.current;
-  const newlyAddedAccCustmIdsRef = useRef<any>([]);
-  const newlyAddedAccCustmIds = newlyAddedAccCustmIdsRef.current;
 
   const { pathname } = useLocation();
   const isAccountCustomization = Boolean(
@@ -268,15 +268,11 @@ const AccordianView = ({
     if (index > -1) {
       newlyAddedIds.splice(index, 1);
     }
-    const targetIndex = targetIds.findIndex((value: any) => value.key === fieldGroupName);
-    if (targetIndex >= 0) {
-      if (isAccountCustomization) {
-        targetIds.splice(targetIndex, 1);
-        Object.entries(newlyAddedAccCustmIds).forEach(([key, value]) => {
-          if (value === fieldGroupName) {
-            delete newlyAddedAccCustmIds[key];
-          }
-        });
+
+    // update newly added ids and fieldname value
+    if (isAccountCustomization) {
+      if (fieldGroupName in hashFieldIdsWithTitle) {
+        delete hashFieldIdsWithTitle[fieldGroupName];
       }
     }
     delete formValues[familyName][fieldGroupName];
@@ -295,12 +291,11 @@ const AccordianView = ({
     const nxtView: any = getConfigByViewType(view).getEmptyData();
     nxtView.family = family;
     nxtView.orderId = Object.values(formValues[family]).filter((item: any) => item.viewType !== 'CardView').length + 1;
+    // add newly added ids and fieldname
     newlyAddedIds.push(nxtView.id);
     formValues[family][nxtView.id] = nxtView;
     if (isAccountCustomization) {
-      const newlyAddedAccFieldId = new Date().getTime().toString() + 'fieldId';
-      formValues[family][nxtView.id].newlyAddedAccFieldId = newlyAddedAccFieldId;
-      newlyAddedAccCustmIds[newlyAddedAccFieldId] = '';
+      hashFieldIdsWithTitle[nxtView.id] = '';
     }
     setFormMeta(formValues);
     setTimeout(() => {
@@ -340,6 +335,15 @@ const AccordianView = ({
       newlyAddedIds.splice(index, 1);
     }
     newlyAddedIds.push(newFieldName);
+
+    // update newly added ids with fieldname
+    if (isAccountCustomization) {
+      if (currentFieldID in hashFieldIdsWithTitle) {
+        hashFieldIdsWithTitle[newFieldName] = newFieldLabel;
+        delete hashFieldIdsWithTitle[currentFieldID];
+      }
+    }
+
     setFormMeta(formValues);
     if (callBack) {
       return callBack(formValues);
@@ -440,7 +444,7 @@ const AccordianView = ({
                               handleUpdateFieldName={handleUpdateFieldName}
                               handleDeleteField={handleDeleteField}
                               isAccountCustomization={isAccountCustomization}
-                              newlyAddedAccCustmIds={newlyAddedAccCustmIds}
+                              hashFieldIdsWithTitle={hashFieldIdsWithTitle}
                             />
                           }
                         />

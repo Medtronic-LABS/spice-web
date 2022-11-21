@@ -37,9 +37,6 @@ const getJSON = (json: any): IFieldViewType => {
   if (json.inputType === 0) {
     delete json.inputType;
   }
-  if ('newlyAddedAccFieldId' in json) {
-    delete json.newlyAddedAccFieldId;
-  }
   return json;
 };
 

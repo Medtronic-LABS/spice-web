@@ -19,33 +19,30 @@ const filterByGetMetaViewTypes: { [K: string]: string[] } = {
   RadioGroup: ['checkbox', 'radio']
 };
 
-const getComponentsByFieldName = (
-  fieldName: string,
-  inputProps: any,
-  obj: any,
-  isNew?: boolean,
-  isAccountCustomization?: boolean
-) => {
+const getComponentsByFieldName = (fieldName: string, obj: any, isNew?: boolean, isAccountCustomization?: boolean) => {
+  let inputProps = {};
   if (fieldName === 'fieldName') {
-    return { component: !isNew || isAccountCustomization ? 'TEXT_FIELD' : 'SELECT_INPUT' };
+    inputProps = { ...inputProps, ...{ component: !isNew || isAccountCustomization ? 'TEXT_FIELD' : 'SELECT_INPUT' } };
   }
   // change to questionaire component on mental health view
   if (fieldName === 'optionsList' && obj.viewType === 'MentalHealthView') {
-    return { component: 'QUESTIONNAIRE' };
+    inputProps = { ...inputProps, ...{ component: 'QUESTIONNAIRE' } };
   }
   // disabled fields based on run time conditions
   if (!isNew && (fieldName === 'fieldName' || fieldName === 'inputType')) {
-    return { disabled: true };
+    inputProps = { ...inputProps, ...{ disabled: true } };
   }
   if (
     obj?.isNeededDefault &&
     (fieldName === 'isMandatory' || fieldName === 'visibility' || fieldName === 'isEnabled')
   ) {
-    return { disabled: true };
+    inputProps = { ...inputProps, ...{ disabled: true } };
   }
+  return inputProps;
 };
 
 interface IComponentProps {
+  form?: any;
   name: string;
   fieldName: string;
   inputProps: any;
@@ -60,7 +57,7 @@ interface IComponentProps {
     newFieldLabel: string,
     callBack?: (formValues: any) => void
   ) => void;
-  newlyAddedAccCustmIds?: any[];
+  hashFieldIdsWithTitle?: any;
   isAccountCustomization?: boolean;
 }
 
@@ -191,6 +188,7 @@ const customOptionsList = (
 };
 
 const TextFieldComponent = ({
+  form,
   name,
   fieldName,
   obj,
@@ -198,24 +196,26 @@ const TextFieldComponent = ({
   targetIds,
   newlyAddedIds,
   handleUpdateFieldName,
-  newlyAddedAccCustmIds,
+  hashFieldIdsWithTitle,
   isAccountCustomization
 }: IComponentProps) => {
   let parseFn = (value: any) => value;
   let customOnBlurFn = (value: any) => value;
-  const filterDuplicatesById = (otherDisplayNames: any[]) =>
-    Object.entries(newlyAddedAccCustmIds || []).forEach(([key, value]) => {
-      if (!!obj.newlyAddedAccFieldId && key !== obj.newlyAddedAccFieldId) {
+  const filterDuplicates = () => {
+    const otherDisplayNames: any = [];
+    Object.entries(hashFieldIdsWithTitle).forEach(([key, value]) => {
+      if (key !== obj.id) {
         otherDisplayNames.push(value);
       }
     });
+    return otherDisplayNames;
+  };
 
   if (fieldName === 'title') {
     if (isAccountCustomization) {
       inputProps.customValidator = (propsValue: any) => {
         let error = '';
-        const otherDisplayNames: any[] = [];
-        filterDuplicatesById(otherDisplayNames);
+        const otherDisplayNames = filterDuplicates();
         if (propsValue?.includes('.')) {
           error = 'Cannot have "." in ';
         }
@@ -228,19 +228,16 @@ const TextFieldComponent = ({
         return error;
       };
       customOnBlurFn = ({ target: { value: displayName } }: any) => {
-        (newlyAddedAccCustmIds || [])[obj.newlyAddedAccFieldId] = displayName;
-        const otherDisplayNames: any[] = [];
-        filterDuplicatesById(otherDisplayNames);
-        if (
-          !otherDisplayNames.includes(displayName) &&
-          !newlyAddedIds?.includes(displayName) &&
-          displayName &&
-          isNaN(displayName) &&
-          !displayName.includes('.') &&
-          handleUpdateFieldName &&
-          targetIds
-        ) {
-          handleUpdateFieldName(obj.family, obj.id, displayName, displayName, (formValues) => {
+        const otherDisplayNames = filterDuplicates();
+        let newFieldName = displayName;
+        let newFieldLabel = displayName;
+        if (otherDisplayNames.includes(displayName) || !displayName) {
+          newFieldName = new Date().getTime().toString() + 'FieldID';
+          form.mutators.setValue(`${name}.${fieldName}`, '');
+          newFieldLabel = '';
+        }
+        if (displayName !== obj?.id && handleUpdateFieldName && targetIds) {
+          handleUpdateFieldName(obj.family, obj.id, newFieldName, newFieldLabel, (formValues) => {
             const formData = { ...formValues[obj.family] };
             Object.values(formData)
               .filter((v) => v)
@@ -312,14 +309,14 @@ const RenderFields = ({
   newlyAddedIds,
   handleUpdateFieldName,
   isAccountCustomization,
-  newlyAddedAccCustmIds
+  hashFieldIdsWithTitle
 }: any) => {
   // Toggle text field component to select component on disable mode
   const { form: formType } = useParams<IMatchParams>();
 
   inputProps = {
     ...inputProps,
-    ...getComponentsByFieldName(fieldName, inputProps, obj, isNew, isAccountCustomization)
+    ...getComponentsByFieldName(fieldName, obj, isNew, isAccountCustomization)
   };
 
   if (fieldName === 'isEditable' && (!isEditableFields.includes(obj.id) || formType !== 'enrollment')) {
@@ -408,6 +405,7 @@ const RenderFields = ({
     default: {
       return (
         <TextFieldComponent
+          form={form}
           name={name}
           fieldName={fieldName}
           obj={obj}
@@ -415,7 +413,7 @@ const RenderFields = ({
           targetIds={targetIds}
           newlyAddedIds={newlyAddedIds}
           handleUpdateFieldName={handleUpdateFieldName}
-          newlyAddedAccCustmIds={newlyAddedAccCustmIds}
+          hashFieldIdsWithTitle={hashFieldIdsWithTitle}
           isAccountCustomization={isAccountCustomization}
         />
       );

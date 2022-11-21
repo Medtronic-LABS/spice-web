@@ -27,6 +27,9 @@ const useFormCustomization = (isRegionFormCustomization?: boolean) => {
   const targetIdRef = useRef<ISelectFormOptions[]>([]);
   const targetIds = targetIdRef.current;
 
+  const hashFieldIdsWithTitleRef = useRef<any>({});
+  const hashFieldIdsWithTitle = hashFieldIdsWithTitleRef.current;
+
   const resetCollapsedCalculation = (keys: string[]) => {
     const res: { [k: string]: boolean } = {};
     keys.forEach((key: string) => {
@@ -62,6 +65,8 @@ const useFormCustomization = (isRegionFormCustomization?: boolean) => {
     const res: { [groupName: string]: any } = {};
     Object.values(obj).forEach((view: any) => {
       if (view.family) {
+        // temp ID to track Display name changes
+        hashFieldIdsWithTitle[view.id] = view.title;
         res[view.family] = { ...res[view.family], ...{ [view.id]: view } };
       } else if (view.viewType === 'CardView' && !view.family) {
         res[view.id] = { [view.id]: view };
@@ -124,6 +129,7 @@ const useFormCustomization = (isRegionFormCustomization?: boolean) => {
     resetCollapsedCalculation,
     getSortedData,
     presentableJson,
+    hashFieldIdsWithTitle,
 
     // reorder props
     isFamilyOrderModelOpen,

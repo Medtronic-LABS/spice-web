@@ -63,9 +63,10 @@ const BooleanOptionsRender = ({ name, obj, field }: any) => {
 const StringOptionsRender = ({ name, obj, field, inputProps }: any) => {
   return (
     <Field
+      validate={required}
       name={name}
       type='text'
-      parse={(value) => {
+      parse={(value: string[]) => {
         // reset default value on remove options list value
         if ('defaultValue' in obj && !value.includes(obj.defaultValue)) {
           obj.defaultValue = null;
