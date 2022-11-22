@@ -31,6 +31,10 @@ export const cultureDropdownLoadingSelector = createSelector(getCultureDropdownL
 export const siteDashboardListSelector = createSelector(getSiteDashboardList, (siteDashboardList) => siteDashboardList);
 export const siteLoadingMoreSelector = createSelector(getLoadingMore, (loadingMore) => loadingMore);
 export const siteListDropdownSelector = createSelector(getSiteListDropdown, (siteListDropdown) => siteListDropdown);
+export const cachedRegionTenantIdSelector = createSelector(
+  getCachedRegionTenantId,
+  (cachedRegionTenantId) => cachedRegionTenantId
+);
 export const siteListDropdownLoadingSelector = createSelector(
   getSiteListDropdownLoading,
   (siteListDropdownLoading) => siteListDropdownLoading

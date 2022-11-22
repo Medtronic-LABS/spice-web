@@ -267,13 +267,13 @@ const TextFieldComponent = ({
         Number(propsValue) <= 0;
       return showIntervalError ? `The interval value should be between ${roundedInterval} and ${obj.endValue}` : '';
     };
-    parseFn = (value: any) => (isWholeNumber(value) ? value : null);
+    parseFn = (value: any) => (value % 1 === 0 ? value : null);
   }
 
   if (inputProps?.type === 'sliderValue') {
     parseFn = (value: any) => {
       obj.interval = null;
-      return isWholeNumber(value) ? value : null;
+      return value % 1 === 0 ? value : null;
     };
   }
   if (fieldName === 'fieldName') {
