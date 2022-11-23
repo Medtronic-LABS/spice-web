@@ -327,6 +327,22 @@ const SiteSummary = (): React.ReactElement => {
     }
   };
 
+  const SITE_USERS_WITH_ACCESS = [
+    'ACCOUNT_ADMIN',
+    'HEALTH_COACH',
+    'HEALTH_SCREENER',
+    'HRIO',
+    'LAB_TECHNICIAN',
+    'NURSE',
+    'NUTRITIONIST',
+    'OPERATING_UNIT_ADMIN',
+    'PHARMACIST',
+    'PHYSICIAN_PRESCRIBER',
+    'PROVIDER',
+    'REGION_ADMIN',
+    'superuser'
+  ];
+
   const siteUserFormRederer = (form?: FormApi<any>) => {
     return (
       <UserForm
@@ -399,6 +415,10 @@ const SiteSummary = (): React.ReactElement => {
               handlePageChange={handlePage}
               confirmationTitle={APPCONSTANTS.SITE_USER_DELETE_CONFIRMATION}
               deleteTitle={APPCONSTANTS.SITE_USER_DELETE_TITLE}
+              actionFormattor={{
+                hideEditIcon: (rowData: any) => !SITE_USERS_WITH_ACCESS.includes(rowData.role_name),
+                hideDeleteIcon: (rowData: any) => !SITE_USERS_WITH_ACCESS.includes(rowData.role_name)
+              }}
             />
           </DetailCard>
         </div>
