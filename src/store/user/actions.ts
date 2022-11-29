@@ -42,7 +42,10 @@ import {
   IFetchLockedUsersFailure,
   IUnlockUsersRequest,
   IUnlockUsersSuccess,
-  IUnlockUsersFailure
+  IUnlockUsersFailure,
+  IChangePasswordReq,
+  IChangePasswordSuccess,
+  IChangePasswordFail
 } from './types';
 
 export const loginRequest = ({
@@ -116,6 +119,7 @@ export const resetPassword = (data: {
   password: string;
   token: string;
   successCB: () => void;
+  failureCb?: (error: Error) => void;
 }): IResetPasswordReq => ({
   type: USER_TYPES.RESET_PASSWORD_REQUEST,
   data
@@ -127,6 +131,26 @@ export const resetPasswordSuccess = (): IResetPasswordSuccess => ({
 
 export const resetPasswordFail = (error: any): IResetPasswordFail => ({
   type: USER_TYPES.RESET_PASSWORD_FAIL,
+  error
+});
+
+export const changePassword = (data: {
+  user: string;
+  password: string;
+  tenantId: string;
+  successCB: () => void;
+  failureCb?: (error: Error) => void;
+}): IChangePasswordReq => ({
+  type: USER_TYPES.CHANGE_PASSWORD_REQUEST,
+  data
+});
+
+export const changePasswordSuccess = (): IChangePasswordSuccess => ({
+  type: USER_TYPES.CHANGE_PASSWORD_SUCCESS
+});
+
+export const changePasswordFail = (error: any): IChangePasswordFail => ({
+  type: USER_TYPES.CHANGE_PASSWORD_FAIL,
   error
 });
 

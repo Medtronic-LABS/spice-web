@@ -62,6 +62,8 @@ const APPCONSTANTS = {
   ALERT: 'Alert',
   PASSWORD_SET_SUCCESS: 'Password has been set successfully.',
   PASSWORD_SET_FAILED: 'Failed to set password. Please try again.',
+  PASSWORD_CHANGE_SUCCESS: 'Password has been changed successfully.',
+  PASSWORD_CHANGE_FAILED: 'Failed to change the password. Please try again.',
   SUCCESS: 'Success',
   PASSWORD_RESET_EMAIL_SENT_MESSAGE:
     'You will receive the email notification to reset the password if your account exists in our system.',

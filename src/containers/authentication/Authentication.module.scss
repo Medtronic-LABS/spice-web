@@ -1,5 +1,20 @@
 @import '../../styles/variables';
 
+.togglePassword {
+  position: relative;
+  .eyeIcon {
+    cursor: pointer;
+    position: absolute;
+    right: 1rem;
+    top: 2.5rem;
+  }
+  .tickIcon {
+    position: absolute;
+    right: 2.7rem;
+    top: 2.5rem;
+  }
+}
+
 .loginPage {
   background-color: $primary-background;
   display: flex;
@@ -24,21 +39,7 @@
       line-height: 2rem;
       margin-bottom: 2rem;
     }
-    .togglePassword {
-      position: relative;
-      .eyeIcon {
-        cursor: pointer;
-        position: absolute;
-        left: 17.938rem;
-        top: 2.5rem;
-      }
-      .tickIcon {
-        cursor: pointer;
-        position: absolute;
-        left: 15.938rem;
-        top: 2.5rem;
-      }
-    }
+
     .passwordBox {
       padding-right: 5rem;
     }

@@ -19,11 +19,13 @@ import { siteListTotalSelector, siteUserListSelector, siteLoadingSelector } from
 import APPCONSTANTS from '../../constants/appConstants';
 import ModalForm from '../../components/modal/ModalForm';
 import UserForm from '../../components/userForm/UserForm';
-import { fetchUserByIdReq } from '../../store/user/actions';
+import { changePassword, fetchUserByIdReq } from '../../store/user/actions';
 import { IUpdateUserDetail } from '../../store/user/types';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import { countryIdSelector } from '../../store/user/selectors';
 import { useTablePaginationHook } from '../../hooks/tablePagination';
+import PasswordChangeIcon from '../../assets/images/reset-password.svg';
+import ResetPasswordFields, { generatePassword } from '../authentication/ResetPasswordFields';
 
 interface IMatchParams {
   regionId: string;
@@ -177,6 +179,35 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
     );
   };
 
+  const [openModal, setOpenModal] = useState({ isOpen: false, userData: {} as ISiteUserList });
+  const [submitEnable, setSubmitEnabled] = useState(false);
+
+  const onModalCancel = () => {
+    setOpenModal({ isOpen: false, userData: {} as ISiteUserList });
+  };
+
+  const handleFormSubmit = (data: any) => {
+    const password = generatePassword(data.password);
+    dispatch(
+      changePassword({
+        user: openModal.userData._id,
+        password,
+        tenantId: openModal.userData.tenant_id,
+        successCB: () => {
+          toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PASSWORD_CHANGE_SUCCESS);
+          onModalCancel();
+        },
+        failureCb: (e) => {
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.PASSWORD_CHANGE_FAILED));
+        }
+      })
+    );
+  };
+
+  const handleRowEdit = (userData: ISiteUserList) => {
+    setOpenModal({ isOpen: true, userData });
+  };
+
   return (
     <>
       {loading && <Loader />}
@@ -220,6 +251,11 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
             count={userCount}
             confirmationTitle={APPCONSTANTS.SITE_USER_DELETE_CONFIRMATION}
             deleteTitle={APPCONSTANTS.SITE_USER_DELETE_TITLE}
+            onCustomConfirmed={handleRowEdit}
+            customIcon={PasswordChangeIcon}
+            customTitle='Change Password'
+            isCustom={true}
+            customIconStyle={{ width: 18 }}
           />
         </DetailCard>
         <ModalForm
@@ -233,6 +269,18 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
           render={siteUserFormRederer}
           mutators={{ ...arrayMutators }}
         />
+        <ModalForm
+          show={openModal.isOpen}
+          title={'Change Password'}
+          cancelText={'Cancel'}
+          submitText={'Submit'}
+          handleCancel={onModalCancel}
+          handleFormSubmit={handleFormSubmit}
+          size={'modal-md'}
+          submitDisabled={!submitEnable}
+        >
+          <ResetPasswordFields email={openModal.userData.email} setSubmitEnabled={setSubmitEnabled} />
+        </ModalForm>
       </div>
     </>
   );

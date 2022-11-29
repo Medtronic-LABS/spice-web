@@ -52,7 +52,7 @@ export const setupInterceptors = (store: any) => {
     (request: any) => {
       const token = store.getState().user.token;
       request.headers.Authorization = `Bearer ${token ? decryptData(token) : ''}`;
-      request.headers['App-Version'] = '1.0.3';
+      request.headers['App-Version'] = process.env.REACT_APP_VERSION;
       return request;
     },
     (error: any) => Promise.reject(error)

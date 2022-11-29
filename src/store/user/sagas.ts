@@ -132,16 +132,29 @@ export function* userForgotPassword(action: any) {
 }
 
 export function* resetPassword(action: IActionProps) {
-  const { email, password, token, successCB } = action.data;
+  const { email, password, token, successCB, failureCb } = action.data;
   try {
     yield call(userService.resetPasswordReq, { email, password }, token);
     yield put(userActions.resetPasswordSuccess());
     success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PASSWORD_SET_SUCCESS);
     successCB();
   } catch (e: any) {
+    failureCb?.(e);
     yield put(userActions.resetPasswordFail(e));
     const message = e?.message || APPCONSTANTS.PASSWORD_SET_FAILED;
     error(APPCONSTANTS.ALERT, message);
+  }
+}
+
+export function* changePassword(action: IActionProps) {
+  const { user, password, tenantId, successCB, failureCb } = action.data;
+  try {
+    yield call(userService.changePasswordReq, { user, newPassword: password, tenant_id: tenantId });
+    yield put(userActions.changePasswordSuccess());
+    successCB();
+  } catch (e: any) {
+    failureCb?.(e);
+    yield put(userActions.changePasswordFail(e));
   }
 }
 
@@ -333,6 +346,7 @@ function* userSaga() {
   yield all([takeLatest(USERTYPES.LOGOUT_REQUEST, logout)]);
   yield all([takeLatest(USERTYPES.USER_FORGOT_PASSWORD_REQUEST, userForgotPassword)]);
   yield all([takeLatest(USERTYPES.RESET_PASSWORD_REQUEST, resetPassword)]);
+  yield all([takeLatest(USERTYPES.CHANGE_PASSWORD_REQUEST, changePassword)]);
   yield all([takeLatest(USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET, getUsername)]);
   yield all([takeLatest(USERTYPES.CREATE_PASSWORD_REQUEST, createPassword)]);
   yield all([takeLatest(USERTYPES.FETCH_TIMEZONE_LIST_REQUEST, fetchTimezoneList)]);

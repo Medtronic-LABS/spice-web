@@ -152,6 +152,7 @@ export interface IResetPasswordReq {
     password: string;
     token: string;
     successCB: () => void;
+    failureCb?: (error: Error) => void;
   };
 }
 
@@ -161,6 +162,26 @@ export interface IResetPasswordSuccess {
 
 export interface IResetPasswordFail {
   type: typeof USER_TYPES.RESET_PASSWORD_FAIL;
+  error: any;
+}
+
+export interface IChangePasswordReq {
+  type: typeof USER_TYPES.CHANGE_PASSWORD_REQUEST;
+  data: {
+    user: string;
+    password: string;
+    tenantId: string;
+    successCB: () => void;
+    failureCb?: (error: Error) => void;
+  };
+}
+
+export interface IChangePasswordSuccess {
+  type: typeof USER_TYPES.CHANGE_PASSWORD_SUCCESS;
+}
+
+export interface IChangePasswordFail {
+  type: typeof USER_TYPES.CHANGE_PASSWORD_FAIL;
   error: any;
 }
 
@@ -363,6 +384,9 @@ export type UserActions =
   | IResetPasswordReq
   | IResetPasswordSuccess
   | IResetPasswordFail
+  | IChangePasswordReq
+  | IChangePasswordSuccess
+  | IChangePasswordFail
   | ICreatePasswordReq
   | ICreatePasswordSuccess
   | ICreatePasswordFail

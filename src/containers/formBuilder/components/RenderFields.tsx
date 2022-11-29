@@ -1,7 +1,7 @@
 import { Field } from 'react-final-form';
 import { useParams } from 'react-router-dom';
 import Checkbox from '../../../components/formFields/Checkbox';
-import { checkifNumberIncDecimal, isWholeNumber, convertToCaptilize } from '../../../utils/validation';
+import { checkifNumberIncDecimal, convertToCaptilize } from '../../../utils/validation';
 import { InputTypes } from '../config/BaseFieldConfig';
 import { inputTypesSwitch, isEditableFields, unitMeasurementFields } from '../utils/FieldUtils';
 import ConditionConfig from './fieldUI/ConditionConfig';
@@ -256,13 +256,14 @@ const TextFieldComponent = ({
   if (fieldName === 'interval' && inputProps?.type === 'interval') {
     inputProps.customValidator = (propsValue: any) => {
       const intervalCount = (Number(obj.endValue) - Number(obj.startValue)) / 15;
-      const roundedInterval = Math.round(intervalCount);
       const showIntervalError =
         intervalCount <= 0 ||
-        Number(propsValue) <= roundedInterval ||
+        Number(propsValue) <= intervalCount ||
         Number(propsValue) >= obj.endValue ||
         Number(propsValue) <= 0;
-      return showIntervalError ? `The interval value should be between ${roundedInterval} and ${obj.endValue}` : '';
+      return showIntervalError
+        ? `The interval value should be between ${intervalCount.toString().split('.')[0]} and ${obj.endValue}`
+        : '';
     };
     parseFn = (value: any) => (value % 1 === 0 ? value : null);
   }
