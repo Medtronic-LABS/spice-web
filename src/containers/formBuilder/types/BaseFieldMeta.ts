@@ -34,6 +34,7 @@ export interface IBaseFieldMeta {
   pulseMinValue?: ITextAttributeProps;
   pulseMaxValue?: ITextAttributeProps;
   dependentID?: ITextAttributeProps;
+  selectAll?: IAttributeProps;
   isNeededDefault?: ITextAttributeProps;
   localDataCache?: ITextAttributeProps;
   hint?: ITextAttributeProps;

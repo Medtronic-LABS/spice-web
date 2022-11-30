@@ -1,6 +1,7 @@
 import { ICardViewFields } from '../config/fieldGroups/CardView';
 import { IAgeFields } from '../config/fieldGroups/creatableViews/Age';
 import { IBPInputFields } from '../config/fieldGroups/creatableViews/BPInput';
+import { ICheckBoxFields } from '../config/fieldGroups/creatableViews/CheckBox';
 import { IEditTextFields } from '../config/fieldGroups/creatableViews/EditText';
 import { IHeightFields } from '../config/fieldGroups/creatableViews/Height';
 import { IInstructionFields } from '../config/fieldGroups/creatableViews/Instruction';
@@ -17,6 +18,7 @@ export type IFieldViewType =
   | IRadioGroupFields
   | IBPInputFields
   | ISpinnerFields
+  | ICheckBoxFields
   | IAgeFields
   | IHeightFields
   | ITimeViewFields

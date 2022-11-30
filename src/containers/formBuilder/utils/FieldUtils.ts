@@ -8,6 +8,7 @@ import SCALE_INDICATOR_CONFIG from '../config/fieldGroups/creatableViews/ScaleIn
 import INSTRUCTION_CONFIG from '../config/fieldGroups/creatableViews/Instruction';
 import RADIO_GROUP_CONFIG from '../config/fieldGroups/creatableViews/RadioGroup';
 import SPINNER_CONFIG from '../config/fieldGroups/creatableViews/Spinner';
+import CHECKBOX_CONFIG from '../config/fieldGroups/creatableViews/CheckBox';
 import TIME_VIEW_CONFIG from '../config/fieldGroups/creatableViews/TimeView';
 import MENTAL_HEALTH_CONFIG from '../config/fieldGroups/MentalHealthView';
 import TEXT_LABEL_CONFIG from '../config/fieldGroups/TextLabel';
@@ -22,6 +23,7 @@ export const creatableViews = [
   { label: 'Text Input', value: 'EditText', isAccountCustomizable: true },
   { label: 'Select Input', value: 'Spinner', isAccountCustomizable: true },
   { label: 'Slider', value: 'ScaleIndicator', isAccountCustomizable: true },
+  { label: 'Multi Select Input', value: 'CheckBox', isAccountCustomizable: true },
   { label: 'Instructions', value: 'Instruction', isAccountCustomizable: true }
 ];
 
@@ -57,6 +59,8 @@ export const getConfigByViewType = (viewType: string): IComponentConfig => {
       return EDIT_TEXT_CONFIG;
     case 'Spinner':
       return SPINNER_CONFIG;
+    case 'CheckBox':
+      return CHECKBOX_CONFIG;
     case 'ScaleIndicator':
       return SCALE_INDICATOR_CONFIG;
     case 'Instruction':
