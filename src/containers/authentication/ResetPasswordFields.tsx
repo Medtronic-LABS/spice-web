@@ -40,15 +40,15 @@ export const ResetPasswordFields = ({ email, setSubmitEnabled }: { email: string
   };
 
   const validatePasswordMatch = (value: string, allValues: any) => {
-    setSubmitEnabled(false);
+    setSubmitEnabled?.(false);
     if (isEmpty(value)) {
-      setSubmitEnabled(false);
+      setSubmitEnabled?.(false);
       return APPCONSTANTS.ENTER_CONFIRM_PASSWORD;
     } else if (value !== allValues.password) {
-      setSubmitEnabled(false);
+      setSubmitEnabled?.(false);
       return APPCONSTANTS.CONFIRM_PASSWORD_SHOULD_MATCH;
     } else if (value) {
-      setSubmitEnabled(true);
+      setSubmitEnabled?.(true);
     }
     return '';
   };

@@ -36,9 +36,10 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
     hmac.update(password);
     const hashedPassword = hmac.digest('hex');
     const {
-      data: { token }
+      data: { token, app_version }
     } = yield call(userService.login, username, hashedPassword);
     const encryptedToken = encryptData(token);
+    sessionStorageServices.setItem(APPCONSTANTS.APP_VERSION, app_version);
     sessionStorageServices.setItem(APPCONSTANTS.AUTHTOKEN, encryptedToken);
     yield put(userActions.addToken(encryptedToken));
 

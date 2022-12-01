@@ -5,6 +5,7 @@ import ERRORS from '../constants/errors';
 import APPCONSTANTS from '../constants/appConstants';
 import { fetchLoggedInUser, resetStore, sessionTimedout } from '../store/user/actions';
 import { decryptData } from '../utils/commonUtils';
+import sessionStorageServices from './sessionStorageServices';
 
 const responseStatusReturn = (response: AxiosResponse, store: any) => {
   const { status } = response;
@@ -52,7 +53,7 @@ export const setupInterceptors = (store: any) => {
     (request: any) => {
       const token = store.getState().user.token;
       request.headers.Authorization = `Bearer ${token ? decryptData(token) : ''}`;
-      request.headers['App-Version'] = process.env.REACT_APP_VERSION;
+      request.headers['App-Version'] = sessionStorageServices.getItem(APPCONSTANTS.APP_VERSION);
       return request;
     },
     (error: any) => Promise.reject(error)
