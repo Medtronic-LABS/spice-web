@@ -96,6 +96,60 @@ const TextInputComponent = ({ name, fieldName, item, config, index }: any) => {
   );
 };
 
+const ConditionFieldsComponent = ({
+  item,
+  name,
+  obj,
+  index,
+  conditionFieldConfigs,
+  newlyAddedIds,
+  unAddedFields,
+  targetIds
+}: any) => {
+  return (
+    <>
+      {Object.keys(item).map((fieldName: any) => {
+        if (fieldName in conditionFieldConfigs) {
+          const config = conditionFieldConfigs[fieldName];
+          switch (config?.component) {
+            case 'SELECT_INPUT': {
+              return (
+                <SelectInputComponent
+                  name={name}
+                  key={fieldName}
+                  fieldName={fieldName}
+                  item={item}
+                  obj={obj}
+                  config={config}
+                  index={index}
+                  newlyAddedIds={newlyAddedIds}
+                  unAddedFields={unAddedFields}
+                  targetIds={targetIds}
+                />
+              );
+            }
+            case 'TEXT_INPUT':
+            default: {
+              return (
+                <TextInputComponent
+                  name={name}
+                  key={fieldName}
+                  fieldName={fieldName}
+                  item={item}
+                  config={config}
+                  index={index}
+                />
+              );
+            }
+          }
+        } else {
+          return <></>;
+        }
+      })}
+    </>
+  );
+};
+
 const ConditionConfig = ({ name, obj, field, form, targetIds, unAddedFields, newlyAddedIds }: any) => {
   const conditionFieldConfigs: any = {
     lengthGreaterThan: {
@@ -213,76 +267,52 @@ const ConditionConfig = ({ name, obj, field, form, targetIds, unAddedFields, new
           >
             {({ fields, meta }) =>
               obj[field].map((item: any, index: any) => {
-                return (
-                  <div key={index}>
-                    <div className='position-relative w-100 d-flex px-1' key={`${obj.family}_${obj.id}_${name}`}>
-                      <div className='row d-flex w-100 gx-1dot25 pe-lg-1'>
-                        {Object.keys(item).map((fieldName: any) => {
-                          if (fieldName in conditionFieldConfigs) {
-                            const config = conditionFieldConfigs[fieldName];
-                            switch (config?.component) {
-                              case 'SELECT_INPUT': {
-                                return (
-                                  <SelectInputComponent
-                                    name={name}
-                                    key={fieldName}
-                                    fieldName={fieldName}
-                                    item={item}
-                                    obj={obj}
-                                    config={config}
-                                    index={index}
-                                    newlyAddedIds={newlyAddedIds}
-                                    unAddedFields={unAddedFields}
-                                    targetIds={targetIds}
-                                  />
-                                );
-                              }
-                              case 'TEXT_INPUT':
-                              default: {
-                                return (
-                                  <TextInputComponent
-                                    name={name}
-                                    key={fieldName}
-                                    fieldName={fieldName}
-                                    item={item}
-                                    config={config}
-                                    index={index}
-                                  />
-                                );
-                              }
-                            }
-                          } else {
-                            return null;
-                          }
-                        })}
-                      </div>
-                      <div className={`d-flex align-items-center ${styles.actionIcons}`}>
-                        <div
-                          className='danger-text lh-1dot25 pointer m-0dot5'
-                          onClick={() => {
-                            fields.remove(index);
-                          }}
-                        >
-                          <CustomTooltip title='Delete'>
-                            <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
-                          </CustomTooltip>
+                if (!!item.targetId && !!item.targetOption) {
+                  return null;
+                } else {
+                  return (
+                    <div key={index}>
+                      <div className='position-relative w-100 d-flex px-1' key={`${obj.family}_${obj.id}_${name}`}>
+                        <div className='row d-flex w-100 gx-1dot25 pe-lg-1'>
+                          <ConditionFieldsComponent
+                            item={item}
+                            name={name}
+                            obj={obj}
+                            index={index}
+                            conditionFieldConfigs={conditionFieldConfigs}
+                            newlyAddedIds={newlyAddedIds}
+                            unAddedFields={unAddedFields}
+                            targetIds={targetIds}
+                          />
                         </div>
-                        {obj[field].length - 1 === index && !meta.error && (
+                        <div className={`d-flex align-items-center ${styles.actionIcons}`}>
                           <div
-                            className={`theme-text lh-1dot25 m-0dot5`}
+                            className='danger-text lh-1dot25 pointer m-0dot5'
                             onClick={() => {
-                              fields.push(initialValue);
+                              fields.remove(index);
                             }}
                           >
-                            <CustomTooltip title='Add'>
-                              <img className={`me-0dot5`} src={PlusIcon} alt='plus-icon' />
+                            <CustomTooltip title='Delete'>
+                              <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
                             </CustomTooltip>
                           </div>
-                        )}
+                          {obj[field].length - 1 === index && !meta.error && (
+                            <div
+                              className={`theme-text lh-1dot25 m-0dot5`}
+                              onClick={() => {
+                                fields.push(initialValue);
+                              }}
+                            >
+                              <CustomTooltip title='Add'>
+                                <img className={`me-0dot5`} src={PlusIcon} alt='plus-icon' />
+                              </CustomTooltip>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
+                  );
+                }
               })
             }
           </FieldArray>
