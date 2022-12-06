@@ -415,9 +415,9 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           name='site.county'
           type='text'
           validate={required}
-          render={(props) => (
+          render={({ input, meta }) => (
             <SelectInput
-              input={props.input}
+              {...(input as any)}
               label='State'
               errorLabel='state'
               labelKey='name'
@@ -425,7 +425,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
               options={stateList}
               loadingOptions={stateListLoading}
               onChange={loadSubCounty}
-              error={(props.meta.touched && props.meta.error) || undefined}
+              error={(meta.touched && meta.error) || undefined}
               isModel={isEdit ? true : false}
             />
           )}
