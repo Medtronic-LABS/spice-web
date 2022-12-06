@@ -158,9 +158,9 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
           <div className='col-12'>
             <DetailCard
               buttonLabel={isReadOnly ? undefined : 'Edit Account'}
-              customLabel='Consent form'
-              onCustomClick={() => this.handleConsentFormOpen(account)}
-              customButtonIcon={IconLegal}
+              customLabel={isReadOnly ? '' : 'Consent form'}
+              onCustomClick={() => (isReadOnly ? null : this.handleConsentFormOpen(account))}
+              customButtonIcon={isReadOnly ? '' : IconLegal}
               isEdit={true}
               header='Account Summary'
               onButtonClick={this.openAccountEditModal}
