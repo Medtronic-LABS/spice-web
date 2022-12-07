@@ -124,6 +124,7 @@ const SiteSummary = (): React.ReactElement => {
     toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, errorMessage));
 
   const refreshPage = () => {
+    setSummaryUsers((prevState) => ({ ...prevState, loading: true }));
     dispatch(
       fetchSiteSummaryUsersRequest({
         tenantId,

@@ -33,13 +33,13 @@ const SelectInputComponent = ({
   if (fieldName === 'enabled' || fieldName === 'visibility') {
     options = config?.options;
     parseFn = (val: any) => val?.key;
-    value = options.find(({ key }: any) => item[fieldName] === key) || null;
+    value = options?.find(({ key }: any) => item[fieldName] === key) || null;
   }
 
   if (fieldName === 'eq') {
-    options = config?.options.filter((optionItem: any) => optionItem.name !== '');
+    options = config?.options?.filter((optionItem: any) => optionItem.name !== '');
     parseFn = (val) => val?.name;
-    value = options.find(({ name: optionName }: any) => item[fieldName] === optionName) || null;
+    value = options?.find(({ name: optionName }: any) => item[fieldName] === optionName) || null;
   }
 
   if (fieldName === 'targetId') {
@@ -60,7 +60,7 @@ const SelectInputComponent = ({
     filteredOptions = filteredOptions.concat(filteredTargetIds);
     options = filteredOptions.sort((a: any, b: any) => (a.label > b.label ? 1 : -1));
     parseFn = (val: any) => val?.key;
-    value = options.find(({ key }: any) => item[fieldName] === key) || '';
+    value = options?.find(({ key }: any) => item[fieldName] === key) || '';
   }
 
   return (
