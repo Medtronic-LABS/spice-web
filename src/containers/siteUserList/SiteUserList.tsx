@@ -24,7 +24,7 @@ import { IUpdateUserDetail } from '../../store/user/types';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import { countryIdSelector } from '../../store/user/selectors';
 import { useTablePaginationHook } from '../../hooks/tablePagination';
-import PasswordChangeIcon from '../../assets/images/reset-password.svg';
+import { ReactComponent as PasswordChangeIcon } from '../../assets/images/reset-password.svg';
 import ResetPasswordFields, { generatePassword } from '../authentication/ResetPasswordFields';
 
 interface IMatchParams {
@@ -252,7 +252,7 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
             confirmationTitle={APPCONSTANTS.SITE_USER_DELETE_CONFIRMATION}
             deleteTitle={APPCONSTANTS.SITE_USER_DELETE_TITLE}
             onCustomConfirmed={handleRowEdit}
-            customIcon={PasswordChangeIcon}
+            CustomIcon={PasswordChangeIcon}
             customTitle='Change Password'
             isCustom={true}
             customIconStyle={{ width: 18 }}

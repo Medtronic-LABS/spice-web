@@ -36,7 +36,7 @@ import AccountForm from '../createAccount/AccountForm';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import Deactivation from '../../components/deactivate/Deactivation';
 import { useTablePaginationHook } from '../../hooks/tablePagination';
-import IconLegal from '../../assets/images/icon-legal.svg';
+import { ReactComponent as IconLegal } from '../../assets/images/icon-legal.svg';
 import { clearConsentForm } from '../../store/workflow/actions';
 import AccountConsentForm from './AccountConsentForm';
 
@@ -244,7 +244,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
               onRowEdit={openAccountEditModal}
               handlePageChange={handlePage}
               onCustomConfirmed={handleConsentFormOpen}
-              customIcon={IconLegal}
+              CustomIcon={IconLegal}
               customTitle='Consent Form'
               isCustom={true}
               isRowEdit={true}

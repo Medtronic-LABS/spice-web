@@ -12,7 +12,7 @@ import { timezoneListSelector } from '../../store/user/selectors';
 import PlusIcon from '../../assets/images/plus_blue.svg';
 import CloseIcon from '../../assets/images/close-red.svg';
 import TickIcon from '../../assets/images/tick.svg';
-import RangesIcon from '../../assets/images/ranges.svg';
+import { ReactComponent as RangesIcon } from '../../assets/images/ranges.svg';
 
 import { ILabResult, ILabResultRange, ILabTestFormValues } from '../../store/labTest/types';
 import { fetchLabResultRangeList, saveUpdateLabResultRanges } from '../../store/labTest/actions';
@@ -546,7 +546,7 @@ const LabTestResultForm = ({
           onClick={fields.value[index]?._id && (() => openUnitRangeModal(fields, index))}
         >
           <CustomTooltip title='Ranges'>
-            <img className='me-0dot5' src={RangesIcon} alt='ranges-icon' />
+            <RangesIcon className='me-0dot5' aria-labelledby='ranges-icon' />
           </CustomTooltip>
         </div>
       </div>

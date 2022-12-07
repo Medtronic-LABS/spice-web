@@ -22,7 +22,7 @@ import {
 import { IClinicalWorkflow } from '../../store/account/types';
 import { convertToCaptilize } from '../../utils/validation';
 import AccountWorkflowForm from './AccountWorkflowForm';
-import CustomizeIcon from '../../assets/images/account-customize.svg';
+import { ReactComponent as CustomizeIcon } from '../../assets/images/account-customize.svg';
 import { useTablePaginationHook } from '../../hooks/tablePagination';
 import Loader from '../../components/loader/Loader';
 
@@ -189,7 +189,7 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
           isEdit={true}
           onRowEdit={handleWorkflowEditOpen}
           onCustomConfirmed={handleRowEdit}
-          customIcon={CustomizeIcon}
+          CustomIcon={CustomizeIcon}
           customTitle='Customize Workflow'
           isCustom={true}
           customIconStyle={{ width: 16 }}

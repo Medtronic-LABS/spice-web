@@ -1,10 +1,10 @@
 import React from 'react';
 
-import EditIcon from '../../assets/images/edit.svg';
+import { ReactComponent as EditIcon } from '../../assets/images/edit.svg';
 import styles from './CustomTable.module.scss';
 import Loader from '../loader/Loader';
-import DeleteIcon from '../../assets/images/bin.svg';
-import ActivateIcon from '../../assets/images/icon-activate.svg';
+import { ReactComponent as DeleteIcon } from '../../assets/images/bin.svg';
+import { ReactComponent as ActivateIcon } from '../../assets/images/icon-activate.svg';
 import APPCONSTANTS from '../../constants/appConstants';
 import ConfirmationModalPopup from './ConfirmationModalPopup';
 import Pagination from '../Pagination';
@@ -29,7 +29,7 @@ interface ICustomTableProps {
   isActivate?: boolean;
   isCustom?: boolean;
   customTitle?: string;
-  customIcon?: any;
+  CustomIcon?: any;
   customIconStyle?: any;
   page?: number;
   count?: number;
@@ -258,7 +258,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
       (!actionFormattor?.hideEditIcon || (actionFormattor?.hideEditIcon && !actionFormattor?.hideEditIcon(data))) && (
         <div className={styles.editIcon} onClick={(e) => this.handleEdit(e, data, idx)}>
           <CustomTooltip title={'Edit'}>
-            <img src={EditIcon} alt='edit-icon' />
+            <EditIcon aria-labelledby={'edit-icon'} />
           </CustomTooltip>
         </div>
       )
@@ -271,7 +271,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
       isActivate && (
         <div className={styles.activateIcon} onClick={(e) => this.handleActivate(e, data, idx)}>
           <CustomTooltip title={'Activate'}>
-            <img src={ActivateIcon} alt='activate-icon' />
+            <ActivateIcon aria-labelledby={'activate-icon'} />
           </CustomTooltip>
         </div>
       )
@@ -284,22 +284,22 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
       actionFormattor,
       isPopupNeeded = false,
       customTitle = '',
-      customIcon = null,
+      CustomIcon = null,
       customIconStyle
     } = this.props;
-    return (
-      isCustom &&
+    return isCustom &&
       (!actionFormattor?.hideCustomIcon ||
-        (actionFormattor?.hideCustomIcon && !actionFormattor?.hideCustomIcon(data))) && (
-        <div
-          className={data.isCustomIconInvisible ? `${styles.customIcon} invisible` : styles.customIcon}
-          onClick={(e) => this.handleCustomIconClick(e, data, idx, isPopupNeeded)}
-        >
-          <CustomTooltip title={customTitle}>
-            <img src={customIcon} style={customIconStyle} alt='custom-icon' />
-          </CustomTooltip>
-        </div>
-      )
+        (actionFormattor?.hideCustomIcon && !actionFormattor?.hideCustomIcon(data))) ? (
+      <div
+        className={data.isCustomIconInvisible ? `${styles.customIcon} invisible` : styles.customIcon}
+        onClick={(e) => this.handleCustomIconClick(e, data, idx, isPopupNeeded)}
+      >
+        <CustomTooltip title={customTitle}>
+          <CustomIcon style={customIconStyle} aria-labelledby={'custom-icon'} />
+        </CustomTooltip>
+      </div>
+    ) : (
+      <></>
     );
   };
 
@@ -311,7 +311,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
         (actionFormattor?.hideDeleteIcon && !actionFormattor?.hideDeleteIcon(data))) && (
         <div className={styles.deleteIcon} onClick={(e) => this.handleDelete(e, data, idx)}>
           <CustomTooltip title={'Delete'}>
-            <img src={DeleteIcon} alt='delete-icon' />
+            <DeleteIcon aria-labelledby={'delete-icon'} />
           </CustomTooltip>
         </div>
       )

@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { Link, useHistory } from 'react-router-dom';
 
-import ArrowRight from '../../assets/images/arrow-right-small.svg';
+import { ReactComponent as ArrowRight } from '../../assets/images/arrow-right-small.svg';
 import APPCONSTANTS from '../../constants/appConstants';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import { convertToCaptilize } from '../../utils/validation';
@@ -109,7 +109,7 @@ const SummaryCard = ({
         onMouseLeave={handleLinkHover}
         onClick={handleNavigation}
       >
-        <img src={ArrowRight} alt='' />
+        <ArrowRight aria-labelledby='arrow-right' />
       </div>
     </div>
   );

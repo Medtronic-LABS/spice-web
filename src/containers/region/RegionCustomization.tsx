@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useParams } from 'react-router-dom';
-import IconLegal from '../../assets/images/icon-legal.svg';
+import { ReactComponent as IconLegal } from '../../assets/images/icon-legal.svg';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import APPCONSTANTS from '../../constants/appConstants';
@@ -134,7 +134,7 @@ const RegionCustomization = (): React.ReactElement => {
             isDelete={false}
             onRowEdit={handleRowEdit}
             onCustomConfirmed={handleConsentFormOpen}
-            customIcon={IconLegal}
+            CustomIcon={IconLegal}
             isCustom={true}
           />
         </DetailCard>

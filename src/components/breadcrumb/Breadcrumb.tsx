@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { matchPath, useLocation } from 'react-router';
 
-import HomeIcon from '../../assets/images/home.svg';
+import { ReactComponent as HomeIcon } from '../../assets/images/home.svg';
 import { HOME_PAGE_BY_ROLE, PROTECTED_ROUTES } from '../../constants/route';
 import { useDispatch, useSelector } from 'react-redux';
 import { getRegionDetailSelector } from '../../store/region/selectors';
@@ -374,7 +374,7 @@ const Breadcrumb = (): React.ReactElement => {
         onClick={clearData}
         to={HOME_PAGE_BY_ROLE[role]}
       >
-        <img className='d-inline-block' src={HomeIcon} alt='Home' />
+        <HomeIcon className='d-inline-block' aria-labelledby='Home' />
       </Link>
       <div>
         {sections.map(({ label, route }, i) => (

@@ -1,11 +1,11 @@
 import styles from './PrivacyPolicy.module.scss';
-import logo from '../../assets/images/app-logo.svg';
+import { ReactComponent as Logo } from '../../assets/images/app-logo.svg';
 
 const PrivacyPolicy = () => {
   return (
     <div className={styles.privacyContainer}>
       <div className='container'>
-        <img src={logo} alt='Medtronics' className={styles.logo} />
+        <Logo aria-labelledby='Medtronics' className={styles.logo} />
         <h1 className={styles.privacyTitle}>Privacy Statement</h1>
         <br />
         <h3 className={styles.privacyHeader}>

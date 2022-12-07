@@ -4,7 +4,7 @@ import { Dispatch } from 'redux';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 
-import logo from '../../assets/images/app-logo.svg';
+import { ReactComponent as Logo } from '../../assets/images/app-logo.svg';
 import showPass from '../../assets/images/showPass.svg';
 import hidePass from '../../assets/images/hidePass.svg';
 import TextInput from '../../components/formFields/TextInput';
@@ -71,7 +71,7 @@ class Login extends React.Component<Props, ILoginState> {
       <div className={styles.loginPage}>
         <div className={styles.loginFormContainer}>
           <div className={`${styles.brand} text-center`}>
-            <img src={logo} alt='Medtronic' />
+            <Logo aria-labelledby='Medtronic' />
           </div>
           <div className='primary-title text-center'>
             <b>Welcome</b>

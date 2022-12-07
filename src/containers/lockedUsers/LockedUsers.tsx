@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { useTablePaginationHook } from '../../hooks/tablePagination';
 import CustomTable from '../../components/customtable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
-import UnlockUserIcon from '../../assets/images/user-unlock.svg';
+import { ReactComponent as UnlockUserIcon } from '../../assets/images/user-unlock.svg';
 import APPCONSTANTS from '../../constants/appConstants';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { useDispatch, useSelector } from 'react-redux';
@@ -97,7 +97,7 @@ const LockedUsers = (): React.ReactElement => {
             rowsPerPage={listParams.rowsPerPage}
             count={lockedUsersTotal}
             customTitle='Unlock User'
-            customIcon={UnlockUserIcon}
+            CustomIcon={UnlockUserIcon}
             handlePageChange={handlePage}
             onCustomConfirmed={onCustomClicked}
           />
