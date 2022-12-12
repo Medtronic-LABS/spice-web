@@ -26,6 +26,7 @@ import { countryIdSelector } from '../../store/user/selectors';
 import { useTablePaginationHook } from '../../hooks/tablePagination';
 import { ReactComponent as PasswordChangeIcon } from '../../assets/images/reset-password.svg';
 import ResetPasswordFields, { generatePassword } from '../authentication/ResetPasswordFields';
+import { SITE_USERS_WITH_ACCESS } from '../site/SiteSummary';
 
 interface IMatchParams {
   regionId: string;
@@ -80,7 +81,8 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
             tenant_id: data.tenant_id,
             user: {
               _id: data._id,
-              email: data.email
+              email: data.email,
+              role_id: data.role_id
             }
           },
           successCb: () => {
@@ -256,6 +258,11 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
             customTitle='Change Password'
             isCustom={true}
             customIconStyle={{ width: 18 }}
+            actionFormattor={{
+              hideEditIcon: (rowData: any) => !SITE_USERS_WITH_ACCESS.includes(rowData.role_name),
+              hideDeleteIcon: (rowData: any) => !SITE_USERS_WITH_ACCESS.includes(rowData.role_name),
+              hideCustomIcon: (rowData: any) => !SITE_USERS_WITH_ACCESS.includes(rowData.role_name)
+            }}
           />
         </DetailCard>
         <ModalForm

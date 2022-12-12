@@ -410,6 +410,8 @@ export interface ISiteUserList {
   model_org_Name: string;
   model_org_id: string;
   address: string;
+  role_id: string;
+  role_name: string;
 }
 
 export interface IEditUserFormValues extends IAddUserFormValues {
@@ -445,7 +447,7 @@ export interface IFetchSiteUserListFailure {
 export interface IDeleteUserSuccessPayload {
   _id: string;
   tenant_id: string;
-  user: { _id: string; email: string };
+  user: { _id: string; email: string; role_id: string };
 }
 
 export interface IDeleteSiteUserRequest {

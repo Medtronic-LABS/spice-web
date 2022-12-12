@@ -53,6 +53,22 @@ interface IModalState {
   isOpen: boolean;
 }
 
+export const SITE_USERS_WITH_ACCESS = [
+  'ACCOUNT_ADMIN',
+  'HEALTH_COACH',
+  'HEALTH_SCREENER',
+  'HRIO',
+  'LAB_TECHNICIAN',
+  'NURSE',
+  'NUTRITIONIST',
+  'OPERATING_UNIT_ADMIN',
+  'PHARMACIST',
+  'PHYSICIAN_PRESCRIBER',
+  'PROVIDER',
+  'REGION_ADMIN',
+  'superuser'
+];
+
 const SiteSummary = (): React.ReactElement => {
   const dispatch = useDispatch();
   const { siteId, tenantId } = useParams<IMatchParams>();
@@ -272,7 +288,8 @@ const SiteSummary = (): React.ReactElement => {
           tenant_id: tenantId,
           user: {
             _id: user._id ? user._id : '',
-            email: user.email
+            email: user.email,
+            role_id: user.role_id
           }
         },
         successCb: () => {
@@ -327,22 +344,6 @@ const SiteSummary = (): React.ReactElement => {
       return ROLE_LABELS[role] || user.role_name;
     }
   };
-
-  const SITE_USERS_WITH_ACCESS = [
-    'ACCOUNT_ADMIN',
-    'HEALTH_COACH',
-    'HEALTH_SCREENER',
-    'HRIO',
-    'LAB_TECHNICIAN',
-    'NURSE',
-    'NUTRITIONIST',
-    'OPERATING_UNIT_ADMIN',
-    'PHARMACIST',
-    'PHYSICIAN_PRESCRIBER',
-    'PROVIDER',
-    'REGION_ADMIN',
-    'superuser'
-  ];
 
   const siteUserFormRederer = (form?: FormApi<any>) => {
     return (
