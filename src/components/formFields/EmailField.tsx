@@ -53,6 +53,7 @@ const EmailField = forwardRef(
     const lastCheckedEmail = useRef<string>(currentEmail.current);
     const lastOrgId = useRef<string | undefined>(parentOrgId);
     const alreadyExistError = APPCONSTANTS.EMAIL_ALREADY_EXISTS_ERR_MSG;
+    const emrError = APPCONSTANTS.EMR_ERR_MSG;
     const duplicationError = APPCONSTANTS.EMAIL_DUPLICATION_ERR_MSG;
 
     useImperativeHandle(
@@ -132,15 +133,16 @@ const EmailField = forwardRef(
           });
         } catch (e) {
           setLoading(false);
-          if (e instanceof ApiError && parentOrgId && (e.statusCode === 406 || e.statusCode === 409)) {
-            setError(alreadyExistError);
+          if (e instanceof ApiError && parentOrgId &&
+             (e.statusCode === 406 || e.statusCode === 409 || e.statusCode === 400)) {
+            setError(e.statusCode === 400 ? emrError : alreadyExistError);
             form.change?.(`${name}.email`, email + ' '); // to trigger onchange space added
             form.change?.(`${name}.email`, email);
           }
           lastCheckedEmail.current = email;
         }
       },
-      [alreadyExistError, form, parentOrgId, tenantId, onFindExistingUser, name, enableAutoPopulate]
+      [alreadyExistError, emrError, form, parentOrgId, tenantId, onFindExistingUser, name, enableAutoPopulate]
     );
 
     useEffect(() => {
@@ -172,7 +174,7 @@ const EmailField = forwardRef(
               }}
               showLoader={loading}
               label='Email ID'
-              errorLabel={alreadyExistError === meta.error ? '' : 'email ID'}
+              errorLabel={(alreadyExistError === meta.error || emrError === meta.error) ? '' : 'email ID'}
               disabled={isEdit || disabled}
               error={(meta.touched && (meta.error || '').trim()) || undefined}
             />

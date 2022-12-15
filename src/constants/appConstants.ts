@@ -313,6 +313,7 @@ const APPCONSTANTS = {
   GROUP_DELETE_TITLE: 'Delete Group',
   GROUP_DELETE_CONFIRMATION: 'Are you sure want to delete the group?',
   EMAIL_ALREADY_EXISTS_ERR_MSG: 'Email ID already exists',
+  EMR_ERR_MSG: 'Email ID already exists in EMR role',
   EMAIL_DUPLICATION_ERR_MSG: `Multiple users can't have same`,
   SITE_ROLE_NAMES: [
     'HEALTH_COACH',
