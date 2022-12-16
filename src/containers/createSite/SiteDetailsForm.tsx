@@ -160,7 +160,8 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
     }
   }
 
-  const loadSubCounty = (value: ISiteCountyList) => {
+  const loadSubCounty = (value: ISiteCountyList, input: any) => {
+    input.onChange(value);
     form.change('site.sub_county' as keyof ICreateSiteFormValues, undefined);
     if (value?._id) {
       dispatch(fetchSubCountyDropdownRequest({ countyId: value._id }));
@@ -424,7 +425,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
               valueKey='_id'
               options={stateList}
               loadingOptions={stateListLoading}
-              onChange={loadSubCounty}
+              onChange={(e) => loadSubCounty(e, input)}
               error={(meta.touched && meta.error) || undefined}
               isModel={isEdit ? true : false}
             />
