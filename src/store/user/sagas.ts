@@ -36,25 +36,30 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
     hmac.update(password);
     const hashedPassword = hmac.digest('hex');
     const {
-      data: { token, app_version }
+      headers: { authorization: token }
     } = yield call(userService.login, username, hashedPassword);
     const encryptedToken = encryptData(token);
-    sessionStorageServices.setItem(APPCONSTANTS.APP_VERSION, app_version);
+    // *TODO AppVersion
+    sessionStorageServices.setItem(APPCONSTANTS.APP_VERSION, null);
     sessionStorageServices.setItem(APPCONSTANTS.AUTHTOKEN, encryptedToken);
     yield put(userActions.addToken(encryptedToken));
 
     const {
       data: {
-        email,
-        first_name: firstName,
-        last_name: lastName,
-        _id: userId,
-        tenant_id: tenantId,
-        organizations,
-        country: countryId
+        entity: {
+          username: email,
+          firstName,
+          lastName,
+          id: userId,
+          roles: allRoles,
+          tenant_id: tenantId,
+          country: countryId,
+          // *TODO below fields are missing
+          organizations
+        }
       }
     } = yield call(userService.fetchLoggedInUser);
-    const { data: roles } = yield call(userService.fetchUserRoles, userId);
+    const roles = allRoles.map((role: any) => role.name);
     const filteredAdminRole: roleType | any = checkRoles(Object.values(APPCONSTANTS.ROLES), roles);
     if (!filteredAdminRole) {
       const filteredAllRoles: roleType | any = checkRoles(
@@ -198,16 +203,20 @@ export function* fetchLoggedInUser(): GeneratorFunction {
   try {
     const {
       data: {
-        email,
-        first_name: firstName,
-        last_name: lastName,
-        _id: userId,
-        tenant_id: tenantId,
-        organizations,
-        country: countryId
+        entity: {
+          username: email,
+          firstName,
+          lastName,
+          id: userId,
+          roles: allRoles,
+          tenant_id: tenantId,
+          country: countryId,
+          // *TODO below fields are missing
+          organizations
+        }
       }
     } = yield call(userService.fetchLoggedInUser);
-    const { data: roles } = yield call(userService.fetchUserRoles, userId);
+    const roles = allRoles.map((role: any) => role.name);
     const filteredAdminRole: roleType | any = checkRoles(Object.values(APPCONSTANTS.ROLES), roles);
     if (!filteredAdminRole) {
       const filteredAllRoles: roleType | any = checkRoles(

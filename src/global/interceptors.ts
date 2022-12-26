@@ -47,12 +47,13 @@ const responseStatusReturn = (response: AxiosResponse, store: any) => {
 export const setupInterceptors = (store: any) => {
   axios.defaults.baseURL = process.env.REACT_APP_BASE_URL;
   axios.defaults.headers.post['Content-Type'] = 'application/json';
+  axios.defaults.headers.client = 'spice web';
   axios.defaults.validateStatus = () => true;
 
   axios.interceptors.request.use(
     (request: any) => {
       const token = store.getState().user.token;
-      request.headers.Authorization = `Bearer ${token ? decryptData(token) : ''}`;
+      request.headers.Authorization = token ? decryptData(token) : '';
       request.headers['App-Version'] = sessionStorageServices.getItem(APPCONSTANTS.APP_VERSION);
       return request;
     },
