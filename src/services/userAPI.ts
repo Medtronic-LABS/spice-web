@@ -3,12 +3,17 @@ import { constructUrl } from '../utils/constructURL';
 import { ISearch } from '../typings/global';
 import { IFetchUserByIdRequest, IUserDetail } from '../store/user/types';
 
-export const login = (username: string, password: string) =>
-  axios({
+export const login = (username: string, password: string) => {
+  const data = new FormData();
+  data.append('username', username);
+  data.append('password', password);
+  return axios({
     method: 'POST',
-    url: '/login',
-    data: { username, password }
+    url: '/auth-service/session',
+    data,
+    headers: { 'Content-Type': 'multipart/form-data' }
   });
+};
 
 export const logout = () =>
   axios({
