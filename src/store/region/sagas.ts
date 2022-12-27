@@ -62,21 +62,23 @@ function* fetchRegions({ isLoadMore, skip, limit, search, successCb, failureCb }
 }
 
 function* fetchRegionDetail(action: IFetchRegionDetailReq): SagaIterator {
-  const { tenantId, _id, failureCb, searchParams } = action.payload;
+  const { tenantId, id, failureCb, searchTerm } = action.payload;
   try {
-    if (searchParams) {
-      const users = yield call(fetchUser, {
-        tenant_id: tenantId,
-        searchParams
-      });
-      yield put(searchUserSuccess(users.data.data));
-    } else {
-      const response = yield call(regionService.getRegionDetail, {
-        tenant_id: tenantId,
-        _id
-      });
-      yield put(fetchRegionDetailSuccess(response.data));
-    }
+    // *TODO need to confirm
+    // if (searchParams) {
+    //   const users = yield call(fetchUser, {
+    //     tenant_id: tenantId,
+    //     searchParams
+    //   });
+    //   yield put(searchUserSuccess(users.data.data));
+    // } else {
+    const response = yield call(regionService.getRegionDetail, {
+      tenantId,
+      id,
+      searchTerm
+    });
+    yield put(fetchRegionDetailSuccess(response.data.entity));
+    // }
   } catch (e: any) {
     if (e instanceof Error) {
       failureCb?.(e);

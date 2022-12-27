@@ -69,9 +69,9 @@ export interface IFetchRegionsFailure {
 
 export interface IFetchRegionDetailReqPayload {
   tenantId: string;
-  _id: string;
-  searchParams?: string;
-  failureCb: (error: Error) => void;
+  id: string;
+  searchTerm?: string;
+  failureCb?: (error: Error) => void;
 }
 export interface IFetchRegionDetailReq {
   type: typeof ACTION_TYPES.FETCH_REGION_DETAIL_REQUEST;
@@ -80,13 +80,13 @@ export interface IFetchRegionDetailReq {
 
 export interface IRegionAdmin {
   _id: string;
-  first_name: string;
-  last_name: string;
+  firstName: string;
+  lastName: string;
   email: string;
-  phone_number: number;
+  phoneNumber: number;
   username: string;
   gender: string;
-  country_code: string;
+  countryCode: string;
   timezone: ITimezone;
   country?: string;
   tenant_id?: string;
@@ -106,10 +106,10 @@ export interface IRegionDetail {
 }
 
 export interface IRegionInfo {
-  _id: string;
+  id: string;
   name: string;
-  country_code: string;
-  unit_measurement: string;
+  countryCode: string;
+  unitMeasurement: string;
 }
 
 export interface IFetchRegionDetailFailurePayload {

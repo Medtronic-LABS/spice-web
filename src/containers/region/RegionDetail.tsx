@@ -212,12 +212,12 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
                 columnsDef={[
                   {
                     id: 1,
-                    name: 'first_name',
+                    name: 'firstName',
                     label: 'Name',
                     width: '125px',
                     cellFormatter: this.formatName
                   },
-                  { id: 2, name: 'email', label: 'Email ID', width: '220px' },
+                  { id: 2, name: 'username', label: 'Email ID', width: '220px' },
                   {
                     id: 3,
                     name: 'gender',
@@ -226,7 +226,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
                   },
                   {
                     id: 5,
-                    name: 'phone_number',
+                    name: 'phoneNumber',
                     label: 'Contact Number',
                     width: '140px',
                     cellFormatter: this.formatPhone
@@ -297,8 +297,8 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
     const { regionId, tenantId } = this.props.match.params;
     this.props.fetchRegionDetailReq({
       tenantId,
-      _id: regionId,
-      searchParams: search,
+      id: regionId,
+      searchTerm: search,
       failureCb: (e) =>
         toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.REGION_DETAIL_FETCH_ERROR))
     });
@@ -318,7 +318,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
    * @returns
    */
   private formatName = (user: IRegionAdmin) => {
-    return `${user.first_name} ${user.last_name}`;
+    return `${user.firstName} ${user.lastName}`;
   };
 
   /**
@@ -327,7 +327,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
    * @returns
    */
   private formatPhone = (user: IRegionAdmin) => {
-    return `+${user.country_code} ${user.phone_number}`;
+    return `+${user.countryCode} ${user.phoneNumber}`;
   };
 
   /**
