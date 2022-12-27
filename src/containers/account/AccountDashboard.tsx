@@ -91,7 +91,7 @@ const AccountDashboard = () => {
 
   const parsedData: ISummaryCardProps[] = useMemo(
     () =>
-      accountList.map(({ site_count, ou_count, name, _id, form_data_id }: IDashboardAccounts) => ({
+      accountList.map(({ siteCount, oucount, name, tenantId: _id, id: form_data_id }: IDashboardAccounts) => ({
         title: name,
         _id,
         formId: form_data_id,
@@ -100,7 +100,7 @@ const AccountDashboard = () => {
         data: [
           {
             type: 'number',
-            value: Number(ou_count) ? appendZeroBefore(ou_count, 2) : '-',
+            value: Number(oucount) ? appendZeroBefore(oucount, 2) : '-',
             label: 'Operating Unit',
             disableEllipsis: true,
             route: PROTECTED_ROUTES.OUByAccount.replace(':accountId', form_data_id).replace(':tenantId', _id),
@@ -108,7 +108,7 @@ const AccountDashboard = () => {
           },
           {
             type: 'number',
-            value: Number(site_count) ? appendZeroBefore(site_count, 2) : '-',
+            value: Number(siteCount) ? appendZeroBefore(siteCount, 2) : '-',
             label: 'Site',
             route: PROTECTED_ROUTES.siteByAccount.replace(':accountId', form_data_id).replace(':tenantId', _id),
             onClick: () => onDashboardExit({ _id: form_data_id, name, tenant_id: _id })
@@ -165,7 +165,7 @@ const AccountDashboard = () => {
             <div className='subtle-color fs-0dot875 lh-1dot25 mb-1'>Try changing the search keyword</div>
           </div>
         )}
-        {!isLastPage && !loadingMore && (
+        {Boolean(parsedData.length) && !isLastPage && !loadingMore && (
           <div className='col-12 text-center mt-2dot5'>
             <button className='btn load-more-btn pointer' onClick={loadMore}>
               Load More<b className='ls-2px ms-0dot125'>...</b>

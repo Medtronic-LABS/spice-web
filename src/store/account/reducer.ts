@@ -126,7 +126,7 @@ const accountReducer = (state = initialState, action = {} as AccountActions): IA
         dashboardList: action.payload.isLoadMore
           ? [...state.dashboardList, ...action.payload.data]
           : action.payload.data,
-        total: action.payload.isLoadMore ? state.total : action.payload.total,
+        total: action.payload.total ? action.payload.total : state.total,
         loadingMore: false,
         loading: false
       };

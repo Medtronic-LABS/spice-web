@@ -214,11 +214,11 @@ export interface IFetchDashboardAccount {
 }
 
 export interface IDashboardAccounts {
-  _id: string;
+  id: string;
   name: string;
-  ou_count: number;
-  site_count: number;
-  form_data_id: string;
+  oucount: number;
+  siteCount: number;
+  tenantId: string;
 }
 
 export interface IFetchDashboardAccSuccessPayload {
