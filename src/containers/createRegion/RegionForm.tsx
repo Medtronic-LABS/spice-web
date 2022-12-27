@@ -43,7 +43,7 @@ const RegionForm = ({ isEdit = false }): React.ReactElement => {
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name='region.country_code'
+          name='region.countryCode'
           type='text'
           validate={composeValidators(required, validateCountryCode)}
           parse={convertToNumber}
@@ -59,7 +59,7 @@ const RegionForm = ({ isEdit = false }): React.ReactElement => {
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name='region.unit_measurement'
+          name='region.unitMeasurement'
           type='text'
           render={({ input, meta }) => {
             const selectedUnit = unitMeasurementOptions.find((units) => units.value === input.value);

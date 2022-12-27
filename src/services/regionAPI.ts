@@ -27,8 +27,8 @@ export const getRegionDetail = (data: IFetchRegionDetailReqPayload) =>
 
 export const updateRegion = (data: IRegionInfo) =>
   axios({
-    url: '/region/update',
-    method: 'POST',
+    url: '/admin-service/data/country/',
+    method: 'PUT',
     data
   });
 

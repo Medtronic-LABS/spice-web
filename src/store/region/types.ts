@@ -1,3 +1,4 @@
+import { ISelectOption } from '../../components/formFields/SelectInput';
 import { ITimezone } from '../user/types';
 import * as ACTION_TYPES from './actionTypes';
 
@@ -20,6 +21,14 @@ export interface IRegionState {
   detail: IRegionDetail;
 }
 
+export interface IRegionDetailFormValues {
+  region: {
+    name: string;
+    countryCode: string;
+    unitMeasurement: ISelectOption;
+    tenantId?: string;
+  };
+}
 export interface IFetchRegionsSuccessPayload {
   regions: IRegion[];
   total: number;
