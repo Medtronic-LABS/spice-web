@@ -90,12 +90,6 @@ export const fetchUser = ({ searchParams, tenant_id, limit = 'all', skip = 0 }: 
   });
 };
 
-export const fetchUserRoles = (userId: string) =>
-  axios({
-    method: 'get',
-    url: `/user/${userId}/get-user-default-roles`
-  });
-
 export const fetchLoggedInUser = () =>
   axios({
     method: 'get',

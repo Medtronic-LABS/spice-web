@@ -53,7 +53,9 @@ export const setupInterceptors = (store: any) => {
   axios.interceptors.request.use(
     (request: any) => {
       const token = store.getState().user.token;
+      const tenantId = store.getState().user.userTenantId;
       request.headers.Authorization = token ? decryptData(token) : '';
+      request.headers.tenantId = tenantId || '';
       request.headers['App-Version'] = sessionStorageServices.getItem(APPCONSTANTS.APP_VERSION);
       return request;
     },

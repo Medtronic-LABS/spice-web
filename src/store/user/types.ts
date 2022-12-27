@@ -62,6 +62,7 @@ export interface IUserState {
   token: string;
   lockedUsers?: ILockedUsers[];
   totalLockedUsers?: number;
+  userTenantId: string;
 }
 
 export type ILoginSuccessPayload = IUser;
@@ -117,6 +118,13 @@ export interface IAddToken {
 }
 export interface IRemoveToken {
   type: typeof USER_TYPES.REMOVE_TOKEN;
+}
+export interface IAddUserTenantId {
+  type: typeof USER_TYPES.ADD_USER_TENANT_ID;
+  payload: string;
+}
+export interface IRemoveUserTenantId {
+  type: typeof USER_TYPES.REMOVE_USER_TENANT_ID;
 }
 export interface ILogoutRequest {
   type: typeof USER_TYPES.LOGOUT_REQUEST;
@@ -418,6 +426,8 @@ export type UserActions =
   | IFetchCountryListFailure
   | IAddToken
   | IRemoveToken
+  | IAddUserTenantId
+  | IRemoveUserTenantId
   | IFetchLockedUsersRequest
   | IFetchLockedUsersSuccess
   | IFetchLockedUsersFailure

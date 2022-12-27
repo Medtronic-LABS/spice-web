@@ -36,14 +36,14 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
     hmac.update(password);
     const hashedPassword = hmac.digest('hex');
     const {
-      headers: { authorization: token }
+      headers: { authorization: token, tenantid: userTenantID }
     } = yield call(userService.login, username, hashedPassword);
     const encryptedToken = encryptData(token);
     // *TODO AppVersion
     sessionStorageServices.setItem(APPCONSTANTS.APP_VERSION, null);
     sessionStorageServices.setItem(APPCONSTANTS.AUTHTOKEN, encryptedToken);
     yield put(userActions.addToken(encryptedToken));
-
+    yield put(userActions.addUserTenantID(userTenantID));
     const {
       data: {
         entity: {
@@ -72,6 +72,7 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
       } else {
         sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
         yield put(userActions.removeToken());
+        yield put(userActions.removeUserTenantID());
         throw new Error(APPCONSTANTS.LOGIN_GENERAL_ERROR);
       }
     }
@@ -104,6 +105,7 @@ function* logout(): SagaIterator {
   } catch (e) {
     sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
     yield put(userActions.removeToken());
+    yield put(userActions.removeUserTenantID());
     yield put(userActions.logoutFailure());
   }
 }
@@ -226,6 +228,7 @@ export function* fetchLoggedInUser(): GeneratorFunction {
       if (!filteredAllRoles) {
         sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
         yield put(userActions.removeToken());
+        yield put(userActions.removeUserTenantID());
         throw new Error(APPCONSTANTS.LOGIN_GENERAL_ERROR);
       }
     }

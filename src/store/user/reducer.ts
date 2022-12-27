@@ -34,7 +34,8 @@ const initialStateGetter: () => IUserState = () => ({
   showLoader: false,
   countryList: [],
   lockedUsers: [],
-  totalLockedUsers: 0
+  totalLockedUsers: 0,
+  userTenantId: ''
 });
 
 const userReducer = (state = initialStateGetter(), action = {} as UserActions): IUserState => {
@@ -187,6 +188,16 @@ const userReducer = (state = initialStateGetter(), action = {} as UserActions): 
       return {
         ...state,
         token: ''
+      };
+    case USERTYPES.ADD_USER_TENANT_ID:
+      return {
+        ...state,
+        userTenantId: action.payload
+      };
+    case USERTYPES.REMOVE_USER_TENANT_ID:
+      return {
+        ...state,
+        userTenantId: ''
       };
     case USERTYPES.RESET_STORE:
     case USERTYPES.FETCH_DEFAULT_ROLE:

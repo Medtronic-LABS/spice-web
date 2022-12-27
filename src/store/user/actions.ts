@@ -45,7 +45,9 @@ import {
   IUnlockUsersFailure,
   IChangePasswordReq,
   IChangePasswordSuccess,
-  IChangePasswordFail
+  IChangePasswordFail,
+  IAddUserTenantId,
+  IRemoveUserTenantId
 } from './types';
 
 export const loginRequest = ({
@@ -87,6 +89,14 @@ export const logoutRequest = (): ILogoutRequest => ({
 
 export const logoutSuccess = (): ILogoutSuccess => ({
   type: USER_TYPES.LOGOUT_SUCCESS
+});
+
+export const addUserTenantID = (payload: string): IAddUserTenantId => ({
+  type: USER_TYPES.ADD_USER_TENANT_ID,
+  payload
+});
+export const removeUserTenantID = (): IRemoveUserTenantId => ({
+  type: USER_TYPES.REMOVE_USER_TENANT_ID
 });
 
 export const logoutFailure = (): ILogoutFailure => ({
