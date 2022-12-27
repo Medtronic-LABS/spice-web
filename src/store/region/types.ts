@@ -2,13 +2,13 @@ import { ITimezone } from '../user/types';
 import * as ACTION_TYPES from './actionTypes';
 
 interface IRegion {
-  _id: string;
+  id: string;
   name: string;
-  application_name: string;
-  accountscount: number;
-  OUcount: number;
-  sitecount: number;
-  form_data_id: string;
+  applicationName: string;
+  accountsCount: number;
+  oucount: number;
+  siteCount: number;
+  tenantId: string;
 }
 
 export interface IRegionState {
@@ -97,12 +97,12 @@ export interface IRegionAdminAddPayload extends Omit<IRegionAdmin, 'timezone'> {
 }
 
 export interface IRegionDetail {
-  _id: string;
+  id: string;
   users: IRegionAdmin[];
   name: string;
-  country_code: string;
-  unit_measurement: string;
-  tenant_id: string;
+  countryCode: string;
+  unitMeasurement: string;
+  tenantId: string;
 }
 
 export interface IRegionInfo {

@@ -4,12 +4,11 @@ import { IRegionInfo, IRegionPayload } from '../store/region/types';
 export const fetchRegions = (limit: number | null, skip: number, sort: string, search?: string) =>
   axios({
     method: 'POST',
-    url: '/region/list',
+    url: '/admin-service/data/country/list',
     data: {
-      limit,
-      skip,
-      sort,
-      ...(search ? { searchName: search } : {})
+      searchTerm: search || '',
+      skip: skip || '',
+      limit: limit || ''
     }
   });
 
@@ -62,7 +61,7 @@ export const deactivateRegion = (data: { tenant_id: string }) =>
     data
   });
 
-  export const getRegionTenantId = (countryId: string) =>
+export const getRegionTenantId = (countryId: string) =>
   axios({
     url: 'region/tenant',
     method: 'POST',

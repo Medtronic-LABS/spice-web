@@ -126,35 +126,35 @@ const Region = (): React.ReactElement => {
 
   const parsedData: ISummaryCardProps[] = useMemo(
     () =>
-      regions.map(({ OUcount, sitecount, accountscount, name, _id, form_data_id }) => ({
+      regions.map(({ oucount, siteCount, accountsCount, name, tenantId, id: regionId }) => ({
         title: name,
-        detailRoute: PROTECTED_ROUTES.regionSummary.replace(':regionId', form_data_id).replace(':tenantId', _id),
-        setBreadcrumbDetails: () => onDashboardExit({ _id: form_data_id, name, tenant_id: _id }),
-        _id,
-        formId: form_data_id,
+        detailRoute: PROTECTED_ROUTES.regionSummary.replace(':regionId', regionId).replace(':tenantId', tenantId),
+        setBreadcrumbDetails: () => onDashboardExit({ id: regionId, name, tenantId }),
+        tenantId,
+        formId: regionId,
         data: [
           {
             type: 'number',
-            value: Number(accountscount) ? appendZeroBefore(accountscount, 2) : '-',
+            value: Number(accountsCount) ? appendZeroBefore(accountsCount, 2) : '-',
             label: 'Account',
             disableEllipsis: true,
-            route: PROTECTED_ROUTES.accountByRegion.replace(':regionId', form_data_id).replace(':tenantId', _id),
-            onClick: () => onDashboardExit({ _id: form_data_id, name, tenant_id: _id })
+            route: PROTECTED_ROUTES.accountByRegion.replace(':regionId', regionId).replace(':tenantId', tenantId),
+            onClick: () => onDashboardExit({ id: regionId, name, tenantId })
           },
           {
             type: 'number',
-            value: Number(OUcount) ? appendZeroBefore(OUcount, 2) : '-',
+            value: Number(oucount) ? appendZeroBefore(oucount, 2) : '-',
             label: 'Operating Unit',
-            route: PROTECTED_ROUTES.OUByRegion.replace(':regionId', form_data_id).replace(':tenantId', _id),
-            onClick: () => onDashboardExit({ _id: form_data_id, name, tenant_id: _id })
+            route: PROTECTED_ROUTES.OUByRegion.replace(':regionId', regionId).replace(':tenantId', tenantId),
+            onClick: () => onDashboardExit({ id: regionId, name, tenantId })
           },
           {
             type: 'number',
-            value: Number(sitecount) ? appendZeroBefore(sitecount, 2) : '-',
+            value: Number(siteCount) ? appendZeroBefore(siteCount, 2) : '-',
             label: 'Site',
             disableEllipsis: true,
-            route: PROTECTED_ROUTES.siteByRegion.replace(':regionId', form_data_id).replace(':tenantId', _id),
-            onClick: () => onDashboardExit({ _id: form_data_id, name, tenant_id: _id })
+            route: PROTECTED_ROUTES.siteByRegion.replace(':regionId', regionId).replace(':tenantId', tenantId),
+            onClick: () => onDashboardExit({ id: regionId, name, tenantId })
           }
         ]
       })),
@@ -205,7 +205,7 @@ const Region = (): React.ReactElement => {
             <div className='subtle-color fs-0dot875 lh-1dot25 mb-1'>Try changing the search keyword</div>
           </div>
         )}
-        {!isLastPage && !loadingMore && (
+        {Boolean(parsedData.length) && !isLastPage && !loadingMore && (
           <div className='col-12 text-center mt-2dot5'>
             <button className='btn load-more-btn pointer' onClick={loadMore}>
               Load More<b className='ls-2px ms-0dot125'>...</b>

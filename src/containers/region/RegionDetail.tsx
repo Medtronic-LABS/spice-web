@@ -278,14 +278,14 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
    */
   private getSummaryDetails = () => {
     const {
-      detail: { name, country_code, unit_measurement }
+      detail: { name, countryCode, unitMeasurement }
     } = this.props;
     return [
       { label: 'Region Name', value: name },
-      { label: 'Country Code', value: country_code && `+${country_code}` },
+      { label: 'Country Code', value: countryCode && `+${countryCode}` },
       {
         label: 'Unit Measurement',
-        value: unitMeasurementOptions.find((units) => units.value === unit_measurement)?.label || '--'
+        value: unitMeasurementOptions.find((units) => units.value === unitMeasurement)?.label || '--'
       }
     ];
   };
@@ -389,18 +389,18 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
    * Handler for add/edit admin form submit.
    * @param values
    */
-  private handleAdminSubmit = ({ users }: { users: IRegionAdmin[] }) => {
+  private handleAdminSubmit = ({ users }: { users: any }) => {
     const { isAdd } = this.state;
-    const { tenant_id, _id } = this.props.detail;
+    const { tenantId, id } = this.props.detail;
     const values = users[0];
     const data = {
       ...values,
-      first_name: values.first_name.trim(),
-      last_name: values.last_name.trim(),
+      first_name: values.firstName.trim(),
+      last_name: values.lastName.trim(),
       username: values.email,
-      tenant_id,
+      tenantId,
       timezone: values.timezone._id,
-      country: _id
+      country: id
     };
     if (isAdd) {
       this.props.createRegionAdmin({
@@ -414,7 +414,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.REGION_ADMIN_CREATE_FAIL))
       });
     } else {
-      values.tenant_id = tenant_id;
+      values.tenant_id = tenantId;
       this.props.updateRegionAdmin({
         data,
         successCb: () => {
@@ -455,9 +455,9 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
    * @param values
    */
   private handleAdminDeleteClick = (values: { data: IRegionDetail; index: number }) => {
-    const { tenant_id } = this.props.detail;
+    const { tenantId } = this.props.detail;
     this.props.deleteRegionAdmin({
-      data: { _id: values.data._id, tenant_id },
+      data: { _id: values.data.id, tenant_id: tenantId },
       successCb: () => {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_ADMIN_DELETE_SUCCESS);
         this.getRegionDetail();
@@ -475,9 +475,9 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
   // };
 
   private handleDeactivate = () => {
-    const { tenant_id } = this.props.detail;
+    const { tenantId } = this.props.detail;
     this.props.decactivateRegionReq({
-      data: { tenant_id },
+      data: { tenant_id: tenantId },
       successCb: () => {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_DEACTIVATE_SUCCESS);
         this.props.history.push(PROTECTED_ROUTES.regionDashboard);

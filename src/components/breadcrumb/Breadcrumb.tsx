@@ -182,7 +182,7 @@ const Breadcrumb = (): React.ReactElement => {
     if (region?.name && showRegion) {
       result.push({
         label: region.name,
-        route: PROTECTED_ROUTES.regionSummary.replace(':regionId', region._id).replace(':tenantId', region.tenant_id)
+        route: PROTECTED_ROUTES.regionSummary.replace(':regionId', region.id).replace(':tenantId', region.tenantId)
       });
     }
     if (account?.name && showAccount) {
@@ -223,8 +223,8 @@ const Breadcrumb = (): React.ReactElement => {
   }, [
     customBreadcrumb,
     region.name,
-    region._id,
-    region.tenant_id,
+    region.id,
+    region.tenantId,
     showRegion,
     account.name,
     account._id,

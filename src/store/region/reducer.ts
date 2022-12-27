@@ -9,12 +9,12 @@ const initialState: IRegionState = {
   loadingMore: false,
   error: null,
   detail: {
-    _id: '',
+    id: '',
     name: '',
-    country_code: '',
-    unit_measurement: '',
+    countryCode: '',
+    unitMeasurement: '',
     users: [],
-    tenant_id: ''
+    tenantId: ''
   }
 };
 
@@ -33,7 +33,7 @@ const regionReducer = (state = initialState, action = {} as RegionActions): IReg
         regions: action.payload.isLoadMore
           ? [...state.regions, ...(action.payload.regions || [])]
           : action.payload.regions || [],
-        total: action.payload.isLoadMore ? state.total : action.payload.total,
+        total: action.payload.total ? action.payload.total : state.total,
         error: null
       };
     case REGION_TYPES.FETCH_REGIONS_FAILURE:

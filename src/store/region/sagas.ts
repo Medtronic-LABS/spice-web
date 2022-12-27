@@ -48,7 +48,7 @@ import { fetchUser } from '../../services/userAPI';
 function* fetchRegions({ isLoadMore, skip, limit, search, successCb, failureCb }: IFetchRegionsRequest): SagaIterator {
   try {
     const {
-      data: { data: regions, totalCount: total }
+      data: { entity: regions, totalCount: total }
     } = yield call(regionService.fetchRegions as any, limit, skip, undefined, search);
     const payload = { regions, total, isLoadMore };
     successCb?.(payload);
