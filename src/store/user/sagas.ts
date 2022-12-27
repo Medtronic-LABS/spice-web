@@ -192,9 +192,7 @@ export function* createPassword(action: IActionProps) {
 
 export function* fetchTimezoneList() {
   try {
-    const {
-      data: { data: timezoneList }
-    } = yield call(userService.fetchTimezoneList);
+    const { data: timezoneList } = yield call(userService.fetchTimezoneList);
     yield put(userActions.fetchTimezoneListSuccess(timezoneList));
   } catch (e) {
     yield put(userActions.fetchTimezoneListFailure());
@@ -307,7 +305,7 @@ function* updateUser(action: IUpdateUserRequest): SagaIterator {
 export function* fetchCountryList() {
   try {
     const {
-      data: { data: countryList }
+      data: { entity: countryList }
     } = yield call(userService.fetchCountryList);
     yield put(userActions.fetchCountryListSuccess(countryList));
   } catch (e) {

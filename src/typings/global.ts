@@ -36,11 +36,11 @@ export interface IRequestQuery {
 }
 
 export interface IAdminReqPayload {
-  first_name: string;
-  last_name: string;
+  firstName: string;
+  lastName: string;
   username: string;
   email: string;
-  phone_number: string;
+  phoneNumber: string;
   gender: string;
   address: string;
   timezone: string;

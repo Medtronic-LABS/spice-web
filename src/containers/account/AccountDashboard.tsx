@@ -91,27 +91,27 @@ const AccountDashboard = () => {
 
   const parsedData: ISummaryCardProps[] = useMemo(
     () =>
-      accountList.map(({ siteCount, oucount, name, tenantId: _id, id: form_data_id }: IDashboardAccounts) => ({
+      accountList.map(({ siteCount, oucount, name, tenantId: _id, id: formDataId }: IDashboardAccounts) => ({
         title: name,
         _id,
-        formId: form_data_id,
-        detailRoute: PROTECTED_ROUTES.accountSummary.replace(':accountId', form_data_id).replace(':tenantId', _id),
-        setBreadcrumbDetails: () => onDashboardExit({ _id: form_data_id, name, tenant_id: _id }),
+        formId: formDataId,
+        detailRoute: PROTECTED_ROUTES.accountSummary.replace(':accountId', formDataId).replace(':tenantId', _id),
+        setBreadcrumbDetails: () => onDashboardExit({ _id: formDataId, name, tenant_id: _id }),
         data: [
           {
             type: 'number',
             value: Number(oucount) ? appendZeroBefore(oucount, 2) : '-',
             label: 'Operating Unit',
             disableEllipsis: true,
-            route: PROTECTED_ROUTES.OUByAccount.replace(':accountId', form_data_id).replace(':tenantId', _id),
-            onClick: () => onDashboardExit({ _id: form_data_id, name, tenant_id: _id })
+            route: PROTECTED_ROUTES.OUByAccount.replace(':accountId', formDataId).replace(':tenantId', _id),
+            onClick: () => onDashboardExit({ _id: formDataId, name, tenant_id: _id })
           },
           {
             type: 'number',
             value: Number(siteCount) ? appendZeroBefore(siteCount, 2) : '-',
             label: 'Site',
-            route: PROTECTED_ROUTES.siteByAccount.replace(':accountId', form_data_id).replace(':tenantId', _id),
-            onClick: () => onDashboardExit({ _id: form_data_id, name, tenant_id: _id })
+            route: PROTECTED_ROUTES.siteByAccount.replace(':accountId', formDataId).replace(':tenantId', _id),
+            onClick: () => onDashboardExit({ _id: formDataId, name, tenant_id: _id })
           }
         ]
       })),

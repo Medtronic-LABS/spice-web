@@ -34,7 +34,7 @@ export const updateRegion = (data: IRegionInfo) =>
 
 export const createRegionAdmin = (data: any) =>
   axios({
-    url: '/region/create-user',
+    url: '/admin-service/data/country/add-user',
     method: 'POST',
     data
   });

@@ -36,7 +36,7 @@ const ModalForm = React.memo(
     title,
     cancelText,
     submitText,
-    submitDisabled,
+    submitDisabled = false,
     deactivateLabel,
     handleForceSubmit = false,
     handleFormSubmit,

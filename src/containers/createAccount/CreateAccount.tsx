@@ -13,7 +13,7 @@ import APPCONSTANTS from '../../constants/appConstants';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import { AppState } from '../../store/rootReducer';
 import { createAccountRequest } from '../../store/account/actions';
-import { ICreateAccountRequestPayload } from '../../store/account/types';
+import { IAccountPayload, ICreateAccountRequestPayload } from '../../store/account/types';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import AccountFormIcon from '../../assets/images/info-grey.svg';
 import AccountAdminFormIcon from '../../assets/images/avatar-o.svg';
@@ -149,25 +149,27 @@ class CreateAccount extends React.PureComponent<Props, ICreateAccountState> {
   private onSubmit = ({ account, users }: IAccountFormValues) => {
     const { regionId, tenantId } = this.props.match.params;
 
-    const data = {
-      name: account.name,
-      max_no_of_users: account.max_no_of_users ? Number(account.max_no_of_users) : undefined,
-      clinicalworkflow: account.clinicalworkflow,
-      country: regionId,
-      parent_organization_id: tenantId,
-      tenant_id: tenantId,
-      users: users.map((user) => {
-        return {
-          ...user,
-          first_name: user.first_name.trim(),
-          last_name: user.last_name.trim(),
-          username: user.email,
-          timezone: user.timezone._id,
-          country_code: user.country.country_code,
-          country: regionId
-        };
-      })
-    };
+    // to be changed when working on Create Account
+    const data = {} as IAccountPayload;
+    // {
+    //   name: account.name,
+    //   max_no_of_users: account.max_no_of_users ? Number(account.max_no_of_users) : undefined,
+    //   clinicalworkflow: account.clinicalworkflow,
+    //   country: regionId,
+    //   parent_organization_id: tenantId,
+    //   tenant_id: tenantId,
+    //   users: users.map((user) => {
+    //     return {
+    //       ...user,
+    //       first_name: user.first_name.trim(),
+    //       last_name: user.last_name.trim(),
+    //       username: user.email,
+    //       timezone: user.timezone._id,
+    //       country_code: user.country.country_code,
+    //       country: regionId
+    //     };
+    //   })
+    // };
     this.props.createAccountRequest({
       data,
       successCb: () => {

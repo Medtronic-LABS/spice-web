@@ -395,12 +395,13 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
     const values = users[0];
     const data = {
       ...values,
-      first_name: values.firstName.trim(),
-      last_name: values.lastName.trim(),
-      username: values.email,
+      firstName: values.firstName.trim(),
+      lastName: values.lastName.trim(),
+      // username: values.email,
+      username: 'gisoke7692@subdito.com',
       tenantId,
-      timezone: values.timezone._id,
-      country: id
+      timezone: { id: Number(values.timezone.id) },
+      country: { id: Number(id) }
     };
     if (isAdd) {
       this.props.createRegionAdmin({

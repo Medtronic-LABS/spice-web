@@ -134,7 +134,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
             ...values,
             first_name: values.first_name.trim(),
             last_name: values.last_name.trim(),
-            timezone: values.timezone._id
+            timezone: values.timezone.id
           },
           successCb: () => {
             setIsOpenAdminModal(false);

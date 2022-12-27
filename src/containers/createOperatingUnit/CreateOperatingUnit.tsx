@@ -15,7 +15,7 @@ import OUAdminFormIcon from '../../assets/images/avatar-o.svg';
 import Loader from '../../components/loader/Loader';
 import UserForm, { IUserFormValues } from '../../components/userForm/UserForm';
 import { createOperatingUnitRequest } from '../../store/operatingUnit/actions';
-import { ICreateOperatingUnitRequest } from '../../store/operatingUnit/types';
+import { ICreateOperatingUnitRequest, IOpeatingUnitAdminFormvalue } from '../../store/operatingUnit/types';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
 import { IAccountOption } from '../../store/account/types';
@@ -157,15 +157,17 @@ class CreateOperatingUnit extends React.Component<Props, ICreateOUState> {
     this.props.createOperatingUnit({
       payload: {
         ...operatingUnit,
-        users: users.map((user) => ({
-          ...user,
-          first_name: user.first_name.trim(),
-          last_name: user.last_name.trim(),
-          timezone: user.timezone?._id,
-          username: user.email,
-          country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
-          country_code: user.country.country_code
-        })),
+        // to be changed when working on Create OU
+        users: [] as IOpeatingUnitAdminFormvalue[],
+        // users.map((user) => ({
+        //   ...user,
+        //   first_name: user.first_name.trim(),
+        //   last_name: user.last_name.trim(),
+        //   timezone: user.timezone?._id,
+        //   username: user.email,
+        //   country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
+        //   country_code: user.country.country_code
+        // })),
         country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
         account: account?._id || accountId,
         parent_organization_id: (accountId ? tenantId : account?.tenant_id) as string,

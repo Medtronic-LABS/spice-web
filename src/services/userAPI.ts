@@ -64,7 +64,7 @@ export const createPassword = (data: { password: string }, id: string) =>
 export const fetchTimezoneList = () =>
   axios({
     method: 'GET',
-    url: '/forms/timezone?$limit=null'
+    url: '/spice-service/timezone'
   });
 
 export const fetchUser = ({ searchParams, tenant_id, limit = 'all', skip = 0 }: { [key: string]: any }) => {
@@ -134,7 +134,7 @@ export const updateUser = (payload: IUserDetail) =>
 export const fetchCountryList = () =>
   axios({
     method: 'GET',
-    url: '/forms/country?$limit=null&is_tenant_not_required=true&is_active=true'
+    url: '/admin-service/data/countries?isActive=true'
   });
 
 export const fetchLockedUsers = (tenantId: string, skip: number, limit: number | null, search?: string) =>

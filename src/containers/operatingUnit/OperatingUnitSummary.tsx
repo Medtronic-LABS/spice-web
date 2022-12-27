@@ -110,7 +110,7 @@ const OperatingUnitSummary = () => {
         payload: {
           first_name: first_name.trim(),
           last_name: last_name.trim(),
-          timezone: timezone?._id,
+          timezone: timezone?.id,
           gender,
           email,
           username: email,
@@ -136,7 +136,7 @@ const OperatingUnitSummary = () => {
     const payload: IOpeatingUnitAdminFormvalue = {
       first_name: first_name.trim(),
       last_name: last_name.trim(),
-      timezone: timezone?._id,
+      timezone: timezone?.id,
       gender,
       email,
       username: email,

@@ -13,7 +13,7 @@ import APPCONSTANTS from '../../constants/appConstants';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import { AppState } from '../../store/rootReducer';
 import { createRegionRequest } from '../../store/region/actions';
-import { ICreateRegionRequestPayload } from '../../store/region/types';
+import { ICreateRegionRequestPayload, IRegionPayload } from '../../store/region/types';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import RegionFormIcon from '../../assets/images/info-grey.svg';
 import RegionAdminFormIcon from '../../assets/images/avatar-o.svg';
@@ -139,17 +139,20 @@ class CreateRegion extends React.Component<Props, ICreateRegionState> {
    */
   private onSubmit = ({ region, users }: IRegionFormValues) => {
     const unitValue = region.unit_measurement?.value || 'metric';
-    const data = {
-      ...region,
-      unit_measurement: unitValue,
-      users: users.map((user) => ({
-        ...user,
-        first_name: user.first_name.trim(),
-        last_name: user.last_name.trim(),
-        username: user.email,
-        timezone: user.timezone._id
-      }))
-    };
+
+    // to be changed when working on Create Region
+    const data = {} as IRegionPayload;
+    // {
+    //   ...region,
+    //   unit_measurement: unitValue,
+    //   users: users.map((user) => ({
+    //     ...user,
+    //     first_name: user.first_name.trim(),
+    //     last_name: user.last_name.trim(),
+    //     username: user.email,
+    //     timezone: user.timezone._id
+    //   }))
+    // };
     this.props.createRegionRequest({
       data,
       successCb: () => {

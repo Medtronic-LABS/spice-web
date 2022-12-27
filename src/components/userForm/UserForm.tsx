@@ -30,13 +30,13 @@ import Checkbox from '../formFields/Checkbox';
 
 export interface IUserFormValues {
   email: string;
-  first_name: string;
-  last_name: string;
-  country_code: string;
-  phone_number: string;
-  timezone: { _id: string; description: string };
+  firstName: string;
+  lastName: string;
+  countryCode: string;
+  phoneNumber: string;
+  timezone: { id: string; description: string };
   gender: string;
-  country: { country_code: string };
+  country: { countryCode: string };
 }
 
 interface IUserFormProps {
@@ -77,9 +77,9 @@ const UserForm = ({
     () => [
       {
         email: '',
-        first_name: '',
-        last_name: '',
-        phone_number: '',
+        firstName: '',
+        lastName: '',
+        phoneNumber: '',
         gender: ''
       }
     ],
@@ -120,12 +120,12 @@ const UserForm = ({
   const autoPopulateUserData = (user: any, index: number) => {
     form.batch(() => {
       form.change(`${formName}[${index}]._id`, user._id);
-      form.change(`${formName}[${index}].first_name`, user.first_name);
-      form.change(`${formName}[${index}].last_name`, user.last_name);
+      form.change(`${formName}[${index}].firstName`, user.firstName);
+      form.change(`${formName}[${index}].lastName`, user.lastName);
       form.change(`${formName}[${index}].gender`, user.gender);
       form.change(`${formName}[${index}].timezone`, user.timezone);
-      form.change(`${formName}[${index}].phone_number`, user.phone_number);
-      form.change(`${formName}[${index}].country`, { country_code: user.country_code });
+      form.change(`${formName}[${index}].phoneNumber`, user.phoneNumber);
+      form.change(`${formName}[${index}].country`, { countryCode: user.countryCode });
       form.change(
         `${formName}[${index}].role_name`,
         APPCONSTANTS.SITE_ROLES.find((roles) => roles.value === user.roleNames[0] || user.role_name)
@@ -198,7 +198,7 @@ const UserForm = ({
                   <Field name={`${name}._id`} render={() => null} />{' '}
                   {/** A hidden field to store user' id if user is auto populated */}
                   <div className={`col-12 ${isFirstChild ? '' : 'mt-1dot5'}`}>
-                    <EmailField
+                    {/* <EmailField
                       ref={emailFieldRef}
                       formName={formName}
                       index={index}
@@ -210,11 +210,11 @@ const UserForm = ({
                       entityName={entityName}
                       enableAutoPopulate={enableAutoPopulate}
                       onFindExistingUser={(user: IUser) => autoPopulateUserData(user, index)}
-                    />
+                    /> */}
                   </div>
                   <div className='col-sm-6 col-12'>
                     <Field
-                      name={`${name}.first_name`}
+                      name={`${name}.firstName`}
                       type='text'
                       validate={composeValidators(required, validateName)}
                       format={convertToCaptilize}
@@ -232,7 +232,7 @@ const UserForm = ({
                   </div>
                   <div className='col-sm-6 col-12'>
                     <Field
-                      name={`${name}.last_name`}
+                      name={`${name}.lastName`}
                       type='text'
                       validate={composeValidators(required, validateLastName)}
                       format={convertToCaptilize}
@@ -264,7 +264,7 @@ const UserForm = ({
                   {isDropdownDisable ? (
                     <div className='col-sm-6 col-12'>
                       <Field
-                        name={`${name}.country_code`}
+                        name={`${name}.countryCode`}
                         type='text'
                         validate={required}
                         parse={convertToNumber}
@@ -285,8 +285,8 @@ const UserForm = ({
                             {...(input as any)}
                             label='Country Code'
                             errorLabel='country code'
-                            labelKey='country_code'
-                            valueKey='country_code'
+                            labelKey='countryCode'
+                            valueKey='countryCode'
                             appendPlus={true}
                             options={countryList}
                             loadingOptions={isCountryListLoading}
@@ -299,7 +299,7 @@ const UserForm = ({
                   )}
                   <div className='col-sm-6 col-12'>
                     <Field
-                      name={`${name}.phone_number`}
+                      name={`${name}.phoneNumber`}
                       type='text'
                       validate={composeValidators(required, validateMobile)}
                       parse={normalizePhone}
@@ -319,7 +319,7 @@ const UserForm = ({
                           label='Timezone'
                           errorLabel='timezone'
                           labelKey='description'
-                          valueKey='_id'
+                          valueKey='id'
                           options={timezoneList}
                           loadingOptions={isTmezoneListLoading}
                           error={isError(meta)}

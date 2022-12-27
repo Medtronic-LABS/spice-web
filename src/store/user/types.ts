@@ -80,13 +80,13 @@ export interface ILoginRequestPayload {
 }
 
 export interface ITimezone {
-  _id: string;
+  id: string;
   description: string;
 }
 
 export interface ICountryCode {
-  _id: string;
-  country_code: string;
+  id: string;
+  countryCode: string;
 }
 
 export type IFetchTimezoneListSuccessPayload = ITimezone[];
