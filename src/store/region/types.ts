@@ -98,7 +98,7 @@ export interface IRegionAdmin {
   countryCode: string;
   timezone: ITimezone;
   country?: string;
-  tenant_id?: string;
+  tenantId?: string;
 }
 
 export interface IRegionAdminAddPayload extends Omit<IRegionAdmin, 'timezone' | 'country'> {

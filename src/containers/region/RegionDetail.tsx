@@ -415,7 +415,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.REGION_ADMIN_CREATE_FAIL))
       });
     } else {
-      values.tenant_id = tenantId;
+      values.tenantId = tenantId;
       this.props.updateRegionAdmin({
         data,
         successCb: () => {
@@ -423,8 +423,9 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
           this.handleCancelClick();
           this.getRegionDetail();
         },
-        failureCb: (e) =>
-          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.REGION_ADMIN_UPDATE_FAIL))
+        failureCb: (e) => {
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.REGION_ADMIN_UPDATE_FAIL));
+        }
       });
     }
   };

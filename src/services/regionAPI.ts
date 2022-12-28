@@ -41,8 +41,8 @@ export const createRegionAdmin = (data: any) =>
 
 export const updateRegionAdmin = (data: any) =>
   axios({
-    url: '/region/update-user',
-    method: 'POST',
+    url: '/admin-service/data/country/update-users',
+    method: 'PUT',
     data
   });
 
