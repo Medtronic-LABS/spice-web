@@ -145,7 +145,7 @@ function* deleteMedication({ data, successCb, failureCb }: IDeleteMedicationRequ
 function* validateMedication({ data, successCb, failureCb }: IValidateMedication): SagaIterator {
   try {
     const response = yield call(medicationService.validateMedication, data);
-    if (response?.data?.success) {
+    if (response?.status) {
       successCb?.();
     }
   } catch (e) {

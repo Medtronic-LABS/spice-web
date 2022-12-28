@@ -122,16 +122,16 @@ export interface IFetchDosageFormFailure {
 }
 
 export interface IMedicationPayload {
-  medication_name: string;
-  country: string;
-  classification: string;
-  classification_name: string;
-  brand: string;
-  brand_name: string;
-  dosage_form: string;
-  dosage_form_name: string;
-  tenant_id?: string;
-  _id?: string;
+  medicationName: string;
+  countryId: string;
+  classificationId: string;
+  classificationName: string;
+  brandId: string;
+  brandName: string;
+  dosageFormId: string;
+  dosageFormName: string;
+  tenantId?: string;
+  id?: string;
 }
 
 export interface ICreateMedicationRequestPayload {

@@ -63,7 +63,7 @@ export const getMedicationDosageForm = () =>
 export const createMedication = (data: IMedicationPayload) =>
   axios({
     method: 'POST',
-    url: '/medication/create',
+    url: '/admin-service/medication',
     data
   });
 
@@ -77,7 +77,7 @@ export const updateMedication = (data: IMedicationPayload) =>
 export const validateMedication = (data: IMedicationPayload) =>
   axios({
     method: 'POST',
-    url: '/medication/validation',
+    url: '/admin-service/medication/validate',
     data
   });
 

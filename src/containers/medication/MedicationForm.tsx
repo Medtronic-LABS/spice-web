@@ -342,7 +342,11 @@ const MedicationForm = ({
               labelKey={['classification', 'name']}
               valueKey={['classification', '_id']}
               nestedObject={true}
-              options={classificationOptions}
+              // TODO* mock options
+              options={[
+                { classification: { _id: 1, name: 'classification1' } },
+                { classification: { _id: 2, name: 'classification2' } }
+              ]}
               loadingOptions={isClassificationsLoading}
               error={(props.meta.touched && props.meta.error) || undefined}
               onChange={(value) => {
@@ -372,7 +376,8 @@ const MedicationForm = ({
               labelKey={['brand', 'name']}
               valueKey={['brand', '_id']}
               nestedObject={true}
-              options={brandOptions[index]}
+              // TODO* mock options
+              options={[{ brand: { _id: 1, name: 'classification1' } }, { brand: { _id: 2, name: 'classification2' } }]}
               loadingOptions={isBrandsLoading && internalFormState?.[index]?.isValueChanged}
               error={(props.meta.touched && props.meta.error) || undefined}
               onChange={(value) => detectFieldChange(value, index)}
@@ -398,7 +403,11 @@ const MedicationForm = ({
               errorLabel='dosage form'
               labelKey='name'
               valueKey='_id'
-              options={dosageFormOptions}
+              // TODO* Mock options
+              options={[
+                { _id: 1, name: 'dosage1' },
+                { _id: 2, name: 'dosage2' }
+              ]}
               loadingOptions={isDosageFormsLoading}
               error={(props.meta.touched && props.meta.error) || undefined}
               onChange={(value) => detectFieldChange(value, index)}

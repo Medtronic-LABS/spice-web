@@ -189,14 +189,14 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
     } else if (isFirstChild || !isRecordExists) {
       // if all the form row values are unique then check if the current row values exists in the database
       const postData = {
-        country: regionId,
-        classification: currentRecord?.classification.classification._id,
-        classification_name: currentRecord?.classification.classification.name,
-        brand: currentRecord?.brand.brand._id,
-        brand_name: currentRecord?.brand.brand.name,
-        medication_name: currentRecord?.name,
-        dosage_form: currentRecord?.dosage_form._id,
-        dosage_form_name: currentRecord?.dosage_form.name
+        countryId: regionId,
+        classificationId: currentRecord?.classification.classification._id,
+        classificationName: currentRecord?.classification.classification.name,
+        brandId: currentRecord?.brand.brand._id,
+        brandName: currentRecord?.brand.brand.name,
+        medicationName: currentRecord?.name,
+        dosageFormId: currentRecord?.dosage_form._id,
+        dosageFormName: currentRecord?.dosage_form.name
       };
       this.props.validateMedication({
         data: postData,
@@ -284,15 +284,15 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
   private saveMedication = (medication: IMedicationDataFormValues[]) => {
     const { regionId, tenantId } = this.props.match.params;
     const data = medication.map((medicationData: IMedicationDataFormValues) => ({
-      country: regionId,
-      classification: medicationData.classification.classification._id,
-      classification_name: medicationData.classification.classification.name,
-      brand: medicationData.brand.brand._id,
-      brand_name: medicationData.brand.brand.name,
-      medication_name: medicationData.name,
-      dosage_form: medicationData.dosage_form._id,
-      dosage_form_name: medicationData.dosage_form.name,
-      tenant_id: tenantId
+      countryId: regionId,
+      classificationId: medicationData.classification.classification._id,
+      classificationName: medicationData.classification.classification.name,
+      brandId: medicationData.brand.brand._id,
+      brandName: medicationData.brand.brand.name,
+      medicationName: medicationData.name,
+      dosageFormId: medicationData.dosage_form._id,
+      dosageFormName: medicationData.dosage_form.name,
+      tenantId
     }));
 
     this.props.createMedicationRequest({

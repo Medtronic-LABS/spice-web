@@ -90,16 +90,16 @@ const MedicationList = (): React.ReactElement => {
   const handleMedicationEditSubmit = ({ medication }: { medication: IMedicationDataFormValues[] }) => {
     const data = JSON.parse(JSON.stringify(medication[0]));
     const postData = {
-      country: data?.country,
-      classification: data?.classification.classification._id,
-      classification_name: data?.classification.classification.name,
-      brand: data?.brand.brand._id,
-      brand_name: data?.brand.brand.name,
-      dosage_form: data?.dosage_form._id,
-      dosage_form_name: data?.dosage_form.name,
-      medication_name: data?.name,
-      _id: data?._id,
-      tenant_id: tenantId
+      countryId: data?.country,
+      classificationId: data?.classification.classification._id,
+      classificationName: data?.classification.classification.name,
+      brandId: data?.brand.brand._id,
+      brandName: data?.brand.brand.name,
+      dosageFormId: data?.dosage_form._id,
+      dosageFormName: data?.dosage_form.name,
+      medicationName: data?.name,
+      id: data?._id,
+      tenantId
     };
 
     dispatch(
