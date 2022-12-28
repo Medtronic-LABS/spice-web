@@ -23,11 +23,11 @@ import UserForm, { IUserFormValues } from '../../components/userForm/UserForm';
 export interface IRegionFormValues {
   region: {
     name: string;
-    country_code: string;
+    countryCode: string;
     geographicFields: ISelectOption;
-    unit_measurement: ISelectOption;
+    unitMeasurement: ISelectOption;
     algorithms: ISelectOption;
-    tenant_id?: string;
+    tenantId?: string;
   };
   users: IUserFormValues[];
 }
@@ -138,7 +138,7 @@ class CreateRegion extends React.Component<Props, ICreateRegionState> {
    * @param values
    */
   private onSubmit = ({ region, users }: IRegionFormValues) => {
-    const unitValue = region.unit_measurement?.value || 'metric';
+    const unitValue = region.unitMeasurement?.value || 'metric';
 
     // to be changed when working on Create Region
     const data = {} as IRegionPayload;

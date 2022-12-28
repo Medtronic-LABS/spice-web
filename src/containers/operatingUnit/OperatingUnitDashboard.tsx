@@ -93,7 +93,7 @@ const OperatingUnitDashboard = () => {
 
   const parsedData: ISummaryCardProps[] = useMemo(
     () =>
-      operatingUnitDashboardList.map(({ siteCount, name, _id, formDataId }: IOperatingUnitSummary) => ({
+      operatingUnitDashboardList?.map(({ siteCount, name, _id, formDataId }: IOperatingUnitSummary) => ({
         title: name,
         detailRoute: PROTECTED_ROUTES.OUSummary.replace(':OUId', formDataId).replace(':tenantId', _id),
         setBreadcrumbDetails: () => onDashboardExit(_id, formDataId, name),
@@ -121,8 +121,8 @@ const OperatingUnitDashboard = () => {
     [operatingUnitDashboardList, onDashboardExit, operatingUnitDetail._id, dispatch]
   );
 
-  const noOperatingUnitsAvailable = !(searchText.current || parsedData.length);
-  const noSearchResultAvailable = Boolean(searchText.current && !parsedData.length);
+  const noOperatingUnitsAvailable = !(searchText.current || parsedData?.length);
+  const noSearchResultAvailable = Boolean(searchText.current && !parsedData?.length);
 
   const accountId = useSelector(formDataIdSelector);
   const accountTentantId = useSelector(tenantIdSelector);
@@ -152,7 +152,7 @@ const OperatingUnitDashboard = () => {
         </div>
         <div className='col-12'>
           <div className='row gx-1dot25 gy-1dot25'>
-            {parsedData.map((summaryProps: ISummaryCardProps, i: number) => (
+            {parsedData?.map((summaryProps: ISummaryCardProps, i: number) => (
               <div key={`OU${i}`} className='col-lg-4 col-md-6 col-12 mx-md-0 mx-auto'>
                 <SummaryCard disableImg={true} titleClassName={styles.ouSummaryTitle} {...summaryProps} />
               </div>

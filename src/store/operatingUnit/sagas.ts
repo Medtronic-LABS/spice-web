@@ -39,7 +39,7 @@ function* fetchOperatingUnitDashboardList({
   try {
     const tenantId = yield select((state: AppState) => state.user.user.tenantId);
     const {
-      data: { data: operatingUnitDashboardList, total }
+      data: { entity: operatingUnitDashboardList, totalCount: total }
     } = yield call(operatingUnitAPI.fetchOperatingUnitDashboardList as any, tenantId, limit, skip, undefined, search);
     const payload = { operatingUnitDashboardList, total, isLoadMore };
     successCb?.(payload);

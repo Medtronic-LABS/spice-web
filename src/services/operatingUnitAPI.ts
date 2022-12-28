@@ -16,13 +16,13 @@ export const fetchOperatingUnitDashboardList = (
 ) =>
   axios({
     method: 'POST',
-    url: '/operating-unit/list',
+    url: '/admin-service/operating-unit/list',
     data: {
       limit,
       skip,
       sort,
       tenant_id: tenantId,
-      searchTerm
+      searchTerm: searchTerm || ''
     }
   });
 

@@ -91,7 +91,7 @@ const AccountDashboard = () => {
 
   const parsedData: ISummaryCardProps[] = useMemo(
     () =>
-      accountList.map(({ siteCount, oucount, name, tenantId: _id, id: formDataId }: IDashboardAccounts) => ({
+      accountList?.map(({ siteCount, oucount, name, tenantId: _id, id: formDataId }: IDashboardAccounts) => ({
         title: name,
         _id,
         formId: formDataId,

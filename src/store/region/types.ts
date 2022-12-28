@@ -37,8 +37,8 @@ export interface IFetchRegionsSuccessPayload {
 
 export interface IRegionPayload {
   name: string;
-  country_code: string;
-  unit_measurement: string;
+  countryCode: string;
+  unitMeasurement: string;
   users: Array<{
     first_name: string;
     last_name: string;
