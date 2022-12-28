@@ -279,7 +279,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    */
   private getSummaryDetails = () => {
     const {
-      account: { name, max_no_of_users, clinicalworkflow, customizedworkflow }
+      account: { name, maxNoOfUsers, clinicalworkflow, customizedworkflow }
     } = this.props;
     const getWorkflowValues = (workflows?: Array<IClinicalWorkflow | string>) =>
       workflows
@@ -291,7 +291,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
         : '';
     return [
       { label: 'Account Name', value: name },
-      { label: 'Maximum No. of Users', value: max_no_of_users },
+      { label: 'Maximum No. of Users', value: maxNoOfUsers },
       { label: 'Clinical Workflows', value: getWorkflowValues(clinicalworkflow) },
       { label: 'Customized Workflows', value: getWorkflowValues(customizedworkflow) }
     ];
@@ -374,7 +374,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
     const { isAdd } = this.state;
     const { countryId } = this.props;
 
-    const { tenant_id } = this.props.account;
+    const { tenantId } = this.props.account;
     const admin: any = users[0];
     delete admin.index;
     admin.country_code = admin.country.country_code;
@@ -385,7 +385,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
           first_name: admin.first_name.trim(),
           last_name: admin.last_name.trim(),
           username: admin.email,
-          tenant_id,
+          tenant_id: tenantId,
           timezone: admin.timezone._id,
           country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
         } as IAccountAdmin,
@@ -398,7 +398,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ADMIN_CREATE_FAIL))
       });
     } else {
-      admin.tenant_id = tenant_id;
+      admin.tenant_id = tenantId;
       this.props.updateAccountAdmin({
         data: {
           ...(admin as IAccountAdmin),
@@ -449,9 +449,9 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    * @param values
    */
   private handleAdminDeleteClick = (values: { data: IAccountInfo; index: number }) => {
-    const { tenant_id } = this.props.account;
+    const { tenantId } = this.props.account;
     this.props.deleteAccountAdmin({
-      data: { _id: values.data._id, tenant_id },
+      data: { _id: values.data.id, tenant_id: tenantId },
       successCb: () => {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_SUCCESS);
         this.getAccountDetail();
@@ -479,11 +479,11 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
   };
 
   private handleDeactivate = (values: IAccountDeactivateFormValues) => {
-    const { tenant_id } = this.props.account;
+    const { tenantId } = this.props.account;
     const status = values.status.value;
     const { reason } = values;
     this.props.decactivateAccountReq({
-      data: { tenant_id, status, reason },
+      data: { tenant_id: tenantId, status, reason },
       successCb: () => {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_DEACTIVATE_SUCCESS);
         this.handleNavigation();

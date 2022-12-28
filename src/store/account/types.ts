@@ -2,18 +2,18 @@ import * as ACTION_TYPES from './actionTypes';
 import { ITimezone } from '../user/types';
 
 export interface IAccount {
-  _id: string;
+  id: string;
   users: IAccountAdmin[];
   name: string;
-  country_code: string;
-  max_no_of_users: string;
-  tenant_id: string;
-  updated_at?: string;
+  maxNoOfUsers: string;
+  tenantId: string;
+  updatedAt?: string;
   clinicalworkflow?: IClinicalWorkflow[] | string[];
   customizedworkflow?: IClinicalWorkflow[] | string[];
   country?: {
-    tenant_id?: string;
-    _id?: string;
+    countryCode: string;
+    tenantId?: string;
+    id?: string;
   };
 }
 export interface IAccountDetail {
@@ -55,10 +55,10 @@ export interface IAccountState {
 }
 
 export interface IAccountInfo {
-  _id: string;
+  id: string;
   name: string;
-  max_no_of_users: string;
-  tenant_id: string;
+  maxNoOfUsers: string;
+  tenantId: string;
 }
 
 export interface IAccountDeactivate {

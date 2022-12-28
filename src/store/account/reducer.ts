@@ -5,12 +5,11 @@ import { AccountActions, IAccountState } from './types';
 const initialState: IAccountState = {
   account: {
     name: '',
-    _id: '',
-    tenant_id: '',
-    country_code: '',
-    max_no_of_users: '',
+    id: '',
+    tenantId: '',
+    maxNoOfUsers: '',
     users: [],
-    updated_at: ''
+    updatedAt: ''
   },
   accounts: [],
   accountOptions: [],

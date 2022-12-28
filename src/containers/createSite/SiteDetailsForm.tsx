@@ -141,7 +141,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
   // route is createSiteByAccount, if isEdit = false and the route contains accountId param
   const account = useSelector(accountSelector);
   useEffect(() => {
-    if (!isEdit && accountId && account?._id !== accountId) {
+    if (!isEdit && accountId && account?.id !== accountId) {
       dispatch(
         fetchAccountDetailReq({
           tenantId,
@@ -155,7 +155,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
   if (!isEdit && accountId) {
     const { values: formValues = {} } = form?.getState?.() || {};
     const accountsFormValue = (formValues as any)?.site?.accounts;
-    if (!accountsFormValue && account?._id === accountId) {
+    if (!accountsFormValue && account?.id === accountId) {
       form?.change('site.account' as any, account);
     }
   }

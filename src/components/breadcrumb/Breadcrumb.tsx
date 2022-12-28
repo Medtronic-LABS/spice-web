@@ -188,9 +188,7 @@ const Breadcrumb = (): React.ReactElement => {
     if (account?.name && showAccount) {
       result.push({
         label: account.name,
-        route: PROTECTED_ROUTES.accountSummary
-          .replace(':accountId', account._id)
-          .replace(':tenantId', account.tenant_id)
+        route: PROTECTED_ROUTES.accountSummary.replace(':accountId', account.id).replace(':tenantId', account.tenantId)
       });
     }
     if (operatingUnit?.name && showOU) {
@@ -227,8 +225,8 @@ const Breadcrumb = (): React.ReactElement => {
     region.tenantId,
     showRegion,
     account.name,
-    account._id,
-    account.tenant_id,
+    account.id,
+    account.tenantId,
     showAccount,
     operatingUnit.name,
     operatingUnit._id,

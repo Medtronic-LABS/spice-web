@@ -50,7 +50,7 @@ const DeactivatedRecords = (): React.ReactElement => {
   const openActivateModal = (value: IAccount) => {
     dispatch(
       activateAccountReq({
-        data: { tenant_id: value?.tenant_id },
+        data: { tenant_id: value?.tenantId },
         successCb: () => {
           fetchDetails();
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ACTIVATE_SUCCESS);
@@ -74,8 +74,8 @@ const DeactivatedRecords = (): React.ReactElement => {
         name: 'updated_at',
         label: 'Deactivated Date',
         cellFormatter: (data: IAccount) => {
-          if (data?.updated_at) {
-            return formatDate(data.updated_at, { month: 'short', format: 'DD MM, YYYY' });
+          if (data?.updatedAt) {
+            return formatDate(data.updatedAt, { month: 'short', format: 'DD MM, YYYY' });
           } else {
             return '';
           }

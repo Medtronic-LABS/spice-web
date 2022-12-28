@@ -11,23 +11,21 @@ import {
 } from '../store/account/types';
 
 export const fetchAccounts = (
-  tenantId: string,
+  tenantId: number,
   isActive: boolean,
   skip: number,
   limit: number | null,
-  sort: string,
   search?: string
 ) =>
   axios({
     method: 'POST',
-    url: '/account-list',
+    url: '/admin-service/account/account-list',
     data: {
-      tenant_id: tenantId,
+      tenantId,
       skip,
       limit,
       is_active: isActive,
-      sort,
-      ...(search ? { searchName: search } : {})
+      searchTerm: search || ''
     }
   });
 

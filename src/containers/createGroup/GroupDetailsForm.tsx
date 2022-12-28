@@ -18,7 +18,11 @@ import {
   operatingUnitLoadingSelector
 } from '../../store/operatingUnit/selectors';
 import { clearDropdownValues, fetchLanguageDropdownRequest } from '../../store/group/actions';
-import { clearOUDropdown, fetchOperatingUnitDropdownRequest, fetchOperatingUnitDetail } from '../../store/operatingUnit/actions';
+import {
+  clearOUDropdown,
+  fetchOperatingUnitDropdownRequest,
+  fetchOperatingUnitDetail
+} from '../../store/operatingUnit/actions';
 import { roleSelector } from '../../store/user/selectors';
 import { accountOptionsLoadingSelector, accountOptionsSelector, accountSelector } from '../../store/account/selectors';
 import { fetchAccountDetailReq, fetchAccountOptionsRequest } from '../../store/account/actions';
@@ -146,7 +150,7 @@ const GroupDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps 
   // route is createGroupByAccount, if isEdit = false and the route contains accountId param
   const account = useSelector(accountSelector);
   useEffect(() => {
-    if (!isEdit && accountId && account?._id !== accountId) {
+    if (!isEdit && accountId && account?.id !== accountId) {
       dispatch(
         fetchAccountDetailReq({
           tenantId,
@@ -161,7 +165,7 @@ const GroupDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps 
     if (!isEdit && accountId && !isValueUpdated.current) {
       const { values: formValues = {} } = form?.getState?.() || {};
       const accountsFormValue = (formValues as any)?.group?.accounts;
-      if (form && !accountsFormValue && account?._id === accountId) {
+      if (form && !accountsFormValue && account?.id === accountId) {
         isValueUpdated.current = true;
         form?.change('group.account' as any, account);
       }

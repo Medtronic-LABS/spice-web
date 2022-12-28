@@ -58,23 +58,15 @@ function* fetchAccounts({
   failureCb
 }: IFetchAccountsRequest): SagaIterator {
   try {
-    let response: { data: IAccount[]; total: number };
+    let response: { entity: IAccount[]; totalCount: number };
     if (!isActive && !tenantId) {
       const { data } = yield call(accountService.fetchDeactivatedAccounts as any, skip, limit, undefined, search);
       response = data;
     } else {
-      const { data } = yield call(
-        accountService.fetchAccounts as any,
-        tenantId,
-        isActive,
-        skip,
-        limit,
-        undefined,
-        search
-      );
+      const { data } = yield call(accountService.fetchAccounts as any, tenantId, isActive, skip, limit, search);
       response = data;
     }
-    const payload = { accounts: response?.data, total: response.total };
+    const payload = { accounts: response?.entity, total: response.totalCount };
     successCb?.(payload);
     yield put(accountActions.fetchAccountsSuccess(payload));
   } catch (e) {

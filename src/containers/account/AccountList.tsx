@@ -113,8 +113,8 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
     dispatch(setAccountDetails(data));
     props.history.push(
       PROTECTED_ROUTES.accountSummary
-        .replace(':accountId', data._id as string)
-        .replace(':tenantId', data.tenant_id as string)
+        .replace(':accountId', data.id as string)
+        .replace(':tenantId', data.tenantId as string)
     );
   };
 
@@ -190,7 +190,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
   };
 
   const formatUsers = (accounts: IAccount) => {
-    return accounts.max_no_of_users || '--';
+    return accounts.maxNoOfUsers || '--';
   };
 
   const editModalRender = (form: any) => {
@@ -230,7 +230,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
                 },
                 {
                   id: 2,
-                  name: 'max_no_of_users',
+                  name: 'maxNoOfUsers',
                   label: 'Maximum No. of Users',
                   width: '300px',
                   cellFormatter: formatUsers

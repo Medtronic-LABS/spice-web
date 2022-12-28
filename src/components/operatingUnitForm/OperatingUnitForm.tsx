@@ -46,7 +46,7 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
   const { ROLES } = APPCONSTANTS;
   const showAccountField = ROLES.SUPER_ADMIN === role || ROLES.SUPER_USER === role || ROLES.REGION_ADMIN === role;
   useEffect(() => {
-    if (showAccountField && !isEdit && accountId && account?._id !== accountId) {
+    if (showAccountField && !isEdit && accountId && account?.id !== accountId) {
       dispatch(
         fetchAccountDetailReq({
           tenantId,
@@ -64,7 +64,7 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
       } else {
         accountsFormValue = formValues.accounts;
       }
-      if (!accountsFormValue && account?._id === accountId) {
+      if (!accountsFormValue && account?.id === accountId) {
         form?.change(`${nestingKey ? nestingKey + '.' : ''}account`, account);
       }
     }
