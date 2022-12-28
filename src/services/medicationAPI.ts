@@ -10,11 +10,11 @@ export const getMedicationList = (
   search?: string
 ) =>
   axios({
-    url: '/medication/list',
+    url: '/admin-service/medication/list',
     method: 'POST',
     data: {
-      tenant_id: tenantId,
-      country: countryId,
+      tenantId: Number(tenantId),
+      countryId: Number(countryId),
       limit,
       skip,
       sortField: 'medication_name',

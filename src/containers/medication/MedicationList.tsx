@@ -50,7 +50,7 @@ const MedicationList = (): React.ReactElement => {
   const handleMedicationDelete = (values: { data: IMedicationList; index: number }) => {
     dispatch(
       deleteMedication({
-        data: { _id: values?.data?._id, tenant_id: tenantId },
+        data: { _id: values?.data?.id, tenant_id: tenantId },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.MEDICATION_DELETE_SUCCESS);
           fetchList();
@@ -159,22 +159,22 @@ const MedicationList = (): React.ReactElement => {
             <CustomTable
               rowData={medicationList}
               columnsDef={[
-                { id: 1, name: 'medication_name', label: 'Name', width: '125px' },
+                { id: 1, name: 'medicationName', label: 'Name', width: '125px' },
                 {
                   id: 2,
-                  name: 'classification_name',
+                  name: 'classificationName',
                   label: 'Classification',
                   width: '150px'
                 },
                 {
                   id: 3,
-                  name: 'brand_name',
+                  name: 'brandName',
                   label: 'Brand Name',
                   width: '150px'
                 },
                 {
                   id: 4,
-                  name: 'dosage_form_name',
+                  name: 'dosageFormName',
                   label: 'Dosage Form',
                   width: '150px'
                 }

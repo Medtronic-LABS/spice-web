@@ -6,16 +6,16 @@ export interface IList {
 }
 
 export interface IMedicationList {
-  _id: string;
-  medication_name: string;
-  country: string;
-  brand: string;
-  brand_name: string;
-  classification: string;
-  classification_name: string;
-  dosage_form: string;
-  dosage_form_name: string;
-  tenant_id: string;
+  id: string;
+  medicationName: string;
+  countryId: string;
+  brandId: string;
+  brandName: string;
+  classificationId: string;
+  classificationName: string;
+  dosageFormId: string;
+  dosageFormName: string;
+  tenantId: string;
 }
 
 export interface IMedicationState {
