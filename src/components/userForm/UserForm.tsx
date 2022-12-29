@@ -198,7 +198,7 @@ const UserForm = ({
                   <Field name={`${name}._id`} render={() => null} />{' '}
                   {/** A hidden field to store user' id if user is auto populated */}
                   <div className={`col-12 ${isFirstChild ? '' : 'mt-1dot5'}`}>
-                    {/* <EmailField
+                    <EmailField
                       ref={emailFieldRef}
                       formName={formName}
                       index={index}
@@ -210,7 +210,7 @@ const UserForm = ({
                       entityName={entityName}
                       enableAutoPopulate={enableAutoPopulate}
                       onFindExistingUser={(user: IUser) => autoPopulateUserData(user, index)}
-                    /> */}
+                    />
                   </div>
                   <div className='col-sm-6 col-12'>
                     <Field

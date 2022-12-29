@@ -114,14 +114,16 @@ const EmailField = forwardRef(
           }
           setValidating(true);
           setLoading(true);
-          await fetchUserByEmail(email, parentOrgId, tenantId).then((res) => {
-            const { data } = res;
+          await fetchUserByEmail(email, parentOrgId).then((res) => {
+            const {
+              data: { entity: data }
+            } = res;
             if (enableAutoPopulate && data?.email === email) {
               onFindExistingUser?.(data);
               setDisabled(true);
               setError('');
             } else if (!enableAutoPopulate) {
-              setError('_id' in data ? alreadyExistError : '');
+              setError(data !== null ? alreadyExistError : '');
             } else if (!data?.email) {
               setError('');
             }
