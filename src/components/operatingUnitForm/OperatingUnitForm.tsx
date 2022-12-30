@@ -50,7 +50,7 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
       dispatch(
         fetchAccountDetailReq({
           tenantId,
-          _id: accountId,
+          id: accountId,
           is_user_not_required: true
         })
       );

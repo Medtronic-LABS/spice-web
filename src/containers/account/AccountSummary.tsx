@@ -189,12 +189,12 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
                 columnsDef={[
                   {
                     id: 1,
-                    name: 'first_name',
+                    name: 'firstName',
                     label: 'Name',
                     width: '125px',
                     cellFormatter: this.formatName
                   },
-                  { id: 2, name: 'email', label: 'Email ID', width: '220px' },
+                  { id: 2, name: 'username', label: 'Email ID', width: '220px' },
                   {
                     id: 3,
                     name: 'gender',
@@ -203,7 +203,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
                   },
                   {
                     id: 4,
-                    name: 'phone_number',
+                    name: 'phoneNumber',
                     label: 'Contact Number',
                     width: '140px',
                     cellFormatter: this.formatPhone
@@ -260,12 +260,12 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
 
     this.props.fetchAccountDetailReq({
       tenantId,
-      _id: accountId,
+      id: accountId,
       searchParams: search,
       failureCb: (e) =>
         toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_DETAIL_FETCH_ERROR)),
       successCb: (res: any) => {
-        if (!res?._id) {
+        if (!res?.id) {
           toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_DETAIL_FETCH_ERROR);
           this.handleNavigation();
         }
@@ -279,7 +279,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    */
   private getSummaryDetails = () => {
     const {
-      account: { name, maxNoOfUsers, clinicalworkflow, customizedworkflow }
+      account: { name, maxNoOfUsers, clinicalWorkflow, customizedWorkflow }
     } = this.props;
     const getWorkflowValues = (workflows?: Array<IClinicalWorkflow | string>) =>
       workflows
@@ -292,8 +292,8 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
     return [
       { label: 'Account Name', value: name },
       { label: 'Maximum No. of Users', value: maxNoOfUsers },
-      { label: 'Clinical Workflows', value: getWorkflowValues(clinicalworkflow) },
-      { label: 'Customized Workflows', value: getWorkflowValues(customizedworkflow) }
+      { label: 'Clinical Workflows', value: getWorkflowValues(clinicalWorkflow) },
+      { label: 'Customized Workflows', value: getWorkflowValues(customizedWorkflow) }
     ];
   };
 
@@ -311,7 +311,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    * @returns
    */
   private formatName = (user: IAccountAdmin) => {
-    return `${user.first_name} ${user.last_name}`;
+    return `${user.firstName} ${user.lastName}`;
   };
 
   /**
@@ -320,7 +320,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    * @returns
    */
   private formatPhone = (user: IAccountAdmin) => {
-    return user.country_code ? '+ ' + user.country_code + ' ' + user.phone_number : user.phone_number;
+    return user.countryCode ? '+ ' + user.countryCode + ' ' + user.phoneNumber : user.phoneNumber;
   };
 
   /**
@@ -328,7 +328,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    * @param values
    */
   private openEditModal = (values: IAccountAdmin) => {
-    values.country = { country_code: values.country_code };
+    values.country = { countryCode: values.countryCode };
     this.setState({ isOpenAdminModal: true, adminInitialValues: values, isAdd: false });
   };
 
@@ -351,7 +351,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
       }
     } = this.props;
     const data = JSON.parse(JSON.stringify(values));
-    data.account.max_no_of_users = data.account.max_no_of_users ? Number(data.account.max_no_of_users) : 0;
+    data.account.maxNoOfUsers = data.account.maxNoOfUsers ? Number(data.account.maxNoOfUsers) : 0;
     data.account.tenant_id = tenantId;
     data.account.country = countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
     delete data.account.users;
@@ -377,13 +377,13 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
     const { tenantId } = this.props.account;
     const admin: any = users[0];
     delete admin.index;
-    admin.country_code = admin.country.country_code;
+    admin.countryCode = admin.country.countryCode;
     if (isAdd) {
       this.props.createAccountAdmin({
         data: {
           ...admin,
-          first_name: admin.first_name.trim(),
-          last_name: admin.last_name.trim(),
+          firstName: admin.firstName.trim(),
+          lastName: admin.lastName.trim(),
           username: admin.email,
           tenant_id: tenantId,
           timezone: admin.timezone._id,
@@ -402,8 +402,8 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
       this.props.updateAccountAdmin({
         data: {
           ...(admin as IAccountAdmin),
-          first_name: admin.first_name.trim(),
-          last_name: admin.last_name.trim(),
+          firstName: admin.firstName.trim(),
+          lastName: admin.lastName.trim(),
           country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
         },
         successCb: () => {
@@ -475,7 +475,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
         .replace(':regionId', sessionStorageServices.getItem(APPCONSTANTS.FORM_ID))
         .replace(':tenantId', sessionStorageServices.getItem(APPCONSTANTS.ID));
     }
-    this.props.history.push(redirectTo);
+    // this.props.history.push(redirectTo);
   };
 
   private handleDeactivate = (values: IAccountDeactivateFormValues) => {

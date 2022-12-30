@@ -93,7 +93,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
   const openEditModal = (values: IAccountAdmin) => {
     dispatch(
       fetchUserByIdReq({
-        payload: { _id: values._id, tenant_id: values.tenant_id as string },
+        payload: { _id: values.id, tenant_id: values.tenantId as string },
         successCb: (payload) => {
           payload.country = { country_code: payload?.country_code || '' };
           accountAdminToBeEdited.current = payload;
@@ -112,7 +112,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
   const handleAdminDeleteClick = (values: { data: IAdminEditFormValues; index: number }) => {
     dispatch(
       deleteAccountAdmin({
-        data: { _id: values.data._id, tenant_id: values.data.tenant_id as string },
+        data: { _id: values.data.id, tenant_id: values.data.tenantId as string },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_SUCCESS);
           handlePage(APPCONSTANTS.INITIAL_PAGE);
@@ -152,7 +152,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
    * @returns
    */
   const formatName = (user: IAccountAdmin) => {
-    return `${user.first_name} ${user.last_name}`;
+    return `${user.firstName} ${user.lastName}`;
   };
 
   /**
@@ -161,7 +161,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
    * @returns
    */
   const formatPhone = (user: IAccountAdmin) => {
-    return user.country_code ? '+ ' + user.country_code + ' ' + user.phone_number : user.phone_number;
+    return user.countryCode ? '+ ' + user.countryCode + ' ' + user.phoneNumber : user.phoneNumber;
   };
 
   const editModalRender = (form: any) => {

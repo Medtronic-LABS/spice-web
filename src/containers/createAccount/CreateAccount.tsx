@@ -24,7 +24,7 @@ import sessionStorageServices from '../../global/sessionStorageServices';
 export interface IAccountFormValues {
   account: {
     name: string;
-    max_no_of_users?: number;
+    maxNoOfUsers?: number;
     clinicalworkflow: string[];
   };
   users: IUserFormValues[];
@@ -153,7 +153,7 @@ class CreateAccount extends React.PureComponent<Props, ICreateAccountState> {
     const data = {} as IAccountPayload;
     // {
     //   name: account.name,
-    //   max_no_of_users: account.max_no_of_users ? Number(account.max_no_of_users) : undefined,
+    //   maxNoOfUsers: account.maxNoOfUsers ? Number(account.maxNoOfUsers) : undefined,
     //   clinicalworkflow: account.clinicalworkflow,
     //   country: regionId,
     //   parent_organization_id: tenantId,

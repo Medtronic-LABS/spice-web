@@ -94,7 +94,7 @@ function* createAccount({ data, successCb, failureCb }: ICreateAccountRequest): 
 }
 
 function* fetchAccountDetail(action: IFetchAccountDetailReq): SagaIterator {
-  const { tenantId, _id, successCb, failureCb, searchParams, is_user_not_required } = action.payload;
+  const { tenantId, id, successCb, failureCb, searchParams, is_user_not_required } = action.payload;
   try {
     if (searchParams) {
       const users = yield call(fetchUser, {
@@ -104,12 +104,12 @@ function* fetchAccountDetail(action: IFetchAccountDetailReq): SagaIterator {
       yield put(accountActions.searchUserSuccess(users.data.data));
     } else {
       const response = yield call(accountService.fetchAccountDetails, {
-        tenant_id: tenantId,
-        _id,
+        tenantId: Number(tenantId),
+        id: Number(id),
         is_user_not_required
       });
-      yield put(accountActions.fetchAccountDetailSuccess(response.data));
-      successCb?.(response.data);
+      yield put(accountActions.fetchAccountDetailSuccess(response.data?.entity));
+      successCb?.(response.data?.entity);
     }
   } catch (e: any) {
     if (e instanceof Error) {
@@ -253,7 +253,7 @@ function* fetchClinicalWorkflows({ data }: IFetchClinicalWorkflowReq): SagaItera
     const { data: workflows } = worflowsResponse;
     const { total } = worflowsResponse;
     const sortedWokflows = workflows.sort((workflowA: IClinicalWorkflow, workflowB: IClinicalWorkflow) =>
-      (workflowA.module_type || 0) > (workflowB.module_type || 0) ? 1 : -1
+      (workflowA.moduleType || 0) > (workflowB.moduleType || 0) ? 1 : -1
     );
     const payload: IFetchClinicalWorkflowSuccessPayload = { data: sortedWokflows as IClinicalWorkflow[], total };
     yield put(accountActions.fetchClinicalWorkflowSuccess(payload));

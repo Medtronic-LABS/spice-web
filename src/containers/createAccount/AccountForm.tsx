@@ -26,16 +26,16 @@ const renderWorkflowByModuleType = (clinicalWorkflows: IClinicalWorkflow[], modu
     <div className='mb-0dot5 input-field-label'>{`${convertToCaptilize(moduleType)} Workflows involved`}</div>
     <div className='row'>
       {clinicalWorkflows.map((workflow) => {
-        if (workflow.module_type === moduleType) {
+        if (workflow.moduleType === moduleType) {
           return (
             <div key={workflow.name} className='col-sm-6 col-12'>
               <Field
                 name={`account.${moduleType}workflow`}
                 key={workflow.name}
                 type='checkbox'
-                value={workflow._id}
+                value={workflow.id}
                 render={({ input }) => (
-                  <Checkbox {...input} label={convertToCaptilize(workflow.name)} disabled={workflow.is_default} />
+                  <Checkbox {...input} label={convertToCaptilize(workflow.name)} disabled={workflow.isDefault} />
                 )}
               />
             </div>
@@ -73,12 +73,12 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
   }, []);
 
   const getAccountWorkflowIds = (accountWorkflow: any[], workflow: IClinicalWorkflow, moduleType: string) => {
-    if (workflow.module_type === moduleType) {
+    if (workflow.moduleType === moduleType) {
       if (accountWorkflow.length) {
-        return workflow._id;
+        return workflow.id;
       } else {
-        if (workflow?.is_default) {
-          return workflow._id;
+        if (workflow?.isDefault) {
+          return workflow.id;
         }
       }
     }
@@ -128,7 +128,7 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name='account.max_no_of_users'
+          name='account.maxNoOfUsers'
           type='text'
           parse={convertToNumber}
           render={({ input, meta }) => (

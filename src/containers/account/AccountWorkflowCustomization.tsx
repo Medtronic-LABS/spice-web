@@ -119,7 +119,7 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
   };
 
   const handleEditWorkflowSubmit = (account: IClinicalWorkflow) => {
-    const data = { _id: account._id, view_screens: account.view_screens, tenant_id: tenantId };
+    const data = { _id: account.id, view_screens: account.viewScreens, tenant_id: tenantId };
     dispatch(
       updateAccountWorkflowModule({
         data,
@@ -174,17 +174,17 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
             },
             {
               id: 2,
-              name: 'module_type',
+              name: 'moduleType',
               label: 'Type',
               width: '200px',
               cellFormatter: (clinicalWorkflow: IClinicalWorkflow) =>
-                convertToCaptilize(clinicalWorkflow?.module_type || '')
+                convertToCaptilize(clinicalWorkflow?.moduleType || '')
             }
           ]}
           actionFormattor={{
-            hideEditIcon: (rowData: IClinicalWorkflow) => rowData.module_type === 'clinical',
-            hideDeleteIcon: (rowData: IClinicalWorkflow) => rowData.module_type === 'clinical',
-            hideCustomIcon: (rowData: IClinicalWorkflow) => rowData.module_type === 'clinical'
+            hideEditIcon: (rowData: IClinicalWorkflow) => rowData.moduleType === 'clinical',
+            hideDeleteIcon: (rowData: IClinicalWorkflow) => rowData.moduleType === 'clinical',
+            hideCustomIcon: (rowData: IClinicalWorkflow) => rowData.moduleType === 'clinical'
           }}
           isEdit={true}
           onRowEdit={handleWorkflowEditOpen}

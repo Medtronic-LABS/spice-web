@@ -96,7 +96,7 @@ const AccountDashboard = () => {
         _id,
         formId: formDataId,
         detailRoute: PROTECTED_ROUTES.accountSummary.replace(':accountId', formDataId).replace(':tenantId', _id),
-        setBreadcrumbDetails: () => onDashboardExit({ _id: formDataId, name, tenant_id: _id }),
+        setBreadcrumbDetails: () => onDashboardExit({ id: formDataId, name, tenantId: _id }),
         data: [
           {
             type: 'number',
@@ -104,14 +104,14 @@ const AccountDashboard = () => {
             label: 'Operating Unit',
             disableEllipsis: true,
             route: PROTECTED_ROUTES.OUByAccount.replace(':accountId', formDataId).replace(':tenantId', _id),
-            onClick: () => onDashboardExit({ _id: formDataId, name, tenant_id: _id })
+            onClick: () => onDashboardExit({ id: formDataId, name, tenantId: _id })
           },
           {
             type: 'number',
             value: Number(siteCount) ? appendZeroBefore(siteCount, 2) : '-',
             label: 'Site',
             route: PROTECTED_ROUTES.siteByAccount.replace(':accountId', formDataId).replace(':tenantId', _id),
-            onClick: () => onDashboardExit({ _id: formDataId, name, tenant_id: _id })
+            onClick: () => onDashboardExit({ id: formDataId, name, tenantId: _id })
           }
         ]
       })),

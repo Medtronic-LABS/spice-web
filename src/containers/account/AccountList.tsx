@@ -129,8 +129,8 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
   const openAccountEditModal = (value: IAccountDetail) => {
     dispatch(
       fetchAccountDetailReq({
-        tenantId: value.tenant_id,
-        _id: value._id,
+        tenantId: value.tenantId,
+        id: value.id,
         is_user_not_required: true,
         successCb: (accountData) => {
           accountToBeEdited.current = accountData;
@@ -174,7 +174,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
     const { reason } = values;
     dispatch(
       decactivateAccountReq({
-        data: { tenant_id: accountToBeEdited.current.tenant_id, status, reason },
+        data: { tenant_id: accountToBeEdited.current.tenantId, status, reason },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_DEACTIVATE_SUCCESS);
           props.history.push(

@@ -8,8 +8,8 @@ export interface IAccount {
   maxNoOfUsers: string;
   tenantId: string;
   updatedAt?: string;
-  clinicalworkflow?: IClinicalWorkflow[] | string[];
-  customizedworkflow?: IClinicalWorkflow[] | string[];
+  clinicalWorkflow?: IClinicalWorkflow[] | string[];
+  customizedWorkflow?: IClinicalWorkflow[] | string[];
   country?: {
     countryCode: string;
     tenantId?: string;
@@ -17,12 +17,12 @@ export interface IAccount {
   };
 }
 export interface IAccountDetail {
-  _id: string;
+  id: string;
   users: IAccountAdmin[];
   name: string;
   country_code: string;
-  max_no_of_users: string;
-  tenant_id: string;
+  maxNoOfUsers: string;
+  tenantId: string;
   clinicalworkflow: string[];
   customizedworkflow: string[];
 }
@@ -92,7 +92,7 @@ export interface IFetchAccountDetailFail {
 
 export interface IAccountPayload {
   name: string;
-  max_no_of_users?: number;
+  maxNoOfUsers?: number;
   parent_organization_id: string;
   clinicalworkflow: string[];
   users: Array<{
@@ -164,17 +164,17 @@ export interface ICreateAccountFailure {
   error: Error;
 }
 export interface IAdminEditFormValues {
-  _id: string;
-  first_name: string;
-  last_name: string;
+  id: string;
+  firstName: string;
+  lastName: string;
   email: string;
-  phone_number: number;
+  phoneNumber: number;
   username: string;
   gender: string;
-  country_code: string;
+  countryCode: string;
   timezone: ITimezone;
-  country: { country_code: string } | string;
-  tenant_id?: string;
+  country: { countryCode: string } | string;
+  tenantId?: string;
 }
 
 export interface IAccountAdmin extends Omit<IAdminEditFormValues, 'timezone'> {
@@ -183,7 +183,7 @@ export interface IAccountAdmin extends Omit<IAdminEditFormValues, 'timezone'> {
 
 export interface IFetchAccountDetailReqPayload {
   tenantId: string;
-  _id: string;
+  id: string;
   is_user_not_required?: boolean;
   searchParams?: string;
   successCb?: (data: IAccountDetail) => void;
@@ -380,21 +380,21 @@ export interface IClearAccountAdmin {
 }
 
 export interface IClinicalWorkflow {
-  _id: string;
+  id: string;
   name: string;
-  is_active?: true;
-  is_default?: boolean;
-  is_deleted?: boolean;
-  core_type?: string;
-  workflow_id?: string;
-  created_by?: string;
-  updated_by?: string;
-  created_at?: string;
-  updated_at?: string;
-  module_type?: string;
+  isActive?: true;
+  isDefault?: boolean;
+  isDeleted?: boolean;
+  coreType?: string;
+  workflowId?: string;
+  createdBy?: string;
+  updatedBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  moduleType?: string;
   country?: string;
-  tenant_id?: string;
-  view_screens?: string[];
+  tenantId?: string;
+  viewScreens?: string[];
 }
 
 export interface IFetchClinicalWorkflowReqPayload {

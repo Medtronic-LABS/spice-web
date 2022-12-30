@@ -52,10 +52,10 @@ export const createAccount = (data: IAccountPayload) => {
   });
 };
 
-export const fetchAccountDetails = (data: { tenant_id: string; _id: string; is_user_not_required?: boolean }) =>
+export const fetchAccountDetails = (data: { tenantId: number; id: number; is_user_not_required?: boolean }) =>
   axios({
     method: 'POST',
-    url: '/account/details',
+    url: '/admin-service/account/details',
     data
   });
 
