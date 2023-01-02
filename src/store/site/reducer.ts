@@ -44,16 +44,13 @@ const initialState: ISiteState = {
     {
       _id: '',
       name: '',
-      site_type: '',
-      tenant_id: '',
+      siteType: '',
+      tenantId: 0,
       email: '',
       culture: '',
-      site_level: '',
+      siteLevel: '',
       address1: '',
-      operating_unit: {
-        _id: '',
-        name: ''
-      }
+      operatingUnitName: ''
     }
   ],
   siteDashboardList: [

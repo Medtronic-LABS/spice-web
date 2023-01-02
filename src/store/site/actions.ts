@@ -68,7 +68,7 @@ export const fetchSiteListRequest = ({
   search,
   failureCb
 }: {
-  tenantId: string;
+  tenantId: number;
   skip: number;
   limit: number | null;
   search?: string;
@@ -176,7 +176,7 @@ export const fetchSiteSummaryRequest = ({
   failureCb,
   successCb
 }: {
-  tenantId: string;
+  tenantId: number;
   id: string;
   successCb?: (data: ISiteSummary) => void;
   failureCb?: (error: Error) => void;

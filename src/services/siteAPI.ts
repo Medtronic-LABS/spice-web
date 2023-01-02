@@ -13,11 +13,11 @@ import {
 export const fetchSiteList = (parms: IFetchSiteListRequest) =>
   axios({
     method: 'POST',
-    url: '/site/list',
+    url: 'admin-service/site/list',
     data: {
       limit: parms.limit,
       skip: parms.skip,
-      tenant_id: parms.tenantId,
+      tenantId: parms.tenantId,
       ...(parms.search ? { searchName: parms.search } : {})
     }
   });
@@ -145,7 +145,7 @@ export const getCoordinates = (locationId: string) =>
 export const getSitesForDropdown = (parms: { tenantId: string }) =>
   axios({
     method: 'POST',
-    url: '/site/list',
+    url: 'admin-service/site/list',
     data: {
       tenant_id: parms.tenantId,
       is_paginated: false

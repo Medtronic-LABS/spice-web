@@ -71,7 +71,7 @@ import {
 function* fetchSiteList({ tenantId, skip, limit, search, failureCb }: IFetchSiteListRequest): SagaIterator {
   try {
     const {
-      data: { data: sites, total }
+      data: { entityList : sites, totalCount: total  }
     } = yield call(siteListService.fetchSiteList as any, { tenantId, limit, skip, search });
     const payload = { sites, total, limit };
     yield put(fetchSiteListSuccess(payload));

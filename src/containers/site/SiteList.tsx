@@ -69,7 +69,7 @@ const SiteList = (): React.ReactElement => {
   const fetchList = useCallback(() => {
     dispatch(
       fetchSiteListRequest({
-        tenantId,
+        tenantId: Number(tenantId),
         skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
         limit: listParams.rowsPerPage,
         search: listParams.searchTerm,
@@ -99,7 +99,7 @@ const SiteList = (): React.ReactElement => {
   const openEditDialogue = (data: ISiteList) => {
     dispatch(
       fetchSiteSummaryRequest({
-        tenantId: data.tenant_id,
+        tenantId: data.tenantId,
         id: data._id,
         successCb: openSiteEditModal,
         failureCb: (e) => {
@@ -179,9 +179,9 @@ const SiteList = (): React.ReactElement => {
     );
   };
 
-  const formatOperatingUnit = (site: ISiteList) => site?.operating_unit?.name;
+  const formatOperatingUnit = (site: ISiteList) => site?.operatingUnitName;
 
-  const formatSiteLevel = (site: ISiteList) => site?.site_level;
+  const formatSiteLevel = (site: ISiteList) => site?.siteLevel;
 
   const handleRowClick = (data: any) => {
     dispatch(setSiteSummary({ name: data.name }));
@@ -210,13 +210,13 @@ const SiteList = (): React.ReactElement => {
               },
               {
                 id: 2,
-                name: 'site_type',
+                name: 'siteType',
                 label: 'Type',
                 width: '110px'
               },
               {
                 id: 3,
-                name: 'operating_unit',
+                name: 'operatingUnitName',
                 label: 'Operating Unit',
                 width: '140px',
                 cellFormatter: formatOperatingUnit
@@ -229,7 +229,7 @@ const SiteList = (): React.ReactElement => {
               },
               {
                 id: 5,
-                name: 'site_level',
+                name: 'siteLevel',
                 label: 'Level',
                 width: '140px',
                 cellFormatter: formatSiteLevel

@@ -99,7 +99,7 @@ const GroupDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps 
     if (!isEdit && siteId && site?._id !== siteId) {
       dispatch(
         fetchSiteSummaryRequest({
-          tenantId,
+          tenantId: Number(tenantId),
           id: siteId
         })
       );

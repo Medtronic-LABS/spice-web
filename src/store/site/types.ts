@@ -36,16 +36,13 @@ export interface ISiteState {
 export interface ISiteList {
   _id: string;
   name: string;
-  site_type: string;
-  tenant_id: string;
+  siteType: string;
+  tenantId: number;
   culture: string;
-  site_level: string;
+  siteLevel: string;
   email: string;
   address1: string;
-  operating_unit: {
-    name: string;
-    _id: string;
-  };
+  operatingUnitName:string; 
 }
 
 export interface ISiteListState {
@@ -64,7 +61,7 @@ export interface IFetchSiteListSuccessPayload {
 export interface IFetchSiteListRequest {
   type: typeof ACTION_TYPES.FETCH_SITE_LIST_REQUEST;
   isLoadMore?: boolean;
-  tenantId: string;
+  tenantId: number;
   skip: number;
   limit: number | null;
   search?: string;
@@ -310,7 +307,7 @@ export interface IClearDropdownValues {
 
 export interface IFetchSiteSummaryRequest {
   type: typeof ACTION_TYPES.FETCH_SITE_SUMMARY_REQUEST;
-  tenantId: string;
+  tenantId: number;
   id: string;
   successCb?: (data: ISiteSummary) => void;
   failureCb?: (error: Error) => void;

@@ -127,7 +127,7 @@ const SiteSummary = (): React.ReactElement => {
   useEffect(() => {
     dispatch(
       fetchSiteSummaryRequest({
-        tenantId,
+        tenantId: Number(tenantId),
         id: siteId,
         failureCb: (e) => {
           fetchFailure(e, APPCONSTANTS.SITE_SUMMARY_FETCH_ERROR);
@@ -223,7 +223,7 @@ const SiteSummary = (): React.ReactElement => {
     toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_DETAILS_UPDATE_SUCCESS);
     dispatch(
       fetchSiteSummaryRequest({
-        tenantId,
+        tenantId: Number(tenantId),
         id: siteId,
         failureCb: (e) => {
           fetchFailure(e, APPCONSTANTS.SITE_SUMMARY_FETCH_ERROR);
