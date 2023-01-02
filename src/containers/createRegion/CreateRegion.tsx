@@ -141,18 +141,17 @@ class CreateRegion extends React.Component<Props, ICreateRegionState> {
     const unitValue = region.unitMeasurement?.value || 'metric';
 
     // to be changed when working on Create Region
-    const data = {} as IRegionPayload;
-    // {
-    //   ...region,
-    //   unit_measurement: unitValue,
-    //   users: users.map((user) => ({
-    //     ...user,
-    //     first_name: user.first_name.trim(),
-    //     last_name: user.last_name.trim(),
-    //     username: user.email,
-    //     timezone: user.timezone._id
-    //   }))
-    // };
+    const data = {
+      ...region,
+      unitMeasurement: unitValue,
+      users: users.map((user) => ({
+        ...user,
+        firstName: user.firstName.trim(),
+        lastName: user.lastName.trim(),
+        username: user.email,
+        timezone: { id: user.timezone.id }
+      }))
+    };
     this.props.createRegionRequest({
       data,
       successCb: () => {

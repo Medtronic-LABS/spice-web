@@ -15,7 +15,7 @@ export const fetchRegions = (limit: number | null, skip: number, sort: string, s
 export const createRegion = (data: IRegionPayload) =>
   axios({
     method: 'POST',
-    url: '/region/create',
+    url: '/admin-service/data/country',
     data
   });
 

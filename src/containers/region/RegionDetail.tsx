@@ -397,8 +397,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
       ...values,
       firstName: values.firstName.trim(),
       lastName: values.lastName.trim(),
-      // username: values.email,
-      username: 'gisoke7692@subdito.com',
+      username: values.email,
       tenantId,
       timezone: { id: Number(values.timezone.id) },
       country: { id: Number(id) }

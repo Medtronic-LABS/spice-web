@@ -40,13 +40,13 @@ export interface IRegionPayload {
   countryCode: string;
   unitMeasurement: string;
   users: Array<{
-    first_name: string;
-    last_name: string;
+    firstName: string;
+    lastName: string;
     username: string;
     email: string;
-    phone_number: string;
+    phoneNumber: string;
     gender: string;
-    timezone: string;
+    timezone: any;
   }>;
 }
 
