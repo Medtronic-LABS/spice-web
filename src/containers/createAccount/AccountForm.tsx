@@ -62,10 +62,10 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
     if (!(clinicalWorkflows || []).length) {
       dispatch(
         fetchClinicalWorkflow({
-          country: countryId || '',
+          countryId: countryId || '',
           skip: 0,
           limit: null,
-          search_name: ''
+          searchTerm: ''
         })
       );
     }

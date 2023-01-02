@@ -398,10 +398,10 @@ export interface IClinicalWorkflow {
 }
 
 export interface IFetchClinicalWorkflowReqPayload {
-  country: string;
+  countryId: string;
   limit: number | null;
   skip: number;
-  search_name: string;
+  searchTerm: string;
 }
 export interface IFetchClinicalWorkflowReq {
   type: typeof ACTION_TYPES.FETCH_CLINICAL_WORKFLOW_REQUEST;

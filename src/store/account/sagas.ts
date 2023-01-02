@@ -250,8 +250,8 @@ function* fetchAccountAdmins({ data, successCb, failureCb }: IFetchAccountAdminR
 function* fetchClinicalWorkflows({ data }: IFetchClinicalWorkflowReq): SagaIterator {
   try {
     const { data: worflowsResponse } = yield call(accountService.fetchClinicalWorkflows, data);
-    const { data: workflows } = worflowsResponse;
-    const { total } = worflowsResponse;
+    const { entityList: workflows } = worflowsResponse;
+    const { totalCount: total } = worflowsResponse;
     const sortedWokflows = workflows.sort((workflowA: IClinicalWorkflow, workflowB: IClinicalWorkflow) =>
       (workflowA.moduleType || 0) > (workflowB.moduleType || 0) ? 1 : -1
     );

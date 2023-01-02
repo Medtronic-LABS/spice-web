@@ -137,7 +137,7 @@ export const fetchAccountAdmins = (data: IFetchAccounts) =>
 export const fetchClinicalWorkflows = (data: IFetchClinicalWorkflowReqPayload) =>
   axios({
     method: 'POST',
-    url: 'clinical-workflow/list',
+    url: '/admin-service/clinical-workflow/list',
     data
   });
 

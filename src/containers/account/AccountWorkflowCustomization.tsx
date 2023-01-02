@@ -57,10 +57,10 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
     if (regionId) {
       dispatch(
         fetchClinicalWorkflow({
-          country: regionId || '',
+          countryId: regionId || '',
           skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
           limit: listParams.rowsPerPage,
-          search_name: listParams.searchTerm
+          searchTerm: listParams.searchTerm
         })
       );
     }
