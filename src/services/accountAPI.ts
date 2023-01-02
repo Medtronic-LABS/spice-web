@@ -32,12 +32,13 @@ export const fetchAccounts = (
 export const fetchDeactivatedAccounts = (skip: number, limit: number | null, sort: string, search?: string) =>
   axios({
     method: 'POST',
-    url: '/deactivate-list',
+    url: '/admin-service/account/deactivate-list',
     data: {
       skip,
       limit,
       sort,
-      ...(search ? { searchName: search } : {})
+      ...(search ? { searchTerm: search } : {}),
+      isPaginated :true
     }
   });
 
