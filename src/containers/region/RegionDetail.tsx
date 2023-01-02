@@ -458,7 +458,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
   private handleAdminDeleteClick = (values: { data: IRegionDetail; index: number }) => {
     const { tenantId } = this.props.detail;
     this.props.deleteRegionAdmin({
-      data: { _id: values.data.id, tenant_id: tenantId },
+      data: { id: values.data.id, tenantId: tenantId },
       successCb: () => {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_ADMIN_DELETE_SUCCESS);
         this.getRegionDetail();

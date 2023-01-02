@@ -48,8 +48,8 @@ export const updateRegionAdmin = (data: any) =>
 
 export const deleteRegionAdmin = (data: any) =>
   axios({
-    url: '/region/remove-user',
-    method: 'POST',
+    url: '/admin-service/data/country/remove-user',
+    method: 'DELETE',
     data
   });
 

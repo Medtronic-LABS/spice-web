@@ -211,8 +211,8 @@ export interface IUpdateRegionAdminFail {
 }
 
 export interface IDeleteRegionAdminPayload {
-  _id: string;
-  tenant_id: string;
+  id: string;
+  tenantId: string;
 }
 export interface IDeleteRegionAdminReq {
   type: typeof ACTION_TYPES.DELETE_REGION_ADMIN_REQUEST;
