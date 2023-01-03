@@ -135,7 +135,7 @@ const OperatingUnitsList = (): React.ReactElement => {
     );
   };
 
-  const handleRowClick = ({ _id, tenant_id, name }: IOperatingUnitList) => {
+  const handleRowClick = ({ id: _id, tenantId: tenant_id, name }: IOperatingUnitList) => {
     dispatch(clearOperatingUnitDetail());
     dispatch(setOperatingUnitDetails({ _id, tenant_id, name }));
     history.push(PROTECTED_ROUTES.OUSummary.replace(':OUId', _id).replace(':tenantId', tenant_id));

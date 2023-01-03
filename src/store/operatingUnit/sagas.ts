@@ -103,7 +103,7 @@ function* fetchOperatingUnitList({
 }: IFetchOperatingUnitListRequest): SagaIterator {
   try {
     const {
-      data: { data: operatingUnitList, total }
+      data: { entity: operatingUnitList, totalCount: total }
     } = yield call(operatingUnitAPI.fetchOperatingUnitList, tenantId, limit, skip, search);
     const payload = { operatingUnitList, total };
     yield put(operatinUnitActions.fetchOperatingUnitListSuccess(payload));

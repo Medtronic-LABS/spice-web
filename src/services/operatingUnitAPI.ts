@@ -36,12 +36,12 @@ export const getOperatingUnitDetails = (data: { tenant_id: string; _id: string }
 export const fetchOperatingUnitList = (tenantId: string, limit?: number | null, skip?: number, searchName?: string) =>
   axios({
     method: 'POST',
-    url: '/operating-unit-list',
+    url: '/admin-service/operating-unit/operating-unit-list',
     data: {
-      tenant_id: tenantId,
+      tenantId,
       limit,
       skip,
-      searchName
+      searchTerm: searchName || ''
     }
   });
 

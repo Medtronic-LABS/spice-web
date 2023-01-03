@@ -16,8 +16,8 @@ export interface IOperatingUnitSummary {
 }
 
 export interface IOperatingUnitList {
-  _id: string;
-  tenant_id: string;
+  id: string;
+  tenantId: string;
   name: string;
   email: string;
   county: string;
