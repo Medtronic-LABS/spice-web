@@ -92,10 +92,10 @@ export const updateAccountAdmin = (data: IAccountAdmin) =>
     data
   });
 
-export const deleteAccountAdmin = (data: { tenant_id: string; _id: string }) =>
+export const deleteAccountAdmin = (data: { tenantId: string; id: string }) =>
   axios({
-    url: '/account/remove-user',
-    method: 'POST',
+    url: '/admin-service/account/remove-user',
+    method: 'DELETE',
     data
   });
 
