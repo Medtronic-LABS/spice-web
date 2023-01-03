@@ -83,7 +83,7 @@ export const validateMedication = (data: IMedicationPayload) =>
 
 export const deleteMedication = (data: IDeleteMedicationRequestPayload) =>
   axios({
-    method: 'POST',
-    url: '/medication/remove',
+    method: 'DELETE',
+    url: 'admin-service/medication/remove',
     data
   });

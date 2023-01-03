@@ -173,8 +173,8 @@ export interface IUpdateMedicationFailure {
 }
 
 export interface IDeleteMedicationRequestPayload {
-  _id: string;
-  tenant_id: string;
+  id: string;
+  tenantId: string;
 }
 
 export interface IDeleteMedicationRequest {

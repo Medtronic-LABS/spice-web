@@ -50,7 +50,7 @@ const MedicationList = (): React.ReactElement => {
   const handleMedicationDelete = (values: { data: IMedicationList; index: number }) => {
     dispatch(
       deleteMedication({
-        data: { _id: values?.data?.id, tenant_id: tenantId },
+        data: { id: values?.data?.id, tenantId: tenantId },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.MEDICATION_DELETE_SUCCESS);
           fetchList();
