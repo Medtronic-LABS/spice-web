@@ -43,12 +43,12 @@ export interface IOperatingUnitState {
 export interface IOperatingUnitAdmin {
   _id: string;
   tenant_id: string;
-  first_name: string;
-  last_name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   gender: string;
-  country_code: string;
-  phone_number: string;
+  countryCode: string;
+  phoneNumber: string;
   username: string;
   timezone: ITimezone;
   country?: string;
@@ -117,7 +117,7 @@ export interface IFetchOUDashboardListFailure {
 
 export interface IFetchOperatingUnitDetailReqPayload {
   tenantId: string;
-  _id: string;
+  id: string;
   searchParams?: string;
   successCb?: () => void;
   failureCb?: (error: Error) => void;

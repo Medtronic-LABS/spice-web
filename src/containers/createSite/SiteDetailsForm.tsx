@@ -121,7 +121,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
       dispatch(
         fetchOperatingUnitDetail({
           tenantId,
-          _id: OUId
+          id: OUId
         })
       );
     }

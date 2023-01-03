@@ -53,7 +53,7 @@ function* fetchOperatingUnitDashboardList({
 }
 
 function* fetchOperatingUnitDetail(action: IFetchOperatingUnitDetailReq): SagaIterator {
-  const { tenantId, _id, successCb, failureCb, searchParams } = action.payload;
+  const { tenantId, id, successCb, failureCb, searchParams } = action.payload;
   try {
     if (searchParams) {
       const {
@@ -65,8 +65,10 @@ function* fetchOperatingUnitDetail(action: IFetchOperatingUnitDetailReq): SagaIt
       yield put(operatinUnitActions.searchUserSuccess(userResponse));
     } else {
       const {
-        data: { users: operatingUnitAdmins, ...operatingUnitDetail }
-      } = yield call(operatingUnitAPI.getOperatingUnitDetails, { tenant_id: tenantId, _id });
+        data: {
+          entity: { users: operatingUnitAdmins, ...operatingUnitDetail }
+        }
+      } = yield call(operatingUnitAPI.getOperatingUnitDetails, { tenantId, id });
       yield put(
         operatinUnitActions.fetchOperatingUnitDetailSuccess({
           operatingUnitDetail: {

@@ -128,7 +128,7 @@ const GroupDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps 
       dispatch(
         fetchOperatingUnitDetail({
           tenantId,
-          _id: OUId
+          id: OUId
         })
       );
     }

@@ -26,9 +26,9 @@ export const fetchOperatingUnitDashboardList = (
     }
   });
 
-export const getOperatingUnitDetails = (data: { tenant_id: string; _id: string }) =>
+export const getOperatingUnitDetails = (data: { tenantId: string; id: string }) =>
   axios({
-    url: '/operating-unit/details',
+    url: '/admin-service/operating-unit/details',
     method: 'POST',
     data
   });

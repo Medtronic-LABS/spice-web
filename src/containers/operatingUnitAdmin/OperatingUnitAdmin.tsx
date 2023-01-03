@@ -157,7 +157,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
         id: 1,
         name: 'name',
         label: 'Name',
-        cellFormatter: (user: IOperatingUnitAdmin) => `${user.first_name} ${user.last_name}`
+        cellFormatter: (user: IOperatingUnitAdmin) => `${user.firstName} ${user.lastName}`
       },
       {
         id: 2,
@@ -173,7 +173,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
         id: 4,
         name: 'phone_number',
         label: 'Phone Number',
-        cellFormatter: (user: IOperatingUnitAdmin) => `+${user.country_code} ${user.phone_number}`
+        cellFormatter: (user: IOperatingUnitAdmin) => `+${user.countryCode} ${user.phoneNumber}`
       }
     ],
     []

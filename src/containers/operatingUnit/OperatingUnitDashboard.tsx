@@ -110,7 +110,7 @@ const OperatingUnitDashboard = () => {
                 dispatch(
                   fetchOperatingUnitDetail({
                     tenantId: _id,
-                    _id: formDataId
+                    id: formDataId
                   })
                 );
               }

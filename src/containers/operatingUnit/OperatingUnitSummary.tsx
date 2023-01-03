@@ -183,7 +183,7 @@ const OperatingUnitSummary = () => {
       dispatch(
         fetchOperatingUnitDetail({
           tenantId,
-          _id: OUId,
+          id: OUId,
           searchParams: search,
           failureCb: (e) =>
             toastCenter.error(
@@ -215,16 +215,16 @@ const OperatingUnitSummary = () => {
     [OUDetail]
   );
 
-  const formatName = (user: IOperatingUnitAdmin) => `${user.first_name} ${user.last_name}`;
+  const formatName = (user: IOperatingUnitAdmin) => `${user.firstName} ${user.lastName}`;
   const formatPhone = (user: IOperatingUnitAdmin) => {
-    return `${user.country_code && '+ ' + user.country_code} ${user.phone_number}`;
+    return `${user.countryCode && '+ ' + user.countryCode} ${user.phoneNumber}`;
   };
 
   const columnsDef = [
-    { id: 1, name: 'first_name', label: 'ADMIN NAME', cellFormatter: formatName },
-    { id: 2, name: 'email', label: 'EMAIL ID', width: '250px' },
+    { id: 1, name: 'firstName', label: 'ADMIN NAME', cellFormatter: formatName },
+    { id: 2, name: 'username', label: 'EMAIL ID', width: '250px' },
     { id: 3, name: 'gender', label: 'GENDER' },
-    { id: 5, name: 'phone_number', label: 'CONTACT NUMBER', cellFormatter: formatPhone }
+    { id: 5, name: 'phoneNumber', label: 'CONTACT NUMBER', cellFormatter: formatPhone }
   ];
 
   const renderOUAdminForm = useCallback(
