@@ -78,13 +78,13 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [regionId, getClinicalWorkflow]);
 
-  const handleRowEdit = ({ index, _id, workflow_id }: { index: number; _id: string; workflow_id: string }) => {
+  const handleRowEdit = ({ index, id, workflow_id }: { index: number; id: string; workflow_id: string }) => {
     history.push(
       PROTECTED_ROUTES.accordianViewAccountWorlflowCustomizationForm
         .replace(':tenantId', tenantId)
         .replace(':regionId', regionId as string)
         .replace(':form', clinicalWorkflows[index].name)
-        .replace(':clinicalWorkflowId', _id)
+        .replace(':clinicalWorkflowId', id)
         .replace(':workflowId', workflow_id)
     );
   };
@@ -98,7 +98,7 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
   const handleAddWorkflowSubmit = (account: IClinicalWorkflow) => {
     dispatch(
       createAccountWorkflowModule({
-        data: { ...account, country: regionId || '', tenant_id: tenantId },
+        data: { ...account, countryId: regionId || '', tenantId },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_WORKFLOW_MODULE_CREATE_SUCCESS);
           getClinicalWorkflow();
@@ -107,7 +107,13 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
         },
         failureCb: (e) => {
           toastCenter.error(
-            ...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_WORKFLOW_MODULE_CREATE_FAIL)
+            ...getErrorToastArgs(
+              e,
+              APPCONSTANTS.ERROR,
+              e.message === APPCONSTANTS.ACCOUNT_WORKFLOW_ALREADY_EXISTS
+                ? e.message
+                : APPCONSTANTS.ACCOUNT_WORKFLOW_MODULE_CREATE_FAIL
+            )
           );
         }
       })
@@ -119,7 +125,7 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
   };
 
   const handleEditWorkflowSubmit = (account: IClinicalWorkflow) => {
-    const data = { _id: account.id, view_screens: account.viewScreens, tenant_id: tenantId };
+    const data = { id: account.id, viewScreens: account.viewScreens, tenantId };
     dispatch(
       updateAccountWorkflowModule({
         data,
@@ -137,10 +143,10 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
     );
   };
 
-  const handleAccountWorkflowDelete = ({ data: { _id, tenant_id } }: any) => {
+  const handleAccountWorkflowDelete = ({ data: { id, tenant_id } }: any) => {
     dispatch(
       deleteAccountWorkflowModule({
-        data: { _id, tenant_id },
+        data: { id, tenantId },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_WORKFLOW_DELETE_SUCCESS);
           handlePage((clinicalWorkflowsCount - 1) % 10 === 0 ? listParams.page - 1 : listParams.page);

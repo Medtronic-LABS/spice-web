@@ -225,6 +225,7 @@ const APPCONSTANTS = {
   ACCOUNT_WORKFLOW_DELETE_CONFIRMATION: 'Are you sure want to delete the account workflow?',
   ACCOUNT_WORKFLOW_DELETE_SUCCESS: 'Account workflow module deleted successfully.',
   ACCOUNT_WORKFLOW_DELETE_ERROR: 'Unable to delete the account workflow. Please try after sometime.',
+  ACCOUNT_WORKFLOW_ALREADY_EXISTS: 'Account workflow name already exists.',
   VIEW_REPORTS: [
     { value: 'Yes', label: 'Yes' },
     { value: 'No', label: 'No' }

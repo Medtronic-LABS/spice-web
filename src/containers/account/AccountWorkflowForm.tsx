@@ -23,8 +23,8 @@ const AccountWorkflowForm = ({
   isEdit: boolean;
   form: FormApi | undefined;
 }): React.ReactElement => {
-  const viewScreenError = required(form?.getState().values.view_screens);
-  const viewScreenTouched = form?.getState().touched?.view_screens;
+  const viewScreenError = required(form?.getState().values.viewScreens);
+  const viewScreenTouched = form?.getState().touched?.viewScreens;
   return (
     <div className='row gx-1dot25'>
       <div className='col-12 col-md-6'>
@@ -54,7 +54,7 @@ const AccountWorkflowForm = ({
             return (
               <div key={forms.name} className='col-sm-6 col-12'>
                 <Field
-                  name={'view_screens'}
+                  name={'viewScreens'}
                   key={forms.name}
                   validate={composeValidators(required)}
                   type='checkbox'

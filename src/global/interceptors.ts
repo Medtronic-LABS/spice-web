@@ -27,7 +27,11 @@ const responseStatusReturn = (response: AxiosResponse, store: any) => {
           throw new ApiError({ name: APPCONSTANTS.ERROR, message: APPCONSTANTS.SESSION_EXPIRED }, 401);
         }
       case 409:
-        throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS }, 409);
+        if (response.config.url === '/admin-service/clinical-workflow/create') {
+          throw new ApiError({ name: APPCONSTANTS.OOPS, message: response.data.message }, 409);
+        } else {
+          throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS }, 409);
+        }
       case 406:
         throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS }, 406);
       case 400:

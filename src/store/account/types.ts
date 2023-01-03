@@ -423,14 +423,14 @@ export interface IFetchClinicalWorkflowFailure {
 
 export interface IAccountWorkflowModuleReqPayload {
   name?: string;
-  view_screens?: string[];
-  country?: string;
-  tenant_id: string;
-  _id?: string;
+  viewScreens?: string[];
+  countryId?: string;
+  tenantId: string;
+  id?: string;
 }
 export interface IDeleteAccountWorkflowModuleReqPayload {
-  _id: string;
-  tenant_id: string;
+  id: string;
+  tenantId: string;
 }
 export interface ICreateAccountWorkflowModule {
   type: typeof ACTION_TYPES.CREATE_ACCOUNT_WORKFLOW_MODULE_REQUEST;
