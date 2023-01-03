@@ -38,7 +38,7 @@ export const fetchDeactivatedAccounts = (skip: number, limit: number | null, sor
       limit,
       sort,
       ...(search ? { searchTerm: search } : {}),
-      isPaginated :true
+      isPaginated: true
     }
   });
 
@@ -145,14 +145,14 @@ export const fetchClinicalWorkflows = (data: IFetchClinicalWorkflowReqPayload) =
 export const createAccountWorkflowModule = (data: IAccountWorkflowModuleReqPayload) =>
   axios({
     method: 'POST',
-    url: '/clinical-workflow/create',
+    url: '/admin-service/clinical-workflow/create',
     data
   });
 
 export const updateAccountWorkflowModule = (data: IAccountWorkflowModuleReqPayload) =>
   axios({
-    method: 'POST',
-    url: '/clinical-workflow/update',
+    method: 'PUT',
+    url: '/admin-service/clinical-workflow/update',
     data
   });
 
