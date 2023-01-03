@@ -34,7 +34,7 @@ export interface ISiteState {
 }
 
 export interface ISiteList {
-  _id: string;
+  _id: number;
   name: string;
   siteType: string;
   tenantId: number;
@@ -257,25 +257,25 @@ export interface ISiteUpdateReqPayload extends Omit<ICreateSiteRequestPayload, '
 
 export interface ISiteSummary {
   name: string;
-  site_type: string;
+  siteType: string;
   email: string;
   account: ISiteDropdownList;
-  operating_unit: ISiteDropdownList;
-  address_1: string;
-  address_2: string;
+  operatingUnit: ISiteDropdownList;
+  address1: string;
+  address2: string;
   county: ISiteCountyList;
-  postal_code: string;
-  phone_number: string;
+  postalCode: string;
+  phoneNumber: string;
   location: string;
   culture: ISiteCultureList;
-  address_use: string;
-  address_type: string;
-  sub_county: ISubCountyList;
+  addressUse: string;
+  addressType: string;
+  subCounty: ISubCountyList;
   city?: { label: string; value: { Latitude: number; Longitude: number } };
   country: string;
-  site_level: ISelectOption;
-  _id: string;
-  tenant_id: string;
+  siteLevel: ISelectOption;
+  id: number;
+  tenantId: number;
 }
 
 export interface ICreateSiteRequest {
@@ -308,7 +308,7 @@ export interface IClearDropdownValues {
 export interface IFetchSiteSummaryRequest {
   type: typeof ACTION_TYPES.FETCH_SITE_SUMMARY_REQUEST;
   tenantId: number;
-  id: string;
+  id: number;
   successCb?: (data: ISiteSummary) => void;
   failureCb?: (error: Error) => void;
 }
@@ -474,11 +474,11 @@ export interface IFetchSiteDashboardListRequest {
 }
 
 export interface ISiteDashboard {
-  _id: string;
+  id: number;
   name: string;
-  site_type: string;
-  tenant_id: string;
-  sub_county: string;
+  siteType: string;
+  tenantId: number;
+  subCounty: string;
 }
 export interface IFetchSiteDashboardListSuccess {
   type: typeof ACTION_TYPES.FETCH_SITE_DASHBOARD_LIST_SUCCESS;

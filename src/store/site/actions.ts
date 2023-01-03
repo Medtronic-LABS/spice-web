@@ -177,7 +177,7 @@ export const fetchSiteSummaryRequest = ({
   successCb
 }: {
   tenantId: number;
-  id: string;
+  id: number;
   successCb?: (data: ISiteSummary) => void;
   failureCb?: (error: Error) => void;
 }): IFetchSiteSummaryRequest => ({

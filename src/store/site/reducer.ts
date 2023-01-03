@@ -6,18 +6,18 @@ const initialState: ISiteState = {
   total: 0,
   site: {
     name: '',
-    site_type: '',
+    siteType: '',
     email: '',
     account: { _id: '', name: '', email: '', tenant_id: '' },
-    operating_unit: { _id: '', name: '', email: '', tenant_id: '' },
-    address_1: '',
-    address_2: '',
+    operatingUnit: { _id: '', name: '', email: '', tenant_id: '' },
+    address1: '',
+    address2: '',
     county: {
       _id: '',
       name: ''
     },
-    postal_code: '',
-    phone_number: '',
+    postalCode: '',
+    phoneNumber: '',
     location: '',
     culture: {
       _id: '',
@@ -25,24 +25,24 @@ const initialState: ISiteState = {
       is_deleted: true,
       code: ''
     },
-    address_use: '',
-    address_type: '',
-    sub_county: {
+    addressUse: '',
+    addressType: '',
+    subCounty: {
       _id: '',
       name: ''
     },
     city: { label: '', value: { Latitude: 0, Longitude: 0 } },
     country: '',
-    site_level: {
+    siteLevel: {
       label: '',
       value: ''
     },
-    _id: '',
-    tenant_id: ''
+    id: 0,
+    tenantId: 0
   },
   siteList: [
     {
-      _id: '',
+      _id: 0,
       name: '',
       siteType: '',
       tenantId: 0,
@@ -55,11 +55,11 @@ const initialState: ISiteState = {
   ],
   siteDashboardList: [
     {
-      _id: '',
+      id: 0,
       name: '',
-      site_type: '',
-      tenant_id: '',
-      sub_county: ''
+      siteType: '',
+      tenantId: 0,
+      subCounty: ''
     }
   ],
   siteUserList: [],

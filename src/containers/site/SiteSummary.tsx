@@ -94,20 +94,20 @@ const SiteSummary = (): React.ReactElement => {
     () => [
       { label: 'Site Name', value: summaryDetails?.name },
       { label: 'Email ID', value: summaryDetails?.email },
-      { label: 'Type', value: summaryDetails?.site_type },
+      { label: 'Type', value: summaryDetails?.siteType },
       { label: 'Account', value: summaryDetails?.account?.name },
-      { label: 'Operating Unit', value: summaryDetails?.operating_unit?.name },
-      { label: 'Phone Number', value: summaryDetails?.phone_number },
-      { label: 'Address Type', value: summaryDetails?.address_type?.split('|').join(', ') },
-      { label: 'Address Use', value: summaryDetails?.address_use },
-      { label: 'Address 1', value: summaryDetails?.address_1 },
-      { label: 'Address 2', value: summaryDetails?.address_2 },
+      { label: 'Operating Unit', value: summaryDetails?.operatingUnit?.name },
+      { label: 'Phone Number', value: summaryDetails?.phoneNumber },
+      { label: 'Address Type', value: summaryDetails?.addressType?.split('|').join(', ') },
+      { label: 'Address Use', value: summaryDetails?.addressUse },
+      { label: 'Address 1', value: summaryDetails?.address1 },
+      { label: 'Address 2', value: summaryDetails?.address2 },
       { label: 'Culture', value: summaryDetails?.culture?.name },
-      { label: 'Site Level', value: summaryDetails?.site_level?.label },
+      { label: 'Site Level', value: summaryDetails?.siteLevel?.label },
       { label: 'State', value: summaryDetails?.county?.name },
-      { label: 'District', value: summaryDetails?.sub_county?.name },
+      { label: 'District', value: summaryDetails?.subCounty?.name },
       { label: 'City', value: summaryDetails?.city?.label },
-      { label: 'Pin code', value: summaryDetails?.postal_code }
+      { label: 'Pin code', value: summaryDetails?.postalCode }
     ],
     [summaryDetails]
   );
@@ -128,7 +128,7 @@ const SiteSummary = (): React.ReactElement => {
     dispatch(
       fetchSiteSummaryRequest({
         tenantId: Number(tenantId),
-        id: siteId,
+        id: Number(siteId),
         failureCb: (e) => {
           fetchFailure(e, APPCONSTANTS.SITE_SUMMARY_FETCH_ERROR);
         }
@@ -167,8 +167,8 @@ const SiteSummary = (): React.ReactElement => {
 
   const openSiteEditModal = () => {
     if (summaryDetails) {
-      const [typeObj] = APPCONSTANTS.SITE_TYPE.filter((data) => summaryDetails.site_type === data.value);
-      const [addressUseObj] = APPCONSTANTS.ADDRESS_USE.filter((data) => summaryDetails.address_use === data.value);
+      const [typeObj] = APPCONSTANTS.SITE_TYPE.filter((data) => summaryDetails.siteType === data.value);
+      const [addressUseObj] = APPCONSTANTS.ADDRESS_USE.filter((data) => summaryDetails.addressUse === data.value);
       if (!summaryDetails?.city?.label) {
         summaryDetails.city = undefined;
       }
@@ -178,7 +178,7 @@ const SiteSummary = (): React.ReactElement => {
           ...summaryDetails,
           site_type: typeObj,
           address_use: addressUseObj,
-          address_type: summaryDetails.address_type.split('|') as any
+          address_type: summaryDetails.addressType.split('|') as any
         } as unknown as ISiteFormValues
       });
     } else {
@@ -193,8 +193,8 @@ const SiteSummary = (): React.ReactElement => {
   };
 
   const editSiteDetailsModalRender = (form: any) => {
-    const regionTenantId = summaryDetails ? summaryDetails.tenant_id : '';
-    return <SiteDetailsForm form={form} tenantId={regionTenantId} isEdit={true} />;
+    const regionTenantId = summaryDetails ? summaryDetails.tenantId : 0;
+    return <SiteDetailsForm form={form} tenantId={regionTenantId.toString()} isEdit={true} />;
   };
 
   const handleSiteDetailsSubmit = ({ site }: ICreateSiteFormValues) => {
@@ -224,7 +224,7 @@ const SiteSummary = (): React.ReactElement => {
     dispatch(
       fetchSiteSummaryRequest({
         tenantId: Number(tenantId),
-        id: siteId,
+        id: Number(siteId),
         failureCb: (e) => {
           fetchFailure(e, APPCONSTANTS.SITE_SUMMARY_FETCH_ERROR);
         }
@@ -353,7 +353,7 @@ const SiteSummary = (): React.ReactElement => {
         disableOptions={true}
         isEdit={isSiteUserEdit}
         isSiteUser={true}
-        parentOrgId={summaryDetails?.operating_unit.tenant_id}
+        parentOrgId={summaryDetails?.operatingUnit.tenant_id}
         entityName='site'
         enableAutoPopulate={true}
         tenantId={tenantId}

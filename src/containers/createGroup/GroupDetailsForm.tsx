@@ -96,11 +96,11 @@ const GroupDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps 
   const site = useSelector(siteSelector);
   const siteLoading = useSelector(siteLoadingSelector);
   useEffect(() => {
-    if (!isEdit && siteId && site?._id !== siteId) {
+    if (!isEdit && siteId && site?.id.toString() !== siteId) {
       dispatch(
         fetchSiteSummaryRequest({
           tenantId: Number(tenantId),
-          id: siteId
+          id: Number(siteId)
         })
       );
     }
@@ -110,10 +110,10 @@ const GroupDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps 
     if (!isEdit && siteId && !isValueUpdated.current) {
       const { values: formValues = {} } = form?.getState?.() || {};
       const siteFormValue = (formValues as any)?.group?.site;
-      if (form && !siteFormValue && site?._id === siteId && site?.account?.name) {
+      if (form && !siteFormValue && site?.id.toString() === siteId && site?.account?.name) {
         isValueUpdated.current = true;
         form?.change('group.account' as any, site?.account);
-        form?.change('group.operating_unit' as any, site?.operating_unit);
+        form?.change('group.operating_unit' as any, site?.operatingUnit);
         form?.change('group.site' as any, site);
       }
     }

@@ -111,8 +111,8 @@ const SiteList = (): React.ReactElement => {
 
   const openSiteEditModal = (siteDetails: ISiteSummary) => {
     if (siteDetails) {
-      const [typeObj] = APPCONSTANTS.SITE_TYPE.filter((data) => siteDetails.site_type === data.value);
-      const [addressUseObj] = APPCONSTANTS.ADDRESS_USE.filter((data) => siteDetails.address_use === data.value);
+      const [typeObj] = APPCONSTANTS.SITE_TYPE.filter((data) => siteDetails.siteType === data.value);
+      const [addressUseObj] = APPCONSTANTS.ADDRESS_USE.filter((data) => siteDetails.addressUse === data.value);
       if (!siteDetails?.city?.label) {
         siteDetails.city = undefined;
       }
@@ -122,7 +122,7 @@ const SiteList = (): React.ReactElement => {
           ...siteDetails,
           site_type: typeObj,
           address_use: addressUseObj,
-          address_type: siteDetails.address_type.split('|')
+          address_type: siteDetails.addressType.split('|')
         } as unknown as ISiteFormValues
       });
     } else {

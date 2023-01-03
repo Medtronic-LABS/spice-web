@@ -155,9 +155,9 @@ function* createSiteRequest({ data, successCb, failureCb }: ICreateSiteRequest):
 */
 function* fetchSiteSummaryRequest({ tenantId, id, successCb, failureCb }: IFetchSiteSummaryRequest): SagaIterator {
   try {
-    const { data: siteSummary } = yield call(siteListService.fetchSiteSummary as any, tenantId, id);
-    successCb?.(siteSummary);
-    yield put(fetchSiteSummarySuccess(siteSummary));
+    const { data: siteSummary   } = yield call(siteListService.fetchSiteSummary as any, tenantId, id);
+    successCb?.(siteSummary.entity);
+    yield put(fetchSiteSummarySuccess(siteSummary.entity));
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);

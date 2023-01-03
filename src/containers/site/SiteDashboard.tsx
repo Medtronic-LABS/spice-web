@@ -80,15 +80,15 @@ const SiteDashboard = () => {
 
   const parsedData: ISummaryCardProps[] = useMemo(
     () =>
-      siteDashboardList.map(({ name, _id, site_type, tenant_id }: ISiteDashboard) => ({
+      siteDashboardList.map(({ name, id, siteType, tenantId }: ISiteDashboard) => ({
         title: name,
-        subTitle: site_type,
+        subTitle: siteType,
         // To remove Site Detail cache in store
         setBreadcrumbDetails: () => {
           dispatch(clearSiteSummary());
-          dispatch(setSiteSummary({ name, _id, tenant_id }));
+          dispatch(setSiteSummary({ name, id, tenantId }));
         },
-        detailRoute: PROTECTED_ROUTES.siteSummary.replace(':siteId', _id).replace(':tenantId', tenant_id),
+        detailRoute: PROTECTED_ROUTES.siteSummary.replace(':siteId', id.toString()).replace(':tenantId', tenantId.toString()),
         data: []
       })),
     [dispatch, siteDashboardList]

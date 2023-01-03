@@ -62,13 +62,13 @@ export const createSite = (data: ICreateSiteRequestPayload) =>
     data
   });
 
-export const fetchSiteSummary = (tenantId: string, id: string) =>
+export const fetchSiteSummary = (tenantId: string, id: number) =>
   axios({
     method: 'POST',
-    url: '/site/details',
+    url: '/admin-service/site/details',
     data: {
-      tenant_id: tenantId,
-      _id: id
+      tenantId,
+      id
     }
   });
 

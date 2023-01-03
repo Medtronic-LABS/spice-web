@@ -203,7 +203,7 @@ const Breadcrumb = (): React.ReactElement => {
     if (site?.name && showSite) {
       result.push({
         label: site.name,
-        route: PROTECTED_ROUTES.siteSummary.replace(':siteId', site._id).replace(':tenantId', site.tenant_id)
+        route: PROTECTED_ROUTES.siteSummary.replace(':siteId', site.id.toString()).replace(':tenantId', site.tenantId.toString())
       });
     }
     if (customBreadcrumb && customBreadcrumb.appendParent) {
@@ -233,8 +233,8 @@ const Breadcrumb = (): React.ReactElement => {
     operatingUnit.tenant_id,
     showOU,
     site.name,
-    site._id,
-    site.tenant_id,
+    site.id,
+    site.tenantId,
     showSite
   ]);
 
