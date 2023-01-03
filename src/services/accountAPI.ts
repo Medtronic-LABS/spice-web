@@ -80,7 +80,7 @@ export const updateAccount = (data: IAccountInfo) => {
 
 export const createAccountAdmin = (data: IAccountAdmin) =>
   axios({
-    url: '/account/create-user',
+    url: '/admin-service/account/add-user',
     method: 'POST',
     data
   });

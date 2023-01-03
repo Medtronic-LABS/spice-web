@@ -173,7 +173,7 @@ export interface IAdminEditFormValues {
   gender: string;
   countryCode: string;
   timezone: ITimezone;
-  country: { countryCode: string } | string;
+  country: { id: string } | string;
   tenantId?: string;
 }
 
@@ -284,8 +284,8 @@ export interface IUpdateAccountAdminFail {
   error: Error;
 }
 export interface IDeleteAccountAdminPayload {
-  _id: string;
-  tenant_id: string;
+  id: string;
+  tenantId: string;
 }
 export interface IDeleteAccountAdminReq {
   type: typeof ACTION_TYPES.DELETE_ACCOUNT_ADMIN_REQUEST;

@@ -123,7 +123,7 @@ const UserForm = ({
       form.change(`${formName}[${index}].firstName`, user.firstName);
       form.change(`${formName}[${index}].lastName`, user.lastName);
       form.change(`${formName}[${index}].gender`, user.gender);
-      form.change(`${formName}[${index}].timezone`, user.timezone);
+      form.change(`${formName}[${index}].timezone`, user.timezone.id);
       form.change(`${formName}[${index}].phoneNumber`, user.phoneNumber);
       form.change(`${formName}[${index}].country`, { countryCode: user.countryCode });
       form.change(

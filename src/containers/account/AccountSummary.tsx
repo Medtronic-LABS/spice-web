@@ -328,7 +328,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    * @param values
    */
   private openEditModal = (values: IAccountAdmin) => {
-    values.country = { countryCode: values.countryCode };
+    values.country = { id: values.countryCode };
     this.setState({ isOpenAdminModal: true, adminInitialValues: values, isAdd: false });
   };
 
@@ -385,9 +385,9 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
           firstName: admin.firstName.trim(),
           lastName: admin.lastName.trim(),
           username: admin.email,
-          tenant_id: tenantId,
-          timezone: admin.timezone._id,
-          country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+          tenantId: tenantId,
+          timezone: { id: admin.timezone.id },
+          country: { id: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) }
         } as IAccountAdmin,
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_CREATE_SUCCESS);
@@ -398,13 +398,13 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.ACCOUNT_ADMIN_CREATE_FAIL))
       });
     } else {
-      admin.tenant_id = tenantId;
+      admin.tenantId = tenantId;
       this.props.updateAccountAdmin({
         data: {
           ...(admin as IAccountAdmin),
           firstName: admin.firstName.trim(),
           lastName: admin.lastName.trim(),
-          country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+          country: { id: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) }
         },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_SUCCESS);
@@ -451,7 +451,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
   private handleAdminDeleteClick = (values: { data: IAccountInfo; index: number }) => {
     const { tenantId } = this.props.account;
     this.props.deleteAccountAdmin({
-      data: { _id: values.data.id, tenant_id: tenantId },
+      data: { id: values.data.id, tenantId: tenantId },
       successCb: () => {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_SUCCESS);
         this.getAccountDetail();

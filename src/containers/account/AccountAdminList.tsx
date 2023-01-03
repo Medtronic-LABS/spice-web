@@ -112,7 +112,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
   const handleAdminDeleteClick = (values: { data: IAdminEditFormValues; index: number }) => {
     dispatch(
       deleteAccountAdmin({
-        data: { _id: values.data.id, tenant_id: values.data.tenantId as string },
+        data: { id: values.data.id, tenantId: values.data.tenantId as string },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_SUCCESS);
           handlePage(APPCONSTANTS.INITIAL_PAGE);

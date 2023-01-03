@@ -135,8 +135,11 @@ const EmailField = forwardRef(
           });
         } catch (e) {
           setLoading(false);
-          if (e instanceof ApiError && parentOrgId &&
-             (e.statusCode === 406 || e.statusCode === 409 || e.statusCode === 400)) {
+          if (
+            e instanceof ApiError &&
+            parentOrgId &&
+            (e.statusCode === 406 || e.statusCode === 409 || e.statusCode === 400)
+          ) {
             setError(e.statusCode === 400 ? emrError : alreadyExistError);
             form.change?.(`${name}.email`, email + ' '); // to trigger onchange space added
             form.change?.(`${name}.email`, email);
@@ -156,7 +159,7 @@ const EmailField = forwardRef(
 
     return (
       <Field
-        name={`${name}.email`}
+        name={`${name}.username`}
         type='text'
         parse={(value: string) => value.trim().toLowerCase()}
         validate={composeValidators(required, validateEmail, validateIsEmailExist, validateDuplication)}
@@ -176,7 +179,7 @@ const EmailField = forwardRef(
               }}
               showLoader={loading}
               label='Email ID'
-              errorLabel={(alreadyExistError === meta.error || emrError === meta.error) ? '' : 'email ID'}
+              errorLabel={alreadyExistError === meta.error || emrError === meta.error ? '' : 'email ID'}
               disabled={isEdit || disabled}
               error={(meta.touched && (meta.error || '').trim()) || undefined}
             />
