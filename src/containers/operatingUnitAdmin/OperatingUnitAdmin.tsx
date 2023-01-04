@@ -78,7 +78,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
     (values: { data: IOperatingUnitAdmin }) => {
       dispatch(
         deleteOperatingUnitAdminReq({
-          payload: { tenant_id: values.data.tenant_id, _id: values.data._id },
+          payload: { tenant_id: values.data.tenant_id, _id: values.data.id },
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_SUCCESS);
             handlePage(APPCONSTANTS.INITIAL_PAGE);
@@ -95,10 +95,10 @@ const OperatingUnitAdmin = (): React.ReactElement => {
   );
 
   const openEditModal = useCallback(
-    ({ _id, tenant_id }: IOperatingUnitAdmin) => {
+    ({ id, tenant_id }: IOperatingUnitAdmin) => {
       dispatch(
         fetchUserByIdReq({
-          payload: { _id, tenant_id },
+          payload: { _id: id, tenant_id },
           successCb: (payload) => {
             payload.country = { country_code: payload?.country_code || '' };
             operatingUnitAdminToBeEdited.current = payload;

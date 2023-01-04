@@ -124,7 +124,7 @@ const GroupDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps 
   const operatingUnit = useSelector(getOperatingUnitDetailSelector);
   const operatingUnitLoading = useSelector(operatingUnitLoadingSelector);
   useEffect(() => {
-    if (!isEdit && OUId && operatingUnit?._id !== OUId) {
+    if (!isEdit && OUId && operatingUnit?.id !== OUId) {
       dispatch(
         fetchOperatingUnitDetail({
           tenantId,
@@ -138,7 +138,7 @@ const GroupDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps 
     if (!isEdit && OUId && !isValueUpdated.current) {
       const { values: formValues = {} } = form?.getState?.() || {};
       const oUFormValue = (formValues as any)?.group?.operating_unit;
-      if (form && !oUFormValue && operatingUnit?._id && operatingUnit?._id === OUId && operatingUnit?.account?.name) {
+      if (form && !oUFormValue && operatingUnit?.id && operatingUnit?.id === OUId && operatingUnit?.account?.name) {
         isValueUpdated.current = true;
         form?.change('group.account' as any, operatingUnit.account);
         form?.change('group.operating_unit' as any, operatingUnit);

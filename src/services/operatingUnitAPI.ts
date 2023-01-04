@@ -70,7 +70,7 @@ export const updateOperatingUnit = (data: Omit<IOperatingUnitFormData, 'users' |
 export const createOperatingUnitAdmin = (data: IOuAdminApiData) =>
   axios({
     method: 'POST',
-    url: '/operating-unit/create-user',
+    url: '/admin-service/operating-unit/add-user',
     data
   });
 

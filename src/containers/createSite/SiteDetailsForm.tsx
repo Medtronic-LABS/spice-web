@@ -117,7 +117,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
   const operatingUnit = useSelector(getOperatingUnitDetailSelector);
   const operatingUnitLoading = useSelector(operatingUnitLoadingSelector);
   useEffect(() => {
-    if (!isEdit && OUId && operatingUnit?._id !== OUId) {
+    if (!isEdit && OUId && operatingUnit?.id !== OUId) {
       dispatch(
         fetchOperatingUnitDetail({
           tenantId,
@@ -129,7 +129,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
     if (!isEdit && OUId) {
       const { values: formValues = {} } = form?.getState?.() || {};
       const accountsFormValue = (formValues as any)?.site?.operatingunit;
-      if (!accountsFormValue && operatingUnit?._id === OUId) {
+      if (!accountsFormValue && operatingUnit?.id === OUId) {
         form?.change('site.account' as any, operatingUnit.account);
         form?.change('site.operating_unit' as any, operatingUnit);
       }

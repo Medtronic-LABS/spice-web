@@ -5,15 +5,15 @@ const initialState: IOperatingUnitState = {
   operatingUnitList: [],
   listTotal: 0,
   operatingUnitDetail: {
-    _id: '',
+    id: '',
     name: '',
-    tenant_id: '',
+    tenantId: '',
     account: {
-      _id: '',
+      id: '',
       name: ''
     },
     county: {
-      _id: '',
+      id: '',
       name: ''
     }
   },

@@ -194,16 +194,18 @@ const Breadcrumb = (): React.ReactElement => {
     if (operatingUnit?.name && showOU) {
       result.push({
         label: operatingUnit.name,
-        route: PROTECTED_ROUTES.OUSummary.replace(':OUId', operatingUnit._id).replace(
+        route: PROTECTED_ROUTES.OUSummary.replace(':OUId', operatingUnit.id).replace(
           ':tenantId',
-          operatingUnit.tenant_id
+          operatingUnit.tenantId
         )
       });
     }
     if (site?.name && showSite) {
       result.push({
         label: site.name,
-        route: PROTECTED_ROUTES.siteSummary.replace(':siteId', site.id.toString()).replace(':tenantId', site.tenantId.toString())
+        route: PROTECTED_ROUTES.siteSummary
+          .replace(':siteId', site.id.toString())
+          .replace(':tenantId', site.tenantId.toString())
       });
     }
     if (customBreadcrumb && customBreadcrumb.appendParent) {
@@ -229,8 +231,8 @@ const Breadcrumb = (): React.ReactElement => {
     account.tenantId,
     showAccount,
     operatingUnit.name,
-    operatingUnit._id,
-    operatingUnit.tenant_id,
+    operatingUnit.id,
+    operatingUnit.tenantId,
     showOU,
     site.name,
     site.id,

@@ -69,7 +69,7 @@ const OperatingUnitDashboard = () => {
   const onDashboardExit = useCallback(
     (id: string, formDataId: string, name: string) => {
       dispatch(clearOperatingUnitDetail());
-      dispatch(setOperatingUnitDetails({ _id: formDataId, name, tenant_id: id }));
+      dispatch(setOperatingUnitDetails({ id: formDataId, name, tenantId: id }));
     },
     [dispatch]
   );
@@ -105,7 +105,7 @@ const OperatingUnitDashboard = () => {
             disableEllipsis: true,
             route: PROTECTED_ROUTES.siteByOU.replace(':OUId', formDataId).replace(':tenantId', _id),
             onClick: () => {
-              if (!operatingUnitDetail._id || operatingUnitDetail._id !== formDataId) {
+              if (!operatingUnitDetail.id || operatingUnitDetail.id !== formDataId) {
                 onDashboardExit(_id, formDataId, name);
                 dispatch(
                   fetchOperatingUnitDetail({
@@ -118,7 +118,7 @@ const OperatingUnitDashboard = () => {
           }
         ]
       })),
-    [operatingUnitDashboardList, onDashboardExit, operatingUnitDetail._id, dispatch]
+    [operatingUnitDashboardList, onDashboardExit, operatingUnitDetail.id, dispatch]
   );
 
   const noOperatingUnitsAvailable = !(searchText.current || parsedData?.length);

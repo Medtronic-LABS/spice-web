@@ -57,7 +57,7 @@ function* fetchOperatingUnitDetail(action: IFetchOperatingUnitDetailReq): SagaIt
   try {
     if (searchParams) {
       const {
-        data: { data: userResponse }
+        data: { entity: userResponse }
       } = yield call(fetchUser, {
         tenant_id: tenantId,
         searchParams
@@ -74,13 +74,13 @@ function* fetchOperatingUnitDetail(action: IFetchOperatingUnitDetailReq): SagaIt
           operatingUnitDetail: {
             ...operatingUnitDetail,
             county: {
-              _id: operatingUnitDetail.county?._id || operatingUnitDetail.county,
+              id: operatingUnitDetail.county?.id || operatingUnitDetail.county,
               name: operatingUnitDetail.county?.name
             },
             account: {
-              _id: operatingUnitDetail.account?._id || operatingUnitDetail.account,
+              id: operatingUnitDetail.account?.id || operatingUnitDetail.account,
               name: operatingUnitDetail.account?.name,
-              tenant_id: operatingUnitDetail.account?.tenant_id
+              tenantId: operatingUnitDetail.account?.tenantId
             }
           },
           operatingUnitAdmins

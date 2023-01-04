@@ -35,17 +35,17 @@ import { countryIdSelector, roleSelector } from '../../store/user/selectors';
 import { ITimezone } from '../../store/user/types';
 
 export interface IAdminEditFormValues {
-  _id: string;
-  first_name: string;
-  last_name: string;
+  id: string;
+  firstName: string;
+  lastName: string;
   email: string;
-  phone_number: string;
+  phoneNumber: string;
   username: string;
   gender: string;
-  country_code: string;
+  countryCode: string;
   timezone: ITimezone;
-  country: { country_code: string };
-  tenant_id?: string;
+  country: { countryCode: string };
+  tenantId?: string;
 }
 
 const OperatingUnitSummary = () => {
@@ -64,14 +64,14 @@ const OperatingUnitSummary = () => {
   const openOUEditModal = useCallback(() => {
     setShowOUEditModal(true);
   }, []);
-  const handleOUEdit = ({ name, account, tenant_id, _id }: IOperatingUnitDetail) => {
+  const handleOUEdit = ({ name, account, tenantId: tenant_id, id }: IOperatingUnitDetail) => {
     dispatch(
       updateOperatingUnitReq({
         payload: {
           name,
           country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
-          account: account?._id,
-          _id,
+          account: account?.id,
+          _id: id,
           tenant_id
         },
         isSuccessPayloadNeeded: true,
@@ -91,7 +91,7 @@ const OperatingUnitSummary = () => {
   const OUAdminForEdit = useRef<{ users: IAdminEditFormValues[] }>({ users: [] });
   const handleEditOUAdminClick = useCallback(
     (OUAdmin: IAdminEditFormValues) => {
-      OUAdmin.country = { country_code: OUAdmin.country_code };
+      OUAdmin.country = { countryCode: OUAdmin.countryCode };
       setIsOUAdminEdit(true);
       OUAdminForEdit.current = { users: [OUAdmin] };
       setShowOUAdminModal(true);
@@ -104,21 +104,21 @@ const OperatingUnitSummary = () => {
     setShowOUAdminModal(true);
   }, [OUAdminForEdit]);
   const handleOUAdminEdit = ({ users }: { users: IAdminEditFormValues[] }) => {
-    const { first_name, last_name, timezone, gender, email, phone_number, tenant_id, _id, country } = users[0];
+    const { firstName, lastName, timezone, gender, email, phoneNumber, tenantId: tenant_id, id, country } = users[0];
     dispatch(
       updateOperatingUnitAdminReq({
         payload: {
-          first_name: first_name.trim(),
-          last_name: last_name.trim(),
-          timezone: timezone?.id,
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          timezone: { id: timezone?.id },
           gender,
           email,
           username: email,
-          phone_number,
-          tenant_id,
-          _id,
-          country_code: country.country_code,
-          country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+          phoneNumber,
+          tenantId: tenant_id,
+          id,
+          countryCode: country.countryCode,
+          country: { id: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) }
         },
         successCb: () => {
           getOperatingUnitDetails(searchTerm);
@@ -131,22 +131,22 @@ const OperatingUnitSummary = () => {
     );
   };
   const handleOUAdminCreate = ({
-    users: [{ first_name, last_name, phone_number, timezone, gender, email, _id, country }]
+    users: [{ firstName, lastName, phoneNumber, timezone, gender, email, id, country }]
   }: typeof OUAdminForEdit.current) => {
     const payload: IOpeatingUnitAdminFormvalue = {
-      first_name: first_name.trim(),
-      last_name: last_name.trim(),
-      timezone: timezone?.id,
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      timezone: { id: timezone?.id },
       gender,
       email,
       username: email,
-      phone_number,
-      tenant_id: OUDetail.tenant_id,
-      country_code: country.country_code,
-      country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+      phoneNumber,
+      tenantId: OUDetail.tenantId,
+      countryCode: country.countryCode,
+      country: { id: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) }
     };
-    if (_id) {
-      payload._id = _id;
+    if (id) {
+      payload.id = id;
     }
     dispatch(
       createOperatingUnitAdminReq({
@@ -162,10 +162,10 @@ const OperatingUnitSummary = () => {
     );
   };
 
-  const handleOUAdminDelete = ({ data: { _id, tenant_id } }: { data: IOperatingUnitAdmin }) => {
+  const handleOUAdminDelete = ({ data: { id, tenant_id } }: { data: IOperatingUnitAdmin }) => {
     dispatch(
       deleteOperatingUnitAdminReq({
-        payload: { _id, tenant_id },
+        payload: { _id: id, tenant_id },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_SUCCESS);
           getOperatingUnitDetails(searchTerm);

@@ -41,7 +41,7 @@ export interface IOperatingUnitState {
 }
 
 export interface IOperatingUnitAdmin {
-  _id: string;
+  id: string;
   tenant_id: string;
   firstName: string;
   lastName: string;
@@ -56,11 +56,11 @@ export interface IOperatingUnitAdmin {
 }
 
 export interface IOperatingUnitDetail {
-  _id: string;
+  id: string;
   name: string;
-  tenant_id: string;
-  account: { _id: string; name: string; tenant_id?: string };
-  county: { _id: string; name: string };
+  tenantId: string;
+  account: { id: string; name: string; tenantId?: string };
+  county: { id: string; name: string };
 }
 
 export interface IFetchOUDashboardListSuccessPayload {
@@ -70,20 +70,20 @@ export interface IFetchOUDashboardListSuccessPayload {
 }
 
 export interface IOpeatingUnitAdminFormvalue {
-  _id?: string;
+  id?: string;
   email: string;
   username: string;
-  first_name: string;
-  last_name: string;
-  phone_number: string;
-  timezone: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
+  timezone: { id: string };
   gender: string;
-  tenant_id?: string;
-  country?: string;
-  country_code: string;
+  tenantId?: string;
+  country?: { id: string };
+  countryCode: string;
 }
 
-export type IOuAdminApiData = Omit<IOpeatingUnitAdminFormvalue, 'timezone'> & { timezone: string };
+export type IOuAdminApiData = IOpeatingUnitAdminFormvalue;
 
 export interface IOperatingUnitFormData {
   _id?: string;
