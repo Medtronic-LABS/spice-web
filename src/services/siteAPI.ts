@@ -94,8 +94,12 @@ export const updateSiteDetails = (data: ISiteUpdateReqPayload) =>
 export const addSiteUser = (data: ISiteUserPayLoad) =>
   axios({
     method: 'POST',
-    url: 'site/add-user',
-    data
+    url: 'admin-service/site/add-user',
+    data: {
+      ...data.user,
+      roles: [{ name: data.user.roleName }],
+      tenantId: data.tenantId
+    }
   });
 
 export const updateSiteUser = (data: ISiteUserPayLoad) =>

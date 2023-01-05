@@ -103,10 +103,10 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
         fetchUserByIdReq({
           payload: { _id: value._id, tenant_id: value.tenant_id, is_role_required: true },
           successCb: (payload) => {
-            payload.country = { country_code: payload.country_code || '' };
+            payload.country = { country_code: payload.countryCode || '' };
 
-            const [roleObj] = APPCONSTANTS.SITE_ROLES.filter((role) => payload.role_name === role.value);
-            const editData = { ...payload, role_name: roleObj, site_id: value.model_org_id };
+            const [roleObj] = APPCONSTANTS.SITE_ROLES.filter((role) => payload.roleName === role.value);
+            const editData = { ...payload, roleName: roleObj, site_id: value.model_org_id };
             siteUserForEdit.current = editData;
             setIsOpenUserModal(true);
           },
@@ -161,9 +161,9 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
   const formatSiteUserData = (user: IEditUserFormValues): IUpdateUserDetail => {
     return {
       ...user,
-      timezone: user.timezone._id,
-      role_name: user.role_name.value,
-      country_code: user.country.country_code
+      timezone: user.timezone.id,
+      roleName: user.roleName.value,
+      countryCode: user.country.countryCode
     };
   };
 
@@ -259,9 +259,9 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
             isCustom={true}
             customIconStyle={{ width: 18 }}
             actionFormattor={{
-              hideEditIcon: (rowData: any) => !SITE_USERS_WITH_ACCESS.includes(rowData.role_name),
-              hideDeleteIcon: (rowData: any) => !SITE_USERS_WITH_ACCESS.includes(rowData.role_name),
-              hideCustomIcon: (rowData: any) => !SITE_USERS_WITH_ACCESS.includes(rowData.role_name)
+              hideEditIcon: (rowData: any) => !SITE_USERS_WITH_ACCESS.includes(rowData.roleName),
+              hideDeleteIcon: (rowData: any) => !SITE_USERS_WITH_ACCESS.includes(rowData.roleName),
+              hideCustomIcon: (rowData: any) => !SITE_USERS_WITH_ACCESS.includes(rowData.roleName)
             }}
           />
         </DetailCard>

@@ -100,7 +100,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
         fetchUserByIdReq({
           payload: { _id: id, tenant_id },
           successCb: (payload) => {
-            payload.country = { country_code: payload?.country_code || '' };
+            payload.country = { country_code: payload?.countryCode || '' };
             operatingUnitAdminToBeEdited.current = payload;
             setIsOpenAdminModal(true);
           },

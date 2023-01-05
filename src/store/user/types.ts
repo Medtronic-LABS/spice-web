@@ -16,19 +16,19 @@ export interface IUser {
 }
 
 export interface IUserDetail {
-  _id?: string;
-  first_name: string;
-  last_name: string;
+  id?: string;
+  firstName: string;
+  lastName: string;
   username?: string;
   email: string;
   gender: string;
-  phone_number: string;
+  phoneNumber: string;
   timezone: ITimezone;
-  is_added?: boolean;
-  is_redrisk?: boolean;
-  is_updated?: boolean;
-  role_name?: string | ISelectOption;
-  country_code?: string;
+  isAdded?: boolean;
+  isRedrisk?: boolean;
+  isUpdated?: boolean;
+  roleName?: string | ISelectOption;
+  countryCode?: string;
 }
 
 export interface IUpdateUserDetail extends Omit<IUserDetail, 'timezone'> {

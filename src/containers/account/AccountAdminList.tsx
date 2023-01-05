@@ -95,7 +95,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
       fetchUserByIdReq({
         payload: { _id: values.id, tenant_id: values.tenantId as string },
         successCb: (payload) => {
-          payload.country = { country_code: payload?.country_code || '' };
+          payload.country = { country_code: payload?.countryCode || '' };
           accountAdminToBeEdited.current = payload;
           setOpenEditModal(true);
         },

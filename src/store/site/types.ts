@@ -42,7 +42,7 @@ export interface ISiteList {
   siteLevel: string;
   email: string;
   address1: string;
-  operatingUnitName:string; 
+  operatingUnitName: string;
 }
 
 export interface ISiteListState {
@@ -165,17 +165,17 @@ export interface IFetchCultureDropdownFailure {
 }
 
 export interface ISiteUser {
-  _id?: string;
-  first_name: string;
-  last_name: string;
+  id?: string;
+  firstName: string;
+  lastName: string;
   email: string;
   gender: string;
-  phone_number: string;
-  timezone: string;
-  role_name?: string | ISelectOption;
-  country?: string;
-  country_code?: string;
-  is_redrisk?: boolean;
+  phoneNumber: string;
+  timezone: string | { id: number };
+  roleName?: string | ISelectOption;
+  country?: string | { id: number };
+  countryCode?: string;
+  isRedrisk?: boolean;
 }
 
 export interface ISiteEditUser extends Omit<ISiteUser, 'timezone'> {
@@ -215,9 +215,9 @@ export interface ISiteFormValues {
   tenant_id?: string;
 }
 
-export interface ISiteUserCreatePayload extends Omit<IAddUserFormValues, 'timezone' | 'role_name'> {
+export interface ISiteUserCreatePayload extends Omit<IAddUserFormValues, 'timezone' | 'roleName'> {
   timezone: string;
-  role_name: string;
+  roleName: string;
 }
 export interface ICreateSiteFormValues {
   site: ISiteFormValues;
@@ -324,8 +324,8 @@ export interface IFetchSiteSummaryFailure {
 }
 
 export interface ISiteUserPayLoad {
-  _id: string;
-  tenant_id: string;
+  id: string;
+  tenantId: string;
   user: ISiteUser;
 }
 export interface ICreateSiteUserRequest {
@@ -408,7 +408,7 @@ export interface ISiteUserList {
   model_org_id: string;
   address: string;
   role_id: string;
-  role_name: string;
+  roleName: string;
 }
 
 export interface IEditUserFormValues extends IAddUserFormValues {

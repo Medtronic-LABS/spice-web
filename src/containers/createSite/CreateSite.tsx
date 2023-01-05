@@ -25,15 +25,15 @@ import { formatSite } from '../../utils/commonUtils';
 
 export interface IAddUserFormValues {
   email: string;
-  first_name: string;
-  last_name: string;
-  country_code: string;
-  phone_number: string;
-  timezone: { _id: string; description: string };
+  firstName: string;
+  lastName: string;
+  countryCode: string;
+  phoneNumber: string;
+  timezone: { id: string; description: string };
   gender: string;
-  role_name: ISelectOption;
-  country: { country_code: string };
-  is_redrisk: boolean;
+  roleName: ISelectOption;
+  country: { countryCode: string };
+  isRedrisk: boolean;
 }
 
 interface IMatchParams {
@@ -133,14 +133,14 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
         (user) =>
           ({
             ...user,
-            first_name: user.first_name.trim(),
-            last_name: user.last_name.trim(),
+            first_name: user.firstName.trim(),
+            last_name: user.lastName.trim(),
             username: user.email,
-            timezone: user.timezone._id,
-            role_name: user.role_name.value,
+            timezone: user.timezone.id,
+            roleName: user.roleName.value,
             is_added: true,
-            is_redrisk: user.is_redrisk,
-            country_code: user.country.country_code,
+            is_redrisk: user.isRedrisk,
+            country_code: user.country.countryCode,
             country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
           } as ISiteUserCreatePayload)
       )

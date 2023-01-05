@@ -27,8 +27,8 @@ const MyProfile = (): React.ReactElement => {
         fetchUserByIdReq({
           payload: { _id: userId, tenant_id: tenantId, is_role_required: true },
           successCb: (payload) => {
-            if (payload?.role_name !== 'REGION_ADMIN') {
-              payload.country = { country_code: payload?.country_code || '' };
+            if (payload?.roleName !== 'REGION_ADMIN') {
+              payload.country = { country_code: payload?.countryCode || '' };
             }
             setUserDetails(payload);
           },
@@ -46,19 +46,19 @@ const MyProfile = (): React.ReactElement => {
 
   const lableData = useMemo(
     () => [
-      { label: 'Name', value: userDetails ? `${userDetails.first_name} ${userDetails.last_name}` : null },
+      { label: 'Name', value: userDetails ? `${userDetails.firstName} ${userDetails.lastName}` : null },
       { label: 'Email ID', value: userDetails?.email, colClassName: 'col-sm-6 col-lg-8' },
       {
         label: 'Mobile Number',
-        value: `${userDetails?.country_code ? '+' + userDetails?.country_code : ''} ${
-          userDetails?.phone_number ? userDetails?.phone_number : '--'
+        value: `${userDetails?.countryCode ? '+' + userDetails?.countryCode : ''} ${
+          userDetails?.phoneNumber ? userDetails?.phoneNumber : '--'
         }`,
         colClassName: 'col-sm-6 col-lg-4 col-md-6'
       },
       { label: 'Gender', value: userDetails?.gender },
       {
         label: 'Role',
-        value: userDetails && ROLE_LABELS[userDetails?.role_name as keyof typeof APPCONSTANTS.ALL_ROLES]
+        value: userDetails && ROLE_LABELS[userDetails?.roleName as keyof typeof APPCONSTANTS.ALL_ROLES]
       },
       { label: 'Timezone', value: userDetails?.timezone?.description, colClassName: 'col-12 col-sm-12' }
     ],
@@ -70,10 +70,10 @@ const MyProfile = (): React.ReactElement => {
   }, []);
 
   const handleEdit = ({ users: [user] }: { users: IEditUserDetail[] }) => {
-    user.country_code =
-      user.country && Object.keys(user.country).length > 1 ? user.country?.country_code : user.country_code;
-    user.first_name = user.first_name.trim();
-    user.last_name = user.last_name.trim();
+    user.countryCode =
+      user.country && Object.keys(user.country).length > 1 ? user.country?.country_code : user.countryCode;
+    user.firstName = user.firstName.trim();
+    user.lastName = user.lastName.trim();
     delete user.country;
     setLoading(true);
     dispatch(
@@ -105,9 +105,9 @@ const MyProfile = (): React.ReactElement => {
         disableOptions={true}
         isEdit={showEditModal}
         isDropdownDisable={
-          userDetails?.role_name === APPCONSTANTS.ROLES.REGION_ADMIN ||
-          userDetails?.role_name === APPCONSTANTS.ROLES.SUPER_ADMIN ||
-          userDetails?.role_name === APPCONSTANTS.ROLES.SUPER_USER
+          userDetails?.roleName === APPCONSTANTS.ROLES.REGION_ADMIN ||
+          userDetails?.roleName === APPCONSTANTS.ROLES.SUPER_ADMIN ||
+          userDetails?.roleName === APPCONSTANTS.ROLES.SUPER_USER
         }
       />
     ),

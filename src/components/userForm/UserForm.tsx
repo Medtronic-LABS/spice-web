@@ -127,8 +127,8 @@ const UserForm = ({
       form.change(`${formName}[${index}].phoneNumber`, user.phoneNumber);
       form.change(`${formName}[${index}].country`, { countryCode: user.countryCode });
       form.change(
-        `${formName}[${index}].role_name`,
-        APPCONSTANTS.SITE_ROLES.find((roles) => roles.value === user.roleNames[0] || user.role_name)
+        `${formName}[${index}].roleName`,
+        APPCONSTANTS.SITE_ROLES.find((roles) => roles.value === user.roleNames[0] || user.roleName)
       );
       setAutoFetched(true);
     });
@@ -332,7 +332,7 @@ const UserForm = ({
                     <>
                       <div className='col-6'>
                         <Field
-                          name={`${name}.role_name`}
+                          name={`${name}.roleName`}
                           type='text'
                           validate={required}
                           render={({ input, meta }) => (

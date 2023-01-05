@@ -236,9 +236,9 @@ const SiteSummary = (): React.ReactElement => {
   const handleEditSiteUserClick = useCallback(
     (user: ISiteUserFormValues) => {
       setIsSiteUserEdit(true);
-      const [roleObj] = APPCONSTANTS.SITE_ROLES.filter((data) => user.role_name === data.value);
-      user.country = { country_code: user.country_code || '' };
-      siteUserForEdit.current = { users: [{ ...user, role_name: roleObj }] };
+      const [roleObj] = APPCONSTANTS.SITE_ROLES.filter((data) => user.roleName === data.value);
+      user.country = { country_code: user.countryCode || '' };
+      siteUserForEdit.current = { users: [{ ...user, roleName: roleObj }] };
       setSiteUserModal(true);
     },
     [siteUserForEdit]
@@ -246,7 +246,7 @@ const SiteSummary = (): React.ReactElement => {
 
   const handleEditUserSubmit = ({ users }: { users: IAddUserFormValues[] }) => {
     const userObj = formatSiteUserData(users[0]);
-    const data: ISiteUserPayLoad = { _id: siteId, user: userObj, tenant_id: tenantId };
+    const data: ISiteUserPayLoad = { id: siteId, user: userObj, tenantId: tenantId };
     dispatch(
       updateSiteUserRequest({
         data,
@@ -267,7 +267,8 @@ const SiteSummary = (): React.ReactElement => {
 
   const handleAddSiteUserSubmit = ({ users }: { users: IAddUserFormValues[] }) => {
     const userObj = formatSiteUserData(users[0]);
-    const data: ISiteUserPayLoad = { _id: siteId, user: userObj, tenant_id: tenantId };
+    userObj.country = { id: Number(userObj.country) };
+    const data: ISiteUserPayLoad = { id: siteId, user: userObj, tenantId: tenantId };
     dispatch(
       createSiteUserRequest({
         data,
@@ -315,13 +316,13 @@ const SiteSummary = (): React.ReactElement => {
   const formatSiteUserData = (user: IAddUserFormValues): ISiteUser => {
     return {
       ...user,
-      first_name: user.first_name.trim(),
-      last_name: user.last_name.trim(),
-      timezone: user.timezone._id,
-      role_name: user.role_name.value,
-      country_code: user.country.country_code,
+      firstName: user.firstName.trim(),
+      lastName: user.lastName.trim(),
+      timezone: { id: Number(user.timezone.id) },
+      roleName: user.roleName.value,
+      countryCode: user.country.countryCode,
       country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
-      is_redrisk: user.is_redrisk || false
+      isRedrisk: user.isRedrisk || false
     };
   };
 
@@ -331,17 +332,17 @@ const SiteSummary = (): React.ReactElement => {
    * @returns
    */
   const formatPhone = (user: ISiteUser) => {
-    return `${user.country_code && '+ ' + user.country_code} ${user.phone_number}`;
+    return `${user.countryCode && '+ ' + user.countryCode} ${user.phoneNumber}`;
   };
 
   const formatName = (user: ISiteUser) => {
-    return `${user.first_name} ${user.last_name}`;
+    return `${user.firstName} ${user.lastName}`;
   };
 
   const formatRole = (user: ISiteUser) => {
-    if (user.role_name) {
-      const role = user.role_name as keyof typeof ROLE_LABELS;
-      return ROLE_LABELS[role] || user.role_name;
+    if (user.roleName) {
+      const role = user.roleName as keyof typeof ROLE_LABELS;
+      return ROLE_LABELS[role] || user.roleName;
     }
   };
 
@@ -397,7 +398,7 @@ const SiteSummary = (): React.ReactElement => {
                   width: '125px',
                   cellFormatter: formatName
                 },
-                { id: 2, name: 'role_name', label: 'ROLE', width: '130px', cellFormatter: formatRole },
+                { id: 2, name: 'roleName', label: 'ROLE', width: '130px', cellFormatter: formatRole },
                 { id: 3, name: 'email', label: 'Email ID', width: '220px' },
                 {
                   id: 4,
@@ -418,8 +419,8 @@ const SiteSummary = (): React.ReactElement => {
               confirmationTitle={APPCONSTANTS.SITE_USER_DELETE_CONFIRMATION}
               deleteTitle={APPCONSTANTS.SITE_USER_DELETE_TITLE}
               actionFormattor={{
-                hideEditIcon: (rowData: any) => !SITE_USERS_WITH_ACCESS.includes(rowData.role_name),
-                hideDeleteIcon: (rowData: any) => !SITE_USERS_WITH_ACCESS.includes(rowData.role_name)
+                hideEditIcon: (rowData: any) => !SITE_USERS_WITH_ACCESS.includes(rowData.roleName),
+                hideDeleteIcon: (rowData: any) => !SITE_USERS_WITH_ACCESS.includes(rowData.roleName)
               }}
             />
           </DetailCard>
