@@ -27,7 +27,7 @@ export interface ISummaryCardProps {
   disableImg?: boolean;
   titleClassName?: string;
   formId?: string;
-  _id?: string;
+  tenantId?: string;
   setBreadcrumbDetails: () => void;
 }
 
@@ -40,7 +40,7 @@ const SummaryCard = ({
   setBreadcrumbDetails,
   disableImg,
   titleClassName,
-  _id,
+  tenantId,
   formId
 }: ISummaryCardProps) => {
   const history = useHistory();
@@ -56,7 +56,7 @@ const SummaryCard = ({
   }, []);
 
   const handleNavigation = () => {
-    sessionStorageServices.setItem(APPCONSTANTS.ID, _id);
+    sessionStorageServices.setItem(APPCONSTANTS.ID, tenantId);
     sessionStorageServices.setItem(APPCONSTANTS.FORM_ID, formId);
     setBreadcrumbDetails?.();
     history.push({ pathname: detailRoute });
@@ -95,7 +95,7 @@ const SummaryCard = ({
           key={`${label}_${i}`}
           to={route}
           onClick={(event: React.MouseEvent) => {
-            sessionStorageServices.setItem(APPCONSTANTS.ID, _id);
+            sessionStorageServices.setItem(APPCONSTANTS.ID, tenantId);
             sessionStorageServices.setItem(APPCONSTANTS.FORM_ID, formId);
             onClick?.(event);
           }}

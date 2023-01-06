@@ -62,7 +62,7 @@ export interface IAccountInfo {
 }
 
 export interface IAccountDeactivate {
-  tenant_id: string;
+  tenantId: number;
   status: string;
   reason: string;
 }
@@ -310,7 +310,7 @@ export interface IActivateReqPayload {
 }
 export interface IActivateAccountReq {
   type: typeof ACTION_TYPES.ACTIVATE_ACCOUNT_REQUEST;
-  data: { tenant_id: string };
+  data: { tenantId: number };
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }

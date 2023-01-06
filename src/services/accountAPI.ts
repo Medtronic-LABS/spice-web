@@ -99,16 +99,16 @@ export const deleteAccountAdmin = (data: { tenantId: string; id: string }) =>
     data
   });
 
-export const activateAccount = (data: { tenant_id: string }) =>
+export const activateAccount = (data: { tenantId: number }) =>
   axios({
-    url: '/account/activate',
-    method: 'POST',
+    url: `/admin-service/account/activate/${data.tenantId}`,
+    method: 'GET',
     data
   });
 
 export const deactivateAccount = (data: IAccountDeactivate) => {
   axios({
-    url: 'account/deactivate',
+    url: `/admin-service/account/deactivate/${data.tenantId}`,
     method: 'POST',
     data
   });

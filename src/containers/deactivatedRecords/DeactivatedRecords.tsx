@@ -50,7 +50,7 @@ const DeactivatedRecords = (): React.ReactElement => {
   const openActivateModal = (value: IAccount) => {
     dispatch(
       activateAccountReq({
-        data: { tenant_id: value?.tenantId },
+        data: { tenantId: Number(value?.tenantId) },
         successCb: () => {
           fetchDetails();
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ACTIVATE_SUCCESS);
