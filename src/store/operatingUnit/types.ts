@@ -76,22 +76,22 @@ export interface IOpeatingUnitAdminFormvalue {
   firstName: string;
   lastName: string;
   phoneNumber: string;
-  timezone: { id: string };
+  timezone: { id: number };
   gender: string;
   tenantId?: string;
-  country?: { id: string };
+  country?: { id: number };
   countryCode: string;
 }
 
 export type IOuAdminApiData = IOpeatingUnitAdminFormvalue;
 
 export interface IOperatingUnitFormData {
-  _id?: string;
+  id?: string;
   name: string;
-  account: string;
-  country: string;
-  parent_organization_id: string;
-  tenant_id: string;
+  account: { id: number };
+  countryId: number;
+  parentOrganizationId: number;
+  tenantId: string;
   users: IOpeatingUnitAdminFormvalue[];
 }
 
@@ -188,7 +188,7 @@ export interface ICreateOperatingUnitFailure {
 
 export interface IUpdateOperatingUnitRequest {
   type: typeof ACTION_TYPES.UPDATE_OPERATING_UNIT_REQUEST;
-  payload: Omit<IOperatingUnitFormData, 'users' | 'parent_organization_id'>;
+  payload: Omit<IOperatingUnitFormData, 'users' | 'parentOrganizationId'>;
   isSuccessPayloadNeeded?: boolean;
   successCb?: () => void;
   failureCb?: (e: Error) => void;

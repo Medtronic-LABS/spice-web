@@ -69,10 +69,10 @@ const OperatingUnitSummary = () => {
       updateOperatingUnitReq({
         payload: {
           name,
-          country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
-          account: account?.id,
-          _id: id,
-          tenant_id
+          countryId: Number(countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)),
+          account: { id: Number(account?.id) },
+          id,
+          tenantId
         },
         isSuccessPayloadNeeded: true,
         successCb: () => {
@@ -110,7 +110,7 @@ const OperatingUnitSummary = () => {
         payload: {
           firstName: firstName.trim(),
           lastName: lastName.trim(),
-          timezone: { id: timezone?.id },
+          timezone: { id: Number(timezone?.id) },
           gender,
           email,
           username: email,
@@ -136,7 +136,7 @@ const OperatingUnitSummary = () => {
     const payload: IOpeatingUnitAdminFormvalue = {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
-      timezone: { id: timezone?.id },
+      timezone: { id: Number(timezone?.id) },
       gender,
       email,
       username: email,

@@ -105,7 +105,7 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
                 options={accountId || isEdit ? [] : accountOptions}
                 loadingOptions={accountOptionsLoading || accountLoading}
                 labelKey='name'
-                valueKey='_id'
+                valueKey='id'
                 label='Account'
                 errorLabel='account'
                 error={(meta.touched && meta.error) || undefined}

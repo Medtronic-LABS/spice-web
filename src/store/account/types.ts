@@ -29,8 +29,8 @@ export interface IAccountDetail {
 
 export interface IAccountOption {
   name: string;
-  _id: string;
-  tenant_id: string;
+  id: string;
+  tenantId: string;
 }
 
 export interface IFetchAccounts {

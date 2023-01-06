@@ -223,7 +223,7 @@ function* activateAccount({ data, successCb, failureCb }: IActivateAccountReq) {
 function* fetchAccountOptions(action: IFetchAccountOptionsRequest) {
   try {
     const {
-      data: { data }
+      data: { entity: data }
     } = yield call(accountService.fetchAccountOptions, action.regionTenantId);
     yield put(accountActions.fetchAccountOptionsSuccess(data));
   } catch (e) {

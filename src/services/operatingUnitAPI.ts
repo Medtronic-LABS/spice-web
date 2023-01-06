@@ -46,17 +46,14 @@ export const fetchOperatingUnitList = (tenantId: string, limit?: number | null, 
   });
 
 export const createOperatingUnit = (data: IOperatingUnitFormData) => {
-  const bodyFormData = new FormData();
-  bodyFormData.append('data', JSON.stringify(data));
   return axios({
     method: 'POST',
-    url: '/operating-unit/create',
-    data: bodyFormData,
-    headers: { 'Content-Type': 'multipart/form-data' }
+    url: '/user-service/organization/create-operating-unit',
+    data
   });
 };
 
-export const updateOperatingUnit = (data: Omit<IOperatingUnitFormData, 'users' | 'parent_organization_id'>) => {
+export const updateOperatingUnit = (data: Omit<IOperatingUnitFormData, 'users' | 'parentOrganizationId'>) => {
   const bodyFormData = new FormData();
   bodyFormData.append('data', JSON.stringify(data));
   return axios({

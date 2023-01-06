@@ -33,6 +33,7 @@ export interface IUserFormValues {
   firstName: string;
   lastName: string;
   countryCode: string;
+  username: string;
   phoneNumber: string;
   timezone: { id: string; description: string };
   gender: string;

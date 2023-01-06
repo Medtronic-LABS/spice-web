@@ -117,10 +117,12 @@ export const deactivateAccount = (data: IAccountDeactivate) => {
 export const fetchAccountOptions = (regionTenantId: string) =>
   axios({
     method: 'POST',
-    url: '/account-list',
+    url: '/admin-service/account/account-list',
     data: {
-      tenant_id: regionTenantId,
-      is_paginated: false
+      tenantId: regionTenantId,
+      skip: 0,
+      limit: null,
+      searchTerm: ''
     }
   });
 

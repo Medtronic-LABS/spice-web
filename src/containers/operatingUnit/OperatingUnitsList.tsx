@@ -119,10 +119,10 @@ const OperatingUnitsList = (): React.ReactElement => {
       updateOperatingUnitReq({
         payload: {
           name,
-          country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
-          account: account?.id,
-          _id: id,
-          tenant_id
+          countryId: Number(countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)),
+          account: { id: Number(account?.id) },
+          id,
+          tenantId
         },
         successCb: () => {
           setShowOUEditModal(false);

@@ -157,21 +157,19 @@ class CreateOperatingUnit extends React.Component<Props, ICreateOUState> {
     this.props.createOperatingUnit({
       payload: {
         ...operatingUnit,
-        // to be changed when working on Create OU
-        users: [] as IOpeatingUnitAdminFormvalue[],
-        // users.map((user) => ({
-        //   ...user,
-        //   first_name: user.first_name.trim(),
-        //   last_name: user.last_name.trim(),
-        //   timezone: user.timezone?._id,
-        //   username: user.email,
-        //   country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
-        //   country_code: user.country.country_code
-        // })),
-        country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
-        account: account?._id || accountId,
-        parent_organization_id: (accountId ? tenantId : account?.tenant_id) as string,
-        tenant_id: (accountId ? tenantId : account?.tenant_id) as string
+        users: users.map((user: IUserFormValues) => ({
+          ...user,
+          firstName: user.firstName.trim(),
+          lastName: user.lastName.trim(),
+          timezone: { id: Number(user.timezone?.id) },
+          username: user.email,
+          country: { id: Number(countryId) || Number(sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)) },
+          countryCode: user.country.countryCode
+        })),
+        countryId: Number(countryId) || Number(sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)),
+        account: { id: Number(account?.id) || Number(accountId) },
+        parentOrganizationId: accountId ? Number(tenantId) : Number(account?.tenantId),
+        tenantId: (accountId ? tenantId : account?.tenantId) as string
       },
       successCb: () => {
         this.setState({ startProgress: true });
