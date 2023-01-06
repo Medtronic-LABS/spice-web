@@ -102,8 +102,8 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
 
   useEffect(() => {
     const { values: formValues = {} } = form?.getState?.() || {};
-    if ((formValues as any)?.site?.county?._id) {
-      dispatch(fetchSubCountyDropdownRequest({ countyId: (formValues as any).site.county._id }));
+    if ((formValues as any)?.site?.county?.id) {
+      dispatch(fetchSubCountyDropdownRequest({ countyId: (formValues as any).site.county.id }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -131,7 +131,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
       const accountsFormValue = (formValues as any)?.site?.operatingunit;
       if (!accountsFormValue && operatingUnit?.id === OUId) {
         form?.change('site.account' as any, operatingUnit.account);
-        form?.change('site.operating_unit' as any, operatingUnit);
+        form?.change('site.operatingUnit' as any, operatingUnit);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -162,9 +162,9 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
 
   const loadSubCounty = (value: ISiteCountyList, input: any) => {
     input.onChange(value);
-    form.change('site.sub_county' as keyof ICreateSiteFormValues, undefined);
-    if (value?._id) {
-      dispatch(fetchSubCountyDropdownRequest({ countyId: value._id }));
+    form.change('site.subCounty' as keyof ICreateSiteFormValues, undefined);
+    if (value?.id) {
+      dispatch(fetchSubCountyDropdownRequest({ countyId: value.id }));
     }
   };
 
@@ -242,7 +242,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
       </div>
       <div className={columnStyle}>
         <Field
-          name='site.site_type'
+          name='site.siteType'
           type='text'
           validate={required}
           render={({ input, meta }) => (
@@ -267,7 +267,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
                 {...(input as any)}
                 label='Account'
                 errorLabel='account'
-                valueKey={isEdit ? '_id' : 'tenant_id'}
+                valueKey={isEdit ? 'id' : 'tenantId'}
                 labelKey='name'
                 disabled={isEdit || accountId || OUId}
                 options={accountList}
@@ -279,10 +279,10 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           <OnChange name='site.account'>
             {(value: ISiteDropdownList) => {
               try {
-                if (value?.tenant_id) {
-                  dispatch(fetchOperatingUnitDropdownRequest({ tenantId: value.tenant_id }));
+                if (value?.tenantId) {
+                  dispatch(fetchOperatingUnitDropdownRequest({ tenantId: value.tenantId }));
                 }
-                form.change('site.operating_unit' as keyof ICreateSiteFormValues, undefined);
+                form.change('site.operatingUnit' as keyof ICreateSiteFormValues, undefined);
               } catch (e) {
                 if (e instanceof Error) {
                   console.error(e);
@@ -295,7 +295,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
       {showOUField && (
         <div className={`${showAccountField ? 'col-sm-6' : ''} ${columnStyle}`}>
           <Field
-            name='site.operating_unit'
+            name='site.operatingUnit'
             type='text'
             validate={required}
             render={({ input, meta }) => (
@@ -303,7 +303,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
                 {...(input as any)}
                 label='Operating Unit'
                 errorLabel='operating unit'
-                valueKey={isEdit ? '_id' : 'tenant_id'}
+                valueKey={isEdit ? 'id' : 'tenantId'}
                 labelKey='name'
                 disabled={isEdit || OUId}
                 options={operatingUnitList}
@@ -333,7 +333,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
       </div>
       <div className={columnStyle}>
         <Field
-          name='site.phone_number'
+          name='site.phoneNumber'
           type='text'
           validate={composeValidators(required, validateMobile)}
           parse={normalizePhone}
@@ -349,7 +349,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
       </div>
       <div className={columnStyle}>
         <FieldArray
-          name='site.address_type'
+          name='site.addressType'
           type='checkbox'
           validate={validateCheckbox}
           render={({ fields, meta }) => (
@@ -366,7 +366,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
       </div>
       <div className={columnStyle}>
         <Field
-          name='site.address_use'
+          name='site.addressUse'
           type='text'
           validate={required}
           render={({ input, meta }) => (
@@ -382,7 +382,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
       </div>
       <div className={`${isEdit ? 'col-sm-6 col-md-4' : ''} col-12`}>
         <Field
-          name='site.address_1'
+          name='site.address1'
           type='text'
           validate={required}
           render={({ input, meta }) => (
@@ -398,7 +398,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
       </div>
       <div className={`${isEdit ? 'col-sm-6 col-md-4' : ''} col-12`}>
         <Field
-          name='site.address_2'
+          name='site.address2'
           type='text'
           parse={(address: string) => address}
           render={({ input, meta }) => (
@@ -422,7 +422,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
               label='State'
               errorLabel='state'
               labelKey='name'
-              valueKey='_id'
+              valueKey='id'
               options={stateList}
               loadingOptions={stateListLoading}
               onChange={(e) => loadSubCounty(e, input)}
@@ -434,7 +434,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
       </div>
       <div className={columnStyle}>
         <Field
-          name='site.sub_county'
+          name='site.subCounty'
           type='text'
           validate={required}
           render={({ input, meta }) => (
@@ -443,7 +443,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
               label='District'
               errorLabel='district'
               labelKey='name'
-              valueKey='_id'
+              valueKey='id'
               options={districtList}
               loadingOptions={districtListLoading}
               error={(meta.touched && meta.error) || undefined}
@@ -474,7 +474,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
       </div>
       <div className={columnStyle}>
         <Field
-          name='site.postal_code'
+          name='site.postalCode'
           type='text'
           validate={composeValidators(required, minLength(4))}
           parse={normalizePhone}
@@ -498,7 +498,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
               {...(input as any)}
               label='Culture'
               errorLabel='culture'
-              valueKey='_id'
+              valueKey='id'
               labelKey='name'
               options={cultureList}
               loadingOptions={cultureListLoading}
@@ -509,7 +509,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
       </div>
       <div className={columnStyle}>
         <Field
-          name='site.site_level'
+          name='site.siteLevel'
           type='text'
           validate={required}
           render={({ input, meta }) => (

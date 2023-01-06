@@ -8,27 +8,27 @@ const initialState: ISiteState = {
     name: '',
     siteType: '',
     email: '',
-    account: { _id: '', name: '', email: '', tenant_id: '' },
-    operatingUnit: { _id: '', name: '', email: '', tenant_id: '' },
+    account: { id: '', name: '', email: '', tenantId: '' },
+    operatingUnit: { id: '', name: '', email: '', tenantId: '' },
     address1: '',
     address2: '',
     county: {
-      _id: '',
+      id: '',
       name: ''
     },
     postalCode: '',
     phoneNumber: '',
     location: '',
     culture: {
-      _id: '',
+      id: '',
       name: '',
-      is_deleted: true,
+      isDeleted: true,
       code: ''
     },
     addressUse: '',
     addressType: '',
     subCounty: {
-      _id: '',
+      id: '',
       name: ''
     },
     city: { label: '', value: { Latitude: 0, Longitude: 0 } },
@@ -42,7 +42,7 @@ const initialState: ISiteState = {
   },
   siteList: [
     {
-      _id: 0,
+      id: 0,
       name: '',
       siteType: '',
       tenantId: 0,

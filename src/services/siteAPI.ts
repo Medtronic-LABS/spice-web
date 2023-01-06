@@ -25,34 +25,19 @@ export const fetchSiteList = (parms: IFetchSiteListRequest) =>
 export const fetchSiteCounty = (countryId: string) =>
   axios({
     method: 'GET',
-    url: constructUrl({
-      resource: '/forms/county',
-      query: {
-        limit: 'all',
-        filters: `country=${countryId}&is_tenant_not_required=true`
-      }
-    })
+    url: `admin-service/data/county-list/${countryId}`
   });
 
 export const fetchSubCounty = (countyId: string) =>
   axios({
     method: 'GET',
-    url: constructUrl({
-      resource: '/forms/subcounty',
-      query: {
-        limit: 'all',
-        filters: `county=${countyId}&is_tenant_not_required=true`
-      }
-    })
+    url: `admin-service/data/subcounty-by-county-id/${countyId}`
   });
 
 export const fetchSiteCulture = () =>
   axios({
     method: 'GET',
-    url: constructUrl({
-      resource: '/forms/culture',
-      query: { limit: 'all', filters: 'is_tenant_not_required=true' }
-    })
+    url: 'spice-service/culture'
   });
 
 export const createSite = (data: ICreateSiteRequestPayload) =>
@@ -86,8 +71,8 @@ export const fetchSiteUsers = ({ searchParams, tenant_id, limit = 'all', skip = 
 };
 export const updateSiteDetails = (data: ISiteUpdateReqPayload) =>
   axios({
-    method: 'POST',
-    url: '/site/update',
+    method: 'PUT',
+    url: '/admin-service/site',
     data
   });
 

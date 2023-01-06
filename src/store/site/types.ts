@@ -34,7 +34,7 @@ export interface ISiteState {
 }
 
 export interface ISiteList {
-  _id: number;
+  id: number;
   name: string;
   siteType: string;
   tenantId: number;
@@ -78,10 +78,10 @@ export interface IFetchSiteListFailure {
   error: Error;
 }
 export interface ISiteDropdownList {
-  _id: string;
+  id: string;
   name: string;
   email: string;
-  tenant_id: string;
+  tenantId: string;
 }
 
 export interface ICultureDropdownFailure {
@@ -90,13 +90,12 @@ export interface ICultureDropdownFailure {
 }
 
 export interface ISiteCountyList {
-  _id: string;
-
+  id: string;
   name: string;
 }
 
 export interface ISubCountyList {
-  _id: string;
+  id: string;
   name: string;
 }
 
@@ -138,9 +137,9 @@ export interface IFetchSubCountyDropdownFailure {
 }
 
 export interface ISiteCultureList {
-  _id: string;
+  id: string;
   name: string;
-  is_deleted: boolean;
+  isDeleted: boolean;
   code: string;
 }
 
@@ -193,26 +192,26 @@ export interface IOptionsResponse {
 
 export interface ISiteFormValues {
   name: string;
-  site_type: ISelectOption;
+  siteType: ISelectOption;
   email: string;
   account: ISiteDropdownList;
-  operating_unit: ISiteDropdownList;
-  address_1: string;
-  address_2: string;
+  operatingUnit: ISiteDropdownList;
+  address1: string;
+  address2: string;
   county: ISiteCountyList;
-  postal_code: string;
-  phone_number: string;
+  postalCode: string;
+  phoneNumber: string;
   location: string;
   culture: ISiteCultureList;
-  address_use: ISelectOption;
-  address_type: string[];
-  sub_county: ISubCountyList;
+  addressUse: ISelectOption;
+  addressType: string[];
+  subCounty: ISubCountyList;
   city: { label: string; value: { Latitude: number; Longitude: number } };
   latitude: number;
   longitude: number;
-  country: string;
-  site_level: ISelectOption;
-  tenant_id?: string;
+  country: ISiteDropdownList;
+  siteLevel: ISelectOption;
+  tenantId?: string;
 }
 
 export interface ISiteUserCreatePayload extends Omit<IAddUserFormValues, 'timezone' | 'roleName'> {
@@ -226,32 +225,35 @@ export interface ICreateSiteFormValues {
 
 export interface ICreateSiteRequestPayload {
   name: string;
-  site_type: string;
+  siteType: string;
   email: string;
   account: string;
-  operating_unit: string;
-  address_1: string;
-  address_2: string;
+  operatingUnit: string;
+  address1: string;
+  address2: string;
   county: string;
-  postal_code: string;
-  phone_number: string;
+  postalCode: string;
+  phoneNumber: string;
   location: string;
   culture: string;
-  address_use: string;
-  address_type: string;
-  sub_county: string;
+  addressUse: string;
+  addressType: string;
+  subCounty: string;
   city: string;
   latitude: string;
   longitude: string;
   country: string;
-  site_level: string;
-  parent_organization_id: string;
-  tenant_id: string;
+  siteLevel: string;
+  parentOrganizationId: string;
+  tenantId: string;
   users: ISiteUserCreatePayload[];
 }
 
-export interface ISiteUpdateReqPayload extends Omit<ICreateSiteRequestPayload, 'users' | 'parent_organization_id'> {
-  _id: string;
+export interface ISiteUpdateReqPayload
+  extends Omit<ICreateSiteRequestPayload, 'users' | 'parentOrganizationId' | 'operatingUnit' | 'account'> {
+  id: string;
+  operatingUnit: object;
+  accountId: string;
   users?: any[];
 }
 
@@ -516,10 +518,10 @@ export interface ISetSiteSummary {
 export interface IFetchSiteDropdownSuccessPayload {
   total: number;
   siteList: Array<{
-    _id: string;
+    id: string;
     name: string;
     email: string;
-    tenant_id: string;
+    tenantId: string;
   }>;
   limit: number | null;
   regionTenantId: string;
