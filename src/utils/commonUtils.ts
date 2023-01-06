@@ -71,16 +71,16 @@ export const stopPropogation = (e: React.BaseSyntheticEvent) => {
 
 export const formatSite = (site: ISiteFormValues) => {
   return {
-    site_type: site.site_type.value,
-    address_use: site.address_use.value,
-    address_type: site.address_type.join('|'),
-    county: site.county._id,
-    sub_county: site.sub_county._id,
-    culture: site.culture._id,
+    siteType: site.siteType.value,
+    addressUse: site.addressUse.value,
+    addressType: site.addressType.join('|'),
+    county: site.county.id,
+    subCounty: site.subCounty.id,
+    culture: site.culture.id,
     latitude: site.city.value?.Latitude?.toString(),
     longitude: site.city.value?.Longitude?.toString(),
     city: site.city.label,
-    site_level: site.site_level.value
+    siteLevel: site.siteLevel.value
   };
 };
 

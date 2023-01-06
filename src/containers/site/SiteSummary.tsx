@@ -176,9 +176,9 @@ const SiteSummary = (): React.ReactElement => {
         isOpen: true,
         data: {
           ...summaryDetails,
-          site_type: typeObj,
-          address_use: addressUseObj,
-          address_type: summaryDetails.addressType.split('|') as any
+          siteType: typeObj,
+          addressUse: addressUseObj,
+          addressType: summaryDetails.addressType.split('|') as any
         } as unknown as ISiteFormValues
       });
     } else {
@@ -201,10 +201,10 @@ const SiteSummary = (): React.ReactElement => {
     const data: ISiteUpdateReqPayload = {
       ...site,
       ...formatSite(site),
-      _id: siteId,
-      account: site.account._id,
-      operating_unit: site.operating_unit._id,
-      tenant_id: tenantId,
+      id: siteId,
+      accountId: site.account.id,
+      operatingUnit: site.operatingUnit,
+      tenantId: tenantId,
       country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
     } as ISiteUpdateReqPayload;
     dispatch(
@@ -354,7 +354,7 @@ const SiteSummary = (): React.ReactElement => {
         disableOptions={true}
         isEdit={isSiteUserEdit}
         isSiteUser={true}
-        parentOrgId={summaryDetails?.operatingUnit.tenant_id}
+        parentOrgId={summaryDetails?.operatingUnit.tenantId}
         entityName='site'
         enableAutoPopulate={true}
         tenantId={tenantId}

@@ -100,7 +100,7 @@ const SiteList = (): React.ReactElement => {
     dispatch(
       fetchSiteSummaryRequest({
         tenantId: data.tenantId,
-        id: data._id,
+        id: data.id,
         successCb: openSiteEditModal,
         failureCb: (e) => {
           requestFailure(e, APPCONSTANTS.SITE_SUMMARY_FETCH_ERROR);
@@ -120,9 +120,9 @@ const SiteList = (): React.ReactElement => {
         isOpen: true,
         data: {
           ...siteDetails,
-          site_type: typeObj,
-          address_use: addressUseObj,
-          address_type: siteDetails.addressType.split('|')
+          siteType: typeObj,
+          addressUse: addressUseObj,
+          addressType: siteDetails.addressType.split('|')
         } as unknown as ISiteFormValues
       });
     } else {
@@ -137,7 +137,7 @@ const SiteList = (): React.ReactElement => {
   };
 
   const editSiteDetailsModalRender = (form: any) => {
-    const regionTenantId = editSiteDetailsModal.data?.tenant_id || '';
+    const regionTenantId = editSiteDetailsModal.data?.tenantId || '';
     return <SiteDetailsForm form={form as FormApi<any>} tenantId={regionTenantId} isEdit={true} />;
   };
 
@@ -145,9 +145,9 @@ const SiteList = (): React.ReactElement => {
     const data: ISiteUpdateReqPayload = {
       ...(site as any),
       ...formatSite(site),
-      account: site.account._id,
-      operating_unit: site.operating_unit._id,
-      tenant_id: (site as any).tenant_id,
+      accountId: site.account.id,
+      operatingUnit: site.operatingUnit,
+      tenantId: (site as any).tenantId,
       country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
     } as ISiteUpdateReqPayload;
     dispatch(
@@ -185,7 +185,7 @@ const SiteList = (): React.ReactElement => {
 
   const handleRowClick = (data: any) => {
     dispatch(setSiteSummary({ name: data.name }));
-    history.push(PROTECTED_ROUTES.siteSummary.replace(':siteId', data._id).replace(':tenantId', data.tenant_id));
+    history.push(PROTECTED_ROUTES.siteSummary.replace(':siteId', data.id).replace(':tenantId', data.tenantId));
   };
 
   return (

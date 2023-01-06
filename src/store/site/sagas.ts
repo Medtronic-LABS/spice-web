@@ -71,7 +71,7 @@ import {
 function* fetchSiteList({ tenantId, skip, limit, search, failureCb }: IFetchSiteListRequest): SagaIterator {
   try {
     const {
-      data: { entityList : sites, totalCount: total  }
+      data: { entityList: sites, totalCount: total }
     } = yield call(siteListService.fetchSiteList as any, { tenantId, limit, skip, search });
     const payload = { sites, total, limit };
     yield put(fetchSiteListSuccess(payload));
@@ -88,9 +88,7 @@ function* fetchSiteList({ tenantId, skip, limit, search, failureCb }: IFetchSite
 */
 function* fetchSiteCountyList({ countryId }: IFetchCountyDropdownRequest): SagaIterator {
   try {
-    const {
-      data: { data: countyList }
-    } = yield call(siteListService.fetchSiteCounty as any, countryId);
+    const { data: countyList } = yield call(siteListService.fetchSiteCounty as any, countryId);
     const payload = { countyList };
     yield put(fetchSiteCountyDropdownSuccess(payload));
   } catch (e) {
@@ -105,9 +103,7 @@ function* fetchSiteCountyList({ countryId }: IFetchCountyDropdownRequest): SagaI
 */
 function* fetchSubCountyList(countyId: ISubCountyRequest): SagaIterator {
   try {
-    const {
-      data: { data: subCountyList }
-    } = yield call(siteListService.fetchSubCounty as any, countyId.countyId);
+    const { data: subCountyList } = yield call(siteListService.fetchSubCounty as any, countyId.countyId);
     const payload = { subCountyList };
     yield put(fetchSubCountyDropdownSuccess(payload));
   } catch (e) {
@@ -122,9 +118,7 @@ function* fetchSubCountyList(countyId: ISubCountyRequest): SagaIterator {
 */
 function* fetchSiteCultureList(): SagaIterator {
   try {
-    const {
-      data: { data: cultureList, total, limit, skip }
-    } = yield call(siteListService.fetchSiteCulture as any);
+    const { data: cultureList, total, limit, skip } = yield call(siteListService.fetchSiteCulture as any);
     const payload = { cultureList, total, limit, skip };
     yield put(fetchCultureDropdownSuccess(payload));
   } catch (e) {
@@ -155,7 +149,7 @@ function* createSiteRequest({ data, successCb, failureCb }: ICreateSiteRequest):
 */
 function* fetchSiteSummaryRequest({ tenantId, id, successCb, failureCb }: IFetchSiteSummaryRequest): SagaIterator {
   try {
-    const { data: siteSummary   } = yield call(siteListService.fetchSiteSummary as any, tenantId, id);
+    const { data: siteSummary } = yield call(siteListService.fetchSiteSummary as any, tenantId, id);
     successCb?.(siteSummary.entity);
     yield put(fetchSiteSummarySuccess(siteSummary.entity));
   } catch (e) {
