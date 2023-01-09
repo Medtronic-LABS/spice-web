@@ -237,7 +237,8 @@ const SiteSummary = (): React.ReactElement => {
     (user: ISiteUserFormValues) => {
       setIsSiteUserEdit(true);
       const [roleObj] = APPCONSTANTS.SITE_ROLES.filter((data) => user.roleName === data.value);
-      user.country = { country_code: user.countryCode || '' };
+      user.phoneNumber = user.phonenumber;
+      user.country = { countryCode: user.countryCode || '' };
       siteUserForEdit.current = { users: [{ ...user, roleName: roleObj }] };
       setSiteUserModal(true);
     },
@@ -246,7 +247,7 @@ const SiteSummary = (): React.ReactElement => {
 
   const handleEditUserSubmit = ({ users }: { users: IAddUserFormValues[] }) => {
     const userObj = formatSiteUserData(users[0]);
-    const data: ISiteUserPayLoad = { id: siteId, user: userObj, tenantId: tenantId };
+    const data: ISiteUser = userObj;
     dispatch(
       updateSiteUserRequest({
         data,
@@ -322,7 +323,7 @@ const SiteSummary = (): React.ReactElement => {
       roleName: user.roleName.value,
       countryCode: user.country.countryCode,
       country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
-      isRedrisk: user.isRedrisk || false
+      isRedRisk: user.isRedRisk || false
     };
   };
 
@@ -332,7 +333,7 @@ const SiteSummary = (): React.ReactElement => {
    * @returns
    */
   const formatPhone = (user: ISiteUser) => {
-    return `${user.countryCode && '+ ' + user.countryCode} ${user.phoneNumber}`;
+    return `${user.countryCode && '+ ' + user.countryCode} ${user.phonenumber}`;
   };
 
   const formatName = (user: ISiteUser) => {
@@ -399,10 +400,10 @@ const SiteSummary = (): React.ReactElement => {
                   cellFormatter: formatName
                 },
                 { id: 2, name: 'roleName', label: 'ROLE', width: '130px', cellFormatter: formatRole },
-                { id: 3, name: 'email', label: 'Email ID', width: '220px' },
+                { id: 3, name: 'username', label: 'Email ID', width: '220px' },
                 {
                   id: 4,
-                  name: 'phone_number',
+                  name: 'phonenumber',
                   label: 'Contact Number',
                   width: '140px',
                   cellFormatter: formatPhone

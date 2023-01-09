@@ -251,7 +251,7 @@ export const updateSiteUserRequest = ({
   successCb,
   failureCb
 }: {
-  data: ISiteUserPayLoad;
+  data: ISiteUser;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }): IUpdateSiteUserRequest => ({

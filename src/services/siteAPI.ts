@@ -7,7 +7,8 @@ import {
   IFetchSiteUserListRequest,
   IDeleteUserSuccessPayload,
   ICreateSiteRequestPayload,
-  ISiteUpdateReqPayload
+  ISiteUpdateReqPayload,
+  ISiteUser
 } from '../store/site/types';
 
 export const fetchSiteList = (parms: IFetchSiteListRequest) =>
@@ -60,12 +61,13 @@ export const fetchSiteSummary = (tenantId: string, id: number) =>
 export const fetchSiteUsers = ({ searchParams, tenant_id, limit = 'all', skip = 0 }: { [key: string]: any }) => {
   return axios({
     method: 'POST',
-    url: '/site/users',
+    url: '/user-service/user/admin-users',
     data: {
-      tenant_id,
+      tenantId: tenant_id,
       limit,
       skip,
-      ...(searchParams ? { searchName: searchParams } : {})
+      searchTerm: searchParams,
+      userType: 'site'
     }
   });
 };
@@ -87,10 +89,10 @@ export const addSiteUser = (data: ISiteUserPayLoad) =>
     }
   });
 
-export const updateSiteUser = (data: ISiteUserPayLoad) =>
+export const updateSiteUser = (data: ISiteUser) =>
   axios({
-    method: 'POST',
-    url: '/site/update-user',
+    method: 'PUT',
+    url: '/admin-service/site/update-user',
     data
   });
 

@@ -8,7 +8,13 @@ import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import Loader from '../../components/loader/Loader';
-import { IEditUserFormValues, ISiteUserFormValues, ISiteUserList, ISiteUserPayLoad } from '../../store/site/types';
+import {
+  IEditUserFormValues,
+  ISiteUser,
+  ISiteUserFormValues,
+  ISiteUserList,
+  ISiteUserPayLoad
+} from '../../store/site/types';
 import {
   clearSiteUserList,
   deleteSiteUserRequest,
@@ -140,8 +146,7 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
   const handleEditSubmit = useCallback(
     ({ users }: { users: IEditUserFormValues[] }) => {
       const userObj = formatSiteUserData(users[0]);
-      const data: ISiteUserPayLoad = { _id: users[0].site_id, user: userObj, tenant_id: users[0].tenant_id } as any;
-      data.user.country = countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
+      const data: ISiteUser = userObj;
       dispatch(
         updateSiteUserRequest({
           data,

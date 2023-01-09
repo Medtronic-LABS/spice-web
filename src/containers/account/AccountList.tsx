@@ -174,7 +174,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
     const { reason } = values;
     dispatch(
       decactivateAccountReq({
-        data: { tenantId: accountToBeEdited.current.tenantId, status, reason },
+        data: { tenantId: Number(accountToBeEdited.current.tenantId), status, reason },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_DEACTIVATE_SUCCESS);
           props.history.push(

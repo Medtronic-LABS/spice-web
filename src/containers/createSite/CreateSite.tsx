@@ -33,7 +33,7 @@ export interface IAddUserFormValues {
   gender: string;
   roleName: ISelectOption;
   country: { countryCode: string };
-  isRedrisk: boolean;
+  isRedRisk: boolean;
 }
 
 interface IMatchParams {
@@ -139,7 +139,7 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
             timezone: user.timezone.id,
             roleName: user.roleName.value,
             is_added: true,
-            is_redrisk: user.isRedrisk,
+            is_redrisk: user.isRedRisk,
             country_code: user.country.countryCode,
             country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
           } as ISiteUserCreatePayload)

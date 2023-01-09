@@ -169,12 +169,13 @@ export interface ISiteUser {
   lastName: string;
   email: string;
   gender: string;
-  phoneNumber: string;
+  phoneNumber: string | undefined;
+  phonenumber?: string;
   timezone: string | { id: number };
   roleName?: string | ISelectOption;
   country?: string | { id: number };
   countryCode?: string;
-  isRedrisk?: boolean;
+  isRedRisk?: boolean;
 }
 
 export interface ISiteEditUser extends Omit<ISiteUser, 'timezone'> {
@@ -182,7 +183,7 @@ export interface ISiteEditUser extends Omit<ISiteUser, 'timezone'> {
   timezone: ITimezone;
 }
 export interface ISiteUserFormValues extends Omit<ISiteUser, 'country'> {
-  country: { country_code: string } | string;
+  country: { countryCode: string } | string;
 }
 
 export interface IOptionsResponse {
@@ -364,7 +365,7 @@ export interface IUpdateSiteDetailsFailure {
 
 export interface IUpdateSiteUserRequest {
   type: typeof ACTION_TYPES.UPDATE_SITE_USER_REQUEST;
-  data: ISiteUserPayLoad;
+  data: ISiteUser;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }

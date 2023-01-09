@@ -64,6 +64,7 @@ import {
   FETCH_SITE_DASHBOARD_LIST_REQUEST,
   FETCH_SITE_DROPDOWN_REQUEST
 } from './actionTypes';
+import APPCONSTANTS from '../../constants/appConstants';
 
 /*
   Worker Saga: Fired on FETCH_REGIONS_REQUEST action
@@ -261,8 +262,17 @@ function* fetchSiteSummaryusersRequest({
       limit,
       skip
     });
-    successCb?.(users.data.data, users.data.total);
-    yield put(fetchSiteSummaryUsersSuccess(users.data.data));
+    users.data.entityList.map((user: any) => {
+      let userRolesLength = user.roles.length;
+      user.roles = user.roles.filter((role: any) => {
+        return role.name !== APPCONSTANTS.RED_RISK_USER;
+      });
+      let userRolesUpdatedLength = user.roles.length;
+      user.isRedRisk = userRolesLength !== userRolesUpdatedLength ? true : false;
+      user.roleName = user.roles[0].name;
+    });
+    successCb?.(users.data.entityList, users.data.totalCount);
+    yield put(fetchSiteSummaryUsersSuccess(users.data.entityList));
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);

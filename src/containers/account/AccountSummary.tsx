@@ -483,7 +483,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
     const status = values.status.value;
     const { reason } = values;
     this.props.decactivateAccountReq({
-      data: { tenantId: tenantId, status, reason },
+      data: { tenantId: Number(tenantId), status, reason },
       successCb: () => {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_DEACTIVATE_SUCCESS);
         this.handleNavigation();
