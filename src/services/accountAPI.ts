@@ -43,13 +43,10 @@ export const fetchDeactivatedAccounts = (skip: number, limit: number | null, sor
   });
 
 export const createAccount = (data: IAccountPayload) => {
-  const bodyFormData = new FormData();
-  bodyFormData.append('data', JSON.stringify(data));
-  return axios({
+  axios({
     method: 'POST',
-    url: '/account/create',
-    data: bodyFormData,
-    headers: { 'Content-Type': 'multipart/form-data' }
+    url: '/user-service/organization/create-account',
+    data
   });
 };
 

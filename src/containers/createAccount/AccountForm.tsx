@@ -30,7 +30,8 @@ const renderWorkflowByModuleType = (clinicalWorkflows: IClinicalWorkflow[], modu
           return (
             <div key={workflow.name} className='col-sm-6 col-12'>
               <Field
-                name={`account.${moduleType}workflow`}
+                id={Number(workflow.id)}
+                name={`account.${moduleType}Workflow`}
                 key={workflow.name}
                 type='checkbox'
                 value={workflow.id}
@@ -88,21 +89,22 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
   useEffect(() => {
     if (clinicalWorkflows.length) {
       form.initialize((data) => {
-        const accountWorkflow = data?.account?.clinicalworkflow || [];
-        const accountCustomizedWorkflow = data?.account?.customizedworkflow || [];
+        const accountWorkflow = data?.account?.clinicalWorkflow || [];
+        const accountCustomizedWorkflow = data?.account?.customizedWorkflow || [];
         const clinicalWorkflow = accountWorkflow.length ? accountWorkflow : clinicalWorkflows;
         const newClinicalWorkflow = (newWorkflow: IClinicalWorkflow[], moduleType: string) =>
           newWorkflow
             .map((workflow: IClinicalWorkflow) => getAccountWorkflowIds(accountWorkflow, workflow, moduleType))
             .filter(Boolean);
-        return {
+        const newData = {
           ...data,
           account: {
             ...data?.account,
-            clinicalworkflow: newClinicalWorkflow(clinicalWorkflow, 'clinical'),
-            customizedworkflow: newClinicalWorkflow(accountCustomizedWorkflow, 'customized')
+            clinicalWorkflow: newClinicalWorkflow(clinicalWorkflow, 'clinical'),
+            customizedWorkflow: newClinicalWorkflow(accountCustomizedWorkflow, 'customized')
           }
         };
+        return newData;
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -23,8 +23,8 @@ export interface IAccountDetail {
   country_code: string;
   maxNoOfUsers: string;
   tenantId: string;
-  clinicalworkflow: string[];
-  customizedworkflow: string[];
+  clinicalworkflow: number[];
+  customizedworkflow: number[];
 }
 
 export interface IAccountOption {
@@ -93,16 +93,18 @@ export interface IFetchAccountDetailFail {
 export interface IAccountPayload {
   name: string;
   maxNoOfUsers?: number;
-  parent_organization_id: string;
-  clinicalworkflow: string[];
+  parentOrganizationId: number;
+  clinicalWorkflow: number[];
+  customizedWorkflow: number[];
+  tenantId: number;
   users: Array<{
-    first_name: string;
-    last_name: string;
+    firstName: string;
+    lastName: string;
     username: string;
     email: string;
-    phone_number: string;
+    phoneNumber: string;
     gender: string;
-    timezone: string;
+    timezone: object;
     country: string;
   }>;
 }

@@ -148,9 +148,10 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
    */
   const handleAccountFormSubmit = (values?: IAccountDetail) => {
     const data = JSON.parse(JSON.stringify(values));
-    data.account.max_no_of_users = data.account.max_no_of_users ? Number(data.account.max_no_of_users) : 0;
-    data.account.country = sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
+    data.account.maxNoOfUsers = data.account.maxNoOfUsers ? Number(data.account.maxNoOfUsers) : 0;
+    data.account.countryId = Number(sessionStorageServices.getItem(APPCONSTANTS.FORM_ID));
     delete data.account.users;
+    delete data.account.country;
     dispatch(
       updateAccountDetail({
         data: data.account,
