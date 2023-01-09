@@ -65,13 +65,10 @@ export const fetchDashboardAccounts = (data: { skip: number; limit: number; tena
   });
 
 export const updateAccount = (data: IAccountInfo) => {
-  const bodyFormData = new FormData();
-  bodyFormData.append('data', JSON.stringify(data));
-  return axios({
-    method: 'POST',
-    url: '/account/update',
-    data: bodyFormData,
-    headers: { 'Content-Type': 'multipart/form-data' }
+  axios({
+    method: 'PUT',
+    url: '/admin-service/account/update',
+    data
   });
 };
 

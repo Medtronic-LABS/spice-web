@@ -25,7 +25,8 @@ export interface IAccountFormValues {
   account: {
     name: string;
     maxNoOfUsers?: number;
-    clinicalworkflow: string[];
+    clinicalWorkflow: number[];
+    customizedWorkflow: number[];
   };
   users: IUserFormValues[];
 }
@@ -150,26 +151,27 @@ class CreateAccount extends React.PureComponent<Props, ICreateAccountState> {
     const { regionId, tenantId } = this.props.match.params;
 
     // to be changed when working on Create Account
-    const data = {} as IAccountPayload;
-    // {
-    //   name: account.name,
-    //   maxNoOfUsers: account.maxNoOfUsers ? Number(account.maxNoOfUsers) : undefined,
-    //   clinicalworkflow: account.clinicalworkflow,
-    //   country: regionId,
-    //   parent_organization_id: tenantId,
-    //   tenant_id: tenantId,
-    //   users: users.map((user) => {
-    //     return {
-    //       ...user,
-    //       first_name: user.first_name.trim(),
-    //       last_name: user.last_name.trim(),
-    //       username: user.email,
-    //       timezone: user.timezone._id,
-    //       country_code: user.country.country_code,
-    //       country: regionId
-    //     };
-    //   })
-    // };
+    const data = {
+      name: account.name,
+      maxNoOfUsers: account.maxNoOfUsers ? Number(account.maxNoOfUsers) : undefined,
+      clinicalWorkflow: account.clinicalWorkflow,
+      customizedWorkflow: account.customizedWorkflow,
+      countryId: Number(regionId),
+      parentOrganizationId: Number(tenantId),
+      tenantId: Number(tenantId),
+      users: users.map((user) => {
+        return {
+          ...user,
+          firstName: user.firstName.trim(),
+          lastName: user.lastName.trim(),
+          username: user.email,
+          timezone: { id: Number(user.timezone.id) },
+          countryCode: user.country.countryCode,
+          country: regionId,
+          tenantId: user
+        };
+      })
+    } as IAccountPayload;
     this.props.createAccountRequest({
       data,
       successCb: () => {
