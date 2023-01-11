@@ -9,11 +9,11 @@ export interface IProgramState {
 }
 
 export interface IProgramList {
-  _id: string;
+  id: string;
   name: string;
-  tenant_id: string;
-  is_active: boolean;
-  created_at: string;
+  tenantId: string;
+  active: boolean;
+  createdAt: string;
 }
 
 export interface ISites {
@@ -62,9 +62,9 @@ export interface IClearProgramList {
 }
 export interface IProgramDetails extends IProgramFormValues {
   _id: string;
-  country: { name: string; _id: string, tenant_id: string };
+  country: { name: string; _id: string; tenant_id: string };
   tenant_id: string;
-  is_active: boolean;
+  active: boolean;
 }
 export interface IFetchProgramDetailsRequest {
   type: typeof ACTION_TYPES.FETCH_PROGRAM_DETAILS_REQUEST;

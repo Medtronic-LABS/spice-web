@@ -20,7 +20,7 @@ import * as programActions from './actions';
 function* fetchProgramList({ data, failureCb }: IFetchProgramListRequest): SagaIterator {
   try {
     const {
-      data: { data: programs, total, limit }
+      data: { entity: programs, totalCount: total, limit }
     } = yield call(programService.fetchProgramList as any, data);
     const payload = { programs, total, limit };
     yield put(programActions.fetchProgramListSuccess(payload));
@@ -68,9 +68,11 @@ function* fetchProgramDetailsRequest({
   failureCb
 }: IFetchProgramDetailsRequest): SagaIterator {
   try {
-    const { data: programDetails } = yield call(programService.fetchProgramDetails as any, {
-      tenant_id: tenantId,
-      _id: id
+    const {
+      data: { entity: programDetails }
+    } = yield call(programService.fetchProgramDetails as any, {
+      tenantId,
+      id
     });
     successCb?.(programDetails);
     yield put(programActions.fetchProgramDetailsSuccess(programDetails));

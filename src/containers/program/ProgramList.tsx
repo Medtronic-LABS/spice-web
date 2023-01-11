@@ -63,7 +63,7 @@ const ProgramList = (): React.ReactElement => {
    */
   const fetchList = useCallback(() => {
     const query = {
-      tenant_id: tenantId,
+      tenantId: tenantId,
       country: regionId
     };
     dispatch(
@@ -88,18 +88,14 @@ const ProgramList = (): React.ReactElement => {
 
   const openCreateProgram = () => {
     const url = (regionId && PROTECTED_ROUTES.createProgramByRegion) as string;
-    history.push(
-      url
-        .replace(':tenantId', tenantId)
-        .replace(/(:regionId)/, regionId as string)
-    );
+    history.push(url.replace(':tenantId', tenantId).replace(/(:regionId)/, regionId as string));
   };
 
   const openEditDialogue = (data: IProgramList) => {
     dispatch(
       fetchProgramDetailsRequest({
         tenantId,
-        id: data._id,
+        id: data.id,
         successCb: openProgramEditModal,
         failureCb: (e) =>
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.PROGRAM_DETAILS_ERROR))
@@ -124,8 +120,8 @@ const ProgramList = (): React.ReactElement => {
     const data = {
       _id: program._id,
       tenant_id: tenantId,
-      sites: program.sites.map(site => site._id),
-      is_active: program.is_active
+      sites: program.sites.map((site) => site._id),
+      is_active: program.active
     };
     dispatch(updateProgram({ data, successCb: onUpdateSuccess, failureCb: onUpdateFail }));
   };
@@ -148,10 +144,7 @@ const ProgramList = (): React.ReactElement => {
 
   const editProgramModalRender = (form: any) => {
     if (editProgramDetailsModal.data) {
-      return <ProgramForm
-        isEdit={true}
-        tenantId={tenantId}
-        form={form} />;
+      return <ProgramForm isEdit={true} tenantId={tenantId} form={form} />;
     } else {
       toastCenter.error(APPCONSTANTS.ERROR, APPCONSTANTS.REGION_TENANT_ERROR);
       return <></>;
@@ -162,10 +155,10 @@ const ProgramList = (): React.ReactElement => {
    * To delete program
    */
   const handleProgramDelete = useCallback(
-    ({ data: { _id }, pageNo }: { data: IProgramList; index: number; pageNo: number }) => {
+    ({ data: { id }, pageNo }: { data: IProgramList; index: number; pageNo: number }) => {
       dispatch(
         deleteProgramRequest({
-          id: _id,
+          id: id,
           tenantId,
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PROGRAM_DELETE_SUCCESS);
@@ -201,18 +194,18 @@ const ProgramList = (): React.ReactElement => {
               },
               {
                 id: 2,
-                name: 'created_at',
+                name: 'createdAt',
                 label: 'Created At',
                 width: '140px',
                 cellFormatter: (data: IProgramList) =>
-                  data?.created_at ? formatDate(data.created_at, { month: 'short', format: 'YYYY-MM-DD' }) : ''
+                  data?.createdAt ? formatDate(data.createdAt, { month: 'short', format: 'YYYY-MM-DD' }) : ''
               },
               {
                 id: 3,
-                name: 'is_active',
+                name: 'active',
                 label: 'Status',
                 width: '140px',
-                cellFormatter: (data: IProgramList) => (data?.is_active ? 'Active' : 'In-Active')
+                cellFormatter: (data: IProgramList) => (data?.active ? 'Active' : 'In-Active')
               }
             ]}
             isEdit={true}

@@ -257,7 +257,7 @@ function* fetchSiteSummaryusersRequest({
 }: IFetchSiteSummaryUsersRequest): SagaIterator {
   try {
     const users = yield call(siteListService.fetchSiteUsers as any, {
-      tenant_id: tenantId,
+      tenantId,
       searchParams,
       limit,
       skip
@@ -270,6 +270,7 @@ function* fetchSiteSummaryusersRequest({
       let userRolesUpdatedLength = user.roles.length;
       user.isRedRisk = userRolesLength !== userRolesUpdatedLength ? true : false;
       user.roleName = user.roles[0].name;
+      return user;
     });
     successCb?.(users.data.entityList, users.data.totalCount);
     yield put(fetchSiteSummaryUsersSuccess(users.data.entityList));

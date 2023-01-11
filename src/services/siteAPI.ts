@@ -58,12 +58,12 @@ export const fetchSiteSummary = (tenantId: string, id: number) =>
     }
   });
 
-export const fetchSiteUsers = ({ searchParams, tenant_id, limit = 'all', skip = 0 }: { [key: string]: any }) => {
+export const fetchSiteUsers = ({ searchParams, tenantId, limit = 'all', skip = 0 }: { [key: string]: any }) => {
   return axios({
     method: 'POST',
     url: '/user-service/user/admin-users',
     data: {
-      tenantId: tenant_id,
+      tenantId,
       limit,
       skip,
       searchTerm: searchParams,

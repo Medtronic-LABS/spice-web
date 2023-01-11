@@ -84,7 +84,7 @@ const ProgramForm = (props: IProgramFormProps): React.ReactElement => {
       {isEdit && (
         <div className='col-6'>
           <Field
-            name='program.is_active'
+            name='program.active'
             type='checkbox'
             render={({ input }) => <Checkbox switchCheckbox={true} label='Status' {...input} />}
           />

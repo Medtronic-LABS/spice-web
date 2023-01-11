@@ -1,16 +1,16 @@
 import axios from 'axios';
 import { IUpdateProgramDetails, ICreateProgramReqPayload, IFetchPayload } from '../store/program/types';
 
-export const fetchProgramList = (parms: IFetchPayload) => {
-  const { limit, skip, search, ...data } = parms;
+export const fetchProgramList = (params: IFetchPayload) => {
+  const { limit, skip, search, ...data } = params;
   return axios({
     method: 'POST',
-    url: '/program/list',
+    url: '/admin-service/program/list',
     data: {
       ...data,
-      limit: parms.limit,
-      skip: parms.skip,
-      ...(parms.search ? { searchName: parms.search } : {})
+      limit: params.limit,
+      skip: params.skip,
+      searchTerm: params.search
     }
   });
 };
@@ -22,10 +22,10 @@ export const saveProgram = (data: ICreateProgramReqPayload) =>
     data
   });
 
-export const fetchProgramDetails = (data: { tenant_id: string; _id: string }) =>
+export const fetchProgramDetails = (data: { tenantId: string; id: string }) =>
   axios({
     method: 'POST',
-    url: '/program/details',
+    url: '/admin-service/program/details',
     data
   });
 
