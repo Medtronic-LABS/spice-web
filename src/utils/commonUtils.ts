@@ -74,8 +74,8 @@ export const formatSite = (site: ISiteFormValues) => {
     siteType: site.siteType.value,
     addressUse: site.addressUse.value,
     addressType: site.addressType.join('|'),
-    county: site.county.id,
-    subCounty: site.subCounty.id,
+    countyId: Number(site.county.id),
+    subCountyId: Number(site.subCounty.id),
     culture: site.culture.id,
     latitude: site.city.value?.Latitude?.toString(),
     longitude: site.city.value?.Longitude?.toString(),
@@ -90,7 +90,7 @@ export const formatGroup = (group: ICreateGroupValues | IUpdateGroupValues) => {
     location: group.location,
     primary_language: group.primary_language
       ? {
-          _id: group.primary_language._id,
+          id: group.primary_language.id,
           name: group.primary_language.name
         }
       : undefined,

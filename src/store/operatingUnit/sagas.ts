@@ -225,7 +225,7 @@ function* fetchOperatingUnitAdminList({
 function* getOUListForDropdown({ tenantId }: IOperatingUnitDropdownRequest): SagaIterator {
   try {
     const {
-      data: { data: operatingUnitList, total, limit }
+      data: { entity: operatingUnitList, total, limit }
     } = yield call(operatingUnitAPI.fetchOperatingUnitForDropdown as any, { tenantId });
     const payload = { operatingUnitList, total, limit };
     yield put(fetchOperatingUnitDropdownSuccess(payload));

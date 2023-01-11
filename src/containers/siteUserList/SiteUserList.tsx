@@ -8,13 +8,7 @@ import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import Loader from '../../components/loader/Loader';
-import {
-  IEditUserFormValues,
-  ISiteUser,
-  ISiteUserFormValues,
-  ISiteUserList,
-  ISiteUserPayLoad
-} from '../../store/site/types';
+import { IEditUserFormValues, ISiteUser, ISiteUserFormValues, ISiteUserList } from '../../store/site/types';
 import {
   clearSiteUserList,
   deleteSiteUserRequest,
@@ -27,7 +21,6 @@ import ModalForm from '../../components/modal/ModalForm';
 import UserForm from '../../components/userForm/UserForm';
 import { changePassword, fetchUserByIdReq } from '../../store/user/actions';
 import { IUpdateUserDetail } from '../../store/user/types';
-import sessionStorageServices from '../../global/sessionStorageServices';
 import { countryIdSelector } from '../../store/user/selectors';
 import { useTablePaginationHook } from '../../hooks/tablePagination';
 import { ReactComponent as PasswordChangeIcon } from '../../assets/images/reset-password.svg';

@@ -43,7 +43,7 @@ export const fetchSiteCulture = () =>
 export const createSite = (data: ICreateSiteRequestPayload) =>
   axios({
     method: 'POST',
-    url: '/site/create',
+    url: '/user-service/organization/create-site',
     data
   });
 

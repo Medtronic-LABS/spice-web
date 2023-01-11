@@ -208,16 +208,15 @@ export interface ISiteFormValues {
   addressType: string[];
   subCounty: ISubCountyList;
   city: { label: string; value: { Latitude: number; Longitude: number } };
-  latitude: number;
-  longitude: number;
+  latitude: string;
+  longitude: string;
   country: ISiteDropdownList;
   siteLevel: ISelectOption;
   tenantId?: string;
 }
 
 export interface ISiteUserCreatePayload extends Omit<IAddUserFormValues, 'timezone' | 'roleName'> {
-  timezone: string;
-  roleName: string;
+  timezone: { id: number };
 }
 export interface ICreateSiteFormValues {
   site: ISiteFormValues;
@@ -228,25 +227,25 @@ export interface ICreateSiteRequestPayload {
   name: string;
   siteType: string;
   email: string;
-  account: string;
-  operatingUnit: string;
+  accountId: number;
+  operatingUnit: object;
   address1: string;
   address2: string;
-  county: string;
-  postalCode: string;
+  countyId: number;
+  postalCode: number;
   phoneNumber: string;
   location: string;
-  culture: string;
+  cultureId: number;
   addressUse: string;
   addressType: string;
-  subCounty: string;
+  subCountyId: number;
   city: string;
   latitude: string;
   longitude: string;
-  country: string;
+  countryId: number;
   siteLevel: string;
-  parentOrganizationId: string;
-  tenantId: string;
+  parentOrganizationId: number;
+  tenantId: number;
   users: ISiteUserCreatePayload[];
 }
 
@@ -254,7 +253,7 @@ export interface ISiteUpdateReqPayload
   extends Omit<ICreateSiteRequestPayload, 'users' | 'parentOrganizationId' | 'operatingUnit' | 'account'> {
   id: string;
   operatingUnit: object;
-  accountId: string;
+  accountId: number;
   users?: any[];
 }
 

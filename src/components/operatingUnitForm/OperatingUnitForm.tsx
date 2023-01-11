@@ -69,7 +69,7 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [account, accountId, form, isEdit, nestingKey]);
+  }, [accountId, form, isEdit, nestingKey]);
 
   const nestingKeyName = `${nestingKey ? nestingKey + '.' : ''}name`;
   const nestingKeyAccount = `${nestingKey ? nestingKey + '.' : ''}account`;

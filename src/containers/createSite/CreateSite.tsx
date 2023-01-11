@@ -32,7 +32,7 @@ export interface IAddUserFormValues {
   timezone: { id: string; description: string };
   gender: string;
   roleName: ISelectOption;
-  country: { countryCode: string };
+  country: { countryCode?: string; id?: number };
   isRedRisk: boolean;
 }
 
@@ -122,26 +122,39 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
    */
   const onSubmit = ({ site, users }: ICreateSiteFormValues) => {
     const data: ICreateSiteRequestPayload = {
-      ...site,
       ...formatSite(site),
-      account: accountId || site.account.id,
-      parentOrganizationId: OUId ? tenantId : site.operatingUnit.tenantId,
-      tenantId: OUId ? tenantId : site.operatingUnit.tenantId,
-      operatingUnit: OUId || site.operatingUnit.id,
-      country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
+      accountId: Number(accountId) || Number(site.account.id),
+      parentOrganizationId: OUId ? Number(tenantId) : Number(site.operatingUnit.tenantId),
+      tenantId: OUId ? Number(tenantId) : Number(site.operatingUnit.tenantId),
+      operatingUnit: { id: site.operatingUnit.id },
+      countryId: Number(countryId) || Number(sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)),
+      cultureId: Number(site.culture.id),
+      //Todo uncomment the latitude and longitude
+
+      // latitude: site.latitude,
+      // longitude: site.longitude,
+      latitude: '1',
+      longitude: '1',
+      email: site.account.email,
+      name: site.name,
+      address1: site.address1,
+      address2: site.address2,
+      postalCode: Number(site.postalCode),
+      phoneNumber: site.phoneNumber,
+      location: site.location,
       users: users.map(
         (user) =>
           ({
             ...user,
-            first_name: user.firstName.trim(),
-            last_name: user.lastName.trim(),
+            firstName: user.firstName.trim(),
+            lastName: user.lastName.trim(),
             username: user.email,
-            timezone: user.timezone.id,
-            roleName: user.roleName.value,
-            is_added: true,
-            is_redrisk: user.isRedRisk,
-            country_code: user.country.countryCode,
-            country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+            timezone: { id: Number(user.timezone.id) },
+            roles: [{ name: user.roleName.value }],
+            isAdded: true,
+            isRedrisk: user.isRedRisk,
+            countryCode: user.country.countryCode,
+            country: { id: Number(sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)) || Number(countryId) }
           } as ISiteUserCreatePayload)
       )
     };

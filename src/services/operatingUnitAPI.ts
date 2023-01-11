@@ -36,7 +36,7 @@ export const getOperatingUnitDetails = (data: { tenantId: string; id: string }) 
 export const fetchOperatingUnitList = (tenantId: string, limit?: number | null, skip?: number, searchName?: string) =>
   axios({
     method: 'POST',
-    url: '/admin-service/operating-unit/operating-unit-list',
+    url: '/admin-service/operating-unit/all',
     data: {
       tenantId,
       limit,
@@ -102,7 +102,7 @@ export const fetchOperatingUnitAdmins = (data: IFetchOperatingUnitAdminsRequest[
 export const fetchOperatingUnitForDropdown = (params: { tenantId: string }) =>
   axios({
     method: 'POST',
-    url: '/admin-service/operating-unit/operating-unit-list',
+    url: '/admin-service/operating-unit/all',
     data: {
       tenantId: params.tenantId,
       isPaginated: false

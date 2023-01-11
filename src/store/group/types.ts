@@ -50,7 +50,7 @@ export interface IUpdateGroupFormValues {
 }
 
 export interface IGroupLanguageList {
-  _id: string;
+  id: string;
   name: string;
   is_deleted: boolean;
   code: string;

@@ -173,27 +173,47 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
    * @param searchStr it denotes the search text
    */
   const loadCities = async (searchStr: string) => {
-    if (searchStr) {
-      try {
-        const city: any = await new Promise(async (resolve) => {
-          try {
-            const response = await listCities(searchStr);
-            resolve(response);
-          } catch (e) {
-            console.error('Unable to fetch cities', e);
-            return [];
-          }
-        }).catch((e) => {
-          console.error('Unable to fetch cities', e);
-          return [];
-        });
-        cityOptions.current = city.data;
-        return city.data;
-      } catch (e) {
-        console.error('Unable to fetch cities', e);
-        return [];
+    //ToDo change the hardcoded data and uncmment the code: list-cities is incomplete
+
+    // if (searchStr) {
+    //   try {
+    //     const city: any = await new Promise(async (resolve) => {
+    //       try {
+    //         const response = await listCities(searchStr);
+    //         resolve(response);
+    //       } catch (e) {
+    //         console.error('Unable to fetch cities', e);
+    //         return [];
+    //       }
+    //     }).catch((e) => {
+    //       console.error('Unable to fetch cities', e);
+    //       return [];
+    //     });
+    //     cityOptions.current = city.data;
+    //     return city.data;
+    //   } catch (e) {
+    //     console.error('Unable to fetch cities', e);
+    //     return [];
+    //   }
+    // }
+    return [
+      {
+        label: 'New Zealand, Christchurch City, Christchurch',
+        value: 'NT_KZRqKOpGooXRj75mU-0JRC'
+      },
+      {
+        label: 'United Kingdom, Christchurch',
+        value: 'NT_hTbDiOPDmR6MAGR7AOdNLC'
+      },
+      {
+        label: 'Polska, Powiat Chrzanowski, Chrzanów',
+        value: 'NT_NAU4WTX.uMusBJfWu9Jp.B'
+      },
+      {
+        label: 'Česko, Chrudim, Chrudim',
+        value: 'NT_r3hFqS8jrMpbPZxO107h9D'
       }
-    }
+    ];
   };
 
   /**

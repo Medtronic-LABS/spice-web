@@ -202,10 +202,12 @@ const SiteSummary = (): React.ReactElement => {
       ...site,
       ...formatSite(site),
       id: siteId,
-      accountId: site.account.id,
+      accountId: Number(site.account.id),
       operatingUnit: site.operatingUnit,
-      tenantId: tenantId,
-      country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+      tenantId: Number(tenantId),
+      countryId: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
+      cultureId: Number(site.culture),
+      postalCode: Number(site.postalCode)
     } as ISiteUpdateReqPayload;
     dispatch(
       updateSiteDetailsRequest({
