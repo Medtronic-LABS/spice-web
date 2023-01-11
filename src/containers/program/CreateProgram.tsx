@@ -17,7 +17,7 @@ interface IMatchParams {
   tenantId: string;
 }
 
-interface IRouteProps extends RouteComponentProps<IMatchParams> { }
+interface IRouteProps extends RouteComponentProps<IMatchParams> {}
 
 const CreateProgram = (props: IRouteProps): React.ReactElement => {
   const { regionId, tenantId } = props.match.params;
@@ -29,8 +29,8 @@ const CreateProgram = (props: IRouteProps): React.ReactElement => {
     const { program } = values;
     const data = {
       name: program.name,
-      tenant_id: tenantId,
-      sites: program.sites.map(site => site._id),
+      tenantId,
+      sites: program.sites.map((site) => site.id),
       country: regionId
     } as unknown as ICreateProgramReqPayload;
     dispatch(createProgram({ data, successCb: onCreateSuccess, failureCb: onCreateFail }));
@@ -46,11 +46,7 @@ const CreateProgram = (props: IRouteProps): React.ReactElement => {
 
   const onCancel = () => {
     const url = (regionId && PROTECTED_ROUTES.programByRegion) as string;
-    history.push(
-      url
-        .replace(':tenantId', tenantId)
-        .replace(/(:regionId)/, regionId as string)
-    );
+    history.push(url.replace(':tenantId', tenantId).replace(/(:regionId)/, regionId as string));
   };
 
   return (

@@ -20,9 +20,9 @@ import * as programActions from './actions';
 function* fetchProgramList({ data, failureCb }: IFetchProgramListRequest): SagaIterator {
   try {
     const {
-      data: { entity: programs, totalCount: total, limit }
+      data: { entityList: programs, totalCount, limit }
     } = yield call(programService.fetchProgramList as any, data);
-    const payload = { programs, total, limit };
+    const payload = { programs, total: totalCount, limit };
     yield put(programActions.fetchProgramListSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {

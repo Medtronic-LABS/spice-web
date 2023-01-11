@@ -70,7 +70,7 @@ const ProgramForm = (props: IProgramFormProps): React.ReactElement => {
               {...(input as any)}
               label='Site'
               errorLabel='site'
-              valueKey='_id'
+              valueKey='id'
               labelKey='name'
               isMulti={true}
               isModel={isEdit}

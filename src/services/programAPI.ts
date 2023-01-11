@@ -18,7 +18,7 @@ export const fetchProgramList = (params: IFetchPayload) => {
 export const saveProgram = (data: ICreateProgramReqPayload) =>
   axios({
     method: 'POST',
-    url: '/program/create',
+    url: '/admin-service/program',
     data
   });
 
@@ -31,14 +31,14 @@ export const fetchProgramDetails = (data: { tenantId: string; id: string }) =>
 
 export const updateProgramDetails = (data: IUpdateProgramDetails) =>
   axios({
-    method: 'POST',
-    url: '/program/update',
+    method: 'PATCH',
+    url: '/admin-service/program',
     data
   });
 
 export const deletProgram = (id: string, tenantId: string, regionTenantId: string) =>
   axios({
-    method: 'POST',
-    url: '/program/remove',
-    data: { _id: id, tenant_id: tenantId }
+    method: 'DELETE',
+    url: '/admin-service/program/remove',
+    data: { id, tenantId }
   });

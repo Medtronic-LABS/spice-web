@@ -7,11 +7,11 @@ const initialState: IProgramState = {
   total: 0,
   programList: [],
   program: {
-    _id: '',
+    id: '',
     name: '',
     sites: [],
-    country: { name: '', _id: '', tenant_id: '' },
-    tenant_id: '',
+    country: { id: '' },
+    tenantId: '',
     active: false
   },
   error: null

@@ -1,6 +1,5 @@
 import axios from 'axios';
 
-import { constructUrl } from '../utils/constructURL';
 import {
   IFetchSiteListRequest,
   ISiteUserPayLoad,
@@ -19,7 +18,7 @@ export const fetchSiteList = (parms: IFetchSiteListRequest) =>
       limit: parms.limit,
       skip: parms.skip,
       tenantId: parms.tenantId,
-      ...(parms.search ? { searchName: parms.search } : {})
+      ...(parms.search ? { searchTerm: parms.search } : {})
     }
   });
 
@@ -138,7 +137,7 @@ export const getSitesForDropdown = (parms: { tenantId: string }) =>
     method: 'POST',
     url: 'admin-service/site/list',
     data: {
-      tenant_id: parms.tenantId,
-      is_paginated: false
+      tenantId: parms.tenantId,
+      isPaginated: false
     }
   });

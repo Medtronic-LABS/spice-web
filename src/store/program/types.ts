@@ -18,7 +18,7 @@ export interface IProgramList {
 
 export interface ISites {
   name: string;
-  _id: string;
+  id: string;
 }
 
 export interface IFetchProgramListSuccessPayload {
@@ -61,9 +61,9 @@ export interface IClearProgramList {
   type: typeof ACTION_TYPES.CLEAR_PROGRAM_LIST;
 }
 export interface IProgramDetails extends IProgramFormValues {
-  _id: string;
-  country: { name: string; _id: string; tenant_id: string };
-  tenant_id: string;
+  id: string;
+  country: { id: string };
+  tenantId: string;
   active: boolean;
 }
 export interface IFetchProgramDetailsRequest {
@@ -89,7 +89,7 @@ export interface ICreateProgramReqPayload {
   account: string;
   operating_unit: string;
   site: string;
-  tenant_id: string;
+  tenantId: string;
 }
 
 export interface ICreateProgramPayload {
@@ -114,9 +114,9 @@ export interface ICreateProgramFail {
 }
 
 export interface IUpdateProgramDetails {
-  _id: string;
-  tenant_id: string;
-  is_active: boolean;
+  id: string;
+  tenantId: string;
+  active: boolean;
 }
 
 export interface IUpdateProgramRequest {

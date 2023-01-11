@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import Lodash from 'lodash';
 
 import ProgramForm from './ProgramForm';
 import CustomTable from '../../components/customtable/CustomTable';
@@ -63,7 +64,7 @@ const ProgramList = (): React.ReactElement => {
    */
   const fetchList = useCallback(() => {
     const query = {
-      tenantId: tenantId,
+      tenantId,
       country: regionId
     };
     dispatch(
@@ -117,11 +118,14 @@ const ProgramList = (): React.ReactElement => {
   };
 
   const handleProgramEditSubmit = ({ program }: { program: IProgramDetails }) => {
+    const deletedSites = Lodash.differenceWith(editProgramDetailsModal.data?.sites, program.sites, Lodash.isEqual);
+
     const data = {
-      _id: program._id,
-      tenant_id: tenantId,
-      sites: program.sites.map((site) => site._id),
-      is_active: program.active
+      id: program.id,
+      tenantId,
+      sites: program.sites.map((site) => site.id),
+      active: program.active,
+      deletedSites: deletedSites.map((site) => site.id)
     };
     dispatch(updateProgram({ data, successCb: onUpdateSuccess, failureCb: onUpdateFail }));
   };
@@ -158,7 +162,7 @@ const ProgramList = (): React.ReactElement => {
     ({ data: { id }, pageNo }: { data: IProgramList; index: number; pageNo: number }) => {
       dispatch(
         deleteProgramRequest({
-          id: id,
+          id,
           tenantId,
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PROGRAM_DELETE_SUCCESS);

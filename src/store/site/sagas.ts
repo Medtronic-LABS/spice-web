@@ -184,7 +184,7 @@ function* fetchSiteUserList({ tenantId, skip, limit, search, failureCb }: IFetch
   try {
     const {
       data: { data: siteUsers, total }
-    } = yield call(siteListService.fetchSiteUserList as any, { tenantId, limit, skip, search });
+    } = yield call(siteListService.fetchSiteUserList as any, { tenantId, limit, skip, searchTerm: search });
     const payload = { siteUsers, total, limit };
     yield put(fetchSiteUserListSuccess(payload));
   } catch (e) {
@@ -309,9 +309,9 @@ function* fetchSiteDashboardList({
 function* fetchSitesForDropdown({ tenantId, regionTenantId }: IFetchSiteDropdownRequest): SagaIterator {
   try {
     const {
-      data: { data: siteList, total, limit }
+      data: { entityList: siteList, totalCount, limit }
     } = yield call(siteListService.getSitesForDropdown as any, { tenantId });
-    const payload = { siteList, total, limit, regionTenantId: regionTenantId || '' };
+    const payload = { siteList, total: totalCount, limit, regionTenantId: regionTenantId || '' };
     yield put(fetchSiteDropdownSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {
