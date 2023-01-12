@@ -1,7 +1,7 @@
 import * as ACTION_TYPES from './actionTypes';
 
 export interface IList {
-  _id: string;
+  id: string;
   name: string;
 }
 

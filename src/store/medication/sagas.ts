@@ -110,7 +110,7 @@ function* updateMedication({ data, successCb, failureCb }: IUpdateMedicationReq)
   try {
     const validationData = JSON.parse(JSON.stringify(data));
     const response = yield call(medicationService.validateMedication, validationData);
-    if (response?.data?.success) {
+    if (response?.data?.status) {
       yield call(medicationService.updateMedication, data);
       successCb?.();
       yield put(updateMedicationSuccess());

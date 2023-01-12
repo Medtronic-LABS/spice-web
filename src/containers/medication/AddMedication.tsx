@@ -170,10 +170,10 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
       let result: boolean;
       try {
         result =
-          record.classification.classification._id === currentRecord.classification.classification._id &&
-          record.brand.brand._id === currentRecord.brand.brand._id &&
+          record.classification.classification.id === currentRecord.classification.classification._id &&
+          record.brand.brand.id === currentRecord.brand.brand._id &&
           record.name.toLowerCase() === currentRecord.name.toLowerCase() &&
-          record.dosage_form._id === currentRecord.dosage_form._id;
+          record.dosage_form.id === currentRecord.dosage_form._id;
       } catch {
         result = false;
       }
@@ -190,12 +190,12 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
       // if all the form row values are unique then check if the current row values exists in the database
       const postData = {
         countryId: regionId,
-        classificationId: currentRecord?.classification.classification._id,
+        classificationId: currentRecord?.classification.classification.id,
         classificationName: currentRecord?.classification.classification.name,
-        brandId: currentRecord?.brand.brand._id,
+        brandId: currentRecord?.brand.brand.id,
         brandName: currentRecord?.brand.brand.name,
         medicationName: currentRecord?.name,
-        dosageFormId: currentRecord?.dosage_form._id,
+        dosageFormId: currentRecord?.dosage_form.id,
         dosageFormName: currentRecord?.dosage_form.name
       };
       this.props.validateMedication({
@@ -285,12 +285,12 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
     const { regionId, tenantId } = this.props.match.params;
     const data = medication.map((medicationData: IMedicationDataFormValues) => ({
       countryId: regionId,
-      classificationId: medicationData.classification.classification._id,
+      classificationId: medicationData.classification.classification.id,
       classificationName: medicationData.classification.classification.name,
-      brandId: medicationData.brand.brand._id,
+      brandId: medicationData.brand.brand.id,
       brandName: medicationData.brand.brand.name,
       medicationName: medicationData.name,
-      dosageFormId: medicationData.dosage_form._id,
+      dosageFormId: medicationData.dosage_form.id,
       dosageFormName: medicationData.dosage_form.name,
       tenantId
     }));

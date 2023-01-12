@@ -65,12 +65,12 @@ const MedicationList = (): React.ReactElement => {
     setOpenMedicationModal(true);
     const editValue = {
       ...value,
-      name: value?.medication_name,
-      brand: value.brand ? { brand: { _id: value.brand, name: value.brand_name } } : undefined,
-      classification: value.classification
-        ? { classification: { _id: value.classification, name: value.classification_name } }
+      name: value?.medicationName,
+      brand: value.brandId ? { brand: { _id: value.brand, name: value.brandName } } : undefined,
+      classification: value.classificationId
+        ? { classification: { _id: value.classification, name: value.classificationName } }
         : undefined,
-      dosage_form: value.dosage_form ? { _id: value.dosage_form, name: value.dosage_form_name } : undefined
+      dosage_form: value.dosageFormId ? { _id: value.dosage_form, name: value.dosageFormName } : undefined
     };
     setMedicationInitialValues(editValue);
   };
@@ -90,18 +90,17 @@ const MedicationList = (): React.ReactElement => {
   const handleMedicationEditSubmit = ({ medication }: { medication: IMedicationDataFormValues[] }) => {
     const data = JSON.parse(JSON.stringify(medication[0]));
     const postData = {
-      countryId: data?.country,
-      classificationId: data?.classification.classification._id,
+      countryId: data?.countryId,
+      classificationId: data?.classificationId,
       classificationName: data?.classification.classification.name,
-      brandId: data?.brand.brand._id,
+      brandId: data?.brandId,
       brandName: data?.brand.brand.name,
-      dosageFormId: data?.dosage_form._id,
-      dosageFormName: data?.dosage_form.name,
+      dosageFormId: data?.dosageFormId,
+      dosageFormName: data?.dosageFormName,
       medicationName: data?.name,
-      id: data?._id,
+      id: data?.id,
       tenantId
     };
-
     dispatch(
       updateMedication({
         data: postData,

@@ -27,12 +27,9 @@ export const getMedicationClassifications = (countryId: string) =>
   axios({
     method: 'GET',
     url: constructUrl({
-      resource: '/forms/countryclassification',
+      resource: '/spice-service/country-classification/list/',
       query: {
-        limit: 'all',
-        sortField: 'name',
-        sortOrder: 1,
-        filters: `paginate=false&country=${countryId}`
+        filters: `countryId=${Number(countryId)}`
       }
     })
   });
@@ -41,12 +38,9 @@ export const getMedicationBrands = (countryId: string, classificationId: string)
   axios({
     method: 'GET',
     url: constructUrl({
-      resource: '/forms/classificationbrand',
+      resource: '/spice-service/classification-brand/list/',
       query: {
-        limit: 'all',
-        sortField: 'name',
-        sortOrder: 1,
-        filters: `paginate=false&classification=${classificationId}&country=${countryId}`
+        filters: `countryId=${countryId}&classificationId=${classificationId}`
       }
     })
   });
@@ -54,10 +48,7 @@ export const getMedicationBrands = (countryId: string, classificationId: string)
 export const getMedicationDosageForm = () =>
   axios({
     method: 'GET',
-    url: constructUrl({
-      resource: '/forms/dosageform',
-      query: { limit: 'all', sortField: 'name', sortOrder: 1, filters: `paginate=false` }
-    })
+    url: '/spice-service/dosageform'
   });
 
 export const createMedication = (data: IMedicationPayload) =>
@@ -69,8 +60,8 @@ export const createMedication = (data: IMedicationPayload) =>
 
 export const updateMedication = (data: IMedicationPayload) =>
   axios({
-    method: 'POST',
-    url: '/medication/update',
+    method: 'PUT',
+    url: '/admin-service/medication',
     data
   });
 

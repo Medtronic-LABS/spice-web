@@ -126,8 +126,9 @@ const SelectInput = ({
         styles={
           isModel
             ? {
-              ...defaultStyles(), menuPortal: (base) => ({ ...base, zIndex: 9999 })
-            }
+                ...defaultStyles(),
+                menuPortal: (base) => ({ ...base, zIndex: 9999 })
+              }
             : defaultStyles()
         }
         menuPortalTarget={isModel ? document.body : false}
@@ -198,8 +199,8 @@ export const AsyncSelectInput = ({
         styles={
           isModel
             ? {
-              menuPortal: (base) => ({ ...base, zIndex: 9999 })
-            }
+                menuPortal: (base) => ({ ...base, zIndex: 9999 })
+              }
             : {}
         }
         className={`select-field ${error ? 'danger' : ''}`}
