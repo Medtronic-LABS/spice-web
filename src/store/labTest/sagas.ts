@@ -42,7 +42,7 @@ function* addLabTest({ data, successCb, failureCb }: ICreateLabtestRequest): Sag
 function* fetchLabTest({ data, failureCb }: IFetchLabtestsRequest): SagaIterator {
   try {
     const {
-      data: { data: labtests, total }
+       data: { entity: labtests  , totalCount: total }
     } = yield call(labtestService.fetchLabTest, data);
     const payload = { labtests, total };
     yield put(labtestActions.fetchLabtestsSuccess(payload));

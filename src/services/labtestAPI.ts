@@ -10,7 +10,7 @@ import { constructUrl } from '../utils/constructURL';
 export const fetchLabTest = (data: IFetchLabtest) =>
   axios({
     method: 'POST',
-    url: '/labtest/list',
+    url: '/admin-service/labtest/list',
     data
   });
 
@@ -24,7 +24,7 @@ export const fetchLabTestbyId = (data: { tenant_id: string; _id: string }) =>
 export const addLabTest = (data: ILabTestCreateReqPayload) =>
   axios({
     method: 'POST',
-    url: '/labtest/create',
+    url: '/admin-service/labtest',
     data
   });
 

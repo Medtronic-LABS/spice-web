@@ -88,7 +88,7 @@ const LabTestResultForm = ({
   setPreviousFieldValue,
   setInternalFormState
 }: ILabtestResultFormProps): React.ReactElement => {
-  const formName = 'lab_results';
+  const formName = 'labTestResults';
   const dispatch = useDispatch();
   const { tenantId } = useParams<IMatchParams>();
 
@@ -115,8 +115,8 @@ const LabTestResultForm = ({
    */
   const detectFieldChange = useCallback(
     (value: any, index: number) => {
-      if (previousFieldValue?.lab_results?.length && previousFieldValue?.lab_results[index] !== undefined) {
-        const isValueChanged = !Object.values(previousFieldValue?.lab_results[index].name).includes(value);
+      if (previousFieldValue?.labTestResults?.length && previousFieldValue?.labTestResults[index] !== undefined) {
+        const isValueChanged = !Object.values(previousFieldValue?.labTestResults[index].name).includes(value);
         setInternalFormState?.({ isValueChanged, isValid: !isValueChanged }, index);
       } else {
         setInternalFormState?.({ isValueChanged: false, isValid: false }, index);
@@ -127,7 +127,7 @@ const LabTestResultForm = ({
 
   // checks if current row has any form validation errors
   const checkIfFieldValid = (index: number) => {
-    return form.getState().errors?.lab_results?.[index] === undefined;
+    return form.getState().errors?.labTestResults?.[index] === undefined;
   };
 
   /**
@@ -148,7 +148,7 @@ const LabTestResultForm = ({
   const onResetEditChanges = useCallback(
     (fields: any, index: number) => {
       form.mutators?.resetFields?.(`${formName}[${index}]`);
-      fields.update(index, { ...previousFieldValue?.lab_results?.[index] });
+      fields.update(index, { ...previousFieldValue?.labTestResults?.[index] });
       setInternalFormState?.({ isValueChanged: false, isValid: true }, index);
     },
     [form.mutators, previousFieldValue, setInternalFormState]

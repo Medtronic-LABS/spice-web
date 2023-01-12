@@ -3,19 +3,19 @@ import * as ACTION_TYPES from './actionTypes';
 export interface ILabTest {
   _id: string;
   name: string;
-  is_active: boolean;
-  tenant_id: string;
-  country: string;
-  updated_at?: string;
-  display_order?: number;
-  lab_results?: ILabResult[];
+  active: boolean;
+  tenantId: string;
+  countryId: string;
+  updatedAt?: string;
+  displayOrder?: number;
+  labTestResults?: ILabResult[];
 }
 
 export interface ILabTestFormValues {
   name: string;
-  is_active: boolean;
-  lab_results: ILabResult[];
-  display_order: number;
+  active: boolean;
+  labTestResults: ILabResult[];
+  displayOrder: number;
 }
 
 export interface ILabResultRange {
@@ -46,17 +46,17 @@ export interface ILabtestState {
 }
 
 export interface ILabResult {
-  _id?: string;
-  is_deleted?: boolean;
-  display_order: number;
+  id?: string;
+  isDeleted?: boolean;
+  displayOrder: number;
   name: string;
 }
 export interface ILabTestCreateReqPayload {
-  lab_results: ILabResult[];
+  labTestResults: ILabResult[];
   name: string;
-  is_active: boolean;
-  country: string;
-  tenant_id: string;
+  active: boolean;
+  countryId: string;
+  tenantId: string;
 }
 
 export interface ICreateLabtestRequest {
@@ -79,10 +79,12 @@ export interface ICreateLabtestFailure {
 }
 
 export interface IFetchLabtest {
-  tenant_id: string;
+  tenantId: string;
   skip: number;
   limit: number | null;
-  searchName?: string;
+  searchTerm?: string;
+  countryId?: string;
+  paginated?: boolean;
 }
 
 export interface IFetchLabtestsSuccessPayload {

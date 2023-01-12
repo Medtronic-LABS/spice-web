@@ -50,15 +50,15 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
           payload: { _id: labTestId, tenant_id: labTestTenantId },
           successCb: (labTest: ILabTest) => {
             try {
-              labTest = { ...labTest, lab_results: (labTest as any).labtest_result };
+              labTest = { ...labTest, labTestResults: (labTest as any).labtest_result };
               delete (labTest as any).labtest_result;
               labTestTobeEdited.current = labTest;
-              testResultcache.current = [...(labTestTobeEdited.current.lab_results || [])];
+              testResultcache.current = [...(labTestTobeEdited.current.labTestResults || [])];
               formRef.current?.change('name', labTest.name);
-              formRef.current?.change('is_active', labTest.is_active);
-              formRef.current?.change('lab_results', [...(labTest.lab_results || [])]);
-              if (labTest.lab_results) {
-                const valueUpdates = labTest.lab_results.map(() => ({ isValueChanged: false, isValid: true }));
+              formRef.current?.change('active', labTest.active);
+              formRef.current?.change('labTestResults', [...(labTest.labTestResults || [])]);
+              if (labTest.labTestResults) {
+                const valueUpdates = labTest.labTestResults.map(() => ({ isValueChanged: false, isValid: true }));
                 setAddLabtestForm({
                   previousFieldValue: labTest as ILabTestFormValues,
                   internalFormState: valueUpdates
@@ -136,14 +136,14 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
    * @param values
    */
   const onAdd = (labTests: ILabTestFormValues) => {
-    labTests.lab_results = labTests.lab_results?.map((result) => ({
+    labTests.labTestResults = labTests.labTestResults?.map((result) => ({
       ...result,
-      display_order: Number(result.display_order) ? Number(result.display_order) : 0
+      displayOrder: Number(result.displayOrder) ? Number(result.displayOrder) : 0
     }));
     const data = {
       ...labTests,
-      country: props.match.params.regionId,
-      tenant_id: props.match.params.tenantId
+      countryId: props.match.params.regionId,
+      tenantId: props.match.params.tenantId
     };
     dispatch(
       createLabtestRequest({
@@ -171,40 +171,40 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
     const resultToIdMap: { [k: string]: ILabResult } = {};
     const resultToNameMap: { [k: string]: ILabResult } = {};
     testResultcache.current?.forEach((result: ILabResult) => {
-      resultToIdMap[result._id as string] = result;
+      resultToIdMap[result.id as string] = result;
       resultToNameMap[result.name] = result;
     });
-    labTest.lab_results = labTest.lab_results || [];
+    labTest.labTestResults = labTest.labTestResults || [];
     // iterating and deleting the property that are updated from resultToIdMap,
     // which results in only the results that are deleted remains in the map
-    labTest.lab_results = labTest.lab_results?.map((result: ILabResult) => {
-      if (result?._id) {
-        delete resultToIdMap[result._id];
+    labTest.labTestResults = labTest.labTestResults?.map((result: ILabResult) => {
+      if (result?.id) {
+        delete resultToIdMap[result.id];
       } else if (resultToNameMap[result.name]) {
         // there is a case where user will delete a result and create a new result with same name
         // in that case we are simulating it as updating the existing result
         // results that are created in same name as that of one which is deleted
         // will pass this if block and executes this
-        delete resultToIdMap[resultToNameMap[result.name]._id as string];
+        delete resultToIdMap[resultToNameMap[result.name].id as string];
         return {
           ...resultToNameMap[result.name],
           ...result,
-          display_order: Number(result.display_order) ? Number(result.display_order) : 0,
+          display_order: Number(result.displayOrder) ? Number(result.displayOrder) : 0,
           is_deleted: false
         };
       }
       return {
         ...result,
-        display_order: Number(result.display_order) ? Number(result.display_order) : 0,
+        display_order: Number(result.displayOrder) ? Number(result.displayOrder) : 0,
         is_deleted: false
       };
     });
     // Rmeaining delted results also pushed into the update payload with is_deleted=true
     Object.values(resultToIdMap).forEach((result: ILabResult) => {
-      labTest.lab_results.push({
+      labTest.labTestResults.push({
         ...result,
-        is_deleted: true,
-        display_order: Number(result.display_order) ? Number(result.display_order) : 0
+        isDeleted: true,
+        displayOrder: Number(result.displayOrder) ? Number(result.displayOrder) : 0
       });
     });
     const data = {
@@ -232,8 +232,8 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
    * Sets the new field row value or Removes the specific field row values by index
    */
   const setPreviousFieldValue = (value: ILabResult | null, index: number, isRemove = false) => {
-    const newFieldValues = addLabtestForm.previousFieldValue.lab_results
-      ? [...addLabtestForm.previousFieldValue.lab_results]
+    const newFieldValues = addLabtestForm.previousFieldValue.labTestResults
+      ? [...addLabtestForm.previousFieldValue.labTestResults]
       : [];
     if (isRemove) {
       newFieldValues.splice(index, 1);
@@ -242,7 +242,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
     }
     setAddLabtestForm((previous) => ({
       ...previous,
-      previousFieldValue: { ...previous.previousFieldValue, lab_results: newFieldValues }
+      previousFieldValue: { ...previous.previousFieldValue, labTestResults: newFieldValues }
     }));
   };
 
@@ -268,7 +268,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
 
   const onSubmit = (labTest: ILabTestFormValues) => {
     const { internalFormState } = addLabtestForm;
-    const lastChildIndex = labTest.lab_results.length - 1;
+    const lastChildIndex = labTest.labTestResults.length - 1;
     // contains the form state of all field rows except the last child
     // tslint:disable-next-line: variable-name
     const oldInternalFormState = internalFormState.filter((_value, index) => index !== lastChildIndex);
@@ -279,9 +279,9 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
       return;
     }
     checkDuplicateValidation({
-      fields: { value: labTest.lab_results },
+      fields: { value: labTest.labTestResults },
       index: lastChildIndex,
-      isFirstChild: labTest.lab_results.length === 1,
+      isFirstChild: labTest.labTestResults.length === 1,
       initialValue: {},
       isUpdate: false,
       isSubmitted: true,
@@ -300,7 +300,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
         mutators={{
           ...arrayMutators
         }}
-        initialValues={{ is_active: true }}
+        initialValues={{ active: true }}
         render={({ handleSubmit, valid, form }: FormRenderProps<ILabTestFormValues>) => {
           formRef.current = form;
           return (

@@ -34,15 +34,17 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
   const loading = useSelector(labtestLoadingSelector);
   const labTestList = useSelector(labtestsSelector);
   const labTestCount = useSelector(labtestCountSelector);
-
+  
   const fetchDetails = useCallback(() => {
     dispatch(
       fetchLabtestsRequest({
         data: {
-          tenant_id: props.match.params.tenantId,
+          tenantId: props.match.params.tenantId,
           skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
           limit: listParams.rowsPerPage,
-          searchName: listParams.searchTerm
+          searchTerm: listParams.searchTerm,
+          countryId: props.match.params.regionId,
+          paginated: true
         },
         failureCb: (e) =>
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.LABTEST_LIST_FETCH_ERROR))
@@ -65,7 +67,7 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
   const handleLabTestDelete = (values: { data: ILabTest }) => {
     dispatch(
       deleteLabtestRequest({
-        data: { _id: values.data._id, tenant_id: values.data.tenant_id },
+        data: { _id: values.data._id, tenant_id: values.data.tenantId },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.LABTEST_DELETE_SUCCESS);
           handlePage(APPCONSTANTS.INITIAL_PAGE);
@@ -76,25 +78,25 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
     );
   };
 
-  const handleEdit = ({ _id, tenant_id }: ILabTest) => {
+  const handleEdit = ({ _id, tenantId }: ILabTest) => {
     props.history.push(
       PROTECTED_ROUTES.editLabTest
         .replace(':regionId', props.match.params.regionId)
         .replace(':tenantId', props.match.params.tenantId)
         .replace(':labTestId', _id)
-        .replace(':labTestTenantId', tenant_id)
+        .replace(':labTestTenantId', tenantId)
     );
   };
 
   const formatUpdatedAt = (data: ILabTest) => {
-    if (data?.updated_at) {
-      return formatDate(data.updated_at, { month: 'short', format: 'YYYY-MM-DD' });
+    if (data?.updatedAt) {
+      return formatDate(data.updatedAt, { month: 'short', format: 'YYYY-MM-DD' });
     } else {
       return '';
     }
   };
 
-  const formatStatus = (rowData: ILabTest) => (rowData.is_active ? APPCONSTANTS.ACTIVE : APPCONSTANTS.INACTIVE);
+  const formatStatus = (rowData: ILabTest) => (rowData.active ? APPCONSTANTS.ACTIVE : APPCONSTANTS.INACTIVE);
 
   return (
     <>

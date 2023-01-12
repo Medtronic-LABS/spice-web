@@ -7,9 +7,9 @@ const initialState: ILabtestState = {
     {
       _id: '',
       name: '',
-      is_active: true,
-      tenant_id: '',
-      country: ''
+      active: true,
+      tenantId: '',
+      countryId: ''
     }
   ],
   total: 0,
