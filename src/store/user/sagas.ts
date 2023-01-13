@@ -97,8 +97,9 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
 }
 
 function* logout(): SagaIterator {
+  const token = sessionStorageServices.getItem(APPCONSTANTS.AUTHTOKEN);
   try {
-    yield call(userService.logout);
+    yield call(userService.logout, token);
     sessionStorageServices.clearAllItem();
     yield put(userActions.logoutSuccess());
     yield put(userActions.resetStore());

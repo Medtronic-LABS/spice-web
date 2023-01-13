@@ -15,10 +15,11 @@ export const login = (username: string, password: string) => {
   });
 };
 
-export const logout = () =>
+export const logout = (token: string) =>
   axios({
-    method: 'POST',
-    url: '/logout'
+    method: 'GET',
+    url: '/auth-service/logout',
+    headers: { Authorization: token }
   });
 
 export const forgotPassword = (reqObj: object) =>
