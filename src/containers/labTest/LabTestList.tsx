@@ -34,7 +34,7 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
   const loading = useSelector(labtestLoadingSelector);
   const labTestList = useSelector(labtestsSelector);
   const labTestCount = useSelector(labtestCountSelector);
-  
+
   const fetchDetails = useCallback(() => {
     dispatch(
       fetchLabtestsRequest({
@@ -50,7 +50,7 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.LABTEST_LIST_FETCH_ERROR))
       })
     );
-  }, [dispatch, props.match.params.tenantId, listParams]);
+  }, [dispatch, props.match.params.tenantId, props.match.params.regionId, listParams]);
 
   useEffect(() => {
     fetchDetails();

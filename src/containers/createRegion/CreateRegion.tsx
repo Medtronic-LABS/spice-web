@@ -13,7 +13,7 @@ import APPCONSTANTS from '../../constants/appConstants';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import { AppState } from '../../store/rootReducer';
 import { createRegionRequest } from '../../store/region/actions';
-import { ICreateRegionRequestPayload, IRegionPayload } from '../../store/region/types';
+import { ICreateRegionRequestPayload } from '../../store/region/types';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import RegionFormIcon from '../../assets/images/info-grey.svg';
 import RegionAdminFormIcon from '../../assets/images/avatar-o.svg';

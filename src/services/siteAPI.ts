@@ -109,8 +109,8 @@ export const fetchSiteUserList = (parms: IFetchSiteUserListRequest) =>
 
 export const deleteSiteUser = (data: IDeleteUserSuccessPayload) =>
   axios({
-    url: '/site/remove-user',
-    method: 'POST',
+    url: '/admin-service/site/remove-user',
+    method: 'DELETE',
     data
   });
 

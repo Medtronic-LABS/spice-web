@@ -18,7 +18,6 @@ import {
   fetchRegionsSuccess,
   fetchRegionDetailFail,
   fetchRegionDetailSuccess,
-  searchUserSuccess,
   updateRegionDetailSuccess,
   createRegionFailure,
   updateRegionDetailFail,
@@ -41,7 +40,6 @@ import {
   UPDATE_REGION_ADMIN_REQUEST,
   UPDATE_REGION_DETAIL_REQUEST
 } from './actionTypes';
-import { fetchUser } from '../../services/userAPI';
 /*
   Worker Saga: Fired on FETCH_REGIONS_REQUEST action
 */

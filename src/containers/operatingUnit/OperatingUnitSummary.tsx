@@ -58,13 +58,14 @@ const OperatingUnitSummary = () => {
   const loading = useSelector(operatingUnitLoadingSelector);
   const role = useSelector(roleSelector);
   const isReadOnly = role === APPCONSTANTS.ROLES.OPERATING_UNIT_ADMIN;
+  const { OUId, tenantId }: { OUId: string; tenantId: string } = useParams();
 
   // Edit OU
   const [showOUEditModal, setShowOUEditModal] = useState(false);
   const openOUEditModal = useCallback(() => {
     setShowOUEditModal(true);
   }, []);
-  const handleOUEdit = ({ name, account, tenantId: tenant_id, id }: IOperatingUnitDetail) => {
+  const handleOUEdit = ({ name, account, tenantId: tenantIdFromEdit, id }: IOperatingUnitDetail) => {
     dispatch(
       updateOperatingUnitReq({
         payload: {
@@ -72,7 +73,7 @@ const OperatingUnitSummary = () => {
           countryId: Number(countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)),
           account: { id: Number(account?.id) },
           id,
-          tenantId
+          tenantId: tenantIdFromEdit
         },
         isSuccessPayloadNeeded: true,
         successCb: () => {
@@ -175,8 +176,6 @@ const OperatingUnitSummary = () => {
       })
     );
   };
-
-  const { OUId, tenantId }: { OUId: string; tenantId: string } = useParams();
 
   const getOperatingUnitDetails = useCallback(
     (search: string = searchTerm) => {

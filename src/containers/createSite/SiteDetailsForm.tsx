@@ -46,7 +46,7 @@ import { accountOptionsLoadingSelector, accountOptionsSelector, accountSelector 
 import { fetchAccountDetailReq, fetchAccountOptionsRequest } from '../../store/account/actions';
 import { countryIdSelector, roleSelector } from '../../store/user/selectors';
 import CheckboxGroup from '../../components/formFields/CheckboxGroup';
-import { getCoordinates, listCities } from '../../services/siteAPI';
+import { getCoordinates } from '../../services/siteAPI';
 import sessionStorageServices from '../../global/sessionStorageServices';
 
 interface IAddUserFormProps {
@@ -173,7 +173,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
    * @param searchStr it denotes the search text
    */
   const loadCities = async (searchStr: string) => {
-    //ToDo change the hardcoded data and uncmment the code: list-cities is incomplete
+    // ToDo change the hardcoded data and uncmment the code: list-cities is incomplete
 
     // if (searchStr) {
     //   try {

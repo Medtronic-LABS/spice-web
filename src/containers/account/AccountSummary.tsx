@@ -344,12 +344,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    * @param values
    */
   private handleAccountFormSubmit = (values?: IAccountDetail) => {
-    const {
-      countryId,
-      match: {
-        params: { tenantId }
-      }
-    } = this.props;
+    const { countryId } = this.props;
     const data = JSON.parse(JSON.stringify(values));
     data.account.maxNoOfUsers = data.account.maxNoOfUsers ? Number(data.account.maxNoOfUsers) : 0;
     data.account.countryId = Number(countryId) || Number(sessionStorageServices.getItem(APPCONSTANTS.FORM_ID));
@@ -384,7 +379,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
           firstName: admin.firstName.trim(),
           lastName: admin.lastName.trim(),
           username: admin.email,
-          tenantId: tenantId,
+          tenantId,
           timezone: { id: admin.timezone.id },
           country: { id: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) }
         } as IAccountAdmin,
@@ -450,7 +445,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
   private handleAdminDeleteClick = (values: { data: IAccountInfo; index: number }) => {
     const { tenantId } = this.props.account;
     this.props.deleteAccountAdmin({
-      data: { id: values.data.id, tenantId: tenantId },
+      data: { id: values.data.id, tenantId },
       successCb: () => {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_DELETE_SUCCESS);
         this.getAccountDetail();
@@ -474,7 +469,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
         .replace(':regionId', sessionStorageServices.getItem(APPCONSTANTS.FORM_ID))
         .replace(':tenantId', sessionStorageServices.getItem(APPCONSTANTS.ID));
     }
-    // this.props.history.push(redirectTo);
+    this.props.history.push(redirectTo);
   };
 
   private handleDeactivate = (values: IAccountDeactivateFormValues) => {

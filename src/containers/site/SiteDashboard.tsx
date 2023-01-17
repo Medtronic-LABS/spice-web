@@ -88,7 +88,9 @@ const SiteDashboard = () => {
           dispatch(clearSiteSummary());
           dispatch(setSiteSummary({ name, id, tenantId }));
         },
-        detailRoute: PROTECTED_ROUTES.siteSummary.replace(':siteId', id.toString()).replace(':tenantId', tenantId.toString()),
+        detailRoute: PROTECTED_ROUTES.siteSummary
+          .replace(':siteId', id.toString())
+          .replace(':tenantId', tenantId.toString()),
         data: []
       })),
     [dispatch, siteDashboardList]

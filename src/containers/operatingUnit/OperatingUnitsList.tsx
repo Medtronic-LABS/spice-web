@@ -99,10 +99,10 @@ const OperatingUnitsList = (): React.ReactElement => {
   const [showOUEditModal, setShowOUEditModal] = useState(false);
   const OUToBeEdited = useRef<IOperatingUnitFormValue | {}>({});
   const openOUEditModal = useCallback(
-    ({ id, tenantId: tenant_id }: IOperatingUnitDetail) => {
+    ({ id, tenantId: tenantIdFromEdit }: IOperatingUnitDetail) => {
       dispatch(
         fetchOperatingUnitByIdReq({
-          payload: { _id: id, tenant_id },
+          payload: { _id: id, tenant_id: tenantIdFromEdit },
           successCb: (payload: IOperatingUnitDetail) => {
             OUToBeEdited.current = payload;
             setShowOUEditModal(true);
@@ -114,7 +114,7 @@ const OperatingUnitsList = (): React.ReactElement => {
     },
     [dispatch]
   );
-  const handleOUEdit = ({ name, account, tenantId: tenant_id, id }: IOperatingUnitDetail) => {
+  const handleOUEdit = ({ name, account, tenantId: tenantIdFromEdit, id }: IOperatingUnitDetail) => {
     dispatch(
       updateOperatingUnitReq({
         payload: {
@@ -135,10 +135,10 @@ const OperatingUnitsList = (): React.ReactElement => {
     );
   };
 
-  const handleRowClick = ({ id, tenantId: tenant_id, name }: IOperatingUnitList) => {
+  const handleRowClick = ({ id, tenantId: tenantIdFromClick, name }: IOperatingUnitList) => {
     dispatch(clearOperatingUnitDetail());
     dispatch(setOperatingUnitDetails({ id, tenantId, name }));
-    history.push(PROTECTED_ROUTES.OUSummary.replace(':OUId', id).replace(':tenantId', tenant_id));
+    history.push(PROTECTED_ROUTES.OUSummary.replace(':OUId', id).replace(':tenantId', tenantIdFromClick));
   };
   return (
     <>

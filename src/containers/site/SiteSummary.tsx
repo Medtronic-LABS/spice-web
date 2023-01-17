@@ -271,7 +271,7 @@ const SiteSummary = (): React.ReactElement => {
   const handleAddSiteUserSubmit = ({ users }: { users: IAddUserFormValues[] }) => {
     const userObj = formatSiteUserData(users[0]);
     userObj.country = { id: Number(userObj.country) };
-    const data: ISiteUserPayLoad = { id: siteId, user: userObj, tenantId: tenantId };
+    const data: ISiteUserPayLoad = { id: siteId, user: userObj, tenantId };
     dispatch(
       createSiteUserRequest({
         data,
@@ -288,13 +288,9 @@ const SiteSummary = (): React.ReactElement => {
     dispatch(
       deleteSiteUserRequest({
         data: {
-          _id: siteId,
-          tenant_id: tenantId,
-          user: {
-            _id: user._id ? user._id : '',
-            email: user.email,
-            role_id: user.role_id
-          }
+          id: user.id,
+          tenantId: Number(tenantId),
+          roleId: user.roles.filter((role: any) => role.name !== APPCONSTANTS.RED_RISK_USER)?.[0]?.id
         },
         successCb: () => {
           refreshPage();

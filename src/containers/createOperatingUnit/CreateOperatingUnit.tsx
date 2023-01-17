@@ -15,7 +15,7 @@ import OUAdminFormIcon from '../../assets/images/avatar-o.svg';
 import Loader from '../../components/loader/Loader';
 import UserForm, { IUserFormValues } from '../../components/userForm/UserForm';
 import { createOperatingUnitRequest } from '../../store/operatingUnit/actions';
-import { ICreateOperatingUnitRequest, IOpeatingUnitAdminFormvalue } from '../../store/operatingUnit/types';
+import { ICreateOperatingUnitRequest } from '../../store/operatingUnit/types';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
 import { IAccountOption } from '../../store/account/types';

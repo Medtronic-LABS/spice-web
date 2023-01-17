@@ -263,11 +263,11 @@ function* fetchSiteSummaryusersRequest({
       skip
     });
     users.data.entityList.map((user: any) => {
-      let userRolesLength = user.roles.length;
+      const userRolesLength = user.roles.length;
       user.roles = user.roles.filter((role: any) => {
         return role.name !== APPCONSTANTS.RED_RISK_USER;
       });
-      let userRolesUpdatedLength = user.roles.length;
+      const userRolesUpdatedLength = user.roles.length;
       user.isRedRisk = userRolesLength !== userRolesUpdatedLength ? true : false;
       user.roleName = user.roles[0].name;
       return user;

@@ -21,7 +21,6 @@ import ModalForm from '../../components/modal/ModalForm';
 import UserForm from '../../components/userForm/UserForm';
 import { changePassword, fetchUserByIdReq } from '../../store/user/actions';
 import { IUpdateUserDetail } from '../../store/user/types';
-import { countryIdSelector } from '../../store/user/selectors';
 import { useTablePaginationHook } from '../../hooks/tablePagination';
 import { ReactComponent as PasswordChangeIcon } from '../../assets/images/reset-password.svg';
 import ResetPasswordFields, { generatePassword } from '../authentication/ResetPasswordFields';
@@ -44,8 +43,6 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
   const siteUsers = useSelector(siteUserListSelector);
   const loading = useSelector(siteLoadingSelector);
   const userCount = useSelector(siteListTotalSelector);
-  const countryId = useSelector(countryIdSelector);
-
   const { tenantId } = props.match.params;
 
   useEffect(() => {
@@ -72,17 +69,13 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
   }, []);
 
   const handleSiteUserDelete = useCallback(
-    ({ data }: { data: ISiteUserList }) => {
+    ({ data }: any) => {
       dispatch(
         deleteSiteUserRequest({
           data: {
-            _id: data.model_org_id,
-            tenant_id: data.tenant_id,
-            user: {
-              _id: data._id,
-              email: data.email,
-              role_id: data.role_id
-            }
+            id: data.id,
+            tenantId: Number(tenantId),
+            roleId: 1234
           },
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_USER_DELETE_SUCCESS);
@@ -93,7 +86,7 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
         })
       );
     },
-    [dispatch, listParams, handlePage]
+    [dispatch, tenantId, handlePage, listParams.page]
   );
 
   const fetchSiteUserDetail = useCallback(
@@ -153,7 +146,7 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
         })
       );
     },
-    [countryId, dispatch, listParams, handleSearch]
+    [dispatch, listParams, handleSearch]
   );
 
   const formatSiteUserData = (user: IEditUserFormValues): IUpdateUserDetail => {
