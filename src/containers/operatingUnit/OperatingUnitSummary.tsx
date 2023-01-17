@@ -104,7 +104,7 @@ const OperatingUnitSummary = () => {
     setShowOUAdminModal(true);
   }, [OUAdminForEdit]);
   const handleOUAdminEdit = ({ users }: { users: IAdminEditFormValues[] }) => {
-    const { firstName, lastName, timezone, gender, email, phoneNumber, tenantId: tenant_id, id, country } = users[0];
+    const { firstName, lastName, timezone, gender, username: email, phoneNumber, id, country } = users[0];
     dispatch(
       updateOperatingUnitAdminReq({
         payload: {
@@ -115,7 +115,7 @@ const OperatingUnitSummary = () => {
           email,
           username: email,
           phoneNumber,
-          tenantId: tenant_id,
+          tenantId,
           id,
           countryCode: country.countryCode,
           country: { id: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) }

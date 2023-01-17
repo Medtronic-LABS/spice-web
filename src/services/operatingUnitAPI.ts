@@ -73,8 +73,8 @@ export const createOperatingUnitAdmin = (data: IOuAdminApiData) =>
 
 export const updateOperatingUnitAdmin = (data: IOuAdminApiData) =>
   axios({
-    method: 'POST',
-    url: '/operating-unit/update-user',
+    method: 'PUT',
+    url: '/admin-service/operating-unit/update-user',
     data
   });
 
