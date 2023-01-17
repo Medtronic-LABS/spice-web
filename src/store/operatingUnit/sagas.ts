@@ -191,8 +191,10 @@ function* deleteOperatingUnitAdmin(action: IDeleteOperatingUnitAdminRequest) {
 
 function* fetchOperatingUnitById(action: IFetchOperatingUnitByIdRequest) {
   try {
-    const { data } = yield call(operatingUnitAPI.fetchOperatingUnitById, action.payload);
-    action.successCb?.({ ...data, county: { _id: data.county?._id || data.county } });
+    const {
+      data: { entity: data }
+    } = yield call(operatingUnitAPI.fetchOperatingUnitById, action.payload);
+    action.successCb?.({ ...data, county: { id: data.county?.id || data.county } });
     yield put(operatinUnitActions.fetchOperatingUnitByIdSuccess());
   } catch (e) {
     if (e instanceof Error) {

@@ -250,7 +250,7 @@ export interface IDeleteOperatingUnitAdminFailure {
 
 export interface IFetchOperatingUnitByIdRequest {
   type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_BY_ID_REQUEST;
-  payload: { tenant_id: string; _id: string };
+  payload: { tenantId: string; id: string };
   successCb?: (payload: IOperatingUnitDetail) => void;
   failureCb?: (e: Error) => void;
 }

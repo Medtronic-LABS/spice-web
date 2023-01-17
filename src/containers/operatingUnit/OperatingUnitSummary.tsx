@@ -65,7 +65,7 @@ const OperatingUnitSummary = () => {
   const openOUEditModal = useCallback(() => {
     setShowOUEditModal(true);
   }, []);
-  const handleOUEdit = ({ name, account, tenantId: tenantIdFromEdit, id }: IOperatingUnitDetail) => {
+  const handleOUEdit = ({ name, account, id }: IOperatingUnitDetail) => {
     dispatch(
       updateOperatingUnitReq({
         payload: {
@@ -73,7 +73,7 @@ const OperatingUnitSummary = () => {
           countryId: Number(countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)),
           account: { id: Number(account?.id) },
           id,
-          tenantId: tenantIdFromEdit
+          tenantId
         },
         isSuccessPayloadNeeded: true,
         successCb: () => {

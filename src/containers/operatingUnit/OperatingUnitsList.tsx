@@ -99,10 +99,10 @@ const OperatingUnitsList = (): React.ReactElement => {
   const [showOUEditModal, setShowOUEditModal] = useState(false);
   const OUToBeEdited = useRef<IOperatingUnitFormValue | {}>({});
   const openOUEditModal = useCallback(
-    ({ id, tenantId: tenantIdFromEdit }: IOperatingUnitDetail) => {
+    ({ id }: IOperatingUnitDetail) => {
       dispatch(
         fetchOperatingUnitByIdReq({
-          payload: { _id: id, tenant_id: tenantIdFromEdit },
+          payload: { id, tenantId },
           successCb: (payload: IOperatingUnitDetail) => {
             OUToBeEdited.current = payload;
             setShowOUEditModal(true);
@@ -114,7 +114,7 @@ const OperatingUnitsList = (): React.ReactElement => {
     },
     [dispatch]
   );
-  const handleOUEdit = ({ name, account, tenantId: tenantIdFromEdit, id }: IOperatingUnitDetail) => {
+  const handleOUEdit = ({ name, account, id }: IOperatingUnitDetail) => {
     dispatch(
       updateOperatingUnitReq({
         payload: {

@@ -54,13 +54,14 @@ export const createOperatingUnit = (data: IOperatingUnitFormData) => {
 };
 
 export const updateOperatingUnit = (data: Omit<IOperatingUnitFormData, 'users' | 'parentOrganizationId'>) => {
-  const bodyFormData = new FormData();
-  bodyFormData.append('data', JSON.stringify(data));
   return axios({
     method: 'POST',
-    url: '/operating-unit/update',
-    data: bodyFormData,
-    headers: { 'Content-Type': 'multipart/form-data' }
+    url: '/admin-service/operating-unit/update',
+    data: {
+      id: data.id,
+      tenantId: data.tenantId,
+      name: data.name
+    }
   });
 };
 
@@ -88,7 +89,7 @@ export const deleteOperatingUnitAdmin = (data: IDeleteOperatingUnitAdminRequest[
 export const fetchOperatingUnitById = (data: IFetchOperatingUnitByIdRequest['payload']) =>
   axios({
     method: 'POST',
-    url: '/operating-unit/details',
+    url: '/admin-service/operating-unit/details',
     data: { ...data, is_user_not_required: true }
   });
 
