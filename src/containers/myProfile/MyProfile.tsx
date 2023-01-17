@@ -25,10 +25,10 @@ const MyProfile = (): React.ReactElement => {
     () =>
       dispatch(
         fetchUserByIdReq({
-          payload: { _id: userId, tenant_id: tenantId, is_role_required: true },
+          payload: { id: userId },
           successCb: (payload) => {
             if (payload?.roleName !== 'REGION_ADMIN') {
-              payload.country = { country_code: payload?.countryCode || '' };
+              payload.country = { countryCode: payload?.countryCode || '' };
             }
             setUserDetails(payload);
           },
@@ -47,7 +47,7 @@ const MyProfile = (): React.ReactElement => {
   const lableData = useMemo(
     () => [
       { label: 'Name', value: userDetails ? `${userDetails.firstName} ${userDetails.lastName}` : null },
-      { label: 'Email ID', value: userDetails?.email, colClassName: 'col-sm-6 col-lg-8' },
+      { label: 'Email ID', value: userDetails?.username, colClassName: 'col-sm-6 col-lg-8' },
       {
         label: 'Mobile Number',
         value: `${userDetails?.countryCode ? '+' + userDetails?.countryCode : ''} ${
@@ -71,7 +71,7 @@ const MyProfile = (): React.ReactElement => {
 
   const handleEdit = ({ users: [user] }: { users: IEditUserDetail[] }) => {
     user.countryCode =
-      user.country && Object.keys(user.country).length > 1 ? user.country?.country_code : user.countryCode;
+      user.country && Object.keys(user.country).length > 1 ? user.country?.countryCode : user.countryCode;
     user.firstName = user.firstName.trim();
     user.lastName = user.lastName.trim();
     delete user.country;

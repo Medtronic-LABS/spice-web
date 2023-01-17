@@ -271,8 +271,10 @@ export function* getUserByEmail({ email, parentOrgId, successCb, failureCb }: IF
 function* fetchUserById(action: IFetchUserByIdRequest): SagaIterator {
   try {
     const { data } = yield call(userService.fetchUserById, action.payload);
+    data.roleName = data.roles[0].name;
+    data.phoneNumber = data.phonenumber;
     action.successCb?.(data);
-    const { email, first_name: firstName, last_name: lastName, _id: userId, tenant_id: tenantId } = data;
+    const { username: email, firstName, lastName, id: userId, tenantId } = data;
     const payload: Omit<IUser, 'formDataId' | 'countryId' | 'role'> = {
       email,
       firstName,
@@ -305,7 +307,7 @@ function* updateUser(action: IUpdateUserRequest): SagaIterator {
 export function* fetchCountryList() {
   try {
     const {
-      data: { entity: countryList }
+      data: { entityList: countryList }
     } = yield call(userService.fetchCountryList);
     yield put(userActions.fetchCountryListSuccess(countryList));
   } catch (e) {

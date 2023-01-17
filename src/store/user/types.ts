@@ -12,7 +12,7 @@ export interface IUser {
   role: roleType;
   tenantId: string;
   formDataId: string;
-  countryId: string;
+  countryId: any;
 }
 
 export interface IUserDetail {
@@ -36,7 +36,13 @@ export interface IUpdateUserDetail extends Omit<IUserDetail, 'timezone'> {
 }
 
 export interface IEditUserDetail extends IUserDetail {
-  country?: { country_code: string };
+  country?: ICountry;
+}
+
+export interface ICountry {
+  id?: string;
+  countryCode?: string;
+  name?: string;
 }
 
 export interface IRole {
@@ -291,7 +297,7 @@ export interface IFetchUserByEmailFail {
 
 export interface IFetchUserByIdRequest {
   type: typeof USER_TYPES.FETCH_USER_BY_ID_REQUEST;
-  payload: { tenant_id: string; _id: string; is_role_required?: boolean };
+  payload: { id: string };
   successCb?: (payload: IEditUserDetail) => void;
   failureCb?: (e: Error) => void;
 }
@@ -307,7 +313,7 @@ export interface IFetchUserByIdFailure {
 
 export interface IUpdateUserRequest {
   type: typeof USER_TYPES.UPDATE_USER_REQUEST;
-  payload: IUserDetail;
+  payload: IEditUserDetail;
   successCb?: () => void;
   failureCb?: (e: Error) => void;
 }

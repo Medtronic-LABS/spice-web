@@ -93,9 +93,9 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
   const openEditModal = (values: IAccountAdmin) => {
     dispatch(
       fetchUserByIdReq({
-        payload: { _id: values.id, tenant_id: values.tenantId as string },
+        payload: { id: values.id },
         successCb: (payload) => {
-          payload.country = { country_code: payload?.countryCode || '' };
+          payload.country = { countryCode: payload?.countryCode || '' };
           accountAdminToBeEdited.current = payload;
           setOpenEditModal(true);
         },

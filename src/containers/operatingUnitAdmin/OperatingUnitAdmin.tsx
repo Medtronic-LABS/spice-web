@@ -95,12 +95,12 @@ const OperatingUnitAdmin = (): React.ReactElement => {
   );
 
   const openEditModal = useCallback(
-    ({ id, tenant_id }: IOperatingUnitAdmin) => {
+    ({ id }: IOperatingUnitAdmin) => {
       dispatch(
         fetchUserByIdReq({
-          payload: { _id: id, tenant_id },
+          payload: { id },
           successCb: (payload) => {
-            payload.country = { country_code: payload?.countryCode || '' };
+            payload.country = { countryCode: payload?.countryCode || '' };
             operatingUnitAdminToBeEdited.current = payload;
             setIsOpenAdminModal(true);
           },

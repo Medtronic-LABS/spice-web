@@ -205,7 +205,7 @@ const SiteSummary = (): React.ReactElement => {
       accountId: Number(site.account.id),
       operatingUnit: site.operatingUnit,
       tenantId: Number(tenantId),
-      countryId: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
+      countryId: countryId.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
       cultureId: Number(site.culture),
       postalCode: Number(site.postalCode)
     } as ISiteUpdateReqPayload;
@@ -324,7 +324,7 @@ const SiteSummary = (): React.ReactElement => {
       timezone: { id: Number(user.timezone.id) },
       roleName: user.roleName.value,
       countryCode: user.country.countryCode,
-      country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
+      country: countryId.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
       isRedRisk: user.isRedRisk || false
     };
   };

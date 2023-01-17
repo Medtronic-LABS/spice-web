@@ -100,9 +100,9 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
     (value: ISiteUserList) => {
       dispatch(
         fetchUserByIdReq({
-          payload: { _id: value._id, tenant_id: value.tenant_id, is_role_required: true },
+          payload: { id: value._id },
           successCb: (payload) => {
-            payload.country = { country_code: payload.countryCode || '' };
+            payload.country = { countryCode: payload.countryCode || '' };
 
             const [roleObj] = APPCONSTANTS.SITE_ROLES.filter((role) => payload.roleName === role.value);
             const editData = { ...payload, roleName: roleObj, site_id: value.model_org_id };
