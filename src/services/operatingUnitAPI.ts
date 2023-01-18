@@ -81,8 +81,8 @@ export const updateOperatingUnitAdmin = (data: IOuAdminApiData) =>
 
 export const deleteOperatingUnitAdmin = (data: IDeleteOperatingUnitAdminRequest['payload']) =>
   axios({
-    method: 'POST',
-    url: '/operating-unit/remove-user',
+    method: 'DELETE',
+    url: '/admin-service/operating-unit/remove-user',
     data
   });
 
