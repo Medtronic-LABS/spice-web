@@ -53,10 +53,10 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
     dispatch(
       fetchAccountAdminsRequest({
         data: {
-          tenant_id: props.match.params.tenantId,
+          tenantId: props.match.params.tenantId,
           skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
           limit: listParams.rowsPerPage,
-          searchName: listParams.searchTerm
+          searchTerm: listParams.searchTerm
         },
         failureCb: (e) => {
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_ADMIN_FETCH_ERROR));
@@ -161,7 +161,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
    * @returns
    */
   const formatPhone = (user: IAccountAdmin) => {
-    return user.countryCode ? '+ ' + user.countryCode + ' ' + user.phoneNumber : user.phoneNumber;
+    return user.countryCode ? '+ ' + user.countryCode + ' ' + user.phonenumber : user.phonenumber;
   };
 
   const editModalRender = (form: any) => {
@@ -186,21 +186,21 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
               columnsDef={[
                 {
                   id: 1,
-                  name: 'first_name',
+                  name: 'firstName',
                   label: 'Name',
                   width: '125px',
                   cellFormatter: formatName
                 },
-                { id: 2, name: 'email', label: 'Email ID', width: '220px' },
+                { id: 2, name: 'username', label: 'Email ID', width: '220px' },
                 {
                   id: 3,
-                  name: 'model_org_Name',
+                  name: 'organizationName',
                   label: 'Account',
                   width: '110px'
                 },
                 {
                   id: 5,
-                  name: 'phone_number',
+                  name: 'phonenumber',
                   label: 'Contact Number',
                   width: '140px',
                   cellFormatter: formatPhone

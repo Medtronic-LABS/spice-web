@@ -42,17 +42,18 @@ export interface IOperatingUnitState {
 
 export interface IOperatingUnitAdmin {
   id: string;
-  tenant_id: string;
+  tenantId: string;
   firstName: string;
   lastName: string;
   email: string;
   gender: string;
   countryCode: string;
-  phoneNumber: string;
+  phonenumber: string;
   username: string;
   timezone: ITimezone;
   country?: string;
   model_org_Name: string;
+  organizationNamr?: string;
 }
 
 export interface IOperatingUnitDetail {
@@ -235,7 +236,7 @@ export interface IUpdateOperatingUnitAdminFailure {
 
 export interface IDeleteOperatingUnitAdminRequest {
   type: typeof ACTION_TYPES.DELETE_OPERATING_UNIT_ADMIN_REQUEST;
-  payload: { tenant_id: string; _id: string };
+  payload: { tenantId: string; id: string };
   successCb?: () => void;
   failureCb?: (e: Error) => void;
 }
@@ -280,8 +281,8 @@ export interface IFetchOperatingUnitAdminsRequest {
   payload: {
     skip: number;
     limit: number | null;
-    searchName?: string;
-    tenant_id: string;
+    searchTerm?: string;
+    tenantId: string;
   };
   successCb?: (payload: IFetchOperatingUnitAdminsSuccessPayload) => void;
   failureCb?: (error: Error) => void;

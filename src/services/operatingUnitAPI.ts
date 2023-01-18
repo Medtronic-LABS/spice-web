@@ -97,7 +97,7 @@ export const fetchOperatingUnitAdmins = (data: IFetchOperatingUnitAdminsRequest[
   axios({
     method: 'POST',
     url: '/operating-unit/admin-users',
-    data: { ...data, tenant_id: data.tenant_id, searchName: data.searchName }
+    data
   });
 
 export const fetchOperatingUnitForDropdown = (params: { tenantId: string }) =>

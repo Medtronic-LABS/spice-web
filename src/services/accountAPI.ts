@@ -123,11 +123,10 @@ export const fetchAccountOptions = (regionTenantId: string) =>
 export const fetchAccountAdmins = (data: IFetchAccounts) =>
   axios({
     method: 'POST',
-    url: '/account/admin-users',
+    url: '/user-service/user/admin-users',
     data: {
       ...data,
-      tenant_id: data.tenant_id,
-      ...(data.searchName ? { searchName: data.searchName } : {})
+      userType: 'account'
     }
   });
 

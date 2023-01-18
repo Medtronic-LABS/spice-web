@@ -34,10 +34,10 @@ export interface IAccountOption {
 }
 
 export interface IFetchAccounts {
-  tenant_id: string;
+  tenantId: string;
   skip: number;
   limit: number | null;
-  searchName?: string;
+  searchTerm?: string;
 }
 export interface IAccountState {
   account: IAccount;
@@ -171,6 +171,7 @@ export interface IAdminEditFormValues {
   lastName: string;
   email: string;
   phoneNumber: number;
+  phonenumber?: string;
   username: string;
   gender: string;
   countryCode: string;

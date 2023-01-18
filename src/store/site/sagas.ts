@@ -183,9 +183,16 @@ function* updateSiteDetailsRequest({ data, successCb, failureCb }: IUpdateSiteDe
 function* fetchSiteUserList({ tenantId, skip, limit, search, failureCb }: IFetchSiteUserListRequest): SagaIterator {
   try {
     const {
-      data: { data: siteUsers, total }
+      data: { entityList: siteUsers, totalCount: total }
     } = yield call(siteListService.fetchSiteUserList as any, { tenantId, limit, skip, searchTerm: search });
     const payload = { siteUsers, total, limit };
+    payload.siteUsers.map((siteUser: any) => {
+      siteUser.organizationName = siteUser.organizations[0].name;
+      siteUser.roles = siteUser.roles.filter((role: any) => {
+        return role.name !== APPCONSTANTS.RED_RISK_USER;
+      });
+      siteUser.roleName = siteUser.roles[0]?.name;
+    });
     yield put(fetchSiteUserListSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {

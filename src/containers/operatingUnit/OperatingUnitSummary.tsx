@@ -163,10 +163,10 @@ const OperatingUnitSummary = () => {
     );
   };
 
-  const handleOUAdminDelete = ({ data: { id, tenant_id } }: { data: IOperatingUnitAdmin }) => {
+  const handleOUAdminDelete = ({ data: { id, tenantId } }: { data: IOperatingUnitAdmin }) => {
     dispatch(
       deleteOperatingUnitAdminReq({
-        payload: { _id: id, tenant_id },
+        payload: { id, tenantId },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_SUCCESS);
           getOperatingUnitDetails(searchTerm);
@@ -216,7 +216,7 @@ const OperatingUnitSummary = () => {
 
   const formatName = (user: IOperatingUnitAdmin) => `${user.firstName} ${user.lastName}`;
   const formatPhone = (user: IOperatingUnitAdmin) => {
-    return `${user.countryCode && '+ ' + user.countryCode} ${user.phoneNumber}`;
+    return `${user.countryCode && '+ ' + user.countryCode} ${user.phonenumber}`;
   };
 
   const columnsDef = [

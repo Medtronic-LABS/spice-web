@@ -399,17 +399,18 @@ export interface IFetchSiteSummaryUsersFailure {
 }
 
 export interface ISiteUserList {
-  _id: string;
-  first_name: string;
-  last_name: string;
-  tenant_id: string;
-  email: string;
+  id: string;
+  firstName: string;
+  lastName: string;
+  tenantId: string;
+  email?: string;
+  username: string;
   gender: string;
-  phone_number: string;
-  model_org_Name: string;
-  model_org_id: string;
+  phonenumber: string;
+  organizationName: string;
+  modelOrgId: string;
   address: string;
-  role_id: string;
+  roleId: string;
   roleName: string;
 }
 

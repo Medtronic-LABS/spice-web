@@ -234,9 +234,12 @@ function* fetchAccountOptions(action: IFetchAccountOptionsRequest) {
 function* fetchAccountAdmins({ data, successCb, failureCb }: IFetchAccountAdminRequest): SagaIterator {
   try {
     const {
-      data: { data: admins, total }
+      data: { entityList: admins, totalCount: total }
     } = yield call(accountService.fetchAccountAdmins, data);
     const payload = { admins, total };
+    payload.admins.map((admin: any) => {
+      admin.organizationName = admin.organizations[0].name;
+    });
     successCb?.(payload);
     yield put(accountActions.fetchAccountAdminsSuccess(payload));
   } catch (e) {

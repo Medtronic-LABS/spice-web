@@ -93,12 +93,12 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
     (value: ISiteUserList) => {
       dispatch(
         fetchUserByIdReq({
-          payload: { id: value._id },
+          payload: { id: value.id },
           successCb: (payload) => {
             payload.country = { countryCode: payload.countryCode || '' };
 
             const [roleObj] = APPCONSTANTS.SITE_ROLES.filter((role) => payload.roleName === role.value);
-            const editData = { ...payload, roleName: roleObj, site_id: value.model_org_id };
+            const editData = { ...payload, roleName: roleObj, site_id: value.modelOrgId };
             siteUserForEdit.current = editData;
             setIsOpenUserModal(true);
           },
@@ -158,7 +158,7 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
     };
   };
 
-  const formatName = (userList: ISiteUserList) => `${userList.first_name} ${userList.last_name}`;
+  const formatName = (userList: ISiteUserList) => `${userList.firstName} ${userList.lastName}`;
 
   const siteUserFormRederer = (form?: FormApi<any>) => {
     return (
@@ -183,9 +183,9 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
     const password = generatePassword(data.password);
     dispatch(
       changePassword({
-        user: openModal.userData._id,
+        user: openModal.userData.id,
         password,
-        tenantId: openModal.userData.tenant_id,
+        tenantId: openModal.userData.tenantId,
         successCB: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PASSWORD_CHANGE_SUCCESS);
           onModalCancel();
@@ -223,13 +223,13 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
               },
               {
                 id: 2,
-                name: 'email',
+                name: 'username',
                 label: 'EMAIL',
                 width: '200px'
               },
               {
                 id: 3,
-                name: 'model_org_Name',
+                name: 'organizationName',
                 label: 'SITE',
                 width: '140px'
               }
@@ -277,7 +277,7 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
           size={'modal-md'}
           submitDisabled={!submitEnable}
         >
-          <ResetPasswordFields email={openModal.userData.email} setSubmitEnabled={setSubmitEnabled} />
+          <ResetPasswordFields email={openModal.userData.username} setSubmitEnabled={setSubmitEnabled} />
         </ModalForm>
       </div>
     </>

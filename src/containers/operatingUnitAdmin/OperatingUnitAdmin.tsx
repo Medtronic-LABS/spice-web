@@ -48,8 +48,8 @@ const OperatingUnitAdmin = (): React.ReactElement => {
         payload: {
           skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
           limit: listParams.rowsPerPage,
-          searchName: listParams.searchTerm,
-          tenant_id: tenantId
+          searchTerm: listParams.searchTerm,
+          tenantId: tenantId
         },
         failureCb: (e) =>
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_ADMIN_FETCH_ERROR))
@@ -78,7 +78,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
     (values: { data: IOperatingUnitAdmin }) => {
       dispatch(
         deleteOperatingUnitAdminReq({
-          payload: { tenant_id: values.data.tenant_id, _id: values.data.id },
+          payload: { tenantId: values.data.tenantId, id: values.data.id },
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_SUCCESS);
             handlePage(APPCONSTANTS.INITIAL_PAGE);
@@ -161,19 +161,19 @@ const OperatingUnitAdmin = (): React.ReactElement => {
       },
       {
         id: 2,
-        name: 'email',
+        name: 'username',
         label: 'Email ID'
       },
       {
         id: 3,
-        name: 'model_org_Name',
+        name: 'organizationName',
         label: 'Operating Unit'
       },
       {
         id: 4,
-        name: 'phone_number',
+        name: 'phonenumber',
         label: 'Phone Number',
-        cellFormatter: (user: IOperatingUnitAdmin) => `+${user.countryCode} ${user.phoneNumber}`
+        cellFormatter: (user: IOperatingUnitAdmin) => `+${user.countryCode} ${user.phonenumber}`
       }
     ],
     []

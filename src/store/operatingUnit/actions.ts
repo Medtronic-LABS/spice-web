@@ -253,7 +253,7 @@ export const fetchOperatingUnitAdminRequest = ({
   successCb,
   failureCb
 }: {
-  payload: { skip: number; limit: number | null; searchName?: string; tenant_id: string };
+  payload: { skip: number; limit: number | null; searchTerm?: string; tenantId: string };
   successCb?: (payload: IFetchOperatingUnitAdminsSuccessPayload) => void;
   failureCb?: (error: Error) => void;
 }): IFetchOperatingUnitAdminsRequest => ({
