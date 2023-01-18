@@ -214,16 +214,9 @@ function* fetchOperatingUnitAdminList({
       data: { entityList: operatingUnitAdmins, totalCount: total }
     } = yield call(operatingUnitAPI.fetchOperatingUnitAdmins as any, payload);
     const successPayload = { operatingUnitAdmins, total };
-    const admins: any[] = [];
     successPayload.operatingUnitAdmins.map((admin: any) => {
-      admin.organizations.map((organization: any) => {
-        if (organization.formName === 'operatingunit') {
-          admin.organizationName = organization.name;
-          admins.push(admin);
-        }
-      });
+      admin.organizationName = admin.organizations[0].name;
     });
-    successPayload.operatingUnitAdmins = admins;
     successCb?.(successPayload);
     yield put(fetchOperatingUnitAdminsSuccess(successPayload));
   } catch (e) {
