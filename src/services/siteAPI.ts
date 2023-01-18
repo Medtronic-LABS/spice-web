@@ -95,15 +95,13 @@ export const updateSiteUser = (data: ISiteUser) =>
     data
   });
 
-export const fetchSiteUserList = (parms: IFetchSiteUserListRequest) =>
+export const fetchSiteUserList = (data: IFetchSiteUserListRequest) =>
   axios({
     method: 'POST',
-    url: '/site/admin-users',
+    url: '/user-service/user/admin-users',
     data: {
-      limit: parms.limit,
-      skip: parms.skip,
-      tenant_id: parms.tenantId,
-      ...(parms.search ? { searchName: parms.search } : {})
+      ...data,
+      userType: 'site'
     }
   });
 
