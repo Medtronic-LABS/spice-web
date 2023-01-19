@@ -16,12 +16,12 @@ export const fetchCustomizationForm = ({
 }: IFetchCustomizationFormRequest) =>
   axios({
     method: 'POST',
-    url: `/${accountId || clinicalWorkflowId ? 'account' : 'region'}-customization/details`,
+    url: `/admin-service/${accountId || clinicalWorkflowId ? 'account' : 'region'}-customization/details`,
     data: {
-      tenant_id: tenantId,
+      tenantId,
       type: formType,
       category,
-      country: countryId,
+      countryId,
       account: accountId,
       clinicalworkflow_id: clinicalWorkflowId
     }
@@ -29,9 +29,8 @@ export const fetchCustomizationForm = ({
 
 export const fetchFormMeta = (formType: FormLogType) =>
   axios({
-    method: 'POST',
-    url: '/get-meta-form',
-    data: { form: formType }
+    method: 'GET',
+    url: `spice-service/static-data/get-meta-form?form=${formType}`
   });
 
 export const updateCustomizationForm = ({

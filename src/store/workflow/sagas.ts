@@ -32,7 +32,9 @@ function* fetchCustomizationForm({
   failureCb
 }: IFetchCustomizationFormRequest): SagaIterator {
   try {
-    const { data } = yield call(workflowService.fetchCustomizationForm, {
+    const {
+      data: { entity: data }
+    } = yield call(workflowService.fetchCustomizationForm, {
       tenantId,
       countryId,
       accountId,
@@ -70,16 +72,22 @@ function* fetchFormMeta({ formType, successCb, failureCb }: IFetchFormMetaReques
         break;
       case FormTypes.Enrollment:
         const {
-          data: { components: enrollment = [] }
+          data: {
+            entity: { components: enrollment = [] }
+          }
         } = yield call(workflowService.fetchFormMeta, 'patient' as FormLogType);
         result = enrollment;
         break;
       case FormTypes.Assessment:
         const {
-          data: { components: bplog = [] }
+          data: {
+            entity: { components: bplog = [] }
+          }
         } = yield call(workflowService.fetchFormMeta, 'bplog' as FormLogType);
         const {
-          data: { components: glucoselog = [] }
+          data: {
+            entity: { components: glucoselog = [] }
+          }
         } = yield call(workflowService.fetchFormMeta, `glucoselog` as FormLogType);
         result = [...bplog, ...glucoselog].filter(
           (value, index, self) => index === self.findIndex((t) => t.key === value.key && t.type === value.type)
