@@ -65,8 +65,8 @@ const RegionFormCustomization = () => {
         countryId: regionId,
         formType: form as FormType,
         category: 'Input_form',
-        successCb: ({ form_input }) => {
-          const formJSON = JSON.parse(form_input)?.formLayout;
+        successCb: ({ formInput }) => {
+          const formJSON = JSON.parse(formInput)?.formLayout;
           const formDataJSON = groupViewsByFamily(formJSON);
           setCollapsedGroup(resetCollapsedCalculation(Object.keys(formDataJSON)));
           setFormData(formDataJSON || {});
