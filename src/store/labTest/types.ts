@@ -111,7 +111,7 @@ export interface IFetchLabtestsFailure {
 
 export interface IFetchLabtestByIdRequest {
   type: typeof ACTION_TYPES.FETCH_LABTEST_BY_ID_REQUEST;
-  payload: { _id: string; tenant_id: string };
+  payload: { id: string; tenantId: string };
   successCb?: (payload: ILabTest) => void;
   failureCb?: (error: Error) => void;
 }
@@ -231,7 +231,7 @@ export interface ISaveUpdateLabResultRangesFailure {
 
 export interface ILabTestResultRangeDeleteRequest {
   type: typeof ACTION_TYPES.LABTEST_RESULT_RANGE_DELETE_REQUEST;
-  data: { _id: string; tenant_id: string };
+  data: { id: string; tenantId: string };
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }

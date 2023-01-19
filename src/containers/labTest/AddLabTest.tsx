@@ -47,11 +47,10 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
     if (labTestId && labTestTenantId) {
       dispatch(
         fetchLabtestByIdRequest({
-          payload: { _id: labTestId, tenant_id: labTestTenantId },
+          payload: { id: labTestId, tenantId: labTestTenantId },
           successCb: (labTest: ILabTest) => {
             try {
-              labTest = { ...labTest, labTestResults: (labTest as any).labtest_result };
-              delete (labTest as any).labtest_result;
+              labTest = { ...labTest, labTestResults: (labTest as any).labTestResults };
               labTestTobeEdited.current = labTest;
               testResultcache.current = [...(labTestTobeEdited.current.labTestResults || [])];
               formRef.current?.change('name', labTest.name);

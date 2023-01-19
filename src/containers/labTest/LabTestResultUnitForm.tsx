@@ -134,11 +134,11 @@ const LabTestResultUnitForm = ({
   const onRemoveFormRow = useCallback(() => {
     if (deleteRowData.deleteData) {
       const { fields, index } = deleteRowData.deleteData;
-      const { _id } = fields.value[index];
-      if (_id) {
+      const { id } = fields.value[index];
+      if (id) {
         dispatch(
           deleteLabTestRange({
-            data: { tenant_id: tenantId, _id },
+            data: { tenantId, id },
             successCb: () => {
               setPreviousFieldValue?.(null, index, true);
               setInternalFormState?.(null, index, true);

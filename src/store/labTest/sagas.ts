@@ -56,9 +56,9 @@ function* fetchLabTest({ data, failureCb }: IFetchLabtestsRequest): SagaIterator
 
 function* fetchLabTestById({ payload, successCb, failureCb }: IFetchLabtestByIdRequest): SagaIterator {
   try {
-    const { data } = yield call(labtestService.fetchLabTestbyId, payload);
-    yield put(labtestActions.fetchLabtestByIdSuccess(data));
-    successCb?.(data);
+    const { data : {entity: labTest} } = yield call(labtestService.fetchLabTestbyId, payload);
+    yield put(labtestActions.fetchLabtestByIdSuccess(labTest));
+    successCb?.(labTest);
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);

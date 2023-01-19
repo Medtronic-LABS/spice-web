@@ -32,7 +32,7 @@ export interface IUserFormValues {
   last_name: string;
   country_code: string;
   phone_number: string;
-  timezone: { _id: string; description: string };
+  timezone: { id: string; description: string };
   gender: string;
   country: { country_code: string };
 }
@@ -215,7 +215,7 @@ const LabTestResultForm = ({
     ({ value }: any, index: number) => {
       dispatch(
         fetchLabResultRangeList({
-          data: { tenant_id: tenantId, labtest_result_id: value[index]?._id },
+          data: { tenant_id: tenantId, labtest_result_id: value[index]?.id },
           successCb: (data: ILabResultRange[]) => {
             labTestRangesRef.current = [...data];
             if (data.length > 1) {
@@ -337,7 +337,7 @@ const LabTestResultForm = ({
         saveUpdateLabResultRanges({
           data: {
             tenant_id: tenantId,
-            labtest_result_id: resultRange?.selectedLabResult?._id,
+            labtest_result_id: resultRange?.selectedLabResult?.id,
             labtestResultRanges
           },
           isUpdate,
@@ -364,7 +364,7 @@ const LabTestResultForm = ({
         })
       );
     },
-    [closeUnitRangeModal, dispatch, resultRange?.selectedLabResult?._id, tenantId]
+    [closeUnitRangeModal, dispatch, resultRange?.selectedLabResult?.id, tenantId]
   );
 
   const handleSubmitResultRanges = useCallback(
@@ -542,8 +542,8 @@ const LabTestResultForm = ({
     return (
       <div style={{ height: '2.5rem', display: 'flex', alignItems: 'center' }}>
         <div
-          className={`danger-text lh-1dot25 pointer ${fields.value[index]?._id ? 'visible' : 'invisible'}`}
-          onClick={fields.value[index]?._id && (() => openUnitRangeModal(fields, index))}
+          className={`danger-text lh-1dot25 pointer ${fields.value[index]?.id ? 'visible' : 'invisible'}`}
+          onClick={fields.value[index]?.id && (() => openUnitRangeModal(fields, index))}
         >
           <CustomTooltip title='Ranges'>
             <RangesIcon className='me-0dot5' aria-labelledby='ranges-icon' />
@@ -571,7 +571,7 @@ const LabTestResultForm = ({
             return (
               <span key={`form_${name}`}>
                 <div className='row'>
-                  <Field name={`${name}._id`} render={() => null} />{' '}
+                  <Field name={`${name}.id`} render={() => null} />{' '}
                   {/** A hidden field to store user' id if user is auto populated */}
                   <div className='col-4'>
                     <Field
@@ -600,7 +600,7 @@ const LabTestResultForm = ({
                   </div>
                   <div className='col-2'>
                     <Field
-                      name={`${name}.display_order`}
+                      name={`${name}.displayOrder`}
                       type='text'
                       parse={normalizePhone}
                       render={({ input, meta }) => (

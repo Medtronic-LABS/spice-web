@@ -14,10 +14,10 @@ export const fetchLabTest = (data: IFetchLabtest) =>
     data
   });
 
-export const fetchLabTestbyId = (data: { tenant_id: string; _id: string }) =>
+export const fetchLabTestbyId = (data: { tenantId: string; id: string }) =>
   axios({
     method: 'POST',
-    url: '/labtest/details',
+    url: '/admin-service/labtest/details',
     data
   });
 
@@ -49,7 +49,7 @@ export const fetchLabTestRange = (data: { tenant_id: string; labtest_result_id: 
     data
   });
 
-export const deleteLabTestRange = (data: { tenant_id: string; _id: string }) =>
+export const deleteLabTestRange = (data: { tenantId: string; id: string }) =>
   axios({
     method: 'POST',
     url: '/labtest-result-range/remove',
