@@ -52,11 +52,11 @@ const LockedUsers = (): React.ReactElement => {
         id: 1,
         name: 'name',
         label: 'Name',
-        cellFormatter: ({ first_name = '', last_name = '' }: ILockedUsers) => [first_name, last_name].join(' ')
+        cellFormatter: ({ firstName = '', lastName = '' }: ILockedUsers) => [firstName, lastName].join(' ')
       },
       {
         id: 2,
-        name: 'email',
+        name: 'username',
         label: 'Email ID'
       }
     ],

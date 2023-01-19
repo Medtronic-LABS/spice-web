@@ -116,7 +116,7 @@ const userReducer = (state = initialStateGetter(), action = {} as UserActions): 
         ...state,
         loading: false,
         lockedUsers: action.payload.lockedUsers,
-        totalLockedUsers: action.payload.total
+        totalLockedUsers: action.payload.totalCount
       };
     case USERTYPES.USER_FORGOT_PASSWORD_SUCCESS:
     case USERTYPES.USER_FORGOT_PASSWORD_FAIL:

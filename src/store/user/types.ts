@@ -340,15 +340,15 @@ export interface IFetchCountryListFailure {
 }
 
 export interface ILockedUsers {
-  _id: string;
-  first_name: string;
-  last_name: string;
+  id: string;
+  firstName: string;
+  lastName: string;
   email: string;
 }
 
 export interface IFetchLockedUsersPayload {
   lockedUsers: ILockedUsers[];
-  total: number;
+  totalCount: number;
 }
 
 export interface IFetchLockedUsersRequest {

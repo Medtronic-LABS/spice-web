@@ -132,12 +132,12 @@ export const fetchCountryList = () =>
     url: '/admin-service/data/countries?isActive=true'
   });
 
-export const fetchLockedUsers = (tenantId: string, skip: number, limit: number | null, search?: string) =>
+export const fetchLockedUsers = (tenantId: number, skip: number, limit: number | null, search?: string) =>
   axios({
     method: 'POST',
-    url: 'user/locked-users',
+    url: '/user-service/user/locked-users',
     data: {
-      tenant_id: tenantId,
+      tenantId,
       skip,
       limit,
       ...(search ? { searchName: search } : {})

@@ -326,10 +326,10 @@ export function* fetchLockedUsers({
 }: IFetchLockedUsersRequest): SagaIterator {
   try {
     const {
-      data: { data: lockedUsers, total }
+      data: { entityList: lockedUsers, totalCount }
     } = yield call(userService.fetchLockedUsers as any, tenantId, skip, limit, search);
     successCb?.(lockedUsers);
-    yield put(userActions.fetchLockedUsersSuccess({ lockedUsers, total }));
+    yield put(userActions.fetchLockedUsersSuccess({ lockedUsers, totalCount }));
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
