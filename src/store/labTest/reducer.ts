@@ -5,7 +5,7 @@ import { LabtestActions, ILabtestState } from './types';
 const initialState: ILabtestState = {
   lab_tests: [
     {
-      _id: '',
+      id: '',
       name: '',
       active: true,
       tenantId: '',

@@ -7,7 +7,7 @@ import DetailCard from '../../components/detailCard/DetailCard';
 import UserForm from '../../components/userForm/UserForm';
 import ModalForm from '../../components/modal/ModalForm';
 import { IEditUserDetail } from '../../store/user/types';
-import { tenantIdSelector, userIdSelector } from '../../store/user/selectors';
+import { userIdSelector } from '../../store/user/selectors';
 import { fetchUserByIdReq, updateUserRequest } from '../../store/user/actions';
 import toastCenter from '../../utils/toastCenter';
 import APPCONSTANTS, { ROLE_LABELS } from '../../constants/appConstants';
@@ -16,7 +16,6 @@ import Loader from '../../components/loader/Loader';
 const MyProfile = (): React.ReactElement => {
   const dispatch = useDispatch();
   const userId = useSelector(userIdSelector);
-  const tenantId = useSelector(tenantIdSelector);
   const [showEditModal, setShowEditModal] = useState(false);
   const [userDetails, setUserDetails] = useState<IEditUserDetail>();
   const [loading, setLoading] = useState<boolean>(false);
@@ -37,7 +36,7 @@ const MyProfile = (): React.ReactElement => {
           }
         })
       ),
-    [dispatch, userId, tenantId]
+    [dispatch, userId]
   );
   useEffect(() => {
     fetchUser();

@@ -49,7 +49,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
           skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
           limit: listParams.rowsPerPage,
           searchTerm: listParams.searchTerm,
-          tenantId: tenantId
+          tenantId
         },
         failureCb: (e) =>
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_ADMIN_FETCH_ERROR))

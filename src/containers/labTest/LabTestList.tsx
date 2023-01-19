@@ -64,10 +64,10 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
     );
   };
 
-  const handleLabTestDelete = (values: { data: ILabTest }) => {
+  const handleLabTestDelete = ({ data }: { data: ILabTest }) => {
     dispatch(
       deleteLabtestRequest({
-        data: { _id: values.data._id, tenant_id: values.data.tenantId },
+        data: { id: Number(data.id) },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.LABTEST_DELETE_SUCCESS);
           handlePage(APPCONSTANTS.INITIAL_PAGE);
@@ -78,13 +78,13 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
     );
   };
 
-  const handleEdit = ({ _id, tenantId }: ILabTest) => {
+  const handleEdit = ({ id, tenantId }: ILabTest) => {
     props.history.push(
       PROTECTED_ROUTES.editLabTest
         .replace(':regionId', props.match.params.regionId)
         .replace(':tenantId', props.match.params.tenantId)
-        .replace(':labTestId', _id)
-        .replace(':labTestTenantId', tenantId)
+        .replace(':labTestId', String(id))
+        .replace(':labTestTenantId', String(tenantId))
     );
   };
 

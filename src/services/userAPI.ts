@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { constructUrl } from '../utils/constructURL';
 import { ISearch } from '../typings/global';
-import { IEditUserDetail, IFetchUserByIdRequest, IUserDetail } from '../store/user/types';
+import { IEditUserDetail, IFetchUserByIdRequest } from '../store/user/types';
 
 export const login = (username: string, password: string) => {
   const data = new FormData();

@@ -1,11 +1,11 @@
 import * as ACTION_TYPES from './actionTypes';
 
 export interface ILabTest {
-  _id: string;
+  id: number | string;
   name: string;
   active: boolean;
-  tenantId: string;
-  countryId: string;
+  tenantId: number | string;
+  countryId: number | string;
   updatedAt?: string;
   displayOrder?: number;
   labTestResults?: ILabResult[];
@@ -152,8 +152,7 @@ export interface IUpdateLabtestFailure {
 }
 
 export interface IDeleteLabtestRequestPayload {
-  _id: string;
-  tenant_id: string;
+  id: number;
 }
 
 export interface IDeleteLabtestRequest {
@@ -232,7 +231,7 @@ export interface ISaveUpdateLabResultRangesFailure {
 
 export interface ILabTestResultRangeDeleteRequest {
   type: typeof ACTION_TYPES.LABTEST_RESULT_RANGE_DELETE_REQUEST;
-  data: IDeleteLabtestRequestPayload;
+  data: { _id: string; tenant_id: string };
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
