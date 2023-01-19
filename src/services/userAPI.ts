@@ -144,9 +144,9 @@ export const fetchLockedUsers = (tenantId: string, skip: number, limit: number |
     }
   });
 
-export const unlockUsers = (_id: string) =>
+export const unlockUsers = (id: string) =>
   axios({
     method: 'POST',
-    url: 'user/unlock',
-    data: { _id }
+    url: '/user-service/user/unlock',
+    data: { id }
   });

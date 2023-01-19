@@ -65,7 +65,7 @@ const LockedUsers = (): React.ReactElement => {
   const onCustomClicked = (data: any) => {
     dispatch(
       unlockUsersRequest({
-        userId: data._id,
+        userId: data.id,
         successCb: () => {
           fetchDetails();
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.UNLOCK_USER_SUCCESS);
