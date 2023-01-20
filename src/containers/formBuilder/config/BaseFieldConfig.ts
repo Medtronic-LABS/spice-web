@@ -103,6 +103,16 @@ export const baseFieldMeta: IBaseFieldMeta = {
     ],
     component: 'SELECT_INPUT'
   },
+  mandatoryCount: {
+    order: 2.9,
+    label: 'Mandatory Count',
+    options: [
+      { key: 1, label: '1' },
+      { key: 2, label: '2' },
+      { key: 3, label: '3' }
+    ],
+    component: 'SELECT_INPUT'
+  },
   localDataCache: {
     order: 7.0,
     label: 'Location Data Cache',

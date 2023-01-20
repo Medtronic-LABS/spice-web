@@ -11,6 +11,7 @@ export interface IBPInputFields extends IBaseFields {
   pulseMinValue?: number;
   instructions?: string[];
   totalCount?: number;
+  mandatoryCount?: number;
   errorMessage?: string;
   isNotDefault?: boolean;
 }
@@ -27,6 +28,7 @@ const getEmptyData = (): IBPInputFields => ({
   visibility: APPCONSTANTS.VALIDITY_OPTIONS.visible.key,
   maxLength: 3,
   totalCount: 2,
+  mandatoryCount: 2,
   errorMessage: '',
   minValue: undefined,
   maxValue: undefined,
@@ -42,6 +44,7 @@ const customizableFieldMeta: IBaseFieldMeta = {
   isMandatory: {},
   instructions: {},
   totalCount: {},
+  mandatoryCount: {},
   errorMessage: {},
   minValue: {},
   maxValue: {},

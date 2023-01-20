@@ -103,7 +103,12 @@ const SelectInputValues = ({
     value = options?.find(({ key }: any) => obj[fieldName] === Number(key)) || null;
   }
   // parse as string
-  if (fieldName === 'visibility' || fieldName === 'family' || fieldName === 'totalCount') {
+  if (
+    fieldName === 'visibility' ||
+    fieldName === 'family' ||
+    fieldName === 'totalCount' ||
+    fieldName === 'mandatoryCount'
+  ) {
     options = inputProps?.options;
     parseFn = (val: any) => val?.key;
     value = options?.find(({ key }: any) => obj[fieldName] === key) || null;

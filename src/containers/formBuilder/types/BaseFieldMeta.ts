@@ -45,6 +45,7 @@ export interface IBaseFieldMeta {
   orientation?: ISelectAttributeProps;
   defaultValue?: ISelectAttributeProps;
   totalCount?: ISelectAttributeProps;
+  mandatoryCount?: ISelectAttributeProps;
   visibility?: ISelectAttributeProps;
   family?: ISelectAttributeProps;
   unitMeasurement?: ISelectAttributeProps;
