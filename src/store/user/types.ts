@@ -87,7 +87,7 @@ export interface ILoginRequestPayload {
 
 export interface ITimezone {
   id: string;
-  description: string;
+  description?: string;
 }
 
 export interface ICountryCode {

@@ -7,7 +7,6 @@ import {
   ICreateSuperAdminFail,
   ICreateSuperAdminReq,
   ICreateSuperAdminSuccess,
-  ICreateSuperAdmin,
   IDeleteSuperAdminReq,
   IDeleteSuperAdminPayload,
   IDeleteSuperAdminSuccess,
@@ -57,7 +56,7 @@ export const createSuperAdmin = ({
   successCb,
   failureCb
 }: {
-  data: ICreateSuperAdmin[];
+  data: ISuperAdminFormValues[];
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }): ICreateSuperAdminReq => ({
@@ -105,7 +104,7 @@ export const updateSuperAdmin = ({
   successCb,
   failureCb
 }: {
-  data: ICreateSuperAdmin;
+  data: ISuperAdminFormValues;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }): IUpdateSuperAdminReq => ({

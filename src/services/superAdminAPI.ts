@@ -1,6 +1,6 @@
 import axios from 'axios';
 import APPCONSTANTS from '../constants/appConstants';
-import { ICreateSuperAdmin, IDeleteSuperAdminPayload } from '../store/superAdmin/types';
+import { IDeleteSuperAdminPayload, ISuperAdminFormValues } from '../store/superAdmin/types';
 import { constructUrl } from '../utils/constructURL';
 
 export const fetchSuperAdmins = (
@@ -26,7 +26,7 @@ export const fetchSuperAdmins = (
     // })
   });
 
-export const createSuperAdmin = (data: ICreateSuperAdmin[]) =>
+export const createSuperAdmin = (data: ISuperAdminFormValues[]) =>
   axios({
     method: 'POST',
     url: '/user/super-admin',
@@ -40,15 +40,15 @@ export const deleteSuperAdmin = (data: IDeleteSuperAdminPayload) =>
     data
   });
 
-export const updateSuperAdmin = (data: ICreateSuperAdmin) =>
+export const updateSuperAdmin = (data: ISuperAdminFormValues) =>
   axios({
-    url: '/user/super-admin/update',
+    url: 'user-service/user/super-admin/update',
     method: 'POST',
     data
   });
 
 export const fetchSuperAdmin = (id: string) =>
   axios({
-    url: `/user/super-admin/${id}`,
+    url: `user-service/user/super-admin/details/${id}`,
     method: 'GET'
   });

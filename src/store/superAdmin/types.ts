@@ -54,7 +54,7 @@ export interface ISuperAdminUser {
 
 export interface ICreateSuperAdminReq {
   type: typeof ACTION_TYPES.CREATE_SUPER_ADMIN_REQUEST;
-  data: ICreateSuperAdmin[];
+  data: ISuperAdminFormValues[];
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
@@ -84,11 +84,6 @@ export interface ISuperAdminFormValues {
   // is_report_admin: string | boolean;
 }
 
-export interface ICreateSuperAdmin extends Omit<ISuperAdminFormValues, 'timezone' | 'is_report_admin'> {
-  timezone: string;
-  // is_report_admin: boolean;
-}
-
 export interface IDeleteSuperAdminPayload {
   _id: string;
   is_deleted: boolean;
@@ -112,7 +107,7 @@ export interface IDeleteSuperAdminFail {
 
 export interface IUpdateSuperAdminReq {
   type: typeof ACTION_TYPES.UPDATE_SUPER_ADMIN_REQUEST;
-  data: ICreateSuperAdmin;
+  data: ISuperAdminFormValues;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }

@@ -10,7 +10,7 @@ import SuperAdminForm from './SuperAdminForm';
 import FormContainer from '../../components/formContainer/FormContainer';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import InforIcon from '../../assets/images/info-grey.svg';
-import { ICreateSuperAdmin, ISuperAdminFormValues } from '../../store/superAdmin/types';
+import { ISuperAdminFormValues } from '../../store/superAdmin/types';
 import APPCONSTANTS from '../../constants/appConstants';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import Loader from '../../components/loader/Loader';
@@ -26,7 +26,7 @@ interface IDispatchProps {
     successCb,
     failureCb
   }: {
-    data: ICreateSuperAdmin[];
+    data: ISuperAdminFormValues[];
     successCb?: () => void;
     failureCb?: (error: Error) => void;
   }) => void;
@@ -96,20 +96,17 @@ class CreateSuperAdmin extends React.Component<Props> {
   private onSubmit = ({ superAdmins }: { superAdmins: ISuperAdminFormValues[] }) => {
     const { roles } = this.props;
     const superAdminRole = roles.filter((role: { name: string }) => role.name === APPCONSTANTS.ROLES.SUPER_ADMIN);
-    const data: ICreateSuperAdmin[] = superAdmins.map(
+    const data: ISuperAdminFormValues[] = superAdmins.map(
       (superAdmin) =>
         ({
           ...superAdmin,
           firstName: superAdmin.firstName.trim(),
           lastName: superAdmin.lastName.trim(),
-          timezone: superAdmin.timezone.id,
+          timezone: { id: superAdmin.timezone.id },
           username: superAdmin.email,
-          roles: {
-            default: [superAdminRole[0]._id]
-          },
           // is_report_admin: superAdmin.is_report_admin === APPCONSTANTS.YES,
           is_super_admin: true
-        } as ICreateSuperAdmin)
+        } as ISuperAdminFormValues)
     );
     this.props.createSuperAdmin({
       data,
@@ -134,7 +131,7 @@ const mapDispatchToProps = (dispatch: Dispatch) => ({
     successCb,
     failureCb
   }: {
-    data: ICreateSuperAdmin[];
+    data: ISuperAdminFormValues[];
     successCb?: () => void;
     failureCb?: (error: Error) => void;
   }) => dispatch(createSuperAdmin({ data, successCb, failureCb })),

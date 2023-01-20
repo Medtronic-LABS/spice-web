@@ -89,8 +89,8 @@ function* updateSuperAdmin({ data, successCb, failureCb }: IUpdateSuperAdminReq)
 function* fetchSuperAdmin({ id, successCb, failureCb }: IFetchSuperAdminReq): SagaIterator {
   try {
     const response = yield call(superAdminService.fetchSuperAdmin, id);
-    yield put(fetchSuperAdminSuccess(response.data));
-    successCb?.(response.data);
+    yield put(fetchSuperAdminSuccess(response.data.entity));
+    successCb?.(response.data.entity);
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);

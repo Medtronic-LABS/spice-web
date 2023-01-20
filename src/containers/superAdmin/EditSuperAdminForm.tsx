@@ -38,7 +38,7 @@ const EditSuperAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => 
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name='first_name'
+          name='firstName'
           type='text'
           validate={composeValidators(required, validateName)}
           parse={convertToCaptilize}
@@ -55,7 +55,7 @@ const EditSuperAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => 
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name='last_name'
+          name='lastName'
           type='text'
           validate={composeValidators(required, validateLastName)}
           parse={convertToCaptilize}
@@ -94,7 +94,7 @@ const EditSuperAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => 
       </div> */}
       <div className='col-sm-6 col-12'>
         <Field
-          name='country_code'
+          name='countryCode'
           type='text'
           validate={required}
           parse={convertToNumber}
@@ -111,7 +111,7 @@ const EditSuperAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => 
       </div>
       <div className='col-sm-6 col-12'>
         <Field
-          name='phone_number'
+          name='phoneNumber'
           type='text'
           validate={composeValidators(required, validateMobile)}
           parse={normalizePhone}

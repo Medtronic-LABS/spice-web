@@ -41,9 +41,9 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
     () => [
       {
         email: '',
-        first_name: '',
-        last_name: '',
-        phone_number: ''
+        firstName: '',
+        lastName: '',
+        phoneNumber: ''
         // is_report_admin: APPCONSTANTS.NO
       }
     ],
@@ -82,7 +82,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                     </div>
                     <div className={`col-12 col-lg-3 col-md-6 ${firstChildStyle(isFirstChild)}`}>
                       <Field
-                        name={`${name}.first_name`}
+                        name={`${name}.firstName`}
                         type='text'
                         validate={composeValidators(required, validateName)}
                         parse={convertToCaptilize}
@@ -99,7 +99,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                     </div>
                     <div className={`col-12 col-lg-3 col-md-6 ${firstChildStyle(isFirstChild)}`}>
                       <Field
-                        name={`${name}.last_name`}
+                        name={`${name}.lastName`}
                         type='text'
                         validate={composeValidators(required, validateLastName)}
                         parse={convertToCaptilize}
@@ -144,7 +144,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                     </div> */}
                     <div className='col-lg-3 col-12 col-md-6'>
                       <Field
-                        name={`${name}.country_code`}
+                        name={`${name}.countryCode`}
                         type='text'
                         validate={required}
                         parse={convertToNumber}
@@ -156,7 +156,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                     </div>
                     <div className='col-lg-3 col-12 col-md-6'>
                       <Field
-                        name={`${name}.phone_number`}
+                        name={`${name}.phoneNumber`}
                         type='text'
                         validate={composeValidators(required, validateMobile)}
                         parse={normalizePhone}
