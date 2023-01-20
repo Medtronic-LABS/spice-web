@@ -32,7 +32,7 @@ const RegionFormCustomization = () => {
   const history = useHistory();
   const { tenantId, regionId, form } = useParams<IMatchParams>();
   const formGetMeta = useSelector(formMetaSelector) || [];
-  const { _id: formId } = useSelector(formJSONSelector) || {};
+  const { id: formId } = useSelector(formJSONSelector) || {};
   const loading = useSelector(loadingSelector);
 
   const {
