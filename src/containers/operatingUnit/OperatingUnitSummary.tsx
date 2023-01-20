@@ -65,7 +65,7 @@ const OperatingUnitSummary = () => {
   const openOUEditModal = useCallback(() => {
     setShowOUEditModal(true);
   }, []);
-  const handleOUEdit = ({ name, account, id }: IOperatingUnitDetail) => {
+  const handleOUEdit = ({ name, account, id, tenantId: tenantIdFromEdit }: IOperatingUnitDetail) => {
     dispatch(
       updateOperatingUnitReq({
         payload: {
@@ -73,7 +73,7 @@ const OperatingUnitSummary = () => {
           countryId: Number(countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)),
           account: { id: Number(account?.id) },
           id,
-          tenantId
+          tenantId: tenantIdFromEdit
         },
         isSuccessPayloadNeeded: true,
         successCb: () => {
@@ -119,7 +119,7 @@ const OperatingUnitSummary = () => {
           tenantId,
           id,
           countryCode: country.countryCode,
-          country: { id: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) }
+          country: { id: countryId.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) }
         },
         successCb: () => {
           getOperatingUnitDetails(searchTerm);
@@ -144,7 +144,7 @@ const OperatingUnitSummary = () => {
       phoneNumber,
       tenantId: OUDetail.tenantId,
       countryCode: country.countryCode,
-      country: { id: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) }
+      country: { id: countryId.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) }
     };
     if (id) {
       payload.id = id;
@@ -216,7 +216,7 @@ const OperatingUnitSummary = () => {
 
   const formatName = (user: IOperatingUnitAdmin) => `${user.firstName} ${user.lastName}`;
   const formatPhone = (user: IOperatingUnitAdmin) => {
-    return `${user.countryCode && '+ ' + user.countryCode} ${user.phonenumber}`;
+    return `${user.countryCode && '+ ' + user.countryCode} ${user.phoneNumber}`;
   };
 
   const columnsDef = [

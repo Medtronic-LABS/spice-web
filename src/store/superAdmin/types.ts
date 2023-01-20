@@ -2,7 +2,7 @@ import * as ACTION_TYPES from './actionTypes';
 import { ITimezone } from '../user/types';
 
 interface ISuperAdmin {
-  _id: string;
+  id: string;
   name: string;
   email: string;
   view_reports: boolean;
@@ -40,14 +40,14 @@ export interface IFetchSuperAdminsFailure {
 }
 
 export interface ISuperAdminUser {
-  _id: string;
-  first_name: string;
-  last_name: string;
+  id: string;
+  firstName: string;
+  lastName: string;
   email: string;
-  phone_number: number;
+  phonenumber: number;
   username: string;
   gender: string;
-  country_code: string;
+  countryCode: string;
   country?: string;
   // is_report_admin: string;
 }
@@ -69,18 +69,18 @@ export interface ICreateSuperAdminSuccess {
 }
 
 export interface ISuperAdminFormValues {
-  _id: string;
-  first_name: string;
-  last_name: string;
+  id: string;
+  firstName: string;
+  lastName: string;
   email: string;
-  phone_number: string;
+  phoneNumber: string;
   username: string;
   gender: string;
   timezone: ITimezone;
   country?: string;
   roles: { default: string[] };
   is_super_admin: boolean;
-  country_code: string;
+  countryCode: string;
   // is_report_admin: string | boolean;
 }
 

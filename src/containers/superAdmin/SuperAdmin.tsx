@@ -64,7 +64,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
     (values: { data: ISuperAdminUser; index: number }) => {
       dispatch(
         deleteSuperAdmin({
-          data: { _id: values.data._id, is_deleted: true },
+          data: { _id: values.data.id, is_deleted: true },
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SUPER_ADMIN_DELETE_SUCCESS);
             getSuperAdminList();
@@ -84,7 +84,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
     (values: ISuperAdminUser) => {
       dispatch(
         fetchSuperAdmin({
-          id: values._id,
+          id: values.id,
           successCb,
           failureCb: (e) =>
             toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.SUPER_ADMIN_FETCH_FAIL))
@@ -132,8 +132,8 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
         updateSuperAdmin({
           data: {
             ...values,
-            first_name: values.first_name.trim(),
-            last_name: values.last_name.trim(),
+            firstName: values.firstName.trim(),
+            lastName: values.lastName.trim(),
             timezone: values.timezone.id
           },
           successCb: () => {
@@ -156,11 +156,11 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
         name: 'name',
         label: 'Name',
         width: '150px',
-        cellFormatter: (user: ISuperAdminUser) => `${user.first_name} ${user.last_name}`
+        cellFormatter: (user: ISuperAdminUser) => `${user.firstName} ${user.lastName}`
       },
       {
         id: 2,
-        name: 'email',
+        name: 'username',
         label: 'Email ID',
         width: '230px'
       },
@@ -169,7 +169,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
         name: 'phone_number',
         label: 'Phone Number',
         width: '150px',
-        cellFormatter: (user: ISuperAdminUser) => `+${user.country_code || ''} ${user.phone_number}`
+        cellFormatter: (user: ISuperAdminUser) => `+${user.countryCode || ''} ${user.phonenumber}`
       }
     ],
     []

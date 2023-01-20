@@ -48,7 +48,7 @@ export interface IOperatingUnitAdmin {
   email: string;
   gender: string;
   countryCode: string;
-  phonenumber: string;
+  phoneNumber: string;
   username: string;
   timezone: ITimezone;
   country?: string;

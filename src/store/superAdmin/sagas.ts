@@ -34,7 +34,7 @@ import {
 function* fetchSuperAdmins({ pageNo, limit, search, successCb, failureCb }: IFetchSuperAdminsRequest): SagaIterator {
   try {
     const {
-      data: { data: superAdmins, total }
+      data: { entityList: superAdmins, totalCount: total }
     } = yield call(superAdminService.fetchSuperAdmins as any, pageNo, limit, search);
     const payload = { superAdmins, total };
     successCb?.(payload);

@@ -173,7 +173,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
         id: 4,
         name: 'phonenumber',
         label: 'Phone Number',
-        cellFormatter: (user: IOperatingUnitAdmin) => `+${user.countryCode} ${user.phonenumber}`
+        cellFormatter: (user: IOperatingUnitAdmin) => `+${user.countryCode} ${user.phoneNumber}`
       }
     ],
     []

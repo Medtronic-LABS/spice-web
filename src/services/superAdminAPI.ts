@@ -10,19 +10,20 @@ export const fetchSuperAdmins = (
 ) =>
   axios({
     method: 'GET',
-    url: constructUrl({
-      resource: '/user/super-admin',
-      query: {
-        limit,
-        pageNo,
-        search: search
-          ? [
-              { field: 'first_name', value: search },
-              { field: 'email', value: search }
-            ]
-          : undefined
-      }
-    })
+    url: 'user-service/user/super-admin'
+    // url: constructUrl({
+    //   resource: '/user/super-admin',
+    //   query: {
+    //     limit,
+    //     pageNo,
+    //     search: search
+    //       ? [
+    //           { field: 'first_name', value: search },
+    //           { field: 'email', value: search }
+    //         ]
+    //       : undefined
+    //   }
+    // })
   });
 
 export const createSuperAdmin = (data: ICreateSuperAdmin[]) =>
