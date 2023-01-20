@@ -26,7 +26,7 @@ const AccountWorkflowFormCustomization = () => {
   const history = useHistory();
   const { tenantId, regionId, form: formType, clinicalWorkflowId, workflowId } = useParams<IMatchParams>();
   const formGetMeta = useSelector(formMetaSelector) || [];
-  const { _id: formId } = useSelector(formJSONSelector) || {};
+  const { id: formId } = useSelector(formJSONSelector) || {};
   const loading = useSelector(loadingSelector);
 
   const {
@@ -59,8 +59,8 @@ const AccountWorkflowFormCustomization = () => {
         formType: 'Module',
         category: 'Input_form',
         clinicalWorkflowId,
-        successCb: ({ form_input }) => {
-          const formJSON = JSON.parse(form_input)?.formLayout;
+        successCb: ({ formInput }) => {
+          const formJSON = JSON.parse(formInput)?.formLayout;
           if (formJSON) {
             setFormData(groupViewsByFamily(formJSON));
           } else {
