@@ -25,7 +25,7 @@ const superAdminReducer = (state = initialState, action = {} as SuperAdminAction
         ...state,
         loading: false,
         superAdmins: action.payload.superAdmins,
-        total: action.payload.total,
+        total: action.payload.total ? action.payload.total : state.total,
         error: null
       };
     case SUPERADMIN_TYPES.FETCH_SUPERADMINS_FAILURE:

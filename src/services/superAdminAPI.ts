@@ -9,27 +9,19 @@ export const fetchSuperAdmins = (
   search?: string
 ) =>
   axios({
-    method: 'GET',
-    url: 'user-service/user/super-admin'
-    // url: constructUrl({
-    //   resource: '/user/super-admin',
-    //   query: {
-    //     limit,
-    //     pageNo,
-    //     search: search
-    //       ? [
-    //           { field: 'first_name', value: search },
-    //           { field: 'email', value: search }
-    //         ]
-    //       : undefined
-    //   }
-    // })
+    method: 'POST',
+    url: 'user-service/user/super-admin/list',
+    data: {
+      searchTerm: search || '',
+      skip: pageNo || 0,
+      limit: limit || ''
+    }
   });
 
 export const createSuperAdmin = (data: ISuperAdminFormValues[]) =>
   axios({
     method: 'POST',
-    url: '/user/super-admin',
+    url: 'user-service/user/super-admin',
     data
   });
 
