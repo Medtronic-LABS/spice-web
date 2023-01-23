@@ -24,8 +24,8 @@ export const logout = (token: string) =>
 
 export const forgotPassword = (reqObj: object) =>
   axios({
-    method: 'post',
-    url: '/user/forgot-password',
+    method: 'get',
+    url: `/user-service/user/forgot-password/${reqObj}`,
     data: reqObj
   });
 

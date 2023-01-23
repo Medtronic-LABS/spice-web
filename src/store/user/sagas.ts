@@ -130,7 +130,7 @@ function updateRememberMe(username: string, password: string, rememberMe: boolea
 export function* userForgotPassword(action: any) {
   const { email, successCB } = action;
   try {
-    yield call(userService.forgotPassword, { email: email.toLowerCase() });
+    yield call(userService.forgotPassword, email.toLowerCase());
     yield put(userActions.forgotPasswordSuccess());
     success(APPCONSTANTS.SUCCESS, APPCONSTANTS.PASSWORD_RESET_EMAIL_SENT_MESSAGE);
     successCB();
