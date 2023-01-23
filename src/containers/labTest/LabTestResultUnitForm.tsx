@@ -76,10 +76,10 @@ const LabTestResultUnitForm = ({
   const initialValue = useMemo<Array<Partial<ILabResultRange>>>(
     () => [
       {
-        display_name: '',
-        unit_id: { unit: '', _id: '' },
-        minimum_value: 0,
-        maximum_value: null
+        displayName: '',
+        unitId: { unit: '', id: '' },
+        minimumValue: 0,
+        maximumValue: null
       }
     ],
     []
@@ -272,23 +272,23 @@ const LabTestResultUnitForm = ({
 
   const fieldArrayHelperFn = (fields: any, index: number) => {
     const {
-      unit_id,
-      display_order,
-      minimum_value: minValue,
-      maximum_value: maxValue,
-      display_name
+      unitId,
+      displayOrder,
+      minimumValue: minValue,
+      maximumValue: maxValue,
+      displayName
     } = form?.getState()?.values?.lab_result_units[index];
 
     const isLastChild = (fields?.length || 0) === index + 1;
     const isFirstChild = !index;
     const isFieldValueChanged = internalFormState?.[index] && internalFormState[index]?.isValueChanged;
     const isFieldRowValid =
-      !!unit_id?.unit &&
+      !!unitId?.unit &&
       Number(minValue) >= 0 &&
       !!Number(maxValue) &&
       Number(minValue) < Number(maxValue) &&
-      !!Number(display_order) &&
-      !!display_name;
+      !!Number(displayOrder) &&
+      !!displayName;
     const addNewRowEnabled = isFirstChild && isLastChild ? true : !isFieldValueChanged && isFieldRowValid;
     const addNewRowEnabledClass = `theme-text lh-1dot25 ${addNewRowEnabled ? 'pointer' : 'not-allowed'}`;
     const plusIconClass = `me-0dot5 ${addNewRowEnabled ? '' : 'no-pointer-events'}`;
@@ -367,7 +367,7 @@ const LabTestResultUnitForm = ({
                   <Field name={`${name}._id`} render={() => null} />{' '}
                   <div className='col-2'>
                     <Field
-                      name={`${name}.unit_id`}
+                      name={`${name}.unitId`}
                       type='text'
                       validate={composeValidators(required, unitValidate)}
                       render={(props) => {
@@ -378,7 +378,7 @@ const LabTestResultUnitForm = ({
                             required={true}
                             isShowLabel={isFirstChild}
                             labelKey='unit'
-                            valueKey='_id'
+                            valueKey='id'
                             options={units}
                             loadingOptions={unitsLoading}
                             errorLabel='unit'
@@ -392,7 +392,7 @@ const LabTestResultUnitForm = ({
                   </div>
                   <div className='col-2'>
                     <Field
-                      name={`${name}.minimum_value`}
+                      name={`${name}.minimumValue`}
                       type='text'
                       validate={composeValidators(required, minCheck, checkIfFloatNumber)}
                       render={({ input, meta }) => {
@@ -405,7 +405,7 @@ const LabTestResultUnitForm = ({
                             errorLabel='min value'
                             placeholder='Number'
                             error={meta.touched && meta.error && minMaxErrorFn}
-                            onChange={(e) => minMaxOnChangeFn(e, input, index, 'minimum_value')}
+                            onChange={(e) => minMaxOnChangeFn(e, input, index, 'minimumValue')}
                           />
                         );
                       }}
@@ -413,7 +413,7 @@ const LabTestResultUnitForm = ({
                   </div>
                   <div className='col-2'>
                     <Field
-                      name={`${name}.maximum_value`}
+                      name={`${name}.maximumValue`}
                       type='text'
                       validate={composeValidators(required, maxCheck, checkIfFloatNumber)}
                       render={({ input, meta }) => {
@@ -426,7 +426,7 @@ const LabTestResultUnitForm = ({
                             placeholder='Number'
                             errorLabel='max value'
                             error={meta.touched && meta.error && minMaxErrorFn}
-                            onChange={(e) => minMaxOnChangeFn(e, input, index, 'maximum_value')}
+                            onChange={(e) => minMaxOnChangeFn(e, input, index, 'maximumValue')}
                           />
                         );
                       }}
@@ -434,11 +434,11 @@ const LabTestResultUnitForm = ({
                   </div>
                   <div className='col-3'>
                     <Field
-                      name={`${name}.display_name`}
+                      name={`${name}.displayName`}
                       type='text'
                       validate={required}
                       parse={(val) => {
-                        detectFieldChange(val, index, 'display_name');
+                        detectFieldChange(val, index, 'displayName');
                         return val;
                       }}
                       render={({ input, meta }) => (
@@ -455,12 +455,12 @@ const LabTestResultUnitForm = ({
                   </div>
                   <div className='col-1'>
                     <Field
-                      name={`${name}.display_order`}
+                      name={`${name}.displayOrder`}
                       type='text'
                       defaultValue={(index + 1).toString()}
                       validate={required}
                       parse={(val) => {
-                        detectFieldChange(val, index, 'display_order');
+                        detectFieldChange(val, index, 'displayOrder');
                         return convertToFloatNumber(val);
                       }}
                       render={({ input, meta }) => (

@@ -215,19 +215,19 @@ const LabTestResultForm = ({
     ({ value }: any, index: number) => {
       dispatch(
         fetchLabResultRangeList({
-          data: { tenant_id: tenantId, labtest_result_id: value[index]?.id },
+          data: { tenantId, labtestResultId: value[index]?.id },
           successCb: (data: ILabResultRange[]) => {
             labTestRangesRef.current = [...data];
             if (data.length > 1) {
               const preValues = data.map((range: ILabResultRange, rangeIndex: number) => {
                 if (rangeIndex < data.length - 1) {
-                  const { maximum_value, minimum_value, display_order, ...rest } = range;
+                  const { maximumValue, minimumValue, displayOrder, ...rest } = range;
                   setRangesInternalFormState({ isValueChanged: false, isValid: true }, rangeIndex);
                   return {
                     ...rest,
-                    maximum_value: Number(maximum_value),
-                    minimum_value: Number(minimum_value),
-                    display_order: Number(display_order)
+                    maximumValue: Number(maximumValue),
+                    minimumValue: Number(minimumValue),
+                    displayOrder: Number(displayOrder)
                   } as ILabResultRange;
                 } else {
                   return {} as ILabResultRange;
@@ -269,7 +269,7 @@ const LabTestResultForm = ({
       const isRecordExists = oldRecords.some((record: any) => {
         let result: boolean;
         try {
-          result = record?.unit_id?.unit === currentRecord?.unit_id?.unit;
+          result = record?.unitId?.unit === currentRecord?.unitId?.unit;
         } catch {
           result = false;
         }
@@ -284,12 +284,12 @@ const LabTestResultForm = ({
         if (!isUpdate && !isSubmitted && !isRecordExists) {
           fields.push({ ...initialRangeValue });
         }
-        const { maximum_value, minimum_value, display_order, ...rest } = (fields.value[index] || []) as ILabResultRange;
+        const { maximumValue, minimumValue, displayOrder, ...rest } = (fields.value[index] || []) as ILabResultRange;
         const preValue = {
           ...rest,
-          maximum_value: Number(maximum_value),
-          minimum_value: Number(minimum_value),
-          display_order: Number(display_order)
+          maximumValue: Number(maximumValue),
+          minimumValue: Number(minimumValue),
+          displayOrder: Number(displayOrder)
         };
         setRangesPreviousFieldValue(preValue, index);
         setRangesInternalFormState({ isValueChanged: false, isValid: true }, index);
@@ -306,13 +306,13 @@ const LabTestResultForm = ({
 
   const getRangesData = (data: ILabResultRange[]) =>
     data.map((item: any) => ({
-      minimum_value: Number(item?.minimum_value),
-      maximum_value: Number(item?.maximum_value),
-      unit: item.unit_id?.unit,
-      display_order: Number(item?.display_order),
-      display_name: item?.display_name,
-      unit_id: item.unit_id?._id,
-      _id: item?._id
+      minimumValue: Number(item?.minimumValue),
+      maximumValue: Number(item?.maximumValue),
+      unit: item.unitId?.unit,
+      displayOrder: Number(item?.displayOrder),
+      displayName: item?.displayName,
+      unitId: item.unitId?.id,
+      id: item?.id
     }));
 
   const [rangesFormDataModified, setRangesFormData] = useState(false);
@@ -323,22 +323,22 @@ const LabTestResultForm = ({
         !array2.some(
           (oldValue: any) =>
             oldValue.unit === newValue.unit &&
-            Number(oldValue.minimum_value) === Number(newValue.minimum_value) &&
-            Number(oldValue.maximum_value) === Number(newValue.maximum_value) &&
-            Number(oldValue.display_order) === Number(newValue.display_order) &&
-            oldValue.display_name === newValue.display_name
+            Number(oldValue.minimumValue) === Number(newValue.minimumValue) &&
+            Number(oldValue.maximumValue) === Number(newValue.maximumValue) &&
+            Number(oldValue.displayOrder) === Number(newValue.displayOrder) &&
+            oldValue.displayName === newValue.displayName
         )
     );
 
   const saveAndUpdateRanges = useCallback(
-    (labtestResultRanges: ILabResultRange[], oldRanges: ILabResultRange[]) => {
+    (labTestResultRanges: ILabResultRange[], oldRanges: ILabResultRange[]) => {
       const isUpdate = !!oldRanges.length;
       dispatch(
         saveUpdateLabResultRanges({
           data: {
-            tenant_id: tenantId,
-            labtest_result_id: resultRange?.selectedLabResult?.id,
-            labtestResultRanges
+            tenantId: tenantId,
+            labTestResultId: resultRange?.selectedLabResult?.id,
+            labTestResultRanges
           },
           isUpdate,
           failureCb: (e) => {
@@ -412,12 +412,12 @@ const LabTestResultForm = ({
             formData?.getState().dirty &&
             rangeValues?.every(
               (value: any) =>
-                !!value.unit_id.unit &&
-                Number(value.minimum_value) >= 0 &&
-                !!Number(value.maximum_value) &&
-                Number(value.minimum_value) < Number(value.maximum_value) &&
-                !!Number(value.display_order) &&
-                !!value.display_name
+                !!value.unitId.unit &&
+                Number(value.minimumValue) >= 0 &&
+                !!Number(value.maximumValue) &&
+                Number(value.minimumValue) < Number(value.maximumValue) &&
+                !!Number(value.displayOrder) &&
+                !!value.displayName
             )) ||
             false
         );

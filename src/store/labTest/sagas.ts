@@ -42,7 +42,7 @@ function* addLabTest({ data, successCb, failureCb }: ICreateLabtestRequest): Sag
 function* fetchLabTest({ data, failureCb }: IFetchLabtestsRequest): SagaIterator {
   try {
     const {
-       data: { entity: labtests  , totalCount: total }
+      data: { entity: labtests, totalCount: total }
     } = yield call(labtestService.fetchLabTest, data);
     const payload = { labtests, total };
     yield put(labtestActions.fetchLabtestsSuccess(payload));
@@ -56,7 +56,9 @@ function* fetchLabTest({ data, failureCb }: IFetchLabtestsRequest): SagaIterator
 
 function* fetchLabTestById({ payload, successCb, failureCb }: IFetchLabtestByIdRequest): SagaIterator {
   try {
-    const { data : {entity: labTest} } = yield call(labtestService.fetchLabTestbyId, payload);
+    const {
+      data: { entity: labTest }
+    } = yield call(labtestService.fetchLabTestbyId, payload);
     yield put(labtestActions.fetchLabtestByIdSuccess(labTest));
     successCb?.(labTest);
   } catch (e) {
@@ -95,12 +97,10 @@ function* deleteLabtest({ data, successCb, failureCb }: IDeleteLabtestRequest): 
 
 function* fetchUnitList(): SagaIterator {
   try {
-    const {
-      data: { data }
-    } = yield call(labtestService.fetchUnitList);
-    const units: IUnit[] = data.map(({ unit, _id }: IUnit) => ({
-      unit,
-      _id
+    const { data: data } = yield call(labtestService.fetchUnitList);
+    const units: IUnit[] = data.map(({ name, id }: any) => ({
+      unit: name,
+      id
     }));
     yield put(labtestActions.fetchUnitListSuccess(units));
   } catch (e) {
@@ -112,7 +112,15 @@ function* fetchUnitList(): SagaIterator {
 
 function* fetchLabResultUnitList({ data, successCb, failureCb }: IFetchLabResultRangeListRequest): SagaIterator {
   try {
-    const { data: labResultRangeList } = yield call(labtestService.fetchLabTestRange, data);
+    const {
+      data: { entityList: labResultRangeList }
+    } = yield call(labtestService.fetchLabTestRange, data);
+    labResultRangeList.map((labResultRange: any) => {
+      labResultRange.unitId = {
+        id: labResultRange.unitId,
+        unit: labResultRange.unit
+      };
+    });
     yield put(labtestActions.fetchLabResultRangeListSuccess(labResultRangeList));
     successCb?.(labResultRangeList);
   } catch (e) {

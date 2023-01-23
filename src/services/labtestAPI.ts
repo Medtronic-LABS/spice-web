@@ -42,10 +42,10 @@ export const deleteLabtest = (data: { id: number }) =>
     data
   });
 
-export const fetchLabTestRange = (data: { tenant_id: string; labtest_result_id: string }) =>
+export const fetchLabTestRange = (data: { tenantId: string; labtestResultId: string }) =>
   axios({
-    method: 'POST',
-    url: '/labtest-result-range/list',
+    method: 'GET',
+    url: `/admin-service/labTestResultRanges/${data.labtestResultId}`,
     data
   });
 
@@ -66,10 +66,7 @@ export const validateLabTest = (data: { name: string; tenant_id: string; country
 export const fetchUnitList = () =>
   axios({
     method: 'GET',
-    url: constructUrl({
-      resource: '/forms/unit',
-      query: { limit: 'all', filters: 'is_tenant_not_required=true&type=LABTEST' }
-    })
+    url: '/spice-service/unit'
   });
 
 export const saveUpdateLabTestResultRanges = (data: ISaveUpdateLabResultRangesRequestPayload, isUpdate: boolean) =>

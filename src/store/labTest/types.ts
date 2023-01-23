@@ -19,12 +19,12 @@ export interface ILabTestFormValues {
 }
 
 export interface ILabResultRange {
-  _id?: string;
-  display_order?: number;
-  display_name: string;
-  unit_id?: IUnit;
-  minimum_value?: number | null;
-  maximum_value?: number | null;
+  id?: string;
+  displayOrder?: number;
+  displayName: string;
+  unitId?: IUnit;
+  minimumValue?: number | null;
+  maximumValue?: number | null;
 }
 
 export interface ILabResultUnitFormValues {
@@ -32,7 +32,7 @@ export interface ILabResultUnitFormValues {
 }
 
 export interface IUnit {
-  _id: string;
+  id: string;
   unit: string;
 }
 export interface ILabtestState {
@@ -187,8 +187,8 @@ export interface IFetchUnitListFailure {
 /* List of labtest result units */
 
 export interface IFetchLabResultRangeListRequestPayload {
-  tenant_id: string;
-  labtest_result_id: string;
+  tenantId: string;
+  labtestResultId: string;
 }
 
 export interface IFetchLabResultRangeListRequest {
@@ -210,9 +210,9 @@ export interface IFetchLabResultRangeListFailure {
 
 /* Save & Update labtest result ranges */
 export interface ISaveUpdateLabResultRangesRequestPayload {
-  tenant_id: string;
-  labtest_result_id: string;
-  labtestResultRanges: ILabResultRange[];
+  tenantId: string;
+  labTestResultId: string;
+  labTestResultRanges: ILabResultRange[];
 }
 export interface ISaveUpdateLabResultRangesRequest {
   type: typeof ACTION_TYPES.SAVE_LABTEST_RESULT_RANGES_REQUEST;

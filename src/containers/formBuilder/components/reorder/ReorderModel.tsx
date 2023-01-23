@@ -79,7 +79,7 @@ export const ReorderModel = ({
   const onReorder = (order: { [itemId: string]: number }) => {
     orderRef.current = { ...order };
     idRefs.current.forEach((itemId: string, i: number) => {
-      formRef.current?.change(`${formName}[${i}].display_order` as keyof IViewType, String(order[itemId]));
+      formRef.current?.change(`${formName}[${i}].displayOrder` as keyof IViewType, String(order[itemId]));
     });
   };
 
@@ -127,7 +127,7 @@ export const ReorderModel = ({
                                   );
                                 }}
                               />
-                              <Field name={`${name}.display_order`} initialValue={index + 1} render={() => null} />
+                              <Field name={`${name}.displayOrder`} initialValue={index + 1} render={() => null} />
                             </ReorderItem>
                           );
                         })}
