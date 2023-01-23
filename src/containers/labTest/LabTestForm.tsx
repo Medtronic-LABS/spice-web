@@ -41,7 +41,7 @@ function LabTestForm({ isEdit }: ILabTestFormProps): React.ReactElement {
         </div>
         <div className='col-lg-3 col-md-6 col-12'>
           <Field
-            name='is_active'
+            name='active'
             type='checkbox'
             render={({ input }) => <Checkbox switchCheckbox={true} label='Status' disabled={!isEdit} {...input} />}
           />

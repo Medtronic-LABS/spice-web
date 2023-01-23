@@ -64,7 +64,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
                 });
               }
             } catch (e) {
-              console.error(e);
+              //
             }
           },
           failureCb: (e) => {
@@ -188,14 +188,14 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
         return {
           ...resultToNameMap[result.name],
           ...result,
-          display_order: Number(result.displayOrder) ? Number(result.displayOrder) : 0,
-          is_deleted: false
+          displayOrder: Number(result.displayOrder) ? Number(result.displayOrder) : 0,
+          isDeleted: false
         };
       }
       return {
         ...result,
-        display_order: Number(result.displayOrder) ? Number(result.displayOrder) : 0,
-        is_deleted: false
+        displayOrder: Number(result.displayOrder) ? Number(result.displayOrder) : 0,
+        isDeleted: false
       };
     });
     // Rmeaining delted results also pushed into the update payload with is_deleted=true
@@ -209,7 +209,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
     const data = {
       ...labTestTobeEdited.current,
       ...labTest,
-      country: props.match.params.regionId
+      countryId: props.match.params.regionId
     };
     dispatch(
       updateLabtestRequest({
@@ -227,6 +227,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
       })
     );
   };
+
   /**
    * Sets the new field row value or Removes the specific field row values by index
    */

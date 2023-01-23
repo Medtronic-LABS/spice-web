@@ -30,8 +30,8 @@ export const addLabTest = (data: ILabTestCreateReqPayload) =>
 
 export const updateLabTest = (data: ILabTest) =>
   axios({
-    method: 'POST',
-    url: '/labtest/update',
+    method: 'PATCH',
+    url: '/admin-service/labtest',
     data
   });
 
