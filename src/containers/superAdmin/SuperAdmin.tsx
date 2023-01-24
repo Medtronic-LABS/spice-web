@@ -64,7 +64,7 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
     (values: { data: ISuperAdminUser; index: number }) => {
       dispatch(
         deleteSuperAdmin({
-          data: { _id: values.data.id, is_deleted: true },
+          data: { id: values.data.id, isDeleted: true },
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SUPER_ADMIN_DELETE_SUCCESS);
             getSuperAdminList();
@@ -166,10 +166,10 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
       },
       {
         id: 3,
-        name: 'phone_number',
+        name: 'phoneNumber',
         label: 'Phone Number',
         width: '150px',
-        cellFormatter: (user: ISuperAdminUser) => `+${user.countryCode || ''} ${user.phonenumber}`
+        cellFormatter: (user: ISuperAdminUser) => `+${user.countryCode || ''} ${user.phoneNumber}`
       }
     ],
     []

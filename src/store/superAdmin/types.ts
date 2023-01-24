@@ -44,7 +44,7 @@ export interface ISuperAdminUser {
   firstName: string;
   lastName: string;
   email: string;
-  phonenumber: number;
+  phoneNumber: number;
   username: string;
   gender: string;
   countryCode: string;
@@ -85,8 +85,8 @@ export interface ISuperAdminFormValues {
 }
 
 export interface IDeleteSuperAdminPayload {
-  _id: string;
-  is_deleted: boolean;
+  id: string;
+  isDeleted: boolean;
 }
 
 export interface IDeleteSuperAdminReq {

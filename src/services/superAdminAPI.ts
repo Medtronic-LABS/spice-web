@@ -27,9 +27,8 @@ export const createSuperAdmin = (data: ISuperAdminFormValues[]) =>
 
 export const deleteSuperAdmin = (data: IDeleteSuperAdminPayload) =>
   axios({
-    url: '/user/super-admin/remove',
-    method: 'POST',
-    data
+    url: `user-service/user/super-admin/${data.id}`,
+    method: 'PUT'
   });
 
 export const updateSuperAdmin = (data: ISuperAdminFormValues) =>
