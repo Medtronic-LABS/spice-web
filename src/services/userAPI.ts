@@ -31,8 +31,8 @@ export const forgotPassword = (reqObj: object) =>
 
 export const resetPasswordReq = (data: { email: string; password: string }, token: string) =>
   axios({
-    method: 'put',
-    url: `/user/password-reset/${token}`,
+    method: 'post',
+    url: `/user-service/user/reset-password/${token}`,
     data: {
       ...data
     }

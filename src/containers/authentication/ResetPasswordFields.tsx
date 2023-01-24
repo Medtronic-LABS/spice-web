@@ -24,7 +24,7 @@ export const ResetPasswordFields = ({ email, setSubmitEnabled }: { email: string
   const checkUsername = (password: string) => {
     if (isEmpty(password)) {
       return APPCONSTANTS.ENTER_PASSWORD;
-    } else if (email.split('@')[0] === password) {
+    } else if (email?.split('@')[0] === password) {
       return APPCONSTANTS.PASSWORD_SHOULD_NOT_MATCH_ACC_NAME;
     } else if (commonPassword.includes(password)) {
       return APPCONSTANTS.COMMON_PASSWORDS_ARE_NOT_ALLOWED;
