@@ -170,8 +170,15 @@ export function* changePassword(action: IActionProps) {
 export function* getUsername(action: IActionProps): GeneratorFunction {
   const { token, successCB } = action;
   try {
-    const userData = yield call(userService.getUsername, token);
-    yield put(userActions.getUserNameSuccess(userData.data));
+    const {
+      data: { entity }
+    } = yield call(userService.getUsername, token);
+    const reqData = {
+      username: entity.username,
+      email: entity.username,
+      is_password_set: entity.isPasswordSet
+    };
+    yield put(userActions.getUserNameSuccess(reqData));
     successCB();
   } catch (e) {
     yield put(userActions.getUserNameFail(e));

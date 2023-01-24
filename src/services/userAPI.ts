@@ -50,7 +50,7 @@ export const changePasswordReq = (data: { userId: string; newPassword: string })
 export const getUsername = (token: string) =>
   axios({
     method: 'get',
-    url: `/verify-set-password/${token}`
+    url: `/user-service/user/verify-set-password/${token}`
   });
 
 export const createPassword = (data: { password: string }, id: string) =>
