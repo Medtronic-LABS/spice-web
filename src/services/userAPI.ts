@@ -55,8 +55,8 @@ export const getUsername = (token: string) =>
 
 export const createPassword = (data: { password: string }, id: string) =>
   axios({
-    method: 'put',
-    url: `/user/set-password/${id}`,
+    method: 'post',
+    url: `user-service/user/set-password/${id}`,
     data: {
       password: data.password
     }
