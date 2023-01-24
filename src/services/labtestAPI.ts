@@ -71,7 +71,7 @@ export const fetchUnitList = () =>
 
 export const saveUpdateLabTestResultRanges = (data: ISaveUpdateLabResultRangesRequestPayload, isUpdate: boolean) =>
   axios({
-    method: 'POST',
-    url: `labtest-result-range/${isUpdate ? 'update' : 'create'}`,
+    method: isUpdate ? 'PUT' : 'POST',
+    url: 'admin-service/labTestResultRanges',
     data
   });
