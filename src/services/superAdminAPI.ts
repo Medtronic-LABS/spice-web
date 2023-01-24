@@ -1,7 +1,6 @@
 import axios from 'axios';
 import APPCONSTANTS from '../constants/appConstants';
 import { IDeleteSuperAdminPayload, ISuperAdminFormValues } from '../store/superAdmin/types';
-import { constructUrl } from '../utils/constructURL';
 
 export const fetchSuperAdmins = (
   pageNo: number,

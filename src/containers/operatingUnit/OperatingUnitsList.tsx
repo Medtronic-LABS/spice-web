@@ -112,7 +112,7 @@ const OperatingUnitsList = (): React.ReactElement => {
         })
       );
     },
-    [dispatch, tenantId]
+    [dispatch]
   );
   const handleOUEdit = ({ name, account, id, tenantId: tenantIdFromEdit }: IOperatingUnitDetail) => {
     dispatch(

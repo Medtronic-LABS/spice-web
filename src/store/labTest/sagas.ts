@@ -97,7 +97,7 @@ function* deleteLabtest({ data, successCb, failureCb }: IDeleteLabtestRequest): 
 
 function* fetchUnitList(): SagaIterator {
   try {
-    const { data: data } = yield call(labtestService.fetchUnitList);
+    const { data } = yield call(labtestService.fetchUnitList);
     const units: IUnit[] = data.map(({ name, id }: any) => ({
       unit: name,
       id
@@ -115,12 +115,13 @@ function* fetchLabResultUnitList({ data, successCb, failureCb }: IFetchLabResult
     const {
       data: { entityList: labResultRangeList }
     } = yield call(labtestService.fetchLabTestRange, data);
-    labResultRangeList.map((labResultRange: any) => {
-      labResultRange.unitId = {
-        id: labResultRange.unitId,
-        unit: labResultRange.unit
-      };
-    });
+    labResultRangeList.map(
+      (labResultRange: any) =>
+        (labResultRange.unitId = {
+          id: labResultRange.unitId,
+          unit: labResultRange.unit
+        })
+    );
     yield put(labtestActions.fetchLabResultRangeListSuccess(labResultRangeList));
     successCb?.(labResultRangeList);
   } catch (e) {

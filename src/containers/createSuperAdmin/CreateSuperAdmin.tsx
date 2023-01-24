@@ -94,8 +94,6 @@ class CreateSuperAdmin extends React.Component<Props> {
    * @param values
    */
   private onSubmit = ({ superAdmins }: { superAdmins: ISuperAdminFormValues[] }) => {
-    const { roles } = this.props;
-    const superAdminRole = roles.filter((role: { name: string }) => role.name === APPCONSTANTS.ROLES.SUPER_ADMIN);
     const data: ISuperAdminFormValues[] = superAdmins.map(
       (superAdmin) =>
         ({
@@ -104,7 +102,6 @@ class CreateSuperAdmin extends React.Component<Props> {
           lastName: superAdmin.lastName.trim(),
           timezone: { id: superAdmin.timezone.id },
           username: superAdmin.email,
-          // is_report_admin: superAdmin.is_report_admin === APPCONSTANTS.YES,
           is_super_admin: true
         } as ISuperAdminFormValues)
     );

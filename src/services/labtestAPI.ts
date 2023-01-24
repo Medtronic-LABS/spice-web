@@ -5,7 +5,6 @@ import {
   ILabTestCreateReqPayload,
   ISaveUpdateLabResultRangesRequestPayload
 } from '../store/labTest/types';
-import { constructUrl } from '../utils/constructURL';
 
 export const fetchLabTest = (data: IFetchLabtest) =>
   axios({
@@ -51,8 +50,8 @@ export const fetchLabTestRange = (data: { tenantId: string; labtestResultId: str
 
 export const deleteLabTestRange = (data: { tenantId: string; id: string }) =>
   axios({
-    method: 'POST',
-    url: '/labtest-result-range/remove',
+    method: 'PUT',
+    url: `/admin-service/labTestResultRanges/${data.id}`,
     data
   });
 
