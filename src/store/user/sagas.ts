@@ -39,9 +39,9 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
       headers: { authorization: token, tenantid: userTenantID }
     } = yield call(userService.login, username, hashedPassword);
     const encryptedToken = encryptData(token);
-    // *TODO AppVersion
     sessionStorageServices.setItem(APPCONSTANTS.APP_VERSION, null);
     sessionStorageServices.setItem(APPCONSTANTS.AUTHTOKEN, encryptedToken);
+    sessionStorageServices.setItem('iLi', true);
     yield put(userActions.addToken(encryptedToken));
     yield put(userActions.addUserTenantID(userTenantID));
     const {
@@ -101,8 +101,9 @@ function* logout(): SagaIterator {
   try {
     yield call(userService.logout, token);
     sessionStorageServices.clearAllItem();
-    yield put(userActions.logoutSuccess());
     yield put(userActions.resetStore());
+    yield put(userActions.removeToken());
+    yield put(userActions.logoutSuccess());
   } catch (e) {
     sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
     yield put(userActions.removeToken());

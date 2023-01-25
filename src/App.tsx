@@ -41,7 +41,7 @@ const App = () => {
 
   useEffect(() => {
     window.addEventListener('beforeunload', () => {
-      if (token) {
+      if (token && Boolean(sessionStorageServices.getItem('iLi'))) {
         sessionStorageServices.setItem(APPCONSTANTS.SECRET_TOKEN, token);
       }
       return null;

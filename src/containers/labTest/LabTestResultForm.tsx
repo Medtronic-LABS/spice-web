@@ -336,7 +336,7 @@ const LabTestResultForm = ({
       dispatch(
         saveUpdateLabResultRanges({
           data: {
-            tenantId: tenantId,
+            tenantId,
             labTestResultId: resultRange?.selectedLabResult?.id,
             labTestResultRanges
           },
