@@ -1,6 +1,7 @@
 const APPCONSTANTS = {
   HASH_ALGORITM: 'sha512',
   AUTHTOKEN: 'at',
+  USER_TENANTID: 'uid',
   APP_VERSION: 'av',
   SECRET_TOKEN: 'sat',
   USERNAME: 'un',

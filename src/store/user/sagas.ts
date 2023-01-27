@@ -42,6 +42,7 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
     sessionStorageServices.setItem(APPCONSTANTS.APP_VERSION, null);
     sessionStorageServices.setItem(APPCONSTANTS.AUTHTOKEN, encryptedToken);
     sessionStorageServices.setItem('iLi', true);
+    sessionStorageServices.setItem(APPCONSTANTS.USER_TENANTID, userTenantID);
     yield put(userActions.addToken(encryptedToken));
     yield put(userActions.addUserTenantID(userTenantID));
     const {
@@ -71,6 +72,7 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
         throw new Error(ERRORS.UNAUTHORIZED.message);
       } else {
         sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
+        sessionStorageServices.deleteItem(APPCONSTANTS.USER_TENANTID);
         yield put(userActions.removeToken());
         yield put(userActions.removeUserTenantID());
         throw new Error(APPCONSTANTS.LOGIN_GENERAL_ERROR);
@@ -106,6 +108,7 @@ function* logout(): SagaIterator {
     yield put(userActions.logoutSuccess());
   } catch (e) {
     sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
+    sessionStorageServices.deleteItem(APPCONSTANTS.USER_TENANTID);
     yield put(userActions.removeToken());
     yield put(userActions.removeUserTenantID());
     yield put(userActions.logoutFailure());
@@ -234,6 +237,7 @@ export function* fetchLoggedInUser(): GeneratorFunction {
       );
       if (!filteredAllRoles) {
         sessionStorageServices.deleteItem(APPCONSTANTS.AUTHTOKEN);
+        sessionStorageServices.deleteItem(APPCONSTANTS.USER_TENANTID);
         yield put(userActions.removeToken());
         yield put(userActions.removeUserTenantID());
         throw new Error(APPCONSTANTS.LOGIN_GENERAL_ERROR);
