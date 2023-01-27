@@ -21,7 +21,7 @@ export const fetchOperatingUnitDashboardList = (
       limit,
       skip,
       sort,
-      tenant_id: tenantId,
+      tenantId,
       searchTerm: searchTerm || ''
     }
   });
@@ -99,7 +99,7 @@ export const fetchOperatingUnitAdmins = (data: IFetchOperatingUnitAdminsRequest[
     url: '/user-service/user/admin-users',
     data: {
       ...data,
-      userType: 'operating unit'
+      userType: 'operatingunit'
     }
   });
 

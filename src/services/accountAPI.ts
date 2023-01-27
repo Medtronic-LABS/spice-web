@@ -96,7 +96,7 @@ export const deleteAccountAdmin = (data: { tenantId: string; id: string }) =>
 export const activateAccount = (data: { tenantId: number }) =>
   axios({
     url: `/admin-service/account/activate/${data.tenantId}`,
-    method: 'GET',
+    method: 'PUT',
     data
   });
 

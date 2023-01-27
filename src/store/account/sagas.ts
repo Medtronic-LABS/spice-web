@@ -124,11 +124,11 @@ function* getDashboardAccounts(action: IFetchDashboardAccount): SagaIterator {
     const { skip, limit, search: searchName, successCb, isLoadMore } = action.payload;
     const tenantId = yield select((state: AppState) => state.user.user.tenantId);
     const {
-      data: { entity: data, totalCount: total }
+      data: { entityList: data, totalCount: total }
     }: any = yield call(accountService.fetchDashboardAccounts as any, {
       skip,
       limit,
-      tenant_id: tenantId,
+      tenantId,
       searchTerm: searchName || ''
     });
     successCb?.();

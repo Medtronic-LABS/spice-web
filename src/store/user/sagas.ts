@@ -52,7 +52,7 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
           lastName,
           id: userId,
           roles: allRoles,
-          tenant_id: tenantId,
+          tenantId,
           country: countryId,
           // *TODO below fields are missing
           organizations
@@ -85,7 +85,7 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
       userId,
       role: filteredAdminRole,
       tenantId,
-      formDataId: organizations?.form_data_id,
+      formDataId: organizations?.formDataId,
       countryId
     };
     successCb?.(payload);
@@ -218,7 +218,7 @@ export function* fetchLoggedInUser(): GeneratorFunction {
           lastName,
           id: userId,
           roles: allRoles,
-          tenant_id: tenantId,
+          tenantId,
           country: countryId,
           // *TODO below fields are missing
           organizations
@@ -246,7 +246,7 @@ export function* fetchLoggedInUser(): GeneratorFunction {
       userId,
       role: filteredAdminRole,
       tenantId,
-      formDataId: organizations?.form_data_id,
+      formDataId: organizations?.formDataId,
       countryId
     };
     yield put(userActions.fetchLoggedInUserSuccess(payload));
