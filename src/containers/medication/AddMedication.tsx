@@ -254,7 +254,12 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
    * Handler for form submition action and checks the validation
    * @param medication
    */
-  private onSubmit = ({ medication }: IMedicationFormValues) => {
+  private onSubmit = ({ medication: medicationValues }: IMedicationFormValues) => {
+    const medication = medicationValues.map((medicationData: IMedicationDataFormValues) => ({
+      ...medicationData,
+      name: medicationData.name.trim()
+    }));
+
     const { internalFormState } = this.state;
     const lastChildIndex = medication.length - 1;
     // contains the form state of all field rows except the last child

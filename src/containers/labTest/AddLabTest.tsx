@@ -266,7 +266,11 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
     }));
   };
 
-  const onSubmit = (labTest: ILabTestFormValues) => {
+  const onSubmit = (labTestValues: ILabTestFormValues) => {
+    const labTest = {
+      ...labTestValues,
+      name: labTestValues.name.trim()
+    };
     const { internalFormState } = addLabtestForm;
     const lastChildIndex = labTest.labTestResults.length - 1;
     // contains the form state of all field rows except the last child

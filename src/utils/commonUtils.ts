@@ -71,6 +71,7 @@ export const stopPropogation = (e: React.BaseSyntheticEvent) => {
 
 export const formatSite = (site: ISiteFormValues) => {
   return {
+    name: site.name.trim(),
     siteType: site.siteType.value,
     addressUse: site.addressUse.value,
     addressType: site.addressType.join('|'),

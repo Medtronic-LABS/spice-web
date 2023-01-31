@@ -98,7 +98,7 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
   const handleAddWorkflowSubmit = (account: IClinicalWorkflow) => {
     dispatch(
       createAccountWorkflowModule({
-        data: { ...account, countryId: regionId || '', tenantId },
+        data: { ...account, name: account.name.trim(), countryId: regionId || '', tenantId },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_WORKFLOW_MODULE_CREATE_SUCCESS);
           getClinicalWorkflow();

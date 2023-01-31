@@ -157,6 +157,7 @@ class CreateOperatingUnit extends React.Component<Props, ICreateOUState> {
     this.props.createOperatingUnit({
       payload: {
         ...operatingUnit,
+        name: operatingUnit.name.trim(),
         users: users.map((user: IUserFormValues) => ({
           ...user,
           firstName: user.firstName.trim(),

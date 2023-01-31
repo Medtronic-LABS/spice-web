@@ -28,7 +28,7 @@ const CreateProgram = (props: IRouteProps): React.ReactElement => {
   const onSubmit = (values: { program: IProgramFormValues }) => {
     const { program } = values;
     const data = {
-      name: program.name,
+      name: program.name.trim(),
       tenantId,
       sites: program.sites.map((site) => site.id),
       country: regionId

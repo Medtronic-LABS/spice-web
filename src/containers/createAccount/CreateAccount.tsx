@@ -152,7 +152,7 @@ class CreateAccount extends React.PureComponent<Props, ICreateAccountState> {
 
     // to be changed when working on Create Account
     const data = {
-      name: account.name,
+      name: account.name.trim(),
       maxNoOfUsers: account.maxNoOfUsers ? Number(account.maxNoOfUsers) : undefined,
       clinicalWorkflow: account.clinicalWorkflow,
       customizedWorkflow: account.customizedWorkflow,
