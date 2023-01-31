@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IFetchRegionDetailReqPayload, IRegionInfo, IRegionPayload } from '../store/region/types';
+import { IFetchRegionAdmins, IFetchRegionDetailReqPayload, IRegionInfo, IRegionPayload } from '../store/region/types';
 
 export const fetchRegions = (limit: number | null, skip: number, sort: string, search?: string) =>
   axios({
@@ -30,6 +30,16 @@ export const updateRegion = (data: IRegionInfo) =>
     url: '/admin-service/data/country/',
     method: 'PUT',
     data
+  });
+
+export const fetchRegionAdmins = (data: IFetchRegionAdmins) =>
+  axios({
+    method: 'POST',
+    url: '/user-service/user/admin-users',
+    data: {
+      ...data,
+      userType: 'country'
+    }
   });
 
 export const createRegionAdmin = (data: any) =>

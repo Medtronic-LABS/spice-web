@@ -28,7 +28,8 @@ import {
   deleteRegionAdminSuccess,
   deleteRegionAdminFail,
   deactivateRegionFail,
-  deactivateRegionSuccess
+  deactivateRegionSuccess,
+  searchUserSuccess
 } from './actions';
 import {
   CREATE_REGION_ADMIN_REQUEST,
@@ -62,21 +63,23 @@ function* fetchRegions({ isLoadMore, skip, limit, search, successCb, failureCb }
 function* fetchRegionDetail(action: IFetchRegionDetailReq): SagaIterator {
   const { tenantId, id, failureCb, searchTerm } = action.payload;
   try {
-    // *TODO need to confirm
-    // if (searchParams) {
-    //   const users = yield call(fetchUser, {
-    //     tenant_id: tenantId,
-    //     searchParams
-    //   });
-    //   yield put(searchUserSuccess(users.data.data));
-    // } else {
-    const response = yield call(regionService.getRegionDetail, {
-      tenantId,
-      id,
-      searchTerm
-    });
-    yield put(fetchRegionDetailSuccess(response.data.entity));
-    // }
+    if (searchTerm) {
+      const {
+        data: { entityList }
+      } = yield call(regionService.fetchRegionAdmins as any, {
+        tenantId,
+        searchTerm,
+        userType: 'country'
+      });
+      yield put(searchUserSuccess(entityList));
+    } else {
+      const response = yield call(regionService.getRegionDetail, {
+        tenantId,
+        id,
+        searchTerm
+      });
+      yield put(fetchRegionDetailSuccess(response.data.entity));
+    }
   } catch (e: any) {
     if (e instanceof Error) {
       failureCb?.(e);

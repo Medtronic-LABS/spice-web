@@ -18,7 +18,7 @@ import {
 } from './types';
 import * as ACTION_TYPES from './actionTypes';
 import { AppState } from '../rootReducer';
-import { fetchUser } from '../../services/userAPI';
+import { fetchOperatingUnitAdmins } from '../../services/operatingUnitAPI';
 import {
   fetchOperatingUnitAdminsFailure,
   fetchOperatingUnitAdminsSuccess,
@@ -57,10 +57,10 @@ function* fetchOperatingUnitDetail(action: IFetchOperatingUnitDetailReq): SagaIt
   try {
     if (searchParams) {
       const {
-        data: { entity: userResponse }
-      } = yield call(fetchUser, {
-        tenant_id: tenantId,
-        searchParams
+        data: { entityList: userResponse }
+      } = yield call(fetchOperatingUnitAdmins, {
+        tenantId,
+        searchTerm: searchParams
       });
       yield put(operatinUnitActions.searchUserSuccess(userResponse));
     } else {

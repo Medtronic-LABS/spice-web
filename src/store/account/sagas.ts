@@ -42,7 +42,7 @@ import {
   UPDATE_ACCOUNT_WORKFLOW_MODULE_REQUEST,
   DELETE_ACCOUNT_WORKFLOW_MODULE_REQUEST
 } from './actionTypes';
-import { fetchUser } from '../../services/userAPI';
+import { fetchAccountAdmins as fetchAccountAdminsApi } from '../../services/accountAPI';
 import { AppState } from '../rootReducer';
 
 /*
@@ -97,11 +97,13 @@ function* fetchAccountDetail(action: IFetchAccountDetailReq): SagaIterator {
   const { tenantId, id, successCb, failureCb, searchParams, is_user_not_required } = action.payload;
   try {
     if (searchParams) {
-      const users = yield call(fetchUser, {
-        tenant_id: tenantId,
-        searchParams
+      const {
+        data: { entityList }
+      } = yield call(fetchAccountAdminsApi as any, {
+        tenantId,
+        searchTerm: searchParams
       });
-      yield put(accountActions.searchUserSuccess(users.data.data));
+      yield put(accountActions.searchUserSuccess(entityList));
     } else {
       const response = yield call(accountService.fetchAccountDetails, {
         tenantId: Number(tenantId),

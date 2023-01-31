@@ -82,6 +82,12 @@ export interface IFetchRegionDetailReqPayload {
   searchTerm?: string;
   failureCb?: (error: Error) => void;
 }
+export interface IFetchRegionAdmins {
+  tenantId: string;
+  skip?: number;
+  limit?: number | null;
+  searchTerm?: string;
+}
 export interface IFetchRegionDetailReq {
   type: typeof ACTION_TYPES.FETCH_REGION_DETAIL_REQUEST;
   payload: IFetchRegionDetailReqPayload;

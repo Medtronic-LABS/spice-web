@@ -35,8 +35,8 @@ export interface IAccountOption {
 
 export interface IFetchAccounts {
   tenantId: string;
-  skip: number;
-  limit: number | null;
+  skip?: number;
+  limit?: number | null;
   searchTerm?: string;
 }
 export interface IAccountState {

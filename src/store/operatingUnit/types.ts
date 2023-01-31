@@ -279,8 +279,8 @@ export interface IFetchOperatingUnitAdminsSuccessPayload {
 export interface IFetchOperatingUnitAdminsRequest {
   type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_ADMIN_LIST_REQUEST;
   payload: {
-    skip: number;
-    limit: number | null;
+    skip?: number;
+    limit?: number | null;
     searchTerm?: string;
     tenantId: string;
   };
