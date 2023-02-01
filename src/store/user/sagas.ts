@@ -87,7 +87,7 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
       userId,
       role: filteredAdminRole,
       tenantId,
-      formDataId: organizations?.formDataId,
+      formDataId: organizations[0]?.formDataId,
       countryId
     };
     successCb?.(payload);
@@ -250,21 +250,12 @@ export function* fetchLoggedInUser(): GeneratorFunction {
       userId,
       role: filteredAdminRole,
       tenantId,
-      formDataId: organizations?.formDataId,
+      formDataId: organizations[0]?.formDataId,
       countryId
     };
     yield put(userActions.fetchLoggedInUserSuccess(payload));
   } catch (e) {
     yield put(userActions.fetchLoggedInUserFail());
-  }
-}
-
-export function* fetchDefaultRoles() {
-  try {
-    const { data: roles } = yield call(userService.getDefaultRoles);
-    yield put(userActions.fetchDefaultRoleSuccess(roles));
-  } catch (e) {
-    yield put(userActions.fetchDefaultRoleFailure());
   }
 }
 
@@ -285,7 +276,6 @@ function* fetchUserById(action: IFetchUserByIdRequest): SagaIterator {
   try {
     const { data } = yield call(userService.fetchUserById, action.payload);
     data.roleName = data.roles[0].name;
-    data.phoneNumber = data.phonenumber;
     action.successCb?.(data);
     const { username: email, firstName, lastName, id: userId, tenantId } = data;
     const payload: Omit<IUser, 'formDataId' | 'countryId' | 'role'> = {
@@ -377,7 +367,6 @@ function* userSaga() {
   yield all([takeLatest(USERTYPES.CREATE_PASSWORD_REQUEST, createPassword)]);
   yield all([takeLatest(USERTYPES.FETCH_TIMEZONE_LIST_REQUEST, fetchTimezoneList)]);
   yield takeLatest(USERTYPES.FETCH_LOGGED_IN_USER_REQUEST, fetchLoggedInUser);
-  yield all([takeLatest(USERTYPES.FETCH_DEFAULT_ROLE, fetchDefaultRoles)]);
   yield all([takeLatest(USERTYPES.FETCH_USER_BY_EMAIL, getUserByEmail)]);
   yield all([takeLatest(USERTYPES.FETCH_USER_BY_ID_REQUEST, fetchUserById)]);
   yield all([takeLatest(USERTYPES.UPDATE_USER_REQUEST, updateUser)]);

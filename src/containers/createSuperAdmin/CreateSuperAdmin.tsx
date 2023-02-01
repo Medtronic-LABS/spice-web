@@ -16,8 +16,6 @@ import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import Loader from '../../components/loader/Loader';
 import { AppState } from '../../store/rootReducer';
 import { createSuperAdmin } from '../../store/superAdmin/actions';
-import { IRole } from '../../store/user/types';
-import { fetchDefaultRole } from '../../store/user/actions';
 import { resetFields } from '../../utils/commonUtils';
 
 interface IDispatchProps {
@@ -30,12 +28,10 @@ interface IDispatchProps {
     successCb?: () => void;
     failureCb?: (error: Error) => void;
   }) => void;
-  fetchDefaultRole: () => void;
 }
 
 interface IStateProps {
   loading: boolean;
-  roles: IRole[];
 }
 
 type Props = RouteComponentProps & IDispatchProps & IStateProps;
@@ -45,9 +41,6 @@ type Props = RouteComponentProps & IDispatchProps & IStateProps;
  */
 class CreateSuperAdmin extends React.Component<Props> {
   private formInstance?: FormApi<{ superAdmins: ISuperAdminFormValues[] }>;
-  componentDidMount() {
-    this.props.fetchDefaultRole();
-  }
   public render() {
     const { loading, history }: any = this.props;
 
@@ -118,8 +111,7 @@ class CreateSuperAdmin extends React.Component<Props> {
 }
 
 const mapStateToProps = (state: AppState) => ({
-  loading: state.superAdmin.loading,
-  roles: state.user.defaultRole
+  loading: state.superAdmin.loading
 });
 
 const mapDispatchToProps = (dispatch: Dispatch) => ({
@@ -131,8 +123,7 @@ const mapDispatchToProps = (dispatch: Dispatch) => ({
     data: ISuperAdminFormValues[];
     successCb?: () => void;
     failureCb?: (error: Error) => void;
-  }) => dispatch(createSuperAdmin({ data, successCb, failureCb })),
-  fetchDefaultRole: () => dispatch(fetchDefaultRole())
+  }) => dispatch(createSuperAdmin({ data, successCb, failureCb }))
 });
 
 export default connect(mapStateToProps, mapDispatchToProps)(CreateSuperAdmin);

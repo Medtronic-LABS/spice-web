@@ -8,11 +8,11 @@ export interface IOperatingUnit {
 }
 
 export interface IOperatingUnitSummary {
-  _id: string;
+  id: string;
   name: string;
   siteCount: number;
   groupCount: number;
-  formDataId: string;
+  tenantId: string;
 }
 
 export interface IOperatingUnitList {

@@ -89,7 +89,9 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
       dispatch(fetchAccountOptionsRequest(tenantId));
     }
     dispatch(
-      fetchSiteCountyDropdownRequest({ countryId: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) })
+      fetchSiteCountyDropdownRequest({
+        countryId: countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+      })
     );
     dispatch(fetchCultureDropdownRequest());
     if (accountId && !OUId) {
@@ -117,7 +119,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
   const operatingUnit = useSelector(getOperatingUnitDetailSelector);
   const operatingUnitLoading = useSelector(operatingUnitLoadingSelector);
   useEffect(() => {
-    if (!isEdit && OUId && operatingUnit?.id !== OUId) {
+    if (!isEdit && OUId && Number(operatingUnit?.id) !== Number(OUId)) {
       dispatch(
         fetchOperatingUnitDetail({
           tenantId,
@@ -129,13 +131,13 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
     if (!isEdit && OUId) {
       const { values: formValues = {} } = form?.getState?.() || {};
       const accountsFormValue = (formValues as any)?.site?.operatingunit;
-      if (!accountsFormValue && operatingUnit?.id === OUId) {
+      if (!accountsFormValue && Number(operatingUnit?.id) === Number(OUId)) {
         form?.change('site.account' as any, operatingUnit.account);
         form?.change('site.operatingUnit' as any, operatingUnit);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [OUId, form, isEdit, operatingUnit]);
+  }, [OUId, form, isEdit, operatingUnit.id]);
 
   // Logic for account autoselecting when the route is createSiteByAccount
   // route is createSiteByAccount, if isEdit = false and the route contains accountId param
@@ -155,7 +157,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
   if (!isEdit && accountId) {
     const { values: formValues = {} } = form?.getState?.() || {};
     const accountsFormValue = (formValues as any)?.site?.accounts;
-    if (!accountsFormValue && account?.id === accountId) {
+    if (!accountsFormValue && Number(account?.id) === Number(accountId)) {
       form?.change('site.account' as any, account);
     }
   }

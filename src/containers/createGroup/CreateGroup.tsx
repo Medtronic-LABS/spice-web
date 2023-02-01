@@ -75,7 +75,7 @@ const CreateGroup = (props: IRouteProps): React.ReactElement => {
       tenant_id: OUId ? tenantId : group.operating_unit.tenant_id,
       operating_unit: OUId || group.operating_unit._id,
       site: siteId || group.site._id,
-      country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+      country: countryId.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
     };
     dispatch(createGroupRequest({ data, successCb: onCreateSuccess, failureCb: onCreateFailure }));
   };

@@ -131,7 +131,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
     const admin: any = users[0];
     admin.username = admin.email;
     admin.country_code = admin.country.country_code;
-    admin.country = countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
+    admin.country = countryId.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
     dispatch(
       updateAccountAdmin({
         data: admin as IAccountAdmin,
@@ -161,7 +161,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
    * @returns
    */
   const formatPhone = (user: IAccountAdmin) => {
-    return user.countryCode ? '+ ' + user.countryCode + ' ' + user.phonenumber : user.phonenumber;
+    return user.countryCode ? '+ ' + user.countryCode + ' ' + user.phoneNumber : user.phoneNumber;
   };
 
   const editModalRender = (form: any) => {
@@ -200,7 +200,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
                 },
                 {
                   id: 5,
-                  name: 'phonenumber',
+                  name: 'phoneNumber',
                   label: 'Contact Number',
                   width: '140px',
                   cellFormatter: formatPhone

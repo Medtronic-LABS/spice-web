@@ -58,7 +58,7 @@ function* fetchAccounts({
   failureCb
 }: IFetchAccountsRequest): SagaIterator {
   try {
-    let response: { entity: IAccount[]; totalCount: number };
+    let response: { entityList: IAccount[]; totalCount: number };
     if (!isActive && !tenantId) {
       const { data } = yield call(accountService.fetchDeactivatedAccounts as any, skip, limit, undefined, search);
       response = data;
@@ -66,7 +66,7 @@ function* fetchAccounts({
       const { data } = yield call(accountService.fetchAccounts as any, tenantId, isActive, skip, limit, search);
       response = data;
     }
-    const payload = { accounts: response?.entity, total: response.totalCount };
+    const payload = { accounts: response?.entityList, total: response.totalCount };
     successCb?.(payload);
     yield put(accountActions.fetchAccountsSuccess(payload));
   } catch (e) {
@@ -225,7 +225,7 @@ function* activateAccount({ data, successCb, failureCb }: IActivateAccountReq) {
 function* fetchAccountOptions(action: IFetchAccountOptionsRequest) {
   try {
     const {
-      data: { entity: data }
+      data: { entityList: data }
     } = yield call(accountService.fetchAccountOptions, action.regionTenantId);
     yield put(accountActions.fetchAccountOptionsSuccess(data));
   } catch (e) {

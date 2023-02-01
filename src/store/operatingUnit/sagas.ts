@@ -39,7 +39,7 @@ function* fetchOperatingUnitDashboardList({
   try {
     const tenantId = yield select((state: AppState) => state.user.user.tenantId);
     const {
-      data: { entity: operatingUnitDashboardList, totalCount: total }
+      data: { entityList: operatingUnitDashboardList, totalCount: total }
     } = yield call(operatingUnitAPI.fetchOperatingUnitDashboardList as any, tenantId, limit, skip, undefined, search);
     const payload = { operatingUnitDashboardList, total, isLoadMore };
     successCb?.(payload);
@@ -228,7 +228,7 @@ function* fetchOperatingUnitAdminList({
 function* getOUListForDropdown({ tenantId }: IOperatingUnitDropdownRequest): SagaIterator {
   try {
     const {
-      data: { entity: operatingUnitList, total, limit }
+      data: { entityList: operatingUnitList, total, limit }
     } = yield call(operatingUnitAPI.fetchOperatingUnitForDropdown as any, { tenantId });
     const payload = { operatingUnitList, total, limit };
     yield put(fetchOperatingUnitDropdownSuccess(payload));

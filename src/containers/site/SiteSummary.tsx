@@ -205,7 +205,7 @@ const SiteSummary = (): React.ReactElement => {
       accountId: Number(site.account.id),
       operatingUnit: site.operatingUnit,
       tenantId: Number(tenantId),
-      countryId: countryId.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
+      countryId: countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
       cultureId: Number(site.culture),
       postalCode: Number(site.postalCode)
     } as ISiteUpdateReqPayload;
@@ -239,7 +239,6 @@ const SiteSummary = (): React.ReactElement => {
     (user: ISiteUserFormValues) => {
       setIsSiteUserEdit(true);
       const [roleObj] = APPCONSTANTS.SITE_ROLES.filter((data) => user.roleName === data.value);
-      user.phoneNumber = user.phonenumber;
       user.country = { countryCode: user.countryCode || '' };
       siteUserForEdit.current = { users: [{ ...user, roleName: roleObj }] };
       setSiteUserModal(true);
@@ -320,7 +319,7 @@ const SiteSummary = (): React.ReactElement => {
       timezone: { id: Number(user.timezone.id) },
       roleName: user.roleName.value,
       countryCode: user.country.countryCode,
-      country: countryId.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
+      country: countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
       isRedRisk: user.isRedRisk || false
     };
   };
@@ -331,7 +330,7 @@ const SiteSummary = (): React.ReactElement => {
    * @returns
    */
   const formatPhone = (user: ISiteUser) => {
-    return `${user.countryCode && '+ ' + user.countryCode} ${user.phonenumber}`;
+    return `${user.countryCode && '+ ' + user.countryCode} ${user.phoneNumber}`;
   };
 
   const formatName = (user: ISiteUser) => {
@@ -401,7 +400,7 @@ const SiteSummary = (): React.ReactElement => {
                 { id: 3, name: 'username', label: 'Email ID', width: '220px' },
                 {
                   id: 4,
-                  name: 'phonenumber',
+                  name: 'phoneNumber',
                   label: 'Contact Number',
                   width: '140px',
                   cellFormatter: formatPhone

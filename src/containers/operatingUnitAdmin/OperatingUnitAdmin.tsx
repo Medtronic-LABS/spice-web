@@ -132,7 +132,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
       const admin: any = users[0];
       admin.username = admin.email;
       admin.country_code = admin.country.country_code;
-      admin.country = countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
+      admin.country = countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
       dispatch(
         updateOperatingUnitAdminReq({
           payload: admin as IOpeatingUnitAdminFormvalue,
@@ -171,7 +171,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
       },
       {
         id: 4,
-        name: 'phonenumber',
+        name: 'phoneNumber',
         label: 'Phone Number',
         cellFormatter: (user: IOperatingUnitAdmin) => `+${user.countryCode} ${user.phoneNumber}`
       }

@@ -162,12 +162,6 @@ const userReducer = (state = initialStateGetter(), action = {} as UserActions): 
         isLoggedIn: false,
         errorMessage: action.message
       };
-    case USERTYPES.FETCH_DEFAULT_ROLE_SUCCESS:
-      return {
-        ...state,
-        defaultRole: action.data,
-        loading: false
-      };
     case USERTYPES.FETCH_USER_BY_EMAIL:
       return {
         ...state,
@@ -200,8 +194,6 @@ const userReducer = (state = initialStateGetter(), action = {} as UserActions): 
         userTenantId: ''
       };
     case USERTYPES.RESET_STORE:
-    case USERTYPES.FETCH_DEFAULT_ROLE:
-    case USERTYPES.FETCH_DEFAULT_ROLE_FAILURE:
     case USERTYPES.FETCH_TIMEZONE_LIST_REQUEST:
     case USERTYPES.FETCH_TIMEZONE_LIST_FAILURE:
     case USERTYPES.FETCH_COUNTRY_LIST_REQUEST:

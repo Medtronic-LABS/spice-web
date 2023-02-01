@@ -23,7 +23,6 @@ import {
   ILoginRequestPayload,
   IFetchTimezoneListSuccessPayload,
   IUser,
-  IRole,
   IFetchUserByIdRequest,
   IFetchUserByIdSuccess,
   IFetchUserByIdFailure,
@@ -237,19 +236,6 @@ export const fetchLoggedInUserSuccess = (payload: IUser) => ({
 
 export const fetchLoggedInUserFail = () => ({
   type: USER_TYPES.FETCH_LOGGED_IN_USER_FAILURE
-});
-
-export const fetchDefaultRole = () => ({
-  type: USER_TYPES.FETCH_DEFAULT_ROLE
-});
-
-export const fetchDefaultRoleSuccess = (data: IRole) => ({
-  type: USER_TYPES.FETCH_DEFAULT_ROLE_SUCCESS,
-  data
-});
-
-export const fetchDefaultRoleFailure = () => ({
-  type: USER_TYPES.FETCH_DEFAULT_ROLE_FAILURE
 });
 
 export const fetchUserByEmail = ({

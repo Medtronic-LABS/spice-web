@@ -166,7 +166,7 @@ const GroupList = (): React.ReactElement => {
         ...formatGroup(group),
         is_active: group.is_active,
         tenant_id: (group as any).tenant_id,
-        country: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+        country: countryId.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
       };
       dispatch(
         updateGroupDetailRequest({

@@ -45,13 +45,7 @@ export interface ICountry {
   name?: string;
 }
 
-export interface IRole {
-  _id: string;
-  name: string;
-}
-
 export interface IUserState {
-  defaultRole: IRole[];
   isLoggedIn: boolean;
   loggingIn: boolean;
   loggingOut: boolean;
@@ -266,19 +260,6 @@ export interface IResetStore {
   type: typeof USER_TYPES.RESET_STORE;
 }
 
-export interface IFetchDefaultRole {
-  type: typeof USER_TYPES.FETCH_DEFAULT_ROLE;
-}
-
-export interface IFetchDefaultRoleSuccess {
-  type: typeof USER_TYPES.FETCH_DEFAULT_ROLE_SUCCESS;
-  data: any;
-}
-
-export interface IFetchDefaultRoleFailure {
-  type: typeof USER_TYPES.FETCH_DEFAULT_ROLE_FAILURE;
-}
-
 export interface IFetchUserByEmail {
   type: typeof USER_TYPES.FETCH_USER_BY_EMAIL;
   email: string;
@@ -415,9 +396,6 @@ export type UserActions =
   | IFetchLoggedInUserFailure
   | ISessionTimeout
   | IResetStore
-  | IFetchDefaultRoleSuccess
-  | IFetchDefaultRoleFailure
-  | IFetchDefaultRole
   | IFetchUserByEmail
   | IFetchUserByEmailSuccess
   | IFetchUserByEmailFail

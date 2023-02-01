@@ -67,9 +67,9 @@ const OperatingUnitDashboard = () => {
    * To clear cache and set current OperatingUnit details
    */
   const onDashboardExit = useCallback(
-    (id: string, formDataId: string, name: string) => {
+    (id: string, tenantId: string, name: string) => {
       dispatch(clearOperatingUnitDetail());
-      dispatch(setOperatingUnitDetails({ id: formDataId, name, tenantId: id }));
+      dispatch(setOperatingUnitDetails({ id, name, tenantId }));
     },
     [dispatch]
   );
@@ -93,24 +93,24 @@ const OperatingUnitDashboard = () => {
 
   const parsedData: ISummaryCardProps[] = useMemo(
     () =>
-      operatingUnitDashboardList?.map(({ siteCount, name, _id, formDataId }: IOperatingUnitSummary) => ({
+      operatingUnitDashboardList?.map(({ siteCount, name, id, tenantId }: IOperatingUnitSummary) => ({
         title: name,
-        detailRoute: PROTECTED_ROUTES.OUSummary.replace(':OUId', formDataId).replace(':tenantId', _id),
-        setBreadcrumbDetails: () => onDashboardExit(_id, formDataId, name),
+        detailRoute: PROTECTED_ROUTES.OUSummary.replace(':OUId', id).replace(':tenantId', tenantId),
+        setBreadcrumbDetails: () => onDashboardExit(id, tenantId, name),
         data: [
           {
             type: 'number',
             value: Number(siteCount) ? appendZeroBefore(siteCount, 2) : '-',
             label: 'Site',
             disableEllipsis: true,
-            route: PROTECTED_ROUTES.siteByOU.replace(':OUId', formDataId).replace(':tenantId', _id),
+            route: PROTECTED_ROUTES.siteByOU.replace(':OUId', id).replace(':tenantId', tenantId),
             onClick: () => {
-              if (!operatingUnitDetail.id || operatingUnitDetail.id !== formDataId) {
-                onDashboardExit(_id, formDataId, name);
+              if (!operatingUnitDetail.id || operatingUnitDetail.id !== id) {
+                onDashboardExit(tenantId, id, name);
                 dispatch(
                   fetchOperatingUnitDetail({
-                    tenantId: _id,
-                    id: formDataId
+                    tenantId,
+                    id
                   })
                 );
               }

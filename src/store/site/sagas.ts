@@ -104,7 +104,9 @@ function* fetchSiteCountyList({ countryId }: IFetchCountyDropdownRequest): SagaI
 */
 function* fetchSubCountyList(countyId: ISubCountyRequest): SagaIterator {
   try {
-    const { data: subCountyList } = yield call(siteListService.fetchSubCounty as any, countyId.countyId);
+    const {
+      data: { entityList: subCountyList }
+    } = yield call(siteListService.fetchSubCounty as any, countyId.countyId);
     const payload = { subCountyList };
     yield put(fetchSubCountyDropdownSuccess(payload));
   } catch (e) {
@@ -300,7 +302,7 @@ function* fetchSiteDashboardList({
   try {
     const tenantId = yield select((state: AppState) => state.user.user.tenantId);
     const {
-      data: { data: siteDashboardList, total }
+      data: { entityList: siteDashboardList, totalCount: total }
     } = yield call(siteListService.fetchSiteList as any, { tenantId, limit, skip, undefined, search });
     const payload = { siteDashboardList, total, isLoadMore };
     successCb?.(payload);
