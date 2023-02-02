@@ -351,7 +351,7 @@ const UserForm = ({
                       </div>
                       <div className='col-6'>
                         <Field
-                          name={`${name}.isRedRisk`}
+                          name={`${name}.redRisk`}
                           type='checkbox'
                           render={({ input }) => <Checkbox switchCheckbox={true} label='Red Risk' {...input} />}
                         />

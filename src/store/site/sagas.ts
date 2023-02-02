@@ -195,7 +195,7 @@ function* fetchSiteUserList({ tenantId, skip, limit, search, failureCb }: IFetch
         return role.name !== APPCONSTANTS.RED_RISK_USER;
       });
       const userRolesUpdatedLength = siteUser.roles.length;
-      siteUser.isRedRisk = userRolesLength !== userRolesUpdatedLength ? true : false;
+      siteUser.redRisk = userRolesLength !== userRolesUpdatedLength ? true : false;
       siteUser.roleName = siteUser.roles[0]?.name;
     });
     yield put(fetchSiteUserListSuccess(payload));
@@ -280,7 +280,7 @@ function* fetchSiteSummaryusersRequest({
         return role.name !== APPCONSTANTS.RED_RISK_USER;
       });
       const userRolesUpdatedLength = user.roles.length;
-      user.isRedRisk = userRolesLength !== userRolesUpdatedLength ? true : false;
+      user.redRisk = userRolesLength !== userRolesUpdatedLength ? true : false;
       user.roleName = user.roles[0].name;
       return user;
     });

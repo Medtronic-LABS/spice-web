@@ -320,7 +320,7 @@ const SiteSummary = (): React.ReactElement => {
       roleName: user.roleName.value,
       countryCode: user.country.countryCode,
       country: countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
-      isRedRisk: user.isRedRisk || false
+      redRisk: user.redRisk || false
     };
   };
 

@@ -280,7 +280,7 @@ function* fetchUserById(action: IFetchUserByIdRequest): SagaIterator {
       return role.name !== APPCONSTANTS.RED_RISK_USER;
     });
     const userRolesUpdatedLength = data.roles.length;
-    data.isRedRisk = userRolesLength !== userRolesUpdatedLength ? true : false;
+    data.redRisk = userRolesLength !== userRolesUpdatedLength ? true : false;
     data.roleName = data.roles[0].name;
     action.successCb?.(data);
     const { username: email, firstName, lastName, id: userId, tenantId } = data;
