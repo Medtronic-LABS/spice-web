@@ -8,7 +8,7 @@ import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customtable/CustomTable';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import Loader from '../../components/loader/Loader';
-import { IEditUserFormValues, ISiteUser, ISiteUserFormValues, ISiteUserList } from '../../store/site/types';
+import { IEditUserFormValues, ISiteUserFormValues, ISiteUserList } from '../../store/site/types';
 import {
   clearSiteUserList,
   deleteSiteUserRequest,
@@ -95,8 +95,6 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
         fetchUserByIdReq({
           payload: { id: value.id },
           successCb: (payload) => {
-            payload.country = { countryCode: payload.countryCode || '' };
-
             const [roleObj] = APPCONSTANTS.SITE_ROLES.filter((role) => payload.roleName === role.value);
             const editData = { ...payload, roleName: roleObj, site_id: value.modelOrgId };
             siteUserForEdit.current = editData;
@@ -132,7 +130,8 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
   const handleEditSubmit = useCallback(
     ({ users }: { users: IEditUserFormValues[] }) => {
       const userObj = formatSiteUserData(users[0]);
-      const data: ISiteUser = userObj;
+      const data: any = userObj;
+      data.timezone = { id: data.timezone };
       dispatch(
         updateSiteUserRequest({
           data,

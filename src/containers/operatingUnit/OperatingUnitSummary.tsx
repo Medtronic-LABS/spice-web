@@ -119,7 +119,7 @@ const OperatingUnitSummary = () => {
           tenantId,
           id,
           countryCode: country.countryCode,
-          country: { id: countryId.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) }
+          country: { id: countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) }
         },
         successCb: () => {
           getOperatingUnitDetails(searchTerm);

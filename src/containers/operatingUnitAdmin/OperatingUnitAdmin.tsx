@@ -130,8 +130,7 @@ const OperatingUnitAdmin = (): React.ReactElement => {
   const handleAdminSubmit = useCallback(
     ({ users }: { users: IOpeatingUnitAdminFormvalue[] }) => {
       const admin: any = users[0];
-      admin.username = admin.email;
-      admin.country_code = admin.country.country_code;
+      admin.countryCode = admin.country.countryCode;
       admin.country = countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
       dispatch(
         updateOperatingUnitAdminReq({

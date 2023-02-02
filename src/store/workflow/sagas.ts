@@ -66,7 +66,9 @@ function* fetchFormMeta({ formType, successCb, failureCb }: IFetchFormMetaReques
     switch (formType) {
       case FormTypes.Screening:
         const {
-          data: { components: screening = [] }
+          data: {
+            entity: { components: screening = [] }
+          }
         } = yield call(workflowService.fetchFormMeta, 'screeninglog' as FormLogType);
         result = screening;
         break;

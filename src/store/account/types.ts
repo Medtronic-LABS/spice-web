@@ -170,13 +170,12 @@ export interface IAdminEditFormValues {
   firstName: string;
   lastName: string;
   email: string;
-  phoneNumber: number;
-  phonenumber?: string;
+  phoneNumber: string;
   username: string;
   gender: string;
   countryCode: string;
   timezone: ITimezone;
-  country: { id: string } | string;
+  country: { countryCode?: string; id?: string };
   tenantId?: string;
 }
 

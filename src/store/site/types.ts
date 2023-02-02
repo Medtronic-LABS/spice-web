@@ -169,11 +169,10 @@ export interface ISiteUser {
   lastName: string;
   email: string;
   gender: string;
-  phoneNumber: string | undefined;
-  phonenumber?: string;
+  phoneNumber?: string;
   timezone: string | { id: number };
   roleName?: string | ISelectOption;
-  country?: string | { id: number };
+  country?: { id: number };
   countryCode?: string;
   isRedRisk?: boolean;
 }
@@ -406,7 +405,7 @@ export interface ISiteUserList {
   email?: string;
   username: string;
   gender: string;
-  phonenumber: string;
+  phoneNumber: string;
   organizationName: string;
   modelOrgId: string;
   address: string;

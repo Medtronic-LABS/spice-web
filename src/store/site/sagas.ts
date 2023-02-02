@@ -190,9 +190,12 @@ function* fetchSiteUserList({ tenantId, skip, limit, search, failureCb }: IFetch
     const payload = { siteUsers, total, limit };
     payload.siteUsers.forEach((siteUser: any) => {
       siteUser.organizationName = siteUser.organizations[0].name;
+      const userRolesLength = siteUser.roles.length;
       siteUser.roles = siteUser.roles.filter((role: any) => {
         return role.name !== APPCONSTANTS.RED_RISK_USER;
       });
+      const userRolesUpdatedLength = siteUser.roles.length;
+      siteUser.isRedRisk = userRolesLength !== userRolesUpdatedLength ? true : false;
       siteUser.roleName = siteUser.roles[0]?.name;
     });
     yield put(fetchSiteUserListSuccess(payload));

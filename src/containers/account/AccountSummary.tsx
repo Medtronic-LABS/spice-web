@@ -94,7 +94,7 @@ interface IStateProps {
   account: IAccount;
   timezoneList: ITimezone[];
   role: string;
-  countryId?: string;
+  countryId?: any;
 }
 
 interface IAccountDetailState {
@@ -328,7 +328,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    * @param values
    */
   private openEditModal = (values: IAccountAdmin) => {
-    values.country = { id: values.countryCode };
+    values.country = { countryCode: values.countryCode };
     this.setState({ isOpenAdminModal: true, adminInitialValues: values, isAdd: false });
   };
 
@@ -398,7 +398,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
           ...(admin as IAccountAdmin),
           firstName: admin.firstName.trim(),
           lastName: admin.lastName.trim(),
-          country: { id: countryId || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) }
+          country: { id: countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) }
         },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_ADMIN_UPDATE_SUCCESS);
