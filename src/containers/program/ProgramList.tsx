@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import Lodash from 'lodash';
 
 import ProgramForm from './ProgramForm';
 import CustomTable from '../../components/customtable/CustomTable';
@@ -118,16 +117,39 @@ const ProgramList = (): React.ReactElement => {
   };
 
   const handleProgramEditSubmit = ({ program }: { program: IProgramDetails }) => {
-    const deletedSites = Lodash.differenceWith(editProgramDetailsModal.data?.sites, program.sites, Lodash.isEqual);
+    const oldSites = editProgramDetailsModal.data?.sites.map((site) => site.id) || [];
+    const newSites = program.sites.map((site) => site.id);
+    const deletedSites = editProgramDetailsModal.data?.deletedSites || [];
 
     const data = {
       id: program.id,
       tenantId,
       sites: program.sites.map((site) => site.id),
-      active: program.active,
-      deletedSites: deletedSites.map((site) => site.id)
+      deletedSites: getDeletedSites(oldSites, newSites, deletedSites),
+      active: program.active
     };
     dispatch(updateProgram({ data, successCb: onUpdateSuccess, failureCb: onUpdateFail }));
+  };
+
+  /**
+   * To get the program deleted sites.
+   * @param oldSites List
+   * @param newSites List
+   * @param deletedSites List
+   */
+  const getDeletedSites = (oldSites: string[], newSites: string[], deletedSites: string[]) => {
+    const oldSitesObj: { [key: string]: boolean } = {};
+    const deletedSitesSObj: { [key: string]: boolean } = {};
+    oldSites.forEach((site) => (oldSitesObj[site] = true));
+    deletedSites.forEach((site) => (deletedSitesSObj[site] = true));
+    newSites.forEach((site) => {
+      if (oldSitesObj[site]) {
+        delete oldSitesObj[site];
+      } else if (deletedSitesSObj[site]) {
+        delete deletedSitesSObj[site];
+      }
+    });
+    return [...Object.keys(deletedSitesSObj), ...Object.keys(oldSitesObj)];
   };
 
   const onUpdateSuccess = () => {

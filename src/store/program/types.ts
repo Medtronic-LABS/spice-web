@@ -64,6 +64,7 @@ export interface IProgramDetails extends IProgramFormValues {
   id: string;
   country: { id: string };
   tenantId: string;
+  deletedSites: string[];
   active: boolean;
 }
 export interface IFetchProgramDetailsRequest {
@@ -116,6 +117,7 @@ export interface ICreateProgramFail {
 export interface IUpdateProgramDetails {
   id: string;
   tenantId: string;
+  deletedSites: string[];
   active: boolean;
 }
 

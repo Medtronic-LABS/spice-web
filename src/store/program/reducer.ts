@@ -12,6 +12,7 @@ const initialState: IProgramState = {
     sites: [],
     country: { id: '' },
     tenantId: '',
+    deletedSites: [],
     active: false
   },
   error: null

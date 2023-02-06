@@ -18,7 +18,7 @@ export const fetchProgramList = (params: IFetchPayload) => {
 export const saveProgram = (data: ICreateProgramReqPayload) =>
   axios({
     method: 'POST',
-    url: '/admin-service/program',
+    url: '/admin-service/program/create',
     data
   });
 
@@ -32,7 +32,7 @@ export const fetchProgramDetails = (data: { tenantId: string; id: string }) =>
 export const updateProgramDetails = (data: IUpdateProgramDetails) =>
   axios({
     method: 'PATCH',
-    url: '/admin-service/program',
+    url: '/admin-service/program/update',
     data
   });
 
