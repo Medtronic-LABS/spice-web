@@ -144,7 +144,7 @@ const OperatingUnitSummary = () => {
       phoneNumber,
       tenantId: OUDetail.tenantId,
       countryCode: country.countryCode,
-      country: { id: countryId.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) }
+      country: { id: countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) }
     };
     if (id) {
       payload.id = id;
