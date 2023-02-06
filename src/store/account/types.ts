@@ -385,7 +385,7 @@ export interface IClinicalWorkflow {
   id: string;
   name: string;
   isActive?: true;
-  isDefault?: boolean;
+  default?: boolean;
   isDeleted?: boolean;
   coreType?: string;
   workflowId?: string;

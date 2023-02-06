@@ -36,7 +36,7 @@ const renderWorkflowByModuleType = (clinicalWorkflows: IClinicalWorkflow[], modu
                 type='checkbox'
                 value={workflow.id}
                 render={({ input }) => (
-                  <Checkbox {...input} label={convertToCaptilize(workflow.name)} disabled={workflow.isDefault} />
+                  <Checkbox {...input} label={convertToCaptilize(workflow.name)} disabled={workflow.default} />
                 )}
               />
             </div>
@@ -78,7 +78,7 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
       if (accountWorkflow.length) {
         return workflow.id;
       } else {
-        if (workflow?.isDefault) {
+        if (workflow?.default) {
           return workflow.id;
         }
       }
