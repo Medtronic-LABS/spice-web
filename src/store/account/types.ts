@@ -184,9 +184,8 @@ export interface IAccountAdmin extends Omit<IAdminEditFormValues, 'timezone'> {
 }
 
 export interface IFetchAccountDetailReqPayload {
-  tenantId: string;
-  id: string;
-  is_user_not_required?: boolean;
+  tenantId: number;
+  id: number;
   searchParams?: string;
   successCb?: (data: IAccountDetail) => void;
   failureCb?: (error: Error) => void;

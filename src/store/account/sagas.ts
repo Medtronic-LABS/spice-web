@@ -49,7 +49,7 @@ import { AppState } from '../rootReducer';
 /*
   Worker Saga: Fired on FETCH_AccountS_REQUEST action
 */
-function* fetchAccounts({
+export function* fetchAccounts({
   tenantId,
   isActive,
   skip,
@@ -102,7 +102,7 @@ export function* createAccount({ data, successCb, failureCb }: ICreateAccountReq
 }
 
 export function* fetchAccountDetail(action: IFetchAccountDetailReq): SagaIterator {
-  const { tenantId, id, successCb, failureCb, searchParams, is_user_not_required } = action.payload;
+  const { tenantId, id, successCb, failureCb, searchParams } = action.payload;
   try {
     if (searchParams) {
       const {
@@ -115,8 +115,7 @@ export function* fetchAccountDetail(action: IFetchAccountDetailReq): SagaIterato
     } else {
       const response = yield call(accountService.fetchAccountDetails, {
         tenantId: Number(tenantId),
-        id: Number(id),
-        is_user_not_required
+        id: Number(id)
       });
       yield put(accountActions.fetchAccountDetailSuccess(response.data?.entity));
       successCb?.(response.data?.entity);
@@ -191,7 +190,7 @@ function* createAccountAdminInfo({ data, successCb, failureCb }: ICreateAccountA
   }
 }
 
-function* removeAccountAdmin({ data, successCb, failureCb }: IDeleteAccountAdminReq) {
+export function* removeAccountAdmin({ data, successCb, failureCb }: IDeleteAccountAdminReq) {
   try {
     yield call(accountService.deleteAccountAdmin, data);
     yield put(accountActions.deleteAccountAdminSuccess());

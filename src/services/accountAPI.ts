@@ -56,7 +56,7 @@ export const createAccount = (data: IAccountPayload) =>
     data
   });
 
-export const fetchAccountDetails = (data: { tenantId: number; id: number; is_user_not_required?: boolean }) =>
+export const fetchAccountDetails = (data: { tenantId: number; id: number }) =>
   axios({
     method: 'POST',
     url: '/admin-service/account/details',
