@@ -22,7 +22,7 @@ export const fetchCustomizationForm = ({
       type: formType,
       category,
       countryId,
-      account: accountId,
+      accountId,
       clinicalWorkflowId
     }
   });

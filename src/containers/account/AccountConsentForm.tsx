@@ -45,11 +45,11 @@ const AccountConsentForm = ({ isOpen, consentFormConfig, handleConsentFormClose 
   const getCustomizationFormDataTypes = useMemo(
     () => ({
       formId,
-      tenantId: consentFormConfig.tenant_id,
+      tenantId: consentFormConfig.tenantId,
       countryId: consentFormConfig.regionId || '',
       formType: selectedFormType.name as FormType,
       category: 'Consent_form',
-      accountId: consentFormConfig._id
+      accountId: consentFormConfig.id
     }),
     [formId, consentFormConfig, selectedFormType.name]
   );
@@ -59,9 +59,9 @@ const AccountConsentForm = ({ isOpen, consentFormConfig, handleConsentFormClose 
       dispatch(
         fetchCustomizationFormRequest({
           ...getCustomizationFormDataTypes,
-          successCb: ({ form_input: formInput }) => {
+          successCb: (data) => {
             setEditorContent('');
-            setEditorContent(formInput);
+            setEditorContent(data?.form_input);
           },
           failureCb: (e) => {
             toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.FETCH_CONSENT_FORM_ERROR));

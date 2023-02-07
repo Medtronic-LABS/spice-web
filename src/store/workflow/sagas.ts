@@ -44,7 +44,7 @@ function* fetchCustomizationForm({
     } as any);
     successCb?.(data);
     if (category === 'Input_form') {
-      const newData = { ...data, form_input: JSON.parse(data.formInput) };
+      const newData = { ...data, form_input: JSON.parse(data?.formInput) };
       yield put(workflowActions.fetchCustomizationFormSuccess({ payload: newData }));
     } else if (category === 'Consent_form') {
       yield put(workflowActions.fetchConsentFormSuccess({ payload: data }));
