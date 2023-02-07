@@ -88,7 +88,7 @@ function* fetchAccounts({
 /*
   Worker Saga: Fired on CREATE_Account_REQUEST action
 */
-function* createAccount({ data, successCb, failureCb }: ICreateAccountRequest): SagaIterator {
+export function* createAccount({ data, successCb, failureCb }: ICreateAccountRequest): SagaIterator {
   try {
     yield call(accountService.createAccount, data);
     successCb?.();
@@ -101,7 +101,7 @@ function* createAccount({ data, successCb, failureCb }: ICreateAccountRequest): 
   }
 }
 
-function* fetchAccountDetail(action: IFetchAccountDetailReq): SagaIterator {
+export function* fetchAccountDetail(action: IFetchAccountDetailReq): SagaIterator {
   const { tenantId, id, successCb, failureCb, searchParams, is_user_not_required } = action.payload;
   try {
     if (searchParams) {
@@ -152,7 +152,7 @@ function* getDashboardAccounts(action: IFetchDashboardAccount): SagaIterator {
   }
 }
 
-function* updateAccountDetail({ data, successCb, failureCb }: IUpdateAccountReq): SagaIterator {
+export function* updateAccountDetail({ data, successCb, failureCb }: IUpdateAccountReq) {
   try {
     const newData = yield call(accountService.updateAccount, data);
     yield put(accountActions.updateAccountDetailSuccess(newData));

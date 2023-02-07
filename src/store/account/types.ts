@@ -155,8 +155,8 @@ export interface ICreateAccountRequest {
 
 export interface ICreateAccountRequestPayload {
   data: IAccountPayload;
-  successCb: () => void;
-  failureCb: (error: Error) => void;
+  successCb?: () => void;
+  failureCb?: (error: Error) => void;
 }
 export interface ICreateAccountSuccess {
   type: typeof ACTION_TYPES.CREATE_ACCOUNT_SUCCESS;
