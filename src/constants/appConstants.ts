@@ -372,7 +372,8 @@ const APPCONSTANTS = {
     gone: { key: 'gone', label: 'Hide' },
     visible: { key: 'visible', label: 'Show' }
   },
-  NO_FAMILY: 'NO_FAMILY'
+  NO_FAMILY: 'NO_FAMILY',
+  INVALID_CREDENTIALS: 'Invalid credentials'
 };
 
 export const ROLE_LABELS = {

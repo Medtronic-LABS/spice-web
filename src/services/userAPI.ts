@@ -140,7 +140,7 @@ export const fetchLockedUsers = (tenantId: number, skip: number, limit: number |
       tenantId,
       skip,
       limit,
-      ...(search ? { searchName: search } : {})
+      ...(search ? { searchTerm: search } : {})
     }
   });
 

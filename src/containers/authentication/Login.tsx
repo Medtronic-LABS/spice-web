@@ -159,7 +159,13 @@ class Login extends React.Component<Props, ILoginState> {
       password,
       rememberMe,
       failureCb: (e: Error) => {
-        toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.LOGIN_FAILED_TITLE, e.message));
+        toastCenter.error(
+          ...getErrorToastArgs(
+            e,
+            APPCONSTANTS.LOGIN_FAILED_TITLE,
+            e?.message === APPCONSTANTS.INVALID_CREDENTIALS ? e.message : APPCONSTANTS.LOGIN_FAILED_MESSAGE
+          )
+        );
       }
     });
   };
