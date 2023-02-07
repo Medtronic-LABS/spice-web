@@ -19,7 +19,7 @@ const responseStatusReturn = (response: AxiosResponse, store: any) => {
       case 404:
         throw new ApiError(ERRORS.SERVER_ERROR, 404);
       case 401:
-        if (response.config.url === '/login') {
+        if (response.config.url === '/auth-service/session') {
           throw new ApiError({ name: APPCONSTANTS.LOGIN_FAILED_TITLE, message: response.data.message }, 401);
         } else {
           store.dispatch(sessionTimedout(response.data.message || APPCONSTANTS.SESSION_EXPIRED));

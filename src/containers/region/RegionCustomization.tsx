@@ -74,7 +74,7 @@ const RegionCustomization = (): React.ReactElement => {
         countryId: regionId || '',
         formType: formTypeLabel.current.form as FormType,
         category: 'Consent_form',
-        successCb: ({ form_input: formInput }) => {
+        successCb: ({ formInput }) => {
           setEditorContent(formInput);
         },
         failureCb: (e) => {
