@@ -154,8 +154,7 @@ const GroupDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps 
       dispatch(
         fetchAccountDetailReq({
           tenantId,
-          id: accountId,
-          is_user_not_required: true
+          id: accountId
         })
       );
     }

@@ -131,7 +131,6 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
       fetchAccountDetailReq({
         tenantId: value.tenantId,
         id: value.id,
-        is_user_not_required: true,
         successCb: (accountData) => {
           accountToBeEdited.current = accountData;
           setOpenAccountModal(true);

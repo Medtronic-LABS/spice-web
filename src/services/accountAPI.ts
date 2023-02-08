@@ -91,7 +91,7 @@ export const updateAccountAdmin = (data: IAccountAdmin) =>
     data
   });
 
-export const deleteAccountAdmin = (data: { tenantId: string; id: string }) =>
+export const deleteAccountAdmin = (data: { tenantId: string | number; id: string | number }) =>
   axios({
     url: '/admin-service/account/user-remove',
     method: 'DELETE',
@@ -128,10 +128,7 @@ export const fetchAccountAdmins = (data: IFetchAccounts) =>
   axios({
     method: 'POST',
     url: '/user-service/user/admin-users',
-    data: {
-      ...data,
-      userType: 'account'
-    }
+    data
   });
 
 export const fetchClinicalWorkflows = (data: IFetchClinicalWorkflowReqPayload) =>

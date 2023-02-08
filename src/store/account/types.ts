@@ -38,6 +38,7 @@ export interface IFetchAccounts {
   skip?: number;
   limit?: number | null;
   searchTerm?: string;
+  userType?: string;
 }
 export interface IAccountState {
   account: IAccount;
@@ -184,9 +185,9 @@ export interface IAccountAdmin extends Omit<IAdminEditFormValues, 'timezone'> {
 }
 
 export interface IFetchAccountDetailReqPayload {
-  tenantId: number;
-  id: number;
-  searchParams?: string;
+  tenantId: number | string;
+  id: number | string;
+  searchTerm?: string;
   successCb?: (data: IAccountDetail) => void;
   failureCb?: (error: Error) => void;
 }
@@ -285,8 +286,8 @@ export interface IUpdateAccountAdminFail {
   error: Error;
 }
 export interface IDeleteAccountAdminPayload {
-  id: string;
-  tenantId: string;
+  id: string | number;
+  tenantId: string | number;
 }
 export interface IDeleteAccountAdminReq {
   type: typeof ACTION_TYPES.DELETE_ACCOUNT_ADMIN_REQUEST;

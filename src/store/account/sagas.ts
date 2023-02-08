@@ -102,14 +102,15 @@ export function* createAccount({ data, successCb, failureCb }: ICreateAccountReq
 }
 
 export function* fetchAccountDetail(action: IFetchAccountDetailReq): SagaIterator {
-  const { tenantId, id, successCb, failureCb, searchParams } = action.payload;
+  const { tenantId, id, successCb, failureCb, searchTerm } = action.payload;
   try {
-    if (searchParams) {
+    if (searchTerm) {
       const {
         data: { entityList }
       } = yield call(fetchAccountAdminsApi as any, {
+        userType: 'account',
         tenantId,
-        searchTerm: searchParams
+        searchTerm
       });
       yield put(accountActions.searchUserSuccess(entityList || []));
     } else {
@@ -151,7 +152,7 @@ function* getDashboardAccounts(action: IFetchDashboardAccount): SagaIterator {
   }
 }
 
-export function* updateAccountDetail({ data, successCb, failureCb }: IUpdateAccountReq) {
+export function* updateAccountDetail({ data, successCb, failureCb }: IUpdateAccountReq): SagaIterator {
   try {
     const newData = yield call(accountService.updateAccount, data);
     yield put(accountActions.updateAccountDetailSuccess(newData));
@@ -240,13 +241,13 @@ function* fetchAccountOptions(action: IFetchAccountOptionsRequest) {
   }
 }
 
-function* fetchAccountAdmins({ data, successCb, failureCb }: IFetchAccountAdminRequest): SagaIterator {
+export function* fetchAccountAdmins({ data, successCb, failureCb }: IFetchAccountAdminRequest): SagaIterator {
   try {
     const {
       data: { entityList: admins, totalCount: total }
-    } = yield call(accountService.fetchAccountAdmins, data);
+    } = yield call(accountService.fetchAccountAdmins, { ...data, userType: 'account' });
     const payload = { admins: admins || [], total };
-    payload.admins.map((admin: any) => (admin.organizationName = admin.organizations[0].name));
+    payload.admins.map((admin: any) => (admin.organizationName = admin.organizations?.[0]?.name));
     successCb?.(payload);
     yield put(accountActions.fetchAccountAdminsSuccess(payload));
   } catch (e) {

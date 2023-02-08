@@ -261,7 +261,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
     this.props.fetchAccountDetailReq({
       tenantId,
       id: accountId,
-      searchParams: search,
+      searchTerm: search,
       failureCb: (e) =>
         toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_DETAIL_FETCH_ERROR)),
       successCb: (res: any) => {

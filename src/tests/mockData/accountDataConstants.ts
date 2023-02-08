@@ -79,11 +79,23 @@ const MOCK_DATA_CONSTANTS = {
     tenantId: '4'
   },
 
-  FETCH_ACCOUNT_DETAIL_REQUEST_PAYLOAD: {
+  DEFAULT_REQUEST_PAYLOAD: {
     tenantId: 1,
     id: 1
   },
-  FETCH_ACCOUNT_DETAIL_RESPONSE_PAYLOAD: {
+  SEARCH_ACCOUNT_ADMIN_REQUEST_PAYLOAD: {
+    tenantId: 80,
+    searchTerm: 'of',
+    userType: 'account'
+  },
+  ACCOUNT_ADMIN_LIST_REQUEST_PAYLOAD: {
+    tenantId: '80',
+    searchTerm: 'of',
+    skip: 0,
+    limit: 10,
+    userType: 'account'
+  },
+  ACCOUNT_DETAIL_RESPONSE_PAYLOAD: {
     id: '1',
     name: 'Novo Kenya',
     maxNoOfUsers: '100',
@@ -98,13 +110,27 @@ const MOCK_DATA_CONSTANTS = {
         gender: 'Male',
         countryCode: '254',
         phoneNumber: '7272728323',
-        timezone: '',
+        organizationName: 'test',
+        timezone: '' || { id: '1', description: 'test' },
         country: {
           id: '4',
           countryCode: '254'
         }
       }
     ]
+  },
+  ACCOUNT_ADMIN: {
+    id: '2',
+    firstName: 'Account',
+    lastName: 'Admin',
+    email: 'accountadmin@email.com',
+    phoneNumber: '9273729102',
+    username: 'accountadmin@email.com',
+    gender: 'male',
+    countryCode: '231',
+    timezone: '23',
+    country: { countryCode: '231', id: '4' },
+    tenantId: '4'
   }
 };
 
