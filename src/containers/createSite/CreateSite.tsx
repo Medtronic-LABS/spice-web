@@ -127,7 +127,7 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
       parentOrganizationId: OUId ? Number(tenantId) : Number(site.operatingUnit.tenantId),
       tenantId: OUId ? Number(tenantId) : Number(site.operatingUnit.tenantId),
       operatingUnit: { id: site.operatingUnit.id },
-      countryId: Number(countryId.id) || Number(sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)),
+      countryId: Number(countryId?.id) || Number(sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)),
       cultureId: Number(site.culture.id),
       // Todo uncomment the latitude and longitude
 

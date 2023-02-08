@@ -73,7 +73,7 @@ export const fetchSiteUsers = ({ searchParams, tenantId, limit = 'all', skip = 0
 export const updateSiteDetails = (data: ISiteUpdateReqPayload) =>
   axios({
     method: 'PUT',
-    url: '/admin-service/site',
+    url: '/admin-service/site/update',
     data
   });
 

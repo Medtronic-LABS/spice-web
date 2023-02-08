@@ -21,13 +21,13 @@ export const createRegion = (data: IRegionPayload) =>
 
 export const getRegionDetail = (data: IFetchRegionDetailReqPayload) =>
   axios({
-    url: `/admin-service/data/country/${data.id}`,
+    url: `/admin-service/data/country/details/${data.id}`,
     method: 'GET'
   });
 
 export const updateRegion = (data: IRegionInfo) =>
   axios({
-    url: '/admin-service/data/country/',
+    url: `/admin-service/data/country/update`,
     method: 'PUT',
     data
   });

@@ -20,13 +20,13 @@ export const fetchSuperAdmins = (
 export const createSuperAdmin = (data: ISuperAdminFormValues[]) =>
   axios({
     method: 'POST',
-    url: 'user-service/user/super-admin',
+    url: 'user-service/user/super-admin/create',
     data
   });
 
 export const deleteSuperAdmin = (data: IDeleteSuperAdminPayload) =>
   axios({
-    url: `user-service/user/super-admin/${data.id}`,
+    url: `user-service/user/super-admin/remove/${data.id}`,
     method: 'PUT'
   });
 

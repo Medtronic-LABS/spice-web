@@ -115,7 +115,7 @@ export const fetchUserByEmail = (email: string, parentOrgId?: string) =>
 
 export const fetchUserById = ({ id }: IFetchUserByIdRequest['payload']) =>
   axios({
-    url: `user-service/user/${id}`,
+    url: `user-service/user/details/${id}`,
     method: 'GET'
   });
 

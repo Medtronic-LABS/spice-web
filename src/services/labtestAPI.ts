@@ -23,14 +23,14 @@ export const fetchLabTestbyId = (data: { tenantId: string; id: string }) =>
 export const addLabTest = (data: ILabTestCreateReqPayload) =>
   axios({
     method: 'POST',
-    url: '/admin-service/labtest',
+    url: '/admin-service/labtest/create',
     data
   });
 
 export const updateLabTest = (data: ILabTest) =>
   axios({
     method: 'PATCH',
-    url: '/admin-service/labtest',
+    url: '/admin-service/labtest/update',
     data
   });
 
@@ -44,14 +44,14 @@ export const deleteLabtest = (data: { id: number }) =>
 export const fetchLabTestRange = (data: { tenantId: string; labtestResultId: string }) =>
   axios({
     method: 'GET',
-    url: `/admin-service/labTestResultRanges/${data.labtestResultId}`,
+    url: `/admin-service/labtest-result-ranges/details/${data.labtestResultId}`,
     data
   });
 
 export const deleteLabTestRange = (data: { tenantId: string; id: string }) =>
   axios({
     method: 'PUT',
-    url: `/admin-service/labTestResultRanges/${data.id}`,
+    url: `/admin-service/labtest-result-ranges/remove/${data.id}`,
     data
   });
 
@@ -71,6 +71,6 @@ export const fetchUnitList = () =>
 export const saveUpdateLabTestResultRanges = (data: ISaveUpdateLabResultRangesRequestPayload, isUpdate: boolean) =>
   axios({
     method: isUpdate ? 'PUT' : 'POST',
-    url: 'admin-service/labTestResultRanges',
+    url: `admin-service/labtest-result-ranges/${isUpdate ? 'update' : 'create'}`,
     data
   });
