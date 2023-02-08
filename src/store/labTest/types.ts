@@ -47,7 +47,7 @@ export interface ILabtestState {
 
 export interface ILabResult {
   id?: string;
-  isDeleted?: boolean;
+  deleted?: boolean;
   displayOrder: number;
   name: string;
 }

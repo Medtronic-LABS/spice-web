@@ -189,20 +189,20 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
           ...resultToNameMap[result.name],
           ...result,
           displayOrder: Number(result.displayOrder) ? Number(result.displayOrder) : 0,
-          isDeleted: false
+          deleted: false
         };
       }
       return {
         ...result,
         displayOrder: Number(result.displayOrder) ? Number(result.displayOrder) : 0,
-        isDeleted: false
+        deleted: false
       };
     });
     // Rmeaining delted results also pushed into the update payload with is_deleted=true
     Object.values(resultToIdMap).forEach((result: ILabResult) => {
       labTest.labTestResults.push({
         ...result,
-        isDeleted: true,
+        deleted: true,
         displayOrder: Number(result.displayOrder) ? Number(result.displayOrder) : 0
       });
     });
