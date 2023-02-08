@@ -164,7 +164,7 @@ export function* updateAccountDetail({ data, successCb, failureCb }: IUpdateAcco
   }
 }
 
-function* updateAccountAdminInfo({ data, successCb, failureCb }: IUpdateAccountAdminReq): SagaIterator {
+export function* updateAccountAdminInfo({ data, successCb, failureCb }: IUpdateAccountAdminReq): SagaIterator {
   try {
     yield call(accountService.updateAccountAdmin, data);
     yield put(accountActions.updateAccountAdminSuccess());
@@ -177,7 +177,7 @@ function* updateAccountAdminInfo({ data, successCb, failureCb }: IUpdateAccountA
   }
 }
 
-function* createAccountAdminInfo({ data, successCb, failureCb }: ICreateAccountAdminReq): SagaIterator {
+export function* createAccountAdminInfo({ data, successCb, failureCb }: ICreateAccountAdminReq): SagaIterator {
   try {
     yield call(accountService.createAccountAdmin, data);
     yield put(accountActions.createAccountAdminSuccess());
@@ -257,7 +257,7 @@ function* fetchAccountAdmins({ data, successCb, failureCb }: IFetchAccountAdminR
   }
 }
 
-function* fetchClinicalWorkflows({ data }: IFetchClinicalWorkflowReq): SagaIterator {
+export function* fetchClinicalWorkflows({ data }: IFetchClinicalWorkflowReq): SagaIterator {
   try {
     const { data: worflowsResponse } = yield call(accountService.fetchClinicalWorkflows, data);
     const { entityList: workflows } = worflowsResponse;
@@ -277,7 +277,11 @@ function* fetchClinicalWorkflows({ data }: IFetchClinicalWorkflowReq): SagaItera
   }
 }
 
-function* createAccountWorkflowRequest({ data, successCb, failureCb }: ICreateAccountWorkflowModule): SagaIterator {
+export function* createAccountWorkflowRequest({
+  data,
+  successCb,
+  failureCb
+}: ICreateAccountWorkflowModule): SagaIterator {
   try {
     yield call(accountService.createAccountWorkflowModule, data);
     successCb?.();
@@ -290,7 +294,11 @@ function* createAccountWorkflowRequest({ data, successCb, failureCb }: ICreateAc
   }
 }
 
-function* updateAccountWorkflowRequest({ data, successCb, failureCb }: IUpdateAccountWorkflowModule): SagaIterator {
+export function* updateAccountWorkflowRequest({
+  data,
+  successCb,
+  failureCb
+}: IUpdateAccountWorkflowModule): SagaIterator {
   try {
     yield call(accountService.updateAccountWorkflowModule, data);
     successCb?.();
@@ -302,7 +310,11 @@ function* updateAccountWorkflowRequest({ data, successCb, failureCb }: IUpdateAc
     }
   }
 }
-function* deleteAccountWorkflowRequest({ data, successCb, failureCb }: IDeleteAccountWorkflowModule): SagaIterator {
+export function* deleteAccountWorkflowRequest({
+  data,
+  successCb,
+  failureCb
+}: IDeleteAccountWorkflowModule): SagaIterator {
   try {
     yield call(accountService.deleteAccountWorkflowModule, data);
     successCb?.();

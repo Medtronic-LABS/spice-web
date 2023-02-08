@@ -23,6 +23,55 @@ const MOCK_DATA_CONSTANTS = {
     ]
   },
 
+  ACCOUNT_WORLFOW_PAYLOAD: {
+    name: 'Account Workflow sample',
+    viewScreens: ['ViewScreen 1', 'ViewScreen 2'],
+    countryId: '2',
+    tenantId: '4',
+    id: '2'
+  },
+
+  DELETE_ACCOUNT_WORLFOW_PAYLOAD: {
+    tenantId: '4',
+    id: '2'
+  },
+
+  FETCH_CLINICAL_WORKFLOWS_REQUEST_PAYLOAD: {
+    countryId: '2',
+    limit: 10,
+    skip: 0,
+    searchTerm: 'Clinical'
+  },
+
+  FETCH_CLINICAL_WORKFLOWS_RESPONSE_PAYLOAD: [
+    {
+      id: '1',
+      name: 'Clinical Worlfow One',
+      isActive: true,
+      default: true,
+      isDeleted: false,
+      coreType: 'Sample',
+      workflowId: '4',
+      moduleType: 'clinical',
+      country: '2',
+      tenantId: '3',
+      viewScreens: ['View Screen One', 'View Screen Two']
+    },
+    {
+      id: '1',
+      name: 'Clinical Worlfow Two',
+      isActive: true,
+      default: true,
+      isDeleted: false,
+      coreType: 'Sample',
+      workflowId: '2',
+      moduleType: 'clinical',
+      country: '1',
+      tenantId: '4',
+      viewScreens: ['View Screen One', 'View Screen Two']
+    }
+  ],
+
   UPDATE_ACCOUNT_PAYLOAD: {
     id: '1',
     name: 'Account Dummy',

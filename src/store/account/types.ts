@@ -383,7 +383,7 @@ export interface IClearAccountAdmin {
 export interface IClinicalWorkflow {
   id: string;
   name: string;
-  isActive?: true;
+  isActive?: boolean;
   default?: boolean;
   isDeleted?: boolean;
   coreType?: string;
