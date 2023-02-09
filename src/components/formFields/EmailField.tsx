@@ -114,17 +114,17 @@ const EmailField = forwardRef(
           }
           setValidating(true);
           setLoading(true);
-          await fetchUserByEmail(email, parentOrgId).then((res) => {
+          await fetchUserByEmail(email, parentOrgId, tenantId).then((res) => {
             const {
               data: { entity: data }
             } = res;
-            if (enableAutoPopulate && data?.email === email) {
+            if (enableAutoPopulate && data?.username === email) {
               onFindExistingUser?.(data);
               setDisabled(true);
               setError('');
             } else if (!enableAutoPopulate) {
               setError(data !== null ? alreadyExistError : '');
-            } else if (!data?.email) {
+            } else if (!data?.username) {
               setError('');
             }
             setValidating(false);
@@ -147,7 +147,7 @@ const EmailField = forwardRef(
           lastCheckedEmail.current = email;
         }
       },
-      [alreadyExistError, emrError, form, parentOrgId, onFindExistingUser, name, enableAutoPopulate]
+      [parentOrgId, tenantId, enableAutoPopulate, form, name, onFindExistingUser, alreadyExistError, emrError]
     );
 
     useEffect(() => {

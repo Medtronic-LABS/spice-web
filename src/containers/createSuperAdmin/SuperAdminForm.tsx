@@ -176,7 +176,7 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                             label='Timezone'
                             errorLabel='timezone'
                             labelKey='description'
-                            valueKey='_id'
+                            valueKey='id'
                             options={timezoneList}
                             error={isError(meta)}
                           />

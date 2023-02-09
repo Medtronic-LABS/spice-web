@@ -120,7 +120,7 @@ const UserForm = ({
 
   const autoPopulateUserData = (user: any, index: number) => {
     form.batch(() => {
-      form.change(`${formName}[${index}]._id`, user._id);
+      form.change(`${formName}[${index}].id`, user.id);
       form.change(`${formName}[${index}].firstName`, user.firstName);
       form.change(`${formName}[${index}].lastName`, user.lastName);
       form.change(`${formName}[${index}].gender`, user.gender);
@@ -129,7 +129,7 @@ const UserForm = ({
       form.change(`${formName}[${index}].country`, { countryCode: user.countryCode });
       form.change(
         `${formName}[${index}].roleName`,
-        APPCONSTANTS.SITE_ROLES.find((roles) => roles.value === user.roleNames[0] || user.roleName)
+        APPCONSTANTS.SITE_ROLES.find((roles) => roles.value === user.roles[0].name)
       );
       setAutoFetched(true);
     });

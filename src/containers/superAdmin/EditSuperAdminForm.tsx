@@ -136,7 +136,7 @@ const EditSuperAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => 
               label='Timezone'
               errorLabel='timezone'
               options={timezoneList}
-              valueKey='_id'
+              valueKey='id'
               labelKey='description'
               error={(meta.touched && meta.error) || undefined}
               isModel={true}
