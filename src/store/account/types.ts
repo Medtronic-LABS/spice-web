@@ -203,11 +203,11 @@ export interface ISearchAccountAdminSuccess {
 export interface IAccountDashboardReq {
   skip: number;
   limit: number | null;
-  search?: string;
+  searchTerm?: string;
   isLoadMore?: boolean;
   tenantId?: string;
   successCb?: () => void;
-  failureCb: (e: Error) => void;
+  failureCb?: (e: Error) => void;
 }
 
 export interface IFetchDashboardAccount {
@@ -352,7 +352,17 @@ export interface IDeactivateAccountFail {
 
 export interface IFetchAccountOptionsRequest {
   type: typeof ACTION_TYPES.FETCH_ACCOUNT_OPTIONS_REQUEST;
-  regionTenantId: string;
+  tenantId: string;
+  skip?: number;
+  limit?: number | null;
+  searchTerm?: string;
+}
+
+export interface IFetchAccountOptionsPayload {
+  tenantId: string;
+  skip?: number;
+  limit?: number | null;
+  searchTerm?: string;
 }
 
 export interface IFetchAccountOptionsSuccess {

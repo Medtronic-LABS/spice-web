@@ -305,9 +305,9 @@ export const deactivateAccountFail = (error: Error): IDeactivateAccountFail => (
   error
 });
 
-export const fetchAccountOptionsRequest = (regionTenantId: string): IFetchAccountOptionsRequest => ({
+export const fetchAccountOptionsRequest = (tenantId: string): IFetchAccountOptionsRequest => ({
   type: ACCOUNT_TYPES.FETCH_ACCOUNT_OPTIONS_REQUEST,
-  regionTenantId
+  tenantId
 });
 
 export const fetchAccountOptionsSuccess = (payload: IAccountOption[]): IFetchAccountOptionsSuccess => ({

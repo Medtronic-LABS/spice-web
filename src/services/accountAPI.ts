@@ -7,7 +7,8 @@ import {
   IFetchAccounts,
   IAccountWorkflowModuleReqPayload,
   IDeleteAccountWorkflowModuleReqPayload,
-  IFetchClinicalWorkflowReqPayload
+  IFetchClinicalWorkflowReqPayload,
+  IFetchAccountOptionsPayload
 } from '../store/account/types';
 
 export const fetchAccounts = (
@@ -112,16 +113,11 @@ export const deactivateAccount = (data: IAccountDeactivate) =>
     data
   });
 
-export const fetchAccountOptions = (regionTenantId: string) =>
+export const fetchAccountOptions = (data: IFetchAccountOptionsPayload) =>
   axios({
     method: 'POST',
     url: '/admin-service/account/account-list',
-    data: {
-      tenantId: regionTenantId,
-      skip: 0,
-      limit: null,
-      searchTerm: ''
-    }
+    data
   });
 
 export const fetchAccountAdmins = (data: IFetchAccounts) =>

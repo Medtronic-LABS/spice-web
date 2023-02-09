@@ -1,4 +1,101 @@
 const MOCK_DATA_CONSTANTS = {
+  FETCH_ACTIVE_ACCOUNTS_REQUEST_PAYLOAD: {
+    isActive: true,
+    tenantId: '5',
+    skip: 0,
+    limit: 10,
+    search: 'Sample'
+  },
+
+  FETCH_INACTIVE_ACCOUNTS_REQUEST_PAYLOAD: {
+    skip: 0,
+    limit: 10,
+    search: 'Sample'
+  },
+
+  FETCH_ACCOUNTS_RESPONSE_PAYLOAD: {
+    id: '3',
+    users: [
+      {
+        id: '4946',
+        username: 'novoaccountadmin@spice.mdt',
+        email: 'novoaccountadmin@spice.mdt',
+        firstName: 'Novo',
+        lastName: 'Novo',
+        gender: 'Male',
+        countryCode: '254',
+        phoneNumber: '7272728323',
+        timezone: '',
+        country: {
+          id: '4',
+          countryCode: '254'
+        }
+      }
+    ],
+    name: 'Sample Account',
+    maxNoOfUsers: '100',
+    tenantId: '3',
+    country: {
+      countryCode: '233',
+      tenantId: '4',
+      id: '6'
+    }
+  },
+
+  FETCH_DASHBOARD_ACCOUNTS_PAYLOAD: {
+    skip: 0,
+    limit: 10,
+    searchTerm: 'Sample',
+    tenantId: '4'
+  },
+
+  DASHBOARD_ACCOUNTS_RESPONSE_PAYLOAD: [
+    {
+      id: '1',
+      name: 'Account One',
+      oucount: 3,
+      siteCount: 10,
+      tenantId: '5'
+    },
+    {
+      id: '2',
+      name: 'Account Two',
+      oucount: 13,
+      siteCount: 20,
+      tenantId: '6'
+    }
+  ],
+
+  ACTIVATE_ACCOUNT_PAYLOAD: {
+    tenantId: 4
+  },
+
+  DEACTIVATE_ACCOUNT_PAYLOAD: {
+    tenantId: 3,
+    status: 'Inactive',
+    reason: 'Not active anymore'
+  },
+
+  FETCH_ACCOUNT_OPTIONS_REQUEST_PAYLOAD: {
+    tenantId: '2',
+    skip: 0,
+    limit: null,
+    searchTerm: ''
+  },
+
+  FETCH_ACCOUNT_OPTIONS_RESPONSE_PAYLOAD: [
+    {
+      name: 'Account option one',
+      id: '1',
+      tenantId: '5'
+    },
+    {
+      name: 'Account option two',
+      id: '2',
+      tenantId: '6'
+    }
+  ],
+
   CREATE_ACCOUNT_PAYLOAD: {
     name: 'Account Test',
     maxNoOfUsers: 100,
@@ -119,6 +216,7 @@ const MOCK_DATA_CONSTANTS = {
       }
     ]
   },
+
   ACCOUNT_ADMIN: {
     id: '2',
     firstName: 'Account',

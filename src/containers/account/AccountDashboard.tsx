@@ -77,13 +77,13 @@ const AccountDashboard = () => {
 
   const searchText = useRef<string>('');
   const onSearch = useCallback(
-    (search: string) => {
-      searchText.current = search;
+    (searchTerm: string) => {
+      searchText.current = searchTerm;
       dispatch(
         fetchAccountsDashboardList({
           skip: 0,
           limit: APPCONSTANTS.ACCOUNTS_PER_PAGE,
-          search,
+          searchTerm,
           successCb: () => resetPage(),
           failureCb: (e: Error) =>
             toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_FETCH_ERROR))

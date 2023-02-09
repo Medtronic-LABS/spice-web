@@ -21,7 +21,8 @@ import {
   IClinicalWorkflow,
   IUpdateAccountWorkflowModule,
   IFetchClinicalWorkflowSuccessPayload,
-  IDeleteAccountWorkflowModule
+  IDeleteAccountWorkflowModule,
+  IFetchAccountOptionsPayload
 } from './types';
 import * as accountActions from './actions';
 import * as siteActions from '../site/actions';
@@ -129,9 +130,9 @@ export function* fetchAccountDetail(action: IFetchAccountDetailReq): SagaIterato
   }
 }
 
-function* getDashboardAccounts(action: IFetchDashboardAccount): SagaIterator {
+export function* getDashboardAccounts(action: IFetchDashboardAccount): SagaIterator {
   try {
-    const { skip, limit, search: searchName, successCb, isLoadMore } = action.payload;
+    const { skip, limit, searchTerm, successCb, isLoadMore } = action.payload;
     const tenantId = yield select((state: AppState) => state.user.user.tenantId);
     const {
       data: { entityList: data, totalCount: total }
@@ -139,7 +140,7 @@ function* getDashboardAccounts(action: IFetchDashboardAccount): SagaIterator {
       skip,
       limit,
       tenantId,
-      searchTerm: searchName || ''
+      searchTerm: searchTerm || ''
     });
     successCb?.();
     const payload = { data: data || [], total, isLoadMore };
@@ -204,7 +205,7 @@ export function* removeAccountAdmin({ data, successCb, failureCb }: IDeleteAccou
   }
 }
 
-function* deactivateAccount({ data, successCb, failureCb }: IDeactivateAccountReq) {
+export function* deactivateAccount({ data, successCb, failureCb }: IDeactivateAccountReq) {
   try {
     yield call(accountService.deactivateAccount, data);
     yield put(accountActions.deactivateAccountSuccess());
@@ -217,7 +218,7 @@ function* deactivateAccount({ data, successCb, failureCb }: IDeactivateAccountRe
     }
   }
 }
-function* activateAccount({ data, successCb, failureCb }: IActivateAccountReq) {
+export function* activateAccount({ data, successCb, failureCb }: IActivateAccountReq) {
   try {
     yield call(accountService.activateAccount, data);
     yield put(accountActions.activateAccountSuccess());
@@ -230,12 +231,22 @@ function* activateAccount({ data, successCb, failureCb }: IActivateAccountReq) {
   }
 }
 
-function* fetchAccountOptions(action: IFetchAccountOptionsRequest) {
+export function* fetchAccountOptions(action: IFetchAccountOptionsRequest): SagaIterator {
   try {
     const {
       data: { entityList: data }
+<<<<<<< HEAD
     } = yield call(accountService.fetchAccountOptions, action.regionTenantId);
     yield put(accountActions.fetchAccountOptionsSuccess(data || []));
+=======
+    } = yield call(accountService.fetchAccountOptions, {
+      tenantId: action.tenantId,
+      skip: 0,
+      limit: null,
+      searchTerm: ''
+    } as IFetchAccountOptionsPayload);
+    yield put(accountActions.fetchAccountOptionsSuccess(data));
+>>>>>>> 8333c06 (Test: Unit test cases for account activate/deactivate and lists)
   } catch (e) {
     yield put(accountActions.fetchAccountOptionsFailure());
   }

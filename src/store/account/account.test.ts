@@ -1,12 +1,17 @@
 import { runSaga } from 'redux-saga';
 import {
+  activateAccount,
   createAccount,
   createAccountAdminInfo,
   createAccountWorkflowRequest,
+  deactivateAccount,
   deleteAccountWorkflowRequest,
   fetchAccountAdmins,
   fetchAccountDetail,
+  fetchAccountOptions,
+  fetchAccounts,
   fetchClinicalWorkflows,
+  getDashboardAccounts,
   removeAccountAdmin,
   updateAccountAdminInfo,
   updateAccountDetail,
@@ -28,6 +33,15 @@ const accountWorkflowMockData = MOCK_DATA_CONSTANTS.ACCOUNT_WORLFOW_PAYLOAD;
 const deleteAccountWorkflowMockData = MOCK_DATA_CONSTANTS.DELETE_ACCOUNT_WORLFOW_PAYLOAD;
 const fetchClinicalWorkflowsRequestMockData = MOCK_DATA_CONSTANTS.FETCH_CLINICAL_WORKFLOWS_REQUEST_PAYLOAD;
 const fetchClinicalWorkflowsResponseMockData = MOCK_DATA_CONSTANTS.FETCH_CLINICAL_WORKFLOWS_RESPONSE_PAYLOAD;
+const fetchActiveAccountsRequestMockData = MOCK_DATA_CONSTANTS.FETCH_ACTIVE_ACCOUNTS_REQUEST_PAYLOAD;
+const fetchInactiveAccountsRequestMockData = MOCK_DATA_CONSTANTS.FETCH_INACTIVE_ACCOUNTS_REQUEST_PAYLOAD;
+const fetchAccountsResponseMockData = MOCK_DATA_CONSTANTS.FETCH_ACCOUNTS_RESPONSE_PAYLOAD;
+const fetchDashboardAccountsRequestMockData = MOCK_DATA_CONSTANTS.FETCH_DASHBOARD_ACCOUNTS_PAYLOAD;
+const dashboardAccountsResponseMockData = MOCK_DATA_CONSTANTS.DASHBOARD_ACCOUNTS_RESPONSE_PAYLOAD;
+const activateAccountRequestMockData = MOCK_DATA_CONSTANTS.ACTIVATE_ACCOUNT_PAYLOAD;
+const deactivateAccountRequestMockData = MOCK_DATA_CONSTANTS.DEACTIVATE_ACCOUNT_PAYLOAD;
+const fetchAccountOptionsRequestMockData = MOCK_DATA_CONSTANTS.FETCH_ACCOUNT_OPTIONS_REQUEST_PAYLOAD;
+const fetchAccountOptionsResponseMockData = MOCK_DATA_CONSTANTS.FETCH_ACCOUNT_OPTIONS_RESPONSE_PAYLOAD;
 
 describe('Create Account in Region', () => {
   it('Creates an account and dispatches success', async () => {
@@ -324,7 +338,7 @@ describe('Create an Account Workflow', () => {
         dispatch: (action) => dispatched.push(action)
       },
       createAccountWorkflowRequest,
-      { data: accountWorkflowMockData, type: 'CREATE_ACCOUNT_WORKFLOW_MODULE_REQUEST' }
+      { data: accountWorkflowMockData, type: ACCOUNT_TYPES.CREATE_ACCOUNT_WORKFLOW_MODULE_REQUEST }
     );
     expect(createAccountWorkflowSpy).toHaveBeenCalledWith(accountWorkflowMockData);
     expect(dispatched).toEqual([accountActions.createAccountWorkflowModuleSuccess()]);
@@ -341,7 +355,7 @@ describe('Create an Account Workflow', () => {
         dispatch: (action) => dispatched.push(action)
       },
       createAccountWorkflowRequest,
-      { data: accountWorkflowMockData, type: 'CREATE_ACCOUNT_WORKFLOW_MODULE_REQUEST' }
+      { data: accountWorkflowMockData, type: ACCOUNT_TYPES.CREATE_ACCOUNT_WORKFLOW_MODULE_REQUEST }
     );
     expect(createAccountWorkflowSpy).toHaveBeenCalledWith(accountWorkflowMockData);
     expect(dispatched).toEqual([accountActions.createAccountWorkflowModuleFailure(error)]);
@@ -359,7 +373,7 @@ describe('Update an Account Workflow', () => {
         dispatch: (action) => dispatched.push(action)
       },
       updateAccountWorkflowRequest,
-      { data: accountWorkflowMockData, type: 'UPDATE_ACCOUNT_WORKFLOW_MODULE_REQUEST' }
+      { data: accountWorkflowMockData, type: ACCOUNT_TYPES.UPDATE_ACCOUNT_WORKFLOW_MODULE_REQUEST }
     );
     expect(updateAccountWorkflowSpy).toHaveBeenCalledWith(accountWorkflowMockData);
     expect(dispatched).toEqual([accountActions.updateAccountWorkflowModuleSuccess()]);
@@ -376,7 +390,7 @@ describe('Update an Account Workflow', () => {
         dispatch: (action) => dispatched.push(action)
       },
       updateAccountWorkflowRequest,
-      { data: accountWorkflowMockData, type: 'UPDATE_ACCOUNT_WORKFLOW_MODULE_REQUEST' }
+      { data: accountWorkflowMockData, type: ACCOUNT_TYPES.UPDATE_ACCOUNT_WORKFLOW_MODULE_REQUEST }
     );
     expect(updateAccountWorkflowSpy).toHaveBeenCalledWith(accountWorkflowMockData);
     expect(dispatched).toEqual([accountActions.updateAccountWorkflowModuleFailure(error)]);
@@ -394,7 +408,7 @@ describe('Delete an Account Workflow', () => {
         dispatch: (action) => dispatched.push(action)
       },
       deleteAccountWorkflowRequest,
-      { data: deleteAccountWorkflowMockData, type: 'DELETE_ACCOUNT_WORKFLOW_MODULE_REQUEST' }
+      { data: deleteAccountWorkflowMockData, type: ACCOUNT_TYPES.DELETE_ACCOUNT_WORKFLOW_MODULE_REQUEST }
     );
     expect(deleteAccountWorkflowSpy).toHaveBeenCalledWith(deleteAccountWorkflowMockData);
     expect(dispatched).toEqual([accountActions.deleteAccountWorkflowModuleSuccess()]);
@@ -411,7 +425,7 @@ describe('Delete an Account Workflow', () => {
         dispatch: (action) => dispatched.push(action)
       },
       deleteAccountWorkflowRequest,
-      { data: deleteAccountWorkflowMockData, type: 'DELETE_ACCOUNT_WORKFLOW_MODULE_REQUEST' }
+      { data: deleteAccountWorkflowMockData, type: ACCOUNT_TYPES.DELETE_ACCOUNT_WORKFLOW_MODULE_REQUEST }
     );
     expect(deleteAccountWorkflowSpy).toHaveBeenCalledWith(deleteAccountWorkflowMockData);
     expect(dispatched).toEqual([accountActions.deleteAccountWorkflowModuleFailure(error)]);
@@ -431,7 +445,7 @@ describe('Fetches Clinical Workflow List', () => {
         dispatch: (action) => dispatched.push(action)
       },
       fetchClinicalWorkflows,
-      { data: fetchClinicalWorkflowsRequestMockData, type: 'FETCH_CLINICAL_WORKFLOW_REQUEST' }
+      { data: fetchClinicalWorkflowsRequestMockData, type: ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_REQUEST }
     );
     expect(fetchClinicalWorkflowsSpy).toHaveBeenCalledWith(fetchClinicalWorkflowsRequestMockData);
     expect(dispatched).toEqual([
@@ -453,9 +467,231 @@ describe('Fetches Clinical Workflow List', () => {
         dispatch: (action) => dispatched.push(action)
       },
       fetchClinicalWorkflows,
-      { data: fetchClinicalWorkflowsRequestMockData, type: 'FETCH_CLINICAL_WORKFLOW_REQUEST' }
+      { data: fetchClinicalWorkflowsRequestMockData, type: ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_REQUEST }
     );
     expect(fetchClinicalWorkflowsSpy).toHaveBeenCalledWith(fetchClinicalWorkflowsRequestMockData);
     expect(dispatched).toEqual([accountActions.fetchClinicalWorkflowFailure()]);
+  });
+});
+
+describe('Fetches Account List', () => {
+  it('Fetches list of Deactivated Accounts and dispatches success', async () => {
+    const fetchDeactivatedAccountsSpy = jest
+      .spyOn(accountService, 'fetchDeactivatedAccounts')
+      .mockImplementation(
+        () => Promise.resolve({ data: { entityList: fetchAccountsResponseMockData, totalCount: 10 } }) as any
+      );
+    const dispatched: any = [];
+    await runSaga(
+      {
+        dispatch: (action) => dispatched.push(action)
+      },
+      fetchAccounts,
+      { ...(fetchInactiveAccountsRequestMockData as any), type: ACCOUNT_TYPES.FETCH_ACCOUNTS_REQUEST }
+    );
+    expect(fetchDeactivatedAccountsSpy).toHaveBeenCalledWith(0, 10, undefined, 'Sample');
+    expect(dispatched).toEqual([
+      accountActions.fetchAccountsSuccess({
+        accounts: fetchAccountsResponseMockData as any,
+        total: 10
+      })
+    ]);
+  });
+
+  it('Fetches list of Active Accounts and dispatches success', async () => {
+    const fetchActivateAccountsSpy = jest
+      .spyOn(accountService, 'fetchAccounts')
+      .mockImplementation(
+        () => Promise.resolve({ data: { entityList: fetchAccountsResponseMockData, totalCount: 10 } }) as any
+      );
+    const dispatched: any = [];
+    await runSaga(
+      {
+        dispatch: (action) => dispatched.push(action)
+      },
+      fetchAccounts,
+      { ...fetchActiveAccountsRequestMockData, type: ACCOUNT_TYPES.FETCH_ACCOUNTS_REQUEST }
+    );
+    expect(fetchActivateAccountsSpy).toHaveBeenCalledWith('5', true, 0, 10, 'Sample');
+    expect(dispatched).toEqual([
+      accountActions.fetchAccountsSuccess({
+        accounts: fetchAccountsResponseMockData as any,
+        total: 10
+      })
+    ]);
+  });
+
+  it('Fails to fetch list of Accounts and dispatches failure', async () => {
+    const error = new Error('Failed to fetch Accounts');
+    const fetchAccountsSpy = jest
+      .spyOn(accountService, 'fetchAccounts')
+      .mockImplementation(() => Promise.reject(error) as any);
+    const dispatched: any = [];
+    await runSaga(
+      {
+        dispatch: (action) => dispatched.push(action)
+      },
+      fetchAccounts,
+      { ...fetchActiveAccountsRequestMockData, type: ACCOUNT_TYPES.FETCH_ACCOUNTS_REQUEST }
+    );
+    expect(fetchAccountsSpy).toHaveBeenCalledWith('5', true, 0, 10, 'Sample');
+    expect(dispatched).toEqual([accountActions.fetchAccountsFailure(error)]);
+  });
+});
+
+describe('Fetches Account List for Dashboard', () => {
+  it('Fetches list of accounts for dashboard and dispatches success', async () => {
+    const fetchDashboardAccountsSpy = jest
+      .spyOn(accountService, 'fetchDashboardAccounts')
+      .mockImplementation(
+        () => Promise.resolve({ data: { entityList: dashboardAccountsResponseMockData, totalCount: 10 } }) as any
+      );
+    const dispatched: any = [];
+    await runSaga(
+      {
+        dispatch: (action) => dispatched.push(action),
+        getState: () => ({ user: { user: { tenantId: '4' } } })
+      },
+      getDashboardAccounts,
+      { payload: fetchDashboardAccountsRequestMockData, type: ACCOUNT_TYPES.FETCH_ACCOUNT_DASHBOARD_LIST_REQUEST }
+    );
+    expect(fetchDashboardAccountsSpy).toHaveBeenCalledWith(fetchDashboardAccountsRequestMockData);
+    expect(dispatched).toEqual([
+      accountActions.fetchDashboardAccSuccess({
+        data: dashboardAccountsResponseMockData,
+        total: 10
+      })
+    ]);
+  });
+
+  it('Fails to fetch list of accounts for dashboard and dispatches failure', async () => {
+    const error = new Error('Failed to fetch dashboard accounts');
+    const fetchDashboardAccountsSpy = jest
+      .spyOn(accountService, 'fetchDashboardAccounts')
+      .mockImplementation(() => Promise.reject(error));
+    const dispatched: any = [];
+    await runSaga(
+      {
+        dispatch: (action) => dispatched.push(action),
+        getState: () => ({ user: { user: { tenantId: '4' } } })
+      },
+      getDashboardAccounts,
+      { payload: fetchDashboardAccountsRequestMockData, type: ACCOUNT_TYPES.FETCH_ACCOUNT_DASHBOARD_LIST_REQUEST }
+    );
+    expect(fetchDashboardAccountsSpy).toHaveBeenCalledWith(fetchDashboardAccountsRequestMockData);
+    expect(dispatched).toEqual([accountActions.fetchDashboardAccFail(error)]);
+  });
+});
+
+describe('Activates an inactive account', () => {
+  it('Activates an account and dispatches success', async () => {
+    const activateAccountSpy = jest
+      .spyOn(accountService, 'activateAccount')
+      .mockImplementation(() => Promise.resolve() as any);
+    const dispatched: any = [];
+    await runSaga(
+      {
+        dispatch: (action) => dispatched.push(action)
+      },
+      activateAccount,
+      { data: activateAccountRequestMockData, type: ACCOUNT_TYPES.ACTIVATE_ACCOUNT_REQUEST }
+    );
+    expect(activateAccountSpy).toHaveBeenCalledWith(activateAccountRequestMockData);
+    expect(dispatched).toEqual([accountActions.activateAccountSuccess()]);
+  });
+
+  it('Fails to activate account and dispatches failure', async () => {
+    const error = new Error('Failed to activate account');
+    const activateAccountSpy = jest
+      .spyOn(accountService, 'activateAccount')
+      .mockImplementation(() => Promise.reject(error));
+    const dispatched: any = [];
+    await runSaga(
+      {
+        dispatch: (action) => dispatched.push(action)
+      },
+      activateAccount,
+      { data: activateAccountRequestMockData, type: ACCOUNT_TYPES.ACTIVATE_ACCOUNT_REQUEST }
+    );
+    expect(activateAccountSpy).toHaveBeenCalledWith(activateAccountRequestMockData);
+    expect(dispatched).toEqual([accountActions.activateAccountFail(error)]);
+  });
+});
+
+describe('Deactivates an account', () => {
+  it('Deactivates an account and dispatches success', async () => {
+    const deactivateAccountSpy = jest
+      .spyOn(accountService, 'deactivateAccount')
+      .mockImplementation(() => Promise.resolve() as any);
+    const dispatched: any = [];
+    const task = runSaga(
+      {
+        dispatch: (action) => dispatched.push(action)
+      },
+      deactivateAccount,
+      { data: deactivateAccountRequestMockData, type: ACCOUNT_TYPES.DEACTIVATE_ACCOUNT_REQUEST }
+    );
+
+    await new Promise((resolve) => {
+      setTimeout(() => {
+        resolve(task.toPromise());
+      }, 1000);
+    });
+
+    expect(deactivateAccountSpy).toHaveBeenCalledWith(deactivateAccountRequestMockData);
+    expect(dispatched).toEqual([accountActions.deactivateAccountSuccess()]);
+  });
+
+  it('Fails to deactivate account and dispatches failure', async () => {
+    const error = new Error('Failed to deactivate account');
+    const deactivateAccountSpy = jest
+      .spyOn(accountService, 'deactivateAccount')
+      .mockImplementation(() => Promise.reject(error));
+    const dispatched: any = [];
+    await runSaga(
+      {
+        dispatch: (action) => dispatched.push(action)
+      },
+      deactivateAccount,
+      { data: deactivateAccountRequestMockData, type: ACCOUNT_TYPES.DEACTIVATE_ACCOUNT_REQUEST }
+    );
+    expect(deactivateAccountSpy).toHaveBeenCalledWith(deactivateAccountRequestMockData);
+    expect(dispatched).toEqual([accountActions.deactivateAccountFail(error)]);
+  });
+});
+
+describe('Fetches Account Options', () => {
+  it('Fetches list of account options and dispatches success', async () => {
+    const fetchAccountOptionsSpy = jest
+      .spyOn(accountService, 'fetchAccountOptions')
+      .mockImplementation(() => Promise.resolve({ data: { entityList: fetchAccountOptionsResponseMockData } }) as any);
+    const dispatched: any = [];
+    await runSaga(
+      {
+        dispatch: (action) => dispatched.push(action)
+      },
+      fetchAccountOptions,
+      { ...fetchAccountOptionsRequestMockData, type: ACCOUNT_TYPES.FETCH_ACCOUNT_OPTIONS_REQUEST }
+    );
+    expect(fetchAccountOptionsSpy).toHaveBeenCalledWith(fetchAccountOptionsRequestMockData);
+    expect(dispatched).toEqual([accountActions.fetchAccountOptionsSuccess(fetchAccountOptionsResponseMockData)]);
+  });
+
+  it('Fails to fetch list of account options and dispatches failure', async () => {
+    const error = new Error('Failed to fetch dashboard accounts');
+    const fetchAccountOptionsSpy = jest
+      .spyOn(accountService, 'fetchAccountOptions')
+      .mockImplementation(() => Promise.reject(error));
+    const dispatched: any = [];
+    await runSaga(
+      {
+        dispatch: (action) => dispatched.push(action),
+        getState: () => ({ user: { user: { tenantId: '4' } } })
+      },
+      fetchAccountOptions,
+      { ...fetchAccountOptionsRequestMockData, type: ACCOUNT_TYPES.FETCH_ACCOUNT_OPTIONS_REQUEST }
+    );
+    expect(fetchAccountOptionsSpy).toHaveBeenCalledWith(fetchAccountOptionsRequestMockData);
+    expect(dispatched).toEqual([accountActions.fetchAccountOptionsFailure()]);
   });
 });
