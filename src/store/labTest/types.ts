@@ -22,7 +22,7 @@ export interface ILabResultRange {
   id?: string;
   displayOrder?: number;
   displayName: string;
-  unitId?: IUnit;
+  unitId?: IUnit | number;
   minimumValue?: number | null;
   maximumValue?: number | null;
 }

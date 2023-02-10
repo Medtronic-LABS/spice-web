@@ -21,6 +21,7 @@ import * as accountService from '../../services/accountAPI';
 import * as accountActions from './actions';
 import MOCK_DATA_CONSTANTS from '../../tests/mockData/accountDataConstants';
 import * as ACCOUNT_TYPES from './actionTypes';
+import { AxiosResponse } from 'axios';
 
 const createAccountMockData = MOCK_DATA_CONSTANTS.CREATE_ACCOUNT_PAYLOAD;
 const updateAccountMockData = MOCK_DATA_CONSTANTS.UPDATE_ACCOUNT_PAYLOAD;
@@ -112,7 +113,7 @@ describe('Update an Account Detail', () => {
 describe('Fetch Account Detail', () => {
   it('Fetches an account detail and dispatches success', async () => {
     const fetchAccountDetailSpy = jest.spyOn(accountService, 'fetchAccountDetails').mockImplementation(() => {
-      return Promise.resolve({ data: { entity: accountDetailResponseMockData } }) as any;
+      return Promise.resolve({ data: { entity: accountDetailResponseMockData } } as AxiosResponse);
     });
     const dispatched: any = [];
     await runSaga(
@@ -128,7 +129,7 @@ describe('Fetch Account Detail', () => {
 
   it('Search for account admins in account detail and dispatches success', async () => {
     const fetchAccountDetailSpy = jest.spyOn(accountService, 'fetchAccountAdmins').mockImplementation(() => {
-      return Promise.resolve({ data: { entityList: accountDetailResponseMockData.users } }) as any;
+      return Promise.resolve({ data: { entityList: accountDetailResponseMockData.users } } as AxiosResponse);
     });
     const dispatched: any = [];
     await runSaga(
@@ -148,7 +149,7 @@ describe('Fetch Account Detail', () => {
   it('Search for account admins in account detail and dispatches failure', async () => {
     const error = new Error('Failed to search account detail');
     const fetchAccountDetailSpy = jest.spyOn(accountService, 'fetchAccountAdmins').mockImplementation(() => {
-      return Promise.reject(error) as any;
+      return Promise.reject(error);
     });
     const dispatched: any = [];
     await runSaga(
@@ -187,7 +188,7 @@ describe('Create an Account Admin', () => {
   it('Creates an account admin and dispatches success', async () => {
     const createAccountAdminSpy = jest
       .spyOn(accountService, 'createAccountAdmin')
-      .mockImplementation(() => Promise.resolve() as any);
+      .mockImplementation(() => Promise.resolve({} as AxiosResponse));
     const dispatched: any = [];
     await runSaga(
       {
@@ -222,7 +223,7 @@ describe('Update an Account Admin', () => {
   it('Updates an account admin and dispatches success', async () => {
     const updateAccountAdminSpy = jest
       .spyOn(accountService, 'updateAccountAdmin')
-      .mockImplementation(() => Promise.resolve() as any);
+      .mockImplementation(() => Promise.resolve({} as AxiosResponse));
     const dispatched: any = [];
     await runSaga(
       {
@@ -257,7 +258,7 @@ describe('Remove an Account Admin', () => {
   it('Remove an account admin and dispatches success', async () => {
     const updateAccountAdminSpy = jest
       .spyOn(accountService, 'deleteAccountAdmin')
-      .mockImplementation(() => Promise.resolve() as any);
+      .mockImplementation(() => Promise.resolve({} as AxiosResponse));
     const dispatched: any = [];
     await runSaga(
       {
@@ -292,8 +293,8 @@ describe('Fetches Account Admin List', () => {
   it('Fetches list of Account admins and dispatches success', async () => {
     const fetchClinicalWorkflowsSpy = jest
       .spyOn(accountService, 'fetchAccountAdmins')
-      .mockImplementation(
-        () => Promise.resolve({ data: { entityList: accountDetailResponseMockData.users, totalCount: 10 } }) as any
+      .mockImplementation(() =>
+        Promise.resolve({ data: { entityList: accountDetailResponseMockData.users, totalCount: 10 } } as AxiosResponse)
       );
     const dispatched: any = [];
     await runSaga(
@@ -331,7 +332,7 @@ describe('Create an Account Workflow', () => {
   it('Creates an account workflow and dispatches success', async () => {
     const createAccountWorkflowSpy = jest
       .spyOn(accountService, 'createAccountWorkflowModule')
-      .mockImplementation(() => Promise.resolve() as any);
+      .mockImplementation(() => Promise.resolve({} as AxiosResponse));
     const dispatched: any = [];
     await runSaga(
       {
@@ -366,7 +367,7 @@ describe('Update an Account Workflow', () => {
   it('Updates an account workflow and dispatches success', async () => {
     const updateAccountWorkflowSpy = jest
       .spyOn(accountService, 'updateAccountWorkflowModule')
-      .mockImplementation(() => Promise.resolve() as any);
+      .mockImplementation(() => Promise.resolve({} as AxiosResponse));
     const dispatched: any = [];
     await runSaga(
       {
@@ -401,7 +402,7 @@ describe('Delete an Account Workflow', () => {
   it('Removes an account workflow and dispatches success', async () => {
     const deleteAccountWorkflowSpy = jest
       .spyOn(accountService, 'deleteAccountWorkflowModule')
-      .mockImplementation(() => Promise.resolve() as any);
+      .mockImplementation(() => Promise.resolve({} as AxiosResponse));
     const dispatched: any = [];
     await runSaga(
       {
@@ -434,11 +435,11 @@ describe('Delete an Account Workflow', () => {
 
 describe('Fetches Clinical Workflow List', () => {
   it('Fetches list of clinical workflows and dispatches success', async () => {
-    const fetchClinicalWorkflowsSpy = jest
-      .spyOn(accountService, 'fetchClinicalWorkflows')
-      .mockImplementation(
-        () => Promise.resolve({ data: { entityList: fetchClinicalWorkflowsResponseMockData, totalCount: 10 } }) as any
-      );
+    const fetchClinicalWorkflowsSpy = jest.spyOn(accountService, 'fetchClinicalWorkflows').mockImplementation(() =>
+      Promise.resolve({
+        data: { entityList: fetchClinicalWorkflowsResponseMockData, totalCount: 10 }
+      } as AxiosResponse)
+    );
     const dispatched: any = [];
     await runSaga(
       {
@@ -478,8 +479,8 @@ describe('Fetches Account List', () => {
   it('Fetches list of Deactivated Accounts and dispatches success', async () => {
     const fetchDeactivatedAccountsSpy = jest
       .spyOn(accountService, 'fetchDeactivatedAccounts')
-      .mockImplementation(
-        () => Promise.resolve({ data: { entityList: fetchAccountsResponseMockData, totalCount: 10 } }) as any
+      .mockImplementation(() =>
+        Promise.resolve({ data: { entityList: fetchAccountsResponseMockData, totalCount: 10 } } as AxiosResponse)
       );
     const dispatched: any = [];
     await runSaga(
@@ -501,8 +502,8 @@ describe('Fetches Account List', () => {
   it('Fetches list of Active Accounts and dispatches success', async () => {
     const fetchActivateAccountsSpy = jest
       .spyOn(accountService, 'fetchAccounts')
-      .mockImplementation(
-        () => Promise.resolve({ data: { entityList: fetchAccountsResponseMockData, totalCount: 10 } }) as any
+      .mockImplementation(() =>
+        Promise.resolve({ data: { entityList: fetchAccountsResponseMockData, totalCount: 10 } } as AxiosResponse)
       );
     const dispatched: any = [];
     await runSaga(
@@ -525,7 +526,7 @@ describe('Fetches Account List', () => {
     const error = new Error('Failed to fetch Accounts');
     const fetchAccountsSpy = jest
       .spyOn(accountService, 'fetchAccounts')
-      .mockImplementation(() => Promise.reject(error) as any);
+      .mockImplementation(() => Promise.reject(error));
     const dispatched: any = [];
     await runSaga(
       {
@@ -543,8 +544,8 @@ describe('Fetches Account List for Dashboard', () => {
   it('Fetches list of accounts for dashboard and dispatches success', async () => {
     const fetchDashboardAccountsSpy = jest
       .spyOn(accountService, 'fetchDashboardAccounts')
-      .mockImplementation(
-        () => Promise.resolve({ data: { entityList: dashboardAccountsResponseMockData, totalCount: 10 } }) as any
+      .mockImplementation(() =>
+        Promise.resolve({ data: { entityList: dashboardAccountsResponseMockData, totalCount: 10 } } as AxiosResponse)
       );
     const dispatched: any = [];
     await runSaga(
@@ -587,7 +588,7 @@ describe('Activates an inactive account', () => {
   it('Activates an account and dispatches success', async () => {
     const activateAccountSpy = jest
       .spyOn(accountService, 'activateAccount')
-      .mockImplementation(() => Promise.resolve() as any);
+      .mockImplementation(() => Promise.resolve({} as AxiosResponse));
     const dispatched: any = [];
     await runSaga(
       {
@@ -622,7 +623,7 @@ describe('Deactivates an account', () => {
   it('Deactivates an account and dispatches success', async () => {
     const deactivateAccountSpy = jest
       .spyOn(accountService, 'deactivateAccount')
-      .mockImplementation(() => Promise.resolve() as any);
+      .mockImplementation(() => Promise.resolve({} as AxiosResponse));
     const dispatched: any = [];
     const task = runSaga(
       {
@@ -664,7 +665,9 @@ describe('Fetches Account Options', () => {
   it('Fetches list of account options and dispatches success', async () => {
     const fetchAccountOptionsSpy = jest
       .spyOn(accountService, 'fetchAccountOptions')
-      .mockImplementation(() => Promise.resolve({ data: { entityList: fetchAccountOptionsResponseMockData } }) as any);
+      .mockImplementation(() =>
+        Promise.resolve({ data: { entityList: fetchAccountOptionsResponseMockData } } as AxiosResponse)
+      );
     const dispatched: any = [];
     await runSaga(
       {

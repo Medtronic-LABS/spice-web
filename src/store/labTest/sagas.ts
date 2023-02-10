@@ -26,7 +26,7 @@ import {
   UPDATE_LABTEST_REQUEST
 } from './actionTypes';
 
-function* addLabTest({ data, successCb, failureCb }: ICreateLabtestRequest): SagaIterator {
+export function* addLabTest({ data, successCb, failureCb }: ICreateLabtestRequest): SagaIterator {
   try {
     yield call(labtestService.addLabTest, data);
     yield put(labtestActions.createLabtestSuccess());
@@ -39,7 +39,7 @@ function* addLabTest({ data, successCb, failureCb }: ICreateLabtestRequest): Sag
   }
 }
 
-function* fetchLabTest({ data, failureCb }: IFetchLabtestsRequest): SagaIterator {
+export function* fetchLabTest({ data, failureCb }: IFetchLabtestsRequest): SagaIterator {
   try {
     const {
       data: { entityList: labtests, totalCount: total }
@@ -54,7 +54,7 @@ function* fetchLabTest({ data, failureCb }: IFetchLabtestsRequest): SagaIterator
   }
 }
 
-function* fetchLabTestById({ payload, successCb, failureCb }: IFetchLabtestByIdRequest): SagaIterator {
+export function* fetchLabTestById({ payload, successCb, failureCb }: IFetchLabtestByIdRequest): SagaIterator {
   try {
     const {
       data: { entity: labTest }
@@ -69,7 +69,7 @@ function* fetchLabTestById({ payload, successCb, failureCb }: IFetchLabtestByIdR
   }
 }
 
-function* updateLabTest({ data, successCb, failureCb }: IUpdateLabtestRequest): SagaIterator {
+export function* updateLabTest({ data, successCb, failureCb }: IUpdateLabtestRequest): SagaIterator {
   try {
     yield call(labtestService.updateLabTest, data);
     yield put(labtestActions.updateLabtestSuccess());
@@ -82,7 +82,7 @@ function* updateLabTest({ data, successCb, failureCb }: IUpdateLabtestRequest): 
   }
 }
 
-function* deleteLabtest({ data, successCb, failureCb }: IDeleteLabtestRequest): SagaIterator {
+export function* deleteLabtest({ data, successCb, failureCb }: IDeleteLabtestRequest): SagaIterator {
   try {
     yield call(labtestService.deleteLabtest, data);
     yield put(labtestActions.deleteLabtestSuccess());
@@ -95,7 +95,7 @@ function* deleteLabtest({ data, successCb, failureCb }: IDeleteLabtestRequest): 
   }
 }
 
-function* fetchUnitList(): SagaIterator {
+export function* fetchUnitList(): SagaIterator {
   try {
     const { data } = yield call(labtestService.fetchUnitList);
     const units: IUnit[] = data.map(({ name, id }: any) => ({
@@ -110,7 +110,7 @@ function* fetchUnitList(): SagaIterator {
   }
 }
 
-function* fetchLabResultUnitList({ data, successCb, failureCb }: IFetchLabResultRangeListRequest): SagaIterator {
+export function* fetchLabResultUnitList({ data, successCb, failureCb }: IFetchLabResultRangeListRequest): SagaIterator {
   try {
     const {
       data: { entityList: labResultRangeList }
@@ -132,7 +132,7 @@ function* fetchLabResultUnitList({ data, successCb, failureCb }: IFetchLabResult
   }
 }
 
-function* saveLabTestResultUnit({
+export function* saveLabTestResultUnit({
   data,
   isUpdate,
   successCb,
@@ -150,7 +150,7 @@ function* saveLabTestResultUnit({
   }
 }
 
-function* deleteLabTestRange({ data, successCb, failureCb }: ILabTestResultRangeDeleteRequest): SagaIterator {
+export function* deleteLabTestRange({ data, successCb, failureCb }: ILabTestResultRangeDeleteRequest): SagaIterator {
   try {
     yield call(labtestService.deleteLabTestRange, data);
     yield put(labtestActions.deleteLabTestRangeSuccess());
