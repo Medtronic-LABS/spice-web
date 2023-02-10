@@ -389,7 +389,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
             </thead>
           }
           <tbody className={this.handleCursorPointerStyle()}>
-            {rowData.length && !loading ? (
+            {rowData?.length && !loading ? (
               <>
                 {rowData.map((data: IAnyObject, idx: number) => {
                   const isLastChild = (rowData.length || 0) === idx + 1;

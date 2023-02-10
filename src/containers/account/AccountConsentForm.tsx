@@ -27,7 +27,7 @@ interface IProps {
  */
 const AccountConsentForm = ({ isOpen, consentFormConfig, handleConsentFormClose }: IProps): React.ReactElement => {
   const dispatch = useDispatch();
-  const { _id: formId } = useSelector(consentFormSelector) || {};
+  const { id: formId } = useSelector(consentFormSelector) || {};
   const [editorContent, setEditorContent] = useState('');
   const [isDeactivatePopupOpen, setDeactivatePopupOpen] = useState(false);
   const [selectedFormType, setSelectedFormType] = useState({ name: '', id: -1 } as { name: string; id: number });
@@ -61,7 +61,7 @@ const AccountConsentForm = ({ isOpen, consentFormConfig, handleConsentFormClose 
           ...getCustomizationFormDataTypes,
           successCb: (data) => {
             setEditorContent('');
-            setEditorContent(data?.form_input);
+            setEditorContent(data?.formInput);
           },
           failureCb: (e) => {
             toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.FETCH_CONSENT_FORM_ERROR));
