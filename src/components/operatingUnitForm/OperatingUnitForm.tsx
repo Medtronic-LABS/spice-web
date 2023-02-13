@@ -64,7 +64,7 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
       } else {
         accountsFormValue = formValues.accounts;
       }
-      if (!accountsFormValue && account?.id === accountId) {
+      if (!accountsFormValue && account?.id.toString() === accountId) {
         form?.change(`${nestingKey ? nestingKey + '.' : ''}account`, account);
       }
     }

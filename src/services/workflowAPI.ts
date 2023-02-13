@@ -64,12 +64,12 @@ export const updateCustomizationForm = ({
 
 export const deactivateConsentForm = ({ formType, formId, category, tenantId }: IDeactivateConsentRequest) =>
   axios({
-    method: 'POST',
-    url: `/account-customization/remove`,
+    method: 'PUT',
+    url: `/admin-service/account-customization/remove`,
     data: {
       type: formType,
-      tenant_id: tenantId,
+      tenantId,
       category,
-      _id: formId
+      id: formId
     }
   });

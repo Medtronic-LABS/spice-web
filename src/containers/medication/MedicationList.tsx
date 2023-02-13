@@ -66,9 +66,9 @@ const MedicationList = (): React.ReactElement => {
     const editValue = {
       ...value,
       name: value?.medicationName,
-      brand: value.brandId ? { brand: { id: value.brand, name: value.brandName } } : undefined,
+      brand: value.brandId ? { brand: { id: value.brandId, name: value.brandName } } : undefined,
       classification: value.classificationId
-        ? { classification: { id: value.classification, name: value.classificationName } }
+        ? { classification: { id: value.classificationId, name: value.classificationName } }
         : undefined,
       dosage_form: value.dosageFormId ? { id: value.dosageFormId, name: value.dosageFormName } : undefined
     };
@@ -91,7 +91,7 @@ const MedicationList = (): React.ReactElement => {
     const data = JSON.parse(JSON.stringify(medication[0]));
     const postData = {
       countryId: data?.countryId,
-      classificationId: data?.classification.id,
+      classificationId: data?.classification.classification.id,
       classificationName: data?.classification.classification.name,
       brandId: data?.brand.brand.id,
       brandName: data?.brand.brand.name,
