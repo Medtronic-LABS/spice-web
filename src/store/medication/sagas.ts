@@ -37,7 +37,7 @@ import {
   VALIDATE_MEDICATION
 } from './actionTypes';
 
-function* fetchMedicationList({
+export function* fetchMedicationList({
   skip,
   limit,
   search,
@@ -58,7 +58,7 @@ function* fetchMedicationList({
   }
 }
 
-function* fetchMedicationClassifications({ countryId }: IFetchClassificationsReq): SagaIterator {
+export function* fetchMedicationClassifications({ countryId }: IFetchClassificationsReq): SagaIterator {
   try {
     const { data } = yield call(medicationService.getMedicationClassifications as any, countryId);
     const payload = { classifications: data || [] };
@@ -67,7 +67,7 @@ function* fetchMedicationClassifications({ countryId }: IFetchClassificationsReq
     yield put(fetchClassificationsFailure());
   }
 }
-function* fetchMedicationBrands({ countryId, classificationId, successCb }: IFetchBrandReq): SagaIterator {
+export function* fetchMedicationBrands({ countryId, classificationId, successCb }: IFetchBrandReq): SagaIterator {
   try {
     const { data } = yield call(medicationService.getMedicationBrands as any, countryId, classificationId);
     const payload = { brands: data };
@@ -77,7 +77,7 @@ function* fetchMedicationBrands({ countryId, classificationId, successCb }: IFet
     yield put(fetchMedicationBrandsFailure());
   }
 }
-function* fetchMedicationDosageForms(): SagaIterator {
+export function* fetchMedicationDosageForms(): SagaIterator {
   try {
     const { data } = yield call(medicationService.getMedicationDosageForm as any);
     const payload = { dosageForms: data };
@@ -90,7 +90,7 @@ function* fetchMedicationDosageForms(): SagaIterator {
 /*
   Worker Saga: Fired on CREATE_MEDICATION_REQUEST action
 */
-function* createMedication({ data, successCb, failureCb }: ICreateMedicationRequest): SagaIterator {
+export function* createMedication({ data, successCb, failureCb }: ICreateMedicationRequest): SagaIterator {
   try {
     yield call(medicationService.createMedication as any, data);
     successCb?.();
@@ -106,15 +106,13 @@ function* createMedication({ data, successCb, failureCb }: ICreateMedicationRequ
 /*
   Worker Saga: Fired on UPDATE_MEDICATION_REQUEST action
 */
-function* updateMedication({ data, successCb, failureCb }: IUpdateMedicationReq): SagaIterator {
+export function* updateMedication({ data, successCb, failureCb }: IUpdateMedicationReq): SagaIterator {
   try {
     const validationData = JSON.parse(JSON.stringify(data));
-    const response = yield call(medicationService.validateMedication, validationData);
-    if (response?.data?.status) {
-      yield call(medicationService.updateMedication, data);
-      successCb?.();
-      yield put(updateMedicationSuccess());
-    }
+    yield call(medicationService.validateMedication, validationData);
+    yield call(medicationService.updateMedication, data);
+    successCb?.();
+    yield put(updateMedicationSuccess());
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
@@ -126,7 +124,7 @@ function* updateMedication({ data, successCb, failureCb }: IUpdateMedicationReq)
 /*
   Worker Saga: Fired on DELETE_MEDICATION_REQUEST action
 */
-function* deleteMedication({ data, successCb, failureCb }: IDeleteMedicationRequest): SagaIterator {
+export function* deleteMedication({ data, successCb, failureCb }: IDeleteMedicationRequest): SagaIterator {
   try {
     yield call(medicationService.deleteMedication, data);
     successCb?.();
@@ -142,7 +140,7 @@ function* deleteMedication({ data, successCb, failureCb }: IDeleteMedicationRequ
 /*
   Worker Saga: Fired on VALIDATE_MEDICATION action
 */
-function* validateMedication({ data, successCb, failureCb }: IValidateMedication): SagaIterator {
+export function* validateMedication({ data, successCb, failureCb }: IValidateMedication): SagaIterator {
   try {
     const response = yield call(medicationService.validateMedication, data);
     if (response?.status) {
