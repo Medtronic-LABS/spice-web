@@ -59,8 +59,15 @@ function* fetchAccounts({
 }: IFetchAccountsRequest): SagaIterator {
   try {
     let response: { entityList: IAccount[]; totalCount: number };
-    if (!isActive && !tenantId) {
-      const { data } = yield call(accountService.fetchDeactivatedAccounts as any, skip, limit, undefined, search);
+    if (!isActive) {
+      const { data } = yield call(
+        accountService.fetchDeactivatedAccounts as any,
+        skip,
+        limit,
+        undefined,
+        search,
+        tenantId
+      );
       response = data;
     } else {
       const { data } = yield call(accountService.fetchAccounts as any, tenantId, isActive, skip, limit, search);

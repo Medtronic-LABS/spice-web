@@ -223,7 +223,7 @@ const SiteList = (): React.ReactElement => {
               },
               {
                 id: 4,
-                name: 'culture',
+                name: 'cultureName',
                 label: 'Culture',
                 width: '140px'
               },

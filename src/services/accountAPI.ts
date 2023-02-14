@@ -29,7 +29,13 @@ export const fetchAccounts = (
     }
   });
 
-export const fetchDeactivatedAccounts = (skip: number, limit: number | null, sort: string, search?: string) =>
+export const fetchDeactivatedAccounts = (
+  skip: number,
+  limit: number | null,
+  sort: string,
+  search?: string,
+  tenantId?: string
+) =>
   axios({
     method: 'POST',
     url: '/admin-service/account/deactivate-list',
@@ -38,6 +44,7 @@ export const fetchDeactivatedAccounts = (skip: number, limit: number | null, sor
       limit,
       sort,
       ...(search ? { searchTerm: search } : {}),
+      tenantId,
       isPaginated: true
     }
   });
