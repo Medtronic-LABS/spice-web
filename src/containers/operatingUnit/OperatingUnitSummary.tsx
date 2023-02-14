@@ -105,7 +105,7 @@ const OperatingUnitSummary = () => {
         fetchOperatingUnitDetail({
           tenantId,
           id: OUId,
-          searchParams: search,
+          searchTerm: search,
           failureCb: (e) =>
             toastCenter.error(
               ...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_DETAIL_FETCH_ERROR)

@@ -53,7 +53,7 @@ export interface IOperatingUnitAdmin {
   timezone: ITimezone;
   country?: string;
   model_org_Name: string;
-  organizationNamr?: string;
+  organizationName?: string;
 }
 
 export interface IOperatingUnitDetail {
@@ -119,7 +119,7 @@ export interface IFetchOUDashboardListFailure {
 export interface IFetchOperatingUnitDetailReqPayload {
   tenantId: string;
   id: string;
-  searchParams?: string;
+  searchTerm?: string;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }
@@ -280,6 +280,7 @@ export interface IFetchOperatingUnitAdminsRequest {
   type: typeof ACTION_TYPES.FETCH_OPERATING_UNIT_ADMIN_LIST_REQUEST;
   payload: {
     skip?: number;
+    userType?: string;
     limit?: number | null;
     searchTerm?: string;
     tenantId: string;

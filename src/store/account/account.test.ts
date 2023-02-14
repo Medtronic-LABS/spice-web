@@ -20,7 +20,7 @@ import {
 import * as accountService from '../../services/accountAPI';
 import * as accountActions from './actions';
 import MOCK_DATA_CONSTANTS from '../../tests/mockData/accountDataConstants';
-import * as ACCOUNT_TYPES from './actionTypes';
+import * as ACTION_TYPES from './actionTypes';
 import { AxiosResponse } from 'axios';
 
 const createAccountMockData = MOCK_DATA_CONSTANTS.CREATE_ACCOUNT_PAYLOAD;
@@ -53,7 +53,7 @@ describe('Create Account in Region', () => {
         dispatch: (action) => dispatched.push(action)
       },
       createAccount,
-      { data: createAccountMockData, type: ACCOUNT_TYPES.CREATE_ACCOUNT_REQUEST }
+      { data: createAccountMockData, type: ACTION_TYPES.CREATE_ACCOUNT_REQUEST }
     );
     expect(createAccountSpy).toHaveBeenCalledWith(createAccountMockData);
     expect(dispatched).toEqual([accountActions.createAccountSuccess()]);
@@ -70,7 +70,7 @@ describe('Create Account in Region', () => {
         dispatch: (action) => dispatched.push(action)
       },
       createAccount,
-      { data: createAccountMockData, type: ACCOUNT_TYPES.CREATE_ACCOUNT_REQUEST }
+      { data: createAccountMockData, type: ACTION_TYPES.CREATE_ACCOUNT_REQUEST }
     );
     expect(createAccountSpy).toHaveBeenCalledWith(createAccountMockData);
     expect(dispatched).toEqual([accountActions.createAccountFailure(error)]);
@@ -86,7 +86,7 @@ describe('Update an Account Detail', () => {
         dispatch: (action) => dispatched.push(action)
       },
       updateAccountDetail,
-      { data: updateAccountMockData, type: ACCOUNT_TYPES.UPDATE_ACCOUNT_DETAIL_REQUEST }
+      { data: updateAccountMockData, type: ACTION_TYPES.UPDATE_ACCOUNT_DETAIL_REQUEST }
     );
     expect(updateAccountSpy).toHaveBeenCalledWith(updateAccountMockData);
     expect(dispatched).toEqual([accountActions.updateAccountDetailSuccess(updateAccountMockData)]);
@@ -103,7 +103,7 @@ describe('Update an Account Detail', () => {
         dispatch: (action) => dispatched.push(action)
       },
       updateAccountDetail,
-      { data: updateAccountMockData, type: ACCOUNT_TYPES.UPDATE_ACCOUNT_DETAIL_REQUEST }
+      { data: updateAccountMockData, type: ACTION_TYPES.UPDATE_ACCOUNT_DETAIL_REQUEST }
     );
     expect(updateAccountSpy).toHaveBeenCalledWith(updateAccountMockData);
     expect(dispatched).toEqual([accountActions.updateAccountDetailFail(error)]);
@@ -121,7 +121,7 @@ describe('Fetch Account Detail', () => {
         dispatch: (action) => dispatched.push(action)
       },
       fetchAccountDetail,
-      { payload: defaultRequestMockData, type: ACCOUNT_TYPES.FETCH_ACCOUNT_DETAIL_REQUEST }
+      { payload: defaultRequestMockData, type: ACTION_TYPES.FETCH_ACCOUNT_DETAIL_REQUEST }
     );
     expect(fetchAccountDetailSpy).toHaveBeenCalledWith(defaultRequestMockData);
     expect(dispatched).toEqual([accountActions.fetchAccountDetailSuccess(accountDetailResponseMockData as any)]);
@@ -139,7 +139,7 @@ describe('Fetch Account Detail', () => {
       fetchAccountDetail,
       {
         payload: searchAccountAdminRequestMockData as any,
-        type: ACCOUNT_TYPES.FETCH_ACCOUNT_DETAIL_REQUEST
+        type: ACTION_TYPES.FETCH_ACCOUNT_DETAIL_REQUEST
       }
     );
     expect(fetchAccountDetailSpy).toHaveBeenCalledWith(searchAccountAdminRequestMockData);
@@ -159,7 +159,7 @@ describe('Fetch Account Detail', () => {
       fetchAccountDetail,
       {
         payload: searchAccountAdminRequestMockData as any,
-        type: ACCOUNT_TYPES.FETCH_ACCOUNT_DETAIL_REQUEST
+        type: ACTION_TYPES.FETCH_ACCOUNT_DETAIL_REQUEST
       }
     );
     expect(fetchAccountDetailSpy).toHaveBeenCalledWith(searchAccountAdminRequestMockData);
@@ -177,7 +177,7 @@ describe('Fetch Account Detail', () => {
         dispatch: (action) => dispatched.push(action)
       },
       fetchAccountDetail,
-      { payload: defaultRequestMockData, type: ACCOUNT_TYPES.FETCH_ACCOUNT_DETAIL_REQUEST }
+      { payload: defaultRequestMockData, type: ACTION_TYPES.FETCH_ACCOUNT_DETAIL_REQUEST }
     );
     expect(fetchAccountDetailSpy).toHaveBeenCalledWith(defaultRequestMockData);
     expect(dispatched).toEqual([accountActions.fetchAccountDetailFail(error)]);
@@ -195,7 +195,7 @@ describe('Create an Account Admin', () => {
         dispatch: (action) => dispatched.push(action)
       },
       createAccountAdminInfo,
-      { data: accountAdminMockData, type: ACCOUNT_TYPES.CREATE_ACCOUNT_ADMIN_REQUEST }
+      { data: accountAdminMockData, type: ACTION_TYPES.CREATE_ACCOUNT_ADMIN_REQUEST }
     );
     expect(createAccountAdminSpy).toHaveBeenCalledWith(accountAdminMockData);
     expect(dispatched).toEqual([accountActions.createAccountAdminSuccess()]);
@@ -212,7 +212,7 @@ describe('Create an Account Admin', () => {
         dispatch: (action) => dispatched.push(action)
       },
       createAccountAdminInfo,
-      { data: accountAdminMockData, type: ACCOUNT_TYPES.CREATE_ACCOUNT_ADMIN_REQUEST }
+      { data: accountAdminMockData, type: ACTION_TYPES.CREATE_ACCOUNT_ADMIN_REQUEST }
     );
     expect(createAccountAdminSpy).toHaveBeenCalledWith(accountAdminMockData);
     expect(dispatched).toEqual([accountActions.createAccountAdminFail(error)]);
@@ -230,7 +230,7 @@ describe('Update an Account Admin', () => {
         dispatch: (action) => dispatched.push(action)
       },
       updateAccountAdminInfo,
-      { data: accountAdminMockData, type: ACCOUNT_TYPES.UPDATE_ACCOUNT_ADMIN_REQUEST }
+      { data: accountAdminMockData, type: ACTION_TYPES.UPDATE_ACCOUNT_ADMIN_REQUEST }
     );
     expect(updateAccountAdminSpy).toHaveBeenCalledWith(accountAdminMockData);
     expect(dispatched).toEqual([accountActions.updateAccountAdminSuccess()]);
@@ -247,7 +247,7 @@ describe('Update an Account Admin', () => {
         dispatch: (action) => dispatched.push(action)
       },
       updateAccountAdminInfo,
-      { data: accountAdminMockData, type: ACCOUNT_TYPES.UPDATE_ACCOUNT_ADMIN_REQUEST }
+      { data: accountAdminMockData, type: ACTION_TYPES.UPDATE_ACCOUNT_ADMIN_REQUEST }
     );
     expect(updateAccountAdminSpy).toHaveBeenCalledWith(accountAdminMockData);
     expect(dispatched).toEqual([accountActions.updateAccountAdminFail(error)]);
@@ -265,7 +265,7 @@ describe('Remove an Account Admin', () => {
         dispatch: (action) => dispatched.push(action)
       },
       removeAccountAdmin,
-      { data: defaultRequestMockData, type: ACCOUNT_TYPES.DELETE_ACCOUNT_ADMIN_REQUEST }
+      { data: defaultRequestMockData, type: ACTION_TYPES.DELETE_ACCOUNT_ADMIN_REQUEST }
     );
     expect(updateAccountAdminSpy).toHaveBeenCalledWith(defaultRequestMockData);
     expect(dispatched).toEqual([accountActions.deleteAccountAdminSuccess()]);
@@ -282,7 +282,7 @@ describe('Remove an Account Admin', () => {
         dispatch: (action) => dispatched.push(action)
       },
       removeAccountAdmin,
-      { data: defaultRequestMockData, type: ACCOUNT_TYPES.DELETE_ACCOUNT_ADMIN_REQUEST }
+      { data: defaultRequestMockData, type: ACTION_TYPES.DELETE_ACCOUNT_ADMIN_REQUEST }
     );
     expect(updateAccountAdminSpy).toHaveBeenCalledWith(defaultRequestMockData);
     expect(dispatched).toEqual([accountActions.deleteAccountAdminFail(error)]);
@@ -302,7 +302,7 @@ describe('Fetches Account Admin List', () => {
         dispatch: (action) => dispatched.push(action)
       },
       fetchAccountAdmins,
-      { data: accountAdminListRequestMockData, type: ACCOUNT_TYPES.FETCH_ACCOUNT_ADMIN_REQUEST }
+      { data: accountAdminListRequestMockData, type: ACTION_TYPES.FETCH_ACCOUNT_ADMIN_REQUEST }
     );
     expect(fetchClinicalWorkflowsSpy).toHaveBeenCalledWith(accountAdminListRequestMockData);
     expect(dispatched).toEqual([
@@ -321,7 +321,7 @@ describe('Fetches Account Admin List', () => {
         dispatch: (action) => dispatched.push(action)
       },
       fetchAccountAdmins,
-      { data: accountAdminListRequestMockData, type: ACCOUNT_TYPES.FETCH_ACCOUNT_ADMIN_REQUEST }
+      { data: accountAdminListRequestMockData, type: ACTION_TYPES.FETCH_ACCOUNT_ADMIN_REQUEST }
     );
     expect(fetchClinicalWorkflowsSpy).toHaveBeenCalledWith(accountAdminListRequestMockData);
     expect(dispatched).toEqual([accountActions.fetchAccountAdminsFailure(error)]);
@@ -339,7 +339,7 @@ describe('Create an Account Workflow', () => {
         dispatch: (action) => dispatched.push(action)
       },
       createAccountWorkflowRequest,
-      { data: accountWorkflowMockData, type: ACCOUNT_TYPES.CREATE_ACCOUNT_WORKFLOW_MODULE_REQUEST }
+      { data: accountWorkflowMockData, type: ACTION_TYPES.CREATE_ACCOUNT_WORKFLOW_MODULE_REQUEST }
     );
     expect(createAccountWorkflowSpy).toHaveBeenCalledWith(accountWorkflowMockData);
     expect(dispatched).toEqual([accountActions.createAccountWorkflowModuleSuccess()]);
@@ -356,7 +356,7 @@ describe('Create an Account Workflow', () => {
         dispatch: (action) => dispatched.push(action)
       },
       createAccountWorkflowRequest,
-      { data: accountWorkflowMockData, type: ACCOUNT_TYPES.CREATE_ACCOUNT_WORKFLOW_MODULE_REQUEST }
+      { data: accountWorkflowMockData, type: ACTION_TYPES.CREATE_ACCOUNT_WORKFLOW_MODULE_REQUEST }
     );
     expect(createAccountWorkflowSpy).toHaveBeenCalledWith(accountWorkflowMockData);
     expect(dispatched).toEqual([accountActions.createAccountWorkflowModuleFailure(error)]);
@@ -374,7 +374,7 @@ describe('Update an Account Workflow', () => {
         dispatch: (action) => dispatched.push(action)
       },
       updateAccountWorkflowRequest,
-      { data: accountWorkflowMockData, type: ACCOUNT_TYPES.UPDATE_ACCOUNT_WORKFLOW_MODULE_REQUEST }
+      { data: accountWorkflowMockData, type: ACTION_TYPES.UPDATE_ACCOUNT_WORKFLOW_MODULE_REQUEST }
     );
     expect(updateAccountWorkflowSpy).toHaveBeenCalledWith(accountWorkflowMockData);
     expect(dispatched).toEqual([accountActions.updateAccountWorkflowModuleSuccess()]);
@@ -391,7 +391,7 @@ describe('Update an Account Workflow', () => {
         dispatch: (action) => dispatched.push(action)
       },
       updateAccountWorkflowRequest,
-      { data: accountWorkflowMockData, type: ACCOUNT_TYPES.UPDATE_ACCOUNT_WORKFLOW_MODULE_REQUEST }
+      { data: accountWorkflowMockData, type: ACTION_TYPES.UPDATE_ACCOUNT_WORKFLOW_MODULE_REQUEST }
     );
     expect(updateAccountWorkflowSpy).toHaveBeenCalledWith(accountWorkflowMockData);
     expect(dispatched).toEqual([accountActions.updateAccountWorkflowModuleFailure(error)]);
@@ -409,7 +409,7 @@ describe('Delete an Account Workflow', () => {
         dispatch: (action) => dispatched.push(action)
       },
       deleteAccountWorkflowRequest,
-      { data: deleteAccountWorkflowMockData, type: ACCOUNT_TYPES.DELETE_ACCOUNT_WORKFLOW_MODULE_REQUEST }
+      { data: deleteAccountWorkflowMockData, type: ACTION_TYPES.DELETE_ACCOUNT_WORKFLOW_MODULE_REQUEST }
     );
     expect(deleteAccountWorkflowSpy).toHaveBeenCalledWith(deleteAccountWorkflowMockData);
     expect(dispatched).toEqual([accountActions.deleteAccountWorkflowModuleSuccess()]);
@@ -426,7 +426,7 @@ describe('Delete an Account Workflow', () => {
         dispatch: (action) => dispatched.push(action)
       },
       deleteAccountWorkflowRequest,
-      { data: deleteAccountWorkflowMockData, type: ACCOUNT_TYPES.DELETE_ACCOUNT_WORKFLOW_MODULE_REQUEST }
+      { data: deleteAccountWorkflowMockData, type: ACTION_TYPES.DELETE_ACCOUNT_WORKFLOW_MODULE_REQUEST }
     );
     expect(deleteAccountWorkflowSpy).toHaveBeenCalledWith(deleteAccountWorkflowMockData);
     expect(dispatched).toEqual([accountActions.deleteAccountWorkflowModuleFailure(error)]);
@@ -446,7 +446,7 @@ describe('Fetches Clinical Workflow List', () => {
         dispatch: (action) => dispatched.push(action)
       },
       fetchClinicalWorkflows,
-      { data: fetchClinicalWorkflowsRequestMockData, type: ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_REQUEST }
+      { data: fetchClinicalWorkflowsRequestMockData, type: ACTION_TYPES.FETCH_CLINICAL_WORKFLOW_REQUEST }
     );
     expect(fetchClinicalWorkflowsSpy).toHaveBeenCalledWith(fetchClinicalWorkflowsRequestMockData);
     expect(dispatched).toEqual([
@@ -468,7 +468,7 @@ describe('Fetches Clinical Workflow List', () => {
         dispatch: (action) => dispatched.push(action)
       },
       fetchClinicalWorkflows,
-      { data: fetchClinicalWorkflowsRequestMockData, type: ACCOUNT_TYPES.FETCH_CLINICAL_WORKFLOW_REQUEST }
+      { data: fetchClinicalWorkflowsRequestMockData, type: ACTION_TYPES.FETCH_CLINICAL_WORKFLOW_REQUEST }
     );
     expect(fetchClinicalWorkflowsSpy).toHaveBeenCalledWith(fetchClinicalWorkflowsRequestMockData);
     expect(dispatched).toEqual([accountActions.fetchClinicalWorkflowFailure()]);
@@ -488,7 +488,7 @@ describe('Fetches Account List', () => {
         dispatch: (action) => dispatched.push(action)
       },
       fetchAccounts,
-      { ...(fetchInactiveAccountsRequestMockData as any), type: ACCOUNT_TYPES.FETCH_ACCOUNTS_REQUEST }
+      { ...(fetchInactiveAccountsRequestMockData as any), type: ACTION_TYPES.FETCH_ACCOUNTS_REQUEST }
     );
     expect(fetchDeactivatedAccountsSpy).toHaveBeenCalledWith(0, 10, undefined, 'Sample');
     expect(dispatched).toEqual([
@@ -511,7 +511,7 @@ describe('Fetches Account List', () => {
         dispatch: (action) => dispatched.push(action)
       },
       fetchAccounts,
-      { ...fetchActiveAccountsRequestMockData, type: ACCOUNT_TYPES.FETCH_ACCOUNTS_REQUEST }
+      { ...fetchActiveAccountsRequestMockData, type: ACTION_TYPES.FETCH_ACCOUNTS_REQUEST }
     );
     expect(fetchActivateAccountsSpy).toHaveBeenCalledWith('5', true, 0, 10, 'Sample');
     expect(dispatched).toEqual([
@@ -533,7 +533,7 @@ describe('Fetches Account List', () => {
         dispatch: (action) => dispatched.push(action)
       },
       fetchAccounts,
-      { ...fetchActiveAccountsRequestMockData, type: ACCOUNT_TYPES.FETCH_ACCOUNTS_REQUEST }
+      { ...fetchActiveAccountsRequestMockData, type: ACTION_TYPES.FETCH_ACCOUNTS_REQUEST }
     );
     expect(fetchAccountsSpy).toHaveBeenCalledWith('5', true, 0, 10, 'Sample');
     expect(dispatched).toEqual([accountActions.fetchAccountsFailure(error)]);
@@ -554,7 +554,7 @@ describe('Fetches Account List for Dashboard', () => {
         getState: () => ({ user: { user: { tenantId: '4' } } })
       },
       getDashboardAccounts,
-      { payload: fetchDashboardAccountsRequestMockData, type: ACCOUNT_TYPES.FETCH_ACCOUNT_DASHBOARD_LIST_REQUEST }
+      { payload: fetchDashboardAccountsRequestMockData, type: ACTION_TYPES.FETCH_ACCOUNT_DASHBOARD_LIST_REQUEST }
     );
     expect(fetchDashboardAccountsSpy).toHaveBeenCalledWith(fetchDashboardAccountsRequestMockData);
     expect(dispatched).toEqual([
@@ -577,7 +577,7 @@ describe('Fetches Account List for Dashboard', () => {
         getState: () => ({ user: { user: { tenantId: '4' } } })
       },
       getDashboardAccounts,
-      { payload: fetchDashboardAccountsRequestMockData, type: ACCOUNT_TYPES.FETCH_ACCOUNT_DASHBOARD_LIST_REQUEST }
+      { payload: fetchDashboardAccountsRequestMockData, type: ACTION_TYPES.FETCH_ACCOUNT_DASHBOARD_LIST_REQUEST }
     );
     expect(fetchDashboardAccountsSpy).toHaveBeenCalledWith(fetchDashboardAccountsRequestMockData);
     expect(dispatched).toEqual([accountActions.fetchDashboardAccFail(error)]);
@@ -595,7 +595,7 @@ describe('Activates an inactive account', () => {
         dispatch: (action) => dispatched.push(action)
       },
       activateAccount,
-      { data: activateAccountRequestMockData, type: ACCOUNT_TYPES.ACTIVATE_ACCOUNT_REQUEST }
+      { data: activateAccountRequestMockData, type: ACTION_TYPES.ACTIVATE_ACCOUNT_REQUEST }
     );
     expect(activateAccountSpy).toHaveBeenCalledWith(activateAccountRequestMockData);
     expect(dispatched).toEqual([accountActions.activateAccountSuccess()]);
@@ -612,7 +612,7 @@ describe('Activates an inactive account', () => {
         dispatch: (action) => dispatched.push(action)
       },
       activateAccount,
-      { data: activateAccountRequestMockData, type: ACCOUNT_TYPES.ACTIVATE_ACCOUNT_REQUEST }
+      { data: activateAccountRequestMockData, type: ACTION_TYPES.ACTIVATE_ACCOUNT_REQUEST }
     );
     expect(activateAccountSpy).toHaveBeenCalledWith(activateAccountRequestMockData);
     expect(dispatched).toEqual([accountActions.activateAccountFail(error)]);
@@ -630,7 +630,7 @@ describe('Deactivates an account', () => {
         dispatch: (action) => dispatched.push(action)
       },
       deactivateAccount,
-      { data: deactivateAccountRequestMockData, type: ACCOUNT_TYPES.DEACTIVATE_ACCOUNT_REQUEST }
+      { data: deactivateAccountRequestMockData, type: ACTION_TYPES.DEACTIVATE_ACCOUNT_REQUEST }
     );
 
     await new Promise((resolve) => {
@@ -654,7 +654,7 @@ describe('Deactivates an account', () => {
         dispatch: (action) => dispatched.push(action)
       },
       deactivateAccount,
-      { data: deactivateAccountRequestMockData, type: ACCOUNT_TYPES.DEACTIVATE_ACCOUNT_REQUEST }
+      { data: deactivateAccountRequestMockData, type: ACTION_TYPES.DEACTIVATE_ACCOUNT_REQUEST }
     );
     expect(deactivateAccountSpy).toHaveBeenCalledWith(deactivateAccountRequestMockData);
     expect(dispatched).toEqual([accountActions.deactivateAccountFail(error)]);
@@ -674,7 +674,7 @@ describe('Fetches Account Options', () => {
         dispatch: (action) => dispatched.push(action)
       },
       fetchAccountOptions,
-      { ...fetchAccountOptionsRequestMockData, type: ACCOUNT_TYPES.FETCH_ACCOUNT_OPTIONS_REQUEST }
+      { ...fetchAccountOptionsRequestMockData, type: ACTION_TYPES.FETCH_ACCOUNT_OPTIONS_REQUEST }
     );
     expect(fetchAccountOptionsSpy).toHaveBeenCalledWith(fetchAccountOptionsRequestMockData);
     expect(dispatched).toEqual([accountActions.fetchAccountOptionsSuccess(fetchAccountOptionsResponseMockData)]);
@@ -692,7 +692,7 @@ describe('Fetches Account Options', () => {
         getState: () => ({ user: { user: { tenantId: '4' } } })
       },
       fetchAccountOptions,
-      { ...fetchAccountOptionsRequestMockData, type: ACCOUNT_TYPES.FETCH_ACCOUNT_OPTIONS_REQUEST }
+      { ...fetchAccountOptionsRequestMockData, type: ACTION_TYPES.FETCH_ACCOUNT_OPTIONS_REQUEST }
     );
     expect(fetchAccountOptionsSpy).toHaveBeenCalledWith(fetchAccountOptionsRequestMockData);
     expect(dispatched).toEqual([accountActions.fetchAccountOptionsFailure()]);

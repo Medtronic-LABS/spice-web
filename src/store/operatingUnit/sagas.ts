@@ -28,7 +28,7 @@ import {
 /*
   Worker Saga: Fired on FETCH_REGIONS_REQUEST action
 */
-function* fetchOperatingUnitDashboardList({
+export function* fetchOperatingUnitDashboardList({
   isLoadMore,
   skip,
   limit,
@@ -52,15 +52,16 @@ function* fetchOperatingUnitDashboardList({
   }
 }
 
-function* fetchOperatingUnitDetail(action: IFetchOperatingUnitDetailReq): SagaIterator {
-  const { tenantId, id, successCb, failureCb, searchParams } = action.payload;
+export function* fetchOperatingUnitDetail(action: IFetchOperatingUnitDetailReq): SagaIterator {
+  const { tenantId, id, successCb, failureCb, searchTerm } = action.payload;
   try {
-    if (searchParams) {
+    if (searchTerm) {
       const {
         data: { entityList: userResponse }
       } = yield call(fetchOperatingUnitAdmins, {
         tenantId,
-        searchTerm: searchParams
+        searchTerm,
+        userType: 'operatingunit'
       });
       yield put(operatinUnitActions.searchUserSuccess(userResponse || []));
     } else {
@@ -96,7 +97,7 @@ function* fetchOperatingUnitDetail(action: IFetchOperatingUnitDetailReq): SagaIt
   }
 }
 
-function* fetchOperatingUnitList({
+export function* fetchOperatingUnitList({
   tenantId,
   skip,
   limit,
@@ -117,7 +118,7 @@ function* fetchOperatingUnitList({
   }
 }
 
-function* createOperatingUnit(action: ICreateOperatingUnitRequest) {
+export function* createOperatingUnit(action: ICreateOperatingUnitRequest) {
   try {
     yield call(operatingUnitAPI.createOperatingUnit, action.payload);
     action.successCb?.();
@@ -130,7 +131,7 @@ function* createOperatingUnit(action: ICreateOperatingUnitRequest) {
   }
 }
 
-function* updateOperatingUnit(action: IUpdateOperatingUnitRequest) {
+export function* updateOperatingUnit(action: IUpdateOperatingUnitRequest) {
   try {
     const { payload } = action;
     yield call(operatingUnitAPI.updateOperatingUnit, payload);
@@ -150,7 +151,7 @@ function* updateOperatingUnit(action: IUpdateOperatingUnitRequest) {
   }
 }
 
-function* updateOperatingUnitAdmin(action: IUpdateOperatingUnitAdminRequest) {
+export function* updateOperatingUnitAdmin(action: IUpdateOperatingUnitAdminRequest) {
   try {
     yield call(operatingUnitAPI.updateOperatingUnitAdmin, action.payload);
     action.successCb?.();
@@ -163,7 +164,7 @@ function* updateOperatingUnitAdmin(action: IUpdateOperatingUnitAdminRequest) {
   }
 }
 
-function* createOperatingUnitAdmin(action: ICreateOperatingUnitAdminRequest) {
+export function* createOperatingUnitAdmin(action: ICreateOperatingUnitAdminRequest) {
   try {
     yield call(operatingUnitAPI.createOperatingUnitAdmin, action.payload);
     action.successCb?.();
@@ -176,7 +177,7 @@ function* createOperatingUnitAdmin(action: ICreateOperatingUnitAdminRequest) {
   }
 }
 
-function* deleteOperatingUnitAdmin(action: IDeleteOperatingUnitAdminRequest) {
+export function* deleteOperatingUnitAdmin(action: IDeleteOperatingUnitAdminRequest) {
   try {
     yield call(operatingUnitAPI.deleteOperatingUnitAdmin, action.payload);
     action.successCb?.();
@@ -189,7 +190,7 @@ function* deleteOperatingUnitAdmin(action: IDeleteOperatingUnitAdminRequest) {
   }
 }
 
-function* fetchOperatingUnitById(action: IFetchOperatingUnitByIdRequest) {
+export function* fetchOperatingUnitById(action: IFetchOperatingUnitByIdRequest): SagaIterator {
   try {
     const {
       data: { entity: data }
@@ -204,11 +205,12 @@ function* fetchOperatingUnitById(action: IFetchOperatingUnitByIdRequest) {
   }
 }
 
-function* fetchOperatingUnitAdminList({
+export function* fetchOperatingUnitAdminList({
   payload,
   successCb,
   failureCb
 }: IFetchOperatingUnitAdminsRequest): SagaIterator {
+  payload.userType = 'operatingUnit';
   try {
     const {
       data: { entityList: operatingUnitAdmins, totalCount: total }
@@ -227,7 +229,7 @@ function* fetchOperatingUnitAdminList({
   }
 }
 
-function* getOUListForDropdown({ tenantId }: IOperatingUnitDropdownRequest): SagaIterator {
+export function* getOUListForDropdown({ tenantId }: IOperatingUnitDropdownRequest): SagaIterator {
   try {
     const {
       data: { entityList: operatingUnitList, total, limit }
