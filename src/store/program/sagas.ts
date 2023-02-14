@@ -17,7 +17,7 @@ import {
 } from './types';
 import * as programActions from './actions';
 
-function* fetchProgramList({ data, failureCb }: IFetchProgramListRequest): SagaIterator {
+export function* fetchProgramList({ data, failureCb }: IFetchProgramListRequest): SagaIterator {
   try {
     const {
       data: { entityList: programs, totalCount, limit }
@@ -32,9 +32,9 @@ function* fetchProgramList({ data, failureCb }: IFetchProgramListRequest): SagaI
   }
 }
 
-function* deleteProgram({ id, tenantId, successCb, failureCb }: IDeleteProgramRequest): SagaIterator {
+export function* deleteProgram({ id, tenantId, successCb, failureCb }: IDeleteProgramRequest): SagaIterator {
   try {
-    yield call(programService.deletProgram as any, id, tenantId);
+    yield call(programService.deleteProgram as any, id, tenantId);
     successCb?.();
     yield put(programActions.deleteProgramSuccess());
   } catch (e) {
@@ -45,7 +45,7 @@ function* deleteProgram({ id, tenantId, successCb, failureCb }: IDeleteProgramRe
   }
 }
 
-function* createProgram({ data, successCb, failureCb }: ICreateProgramRequest): SagaIterator {
+export function* createProgram({ data, successCb, failureCb }: ICreateProgramRequest): SagaIterator {
   try {
     yield call(programService.saveProgram as any, data);
     yield put(programActions.createProgramSuccess());
@@ -61,7 +61,7 @@ function* createProgram({ data, successCb, failureCb }: ICreateProgramRequest): 
 /*
   Worker Saga: Fired on FETCH_PROGRAM_DETAILS_REQUEST action
 */
-function* fetchProgramDetailsRequest({
+export function* fetchProgramDetailsRequest({
   tenantId,
   id,
   successCb,
@@ -87,7 +87,7 @@ function* fetchProgramDetailsRequest({
 /*
   Worker Saga: Fired on UPDATE_PROGRAM_REQUEST action
 */
-function* updateProgramDetailsRequest({ data, successCb, failureCb }: IUpdateProgramRequest): SagaIterator {
+export function* updateProgramDetailsRequest({ data, successCb, failureCb }: IUpdateProgramRequest): SagaIterator {
   try {
     yield call(programService.updateProgramDetails as any, data);
     successCb?.();

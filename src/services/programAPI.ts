@@ -36,7 +36,7 @@ export const updateProgramDetails = (data: IUpdateProgramDetails) =>
     data
   });
 
-export const deletProgram = (id: string, tenantId: string, regionTenantId: string) =>
+export const deleteProgram = (id: string, tenantId: string, regionTenantId: string) =>
   axios({
     method: 'DELETE',
     url: '/admin-service/program/remove',

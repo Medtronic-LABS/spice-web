@@ -87,9 +87,7 @@ export interface IFetchProgramDetailsFailure {
 export interface ICreateProgramReqPayload {
   name: string;
   country: string;
-  account: string;
-  operating_unit: string;
-  site: string;
+  sites: string[] | number[];
   tenantId: string;
 }
 
@@ -117,6 +115,7 @@ export interface ICreateProgramFail {
 export interface IUpdateProgramDetails {
   id: string;
   tenantId: string;
+  sites: string[] | number[];
   deletedSites: string[];
   active: boolean;
 }

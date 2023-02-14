@@ -160,7 +160,7 @@ const MOCK_DATA_CONSTANTS = {
     ],
     account: {
       id: 15,
-      name: "St. Anne's Medical Center",
+      name: 'St. Annes Medical Center',
       tenantId: 248
     }
   },
