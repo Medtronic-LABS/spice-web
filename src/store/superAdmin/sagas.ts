@@ -31,7 +31,13 @@ import {
 /*
   Worker Saga: Fired on FETCH_SUPERADMINS_REQUEST action
 */
-function* fetchSuperAdmins({ pageNo, limit, search, successCb, failureCb }: IFetchSuperAdminsRequest): SagaIterator {
+export function* fetchSuperAdmins({
+  pageNo,
+  limit,
+  search,
+  successCb,
+  failureCb
+}: IFetchSuperAdminsRequest): SagaIterator {
   try {
     const {
       data: { entityList: superAdmins, totalCount: total }
@@ -47,7 +53,7 @@ function* fetchSuperAdmins({ pageNo, limit, search, successCb, failureCb }: IFet
   }
 }
 
-function* createSuperAdminInfo({ data, successCb, failureCb }: ICreateSuperAdminReq): SagaIterator {
+export function* createSuperAdminInfo({ data, successCb, failureCb }: ICreateSuperAdminReq): SagaIterator {
   try {
     yield call(superAdminService.createSuperAdmin, data);
     successCb?.();
@@ -60,7 +66,7 @@ function* createSuperAdminInfo({ data, successCb, failureCb }: ICreateSuperAdmin
   }
 }
 
-function* deleteSuperAdmin({ data, successCb, failureCb }: IDeleteSuperAdminReq) {
+export function* deleteSuperAdmin({ data, successCb, failureCb }: IDeleteSuperAdminReq) {
   try {
     yield call(superAdminService.deleteSuperAdmin, data);
     yield put(deleteSuperAdminSuccess());
@@ -73,7 +79,7 @@ function* deleteSuperAdmin({ data, successCb, failureCb }: IDeleteSuperAdminReq)
   }
 }
 
-function* updateSuperAdmin({ data, successCb, failureCb }: IUpdateSuperAdminReq): SagaIterator {
+export function* updateSuperAdmin({ data, successCb, failureCb }: IUpdateSuperAdminReq): SagaIterator {
   try {
     yield call(superAdminService.updateSuperAdmin, data);
     yield put(updateSuperAdminSuccess());
@@ -86,7 +92,7 @@ function* updateSuperAdmin({ data, successCb, failureCb }: IUpdateSuperAdminReq)
   }
 }
 
-function* fetchSuperAdmin({ id, successCb, failureCb }: IFetchSuperAdminReq): SagaIterator {
+export function* fetchSuperAdmin({ id, successCb, failureCb }: IFetchSuperAdminReq): SagaIterator {
   try {
     const response = yield call(superAdminService.fetchSuperAdmin, id);
     yield put(fetchSuperAdminSuccess(response.data.entity));
