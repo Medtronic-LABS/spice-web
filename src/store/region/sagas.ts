@@ -44,7 +44,14 @@ import {
 /*
   Worker Saga: Fired on FETCH_REGIONS_REQUEST action
 */
-function* fetchRegions({ isLoadMore, skip, limit, search, successCb, failureCb }: IFetchRegionsRequest): SagaIterator {
+export function* fetchRegions({
+  isLoadMore,
+  skip,
+  limit,
+  search,
+  successCb,
+  failureCb
+}: IFetchRegionsRequest): SagaIterator {
   try {
     const {
       data: { entityList: regions, totalCount: total }
@@ -60,7 +67,7 @@ function* fetchRegions({ isLoadMore, skip, limit, search, successCb, failureCb }
   }
 }
 
-function* fetchRegionDetail(action: IFetchRegionDetailReq): SagaIterator {
+export function* fetchRegionDetail(action: IFetchRegionDetailReq): SagaIterator {
   const { tenantId, id, failureCb, searchTerm } = action.payload;
   try {
     if (searchTerm) {
@@ -91,7 +98,7 @@ function* fetchRegionDetail(action: IFetchRegionDetailReq): SagaIterator {
 /*
   Worker Saga: Fired on CREATE_REGION_REQUEST action
 */
-function* createRegion({ data, successCb, failureCb }: ICreateRegionRequest): SagaIterator {
+export function* createRegion({ data, successCb, failureCb }: ICreateRegionRequest): SagaIterator {
   try {
     yield call(regionService.createRegion as any, data);
     successCb?.();
@@ -104,7 +111,7 @@ function* createRegion({ data, successCb, failureCb }: ICreateRegionRequest): Sa
   }
 }
 
-function* updateRegionDetail({ data, successCb, failureCb }: IUpdateRegionReq) {
+export function* updateRegionDetail({ data, successCb, failureCb }: IUpdateRegionReq) {
   try {
     yield call(regionService.updateRegion, data);
     successCb?.();
@@ -117,7 +124,7 @@ function* updateRegionDetail({ data, successCb, failureCb }: IUpdateRegionReq) {
   }
 }
 
-function* updateRegionAdminInfo({ data, successCb, failureCb }: IUpdateRegionAdminReq): SagaIterator {
+export function* updateRegionAdminInfo({ data, successCb, failureCb }: IUpdateRegionAdminReq): SagaIterator {
   try {
     yield call(regionService.updateRegionAdmin, data);
     yield put(updateRegionAdminSuccess());
@@ -130,7 +137,7 @@ function* updateRegionAdminInfo({ data, successCb, failureCb }: IUpdateRegionAdm
   }
 }
 
-function* createRegionAdminInfo({ data, successCb, failureCb }: ICreateRegionAdminReq): SagaIterator {
+export function* createRegionAdminInfo({ data, successCb, failureCb }: ICreateRegionAdminReq): SagaIterator {
   try {
     yield call(regionService.createRegionAdmin, data);
     yield put(createRegionAdminSuccess());
@@ -143,7 +150,7 @@ function* createRegionAdminInfo({ data, successCb, failureCb }: ICreateRegionAdm
   }
 }
 
-function* removeRegionAdmin({ data, successCb, failureCb }: IDeleteRegionAdminReq) {
+export function* removeRegionAdmin({ data, successCb, failureCb }: IDeleteRegionAdminReq) {
   try {
     yield call(regionService.deleteRegionAdmin, data);
     yield put(deleteRegionAdminSuccess());
@@ -156,15 +163,15 @@ function* removeRegionAdmin({ data, successCb, failureCb }: IDeleteRegionAdminRe
   }
 }
 
-function* deactivateRegion(action: IDeactivateRegionReq): SagaIterator {
-  const { data, successCb, failureCb } = action.payload;
+export function* deactivateRegion(action: IDeactivateRegionReq): SagaIterator {
+  const { tenantId, successCb, failureCb } = action.payload;
   try {
-    yield call(regionService.deactivateRegion, { tenant_id: data.tenant_id });
+    yield call(regionService.deactivateRegion, { tenantId });
     yield put(deactivateRegionSuccess());
-    successCb();
+    successCb?.();
   } catch (e) {
     if (e instanceof Error) {
-      failureCb(e);
+      failureCb?.(e);
       yield put(deactivateRegionFail(e));
     }
   }

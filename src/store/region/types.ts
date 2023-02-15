@@ -94,7 +94,7 @@ export interface IFetchRegionDetailReq {
 }
 
 export interface IRegionAdmin {
-  _id: string;
+  id: string;
   firstName: string;
   lastName: string;
   email: string;
@@ -237,9 +237,9 @@ export interface IDeleteRegionAdminFail {
 }
 
 export interface IDeactivateReqPayload {
-  data: { tenant_id: string };
-  successCb: () => void;
-  failureCb: (e: Error) => void;
+  tenantId: string;
+  successCb?: () => void;
+  failureCb?: (e: Error) => void;
 }
 
 export interface IDeactivateRegionReq {

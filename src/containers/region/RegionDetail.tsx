@@ -479,7 +479,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
   private handleDeactivate = () => {
     const { tenantId } = this.props.detail;
     this.props.decactivateRegionReq({
-      data: { tenant_id: tenantId },
+      tenantId,
       successCb: () => {
         toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.REGION_DEACTIVATE_SUCCESS);
         this.props.history.push(PROTECTED_ROUTES.regionDashboard);

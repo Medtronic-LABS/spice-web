@@ -64,9 +64,9 @@ export const deleteRegionAdmin = (data: any) =>
     data
   });
 
-export const deactivateRegion = (data: { tenant_id: string }) =>
+export const deactivateRegion = (data: { tenantId: string }) =>
   axios({
-    url: `/admin-service/data/country/deactivate/${data.tenant_id}`,
+    url: `/admin-service/data/country/deactivate/${data.tenantId}`,
     method: 'GET',
     data
   });
