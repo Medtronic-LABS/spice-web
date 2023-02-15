@@ -7,7 +7,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import TextInput from '../formFields/TextInput';
 import {
   composeValidators,
-  convertToCaptilize,
   required,
   validateName,
   validateLastName,
@@ -218,14 +217,13 @@ const UserForm = ({
                       name={`${name}.firstName`}
                       type='text'
                       validate={composeValidators(required, validateName)}
-                      format={convertToCaptilize}
-                      parse={convertToCaptilize}
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
                           label='First Name'
                           errorLabel='first name'
                           maxLength={APPCONSTANTS.FIRST_NAME_LENGTH}
+                          capitalize={true}
                           error={isError(meta)}
                         />
                       )}
@@ -236,14 +234,13 @@ const UserForm = ({
                       name={`${name}.lastName`}
                       type='text'
                       validate={composeValidators(required, validateLastName)}
-                      format={convertToCaptilize}
-                      parse={convertToCaptilize}
                       render={({ input, meta }) => (
                         <TextInput
                           {...input}
                           label='Last Name'
                           errorLabel='last name'
                           maxLength={APPCONSTANTS.LAST_NAME_LENGTH}
+                          capitalize={true}
                           error={isError(meta)}
                         />
                       )}

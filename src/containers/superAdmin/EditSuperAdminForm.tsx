@@ -6,7 +6,6 @@ import APPCONSTANTS from '../../constants/appConstants';
 import { ITimezone } from '../../store/user/types';
 import {
   composeValidators,
-  convertToCaptilize,
   convertToNumber,
   normalizePhone,
   required,
@@ -41,13 +40,13 @@ const EditSuperAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => 
           name='firstName'
           type='text'
           validate={composeValidators(required, validateName)}
-          parse={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput
               {...input}
               label='First Name'
               errorLabel='first name'
               maxLength={APPCONSTANTS.FIRST_NAME_LENGTH}
+              capitalize={true}
               error={(meta.touched && meta.error) || undefined}
             />
           )}
@@ -58,13 +57,13 @@ const EditSuperAdminForm = ({ timezoneList }: { timezoneList: ITimezone[] }) => 
           name='lastName'
           type='text'
           validate={composeValidators(required, validateLastName)}
-          parse={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput
               {...input}
               label='Last Name'
               errorLabel='last name'
               maxLength={APPCONSTANTS.LAST_NAME_LENGTH}
+              capitalize={true}
               error={(meta.touched && meta.error) || undefined}
             />
           )}

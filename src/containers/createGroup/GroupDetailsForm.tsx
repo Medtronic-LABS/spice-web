@@ -4,7 +4,7 @@ import { Field } from 'react-final-form';
 import { useDispatch, useSelector } from 'react-redux';
 
 import TextInput from '../../components/formFields/TextInput';
-import { composeValidators, required, minLength, convertToCaptilize } from '../../utils/validation';
+import { composeValidators, required, minLength } from '../../utils/validation';
 import SelectInput from '../../components/formFields/SelectInput';
 
 import { ICreateGroupFormValues, IGroupDropdownList } from '../../store/group/types';
@@ -206,13 +206,13 @@ const GroupDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps 
           name='group.name'
           type='text'
           validate={composeValidators(required, minLength(2))}
-          format={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput
               {...input}
               label='Group Name'
               disabled={isEdit}
               errorLabel='group name'
+              capitalize={true}
               error={(meta.touched && meta.error) || undefined}
             />
           )}

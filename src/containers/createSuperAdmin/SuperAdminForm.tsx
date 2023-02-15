@@ -7,7 +7,6 @@ import { FieldArray } from 'react-final-form-arrays';
 import TextInput from '../../components/formFields/TextInput';
 import {
   composeValidators,
-  convertToCaptilize,
   convertToNumber,
   normalizePhone,
   required,
@@ -85,13 +84,13 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         name={`${name}.firstName`}
                         type='text'
                         validate={composeValidators(required, validateName)}
-                        parse={convertToCaptilize}
                         render={({ input, meta }) => (
                           <TextInput
                             {...input}
                             label='First Name'
                             errorLabel='first name'
                             maxLength={APPCONSTANTS.FIRST_NAME_LENGTH}
+                            capitalize={true}
                             error={isError(meta)}
                           />
                         )}
@@ -102,13 +101,13 @@ const SuperAdminForm = ({ form }: ISuperAdminFormProps): React.ReactElement => {
                         name={`${name}.lastName`}
                         type='text'
                         validate={composeValidators(required, validateLastName)}
-                        parse={convertToCaptilize}
                         render={({ input, meta }) => (
                           <TextInput
                             {...input}
                             label='Last Name'
                             errorLabel='last name'
                             maxLength={APPCONSTANTS.LAST_NAME_LENGTH}
+                            capitalize={true}
                             error={isError(meta)}
                           />
                         )}

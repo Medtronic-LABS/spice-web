@@ -3,7 +3,7 @@ import { Field } from 'react-final-form';
 import { FormApi } from 'final-form';
 
 import TextInput from '../../components/formFields/TextInput';
-import { composeValidators, convertToCaptilize, required, validateEntityName } from '../../utils/validation';
+import { composeValidators, required, validateEntityName } from '../../utils/validation';
 import { ILabTestFormValues } from '../../store/labTest/types';
 import Checkbox from '../../components/formFields/Checkbox';
 
@@ -26,14 +26,13 @@ function LabTestForm({ isEdit }: ILabTestFormProps): React.ReactElement {
             name='name'
             type='text'
             validate={composeValidators(required, validateEntityName)}
-            format={convertToCaptilize}
-            parse={convertToCaptilize}
             render={({ input, meta }) => (
               <TextInput
                 {...input}
                 disabled={isEdit}
                 label='Lab Test Name'
                 errorLabel='lab test name'
+                capitalize={true}
                 error={(meta.touched && meta.error) || undefined}
               />
             )}

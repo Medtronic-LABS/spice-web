@@ -11,7 +11,6 @@ import {
   required,
   validateEmail,
   minLength,
-  convertToCaptilize,
   validateMobile,
   normalizePhone,
   validateCheckbox
@@ -251,12 +250,12 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
           name='site.name'
           type='text'
           validate={composeValidators(required, minLength(2))}
-          format={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput
               {...input}
               label='Site Name'
               errorLabel='site name'
+              capitalize={true}
               error={(meta.touched && meta.error) || undefined}
             />
           )}

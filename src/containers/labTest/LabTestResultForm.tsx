@@ -5,7 +5,7 @@ import { FieldArray } from 'react-final-form-arrays';
 import { useDispatch, useSelector } from 'react-redux';
 
 import TextInput from '../../components/formFields/TextInput';
-import { composeValidators, convertToCaptilize, required, normalizePhone } from '../../utils/validation';
+import { composeValidators, required, normalizePhone } from '../../utils/validation';
 import BinIcon from '../../assets/images/bin.svg';
 import { fetchTimezoneListRequest, fetchCountryListRequest } from '../../store/user/actions';
 import { timezoneListSelector } from '../../store/user/selectors';
@@ -578,8 +578,6 @@ const LabTestResultForm = ({
                       name={`${name}.name`}
                       type='text'
                       validate={composeValidators(required)}
-                      format={convertToCaptilize}
-                      parse={convertToCaptilize}
                       render={({ input, meta }) => (
                         <>
                           <TextInput
@@ -587,6 +585,7 @@ const LabTestResultForm = ({
                             isShowLabel={false}
                             errorLabel='result name'
                             error={(meta.touched && meta.error) || undefined}
+                            capitalize={true}
                             onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                               input.onChange(event);
                               const timerId = 0;

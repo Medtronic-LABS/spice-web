@@ -117,12 +117,12 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
           name='account.name'
           type='text'
           validate={composeValidators(required, validateEntityName)}
-          format={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput
               {...input}
               label='Account Name'
               errorLabel='account name'
+              capitalize={true}
               error={(meta.touched && meta.error) || undefined}
             />
           )}

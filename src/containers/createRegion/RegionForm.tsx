@@ -5,7 +5,6 @@ import SelectInput from '../../components/formFields/SelectInput';
 import TextInput from '../../components/formFields/TextInput';
 import {
   composeValidators,
-  convertToCaptilize,
   convertToNumber,
   required,
   validateText,
@@ -30,12 +29,12 @@ const RegionForm = ({ isEdit = false }): React.ReactElement => {
           name='region.name'
           type='text'
           validate={composeValidators(required, validateText, minLength(2))}
-          format={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput
               {...input}
               label='Region Name'
               errorLabel='region name'
+              capitalize={true}
               error={(meta.touched && meta.error) || undefined}
             />
           )}

@@ -9,7 +9,8 @@ const TextFieldWrapper = ({
   customValue,
   customError,
   customOnBlurFn,
-  fieldName
+  fieldName,
+  capitalize = false
 }: any) => {
   const parseFn = customParseFn ? customParseFn : (val: any) => val;
   const value = customValue ? customValue : null;
@@ -42,6 +43,7 @@ const TextFieldWrapper = ({
             }
             isShowLabel={inputProps?.visible}
             required={inputProps?.required}
+            capitalize={capitalize}
             disabled={inputProps?.disabled}
           />
         </>

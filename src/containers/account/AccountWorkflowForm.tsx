@@ -32,13 +32,13 @@ const AccountWorkflowForm = ({
           name='name'
           type='text'
           validate={composeValidators(required, minLength(2))}
-          format={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput
               {...input}
               label='Account Workflow Name'
               errorLabel='account workflow name'
               disabled={isEdit}
+              capitalize={true}
               error={(meta.touched && meta.error) || undefined}
             />
           )}

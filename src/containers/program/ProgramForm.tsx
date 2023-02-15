@@ -12,7 +12,7 @@ import {
 } from '../../store/site/selectors';
 import { fetchSiteDropdownRequest } from '../../store/site/actions';
 import { IProgramFormValues } from '../../store/program/types';
-import { composeValidators, required, minLength, convertToCaptilize } from '../../utils/validation';
+import { composeValidators, required, minLength } from '../../utils/validation';
 
 interface IProgramFormProps {
   form: FormApi<{ program: IProgramFormValues }>;
@@ -48,7 +48,6 @@ const ProgramForm = (props: IProgramFormProps): React.ReactElement => {
           name='program.name'
           type='text'
           validate={composeValidators(required, minLength(2))}
-          format={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput
               {...input}
@@ -56,6 +55,7 @@ const ProgramForm = (props: IProgramFormProps): React.ReactElement => {
               disabled={isEdit}
               errorLabel='program name'
               error={(meta.touched && meta.error) || undefined}
+              capitalize={true}
             />
           )}
         />

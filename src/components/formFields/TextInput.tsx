@@ -1,4 +1,5 @@
 import React from 'react';
+import { convertToCaptilize } from '../../utils/validation';
 import styles from './TextInput.module.scss';
 
 interface ITextInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -8,6 +9,7 @@ interface ITextInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   errorLabel?: string;
   showLoader?: boolean;
   removeErrorContainer?: boolean;
+  capitalize?: boolean;
 }
 
 const TextInput = ({
@@ -18,6 +20,7 @@ const TextInput = ({
   required = true,
   showLoader = false,
   removeErrorContainer = false,
+  capitalize = false,
   ...props
 }: ITextInputProps) => {
   return (
@@ -31,7 +34,19 @@ const TextInput = ({
           <br />
         </>
       )}
-      <input className='input' {...props} autoComplete='off' />
+      <input
+        onKeyUp={(event: any) => {
+          if (capitalize) {
+            const start = event.target.selectionStart;
+            const end = event.target.selectionEnd;
+            event.target.value = convertToCaptilize(event.target.value);
+            event.target.setSelectionRange(start, end);
+          }
+        }}
+        className='input'
+        {...props}
+        autoComplete='off'
+      />
       {showLoader && (
         <div className={styles.iconContainer}>
           <em className={styles.loader} />

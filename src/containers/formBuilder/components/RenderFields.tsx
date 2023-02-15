@@ -1,7 +1,7 @@
 import { Field } from 'react-final-form';
 import { useParams } from 'react-router-dom';
 import Checkbox from '../../../components/formFields/Checkbox';
-import { checkifNumberIncDecimal, convertToCaptilize } from '../../../utils/validation';
+import { checkifNumberIncDecimal } from '../../../utils/validation';
 import { InputTypes } from '../config/BaseFieldConfig';
 import { inputTypesSwitch, isEditableFields, unitMeasurementFields } from '../utils/FieldUtils';
 import ConditionConfig from './fieldUI/ConditionConfig';
@@ -205,6 +205,7 @@ const TextFieldComponent = ({
   isAccountCustomization
 }: IComponentProps) => {
   let parseFn = (value: any) => value;
+  let capitalize = false;
   let customOnBlurFn = (value: any) => value;
   const filterDuplicates = () => {
     const otherDisplayNames: any = [];
@@ -253,9 +254,7 @@ const TextFieldComponent = ({
         }
       };
     }
-    parseFn = (value: any) => {
-      return convertToCaptilize(value.trimStart());
-    };
+    capitalize = true;
   }
 
   if (fieldName === 'interval' && inputProps?.type === 'interval') {
@@ -280,7 +279,7 @@ const TextFieldComponent = ({
     };
   }
   if (fieldName === 'fieldName') {
-    parseFn = (value: any) => convertToCaptilize(value) as any;
+    capitalize = true;
   }
   if (inputProps?.type === 'number') {
     parseFn = (value: any) => (!!Number(value) ? Number(value) : null);
@@ -298,6 +297,7 @@ const TextFieldComponent = ({
         inputProps={inputProps}
         customOnBlurFn={customOnBlurFn}
         fieldName={fieldName}
+        capitalize={capitalize}
       />
     </div>
   );

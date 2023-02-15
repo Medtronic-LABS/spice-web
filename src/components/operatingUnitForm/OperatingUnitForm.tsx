@@ -13,7 +13,7 @@ import {
   accountSelector,
   accountsLoadingSelector
 } from '../../store/account/selectors';
-import { composeValidators, convertToCaptilize, required, validateEntityName } from '../../utils/validation';
+import { composeValidators, required, validateEntityName } from '../../utils/validation';
 import { roleSelector } from '../../store/user/selectors';
 import APPCONSTANTS from '../../constants/appConstants';
 
@@ -81,12 +81,12 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
           name={nestingKeyName}
           type='text'
           validate={composeValidators(required, validateEntityName)}
-          parse={convertToCaptilize}
           render={({ input, meta }) => (
             <TextInput
               {...input}
               label='Operating Unit Name'
               errorLabel='operating unit name'
+              capitalize={true}
               error={(meta.touched && meta.error) || undefined}
             />
           )}
