@@ -19,7 +19,7 @@ import { ICreateOperatingUnitRequest } from '../../store/operatingUnit/types';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import APPCONSTANTS from '../../constants/appConstants';
 import { IAccountOption } from '../../store/account/types';
-import { roleType } from '../../store/user/types';
+import { ICountry, roleType } from '../../store/user/types';
 import sessionStorageServices from '../../global/sessionStorageServices';
 
 export interface IOUFormValues {
@@ -32,7 +32,7 @@ export interface IOUFormValues {
 interface IStateProps {
   loading: boolean;
   role: roleType;
-  countryId?: string;
+  countryId?: ICountry;
 }
 
 interface ICreateOUState {
@@ -164,10 +164,10 @@ class CreateOperatingUnit extends React.Component<Props, ICreateOUState> {
           lastName: user.lastName.trim(),
           timezone: { id: Number(user.timezone?.id) },
           username: user.email,
-          country: { id: Number(countryId) || Number(sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)) },
+          country: { id: Number(countryId?.id) || Number(sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)) },
           countryCode: user.country.countryCode
         })),
-        countryId: Number(countryId) || Number(sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)),
+        countryId: Number(countryId?.id) || Number(sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)),
         account: { id: Number(account?.id) || Number(accountId) },
         parentOrganizationId: accountId ? Number(tenantId) : Number(account?.tenantId),
         tenantId: (accountId ? tenantId : account?.tenantId) as string
