@@ -140,6 +140,7 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
     const valueUpdates = [...this.state.internalFormState];
     if (isRemove) {
       valueUpdates.splice(index, 1);
+      valueUpdates[valueUpdates.length - 1].isValid = false;
     } else if (!isRemove && value) {
       valueUpdates[index] = value;
     }
