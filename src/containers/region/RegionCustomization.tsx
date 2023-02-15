@@ -39,7 +39,7 @@ export const findCurrentFormType = (index: number) => {
 const RegionCustomization = (): React.ReactElement => {
   const dispatch = useDispatch();
   const history = useHistory();
-  const { _id: formId } = useSelector(consentFormSelector) || {};
+  const { id: formId } = useSelector(consentFormSelector) || {};
   const { regionId, tenantId } = useParams<IMatchParams>();
   const [openConsentForm, setOpenConsentForm] = useState(false);
   const [editorContent, setEditorContent] = useState('');

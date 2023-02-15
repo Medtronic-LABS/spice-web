@@ -73,7 +73,7 @@ const AccountConsentForm = ({ isOpen, consentFormConfig, handleConsentFormClose 
   }, [selectedFormType]);
 
   const submitConsentForm = (data: any) => {
-    if (removeEditorContentIfAddedHTMLPlugins(data)) {
+    if (data && removeEditorContentIfAddedHTMLPlugins(data)) {
       dispatch(
         customizeFormRequest({
           ...getCustomizationFormDataTypes,
