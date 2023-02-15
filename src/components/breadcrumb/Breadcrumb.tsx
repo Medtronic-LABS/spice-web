@@ -148,7 +148,7 @@ const Breadcrumb = (): React.ReactElement => {
         )
       ) {
         const pathArray = pathname.split('/');
-        const formName = pathArray[4];
+        const formName = decodeURIComponent(pathArray[4]);
         return {
           ...breadCrumb,
           label: `${formName.charAt(0).toUpperCase() + formName.slice(1)} Form`,

@@ -24,7 +24,9 @@ interface IMatchParams {
 const AccountWorkflowFormCustomization = () => {
   const dispatch = useDispatch();
   const history = useHistory();
-  const { tenantId, regionId, form: formType, clinicalWorkflowId, workflowId } = useParams<IMatchParams>();
+  const { tenantId, regionId, form, clinicalWorkflowId, workflowId: wfId } = useParams<IMatchParams>();
+  const formType = decodeURIComponent(form);
+  const workflowId = decodeURIComponent(wfId);
   const formGetMeta = useSelector(formMetaSelector) || [];
   const { id: formId } = useSelector(formJSONSelector) || {};
   const loading = useSelector(loadingSelector);

@@ -83,9 +83,9 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
       PROTECTED_ROUTES.accordianViewAccountWorlflowCustomizationForm
         .replace(':tenantId', tenantId)
         .replace(':regionId', regionId as string)
-        .replace(':form', clinicalWorkflows[index].name)
+        .replace(':form', encodeURIComponent(clinicalWorkflows[index].name))
         .replace(':clinicalWorkflowId', id)
-        .replace(':workflowId', workflow)
+        .replace(':workflowId', encodeURIComponent(workflow))
     );
   };
 
