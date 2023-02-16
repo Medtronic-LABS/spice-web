@@ -35,12 +35,12 @@ const TextInput = ({
         </>
       )}
       <input
-        onKeyUp={(event: any) => {
+        onKeyUp={(event: React.KeyboardEvent<HTMLInputElement>) => {
           if (capitalize) {
-            const start = event.target.selectionStart;
-            const end = event.target.selectionEnd;
-            event.target.value = convertToCaptilize(event.target.value);
-            event.target.setSelectionRange(start, end);
+            const start = (event.target as HTMLInputElement).selectionStart as number;
+            const end = (event.target as HTMLInputElement).selectionEnd as number;
+            (event.target as HTMLInputElement).value = convertToCaptilize((event.target as HTMLInputElement).value);
+            (event.target as HTMLInputElement).setSelectionRange(start, end);
           }
         }}
         className='input'

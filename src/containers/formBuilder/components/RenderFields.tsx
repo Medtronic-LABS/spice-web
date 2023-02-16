@@ -1,7 +1,6 @@
 import { Field } from 'react-final-form';
 import { useParams } from 'react-router-dom';
 import Checkbox from '../../../components/formFields/Checkbox';
-import { checkifNumberIncDecimal } from '../../../utils/validation';
 import { InputTypes } from '../config/BaseFieldConfig';
 import { inputTypesSwitch, isEditableFields, unitMeasurementFields } from '../utils/FieldUtils';
 import ConditionConfig from './fieldUI/ConditionConfig';
@@ -281,13 +280,9 @@ const TextFieldComponent = ({
   if (fieldName === 'fieldName') {
     capitalize = true;
   }
-  if (inputProps?.type === 'number') {
-    parseFn = (value: any) => (!!Number(value) ? Number(value) : null);
+  if (inputProps?.type === 'number' && obj.inputType !== InputTypes.DECIMAL) {
+    parseFn = (value: any) => parseInt(value, 10);
   }
-  if (inputProps?.type === 'decimal' || obj.inputType === InputTypes.DECIMAL) {
-    parseFn = (value: any) => (checkifNumberIncDecimal(value) ? value : null);
-  }
-
   return (
     <div className='col-4'>
       <TextFieldWrapper
@@ -296,6 +291,7 @@ const TextFieldComponent = ({
         customParseFn={parseFn}
         inputProps={inputProps}
         customOnBlurFn={customOnBlurFn}
+        obj={obj}
         fieldName={fieldName}
         capitalize={capitalize}
       />

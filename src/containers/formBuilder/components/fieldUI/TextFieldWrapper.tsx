@@ -1,6 +1,8 @@
+import React from 'react';
 import { Field } from 'react-final-form';
 import TextInput from '../../../../components/formFields/TextInput';
 import { composeValidators, formValidators } from '../../../../utils/validation';
+import { InputTypes } from '../../config/BaseFieldConfig';
 
 const TextFieldWrapper = ({
   name,
@@ -10,6 +12,7 @@ const TextFieldWrapper = ({
   customError,
   customOnBlurFn,
   fieldName,
+  obj,
   capitalize = false
 }: any) => {
   const parseFn = customParseFn ? customParseFn : (val: any) => val;
@@ -19,7 +22,7 @@ const TextFieldWrapper = ({
     <Field
       name={name || 'text'}
       parse={parseFn}
-      type={'text'}
+      type={inputProps?.type === 'number' || inputProps?.type === 'decimal' ? 'number' : 'text'}
       value={value}
       validate={inputProps?.disabledValidation ? () => null : composeValidators(...formValidators(inputProps || {}))}
     >
@@ -28,6 +31,11 @@ const TextFieldWrapper = ({
           <TextInput
             {...input}
             label={inputProps?.label || 'Label'}
+            onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
+              if (inputProps?.type === 'number' && obj.inputType !== InputTypes.DECIMAL) {
+                return event.key === '.' && event.preventDefault();
+              }
+            }}
             onBlurCapture={onBlurFn}
             error={
               (meta.data?.customError && meta.data?.customError.toString()) ||
