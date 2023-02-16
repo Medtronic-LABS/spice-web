@@ -37,7 +37,7 @@ export const fetchDeactivatedAccounts = (
   tenantId?: string
 ) =>
   axios({
-    method: 'POST',
+    method: 'PUT',
     url: '/admin-service/account/deactivate-list',
     data: {
       skip,
@@ -102,15 +102,15 @@ export const deleteAccountAdmin = (data: { tenantId: string; id: string }) =>
 
 export const activateAccount = (data: { tenantId: number }) =>
   axios({
-    url: `/admin-service/account/activate/${data.tenantId}`,
+    url: '/admin-service/account/activate',
     method: 'PUT',
     data
   });
 
 export const deactivateAccount = (data: IAccountDeactivate) => {
   axios({
-    url: `/admin-service/account/deactivate/${data.tenantId}`,
-    method: 'POST',
+    url: '/admin-service/account/deactivate',
+    method: 'PUT',
     data
   });
 };

@@ -493,7 +493,7 @@ const mapStateToProps = (state: AppState) => ({
   timezoneList: state.user.timezoneList,
   account: state.account.account,
   role: state.user.user.role,
-  countryId: state.user.user.countryId
+  countryId: state.user.user.countryId?.id
 });
 
 const mapDispatchToProps = (dispatch: Dispatch) => ({

@@ -41,7 +41,7 @@ function* fetchOperatingUnitDashboardList({
     const {
       data: { entityList: operatingUnitDashboardList, totalCount: total }
     } = yield call(operatingUnitAPI.fetchOperatingUnitDashboardList as any, tenantId, limit, skip, undefined, search);
-    const payload = { operatingUnitDashboardList, total, isLoadMore };
+    const payload = { operatingUnitDashboardList: operatingUnitDashboardList || [], total, isLoadMore };
     successCb?.(payload);
     yield put(operatinUnitActions.fetchOUDashboardListSuccess(payload));
   } catch (e) {
@@ -62,7 +62,7 @@ function* fetchOperatingUnitDetail(action: IFetchOperatingUnitDetailReq): SagaIt
         tenantId,
         searchTerm: searchParams
       });
-      yield put(operatinUnitActions.searchUserSuccess(userResponse));
+      yield put(operatinUnitActions.searchUserSuccess(userResponse || []));
     } else {
       const {
         data: {

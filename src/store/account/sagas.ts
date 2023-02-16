@@ -234,7 +234,7 @@ function* fetchAccountOptions(action: IFetchAccountOptionsRequest) {
     const {
       data: { entityList: data }
     } = yield call(accountService.fetchAccountOptions, action.regionTenantId);
-    yield put(accountActions.fetchAccountOptionsSuccess(data));
+    yield put(accountActions.fetchAccountOptionsSuccess(data || []));
   } catch (e) {
     yield put(accountActions.fetchAccountOptionsFailure());
   }
@@ -245,7 +245,7 @@ function* fetchAccountAdmins({ data, successCb, failureCb }: IFetchAccountAdminR
     const {
       data: { entityList: admins, totalCount: total }
     } = yield call(accountService.fetchAccountAdmins, data);
-    const payload = { admins, total };
+    const payload = { admins: admins || [], total };
     payload.admins.map((admin: any) => (admin.organizationName = admin.organizations[0].name));
     successCb?.(payload);
     yield put(accountActions.fetchAccountAdminsSuccess(payload));

@@ -148,7 +148,7 @@ const SiteList = (): React.ReactElement => {
       accountId: site.account.id,
       operatingUnit: site.operatingUnit,
       tenantId: (site as any).tenantId,
-      country: countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
+      countryId: countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)
     } as ISiteUpdateReqPayload;
     dispatch(
       updateSiteDetailsRequest({

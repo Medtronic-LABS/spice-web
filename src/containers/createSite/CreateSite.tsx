@@ -135,7 +135,7 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
       // longitude: site.longitude,
       latitude: '1',
       longitude: '1',
-      email: site.account.email,
+      email: site.email,
       name: site.name,
       address1: site.address1,
       address2: site.address2,
@@ -154,7 +154,7 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
             isAdded: true,
             redRisk: user.redRisk,
             countryCode: user.country.countryCode,
-            country: { id: Number(sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)) || Number(countryId.id) }
+            country: { id: Number(countryId?.id) }
           } as ISiteUserCreatePayload)
       )
     };

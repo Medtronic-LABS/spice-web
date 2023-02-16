@@ -187,7 +187,7 @@ function* fetchSiteUserList({ tenantId, skip, limit, search, failureCb }: IFetch
     const {
       data: { entityList: siteUsers, totalCount: total }
     } = yield call(siteListService.fetchSiteUserList as any, { tenantId, limit, skip, searchTerm: search });
-    const payload = { siteUsers, total, limit };
+    const payload = { siteUsers: siteUsers || [], total, limit };
     payload.siteUsers.forEach((siteUser: any) => {
       siteUser.organizationName = siteUser.organizations[0].name;
       const userRolesLength = siteUser.roles.length;
@@ -268,13 +268,15 @@ function* fetchSiteSummaryusersRequest({
   failureCb
 }: IFetchSiteSummaryUsersRequest): SagaIterator {
   try {
-    const users = yield call(siteListService.fetchSiteUsers as any, {
+    let {
+      data: { entityList: users, totalCount }
+    } = yield call(siteListService.fetchSiteUsers as any, {
       tenantId,
       searchParams,
       limit,
       skip
     });
-    users.data.entityList.map((user: any) => {
+    const userList = (users || []).map((user: any) => {
       const userRolesLength = user.roles.length;
       user.roles = user.roles.filter((role: any) => {
         return role.name !== APPCONSTANTS.RED_RISK_USER;
@@ -284,8 +286,8 @@ function* fetchSiteSummaryusersRequest({
       user.roleName = user.roles[0].name;
       return user;
     });
-    successCb?.(users.data.entityList, users.data.totalCount);
-    yield put(fetchSiteSummaryUsersSuccess(users.data.entityList));
+    successCb?.(userList, totalCount || 0);
+    yield put(fetchSiteSummaryUsersSuccess(userList));
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
