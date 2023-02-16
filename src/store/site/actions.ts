@@ -58,7 +58,8 @@ import {
   IFetchSiteDropdownFailure,
   IFetchSiteDropdownRequest,
   IFetchSiteDropdownSuccess,
-  IFetchSiteDropdownSuccessPayload
+  IFetchSiteDropdownSuccessPayload,
+  IFetchSubCountyDropdownRequest
 } from '../site/types';
 
 export const fetchSiteListRequest = ({
@@ -109,7 +110,7 @@ export const fetchSiteCountyDropdownFailure = (error: Error): IFetchCountyDropdo
   error
 });
 
-export const fetchSubCountyDropdownRequest = ({ countyId }: { countyId: string }) => ({
+export const fetchSubCountyDropdownRequest = ({ countyId }: { countyId: string }): IFetchSubCountyDropdownRequest => ({
   type: SITE_TYPES.FETCH_SUB_COUNTY_DROPDOWN_REQUEST,
   countyId
 });

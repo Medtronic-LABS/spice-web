@@ -40,8 +40,6 @@ export interface ISiteList {
   tenantId: number;
   cultureName: string;
   siteLevel: string;
-  email: string;
-  address1: string;
   operatingUnitName: string;
 }
 
@@ -80,7 +78,7 @@ export interface IFetchSiteListFailure {
 export interface ISiteDropdownList {
   id: string;
   name: string;
-  email: string;
+  email?: string;
   tenantId: string;
 }
 
@@ -124,6 +122,7 @@ export interface IFetchCountyDropdownFailure {
 
 export interface IFetchSubCountyDropdownRequest {
   type: typeof ACTION_TYPES.FETCH_SUB_COUNTY_DROPDOWN_REQUEST;
+  countyId: string;
 }
 
 export interface IFetchSubCountyDropdownSuccess {
@@ -139,15 +138,12 @@ export interface IFetchSubCountyDropdownFailure {
 export interface ISiteCultureList {
   id: string;
   name: string;
-  isDeleted: boolean;
-  code: string;
+  deleted?: boolean;
+  code?: string;
 }
 
 export interface IFetchCultureDropdownSuccessPayload {
-  total: number;
   cultureList: ISiteCultureList[];
-  limit: number | null;
-  skip: number;
 }
 export interface IFetchCultureDropdownRequest {
   type: typeof ACTION_TYPES.FETCH_CULTURE_DROPDOWN_REQUEST;
@@ -170,7 +166,7 @@ export interface ISiteUser {
   email: string;
   gender: string;
   phoneNumber?: string;
-  timezone: string | { id: number };
+  timezone: string | { id: number | string };
   roleName?: string | ISelectOption;
   country?: { id: number };
   countryCode?: string;
@@ -269,16 +265,16 @@ export interface ISiteSummary {
   county: ISiteCountyList;
   postalCode: string;
   phoneNumber: string;
-  location: string;
+  location?: string;
   culture: ISiteCultureList;
   addressUse: string;
   addressType: string;
   subCounty: ISubCountyList;
-  city?: { label: string; value: { Latitude: number; Longitude: number } };
-  country: string;
+  city?: { label: string; value: { Latitude: number | string; Longitude: number | string } };
+  country: string | ISiteDropdownList;
   siteLevel: ISelectOption;
   id: number;
-  tenantId: number;
+  tenantId: number | string;
 }
 
 export interface ICreateSiteRequest {
@@ -432,6 +428,7 @@ export interface IFetchSiteUserListRequest {
   skip: number;
   limit: number | null;
   search?: string;
+  userType?: string;
   failureCb?: (error: Error) => void;
 }
 
@@ -482,7 +479,7 @@ export interface ISiteDashboard {
   name: string;
   siteType: string;
   tenantId: number;
-  subCounty: string;
+  subCounty?: string;
 }
 export interface IFetchSiteDashboardListSuccess {
   type: typeof ACTION_TYPES.FETCH_SITE_DASHBOARD_LIST_SUCCESS;
@@ -522,10 +519,9 @@ export interface IFetchSiteDropdownSuccessPayload {
   siteList: Array<{
     id: string;
     name: string;
-    email: string;
+    email?: string;
     tenantId: string;
   }>;
-  limit: number | null;
   regionTenantId: string;
 }
 

@@ -13,10 +13,10 @@ import {
   IUpdateSiteUserRequest,
   IDeleteSiteUserRequest,
   IFetchSiteUserListRequest,
-  ISubCountyRequest,
   IFetchSiteDashboardListRequest,
   IFetchSiteDropdownRequest,
-  IFetchCountyDropdownRequest
+  IFetchCountyDropdownRequest,
+  IFetchSubCountyDropdownRequest
 } from '../site/types';
 import {
   fetchSiteListSuccess,
@@ -69,7 +69,7 @@ import {
 /*
   Worker Saga: Fired on FETCH_REGIONS_REQUEST action
 */
-function* fetchSiteList({ tenantId, skip, limit, search, failureCb }: IFetchSiteListRequest): SagaIterator {
+export function* fetchSiteList({ tenantId, skip, limit, search, failureCb }: IFetchSiteListRequest): SagaIterator {
   try {
     const {
       data: { entityList: sites, totalCount: total }
@@ -87,7 +87,7 @@ function* fetchSiteList({ tenantId, skip, limit, search, failureCb }: IFetchSite
 /*
   Worker Saga: Fired on FETCH_STATE_DROPDOWN_REQUEST action
 */
-function* fetchSiteCountyList({ countryId }: IFetchCountyDropdownRequest): SagaIterator {
+export function* fetchSiteCountyList({ countryId }: IFetchCountyDropdownRequest): SagaIterator {
   try {
     const { data: countyList } = yield call(siteListService.fetchSiteCounty as any, countryId);
     const payload = { countyList };
@@ -102,7 +102,7 @@ function* fetchSiteCountyList({ countryId }: IFetchCountyDropdownRequest): SagaI
 /*
   Worker Saga: Fired on FETCH_DISTRICT_DROPDOWN_REQUEST action
 */
-function* fetchSubCountyList(countyId: ISubCountyRequest): SagaIterator {
+export function* fetchSubCountyList(countyId: IFetchSubCountyDropdownRequest): SagaIterator {
   try {
     const {
       data: { entityList: subCountyList }
@@ -119,11 +119,10 @@ function* fetchSubCountyList(countyId: ISubCountyRequest): SagaIterator {
 /*
   Worker Saga: Fired on FETCH_CULTURE_DROPDOWN_REQUEST action
 */
-function* fetchSiteCultureList(): SagaIterator {
+export function* fetchSiteCultureList(): SagaIterator {
   try {
-    const { data: cultureList, total, limit, skip } = yield call(siteListService.fetchSiteCulture as any);
-    const payload = { cultureList, total, limit, skip };
-    yield put(fetchCultureDropdownSuccess(payload));
+    const { data: cultureList } = yield call(siteListService.fetchSiteCulture as any);
+    yield put(fetchCultureDropdownSuccess({ cultureList }));
   } catch (e) {
     if (e instanceof Error) {
       yield put(fetchCultureDropdownFailure(e));
@@ -134,7 +133,7 @@ function* fetchSiteCultureList(): SagaIterator {
 /*
   Worker Saga: Fired on CREATE_SITE_REQUEST action
 */
-function* createSiteRequest({ data, successCb, failureCb }: ICreateSiteRequest): SagaIterator {
+export function* createSiteRequest({ data, successCb, failureCb }: ICreateSiteRequest): SagaIterator {
   try {
     yield call(siteListService.createSite as any, data);
     successCb?.();
@@ -151,7 +150,12 @@ function* createSiteRequest({ data, successCb, failureCb }: ICreateSiteRequest):
 /*
   Worker Saga: Fired on FETCH_SITE_SUMMARY_REQUEST action
 */
-function* fetchSiteSummaryRequest({ tenantId, id, successCb, failureCb }: IFetchSiteSummaryRequest): SagaIterator {
+export function* fetchSiteSummaryRequest({
+  tenantId,
+  id,
+  successCb,
+  failureCb
+}: IFetchSiteSummaryRequest): SagaIterator {
   try {
     const { data: siteSummary } = yield call(siteListService.fetchSiteSummary as any, tenantId, id);
     successCb?.(siteSummary.entity);
@@ -167,7 +171,7 @@ function* fetchSiteSummaryRequest({ tenantId, id, successCb, failureCb }: IFetch
 /*
   Worker Saga: Fired on UPDATE_SITE_BASIC_DETAILS_REQUEST action
 */
-function* updateSiteDetailsRequest({ data, successCb, failureCb }: IUpdateSiteDetailsRequest): SagaIterator {
+export function* updateSiteDetailsRequest({ data, successCb, failureCb }: IUpdateSiteDetailsRequest): SagaIterator {
   try {
     yield call(siteListService.updateSiteDetails as any, data);
     successCb?.();
@@ -184,11 +188,23 @@ function* updateSiteDetailsRequest({ data, successCb, failureCb }: IUpdateSiteDe
 /*
   Worker Saga: Fired on FETCH_SITE_USER_LIST_REQUEST action
 */
-function* fetchSiteUserList({ tenantId, skip, limit, search, failureCb }: IFetchSiteUserListRequest): SagaIterator {
+export function* fetchSiteUserList({
+  tenantId,
+  skip,
+  limit,
+  search,
+  failureCb
+}: IFetchSiteUserListRequest): SagaIterator {
   try {
     const {
       data: { entityList: siteUsers, totalCount: total }
-    } = yield call(siteListService.fetchSiteUserList as any, { tenantId, limit, skip, searchTerm: search });
+    } = yield call(siteListService.fetchSiteUserList as any, {
+      tenantId,
+      limit,
+      skip,
+      searchTerm: search,
+      userType: 'site'
+    });
     const payload = { siteUsers: siteUsers || [], total, limit };
     payload.siteUsers.forEach((siteUser: any) => {
       siteUser.organizationName = siteUser.defaultOrganizationName;
@@ -207,7 +223,7 @@ function* fetchSiteUserList({ tenantId, skip, limit, search, failureCb }: IFetch
   Worker Saga: Fired on DELETE_SITE_USER_REQUEST action
 */
 
-function* deleteSiteUserRequest({
+export function* deleteSiteUserRequest({
   data,
   isAllSites = false,
   successCb,
@@ -230,7 +246,7 @@ function* deleteSiteUserRequest({
 /*
   Worker Saga: Fired on CREATE_SITE_USER_REQUEST action
 */
-function* createSiteUserRequest({ data, successCb, failureCb }: ICreateSiteUserRequest): SagaIterator {
+export function* createSiteUserRequest({ data, successCb, failureCb }: ICreateSiteUserRequest): SagaIterator {
   try {
     yield call(siteListService.addSiteUser as any, data);
     successCb?.();
@@ -246,7 +262,7 @@ function* createSiteUserRequest({ data, successCb, failureCb }: ICreateSiteUserR
 /*
   Worker Saga: Fired on UPDATE_SITE_USER_REQUEST action
 */
-function* updateSiteUserRequest({ data, successCb, failureCb }: IUpdateSiteUserRequest): SagaIterator {
+export function* updateSiteUserRequest({ data, successCb, failureCb }: IUpdateSiteUserRequest): SagaIterator {
   try {
     yield call(siteListService.updateSiteUser as any, data);
     successCb?.();
@@ -262,7 +278,7 @@ function* updateSiteUserRequest({ data, successCb, failureCb }: IUpdateSiteUserR
 /*
   Worker Saga: Fired on FETCH_SITE_USERS_REQUEST action
 */
-function* fetchSiteSummaryusersRequest({
+export function* fetchSiteSummaryusersRequest({
   tenantId,
   searchParams,
   limit,
@@ -293,7 +309,7 @@ function* fetchSiteSummaryusersRequest({
   }
 }
 
-function* fetchSiteDashboardList({
+export function* fetchSiteDashboardList({
   isLoadMore,
   skip,
   limit,
@@ -317,12 +333,12 @@ function* fetchSiteDashboardList({
   }
 }
 
-function* fetchSitesForDropdown({ tenantId, regionTenantId }: IFetchSiteDropdownRequest): SagaIterator {
+export function* fetchSitesForDropdown({ tenantId, regionTenantId = '' }: IFetchSiteDropdownRequest): SagaIterator {
   try {
     const {
-      data: { entityList: siteList, totalCount, limit }
+      data: { entityList: siteList, totalCount }
     } = yield call(siteListService.getSitesForDropdown as any, { tenantId });
-    const payload = { siteList: siteList || [], total: totalCount, limit, regionTenantId: regionTenantId || '' };
+    const payload = { siteList: siteList || [], total: totalCount, regionTenantId: regionTenantId || '' };
     yield put(fetchSiteDropdownSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {

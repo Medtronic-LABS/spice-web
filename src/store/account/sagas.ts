@@ -235,10 +235,6 @@ export function* fetchAccountOptions(action: IFetchAccountOptionsRequest): SagaI
   try {
     const {
       data: { entityList: data }
-<<<<<<< HEAD
-    } = yield call(accountService.fetchAccountOptions, action.regionTenantId);
-    yield put(accountActions.fetchAccountOptionsSuccess(data || []));
-=======
     } = yield call(accountService.fetchAccountOptions, {
       tenantId: action.tenantId,
       skip: 0,
@@ -246,7 +242,6 @@ export function* fetchAccountOptions(action: IFetchAccountOptionsRequest): SagaI
       searchTerm: ''
     } as IFetchAccountOptionsPayload);
     yield put(accountActions.fetchAccountOptionsSuccess(data));
->>>>>>> 8333c06 (Test: Unit test cases for account activate/deactivate and lists)
   } catch (e) {
     yield put(accountActions.fetchAccountOptionsFailure());
   }

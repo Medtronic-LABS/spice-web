@@ -22,7 +22,7 @@ const initialState: ISiteState = {
     culture: {
       id: '',
       name: '',
-      isDeleted: true,
+      deleted: true,
       code: ''
     },
     addressUse: '',
@@ -46,10 +46,8 @@ const initialState: ISiteState = {
       name: '',
       siteType: '',
       tenantId: 0,
-      email: '',
       cultureName: '',
       siteLevel: '',
-      address1: '',
       operatingUnitName: ''
     }
   ],

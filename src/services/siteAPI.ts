@@ -99,10 +99,7 @@ export const fetchSiteUserList = (data: IFetchSiteUserListRequest) =>
   axios({
     method: 'POST',
     url: '/user-service/user/admin-users',
-    data: {
-      ...data,
-      userType: 'site'
-    }
+    data
   });
 
 export const deleteAllSiteUser = (data: IDeleteUserSuccessPayload) =>
