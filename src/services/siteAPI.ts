@@ -80,7 +80,7 @@ export const updateSiteDetails = (data: ISiteUpdateReqPayload) =>
 export const addSiteUser = (data: ISiteUserPayLoad) =>
   axios({
     method: 'POST',
-    url: 'admin-service/site/add-user',
+    url: 'admin-service/site/user-add',
     data: {
       ...data.user,
       roles: [{ name: data.user.roleName }],
@@ -91,7 +91,7 @@ export const addSiteUser = (data: ISiteUserPayLoad) =>
 export const updateSiteUser = (data: ISiteUser) =>
   axios({
     method: 'PUT',
-    url: '/admin-service/site/update-user',
+    url: '/admin-service/site/user-update',
     data
   });
 
@@ -107,7 +107,7 @@ export const fetchSiteUserList = (data: IFetchSiteUserListRequest) =>
 
 export const deleteSiteUser = (data: IDeleteUserSuccessPayload) =>
   axios({
-    url: '/admin-service/site/remove-user',
+    url: '/admin-service/site/user-remove',
     method: 'DELETE',
     data
   });

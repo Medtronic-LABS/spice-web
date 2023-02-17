@@ -81,21 +81,21 @@ export const updateAccount = (data: IAccountInfo) => {
 
 export const createAccountAdmin = (data: IAccountAdmin) =>
   axios({
-    url: '/admin-service/account/add-user',
+    url: '/admin-service/account/user-add',
     method: 'POST',
     data
   });
 
 export const updateAccountAdmin = (data: IAccountAdmin) =>
   axios({
-    url: '/admin-service/account/update-user',
+    url: '/admin-service/account/user-update',
     method: 'PUT',
     data
   });
 
 export const deleteAccountAdmin = (data: { tenantId: string; id: string }) =>
   axios({
-    url: '/admin-service/account/remove-user',
+    url: '/admin-service/account/user-remove',
     method: 'DELETE',
     data
   });

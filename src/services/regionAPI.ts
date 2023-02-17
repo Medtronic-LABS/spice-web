@@ -44,21 +44,21 @@ export const fetchRegionAdmins = (data: IFetchRegionAdmins) =>
 
 export const createRegionAdmin = (data: any) =>
   axios({
-    url: '/admin-service/data/country/add-user',
+    url: '/admin-service/data/country/user-add',
     method: 'POST',
     data
   });
 
 export const updateRegionAdmin = (data: any) =>
   axios({
-    url: '/admin-service/data/country/update-user',
+    url: '/admin-service/data/country/user-update',
     method: 'PUT',
     data
   });
 
 export const deleteRegionAdmin = (data: any) =>
   axios({
-    url: '/admin-service/data/country/remove-user',
+    url: '/admin-service/data/country/user-remove',
     method: 'DELETE',
     data
   });

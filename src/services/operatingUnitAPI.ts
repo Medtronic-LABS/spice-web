@@ -55,7 +55,7 @@ export const createOperatingUnit = (data: IOperatingUnitFormData) => {
 
 export const updateOperatingUnit = (data: Omit<IOperatingUnitFormData, 'users' | 'parentOrganizationId'>) => {
   return axios({
-    method: 'POST',
+    method: 'PUT',
     url: '/admin-service/operating-unit/update',
     data: {
       id: data.id,
@@ -68,21 +68,21 @@ export const updateOperatingUnit = (data: Omit<IOperatingUnitFormData, 'users' |
 export const createOperatingUnitAdmin = (data: IOuAdminApiData) =>
   axios({
     method: 'POST',
-    url: '/admin-service/operating-unit/add-user',
+    url: '/admin-service/operating-unit/user-add',
     data
   });
 
 export const updateOperatingUnitAdmin = (data: IOuAdminApiData) =>
   axios({
     method: 'PUT',
-    url: '/admin-service/operating-unit/update-user',
+    url: '/admin-service/operating-unit/update/user',
     data
   });
 
 export const deleteOperatingUnitAdmin = (data: IDeleteOperatingUnitAdminRequest['payload']) =>
   axios({
     method: 'DELETE',
-    url: '/admin-service/operating-unit/remove-user',
+    url: '/admin-service/operating-unit/user-remove',
     data
   });
 

@@ -349,6 +349,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
     data.account.maxNoOfUsers = data.account.maxNoOfUsers ? Number(data.account.maxNoOfUsers) : 0;
     data.account.countryId = Number(countryId?.id) || Number(sessionStorageServices.getItem(APPCONSTANTS.FORM_ID));
     delete data.account.users;
+    delete data.account.country;
     this.props.updateAccountDetail({
       data: data.account,
       successCb: () => {
