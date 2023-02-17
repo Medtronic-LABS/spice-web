@@ -269,7 +269,10 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
   const onSubmit = (labTestValues: ILabTestFormValues) => {
     const labTest = {
       ...labTestValues,
-      name: labTestValues.name.trim()
+      name: labTestValues.name.trim(),
+      labTestResults: labTestValues.labTestResults.map((labResult) => {
+        return { ...labResult, name: labResult.name.trim() };
+      })
     };
     const { internalFormState } = addLabtestForm;
     const lastChildIndex = labTest.labTestResults.length - 1;

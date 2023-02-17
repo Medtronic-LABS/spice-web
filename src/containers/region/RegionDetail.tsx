@@ -441,6 +441,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
         ? values.region.unitMeasurement
         : values.region.unitMeasurement.value;
     data.region.unitMeasurement = unitValue || 'metric';
+    data.region.name = data.region.name.trim();
     this.props.updateRegionDetail({
       data: data.region,
       successCb: () => {

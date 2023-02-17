@@ -118,7 +118,7 @@ const OperatingUnitsList = (): React.ReactElement => {
     dispatch(
       updateOperatingUnitReq({
         payload: {
-          name,
+          name: name.trim(),
           countryId: Number(countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)),
           account: { id: Number(account?.id) },
           id,

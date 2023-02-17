@@ -63,7 +63,7 @@ const RegionForm = ({ isEdit = false }): React.ReactElement => {
           render={({ input, meta }) => {
             const selectedUnit = unitMeasurementOptions.find((units) => units.value === input.value);
             const calculateValue = (value: any) => {
-              if (value) {
+              if (!value) {
                 return unitMeasurementOptions[0];
               } else if (typeof value === 'string') {
                 return selectedUnit;

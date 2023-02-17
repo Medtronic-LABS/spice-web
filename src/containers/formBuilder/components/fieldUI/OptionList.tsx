@@ -79,10 +79,17 @@ const StringOptionsRender = ({ name, obj, field, inputProps }: any) => {
             }
           });
         }
-        return value.map((option: string) => ({
-          name: option,
-          id: option
-        }));
+        const existingOptions: { [key: string]: object } = {};
+        obj.optionsList.forEach((opt: { [key: string]: string }) => (existingOptions[opt.id] = opt));
+        return value.map((option: string) => {
+          return {
+            ...(existingOptions[option] || {}),
+            ...{
+              name: option,
+              id: option
+            }
+          };
+        });
       }}
       render={({ input }) => (
         <div className='mb-0dot5'>
