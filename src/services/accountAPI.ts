@@ -37,7 +37,7 @@ export const fetchDeactivatedAccounts = (
   tenantId?: string
 ) =>
   axios({
-    method: 'PUT',
+    method: 'POST',
     url: '/admin-service/account/deactivate-list',
     data: {
       skip,

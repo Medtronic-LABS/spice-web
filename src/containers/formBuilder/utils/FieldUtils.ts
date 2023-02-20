@@ -27,7 +27,7 @@ export const creatableViews = [
   { label: 'Instructions', value: 'Instruction', isAccountCustomizable: true }
 ];
 
-export const unitMeasurementFields = ['blood_glucose', 'hba1c'];
+export const unitMeasurementFields = ['glucose', 'hba1c'];
 
 export const isEditableFields = [
   'first_name',

@@ -154,10 +154,9 @@ function* getDashboardAccounts(action: IFetchDashboardAccount): SagaIterator {
 function* updateAccountDetail({ data, successCb, failureCb }: IUpdateAccountReq): SagaIterator {
   try {
     const newData = yield call(accountService.updateAccount, data);
-    setTimeout(() => {
-      successCb?.();
-    }, 1000);
+    yield delay(1000);
     yield put(accountActions.updateAccountDetailSuccess(newData));
+    successCb?.();
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
