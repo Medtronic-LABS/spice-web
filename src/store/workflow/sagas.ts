@@ -22,7 +22,7 @@ import { camel2Title } from '../../utils/validation';
 /*
   Worker Saga: Fired on FETCH_JSON_FORM_REQUEST action
 */
-function* fetchCustomizationForm({
+export function* fetchCustomizationForm({
   tenantId,
   countryId,
   accountId,
@@ -63,7 +63,7 @@ function* fetchCustomizationForm({
 /*
   Worker Saga: Fired on FETCH_AccountS_REQUEST action
 */
-function* fetchFormMeta({ formType, successCb, failureCb }: IFetchFormMetaRequest): SagaIterator {
+export function* fetchFormMeta({ formType, successCb, failureCb }: IFetchFormMetaRequest): SagaIterator {
   let result = [];
   try {
     switch (formType) {
@@ -119,7 +119,7 @@ function* fetchFormMeta({ formType, successCb, failureCb }: IFetchFormMetaReques
   }
 }
 
-function* customizeForm({
+export function* customizeForm({
   formType,
   formId,
   category,
@@ -157,7 +157,7 @@ function* customizeForm({
   }
 }
 
-function* deactivateConsentForm({
+export function* deactivateConsentForm({
   formType,
   formId,
   category,
