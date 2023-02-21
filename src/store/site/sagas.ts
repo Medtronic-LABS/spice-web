@@ -189,7 +189,7 @@ function* fetchSiteUserList({ tenantId, skip, limit, search, failureCb }: IFetch
     } = yield call(siteListService.fetchSiteUserList as any, { tenantId, limit, skip, searchTerm: search });
     const payload = { siteUsers: siteUsers || [], total, limit };
     payload.siteUsers.forEach((siteUser: any) => {
-      siteUser.organizationName = siteUser.organizations[0].name;
+      siteUser.organizationName = siteUser.defaultOrganizationName;
       const userRolesLength = siteUser.roles.length;
       siteUser.roles = siteUser.roles.filter((role: any) => {
         return role.name !== APPCONSTANTS.RED_RISK_USER;

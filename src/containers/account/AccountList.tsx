@@ -150,7 +150,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
     const data = JSON.parse(JSON.stringify(values));
     data.account.maxNoOfUsers = data.account.maxNoOfUsers ? Number(data.account.maxNoOfUsers) : 0;
     data.account.name = data.account.name.trim();
-    data.account.countryId = Number(sessionStorageServices.getItem(APPCONSTANTS.FORM_ID));
+    data.account.countryId = Number(sessionStorageServices.getItem(APPCONSTANTS.COUNTRY_ID));
     delete data.account.users;
     delete data.account.country;
     dispatch(

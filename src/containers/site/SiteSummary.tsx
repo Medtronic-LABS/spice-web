@@ -202,6 +202,8 @@ const SiteSummary = (): React.ReactElement => {
       ...site,
       ...formatSite(site),
       id: siteId,
+      latitude: '1',
+      longitude: '1',
       accountId: Number(site.account.id),
       operatingUnit: site.operatingUnit,
       tenantId: Number(tenantId),

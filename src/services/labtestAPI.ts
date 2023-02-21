@@ -34,7 +34,7 @@ export const updateLabTest = (data: ILabTest) =>
     data
   });
 
-export const deleteLabtest = (data: { id: number }) =>
+export const deleteLabtest = (data: { id: number; tenantId: number }) =>
   axios({
     method: 'DELETE',
     url: '/admin-service/labtest/remove',
@@ -51,7 +51,7 @@ export const fetchLabTestRange = (data: { tenantId: string; labtestResultId: str
 export const deleteLabTestRange = (data: { tenantId: string; id: string }) =>
   axios({
     method: 'PUT',
-    url: `/admin-service/labtest-result-ranges/remove/${data.id}`,
+    url: '/admin-service/labtest-result-ranges/remove',
     data
   });
 

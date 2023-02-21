@@ -44,29 +44,18 @@ interface IStateProps {
   countryId: string;
 }
 
-interface ICreateAccountState {
-  startProgress: boolean;
-}
-
 interface IRouteProps extends RouteComponentProps<{ regionId: string; tenantId: string }> {}
 type Props = IStateProps & IDispatchProps & IRouteProps;
 
 /**
  * Renders the form for account creation
  */
-class CreateAccount extends React.PureComponent<Props, ICreateAccountState> {
-  public state: ICreateAccountState = {
-    startProgress: false
-  };
+class CreateAccount extends React.PureComponent<Props> {
   private formInstance?: FormApi<IAccountFormValues>;
   public render() {
     const { loading } = this.props;
-    const { startProgress } = this.state;
     return (
       <>
-        {(loading || startProgress) && (
-          <Loader isProgressVisible={startProgress} callBack={this.stopProgressIndicator} />
-        )}
         <Form
           onSubmit={this.onSubmit}
           mutators={{
@@ -101,6 +90,7 @@ class CreateAccount extends React.PureComponent<Props, ICreateAccountState> {
                     Submit
                   </button>
                 </div>
+                {loading && <Loader isFullScreen={loading} className='translate-x-minus50' />}
               </form>
             );
           }}
@@ -175,17 +165,12 @@ class CreateAccount extends React.PureComponent<Props, ICreateAccountState> {
     this.props.createAccountRequest({
       data,
       successCb: () => {
-        this.setState({ startProgress: true });
+        this.handleNavigation();
+        toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_CREATION_SUCCESS);
       },
       failureCb: (e) =>
         toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_CREATION_FAIL))
     });
-  };
-
-  private stopProgressIndicator = () => {
-    this.setState({ startProgress: false });
-    this.handleNavigation();
-    toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_CREATION_SUCCESS);
   };
 }
 

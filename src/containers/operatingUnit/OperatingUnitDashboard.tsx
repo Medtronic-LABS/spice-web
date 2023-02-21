@@ -23,10 +23,11 @@ import {
   clearOperatingUnitDetail,
   setOperatingUnitDetails
 } from '../../store/operatingUnit/actions';
-import { formDataIdSelector, tenantIdSelector } from '../../store/user/selectors';
+import { countryIdSelector, formDataIdSelector, tenantIdSelector } from '../../store/user/selectors';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 
 import styles from './OperatingUnit.module.scss';
+import sessionStorageServices from '../../global/sessionStorageServices';
 
 const OperatingUnitDashboard = () => {
   const dispatch = useDispatch();
@@ -35,6 +36,7 @@ const OperatingUnitDashboard = () => {
   const loading = useSelector(operatingUnitLoadingSelector);
   const loadingMore = useSelector(operatingUnitLoadingMoreSelector);
   const operatingUnitDetail = useSelector(getOperatingUnitDetailSelector);
+  const countryId = useSelector(countryIdSelector);
   const { isLastPage, loadMore, resetPage } = useLoadMorePagination({
     total: operatingUnitCount,
     itemsPerPage: APPCONSTANTS.OPERATING_UNIT_PER_PAGE,
@@ -70,8 +72,9 @@ const OperatingUnitDashboard = () => {
     (id: string, tenantId: string, name: string) => {
       dispatch(clearOperatingUnitDetail());
       dispatch(setOperatingUnitDetails({ id, name, tenantId }));
+      sessionStorageServices.setItem(APPCONSTANTS.COUNTRY_ID, countryId?.id);
     },
-    [dispatch]
+    [dispatch, countryId]
   );
 
   const searchText = useRef<string>('');
@@ -183,7 +186,7 @@ const OperatingUnitDashboard = () => {
         )}
         {loadingMore || loading ? (
           <div className={loaderWrapperClass}>
-            <Loader isFulllScreen={!loadingMore} className='translate-x-minus50' />
+            <Loader isFullScreen={!loadingMore} className='translate-x-minus50' />
           </div>
         ) : null}
       </div>

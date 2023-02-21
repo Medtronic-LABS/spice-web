@@ -401,6 +401,7 @@ export interface IClinicalWorkflow {
 
 export interface IFetchClinicalWorkflowReqPayload {
   countryId: string;
+  tenantId?: string;
   limit: number | null;
   skip: number;
   searchTerm: string;

@@ -26,6 +26,7 @@ import { clearAccountDetails, resetClinicalWorkflow } from '../../store/account/
 import { clearOperatingUnitDetail } from '../../store/operatingUnit/actions';
 import { IRegionDetail } from '../../store/region/types';
 import { getClinicalWorkflowSelector } from '../../store/account/selectors';
+import sessionStorageServices from '../../global/sessionStorageServices';
 
 const regionDropdownMenuItems = [
   {
@@ -102,6 +103,7 @@ const Region = (): React.ReactElement => {
     (partialRegionDetail: Partial<IRegionDetail>) => {
       dispatch(clearRegionDetail());
       dispatch(setRegionDetails(partialRegionDetail));
+      sessionStorageServices.setItem(APPCONSTANTS.COUNTRY_ID, partialRegionDetail.id);
     },
     [dispatch]
   );
@@ -214,7 +216,7 @@ const Region = (): React.ReactElement => {
         )}
         {loadingMore || loading ? (
           <div className={loaderWrapperClass}>
-            <Loader isFulllScreen={!loadingMore} className='translate-x-minus50' />
+            <Loader isFullScreen={!loadingMore} className='translate-x-minus50' />
           </div>
         ) : null}
       </div>

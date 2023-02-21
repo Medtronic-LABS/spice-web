@@ -161,5 +161,6 @@ export const updateAccountWorkflowModule = (data: IAccountWorkflowModuleReqPaylo
 export const deleteAccountWorkflowModule = (data: IDeleteAccountWorkflowModuleReqPayload) =>
   axios({
     method: 'PUT',
-    url: `/admin-service/clinical-workflow/remove/${data.id}`
+    url: '/admin-service/clinical-workflow/remove',
+    data
   });

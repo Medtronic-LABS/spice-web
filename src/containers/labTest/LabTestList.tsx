@@ -67,7 +67,7 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
   const handleLabTestDelete = ({ data }: { data: ILabTest }) => {
     dispatch(
       deleteLabtestRequest({
-        data: { id: Number(data.id) },
+        data: { id: Number(data.id), tenantId: Number(data.tenantId) },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.LABTEST_DELETE_SUCCESS);
           handlePage(APPCONSTANTS.INITIAL_PAGE);

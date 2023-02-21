@@ -487,7 +487,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
               valueKey='locationId'
               options={cityOptions}
               loadInputOptions={loadCities}
-              onChange={handleCityChange}
+              // onChange={handleCityChange}
               error={(props.meta.touched && props.meta.error) || undefined}
             />
           )}

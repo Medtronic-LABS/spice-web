@@ -422,7 +422,7 @@ export default class CustomTable extends React.PureComponent<ICustomTableProps, 
             ) : (
               <tr className='cursor-default'>
                 <td colSpan={length}>
-                  {loading && <Loader isFulllScreen={false} />}
+                  {loading && <Loader isFullScreen={false} />}
                   {!loading && <div className='text-center'>{APPCONSTANTS.NO_RECORDS_FOUND}</div>}
                 </td>
               </tr>

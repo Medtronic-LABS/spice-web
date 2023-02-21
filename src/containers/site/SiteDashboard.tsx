@@ -156,7 +156,7 @@ const SiteDashboard = () => {
         )}
         {loadingMore || loading ? (
           <div className={loaderWrapperClass}>
-            <Loader isFulllScreen={!loadingMore} className='translate-x-minus50' />
+            <Loader isFullScreen={!loadingMore} className='translate-x-minus50' />
           </div>
         ) : null}
       </div>

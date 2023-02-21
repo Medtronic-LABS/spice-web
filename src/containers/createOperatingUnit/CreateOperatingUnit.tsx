@@ -35,10 +35,6 @@ interface IStateProps {
   countryId?: ICountry;
 }
 
-interface ICreateOUState {
-  startProgress: boolean;
-}
-
 interface IDispatchProps {
   createOperatingUnit: (data: Omit<ICreateOperatingUnitRequest, 'type'>) => void;
 }
@@ -50,20 +46,13 @@ type Props = IStateProps &
 /**
  * Renders the form for Operating Unit creation
  */
-class CreateOperatingUnit extends React.Component<Props, ICreateOUState> {
-  public state: ICreateOUState = {
-    startProgress: false
-  };
+class CreateOperatingUnit extends React.Component<Props> {
   private formInstance?: FormApi<IOUFormValues>;
 
   public render() {
     const { loading } = this.props;
-    const { startProgress } = this.state;
     return (
       <>
-        {(loading || startProgress) && (
-          <Loader isProgressVisible={startProgress} callBack={this.stopProgressIndicator} />
-        )}
         <Form
           onSubmit={this.onSubmit}
           mutators={{
@@ -98,6 +87,7 @@ class CreateOperatingUnit extends React.Component<Props, ICreateOUState> {
                     Submit
                   </button>
                 </div>
+                {loading && <Loader isFullScreen={loading} className='translate-x-minus50' />}
               </form>
             );
           }}
@@ -164,25 +154,23 @@ class CreateOperatingUnit extends React.Component<Props, ICreateOUState> {
           lastName: user.lastName.trim(),
           timezone: { id: Number(user.timezone?.id) },
           username: user.email,
-          country: { id: Number(countryId?.id) || Number(sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)) },
+          country: {
+            id: Number(countryId?.id) || Number(sessionStorageServices.getItem(APPCONSTANTS.COUNTRY_ID))
+          },
           countryCode: user.country.countryCode
         })),
-        countryId: Number(countryId?.id) || Number(sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)),
+        countryId: Number(countryId?.id) || Number(sessionStorageServices.getItem(APPCONSTANTS.COUNTRY_ID)),
         account: { id: Number(account?.id) || Number(accountId) },
         parentOrganizationId: accountId ? Number(tenantId) : Number(account?.tenantId),
         tenantId: (accountId ? tenantId : account?.tenantId) as string
       },
       successCb: () => {
-        this.setState({ startProgress: true });
+        this.navigateBack();
+        toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OU_CREATION_SUCCESS);
       },
       failureCb: (e: Error) =>
         toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OU_CREATION_FAIL))
     });
-  };
-  private stopProgressIndicator = () => {
-    this.setState({ startProgress: false });
-    this.navigateBack();
-    toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OU_CREATION_SUCCESS);
   };
 }
 

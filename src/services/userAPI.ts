@@ -38,7 +38,7 @@ export const resetPasswordReq = (data: { email: string; password: string }, toke
     }
   });
 
-export const changePasswordReq = (data: { userId: string; newPassword: string }) =>
+export const changePasswordReq = (data: { userId: string; newPassword: string; tenantId: string }) =>
   axios({
     method: 'POST',
     url: `user-service/user/change-password`,

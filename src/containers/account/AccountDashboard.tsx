@@ -18,9 +18,10 @@ import {
 import { IAccountDetail, IDashboardAccounts } from '../../store/account/types';
 import { clearAccountDetails, fetchAccountsDashboardList, setAccountDetails } from '../../store/account/actions';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
-import { formDataIdSelector, tenantIdSelector } from '../../store/user/selectors';
+import { countryIdSelector, formDataIdSelector, tenantIdSelector } from '../../store/user/selectors';
 
 import styles from './Account.module.scss';
+import sessionStorageServices from '../../global/sessionStorageServices';
 
 const AccountDashboard = () => {
   const dispatch = useDispatch();
@@ -30,6 +31,7 @@ const AccountDashboard = () => {
   const count = useSelector(accountsCountSelector);
   const loading = useSelector(accountsLoadingSelector);
   const loadingMore = useSelector(accDashboardLoadingMoreSelector);
+  const countryId = useSelector(countryIdSelector);
   const { push } = useHistory();
   const { isLastPage, loadMore, resetPage } = useLoadMorePagination({
     total: count,
@@ -56,8 +58,9 @@ const AccountDashboard = () => {
     (partialAccountDetail: Partial<IAccountDetail>) => {
       dispatch(clearAccountDetails());
       dispatch(setAccountDetails(partialAccountDetail));
+      sessionStorageServices.setItem(APPCONSTANTS.COUNTRY_ID, countryId?.id);
     },
-    [dispatch]
+    [countryId, dispatch]
   );
 
   useEffect(() => {
@@ -178,7 +181,7 @@ const AccountDashboard = () => {
               loadingMore ? `${styles.loaderWrapper} d-flex align-items-center justify-content-center mt-2dot5` : ''
             }
           >
-            <Loader isFulllScreen={!loadingMore} className='translate-x-minus50' />
+            <Loader isFullScreen={!loadingMore} className='translate-x-minus50' />
           </div>
         )}
       </div>

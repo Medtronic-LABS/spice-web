@@ -6,14 +6,14 @@ import { useProgressiveIncrementorHook } from '../../hooks/progressiveIncremento
 import styles from './Loader.module.scss';
 
 interface IStateProps {
-  isFulllScreen?: boolean;
+  isFullScreen?: boolean;
   className?: string;
   isProgressVisible?: boolean;
   callBack?: (x: boolean) => void;
 }
 
 const Loader = ({
-  isFulllScreen = true,
+  isFullScreen = true,
   className = '',
   isProgressVisible = false,
   callBack = (x: boolean) => x
@@ -29,7 +29,7 @@ const Loader = ({
   }, []);
   const count = useProgressiveIncrementorHook({ displayProgress: isProgressVisible, callBack });
   return (
-    <div className={`${styles.loaderBackdrop} ${isFulllScreen ? styles.fullScreen : ''}`}>
+    <div className={`${styles.loaderBackdrop} ${isFullScreen ? styles.fullScreen : ''}`}>
       <div className={`${className}`}>
         <div id='mdt-logo' style={{ width: 75, height: 75 }}>
           {isProgressVisible && <div className={styles.loaderContainer}>{count}%</div>}

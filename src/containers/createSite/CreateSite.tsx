@@ -53,7 +53,6 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
   const history = useHistory();
   const dispatch = useDispatch();
 
-  const [startProgress, setStartProgress] = useState(false);
   const loading = useSelector(siteLoadingSelector);
   const countryId = useSelector(countryIdSelector);
   const role = useSelector(roleSelector);
@@ -107,9 +106,8 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
     }
   };
 
-  const stopProgressIndicator = () => {
+  const onCreateSuccess = () => {
     toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_CREATION_SUCCESS);
-    setStartProgress(false);
     onCancel();
   };
 
@@ -127,7 +125,7 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
       parentOrganizationId: OUId ? Number(tenantId) : Number(site.operatingUnit.tenantId),
       tenantId: OUId ? Number(tenantId) : Number(site.operatingUnit.tenantId),
       operatingUnit: { id: site.operatingUnit.id },
-      countryId: Number(countryId?.id) || Number(sessionStorageServices.getItem(APPCONSTANTS.FORM_ID)),
+      countryId: Number(countryId?.id) || Number(sessionStorageServices.getItem(APPCONSTANTS.COUNTRY_ID)),
       cultureId: Number(site.culture.id),
       // Todo uncomment the latitude and longitude
 
@@ -154,16 +152,17 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
             isAdded: true,
             redRisk: user.redRisk,
             countryCode: user.country.countryCode,
-            country: { id: Number(countryId?.id) }
+            country: {
+              id: Number(countryId?.id) || Number(sessionStorageServices.getItem(APPCONSTANTS.COUNTRY_ID))
+            }
           } as ISiteUserCreatePayload)
       )
     };
-    dispatch(createSiteRequest({ data, successCb: () => setStartProgress(true), failureCb: onCreateFailure }));
+    dispatch(createSiteRequest({ data, successCb: onCreateSuccess, failureCb: onCreateFailure }));
   };
 
   return (
     <>
-      {(loading || startProgress) && <Loader isProgressVisible={startProgress} callBack={stopProgressIndicator} />}
       <Form
         onSubmit={onSubmit}
         mutators={{
@@ -200,6 +199,7 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
                   Submit
                 </button>
               </div>
+              {loading && <Loader isFullScreen={loading} className='translate-x-minus50' />}
             </form>
           );
         }}

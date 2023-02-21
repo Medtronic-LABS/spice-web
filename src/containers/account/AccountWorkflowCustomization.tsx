@@ -58,13 +58,14 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
       dispatch(
         fetchClinicalWorkflow({
           countryId: regionId || '',
+          tenantId,
           skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
           limit: listParams.rowsPerPage,
           searchTerm: listParams.searchTerm
         })
       );
     }
-  }, [dispatch, regionId, listParams]);
+  }, [dispatch, regionId, listParams, tenantId]);
 
   useEffect(() => {
     if (clinicalWorkflows.length) {
@@ -222,7 +223,7 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
       />
       {loading && (
         <div className={`d-flex align-items-center justify-content-center mt-2dot5`}>
-          <Loader isFulllScreen={true} className='translate-x-minus50' />
+          <Loader isFullScreen={true} className='translate-x-minus50' />
         </div>
       )}
     </div>

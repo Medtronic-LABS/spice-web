@@ -153,6 +153,7 @@ export interface IUpdateLabtestFailure {
 
 export interface IDeleteLabtestRequestPayload {
   id: number;
+  tenantId: number;
 }
 
 export interface IDeleteLabtestRequest {
