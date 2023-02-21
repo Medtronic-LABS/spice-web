@@ -1,5 +1,5 @@
 import { SagaIterator } from 'redux-saga';
-import { all, call, put, select, takeLatest, delay } from 'redux-saga/effects';
+import { all, call, put, select, takeLatest } from 'redux-saga/effects';
 
 import * as accountService from '../../services/accountAPI';
 import {
@@ -154,7 +154,6 @@ function* getDashboardAccounts(action: IFetchDashboardAccount): SagaIterator {
 function* updateAccountDetail({ data, successCb, failureCb }: IUpdateAccountReq): SagaIterator {
   try {
     const newData = yield call(accountService.updateAccount, data);
-    yield delay(1000);
     yield put(accountActions.updateAccountDetailSuccess(newData));
     successCb?.();
   } catch (e) {
@@ -207,7 +206,6 @@ function* removeAccountAdmin({ data, successCb, failureCb }: IDeleteAccountAdmin
 function* deactivateAccount({ data, successCb, failureCb }: IDeactivateAccountReq) {
   try {
     yield call(accountService.deactivateAccount, data);
-    yield delay(1000);
     yield put(accountActions.deactivateAccountSuccess());
     successCb?.();
   } catch (e) {

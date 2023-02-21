@@ -161,7 +161,6 @@ const EmailField = forwardRef(
       <Field
         name={`${name}.username`}
         type='text'
-        parse={(value: string) => value.trim().toLowerCase()}
         validate={composeValidators(required, validateEmail, validateIsEmailExist, validateDuplication)}
         render={({ input, meta }: FieldRenderProps<string>) => {
           return (
@@ -177,6 +176,7 @@ const EmailField = forwardRef(
                   input.onChange(event);
                 }
               }}
+              lowerCase={true}
               showLoader={loading}
               label='Email ID'
               errorLabel={alreadyExistError === meta.error || emrError === meta.error ? '' : 'email ID'}

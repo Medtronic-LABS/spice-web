@@ -32,8 +32,12 @@ const TextFieldWrapper = ({
             {...input}
             label={inputProps?.label || 'Label'}
             onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
-              if (inputProps?.type === 'number' && obj.inputType !== InputTypes.DECIMAL) {
-                return event.key === '.' && event.preventDefault();
+              if (inputProps?.type === 'number') {
+                const isDefaultPrevent =
+                  obj.inputType !== InputTypes.DECIMAL
+                    ? event.key === '.' || event.key.toLowerCase() === 'e'
+                    : event.key.toLowerCase() === 'e';
+                return isDefaultPrevent && event.preventDefault();
               }
             }}
             onBlurCapture={onBlurFn}

@@ -49,13 +49,12 @@ export const fetchDeactivatedAccounts = (
     }
   });
 
-export const createAccount = (data: IAccountPayload) => {
+export const createAccount = (data: IAccountPayload) =>
   axios({
     method: 'POST',
     url: '/user-service/organization/create-account',
     data
   });
-};
 
 export const fetchAccountDetails = (data: { tenantId: number; id: number; is_user_not_required?: boolean }) =>
   axios({
@@ -71,13 +70,12 @@ export const fetchDashboardAccounts = (data: { skip: number; limit: number; tena
     data
   });
 
-export const updateAccount = (data: IAccountInfo) => {
+export const updateAccount = (data: IAccountInfo) =>
   axios({
     method: 'PUT',
     url: '/admin-service/account/update',
     data
   });
-};
 
 export const createAccountAdmin = (data: IAccountAdmin) =>
   axios({
@@ -107,13 +105,12 @@ export const activateAccount = (data: { tenantId: number }) =>
     data
   });
 
-export const deactivateAccount = (data: IAccountDeactivate) => {
+export const deactivateAccount = (data: IAccountDeactivate) =>
   axios({
     url: '/admin-service/account/deactivate',
     method: 'PUT',
     data
   });
-};
 
 export const fetchAccountOptions = (regionTenantId: string) =>
   axios({

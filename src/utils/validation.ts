@@ -111,6 +111,14 @@ export function convertToCaptilize(value: string) {
 }
 
 /**
+ * Converts the text into lowercase
+ * @param {string} value Text to convert lowercase
+ */
+export function convertToLowerCase(value: string) {
+  return value && value.trim() ? value.toLowerCase() : '';
+}
+
+/**
  * Converts the text into substring with certain characters
  * @param {string} value Text to convert substring
  * @param {number} charLength optional param, no of character to be displayed.

@@ -1,5 +1,5 @@
 import React from 'react';
-import { convertToCaptilize } from '../../utils/validation';
+import { convertToCaptilize, convertToLowerCase } from '../../utils/validation';
 import styles from './TextInput.module.scss';
 
 interface ITextInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -10,6 +10,7 @@ interface ITextInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   showLoader?: boolean;
   removeErrorContainer?: boolean;
   capitalize?: boolean;
+  lowerCase?: boolean;
 }
 
 const TextInput = ({
@@ -21,6 +22,7 @@ const TextInput = ({
   showLoader = false,
   removeErrorContainer = false,
   capitalize = false,
+  lowerCase = false,
   ...props
 }: ITextInputProps) => {
   return (
@@ -36,10 +38,12 @@ const TextInput = ({
       )}
       <input
         onKeyUp={(event: React.KeyboardEvent<HTMLInputElement>) => {
-          if (capitalize) {
+          if (capitalize || lowerCase) {
             const start = (event.target as HTMLInputElement).selectionStart as number;
             const end = (event.target as HTMLInputElement).selectionEnd as number;
-            (event.target as HTMLInputElement).value = convertToCaptilize((event.target as HTMLInputElement).value);
+            (event.target as HTMLInputElement).value = capitalize
+              ? convertToCaptilize((event.target as HTMLInputElement).value)
+              : convertToLowerCase((event.target as HTMLInputElement).value);
             (event.target as HTMLInputElement).setSelectionRange(start, end);
           }
         }}

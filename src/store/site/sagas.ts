@@ -268,7 +268,7 @@ function* fetchSiteSummaryusersRequest({
   failureCb
 }: IFetchSiteSummaryUsersRequest): SagaIterator {
   try {
-    let {
+    const {
       data: { entityList: users, totalCount }
     } = yield call(siteListService.fetchSiteUsers as any, {
       tenantId,

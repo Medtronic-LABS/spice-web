@@ -281,7 +281,7 @@ const TextFieldComponent = ({
     capitalize = true;
   }
   if (inputProps?.type === 'number' && obj.inputType !== InputTypes.DECIMAL) {
-    parseFn = (value: any) => parseInt(value, 10);
+    parseFn = (value: any) => (value !== '' ? parseInt(value, 10) : value);
   }
   return (
     <div className='col-4'>
