@@ -162,7 +162,7 @@ export function* resetPassword(action: IActionProps) {
 export function* changePassword(action: IActionProps) {
   const { user, password, tenantId, successCB, failureCb } = action.data;
   try {
-    yield call(userService.changePasswordReq, { userId: user, newPassword: password, tenantId: tenantId });
+    yield call(userService.changePasswordReq, { userId: user, newPassword: password, tenantId });
     yield put(userActions.changePasswordSuccess());
     successCB();
   } catch (e: any) {

@@ -17,6 +17,7 @@ import {
   FETCH_CUSTOMIZATION_FORM_REQUEST,
   DEACTIVATE_CONSENT_FORM_REQUEST
 } from './actionTypes';
+import { camel2Title } from '../../utils/validation';
 
 /*
   Worker Saga: Fired on FETCH_JSON_FORM_REQUEST action
@@ -99,10 +100,7 @@ function* fetchFormMeta({ formType, successCb, failureCb }: IFetchFormMetaReques
         break;
     }
     result.forEach((obj: { key: string; type: string; label: string }) => {
-      obj.label = obj.key
-        .split('_')
-        .map((str: string) => `${str.charAt(0).toUpperCase()}${str.slice(1)}`)
-        .join(' ');
+      obj.label = camel2Title(obj.key);
     });
     successCb?.(result);
     yield put(

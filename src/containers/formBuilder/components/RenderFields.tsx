@@ -1,6 +1,7 @@
 import { Field } from 'react-final-form';
 import { useParams } from 'react-router-dom';
 import Checkbox from '../../../components/formFields/Checkbox';
+import { camel2Title } from '../../../utils/validation';
 import { InputTypes } from '../config/BaseFieldConfig';
 import { inputTypesSwitch, isEditableFields, unitMeasurementFields } from '../utils/FieldUtils';
 import ConditionConfig from './fieldUI/ConditionConfig';
@@ -247,7 +248,7 @@ const TextFieldComponent = ({
             Object.values(formData)
               .filter((v) => v)
               .forEach((values: any, index) => {
-                targetIds[index] = { key: values.fieldName, label: values.fieldName };
+                targetIds[index] = { key: values.fieldName, label: camel2Title(values.fieldName) };
               });
           });
         }

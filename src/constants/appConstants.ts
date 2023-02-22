@@ -363,11 +363,11 @@ const APPCONSTANTS = {
   FETCH_CONSENT_FORM_ERROR: 'Unable to fetch the consent form data. Please try after sometime.',
   FETCH_FORM_META_ERROR: 'Unable to fetch the form meta data. Please try after sometime.',
   GROUP_ORDER: {
-    bio_data: 1,
-    bio_metrics: 2,
-    glucose_log: 3,
+    bioData: 1,
+    bioMetrics: 2,
+    glucoseLog: 3,
     phq4: 4,
-    bp_log: 5
+    bpLog: 5
   },
   VALIDITY_OPTIONS: {
     gone: { key: 'gone', label: 'Hide' },

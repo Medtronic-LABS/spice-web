@@ -103,6 +103,20 @@ export function checkifNumberIncDecimal(value: string): boolean {
 }
 
 /**
+ * Converts the camel case to Title.
+ * @param {string} value camel case text to title
+ */
+export function camel2Title(value: string) {
+  return (
+    value &&
+    value
+      .replace(/([A-Z])/g, (match) => ` ${match}`)
+      .replace(/^./, (match) => match.toUpperCase())
+      .trim()
+  );
+}
+
+/**
  * Converts the first character into uppercase
  * @param {string} value Text to convert uppercase
  */

@@ -3,7 +3,7 @@ import BinIcon from '../../../../assets/images/bin.svg';
 import PlusIcon from '../../../../assets/images/plus_blue.svg';
 import CustomTooltip from '../../../../components/tooltip';
 import APPCONSTANTS from '../../../../constants/appConstants';
-import { required } from '../../../../utils/validation';
+import { camel2Title, required } from '../../../../utils/validation';
 import styles from '../../styles/FormBuilder.module.scss';
 import SelectFieldWrapper from './SelectFieldWrapper';
 import TextFieldWrapper from './TextFieldWrapper';
@@ -49,10 +49,7 @@ const SelectInputComponent = ({
     // create newly added field ids as target id
     let filteredOptions = filteredValidIds.map((id: any) => ({
       key: id,
-      label: id
-        .split('_')
-        .map((str: any) => str.charAt(0).toUpperCase() + str.slice(1))
-        .join(' ')
+      label: camel2Title(id)
     }));
     // ignore current obj Id
     const filteredTargetIds = targetIds.filter(({ key }: any) => obj.id !== key);

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useHistory, useParams } from 'react-router-dom';
+import { camelCase } from 'lodash';
 
 import { formJSONSelector, formMetaSelector, loadingSelector } from '../../store/workflow/selectors';
 import APPCONSTANTS from '../../constants/appConstants';
@@ -126,7 +127,7 @@ const AccountWorkflowFormCustomization = () => {
 
   const handleAddDefaultFamily = (familyName: string) => {
     const formValues: any = {};
-    const id = familyName.toLowerCase().replace(/ /g, '_');
+    const id = camelCase(familyName);
     const nxtView: any = getConfigByViewType('CardView').getEmptyData();
     nxtView.viewType = 'CardView';
     nxtView.id = id;

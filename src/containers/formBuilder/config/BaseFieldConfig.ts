@@ -23,10 +23,10 @@ export const baseFieldMeta: IBaseFieldMeta = {
     label: 'Family',
     order: 1.0,
     options: [
-      { label: 'Bio Data', key: 'bio_data' },
-      { label: 'Biometrics', key: 'bio_metrics' },
-      { label: 'Pressure', key: 'bp_log' },
-      { label: 'Glucose', key: 'glucose_log' },
+      { label: 'Bio Data', key: 'bioData' },
+      { label: 'Biometrics', key: 'bioMetrics' },
+      { label: 'Pressure', key: 'bpLog' },
+      { label: 'Glucose', key: 'glucoseLog' },
       { label: 'Mental Health', key: 'phq4' }
     ],
     component: 'SELECT_INPUT'

@@ -5,6 +5,7 @@ import { getConfigByViewType, isEditableFields, unitMeasurementFields } from '..
 import { ISelectFormOptions } from '../../../components/formFields/SelectInput';
 import APPCONSTANTS from '../../../constants/appConstants';
 import { useParams } from 'react-router-dom';
+import { camel2Title } from '../../../utils/validation';
 
 interface IMatchParams {
   form: string;
@@ -52,10 +53,7 @@ const useFormCustomization = (isRegionFormCustomization?: boolean) => {
     ) {
       targetIds.push({
         key: view.id,
-        label: view.id
-          .split('_')
-          .map((str: string) => str.charAt(0).toUpperCase() + str.slice(1))
-          .join(' ')
+        label: camel2Title(view.id)
       });
     }
   };
