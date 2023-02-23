@@ -63,7 +63,7 @@ export const PROTECTED_ROUTES = {
   siteSummary: '/site/:siteId/:tenantId',
 
   workflowByRegion: '/region/:regionId/:tenantId/workflow',
-  workflowByAccount: '/accout/:accountId/:tenantId/workflow',
+  workflowByAccount: '/account/:accountId/:tenantId/workflow',
 
   medicationByRegion: '/region/:regionId/:tenantId/medication',
   createMedication: '/region/:regionId/:tenantId/medication/create',

@@ -109,7 +109,7 @@ const OperatingUnitDashboard = () => {
             route: PROTECTED_ROUTES.siteByOU.replace(':OUId', id).replace(':tenantId', tenantId),
             onClick: () => {
               if (!operatingUnitDetail.id || operatingUnitDetail.id !== id) {
-                onDashboardExit(tenantId, id, name);
+                onDashboardExit(id, tenantId, name);
                 dispatch(
                   fetchOperatingUnitDetail({
                     tenantId,

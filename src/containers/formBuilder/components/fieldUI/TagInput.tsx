@@ -61,7 +61,9 @@ const TagInput = ({
   const handleRemoveItem = (index: number) => {
     let updatedItems = [] as any[];
     setItems((prevItems: string[]) => {
-      updatedItems = prevItems.filter((_item: string, i: number) => i !== index);
+      updatedItems = prevItems.filter(
+        (_item: string, i: number) => i !== index || _item === 'Gestational Diabetes(GDM)'
+      );
       return updatedItems;
     });
     setTimeout(() => {

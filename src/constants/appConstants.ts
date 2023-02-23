@@ -233,7 +233,8 @@ const APPCONSTANTS = {
     { value: 'No', label: 'No' }
   ],
   FORM_ID: 'formId',
-  COUNTRY_ID: 'countryId',
+  COUNTRY_ID: 'ci',
+  COUNTRY_TENANT_ID: 'cti',
   SUPER_ADMIN_CREATE_SUCCESS: 'Super admin added successfully.',
   SUPER_ADMIN_CREATE_FAIL: 'Unable to add super admin. Please try after sometime.',
   ID: 'id',

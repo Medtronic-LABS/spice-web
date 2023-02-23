@@ -74,8 +74,8 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
         deleteSiteUserRequest({
           data: {
             id: data.id,
-            tenantId: Number(tenantId),
-            roleId: 1234
+            tenantId: Number(data.tenantId),
+            roleId: data.roles.filter((role: any) => role.name !== APPCONSTANTS.RED_RISK_USER)?.[0]?.id
           },
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_USER_DELETE_SUCCESS);
@@ -86,7 +86,7 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
         })
       );
     },
-    [dispatch, tenantId, handlePage, listParams.page]
+    [dispatch, handlePage, listParams.page]
   );
 
   const fetchSiteUserDetail = useCallback(

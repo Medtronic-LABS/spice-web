@@ -171,10 +171,10 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
       let result: boolean;
       try {
         result =
-          record.classification.classification.id === currentRecord.classification.classification._id &&
-          record.brand.brand.id === currentRecord.brand.brand._id &&
+          record.classification.classification.id === currentRecord.classification.classification.id &&
+          record.brand.brand.id === currentRecord.brand.brand.id &&
           record.name.toLowerCase() === currentRecord.name.toLowerCase() &&
-          record.dosage_form.id === currentRecord.dosage_form._id;
+          record.dosage_form.id === currentRecord.dosage_form.id;
       } catch {
         result = false;
       }

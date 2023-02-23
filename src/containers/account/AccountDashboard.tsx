@@ -59,6 +59,7 @@ const AccountDashboard = () => {
       dispatch(clearAccountDetails());
       dispatch(setAccountDetails(partialAccountDetail));
       sessionStorageServices.setItem(APPCONSTANTS.COUNTRY_ID, countryId?.id);
+      sessionStorageServices.setItem(APPCONSTANTS.COUNTRY_TENANT_ID, countryId?.tenantId);
     },
     [countryId, dispatch]
   );

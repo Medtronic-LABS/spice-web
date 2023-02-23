@@ -46,7 +46,7 @@ function* fetchMedicationList({
 }: IFetchMedicationListReq): SagaIterator {
   try {
     const {
-      data: { entity: list, totalCount: total }
+      data: { entityList: list, totalCount: total }
     } = yield call(medicationService.getMedicationList, skip, limit, tenantId, countryId, search);
     const response = { list, total };
     yield put(fetchMedicationListSuccess(response));

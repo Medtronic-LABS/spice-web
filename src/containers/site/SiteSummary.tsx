@@ -202,8 +202,6 @@ const SiteSummary = (): React.ReactElement => {
       ...site,
       ...formatSite(site),
       id: siteId,
-      latitude: '1',
-      longitude: '1',
       accountId: Number(site.account.id),
       operatingUnit: site.operatingUnit,
       tenantId: Number(tenantId),
@@ -290,7 +288,7 @@ const SiteSummary = (): React.ReactElement => {
       deleteSiteUserRequest({
         data: {
           id: user.id,
-          tenantId: Number(tenantId),
+          tenantId: Number(user.tenantId),
           roleId: user.roles.filter((role: any) => role.name !== APPCONSTANTS.RED_RISK_USER)?.[0]?.id
         },
         successCb: () => {

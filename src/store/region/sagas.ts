@@ -49,7 +49,7 @@ function* fetchRegions({ isLoadMore, skip, limit, search, successCb, failureCb }
     const {
       data: { entityList: regions, totalCount: total }
     } = yield call(regionService.fetchRegions as any, limit, skip, undefined, search);
-    const payload = { regions, total, isLoadMore };
+    const payload = { regions: regions || [], total, isLoadMore };
     successCb?.(payload);
     yield put(fetchRegionsSuccess(payload));
   } catch (e) {

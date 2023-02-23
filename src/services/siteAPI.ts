@@ -107,23 +107,23 @@ export const fetchSiteUserList = (data: IFetchSiteUserListRequest) =>
 
 export const deleteSiteUser = (data: IDeleteUserSuccessPayload) =>
   axios({
-    url: '/admin-service/site/user-remove',
-    method: 'DELETE',
+    url: '/user-service/user/delete',
+    method: 'PUT',
     data
   });
 
 export const listCities = (searchStr: string) =>
   axios({
     method: 'post',
-    url: '/list-cities',
+    url: '/admin-service/site/list-cities',
     data: {
-      searchText: searchStr
+      searchTerm: searchStr
     }
   });
 
 export const getCoordinates = (locationId: string) =>
   axios({
-    url: '/get-city-coordinates',
+    url: '/admin-service/site/get-city-coordinates',
     method: 'post',
     data: {
       locationId

@@ -355,7 +355,7 @@ const UserForm = ({
                       </div>
                     </>
                   )}
-                  {!disableOptions && (
+                  {!disableOptions && !disableSiteRoles() && (
                     <div className={`col-12 d-flex justify-content-between mt-0dot5 ${isLastChild ? '' : 'mb-2'}`}>
                       {handleShowAddIcon(isLastChild, fields)}
                       {handleShowRemoveIcon(fields, index)}

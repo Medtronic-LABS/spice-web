@@ -74,7 +74,7 @@ function* fetchSiteList({ tenantId, skip, limit, search, failureCb }: IFetchSite
     const {
       data: { entityList: sites, totalCount: total }
     } = yield call(siteListService.fetchSiteList as any, { tenantId, limit, skip, search });
-    const payload = { sites, total, limit };
+    const payload = { sites: sites || [], total, limit };
     yield put(fetchSiteListSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {

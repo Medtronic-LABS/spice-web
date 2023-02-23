@@ -114,6 +114,7 @@ const RegionCustomization = (): React.ReactElement => {
       })
     );
     setOpenConsentForm(false);
+    setEditorContent('');
   };
 
   return (

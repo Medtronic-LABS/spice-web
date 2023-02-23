@@ -104,6 +104,7 @@ const Region = (): React.ReactElement => {
       dispatch(clearRegionDetail());
       dispatch(setRegionDetails(partialRegionDetail));
       sessionStorageServices.setItem(APPCONSTANTS.COUNTRY_ID, partialRegionDetail.id);
+      sessionStorageServices.setItem(APPCONSTANTS.COUNTRY_TENANT_ID, partialRegionDetail.tenantId);
     },
     [dispatch]
   );

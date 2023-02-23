@@ -145,8 +145,6 @@ const SiteList = (): React.ReactElement => {
     const data: ISiteUpdateReqPayload = {
       ...(site as any),
       ...formatSite(site),
-      latitude: '1',
-      longitude: '1',
       accountId: site.account.id,
       operatingUnit: site.operatingUnit,
       tenantId: (site as any).tenantId,

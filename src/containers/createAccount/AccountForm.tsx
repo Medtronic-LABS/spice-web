@@ -6,6 +6,8 @@ import { useParams } from 'react-router-dom';
 import Checkbox from '../../components/formFields/Checkbox';
 
 import TextInput from '../../components/formFields/TextInput';
+import APPCONSTANTS from '../../constants/appConstants';
+import sessionStorageServices from '../../global/sessionStorageServices';
 import { fetchClinicalWorkflow } from '../../store/account/actions';
 import { accountSelector, getClinicalWorkflowSelector } from '../../store/account/selectors';
 import { IClinicalWorkflow } from '../../store/account/types';
@@ -64,6 +66,7 @@ const AccountForm = ({ form }: { form: FormApi<any> }): React.ReactElement => {
       dispatch(
         fetchClinicalWorkflow({
           countryId: countryId || '',
+          tenantId: sessionStorageServices.getItem(APPCONSTANTS.COUNTRY_TENANT_ID),
           skip: 0,
           limit: null,
           searchTerm: ''

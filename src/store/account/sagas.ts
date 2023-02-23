@@ -141,7 +141,7 @@ function* getDashboardAccounts(action: IFetchDashboardAccount): SagaIterator {
       searchTerm: searchName || ''
     });
     successCb?.();
-    const payload = { data, total, isLoadMore };
+    const payload = { data: data || [], total, isLoadMore };
     yield put(accountActions.fetchDashboardAccSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {
