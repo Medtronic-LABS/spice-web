@@ -3,7 +3,7 @@ import { all, call, put, takeLatest } from 'redux-saga/effects';
 import crypto from 'crypto';
 
 import * as userActions from './actions';
-import { IActionProps, GeneratorFunction } from '../../typings/global';
+import { IActionProps } from '../../typings/global';
 import * as USERTYPES from './actionTypes';
 import {
   IFetchUserByIdRequest,
@@ -24,13 +24,13 @@ import { success, error } from '../../utils/toastCenter';
 import ApiError from '../../global/ApiError';
 import ERRORS from '../../constants/errors';
 
-const checkRoles = (rolesArray: string[] = [], roles: string[] = []) =>
+export const checkRoles = (rolesArray: string[] = [], roles: string[] = []) =>
   roles.length && rolesArray.find((role) => roles.includes(role));
 
 /*
   Worker Saga: Fired on LOGIN_REQUEST action
 */
-function* login({ username, password, rememberMe, successCb, failureCb }: ILoginRequest): SagaIterator {
+export function* login({ username, password, rememberMe, successCb, failureCb }: ILoginRequest): SagaIterator {
   try {
     const hmac = crypto.createHmac(APPCONSTANTS.HASH_ALGORITM, process.env.REACT_APP_PASSWORD_HASH_KEY as string);
     hmac.update(password);
@@ -98,7 +98,7 @@ function* login({ username, password, rememberMe, successCb, failureCb }: ILogin
   }
 }
 
-function* logout(): SagaIterator {
+export function* logout(): SagaIterator {
   const token = sessionStorageServices.getItem(APPCONSTANTS.AUTHTOKEN);
   try {
     yield call(userService.logout, token);
@@ -171,7 +171,7 @@ export function* changePassword(action: IActionProps) {
   }
 }
 
-export function* getUsername(action: IActionProps): GeneratorFunction {
+export function* getUsername(action: IActionProps): SagaIterator {
   const { token, successCB } = action;
   try {
     const {
@@ -202,7 +202,7 @@ export function* createPassword(action: IActionProps) {
   }
 }
 
-export function* fetchTimezoneList() {
+export function* fetchTimezoneList(): SagaIterator {
   try {
     const { data: timezoneList } = yield call(userService.fetchTimezoneList);
     yield put(userActions.fetchTimezoneListSuccess(timezoneList));
@@ -211,7 +211,7 @@ export function* fetchTimezoneList() {
   }
 }
 
-export function* fetchLoggedInUser(): GeneratorFunction {
+export function* fetchLoggedInUser(): SagaIterator {
   try {
     const {
       data: {
@@ -272,7 +272,7 @@ export function* getUserByEmail({ email, parentOrgId, successCb, failureCb }: IF
   }
 }
 
-function* fetchUserById(action: IFetchUserByIdRequest): SagaIterator {
+export function* fetchUserById(action: IFetchUserByIdRequest): SagaIterator {
   try {
     const { data } = yield call(userService.fetchUserById, action.payload);
     data.roleName = data.defaultRoleName;
@@ -294,7 +294,7 @@ function* fetchUserById(action: IFetchUserByIdRequest): SagaIterator {
   }
 }
 
-function* updateUser(action: IUpdateUserRequest): SagaIterator {
+export function* updateUser(action: IUpdateUserRequest): SagaIterator {
   try {
     yield call(userService.updateUser, action.payload);
     action.successCb?.();
@@ -318,7 +318,7 @@ export function* fetchCultureList() {
   }
 }
 
-export function* fetchCountryList() {
+export function* fetchCountryList(): SagaIterator {
   try {
     const {
       data: { entityList: countryList }
