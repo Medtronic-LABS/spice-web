@@ -107,7 +107,7 @@ function* fetchOperatingUnitList({
     const {
       data: { entityList: operatingUnitList, totalCount: total }
     } = yield call(operatingUnitAPI.fetchOperatingUnitList, tenantId, limit, skip, search);
-    const payload = { operatingUnitList, total };
+    const payload = { operatingUnitList: operatingUnitList || [], total };
     yield put(operatinUnitActions.fetchOperatingUnitListSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {
@@ -232,7 +232,7 @@ function* getOUListForDropdown({ tenantId }: IOperatingUnitDropdownRequest): Sag
     const {
       data: { entityList: operatingUnitList, total, limit }
     } = yield call(operatingUnitAPI.fetchOperatingUnitForDropdown as any, { tenantId });
-    const payload = { operatingUnitList, total, limit };
+    const payload = { operatingUnitList: operatingUnitList || [], total, limit };
     yield put(fetchOperatingUnitDropdownSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {

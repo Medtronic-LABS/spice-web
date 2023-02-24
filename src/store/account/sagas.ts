@@ -73,7 +73,7 @@ function* fetchAccounts({
       const { data } = yield call(accountService.fetchAccounts as any, tenantId, isActive, skip, limit, search);
       response = data;
     }
-    const payload = { accounts: response?.entityList, total: response.totalCount };
+    const payload = { accounts: response?.entityList || [], total: response.totalCount };
     successCb?.(payload);
     yield put(accountActions.fetchAccountsSuccess(payload));
   } catch (e) {
@@ -110,7 +110,7 @@ function* fetchAccountDetail(action: IFetchAccountDetailReq): SagaIterator {
         tenantId,
         searchTerm: searchParams
       });
-      yield put(accountActions.searchUserSuccess(entityList));
+      yield put(accountActions.searchUserSuccess(entityList || []));
     } else {
       const response = yield call(accountService.fetchAccountDetails, {
         tenantId: Number(tenantId),
@@ -264,7 +264,10 @@ function* fetchClinicalWorkflows({ data }: IFetchClinicalWorkflowReq): SagaItera
     const sortedWokflows = workflows.sort((workflowA: IClinicalWorkflow, workflowB: IClinicalWorkflow) =>
       (workflowA.moduleType || 0) > (workflowB.moduleType || 0) ? 1 : -1
     );
-    const payload: IFetchClinicalWorkflowSuccessPayload = { data: sortedWokflows as IClinicalWorkflow[], total };
+    const payload: IFetchClinicalWorkflowSuccessPayload = {
+      data: (sortedWokflows || []) as IClinicalWorkflow[],
+      total
+    };
     yield put(accountActions.fetchClinicalWorkflowSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {

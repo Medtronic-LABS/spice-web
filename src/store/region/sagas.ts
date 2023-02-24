@@ -71,7 +71,7 @@ function* fetchRegionDetail(action: IFetchRegionDetailReq): SagaIterator {
         searchTerm,
         userType: 'country'
       });
-      yield put(searchUserSuccess(entityList));
+      yield put(searchUserSuccess(entityList || []));
     } else {
       const response = yield call(regionService.getRegionDetail, {
         tenantId,

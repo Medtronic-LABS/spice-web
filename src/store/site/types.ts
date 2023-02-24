@@ -451,6 +451,7 @@ export interface IDeleteUserSuccessPayload {
 
 export interface IDeleteSiteUserRequest {
   type: typeof ACTION_TYPES.DELETE_SITE_USER_REQUEST;
+  isAllSites?: boolean;
   data: IDeleteUserSuccessPayload;
   successCb?: () => void;
   failureCb?: (error: Error) => void;

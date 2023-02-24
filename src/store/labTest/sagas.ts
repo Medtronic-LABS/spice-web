@@ -44,7 +44,7 @@ function* fetchLabTest({ data, failureCb }: IFetchLabtestsRequest): SagaIterator
     const {
       data: { entityList: labtests, totalCount: total }
     } = yield call(labtestService.fetchLabTest, data);
-    const payload = { labtests, total };
+    const payload = { labtests: labtests || [], total };
     yield put(labtestActions.fetchLabtestsSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {
@@ -122,8 +122,8 @@ function* fetchLabResultUnitList({ data, successCb, failureCb }: IFetchLabResult
           unit: labResultRange.unit
         })
     );
-    yield put(labtestActions.fetchLabResultRangeListSuccess(labResultRangeList));
-    successCb?.(labResultRangeList);
+    yield put(labtestActions.fetchLabResultRangeListSuccess(labResultRangeList || []));
+    successCb?.(labResultRangeList || []);
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);

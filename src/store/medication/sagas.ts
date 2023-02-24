@@ -48,7 +48,7 @@ function* fetchMedicationList({
     const {
       data: { entityList: list, totalCount: total }
     } = yield call(medicationService.getMedicationList, skip, limit, tenantId, countryId, search);
-    const response = { list, total };
+    const response = { list: list || [], total };
     yield put(fetchMedicationListSuccess(response));
   } catch (e: any) {
     if (e instanceof Error) {

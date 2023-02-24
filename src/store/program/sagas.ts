@@ -22,7 +22,7 @@ function* fetchProgramList({ data, failureCb }: IFetchProgramListRequest): SagaI
     const {
       data: { entityList: programs, totalCount, limit }
     } = yield call(programService.fetchProgramList as any, data);
-    const payload = { programs, total: totalCount, limit };
+    const payload = { programs: programs || [], total: totalCount, limit };
     yield put(programActions.fetchProgramListSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {

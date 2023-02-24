@@ -105,10 +105,17 @@ export const fetchSiteUserList = (data: IFetchSiteUserListRequest) =>
     }
   });
 
-export const deleteSiteUser = (data: IDeleteUserSuccessPayload) =>
+export const deleteAllSiteUser = (data: IDeleteUserSuccessPayload) =>
   axios({
     url: '/user-service/user/delete',
     method: 'PUT',
+    data
+  });
+
+export const deleteSiteUser = (data: IDeleteUserSuccessPayload) =>
+  axios({
+    url: '/admin-service/site/user-remove',
+    method: 'DELETE',
     data
   });
 

@@ -107,7 +107,7 @@ function* fetchSubCountyList(countyId: ISubCountyRequest): SagaIterator {
     const {
       data: { entityList: subCountyList }
     } = yield call(siteListService.fetchSubCounty as any, countyId.countyId);
-    const payload = { subCountyList };
+    const payload = { subCountyList: subCountyList || [] };
     yield put(fetchSubCountyDropdownSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {
@@ -211,9 +211,16 @@ function* fetchSiteUserList({ tenantId, skip, limit, search, failureCb }: IFetch
   Worker Saga: Fired on DELETE_SITE_USER_REQUEST action
 */
 
-function* deleteSiteUserRequest({ data, successCb, failureCb }: IDeleteSiteUserRequest): SagaIterator {
+function* deleteSiteUserRequest({
+  data,
+  isAllSites = false,
+  successCb,
+  failureCb
+}: IDeleteSiteUserRequest): SagaIterator {
   try {
-    yield call(siteListService.deleteSiteUser as any, data);
+    isAllSites
+      ? yield call(siteListService.deleteAllSiteUser as any, data)
+      : yield call(siteListService.deleteSiteUser as any, data);
     yield put(deleteSiteUserSuccess());
     successCb?.();
   } catch (e) {
@@ -309,7 +316,7 @@ function* fetchSiteDashboardList({
     const {
       data: { entityList: siteDashboardList, totalCount: total }
     } = yield call(siteListService.fetchSiteList as any, { tenantId, limit, skip, undefined, search });
-    const payload = { siteDashboardList, total, isLoadMore };
+    const payload = { siteDashboardList: siteDashboardList || [], total, isLoadMore };
     successCb?.(payload);
     yield put(fetchSiteDashboardListSuccess(payload));
   } catch (e) {
@@ -325,7 +332,7 @@ function* fetchSitesForDropdown({ tenantId, regionTenantId }: IFetchSiteDropdown
     const {
       data: { entityList: siteList, totalCount, limit }
     } = yield call(siteListService.getSitesForDropdown as any, { tenantId });
-    const payload = { siteList, total: totalCount, limit, regionTenantId: regionTenantId || '' };
+    const payload = { siteList: siteList || [], total: totalCount, limit, regionTenantId: regionTenantId || '' };
     yield put(fetchSiteDropdownSuccess(payload));
   } catch (e) {
     if (e instanceof Error) {

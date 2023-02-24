@@ -337,14 +337,17 @@ export const fetchSiteUserListFailure = (error: Error): IFetchSiteUserListFailur
 
 export const deleteSiteUserRequest = ({
   data,
+  isAllSites,
   successCb,
   failureCb
 }: {
   data: IDeleteUserSuccessPayload;
+  isAllSites?: boolean;
   successCb?: () => void;
   failureCb?: (error: Error) => void;
 }): IDeleteSiteUserRequest => ({
   type: SITE_TYPES.DELETE_SITE_USER_REQUEST,
+  isAllSites,
   data,
   successCb,
   failureCb

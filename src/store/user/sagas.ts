@@ -318,7 +318,7 @@ export function* fetchCountryList() {
     const {
       data: { entityList: countryList }
     } = yield call(userService.fetchCountryList);
-    yield put(userActions.fetchCountryListSuccess(countryList));
+    yield put(userActions.fetchCountryListSuccess(countryList || []));
   } catch (e) {
     yield put(userActions.fetchCountryListFailure());
   }
@@ -336,8 +336,8 @@ export function* fetchLockedUsers({
     const {
       data: { entityList: lockedUsers, totalCount }
     } = yield call(userService.fetchLockedUsers as any, tenantId, skip, limit, search);
-    successCb?.(lockedUsers);
-    yield put(userActions.fetchLockedUsersSuccess({ lockedUsers, totalCount }));
+    successCb?.(lockedUsers || []);
+    yield put(userActions.fetchLockedUsersSuccess({ lockedUsers: lockedUsers || [], totalCount }));
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);

@@ -77,6 +77,7 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
             tenantId: Number(data.tenantId),
             roleId: data.roles.filter((role: any) => role.name !== APPCONSTANTS.RED_RISK_USER)?.[0]?.id
           },
+          isAllSites: true,
           successCb: () => {
             toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SITE_USER_DELETE_SUCCESS);
             handlePage(listParams.page);
