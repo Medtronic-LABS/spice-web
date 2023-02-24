@@ -4,6 +4,7 @@ import WarningIcon from '../assets/images/info-orange.svg';
 import SuccessIcon from '../assets/images/Info-green.svg';
 import InfoIcon from '../assets/images/Info-blue.svg';
 import { SESSION_TIMEDOUT } from '../store/user/actionTypes';
+import ERRORS from '../constants/errors';
 
 /**
  * Shows the warning toast
@@ -79,7 +80,7 @@ export const dismissAllToast = () => {
 
 export const getErrorToastArgs = (e: Error, altName: string, altMessage: string) => {
   const name = altName ? altName : e?.name;
-  const message = altMessage ? altMessage : e?.message;
+  const message = !!e.message ? (e.message === ERRORS.SERVER_ERROR.message ? altMessage : e.message) : altMessage;
   return [name, message, { animateIfActive: message !== SESSION_TIMEDOUT }] as [string, string, any];
 };
 
