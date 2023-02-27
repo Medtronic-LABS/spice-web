@@ -177,6 +177,7 @@ const AddLabTest = (props: IMatchProps): React.ReactElement => {
     // iterating and deleting the property that are updated from resultToIdMap,
     // which results in only the results that are deleted remains in the map
     labTest.labTestResults = labTest.labTestResults?.map((result: ILabResult) => {
+      delete result?.labTestResultRanges;
       if (result?.id) {
         delete resultToIdMap[result.id];
       } else if (resultToNameMap[result.name]) {

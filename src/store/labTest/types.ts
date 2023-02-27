@@ -50,6 +50,7 @@ export interface ILabResult {
   deleted?: boolean;
   displayOrder: number;
   name: string;
+  labTestResultRanges?: any;
 }
 export interface ILabTestCreateReqPayload {
   labTestResults: ILabResult[];
