@@ -55,7 +55,9 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
         })
       );
     }
+  }, [account?.id, accountId, dispatch, isEdit, showAccountField, tenantId]);
 
+  useEffect(() => {
     if (!isEdit && accountId) {
       const { values: formValues = {} } = form?.getState?.() || {};
       let accountsFormValue = '';
