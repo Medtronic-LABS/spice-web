@@ -126,9 +126,10 @@ const UserForm = ({
       form.change(`${formName}[${index}].timezone`, user.timezone);
       form.change(`${formName}[${index}].phoneNumber`, user.phoneNumber);
       form.change(`${formName}[${index}].country`, { countryCode: user.countryCode });
+      form.change(`${formName}[${index}].redRisk`, user.redRisk);
       form.change(
         `${formName}[${index}].roleName`,
-        APPCONSTANTS.SITE_ROLES.find((roles) => roles.value === user.roles[0].name)
+        APPCONSTANTS.SITE_ROLES.find((roles) => roles.value === user.defaultRoleName)
       );
       setAutoFetched(true);
     });

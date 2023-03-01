@@ -64,7 +64,6 @@ import {
   FETCH_SITE_DASHBOARD_LIST_REQUEST,
   FETCH_SITE_DROPDOWN_REQUEST
 } from './actionTypes';
-import APPCONSTANTS from '../../constants/appConstants';
 
 /*
   Worker Saga: Fired on FETCH_REGIONS_REQUEST action
@@ -190,13 +189,7 @@ function* fetchSiteUserList({ tenantId, skip, limit, search, failureCb }: IFetch
     const payload = { siteUsers: siteUsers || [], total, limit };
     payload.siteUsers.forEach((siteUser: any) => {
       siteUser.organizationName = siteUser.defaultOrganizationName;
-      const userRolesLength = siteUser.roles.length;
-      siteUser.roles = siteUser.roles.filter((role: any) => {
-        return role.name !== APPCONSTANTS.RED_RISK_USER;
-      });
-      const userRolesUpdatedLength = siteUser.roles.length;
-      siteUser.redRisk = userRolesLength !== userRolesUpdatedLength ? true : false;
-      siteUser.roleName = siteUser.roles[0]?.name;
+      siteUser.roleName = siteUser.defaultRoleName;
     });
     yield put(fetchSiteUserListSuccess(payload));
   } catch (e) {
@@ -284,13 +277,7 @@ function* fetchSiteSummaryusersRequest({
       skip
     });
     const userList = (users || []).map((user: any) => {
-      const userRolesLength = user.roles.length;
-      user.roles = user.roles.filter((role: any) => {
-        return role.name !== APPCONSTANTS.RED_RISK_USER;
-      });
-      const userRolesUpdatedLength = user.roles.length;
-      user.redRisk = userRolesLength !== userRolesUpdatedLength ? true : false;
-      user.roleName = user.roles[0].name;
+      user.roleName = user.defaultRoleName;
       return user;
     });
     successCb?.(userList, totalCount || 0);

@@ -446,7 +446,6 @@ export interface IFetchSiteUserListFailure {
 export interface IDeleteUserSuccessPayload {
   id: number;
   tenantId: number;
-  roleId: number;
 }
 
 export interface IDeleteSiteUserRequest {

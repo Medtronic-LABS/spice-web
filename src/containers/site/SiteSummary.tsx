@@ -288,8 +288,7 @@ const SiteSummary = (): React.ReactElement => {
       deleteSiteUserRequest({
         data: {
           id: user.id,
-          tenantId: Number(user.tenantId),
-          roleId: user.roles.filter((role: any) => role.name !== APPCONSTANTS.RED_RISK_USER)?.[0]?.id
+          tenantId: Number(user.tenantId)
         },
         successCb: () => {
           refreshPage();

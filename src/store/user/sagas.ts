@@ -275,13 +275,7 @@ export function* getUserByEmail({ email, parentOrgId, successCb, failureCb }: IF
 function* fetchUserById(action: IFetchUserByIdRequest): SagaIterator {
   try {
     const { data } = yield call(userService.fetchUserById, action.payload);
-    const userRolesLength = data.roles.length;
-    data.roles = data.roles.filter((role: any) => {
-      return role.name !== APPCONSTANTS.RED_RISK_USER;
-    });
-    const userRolesUpdatedLength = data.roles.length;
-    data.redRisk = userRolesLength !== userRolesUpdatedLength ? true : false;
-    data.roleName = data.roles[0].name;
+    data.roleName = data.defaultRoleName;
     action.successCb?.(data);
     const { username: email, firstName, lastName, id: userId, tenantId } = data;
     const payload: Omit<IUser, 'formDataId' | 'countryId' | 'role'> = {

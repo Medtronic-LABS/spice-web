@@ -74,8 +74,7 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
         deleteSiteUserRequest({
           data: {
             id: data.id,
-            tenantId: Number(data.tenantId),
-            roleId: data.roles.filter((role: any) => role.name !== APPCONSTANTS.RED_RISK_USER)?.[0]?.id
+            tenantId: Number(data.tenantId)
           },
           isAllSites: true,
           successCb: () => {

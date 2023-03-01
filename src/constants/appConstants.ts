@@ -179,7 +179,6 @@ const APPCONSTANTS = {
     { label: 'Level 5', value: 'Level 5' },
     { label: 'Level 6', value: 'Level 6' }
   ],
-  RED_RISK_USER: 'RED_RISK_USER',
   SEARCH_BY_NAME_EMAIL: 'First Name / Email',
   SEARCH_BY_NAME: 'Search Name',
   SEARCH_BY_EMAIL: 'Search Email',
@@ -319,6 +318,7 @@ const APPCONSTANTS = {
   GROUP_DELETE_CONFIRMATION: 'Are you sure want to delete the group?',
   EMAIL_ALREADY_EXISTS_ERR_MSG: 'Email ID already exists',
   EMR_ERR_MSG: 'Email ID already exists in EMR role',
+  EMAIL_ALREADY_EXISTS_IN_ORG_ERR_MSG: 'Email ID already exists in different organization',
   EMAIL_DUPLICATION_ERR_MSG: `Multiple users can't have same`,
   SITE_ROLE_NAMES: [
     'HEALTH_COACH',
