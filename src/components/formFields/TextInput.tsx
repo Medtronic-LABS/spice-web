@@ -7,6 +7,7 @@ interface ITextInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   isShowLabel?: boolean;
   error?: string;
   errorLabel?: string;
+  helpertext?: React.ReactElement;
   showLoader?: boolean;
   removeErrorContainer?: boolean;
   capitalize?: boolean;
@@ -18,6 +19,7 @@ const TextInput = ({
   isShowLabel = true,
   error = '',
   errorLabel = '',
+  helpertext,
   required = true,
   showLoader = false,
   removeErrorContainer = false,
@@ -56,11 +58,14 @@ const TextInput = ({
           <em className={styles.loader} />
         </div>
       )}
-      {!removeErrorContainer && (
-        <div className={styles.error}>
-          {error} {error && errorLabel}
-        </div>
-      )}
+      <div className='d-flex'>
+        {!removeErrorContainer && (
+          <div className={styles.error}>
+            {error} {error && errorLabel}
+          </div>
+        )}
+        {helpertext}
+      </div>
     </div>
   );
 };

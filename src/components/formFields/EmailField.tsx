@@ -3,8 +3,10 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useSta
 import { Field, FieldRenderProps } from 'react-final-form';
 import APPCONSTANTS from '../../constants/appConstants';
 import ApiError from '../../global/ApiError';
+import styles from './TextInput.module.scss';
 
 import { fetchUserByEmail } from '../../services/userAPI';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { composeValidators, required, validateEmail } from '../../utils/validation';
 import { IUserFormValues } from '../userForm/UserForm';
 import TextInput from './TextInput';
@@ -50,6 +52,7 @@ const EmailField = forwardRef(
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [validating, setValidating] = useState(!isEdit);
+    const [isNetworkError, setNetworkError] = useState(false);
     const lastCheckedEmail = useRef<string>(currentEmail.current);
     const lastOrgId = useRef<string | undefined>(parentOrgId);
     const alreadyExistError = APPCONSTANTS.EMAIL_ALREADY_EXISTS_ERR_MSG;
@@ -130,18 +133,23 @@ const EmailField = forwardRef(
             }
             setValidating(false);
             setLoading(false);
+            setNetworkError(false);
             lastCheckedEmail.current = email;
             form.change?.(`${name}.email`, email + ' '); // to trigger onchange space added
             form.change?.(`${name}.email`, email);
           });
-        } catch (e) {
+        } catch (e: any) {
           setLoading(false);
           if (e instanceof ApiError && (e.statusCode === 406 || e.statusCode === 409 || e.statusCode === 400)) {
             setError(e.statusCode === 400 ? emrError : e.statusCode === 406 ? differentOrgError : alreadyExistError);
             form.change?.(`${name}.email`, email + ' '); // to trigger onchange space added
             form.change?.(`${name}.email`, email);
+            lastCheckedEmail.current = email;
+          } else {
+            setNetworkError(true);
+            lastCheckedEmail.current = '';
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, ''));
           }
-          lastCheckedEmail.current = email;
         }
       },
       [
@@ -180,15 +188,31 @@ const EmailField = forwardRef(
               onChange={(event) => {
                 if (!(isEdit || disabled)) {
                   currentEmail.current = event.target.value.trim();
+                  setNetworkError(false);
                   input.onChange(event);
                 }
               }}
               lowerCase={true}
               showLoader={loading}
               label='Email ID'
-              errorLabel={[alreadyExistError, emrError, differentOrgError].includes(meta.error) ? '' : 'email ID'}
+              errorLabel={
+                [alreadyExistError, emrError, differentOrgError, ' '].includes(meta.error) || isNetworkError
+                  ? ''
+                  : 'email ID'
+              }
               disabled={isEdit || disabled}
-              error={(meta.touched && (meta.error || '').trim()) || undefined}
+              error={(isNetworkError ? 'Email ID is not validated.' : meta.touched && (meta.error || '')) || undefined}
+              helpertext={
+                isNetworkError ? (
+                  <div>
+                    <span className={styles.emailError} onClick={() => validateUser(input.value, true)}>
+                      Validate email
+                    </span>
+                  </div>
+                ) : (
+                  <></>
+                )
+              }
             />
           );
         }}
