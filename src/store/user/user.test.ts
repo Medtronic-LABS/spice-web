@@ -34,7 +34,7 @@ const token = MOCK_DATA_CONSTANTS.MOCK_TOKEN;
 const userTenantID = MOCK_DATA_CONSTANTS.MOCK_USER_TENANT_ID;
 const loginSuccessResponseMockData = MOCK_DATA_CONSTANTS.MOCK_USER;
 const { firstName, lastName, tenantId, organizations, id, username: email, country } = loggedInUserMockData.data.entity;
-const forgotPasswordRequestMockData = { email: MOCK_DATA_CONSTANTS.MOCK_LOGIN_REQUEST.username, successCB: () => {} };
+const forgotPasswordRequestMockData = { email: MOCK_DATA_CONSTANTS.MOCK_LOGIN_REQUEST.username, successCB: () => null };
 const resetPasswordRequestMockData = MOCK_DATA_CONSTANTS.RESET_PASSWORD_REQUEST_MOCK_DATA;
 const changePasswordRequestMockData = MOCK_DATA_CONSTANTS.CHANGE_PASSWORD_REQUEST_MOCK_DATA;
 const getUsernameResponseMockData = MOCK_DATA_CONSTANTS.GET_USERNAME_RESPONSE_MOCK_DATA;
@@ -151,7 +151,7 @@ describe('User Login', () => {
     const logoutSpy = jest.spyOn(userService, 'logout').mockImplementation(() => {
       return Promise.resolve({} as AxiosResponse);
     });
-    const error = "You don't have permission to perform this operation.";
+    const error = `You don't have permission to perform this operation.`;
     const dispatched: any = [];
     await runSaga(
       {
@@ -324,7 +324,7 @@ describe('Forgot Password', () => {
 
 describe('Reset Password', () => {
   it('Reset Password executed Successfully', async () => {
-    const { email, password, token, successCB, failureCb } = resetPasswordRequestMockData;
+    const { email: requestEmail, password, token: requestToken } = resetPasswordRequestMockData;
     const resetPasswordSpy = jest.spyOn(userService, 'resetPasswordReq').mockImplementation(() => {
       return Promise.resolve({} as AxiosResponse);
     });
@@ -336,12 +336,12 @@ describe('Reset Password', () => {
       resetPassword,
       { data: resetPasswordRequestMockData, type: ACTION_TYPES.RESET_PASSWORD_REQUEST }
     ).toPromise();
-    expect(resetPasswordSpy).toHaveBeenCalledWith({ email, password }, token);
+    expect(resetPasswordSpy).toHaveBeenCalledWith({ email: requestEmail, password }, requestToken);
     expect(dispatched).toEqual([loginActions.resetPasswordSuccess()]);
   });
 
   it('Failed to execute Reset Password', async () => {
-    const { email, password, token, successCB, failureCb } = resetPasswordRequestMockData;
+    const { email: requestEmail, password, token: requestToken } = resetPasswordRequestMockData;
     const error = new Error('Reset Password failed');
     const resetPasswordSpy = jest.spyOn(userService, 'resetPasswordReq').mockImplementation(() => {
       return Promise.reject(error);
@@ -354,14 +354,14 @@ describe('Reset Password', () => {
       resetPassword,
       { data: resetPasswordRequestMockData, type: ACTION_TYPES.RESET_PASSWORD_REQUEST }
     ).toPromise();
-    expect(resetPasswordSpy).toHaveBeenCalledWith({ email, password }, token);
+    expect(resetPasswordSpy).toHaveBeenCalledWith({ email: requestEmail, password }, requestToken);
     expect(dispatched).toEqual([loginActions.resetPasswordFail(error)]);
   });
 });
 
 describe('Change Password', () => {
   it('Change Password executed Successfully', async () => {
-    const { user, password, successCB, failureCb } = changePasswordRequestMockData;
+    const { user, password } = changePasswordRequestMockData;
     const changePasswordSpy = jest.spyOn(userService, 'changePasswordReq').mockImplementation(() => {
       return Promise.resolve({} as AxiosResponse);
     });
@@ -379,7 +379,7 @@ describe('Change Password', () => {
 
   it('Failed to execute Change Password', async () => {
     const error = new Error('Change Password failed');
-    const { user, password, successCB, failureCb } = changePasswordRequestMockData;
+    const { user, password } = changePasswordRequestMockData;
     const changePasswordSpy = jest.spyOn(userService, 'changePasswordReq').mockImplementation(() => {
       return Promise.reject(error);
     });
@@ -398,7 +398,7 @@ describe('Change Password', () => {
 
 describe('Get Username', () => {
   it('Get username executed Successfully', async () => {
-    const { token, successCB } = getUsernameRequestMockData;
+    const { token: requestToken, successCB } = getUsernameRequestMockData;
     const getUsernameSpy = jest.spyOn(userService, 'getUsername').mockImplementation(() => {
       return Promise.resolve({ data: { entity: getUsernameResponseMockData } } as AxiosResponse);
     });
@@ -415,13 +415,13 @@ describe('Get Username', () => {
       email: getUsernameResponseMockData.username,
       is_password_set: getUsernameResponseMockData.isPasswordSet
     };
-    expect(getUsernameSpy).toHaveBeenCalledWith(token);
+    expect(getUsernameSpy).toHaveBeenCalledWith(requestToken);
     expect(dispatched).toEqual([loginActions.getUserNameSuccess(reqData)]);
   });
 
   it('Failed to get username', async () => {
     const error = new Error('Failed to get username');
-    const { token, successCB } = getUsernameRequestMockData;
+    const { token: requestToken, successCB } = getUsernameRequestMockData;
     const getUsernameSpy = jest.spyOn(userService, 'getUsername').mockImplementation(() => {
       return Promise.reject(error);
     });
@@ -433,14 +433,14 @@ describe('Get Username', () => {
       getUsername,
       { token, type: ACTION_TYPES.GET_USERNAME_FOR_PASSWORD_RESET, successCB }
     ).toPromise();
-    expect(getUsernameSpy).toHaveBeenCalledWith(token);
+    expect(getUsernameSpy).toHaveBeenCalledWith(requestToken);
     expect(dispatched).toEqual([loginActions.getUserNameFail(error)]);
   });
 });
 
 describe('Create Password', () => {
   it('Create Password executed Successfully', async () => {
-    const { data, id, successCB } = createPasswordRequestMockData;
+    const { data, id: requestId } = createPasswordRequestMockData;
     const createPasswordSpy = jest.spyOn(userService, 'createPassword').mockImplementation(() => {
       return Promise.resolve({} as AxiosResponse);
     });
@@ -452,13 +452,13 @@ describe('Create Password', () => {
       createPassword,
       { ...createPasswordRequestMockData, type: ACTION_TYPES.CREATE_PASSWORD_REQUEST }
     ).toPromise();
-    expect(createPasswordSpy).toHaveBeenCalledWith(data, id);
+    expect(createPasswordSpy).toHaveBeenCalledWith(data, requestId);
     expect(dispatched).toEqual([loginActions.createPasswordSuccess()]);
   });
 
   it('Failed to create password', async () => {
     const error = new Error('Failed to create password');
-    const { data, id, successCB } = createPasswordRequestMockData;
+    const { data, id: requestId } = createPasswordRequestMockData;
     const createPasswordSpy = jest.spyOn(userService, 'createPassword').mockImplementation(() => {
       return Promise.reject(error);
     });
@@ -470,7 +470,7 @@ describe('Create Password', () => {
       createPassword,
       { ...createPasswordRequestMockData, type: ACTION_TYPES.CREATE_PASSWORD_REQUEST }
     ).toPromise();
-    expect(createPasswordSpy).toHaveBeenCalledWith(data, id);
+    expect(createPasswordSpy).toHaveBeenCalledWith(data, requestId);
     expect(dispatched).toEqual([loginActions.createpasswordFail(error.message as any)]);
   });
 });

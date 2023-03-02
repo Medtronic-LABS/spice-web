@@ -55,7 +55,6 @@ export function* login({ username, password, rememberMe, successCb, failureCb }:
           roles: allRoles,
           tenantId,
           country: countryId,
-          // *TODO below fields are missing
           organizations
         }
       }
@@ -223,7 +222,6 @@ export function* fetchLoggedInUser(): SagaIterator {
           roles: allRoles,
           tenantId,
           country: countryId,
-          // *TODO below fields are missing
           organizations
         }
       }

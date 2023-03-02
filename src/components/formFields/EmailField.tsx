@@ -1,3 +1,4 @@
+import { AxiosResponse } from 'axios';
 import { FormApi } from 'final-form';
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Field, FieldRenderProps } from 'react-final-form';
@@ -110,6 +111,29 @@ const EmailField = forwardRef(
       return email && !validateEmail(email) && (lastCheckedEmail.current !== email || checkSameEmailAgain);
     };
 
+    const fetchUserByEmailResFn = useCallback(
+      (res: AxiosResponse<any>, email: string) => {
+        const {
+          data: { entity: data }
+        } = res;
+        if (enableAutoPopulate && data?.username === email) {
+          onFindExistingUser?.(data);
+          setDisabled(true);
+          setError('');
+        } else if (!enableAutoPopulate) {
+          setError(data !== null ? alreadyExistError : '');
+        } else if (!data?.username) {
+          setError('');
+        }
+        setValidating(false);
+        setLoading(false);
+        lastCheckedEmail.current = email;
+        form.change?.(`${name}.email`, email + ' '); // to trigger onchange space added
+        form.change?.(`${name}.email`, email);
+      },
+      [alreadyExistError, enableAutoPopulate, form, name, onFindExistingUser]
+    );
+
     const validateUser = useCallback(
       async (email: string, checkSameEmailAgain?: boolean) => {
         try {
@@ -118,26 +142,7 @@ const EmailField = forwardRef(
           }
           setValidating(true);
           setLoading(true);
-          await fetchUserByEmail(email, parentOrgId, tenantId).then((res) => {
-            const {
-              data: { entity: data }
-            } = res;
-            if (enableAutoPopulate && data?.username === email) {
-              onFindExistingUser?.(data);
-              setDisabled(true);
-              setError('');
-            } else if (!enableAutoPopulate) {
-              setError(data !== null ? alreadyExistError : '');
-            } else if (!data?.username) {
-              setError('');
-            }
-            setValidating(false);
-            setLoading(false);
-            setNetworkError(false);
-            lastCheckedEmail.current = email;
-            form.change?.(`${name}.email`, email + ' '); // to trigger onchange space added
-            form.change?.(`${name}.email`, email);
-          });
+          await fetchUserByEmail(email, parentOrgId, tenantId).then((res) => fetchUserByEmailResFn(res, email));
         } catch (e: any) {
           setLoading(false);
           if (e instanceof ApiError && (e.statusCode === 406 || e.statusCode === 409 || e.statusCode === 400)) {
@@ -152,17 +157,7 @@ const EmailField = forwardRef(
           }
         }
       },
-      [
-        parentOrgId,
-        tenantId,
-        enableAutoPopulate,
-        form,
-        name,
-        onFindExistingUser,
-        alreadyExistError,
-        emrError,
-        differentOrgError
-      ]
+      [parentOrgId, tenantId, fetchUserByEmailResFn, emrError, differentOrgError, alreadyExistError, form, name]
     );
 
     useEffect(() => {

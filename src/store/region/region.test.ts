@@ -43,7 +43,7 @@ describe('Fetch Operating Unit Detail', () => {
         payload: fetchRegionDetailWithSearchRequestMockData as any,
         type: ACTION_TYPES.FETCH_REGION_DETAIL_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchRegionDetailSpy).toHaveBeenCalledWith(fetchRegionDetailWithSearchRequestMockData);
     expect(dispatched).toEqual([regionActions.searchUserSuccess(fetchRegionAdminsResponsePayload)]);
   });
@@ -62,7 +62,7 @@ describe('Fetch Operating Unit Detail', () => {
         payload: fetchRegionDetailRequestMockData,
         type: ACTION_TYPES.FETCH_REGION_DETAIL_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchRegionDetailSpy).toHaveBeenCalledWith(fetchRegionDetailRequestMockData);
     expect(dispatched).toEqual([regionActions.fetchRegionDetailSuccess(fetchRegionDetailResponsePayload)]);
   });
@@ -82,7 +82,7 @@ describe('Fetch Operating Unit Detail', () => {
         payload: fetchRegionDetailRequestMockData,
         type: ACTION_TYPES.FETCH_REGION_DETAIL_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchRegionDetailSpy).toHaveBeenCalledWith(fetchRegionDetailRequestMockData);
     expect(dispatched).toEqual([regionActions.fetchRegionDetailFail(error)]);
   });
@@ -103,7 +103,7 @@ describe('Deactivate Region', () => {
         payload: deactivateRegionRequestMockData,
         type: ACTION_TYPES.DEACTIVATE_REGION_REQUEST
       }
-    );
+    ).toPromise();
     expect(deactivateRegionSpy).toHaveBeenCalledWith(deactivateRegionRequestMockData);
     expect(dispatched).toEqual([regionActions.deactivateRegionSuccess()]);
   });
@@ -123,7 +123,7 @@ describe('Deactivate Region', () => {
         payload: deactivateRegionRequestMockData,
         type: ACTION_TYPES.DEACTIVATE_REGION_REQUEST
       }
-    );
+    ).toPromise();
     expect(deactivateRegionSpy).toHaveBeenCalledWith(deactivateRegionRequestMockData);
     expect(dispatched).toEqual([regionActions.deactivateRegionFail(error)]);
   });
@@ -146,7 +146,7 @@ describe('Fetch Region List', () => {
         ...fetchRegionListRequestMockData,
         type: ACTION_TYPES.FETCH_REGIONS_REQUEST
       }
-    );
+    ).toPromise();
     const payload = {
       regions: fetchRegionListResponseMockData,
       total: 10,
@@ -171,7 +171,7 @@ describe('Fetch Region List', () => {
         ...fetchRegionListRequestMockData,
         type: ACTION_TYPES.FETCH_REGIONS_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchRegionListSpy).toHaveBeenCalledWith(null, 0, undefined, 'Sample');
     expect(dispatched).toEqual([regionActions.fetchRegionsFailure(error)]);
   });
@@ -192,7 +192,7 @@ describe('Create a Region', () => {
         data: createRegionRequestMockData,
         type: ACTION_TYPES.CREATE_REGION_REQUEST
       }
-    );
+    ).toPromise();
     expect(createRegionSpy).toHaveBeenCalledWith(createRegionRequestMockData);
     expect(dispatched).toEqual([regionActions.createRegionSuccess()]);
   });
@@ -210,7 +210,7 @@ describe('Create a Region', () => {
         data: createRegionRequestMockData,
         type: ACTION_TYPES.CREATE_REGION_REQUEST
       }
-    );
+    ).toPromise();
     expect(createRegionSpy).toHaveBeenCalledWith(createRegionRequestMockData);
     expect(dispatched).toEqual([regionActions.createRegionFailure(error)]);
   });
@@ -231,7 +231,7 @@ describe('Update a Region', () => {
         data: updateRegionRequestMockData,
         type: ACTION_TYPES.UPDATE_REGION_DETAIL_REQUEST
       }
-    );
+    ).toPromise();
     expect(updateRegionSpy).toHaveBeenCalledWith(updateRegionRequestMockData);
     expect(dispatched).toEqual([regionActions.updateRegionDetailSuccess(updateRegionRequestMockData)]);
   });
@@ -249,7 +249,7 @@ describe('Update a Region', () => {
         data: updateRegionRequestMockData,
         type: ACTION_TYPES.UPDATE_REGION_DETAIL_REQUEST
       }
-    );
+    ).toPromise();
     expect(updateRegionSpy).toHaveBeenCalledWith(updateRegionRequestMockData);
     expect(dispatched).toEqual([regionActions.updateRegionDetailFail(error)]);
   });
@@ -270,7 +270,7 @@ describe('Create a Region Admin', () => {
         data: createRegionAdminRequestMockData,
         type: ACTION_TYPES.CREATE_REGION_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(createRegionAdminSpy).toHaveBeenCalledWith(createRegionAdminRequestMockData);
     expect(dispatched).toEqual([regionActions.createRegionAdminSuccess()]);
   });
@@ -290,7 +290,7 @@ describe('Create a Region Admin', () => {
         data: createRegionAdminRequestMockData,
         type: ACTION_TYPES.CREATE_REGION_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(createRegionAdminSpy).toHaveBeenCalledWith(createRegionAdminRequestMockData);
     expect(dispatched).toEqual([regionActions.createRegionAdminFail(error)]);
   });
@@ -311,7 +311,7 @@ describe('Update a Region Admin', () => {
         data: updateRegionAdminRequestMockData,
         type: ACTION_TYPES.UPDATE_REGION_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(updateRegionAdminSpy).toHaveBeenCalledWith(updateRegionAdminRequestMockData);
     expect(dispatched).toEqual([regionActions.updateRegionAdminSuccess()]);
   });
@@ -331,7 +331,7 @@ describe('Update a Region Admin', () => {
         data: updateRegionAdminRequestMockData,
         type: ACTION_TYPES.UPDATE_REGION_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(updateRegionAdminSpy).toHaveBeenCalledWith(updateRegionAdminRequestMockData);
     expect(dispatched).toEqual([regionActions.updateRegionAdminFail(error)]);
   });
@@ -352,7 +352,7 @@ describe('Remove a Region Admin', () => {
         data: deleteRegionAdminRequestMockData,
         type: ACTION_TYPES.DELETE_REGION_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(removeRegionAdminSpy).toHaveBeenCalledWith(deleteRegionAdminRequestMockData);
     expect(dispatched).toEqual([regionActions.deleteRegionAdminSuccess()]);
   });
@@ -372,7 +372,7 @@ describe('Remove a Region Admin', () => {
         data: deleteRegionAdminRequestMockData,
         type: ACTION_TYPES.DELETE_REGION_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(removeRegionAdminSpy).toHaveBeenCalledWith(deleteRegionAdminRequestMockData);
     expect(dispatched).toEqual([regionActions.deleteRegionAdminFail(error)]);
   });

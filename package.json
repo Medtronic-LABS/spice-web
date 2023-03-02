@@ -32,7 +32,7 @@
     "start": "react-scripts start --no-cache",
     "build": "GENERATE_SOURCEMAP=false react-scripts build",
     "winBuild": "set \"GENERATE_SOURCEMAP=false\" && react-scripts build",
-    "test": "react-scripts test",
+    "test": "react-scripts test --watchAll=false --coverage --testResultsProcessor jest-sonar-reporter",
     "eject": "react-scripts eject",
     "lint": "tslint -c tslint.json src/**/*.{ts,tsx}",
     "sonar": "node sonarqube.js"
@@ -73,6 +73,8 @@
     "@types/react-router-dom": "^5.1.8",
     "@types/redux-saga": "^0.10.5",
     "husky": "^7.0.2",
+    "jest-canvas-mock": "^2.4.0",
+    "jest-sonar-reporter": "^2.0.0",
     "sass": "^1.38.2",
     "sonarqube-scanner": "^2.8.2",
     "stylelint": "^13.13.1",
@@ -80,7 +82,6 @@
     "stylelint-config-recommended": "^5.0.0",
     "stylelint-config-sass-guidelines": "^8.0.0",
     "tslint": "^5.20.1",
-    "jest-canvas-mock": "^2.4.0",
     "tslint-config-prettier": "^1.18.0",
     "tslint-react": "^4.1.0"
   }

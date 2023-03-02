@@ -80,7 +80,8 @@ export const dismissAllToast = () => {
 
 export const getErrorToastArgs = (e: Error, altName: string, altMessage: string) => {
   const name = altName ? altName : e?.name;
-  const message = !!e.message ? (e.message === ERRORS.SERVER_ERROR.message ? altMessage : e.message) : altMessage;
+  // const message = !!e.message ? (e.message === ERRORS.SERVER_ERROR.message ? altMessage : e.message) : altMessage;
+  const message = !!e.message && e.message !== ERRORS.SERVER_ERROR.message ? e.message : altMessage;
   return [name, message, { animateIfActive: message !== SESSION_TIMEDOUT }] as [string, string, any];
 };
 

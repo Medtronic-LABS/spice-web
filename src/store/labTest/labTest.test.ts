@@ -41,7 +41,7 @@ describe('Fetch a single lab test', () => {
       },
       fetchLabTestById,
       { payload: fetchLabTestByIdRequestMockData, type: ACTION_TYPES.FETCH_LABTEST_BY_ID_REQUEST }
-    );
+    ).toPromise();
     expect(fetchLabTestByIdSpy).toHaveBeenCalledWith(fetchLabTestByIdRequestMockData);
     expect(dispatched).toEqual([labTestActions.fetchLabtestByIdSuccess(fetchLabTestByIdResponseMockData)]);
   });
@@ -58,7 +58,7 @@ describe('Fetch a single lab test', () => {
       },
       fetchLabTestById,
       { payload: fetchLabTestByIdRequestMockData, type: ACTION_TYPES.FETCH_LABTEST_BY_ID_REQUEST }
-    );
+    ).toPromise();
     expect(fetchLabTestByIdSpy).toHaveBeenCalledWith(fetchLabTestByIdRequestMockData);
     expect(dispatched).toEqual([labTestActions.fetchLabtestByIdFailure()]);
   });
@@ -76,7 +76,7 @@ describe('Fetch a list of lab tests', () => {
       },
       fetchLabTest,
       { data: fetchLabTestsRequestMockData, type: ACTION_TYPES.FETCH_LABTEST_REQUEST }
-    );
+    ).toPromise();
     expect(fetchLabTestsSpy).toHaveBeenCalledWith(fetchLabTestsRequestMockData);
     expect(dispatched).toEqual([
       labTestActions.fetchLabtestsSuccess({ labtests: fetchLabTestsResponseMockData, total: 10 })
@@ -95,7 +95,7 @@ describe('Fetch a list of lab tests', () => {
       },
       fetchLabTest,
       { data: fetchLabTestsRequestMockData, type: ACTION_TYPES.FETCH_LABTEST_REQUEST }
-    );
+    ).toPromise();
     expect(fetchLabTestsSpy).toHaveBeenCalledWith(fetchLabTestsRequestMockData);
     expect(dispatched).toEqual([labTestActions.fetchLabtestsFailure(error)]);
   });
@@ -113,7 +113,7 @@ describe('Add a lab test', () => {
       },
       addLabTest,
       { data: createLabTestRequestMockData, type: ACTION_TYPES.CREATE_LABTEST_REQUEST }
-    );
+    ).toPromise();
     expect(createLabTestSpy).toHaveBeenCalledWith(createLabTestRequestMockData);
     expect(dispatched).toEqual([labTestActions.createLabtestSuccess()]);
   });
@@ -128,7 +128,7 @@ describe('Add a lab test', () => {
       },
       addLabTest,
       { data: createLabTestRequestMockData, type: ACTION_TYPES.CREATE_LABTEST_REQUEST }
-    );
+    ).toPromise();
     expect(createLabTestSpy).toHaveBeenCalledWith(createLabTestRequestMockData);
     expect(dispatched).toEqual([labTestActions.createLabtestFailure()]);
   });
@@ -146,7 +146,7 @@ describe('Update a lab test', () => {
       },
       updateLabTest,
       { data: updateLabTestRequestMockData, type: ACTION_TYPES.UPDATE_LABTEST_REQUEST }
-    );
+    ).toPromise();
     expect(updateLabTestSpy).toHaveBeenCalledWith(updateLabTestRequestMockData);
     expect(dispatched).toEqual([labTestActions.updateLabtestSuccess()]);
   });
@@ -163,7 +163,7 @@ describe('Update a lab test', () => {
       },
       updateLabTest,
       { data: updateLabTestRequestMockData, type: ACTION_TYPES.UPDATE_LABTEST_REQUEST }
-    );
+    ).toPromise();
     expect(updateLabTestSpy).toHaveBeenCalledWith(updateLabTestRequestMockData);
     expect(dispatched).toEqual([labTestActions.updateLabtestFailure(error)]);
   });
@@ -181,7 +181,7 @@ describe('Delete a lab test', () => {
       },
       deleteLabtest,
       { data: deleteLabTestRequestMockData, type: ACTION_TYPES.DELETE_LABTEST_REQUEST }
-    );
+    ).toPromise();
     expect(deleteLabTestSpy).toHaveBeenCalledWith(deleteLabTestRequestMockData);
     expect(dispatched).toEqual([labTestActions.deleteLabtestSuccess()]);
   });
@@ -198,7 +198,7 @@ describe('Delete a lab test', () => {
       },
       deleteLabtest,
       { data: deleteLabTestRequestMockData, type: ACTION_TYPES.DELETE_LABTEST_REQUEST }
-    );
+    ).toPromise();
     expect(deleteLabTestSpy).toHaveBeenCalledWith(deleteLabTestRequestMockData);
     expect(dispatched).toEqual([labTestActions.deleteLabtestFail(error)]);
   });
@@ -210,8 +210,7 @@ describe('Fetches a list of units', () => {
       unit: name,
       id
     }));
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const fetchUnitListSpy = jest
+    jest
       .spyOn(labTestService, 'fetchUnitList')
       .mockImplementation(() => Promise.resolve({ data: fetchUnitListResponseMockData } as AxiosResponse));
     const dispatched: any = [];
@@ -220,23 +219,20 @@ describe('Fetches a list of units', () => {
         dispatch: (action) => dispatched.push(action)
       },
       fetchUnitList
-    );
+    ).toPromise();
     expect(dispatched).toEqual([labTestActions.fetchUnitListSuccess(dispatchedResponse)]);
   });
 
   it('Fails to fetch unit list and dispatches failure', async () => {
     const error = new Error('Failed to fetch unit list');
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const fetchUnitListSpy = jest
-      .spyOn(labTestService, 'fetchUnitList')
-      .mockImplementation(() => Promise.reject(error));
+    jest.spyOn(labTestService, 'fetchUnitList').mockImplementation(() => Promise.reject(error));
     const dispatched: any = [];
     await runSaga(
       {
         dispatch: (action) => dispatched.push(action)
       },
       fetchUnitList
-    );
+    ).toPromise();
     expect(dispatched).toEqual([labTestActions.fetchUnitListFail(error)]);
   });
 });
@@ -244,13 +240,13 @@ describe('Fetches a list of units', () => {
 describe('Fetches a list of lab test result ranges', () => {
   it('Fetches lab test result range list and dispatches success', async () => {
     const dispatchedResponse = fetchLabTestResultRangesResponseMockData;
-    dispatchedResponse.map((labResultRange: any) => {
-      return {
-        id: labResultRange.unitId,
-        unit: labResultRange.unit
-      };
-    });
-
+    dispatchedResponse.forEach(
+      (labResultRange: any) =>
+        (labResultRange.unitId = {
+          id: labResultRange.unitId,
+          unit: labResultRange.unit
+        })
+    );
     const fetchLabTestResultRangeListSpy = jest
       .spyOn(labTestService, 'fetchLabTestRange')
       .mockImplementation(() =>
@@ -263,7 +259,7 @@ describe('Fetches a list of lab test result ranges', () => {
       },
       fetchLabResultUnitList,
       { data: fetchLabTestResultRangesRequestMockData, type: ACTION_TYPES.FETCH_LABTEST_RESULT_RANGE_LIST_REQUEST }
-    );
+    ).toPromise();
     expect(fetchLabTestResultRangeListSpy).toHaveBeenCalledWith(fetchLabTestResultRangesRequestMockData);
     expect(dispatched).toEqual([labTestActions.fetchLabResultRangeListSuccess(dispatchedResponse)]);
   });
@@ -280,7 +276,7 @@ describe('Fetches a list of lab test result ranges', () => {
       },
       fetchLabResultUnitList,
       { data: fetchLabTestResultRangesRequestMockData, type: ACTION_TYPES.FETCH_LABTEST_RESULT_RANGE_LIST_REQUEST }
-    );
+    ).toPromise();
     expect(fetchLabTestResultRangeListSpy).toHaveBeenCalledWith(fetchLabTestResultRangesRequestMockData);
     expect(dispatched).toEqual([labTestActions.fetchLabResultRangeListFail(error)]);
   });
@@ -302,7 +298,7 @@ describe('Save a lab test result range', () => {
         type: ACTION_TYPES.SAVE_LABTEST_RESULT_RANGES_REQUEST,
         isUpdate: false
       }
-    );
+    ).toPromise();
     expect(saveLabTestResultRangeSpy).toHaveBeenCalledWith(saveLabTestResultRangeRequestMockData, false);
     expect(dispatched).toEqual([labTestActions.saveUpdateLabResultRangesSuccess()]);
   });
@@ -323,7 +319,7 @@ describe('Save a lab test result range', () => {
         type: ACTION_TYPES.SAVE_LABTEST_RESULT_RANGES_REQUEST,
         isUpdate: false
       }
-    );
+    ).toPromise();
     expect(saveLabTestResultRangeSpy).toHaveBeenCalledWith(saveLabTestResultRangeRequestMockData, false);
     expect(dispatched).toEqual([labTestActions.saveUpdateLabResultRangesFail(error)]);
   });
@@ -341,7 +337,7 @@ describe('Delete a lab test range', () => {
       },
       deleteLabTestRange,
       { data: deleteLabTestRangeRequestMockData, type: ACTION_TYPES.LABTEST_RESULT_RANGE_DELETE_REQUEST }
-    );
+    ).toPromise();
     expect(deleteLabTestRangeSpy).toHaveBeenCalledWith(deleteLabTestRangeRequestMockData);
     expect(dispatched).toEqual([labTestActions.deleteLabTestRangeSuccess()]);
   });
@@ -358,7 +354,7 @@ describe('Delete a lab test range', () => {
       },
       deleteLabTestRange,
       { data: deleteLabTestRangeRequestMockData, type: ACTION_TYPES.LABTEST_RESULT_RANGE_DELETE_REQUEST }
-    );
+    ).toPromise();
     expect(deleteLabTestRangeSpy).toHaveBeenCalledWith(deleteLabTestRangeRequestMockData);
     expect(dispatched).toEqual([labTestActions.deleteLabTestRangeFaliure(error)]);
   });

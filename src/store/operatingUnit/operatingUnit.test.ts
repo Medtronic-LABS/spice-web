@@ -54,7 +54,7 @@ describe('Fetch Operating Unit Detail', () => {
         payload: fetchOperatingUnitDetailWithSearchRequestMockData as any,
         type: ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchOperatingUnitDetailSpy).toHaveBeenCalledWith(fetchOperatingUnitDetailWithSearchRequestMockData);
     expect(dispatched).toEqual([operatingUnitActions.searchUserSuccess(fetchOperatingUnitAdminsResponseMockData)]);
   });
@@ -82,7 +82,7 @@ describe('Fetch Operating Unit Detail', () => {
         payload: fetchOperatingUnitDetailRequestMockData,
         type: ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchOperatingUnitDetailSpy).toHaveBeenCalledWith(fetchOperatingUnitDetailRequestMockData);
     const { users: operatingUnitAdmins, ...operatingUnitDetail } = fetchOperatingUnitDetailResponseMockData;
     expect(dispatched).toEqual([
@@ -101,7 +101,7 @@ describe('Fetch Operating Unit Detail', () => {
       },
       fetchOperatingUnitDetail,
       { payload: fetchOperatingUnitDetailRequestMockData, type: ACTION_TYPES.FETCH_OPERATING_UNIT_DETAIL_REQUEST }
-    );
+    ).toPromise();
     expect(fetchOperatingUnitDetailSpy).toHaveBeenCalledWith(fetchOperatingUnitDetailRequestMockData);
     expect(dispatched).toEqual([operatingUnitActions.fetchOperatingUnitDetailFail(error)]);
   });
@@ -126,7 +126,7 @@ describe('Fetch Operating Unit Admin List', () => {
         payload: fetchOperatingUnitDetailWithSearchRequestMockData as any,
         type: ACTION_TYPES.FETCH_OPERATING_UNIT_ADMIN_LIST_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchOperatingUnitAdminListSpy).toHaveBeenCalledWith(fetchOperatingUnitDetailWithSearchRequestMockData);
     expect(dispatched).toEqual([
       operatingUnitActions.fetchOperatingUnitAdminsSuccess({
@@ -151,7 +151,7 @@ describe('Fetch Operating Unit Admin List', () => {
         payload: fetchOperatingUnitDetailWithSearchRequestMockData,
         type: ACTION_TYPES.FETCH_OPERATING_UNIT_ADMIN_LIST_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchOperatingUnitAdminListSpy).toHaveBeenCalledWith(fetchOperatingUnitDetailWithSearchRequestMockData);
     expect(dispatched).toEqual([operatingUnitActions.fetchOperatingUnitAdminsFailure(error)]);
   });
@@ -172,7 +172,7 @@ describe('Updates an Operating Unit', () => {
         payload: updateOperatingtRequestMockData,
         type: ACTION_TYPES.UPDATE_OPERATING_UNIT_REQUEST
       }
-    );
+    ).toPromise();
     expect(updateOperatingUnitSpy).toHaveBeenCalledWith(updateOperatingtRequestMockData);
     expect(dispatched).toEqual([operatingUnitActions.updateOperatingUnitSuccess()]);
   });
@@ -192,7 +192,7 @@ describe('Updates an Operating Unit', () => {
         isSuccessPayloadNeeded: true,
         type: ACTION_TYPES.UPDATE_OPERATING_UNIT_REQUEST
       }
-    );
+    ).toPromise();
     expect(updateOperatingUnitSpy).toHaveBeenCalledWith(updateOperatingtRequestMockData);
     expect(dispatched).toEqual([operatingUnitActions.updateOperatingUnitSuccess({ name: 'Operating Unit Two' })]);
   });
@@ -212,7 +212,7 @@ describe('Updates an Operating Unit', () => {
         payload: updateOperatingtRequestMockData,
         type: ACTION_TYPES.UPDATE_OPERATING_UNIT_REQUEST
       }
-    );
+    ).toPromise();
     expect(updateOperatingUnitSpy).toHaveBeenCalledWith(updateOperatingtRequestMockData);
     expect(dispatched).toEqual([operatingUnitActions.updateOperatingUnitFailure()]);
   });
@@ -238,7 +238,7 @@ describe('Fetch Operating Unit List in Dashboard', () => {
         ...fetchDashboardOperatingUnitsRequestMockData,
         type: ACTION_TYPES.FETCH_OPERATING_UNIT_DASHBOARD_LIST_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchOperatingUnitDashboardListSpy).toHaveBeenCalledWith('4', null, 0, undefined, 'Sample');
     const payload = {
       operatingUnitDashboardList: fetchDashboardOperatingUnitsResponseMockData,
@@ -264,7 +264,7 @@ describe('Fetch Operating Unit List in Dashboard', () => {
         ...fetchDashboardOperatingUnitsRequestMockData,
         type: ACTION_TYPES.FETCH_OPERATING_UNIT_DASHBOARD_LIST_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchOperatingUnitDashboardListSpy).toHaveBeenCalledWith('4', null, 0, undefined, 'Sample');
     expect(dispatched).toEqual([operatingUnitActions.fetchOUDashboardListFailure(error)]);
   });
@@ -289,7 +289,7 @@ describe('Fetch Operating Unit List', () => {
         ...fetchOperatingUnitsRequestMockData,
         type: ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchOperatingUnitListSpy).toHaveBeenCalledWith('1', null, 0, 'Sample');
     const payload = {
       operatingUnitList: fetchOperatingUnitsResponseMockData,
@@ -313,7 +313,7 @@ describe('Fetch Operating Unit List', () => {
         ...fetchOperatingUnitsRequestMockData,
         type: ACTION_TYPES.FETCH_OPERATING_UNIT_LIST_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchOperatingUnitListSpy).toHaveBeenCalledWith('1', null, 0, 'Sample');
     expect(dispatched).toEqual([operatingUnitActions.fetchOperatingUnitListFailure(error)]);
   });
@@ -334,7 +334,7 @@ describe('Creates an Operating Unit', () => {
         payload: createOperatingUnitRequestMockData,
         type: ACTION_TYPES.CREATE_OPERATING_UNIT_REQUEST
       }
-    );
+    ).toPromise();
     expect(createOperatingUnitSpy).toHaveBeenCalledWith(createOperatingUnitRequestMockData);
     expect(dispatched).toEqual([operatingUnitActions.createOperatingUnitSuccess()]);
   });
@@ -354,7 +354,7 @@ describe('Creates an Operating Unit', () => {
         payload: createOperatingUnitRequestMockData,
         type: ACTION_TYPES.CREATE_OPERATING_UNIT_REQUEST
       }
-    );
+    ).toPromise();
     expect(createOperatingUnitSpy).toHaveBeenCalledWith(createOperatingUnitRequestMockData);
     expect(dispatched).toEqual([operatingUnitActions.createOperatingUnitFailure()]);
   });
@@ -377,7 +377,7 @@ describe('Fetches an Operating Unit', () => {
         payload: fetchOperatingUnitByIdRequestMockData,
         type: ACTION_TYPES.FETCH_OPERATING_UNIT_BY_ID_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchOperatingUnitSpy).toHaveBeenCalledWith(fetchOperatingUnitByIdRequestMockData);
     expect(dispatched).toEqual([operatingUnitActions.fetchOperatingUnitByIdSuccess()]);
   });
@@ -397,7 +397,7 @@ describe('Fetches an Operating Unit', () => {
         payload: fetchOperatingUnitByIdRequestMockData,
         type: ACTION_TYPES.FETCH_OPERATING_UNIT_BY_ID_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchOperatingUnitSpy).toHaveBeenCalledWith(fetchOperatingUnitByIdRequestMockData);
     expect(dispatched).toEqual([operatingUnitActions.fetchOperatingUnitByIdFailure()]);
   });
@@ -422,7 +422,7 @@ describe('Fetch Operating Unit Drpodown List', () => {
         tenantId: '4',
         type: ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchOperatingUnitDropdownListSpy).toHaveBeenCalledWith(fetchDropdownOperatingUnitsRequestMockData);
     const payload = {
       operatingUnitList: fetchOperatingUnitsResponseMockData,
@@ -447,7 +447,7 @@ describe('Fetch Operating Unit Drpodown List', () => {
         tenantId: '4',
         type: ACTION_TYPES.FETCH_OPERATING_UNIT_DROPDOWN_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchOperatingUnitDropdownListSpy).toHaveBeenCalledWith(fetchDropdownOperatingUnitsRequestMockData);
     expect(dispatched).toEqual([operatingUnitActions.fetchOperatingUnitDropdownFailure(error)]);
   });
@@ -470,7 +470,7 @@ describe('Creates an Operating Unit Admin', () => {
         payload: operatingUnitAdminRequestMockData,
         type: ACTION_TYPES.CREATE_OPERATING_UNIT_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(createOperatingUnitAdminSpy).toHaveBeenCalledWith(operatingUnitAdminRequestMockData);
     expect(dispatched).toEqual([operatingUnitActions.createOperatingUnitAdminSuccess()]);
   });
@@ -490,7 +490,7 @@ describe('Creates an Operating Unit Admin', () => {
         payload: operatingUnitAdminRequestMockData,
         type: ACTION_TYPES.CREATE_OPERATING_UNIT_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(createOperatingUnitAdminSpy).toHaveBeenCalledWith(operatingUnitAdminRequestMockData);
     expect(dispatched).toEqual([operatingUnitActions.createOperatingUnitAdminFailure()]);
   });
@@ -513,7 +513,7 @@ describe('Updates an Operating Unit Admin', () => {
         payload: operatingUnitAdminRequestMockData,
         type: ACTION_TYPES.UPDATE_OPERATING_UNIT_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(updateOperatingUnitAdminSpy).toHaveBeenCalledWith(operatingUnitAdminRequestMockData);
     expect(dispatched).toEqual([operatingUnitActions.updateOperatingUnitAdminSuccess()]);
   });
@@ -533,7 +533,7 @@ describe('Updates an Operating Unit Admin', () => {
         payload: operatingUnitAdminRequestMockData,
         type: ACTION_TYPES.UPDATE_OPERATING_UNIT_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(updateOperatingUnitAdminSpy).toHaveBeenCalledWith(operatingUnitAdminRequestMockData);
     expect(dispatched).toEqual([operatingUnitActions.updateOperatingUnitAdminFailure()]);
   });
@@ -556,7 +556,7 @@ describe('Deletes an Operating Unit Admin', () => {
         payload: operatingUnitAdminRequestMockData,
         type: ACTION_TYPES.DELETE_OPERATING_UNIT_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(deleteOperatingUnitAdminSpy).toHaveBeenCalledWith(operatingUnitAdminRequestMockData);
     expect(dispatched).toEqual([operatingUnitActions.deleteOperatingUnitAdminSuccess()]);
   });
@@ -576,7 +576,7 @@ describe('Deletes an Operating Unit Admin', () => {
         payload: deleteOperatingUnitAdminRequestMockData,
         type: ACTION_TYPES.DELETE_OPERATING_UNIT_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(deleteOperatingUnitAdminSpy).toHaveBeenCalledWith(deleteOperatingUnitAdminRequestMockData);
     expect(dispatched).toEqual([operatingUnitActions.deleteOperatingUnitAdminFailure()]);
   });

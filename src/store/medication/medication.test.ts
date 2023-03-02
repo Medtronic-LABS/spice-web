@@ -35,7 +35,7 @@ describe('Fetch Medication List in Region', () => {
       },
       fetchMedicationList,
       { ...medicationListRequestPayload, type: ACTION_TYPES.FETCH_MEDICATIONS_LIST_REQUEST }
-    );
+    ).toPromise();
     expect(fetchMedicationListSpy).toHaveBeenCalledWith(0, 10, '207', '2', undefined);
     expect(dispatched).toEqual([
       medicationActions.fetchMedicationListSuccess({ list: medicationListDataPayload, total: 10 })
@@ -54,7 +54,7 @@ describe('Fetch Medication List in Region', () => {
       },
       fetchMedicationList,
       { ...medicationListRequestPayload, type: ACTION_TYPES.FETCH_MEDICATIONS_LIST_REQUEST }
-    );
+    ).toPromise();
     expect(fetchMedicationListSpy).toHaveBeenCalledWith(0, 10, '207', '2', undefined);
     expect(dispatched).toEqual([medicationActions.fetchMedicationlistFail(error)]);
   });
@@ -75,7 +75,7 @@ describe('Create Medication in Region', () => {
       },
       createMedication,
       { data: medicationListDataPayload, type: ACTION_TYPES.CREATE_MEDICATION_REQUEST }
-    );
+    ).toPromise();
     expect(createMedicationSpy).toHaveBeenCalledWith(medicationListDataPayload);
     expect(dispatched).toEqual([medicationActions.createMedicationSuccess()]);
   });
@@ -92,7 +92,7 @@ describe('Create Medication in Region', () => {
       },
       createMedication,
       { data: medicationListDataPayload, type: ACTION_TYPES.CREATE_MEDICATION_REQUEST }
-    );
+    ).toPromise();
     expect(createMedicationSpy).toHaveBeenCalledWith(medicationListDataPayload);
     expect(dispatched).toEqual([medicationActions.createMedicationFailure(error)]);
   });
@@ -113,10 +113,10 @@ describe('Update Medication in Region', () => {
       },
       updateMedication,
       { data: medicationListDataPayload[0], type: ACTION_TYPES.UPDATE_MEDICATION_REQUEST }
-    );
+    ).toPromise();
     expect(validateMedicationSpy).toHaveBeenCalledWith(medicationListDataPayload[0]);
     expect(updateMedicationSpy).toHaveBeenCalledWith(medicationListDataPayload[0]);
-    expect(dispatched).toEqual([]);
+    expect(dispatched).toEqual([medicationActions.updateMedicationSuccess()]);
   });
 
   it('Update medication and dispatches failure', async () => {
@@ -131,7 +131,7 @@ describe('Update Medication in Region', () => {
       },
       updateMedication,
       { data: medicationListDataPayload[0], type: ACTION_TYPES.UPDATE_MEDICATION_REQUEST }
-    );
+    ).toPromise();
     expect(updateMedicationSpy).toHaveBeenCalledWith(medicationListDataPayload[0]);
     expect(dispatched).toEqual([medicationActions.updateMedicationFail(error)]);
   });
@@ -149,7 +149,7 @@ describe('Delete a Medication in Region', () => {
       },
       deleteMedication,
       { data: medicationTiIdRequestPayload, type: ACTION_TYPES.DELETE_MEDICATION_REQUEST }
-    );
+    ).toPromise();
     expect(deleteMedicationSpy).toHaveBeenCalledWith(medicationTiIdRequestPayload);
     expect(dispatched).toEqual([medicationActions.deleteMedicationSuccess()]);
   });
@@ -166,7 +166,7 @@ describe('Delete a Medication in Region', () => {
       },
       deleteMedication,
       { data: medicationTiIdRequestPayload, type: ACTION_TYPES.DELETE_MEDICATION_REQUEST }
-    );
+    ).toPromise();
     expect(deleteMedicationSpy).toHaveBeenCalledWith(medicationTiIdRequestPayload);
     expect(dispatched).toEqual([medicationActions.deleteMedicationFail(error)]);
   });
@@ -184,7 +184,7 @@ describe('Validate Medication in Region', () => {
       },
       validateMedication,
       { data: medicationListDataPayload[0], type: ACTION_TYPES.VALIDATE_MEDICATION }
-    );
+    ).toPromise();
     expect(validateMedicationSpy).toHaveBeenCalledWith(medicationListDataPayload[0]);
     expect(dispatched).toEqual([]);
   });
@@ -201,7 +201,7 @@ describe('Validate Medication in Region', () => {
       },
       validateMedication,
       { data: medicationListDataPayload[0], type: ACTION_TYPES.VALIDATE_MEDICATION }
-    );
+    ).toPromise();
     expect(validateMedicationSpy).toHaveBeenCalledWith(medicationListDataPayload[0]);
     expect(dispatched).toEqual([]);
   });
@@ -221,7 +221,7 @@ describe('Fetch the medication classification list', () => {
       },
       fetchMedicationClassifications,
       { countryId: '2', type: ACTION_TYPES.FETCH_MEDICATION_CLASSIFICATIONS_REQUEST }
-    );
+    ).toPromise();
     expect(fetchMedicationClassificationSpy).toHaveBeenCalledWith('2');
     expect(dispatched).toEqual([medicationActions.fetchClassificationsSuccess({ classifications: medicationIList })]);
   });
@@ -238,7 +238,7 @@ describe('Fetch the medication classification list', () => {
       },
       fetchMedicationClassifications,
       { countryId: '2', type: ACTION_TYPES.FETCH_MEDICATION_CLASSIFICATIONS_REQUEST }
-    );
+    ).toPromise();
     expect(fetchMedicationClassificationSpy).toHaveBeenCalledWith('2');
     expect(dispatched).toEqual([medicationActions.fetchClassificationsFailure()]);
   });
@@ -256,7 +256,7 @@ describe('Fetch the medication brands list', () => {
       },
       fetchMedicationBrands,
       { countryId: '2', classificationId: '1', type: ACTION_TYPES.FETCH_MEDICATION_BRANDS }
-    );
+    ).toPromise();
     expect(fetchMedicationBrandSpy).toHaveBeenCalledWith('2', '1');
     expect(dispatched).toEqual([medicationActions.fetchMedicationBrandsSuccess({ brands: medicationIList })]);
   });
@@ -273,7 +273,7 @@ describe('Fetch the medication brands list', () => {
       },
       fetchMedicationBrands,
       { countryId: '2', classificationId: '1', type: ACTION_TYPES.FETCH_MEDICATION_BRANDS }
-    );
+    ).toPromise();
     expect(fetchMedicationBrandSpy).toHaveBeenCalledWith('2', '1');
     expect(dispatched).toEqual([medicationActions.fetchMedicationBrandsFailure()]);
   });
@@ -290,7 +290,7 @@ describe('Fetch the medication dosage list', () => {
         dispatch: (action) => dispatched.push(action)
       },
       fetchMedicationDosageForms
-    );
+    ).toPromise();
     expect(dispatched).toEqual([medicationActions.fetchDosageFormsSuccess({ dosageForms: medicationIList })]);
   });
 
@@ -303,7 +303,7 @@ describe('Fetch the medication dosage list', () => {
         dispatch: (action) => dispatched.push(action)
       },
       fetchMedicationDosageForms
-    );
+    ).toPromise();
     expect(dispatched).toEqual([medicationActions.fetchDosageFormsFailure()]);
   });
 });

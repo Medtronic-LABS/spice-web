@@ -34,7 +34,7 @@ describe('Fetch Program List in Region', () => {
       },
       fetchProgramList,
       { data: programListRequestPayload, type: ACTION_TYPES.FETCH_PROGRAM_LIST_REQUEST }
-    );
+    ).toPromise();
     expect(fetchProgramListSpy).toHaveBeenCalledWith(programListRequestPayload);
     expect(dispatched).toEqual([
       programActions.fetchProgramListSuccess({ programs: programListResponseData, total: 10, limit: 10 })
@@ -53,7 +53,7 @@ describe('Fetch Program List in Region', () => {
       },
       fetchProgramList,
       { data: programListRequestPayload, type: ACTION_TYPES.FETCH_PROGRAM_LIST_REQUEST }
-    );
+    ).toPromise();
     expect(fetchProgramListSpy).toHaveBeenCalledWith(programListRequestPayload);
     expect(dispatched).toEqual([programActions.fetchProgramListFailure(error)]);
   });
@@ -76,7 +76,7 @@ describe('Create Program in Region', () => {
         successCb: () => null,
         failureCb: (e: Error) => null
       }
-    );
+    ).toPromise();
     expect(createProgramSpy).toHaveBeenCalledWith(programCreateRequestPayload);
     expect(dispatched).toEqual([programActions.createProgramSuccess()]);
   });
@@ -96,7 +96,7 @@ describe('Create Program in Region', () => {
         successCb: () => null,
         failureCb: (e: Error) => null
       }
-    );
+    ).toPromise();
     expect(createProgramSpy).toHaveBeenCalledWith(programCreateRequestPayload);
     expect(dispatched).toEqual([programActions.createProgramFail(error)]);
   });
@@ -119,7 +119,7 @@ describe('Update Program in Region', () => {
         successCb: () => null,
         failureCb: (e) => null
       }
-    );
+    ).toPromise();
     expect(updateProgramSpy).toHaveBeenCalledWith(programUpdateRequestPayload);
     expect(dispatched).toEqual([programActions.updateProgramSuccess()]);
   });
@@ -140,7 +140,7 @@ describe('Update Program in Region', () => {
         successCb: () => null,
         failureCb: (e) => null
       }
-    );
+    ).toPromise();
     expect(updateProgramSpy).toHaveBeenCalledWith(programUpdateRequestPayload);
     expect(dispatched).toEqual([programActions.updateProgramFail()]);
   });
@@ -158,7 +158,7 @@ describe('Delete a Program in Region', () => {
       },
       deleteProgram,
       { ...programDeleteRequestPayload, type: ACTION_TYPES.DELETE_PROGRAM_REQUEST }
-    );
+    ).toPromise();
     expect(deleteProgramSpy).toHaveBeenCalledWith('1', '1');
     expect(dispatched).toEqual([programActions.deleteProgramSuccess()]);
   });
@@ -172,7 +172,7 @@ describe('Delete a Program in Region', () => {
       },
       deleteProgram,
       { ...programDeleteRequestPayload, type: ACTION_TYPES.DELETE_PROGRAM_REQUEST }
-    );
+    ).toPromise();
     expect(deleteProgramSpy).toHaveBeenCalledWith('1', '1');
     expect(dispatched).toEqual([programActions.deleteProgramFailure()]);
   });
@@ -193,7 +193,7 @@ describe('Fetch a Program Detail', () => {
       },
       fetchProgramDetailsRequest,
       { ...programDeleteRequestPayload, type: ACTION_TYPES.FETCH_PROGRAM_DETAILS_REQUEST }
-    );
+    ).toPromise();
     expect(fetchProgramDetailSpy).toHaveBeenCalledWith(programDeleteRequestPayload);
     expect(dispatched).toEqual([programActions.fetchProgramDetailsSuccess(programfetchDetailResponsePayload)]);
   });
@@ -209,7 +209,7 @@ describe('Fetch a Program Detail', () => {
       },
       fetchProgramDetailsRequest,
       { ...programDeleteRequestPayload, type: ACTION_TYPES.FETCH_PROGRAM_DETAILS_REQUEST }
-    );
+    ).toPromise();
     expect(fetchProgramDetailSpy).toHaveBeenCalledWith(programDeleteRequestPayload);
     expect(dispatched).toEqual([programActions.fetchProgramDetailsFailure()]);
   });

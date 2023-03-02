@@ -31,7 +31,7 @@ describe('Fetch Super Admin List', () => {
         ...fetchSuperAdminsRequestMockData,
         type: ACTION_TYPES.FETCH_SUPERADMINS_REQUEST
       }
-    );
+    ).toPromise();
     const payload = {
       superAdmins: fetchSuperAdminsResponseMockData,
       total: 10
@@ -55,7 +55,7 @@ describe('Fetch Super Admin List', () => {
         ...fetchSuperAdminsRequestMockData,
         type: ACTION_TYPES.FETCH_SUPERADMINS_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchSuperAdminListSpy).toHaveBeenCalledWith(1, null, 'Sample');
     expect(dispatched).toEqual([superAdminActions.fetchSuperAdminsFailure(error)]);
   });
@@ -78,7 +78,7 @@ describe('Fetch Super Admin', () => {
         ...fetchSuperAdminRequestMockData,
         type: ACTION_TYPES.FETCH_SUPER_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchSuperAdminSpy).toHaveBeenCalledWith('4');
     expect(dispatched).toEqual([superAdminActions.fetchSuperAdminSuccess(fetchSuperAdminResponseMockData)]);
   });
@@ -98,7 +98,7 @@ describe('Fetch Super Admin', () => {
         ...fetchSuperAdminRequestMockData,
         type: ACTION_TYPES.FETCH_SUPER_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchSuperAdminSpy).toHaveBeenCalledWith('4');
     expect(dispatched).toEqual([superAdminActions.fetchSuperAdminFail(error)]);
   });
@@ -119,7 +119,7 @@ describe('Create Super Admin', () => {
         data: createSuperAdminsRequestMockData,
         type: ACTION_TYPES.CREATE_SUPER_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(createSuperAdminSpy).toHaveBeenCalledWith(createSuperAdminsRequestMockData);
     expect(dispatched).toEqual([superAdminActions.createSuperAdminSuccess()]);
   });
@@ -139,7 +139,7 @@ describe('Create Super Admin', () => {
         data: createSuperAdminsRequestMockData,
         type: ACTION_TYPES.CREATE_SUPER_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(createSuperAdminSpy).toHaveBeenCalledWith(createSuperAdminsRequestMockData);
     expect(dispatched).toEqual([superAdminActions.createSuperAdminFail(error)]);
   });
@@ -160,7 +160,7 @@ describe('Update Super Admin', () => {
         data: updateSuperAdminsRequestMockData,
         type: ACTION_TYPES.UPDATE_SUPER_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(updateSuperAdminSpy).toHaveBeenCalledWith(updateSuperAdminsRequestMockData);
     expect(dispatched).toEqual([superAdminActions.updateSuperAdminSuccess()]);
   });
@@ -180,7 +180,7 @@ describe('Update Super Admin', () => {
         data: updateSuperAdminsRequestMockData,
         type: ACTION_TYPES.UPDATE_SUPER_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(updateSuperAdminSpy).toHaveBeenCalledWith(updateSuperAdminsRequestMockData);
     expect(dispatched).toEqual([superAdminActions.updateSuperAdminFail(error)]);
   });
@@ -201,7 +201,7 @@ describe('Remove Super Admin', () => {
         data: deleteSuperAdminRequestMockData,
         type: ACTION_TYPES.DELETE_SUPER_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(deleteSuperAdminSpy).toHaveBeenCalledWith(deleteSuperAdminRequestMockData);
     expect(dispatched).toEqual([superAdminActions.deleteSuperAdminSuccess()]);
   });
@@ -221,7 +221,7 @@ describe('Remove Super Admin', () => {
         data: deleteSuperAdminRequestMockData,
         type: ACTION_TYPES.DELETE_SUPER_ADMIN_REQUEST
       }
-    );
+    ).toPromise();
     expect(deleteSuperAdminSpy).toHaveBeenCalledWith(deleteSuperAdminRequestMockData);
     expect(dispatched).toEqual([superAdminActions.deleteSuperAdminFail(error)]);
   });

@@ -43,7 +43,7 @@ describe('Fetch customization and consent form in region and account', () => {
         },
         fetchCustomizationForm,
         { ...requestPayload, type: ACTION_TYPES.FETCH_CUSTOMIZATION_FORM_REQUEST }
-      );
+      ).toPromise();
       expect(fetchInputFormRegionSpy).toHaveBeenCalledWith(requestPayload);
       expect(dispatched).toEqual([
         requestPayload.category === 'Input_form'
@@ -65,7 +65,7 @@ describe('Fetch customization and consent form in region and account', () => {
       },
       fetchCustomizationForm,
       { ...inputFormRegionReqPayload, type: ACTION_TYPES.FETCH_CUSTOMIZATION_FORM_REQUEST }
-    );
+    ).toPromise();
     expect(fetchCustomizationSpy).toHaveBeenCalledWith(inputFormRegionReqPayload);
     expect(dispatched).toEqual([workflowActions.fetchCustomizationFormFailure(error)]);
   });
@@ -132,7 +132,7 @@ describe('Fetch Form Meta', () => {
         formType: 'screening',
         type: ACTION_TYPES.FETCH_FORM_META_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchFormMetaSpy).toHaveBeenCalledWith('screeninglog');
     expect(dispatched).toEqual([workflowActions.fetchFormMetaFailure()]);
   });
@@ -153,7 +153,7 @@ describe('Update customization form in Region', () => {
         ...updateInputFormReqPayload,
         type: ACTION_TYPES.CUSTOMIZE_FORM_REQUEST
       }
-    );
+    ).toPromise();
     expect(updateFormDataSpy).toHaveBeenCalledWith(updateInputFormReqPayload);
     expect(dispatched).toEqual([workflowActions.customizeFormSuccess()]);
   });
@@ -172,7 +172,7 @@ describe('Update customization form in Region', () => {
         ...updateInputFormReqPayload,
         type: ACTION_TYPES.CUSTOMIZE_FORM_REQUEST
       }
-    );
+    ).toPromise();
     expect(updateFormDataSpy).toHaveBeenCalledWith(updateInputFormReqPayload);
     expect(dispatched).toEqual([workflowActions.customizeFormFailure()]);
   });
@@ -196,7 +196,7 @@ describe('Deactivate a consent form in Region', () => {
         tenantId: '4',
         type: ACTION_TYPES.DEACTIVATE_CONSENT_FORM_REQUEST
       }
-    );
+    ).toPromise();
     expect(removeConsentFormSpy).toHaveBeenCalledWith({
       formType: 'Enrollment' as FormType,
       formId: '59',
@@ -223,7 +223,7 @@ describe('Deactivate a consent form in Region', () => {
         tenantId: '4',
         type: ACTION_TYPES.DEACTIVATE_CONSENT_FORM_REQUEST
       }
-    );
+    ).toPromise();
     expect(removeConsentFormSpy).toHaveBeenCalledWith({
       formType: 'Enrollment' as FormType,
       formId: '59',

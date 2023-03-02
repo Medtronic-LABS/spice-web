@@ -38,7 +38,7 @@ export interface ISiteList {
   name: string;
   siteType: string;
   tenantId: number;
-  cultureName: string;
+  cultureName?: string;
   siteLevel: string;
   operatingUnitName: string;
 }

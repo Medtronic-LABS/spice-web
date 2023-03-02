@@ -18,6 +18,15 @@ const TextFieldWrapper = ({
   const parseFn = customParseFn ? customParseFn : (val: any) => val;
   const value = customValue ? customValue : null;
   const onBlurFn = customOnBlurFn ? customOnBlurFn : (val: any) => val;
+  const keyDownFn = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (inputProps?.type === 'number') {
+      const isDefaultPrevent =
+        obj.inputType !== InputTypes.DECIMAL
+          ? event.key === '.' || event.key.toLowerCase() === 'e'
+          : event.key.toLowerCase() === 'e';
+      return isDefaultPrevent && event.preventDefault();
+    }
+  };
   return (
     <Field
       name={name || 'text'}
@@ -31,15 +40,7 @@ const TextFieldWrapper = ({
           <TextInput
             {...input}
             label={inputProps?.label || 'Label'}
-            onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
-              if (inputProps?.type === 'number') {
-                const isDefaultPrevent =
-                  obj.inputType !== InputTypes.DECIMAL
-                    ? event.key === '.' || event.key.toLowerCase() === 'e'
-                    : event.key.toLowerCase() === 'e';
-                return isDefaultPrevent && event.preventDefault();
-              }
-            }}
+            onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => keyDownFn(event)}
             onBlurCapture={onBlurFn}
             error={
               (meta.data?.customError && meta.data?.customError.toString()) ||

@@ -1,10 +1,10 @@
 const MOCK_DATA_CONSTANTS = {
   MOCK_LOGIN_REQUEST: {
     username: 'testuser@email.com',
-    password: 'testpassword',
+    password: process.env.REACT_APP_PASSWORD_HASH_KEY || '',
     rememberMe: true
   },
-  MOCK_TOKEN: 'sdasdwhw23232ahdakjsdha',
+  MOCK_TOKEN: '4',
   MOCK_USER_TENANT_ID: '3',
   MOCK_USER: {
     email: 'testuser',
@@ -37,32 +37,32 @@ const MOCK_DATA_CONSTANTS = {
 
   RESET_PASSWORD_REQUEST_MOCK_DATA: {
     email: 'test@email.com',
-    password: 'password',
-    token: 'REMOVED',
-    successCB: () => {},
-    failureCb: () => {}
+    password: process.env.REACT_APP_PASSWORD_HASH_KEY,
+    token: '4',
+    successCB: () => null,
+    failureCb: () => null
   },
   CHANGE_PASSWORD_REQUEST_MOCK_DATA: {
     user: 'test@email.com',
-    password: 'password',
-    successCB: () => {},
-    failureCb: () => {}
+    password: process.env.REACT_APP_PASSWORD_HASH_KEY,
+    successCB: () => null,
+    failureCb: () => null
   },
   GET_USERNAME_RESPONSE_MOCK_DATA: {
     username: 'test@email.com',
     isPasswordSet: true
   },
   GET_USERNAME_REQUEST_MOCK_DATA: {
-    token: 'REMOVED',
-    successCB: () => {}
+    token: '4',
+    successCB: () => null
   },
   CREATE_PASSWORD_REQUEST_MOCK_DATA: {
     data: {
       email: 'test@email.com',
-      password: 'password'
+      password: process.env.REACT_APP_PASSWORD_HASH_KEY
     },
     id: '3',
-    successCB: () => {}
+    successCB: () => null
   },
   FETCH_TIMEZONE_RESPONSE_PAYLOAD: {
     id: '+5',

@@ -56,7 +56,7 @@ describe('Fetch Site List', () => {
       },
       fetchSiteList,
       { tenantId: 1, skip: 0, limit: 10, search: 'test', type: ACTION_TYPES.FETCH_SITE_LIST_REQUEST }
-    );
+    ).toPromise();
     expect(fetchSiteListSpy).toHaveBeenCalledWith({ tenantId: 1, skip: 0, limit: 10, search: 'test' });
     expect(dispatched).toEqual([
       siteActions.fetchSiteListSuccess({ sites: siteListResponsePayload, total: 10, limit: 10 })
@@ -73,7 +73,7 @@ describe('Fetch Site List', () => {
       },
       fetchSiteList,
       { tenantId: 1, skip: 0, limit: 10, search: 'test', type: ACTION_TYPES.FETCH_SITE_LIST_REQUEST }
-    );
+    ).toPromise();
     expect(fetchSiteListSpy).toHaveBeenCalledWith({ tenantId: 1, skip: 0, limit: 10, search: 'test' });
     expect(dispatched).toEqual([siteActions.fetchSiteListFailure(error)]);
   });
@@ -94,7 +94,7 @@ describe('Fetch county list', () => {
         countryId: '1',
         type: ACTION_TYPES.FETCH_COUNTY_DROPDOWN_REQUEST
       }
-    );
+    ).toPromise();
     expect(siteCountyListSpy).toHaveBeenCalledWith('1');
     expect(dispatched).toEqual([
       siteActions.fetchSiteCountyDropdownSuccess({ countyList: siteCountyListResponsePayload })
@@ -116,7 +116,7 @@ describe('Fetch county list', () => {
         countryId: '1',
         type: ACTION_TYPES.FETCH_COUNTY_DROPDOWN_REQUEST
       }
-    );
+    ).toPromise();
     expect(siteCountyListSpy).toHaveBeenCalledWith('1');
     expect(dispatched).toEqual([siteActions.fetchSiteCountyDropdownFailure(error)]);
   });
@@ -139,7 +139,7 @@ describe('Fetch sub county list', () => {
         countyId: '1',
         type: ACTION_TYPES.FETCH_SUB_COUNTY_DROPDOWN_REQUEST
       }
-    );
+    ).toPromise();
     expect(siteSubCountyListSpy).toHaveBeenCalledWith('1');
     expect(dispatched).toEqual([
       siteActions.fetchSubCountyDropdownSuccess({ subCountyList: siteSubCountyResponsePayload })
@@ -161,7 +161,7 @@ describe('Fetch sub county list', () => {
         countyId: '1',
         type: ACTION_TYPES.FETCH_SUB_COUNTY_DROPDOWN_REQUEST
       }
-    );
+    ).toPromise();
     expect(siteSubCountyListSpy).toHaveBeenCalledWith('1');
     expect(dispatched).toEqual([siteActions.fetchSubCountyDropdownFailure(error)]);
   });
@@ -178,7 +178,7 @@ describe('Fetch site culture list', () => {
         dispatch: (action) => dispatched.push(action)
       },
       fetchSiteCultureList
-    );
+    ).toPromise();
     expect(siteCultureListSpy).toHaveBeenCalledWith();
     expect(dispatched).toEqual([
       siteActions.fetchCultureDropdownSuccess({ cultureList: siteCultureListResponsePayload })
@@ -196,7 +196,7 @@ describe('Fetch site culture list', () => {
         dispatch: (action) => dispatched.push(action)
       },
       fetchSiteCultureList
-    );
+    ).toPromise();
     expect(siteCultureListSpy).toHaveBeenCalledWith();
     expect(dispatched).toEqual([siteActions.fetchCultureDropdownFailure(error)]);
   });
@@ -217,7 +217,7 @@ describe('Create a site', () => {
         data: siteDataRequestPayload,
         type: ACTION_TYPES.CREATE_SITE_REQUEST
       }
-    );
+    ).toPromise();
     expect(createSiteSpy).toHaveBeenCalledWith(siteDataRequestPayload);
     expect(dispatched).toEqual([siteActions.createSiteSuccess()]);
   });
@@ -235,7 +235,7 @@ describe('Create a site', () => {
         data: siteDataRequestPayload,
         type: ACTION_TYPES.CREATE_SITE_REQUEST
       }
-    );
+    ).toPromise();
     expect(createSiteSpy).toHaveBeenCalledWith(siteDataRequestPayload);
     expect(dispatched).toEqual([siteActions.createSiteFailure(error)]);
   });
@@ -256,7 +256,7 @@ describe('Update the site detail', () => {
         data: siteDataRequestPayload,
         type: ACTION_TYPES.UPDATE_SITE_DETAILS_REQUEST
       }
-    );
+    ).toPromise();
     expect(updateSiteSpy).toHaveBeenCalledWith(siteDataRequestPayload);
     expect(dispatched).toEqual([siteActions.updateSiteDetailsSuccess()]);
   });
@@ -274,7 +274,7 @@ describe('Update the site detail', () => {
         data: siteDataRequestPayload,
         type: ACTION_TYPES.UPDATE_SITE_DETAILS_REQUEST
       }
-    );
+    ).toPromise();
     expect(updateSiteSpy).toHaveBeenCalledWith(siteDataRequestPayload);
     expect(dispatched).toEqual([siteActions.updateSiteDetailsFailure(error)]);
   });
@@ -295,7 +295,7 @@ describe('Fetch site detail for the site summary', () => {
         ...siteDetailRequestPayload,
         type: ACTION_TYPES.FETCH_SITE_SUMMARY_REQUEST
       }
-    );
+    ).toPromise();
     expect(siteDetailSpy).toHaveBeenCalledWith(42, 2);
     expect(dispatched).toEqual([siteActions.fetchSiteSummarySuccess(siteDetailResponsePayload)]);
   });
@@ -313,7 +313,7 @@ describe('Fetch site detail for the site summary', () => {
         ...siteDetailRequestPayload,
         type: ACTION_TYPES.FETCH_SITE_SUMMARY_REQUEST
       }
-    );
+    ).toPromise();
     expect(siteDetailSpy).toHaveBeenCalledWith(42, 2);
     expect(dispatched).toEqual([siteActions.fetchSiteSummaryFailure(error)]);
   });
@@ -348,7 +348,7 @@ describe('Fetch site user list for the site summary', () => {
         search: '',
         type: ACTION_TYPES.FETCH_SITE_USER_LIST_REQUEST
       }
-    );
+    ).toPromise();
     expect(siteUserListSpy).toHaveBeenCalledWith(siteUserListRequestPayload);
     expect(dispatched).toEqual([siteActions.fetchSiteUserListSuccess({ siteUsers, total: 10, limit: 10 })]);
   });
@@ -369,7 +369,7 @@ describe('Fetch site user list for the site summary', () => {
         search: '',
         type: ACTION_TYPES.FETCH_SITE_USER_LIST_REQUEST
       }
-    );
+    ).toPromise();
     expect(siteUserListSpy).toHaveBeenCalledWith(siteUserListRequestPayload);
     expect(dispatched).toEqual([siteActions.fetchSiteUserListFailure(error)]);
   });
@@ -387,7 +387,7 @@ describe('Delete a site user from a site', () => {
       },
       deleteSiteUserRequest,
       { data: siteUserDeleteRequestPayload, type: ACTION_TYPES.DELETE_SITE_USER_REQUEST }
-    );
+    ).toPromise();
     expect(deleteSiteUserSpy).toHaveBeenCalledWith(siteUserDeleteRequestPayload);
     expect(dispatched).toEqual([siteActions.deleteSiteUserSuccess()]);
   });
@@ -402,7 +402,7 @@ describe('Delete a site user from a site', () => {
       },
       deleteSiteUserRequest,
       { data: siteUserDeleteRequestPayload, type: ACTION_TYPES.DELETE_SITE_USER_REQUEST }
-    );
+    ).toPromise();
     expect(deleteSiteUserSpy).toHaveBeenCalledWith(siteUserDeleteRequestPayload);
     expect(dispatched).toEqual([siteActions.deleteSiteUserFailure(error)]);
   });
@@ -423,7 +423,7 @@ describe('Create a site user from a site', () => {
         data: siteUserCreateRequestPayload,
         type: ACTION_TYPES.CREATE_SITE_USER_REQUEST
       }
-    );
+    ).toPromise();
     expect(createSiteUserSpy).toHaveBeenCalledWith(siteUserCreateRequestPayload);
     expect(dispatched).toEqual([siteActions.createSiteUserSuccess()]);
   });
@@ -441,7 +441,7 @@ describe('Create a site user from a site', () => {
         data: siteUserCreateRequestPayload,
         type: ACTION_TYPES.CREATE_SITE_USER_REQUEST
       }
-    );
+    ).toPromise();
     expect(createSiteUserSpy).toHaveBeenCalledWith(siteUserCreateRequestPayload);
     expect(dispatched).toEqual([siteActions.createSiteUserFailure(error)]);
   });
@@ -462,7 +462,7 @@ describe('Update a site user from a site', () => {
         data: siteUserUpdateRequestPayload,
         type: ACTION_TYPES.UPDATE_SITE_USER_REQUEST
       }
-    );
+    ).toPromise();
     expect(updateSiteUserSpy).toHaveBeenCalledWith(siteUserUpdateRequestPayload);
     expect(dispatched).toEqual([siteActions.updateSiteUserSuccess()]);
   });
@@ -480,7 +480,7 @@ describe('Update a site user from a site', () => {
         data: siteUserUpdateRequestPayload,
         type: ACTION_TYPES.UPDATE_SITE_USER_REQUEST
       }
-    );
+    ).toPromise();
     expect(updateSiteUserSpy).toHaveBeenCalledWith(siteUserUpdateRequestPayload);
     expect(dispatched).toEqual([siteActions.updateSiteUserFailure(error)]);
   });
@@ -513,8 +513,7 @@ describe('Fetch site summary users list for the site summary', () => {
         ...siteSummaryUserListRequestPayload,
         type: ACTION_TYPES.FETCH_SITE_USERS_REQUEST
       }
-    );
-
+    ).toPromise();
     expect(siteSummaryUserListSpy).toHaveBeenCalledWith(siteSummaryUserListRequestPayload);
     expect(dispatched).toEqual([siteActions.fetchSiteSummaryUsersSuccess(siteUsers as any)]);
   });
@@ -534,7 +533,7 @@ describe('Fetch site summary users list for the site summary', () => {
         ...siteSummaryUserListRequestPayload,
         type: ACTION_TYPES.FETCH_SITE_USERS_REQUEST
       }
-    );
+    ).toPromise();
     expect(siteSummaryUserListSpy).toHaveBeenCalledWith(siteSummaryUserListRequestPayload);
     expect(dispatched).toEqual([siteActions.fetchSiteSummaryUsersFailure(error)]);
     siteSummaryUserListSpy.mockClear();
@@ -561,7 +560,7 @@ describe('Fetch the site dashboard list', () => {
         isLoadMore: true,
         type: ACTION_TYPES.FETCH_SITE_DASHBOARD_LIST_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchSiteDashboardListSpy).toHaveBeenCalledWith({ ...siteDashboardListRequestPayload, tenantId: '4' });
     expect(dispatched).toEqual([siteActions.fetchSiteDashboardListSuccess(siteDashboardListResponsePayload)]);
   });
@@ -583,7 +582,7 @@ describe('Fetch the site dashboard list', () => {
         isLoadMore: true,
         type: ACTION_TYPES.FETCH_SITE_DASHBOARD_LIST_REQUEST
       }
-    );
+    ).toPromise();
     expect(fetchSiteDashboardListSpy).toHaveBeenCalledWith({ ...siteDashboardListRequestPayload, tenantId: '4' });
     expect(dispatched).toEqual([siteActions.fetchSiteDashboardListFailure(error)]);
   });
@@ -604,7 +603,7 @@ describe('Fetch sites list for dropdown in Program', () => {
       },
       fetchSitesForDropdown,
       { ...siteListDropdownRequestPayload, type: ACTION_TYPES.FETCH_SITE_DROPDOWN_REQUEST }
-    );
+    ).toPromise();
     expect(fetchSiteListDropdownSpy).toHaveBeenCalledWith({ tenantId: '2' });
     expect(dispatched).toEqual([
       siteActions.fetchSiteDropdownSuccess({
@@ -627,7 +626,7 @@ describe('Fetch sites list for dropdown in Program', () => {
       },
       fetchSitesForDropdown,
       { ...siteListDropdownRequestPayload, type: ACTION_TYPES.FETCH_SITE_DROPDOWN_REQUEST }
-    );
+    ).toPromise();
     expect(fetchSiteListDropdownSpy).toHaveBeenCalledWith({ tenantId: '2' });
     expect(dispatched).toEqual([siteActions.fetchSiteDropdownFailure(error)]);
   });
