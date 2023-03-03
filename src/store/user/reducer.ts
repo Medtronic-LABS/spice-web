@@ -26,6 +26,7 @@ const initialStateGetter: () => IUserState = () => ({
   user: userInitialStateGetter(),
   error: null,
   loading: false,
+  cultureListLoading: false,
   initializing: false,
   isPasswordSet: false,
   email: '',
@@ -35,7 +36,8 @@ const initialStateGetter: () => IUserState = () => ({
   countryList: [],
   lockedUsers: [],
   totalLockedUsers: 0,
-  userTenantId: ''
+  userTenantId: '',
+  cultureList: []
 });
 
 const userReducer = (state = initialStateGetter(), action = {} as UserActions): IUserState => {
@@ -82,6 +84,12 @@ const userReducer = (state = initialStateGetter(), action = {} as UserActions): 
       return {
         ...state,
         countryList: action.payload
+      };
+    case USERTYPES.FETCH_CULTURE_LIST_SUCCESS:
+      return {
+        ...state,
+        cultureListLoading: false,
+        cultureList: action.payload
       };
     case USERTYPES.FETCH_LOGGED_IN_USER_REQUEST:
       return {
@@ -193,11 +201,17 @@ const userReducer = (state = initialStateGetter(), action = {} as UserActions): 
         ...state,
         userTenantId: ''
       };
+    case USERTYPES.FETCH_CULTURE_LIST_REQUEST:
+      return {
+        ...state,
+        cultureListLoading: true
+      };
     case USERTYPES.RESET_STORE:
     case USERTYPES.FETCH_TIMEZONE_LIST_REQUEST:
     case USERTYPES.FETCH_TIMEZONE_LIST_FAILURE:
     case USERTYPES.FETCH_COUNTRY_LIST_REQUEST:
     case USERTYPES.FETCH_COUNTRY_LIST_FAILURE:
+    case USERTYPES.FETCH_CULTURE_LIST_FAILURE:
     default:
       return {
         ...state

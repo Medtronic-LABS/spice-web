@@ -46,7 +46,8 @@ import {
   IChangePasswordSuccess,
   IChangePasswordFail,
   IAddUserTenantId,
-  IRemoveUserTenantId
+  IRemoveUserTenantId,
+  IFetchCultureListSuccessPayload
 } from './types';
 
 export const loginRequest = ({
@@ -205,6 +206,19 @@ export const createpasswordFail = (error: ILoginFailurePayload): ICreatePassword
 
 export const fetchTimezoneListRequest = () => ({
   type: USER_TYPES.FETCH_TIMEZONE_LIST_REQUEST
+});
+
+export const fetchCultureListRequest = () => ({
+  type: USER_TYPES.FETCH_CULTURE_LIST_REQUEST
+});
+
+export const fetchCultureListSuccess = (payload: IFetchCultureListSuccessPayload) => ({
+  type: USER_TYPES.FETCH_CULTURE_LIST_SUCCESS,
+  payload
+});
+
+export const fetchCultureListFailure = () => ({
+  type: USER_TYPES.FETCH_CULTURE_LIST_FAILURE
 });
 
 export const fetchTimezoneListSuccess = (payload: IFetchTimezoneListSuccessPayload) => ({

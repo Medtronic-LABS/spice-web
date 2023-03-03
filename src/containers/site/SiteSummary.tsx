@@ -314,6 +314,7 @@ const SiteSummary = (): React.ReactElement => {
     return {
       ...user,
       firstName: user.firstName.trim(),
+      cultureId: user.culture.id,
       lastName: user.lastName.trim(),
       timezone: { id: Number(user.timezone.id) },
       roleName: user.roleName.value,

@@ -1,6 +1,6 @@
 import { ISelectOption } from '../../components/formFields/SelectInput';
 import { IAddUserFormValues } from '../../containers/createSite/CreateSite';
-import { ITimezone } from '../user/types';
+import { ICulture, ITimezone } from '../user/types';
 import * as ACTION_TYPES from './actionTypes';
 
 export interface ISite {
@@ -175,6 +175,8 @@ export interface ISiteUser {
   country?: { id: number };
   countryCode?: string;
   redRisk?: boolean;
+  culture?: ICulture;
+  cultureId?: number;
 }
 
 export interface ISiteEditUser extends Omit<ISiteUser, 'timezone'> {

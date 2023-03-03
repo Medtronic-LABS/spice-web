@@ -307,6 +307,17 @@ function* updateUser(action: IUpdateUserRequest): SagaIterator {
   }
 }
 
+export function* fetchCultureList() {
+  try {
+    const {
+      data: { entityList: cultureList }
+    } = yield call(userService.fetchCultureList);
+    yield put(userActions.fetchCultureListSuccess(cultureList || []));
+  } catch (e) {
+    yield put(userActions.fetchCultureListFailure());
+  }
+}
+
 export function* fetchCountryList() {
   try {
     const {
@@ -366,6 +377,7 @@ function* userSaga() {
   yield all([takeLatest(USERTYPES.GET_USERNAME_FOR_PASSWORD_RESET, getUsername)]);
   yield all([takeLatest(USERTYPES.CREATE_PASSWORD_REQUEST, createPassword)]);
   yield all([takeLatest(USERTYPES.FETCH_TIMEZONE_LIST_REQUEST, fetchTimezoneList)]);
+  yield all([takeLatest(USERTYPES.FETCH_CULTURE_LIST_REQUEST, fetchCultureList)]);
   yield takeLatest(USERTYPES.FETCH_LOGGED_IN_USER_REQUEST, fetchLoggedInUser);
   yield all([takeLatest(USERTYPES.FETCH_USER_BY_EMAIL, getUserByEmail)]);
   yield all([takeLatest(USERTYPES.FETCH_USER_BY_ID_REQUEST, fetchUserById)]);

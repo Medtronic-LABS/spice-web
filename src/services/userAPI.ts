@@ -68,6 +68,12 @@ export const fetchTimezoneList = () =>
     url: '/spice-service/timezone'
   });
 
+export const fetchCultureList = () =>
+  axios({
+    method: 'GET',
+    url: '/spice-service/culture/list'
+  });
+
 export const fetchUser = ({ searchParams, tenant_id, limit = 'all', skip = 0 }: { [key: string]: any }) => {
   let searchArray: ISearch[] = [];
   if (searchParams) {

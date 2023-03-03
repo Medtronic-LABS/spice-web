@@ -18,8 +18,14 @@ import BinIcon from '../../assets/images/bin.svg';
 import ResetIcon from '../../assets/images/reset.svg';
 import Radio from '../formFields/Radio';
 import SelectInput from '../formFields/SelectInput';
-import { fetchTimezoneListRequest, fetchCountryListRequest } from '../../store/user/actions';
-import { timezoneListSelector, loadingSelector, countryListSelector } from '../../store/user/selectors';
+import { fetchTimezoneListRequest, fetchCountryListRequest, fetchCultureListRequest } from '../../store/user/actions';
+import {
+  timezoneListSelector,
+  loadingSelector,
+  countryListSelector,
+  cultureListSelector,
+  cultureListLoadingSelector
+} from '../../store/user/selectors';
 import APPCONSTANTS from '../../constants/appConstants';
 import PlusIcon from '../../assets/images/plus_blue.svg';
 import { IAdminsFormValues } from '../../typings/global';
@@ -87,9 +93,13 @@ const UserForm = ({
   );
 
   const isFormInvalid = form?.getState()?.errors?.[formName]?.length;
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const initialEditData = useMemo<Array<Partial<any>>>(() => [initialEditValue], []);
+  const cultureList = useSelector(cultureListSelector);
+  const initialEditData = useMemo<Array<Partial<any>>>(
+    () => [
+      { ...initialEditValue, culture: cultureList?.find((culture) => culture.id === initialEditValue?.cultureId) }
+    ],
+    [cultureList, initialEditValue]
+  );
 
   const resetAdminForm = useCallback(
     (fields, index: number) => {
@@ -103,6 +113,7 @@ const UserForm = ({
   const isTmezoneListLoading = useSelector(loadingSelector);
   const countryList = useSelector(countryListSelector);
   const isCountryListLoading = useSelector(loadingSelector);
+  const isCultureListLoading = useSelector(cultureListLoadingSelector);
 
   const [autoFetched, setAutoFetched] = useState(false);
 
@@ -111,6 +122,7 @@ const UserForm = ({
       dispatch(fetchTimezoneListRequest());
     }
     dispatch(fetchCountryListRequest());
+    dispatch(fetchCultureListRequest());
     return () => {
       setAutoFetched(false);
     };
@@ -124,6 +136,10 @@ const UserForm = ({
       form.change(`${formName}[${index}].lastName`, user.lastName);
       form.change(`${formName}[${index}].gender`, user.gender);
       form.change(`${formName}[${index}].timezone`, user.timezone);
+      form.change(
+        `${formName}[${index}].culture`,
+        (cultureList || []).find((culture) => culture.id === initialEditValue?.cultureId)
+      );
       form.change(`${formName}[${index}].phoneNumber`, user.phoneNumber);
       form.change(`${formName}[${index}].country`, { countryCode: user.countryCode });
       form.change(`${formName}[${index}].redRisk`, user.redRisk);
@@ -295,6 +311,30 @@ const UserForm = ({
                         )}
                       />
                     </div>
+                  )}
+                  {isSiteUser ? (
+                    <div className='col-sm-6 col-12'>
+                      <Field
+                        name={`${name}.culture`}
+                        type='text'
+                        render={({ input, meta }) => (
+                          <SelectInput
+                            {...(input as any)}
+                            label='Culture'
+                            errorLabel='culture'
+                            required={false}
+                            labelKey='name'
+                            valueKey='id'
+                            options={cultureList}
+                            loadingOptions={isCultureListLoading}
+                            error={isError(meta)}
+                            isModel={true}
+                          />
+                        )}
+                      />
+                    </div>
+                  ) : (
+                    <></>
                   )}
                   <div className='col-sm-6 col-12'>
                     <Field

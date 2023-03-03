@@ -52,6 +52,7 @@ export interface IUserState {
   user: IUser;
   error: string | null;
   loading: boolean;
+  cultureListLoading?: boolean;
   initializing: boolean;
   isPasswordSet: boolean;
   email: string;
@@ -63,6 +64,7 @@ export interface IUserState {
   lockedUsers?: ILockedUsers[];
   totalLockedUsers?: number;
   userTenantId: string;
+  cultureList?: ICulture[];
 }
 
 export type ILoginSuccessPayload = IUser;
@@ -89,9 +91,16 @@ export interface ICountryCode {
   countryCode: string;
 }
 
+export interface ICulture {
+  id: number;
+  name: string;
+}
+
 export type IFetchTimezoneListSuccessPayload = ITimezone[];
 
 export type IFetchCountryListSuccessPayload = ICountryCode[];
+
+export type IFetchCultureListSuccessPayload = ICulture[];
 
 export interface ILoginRequest {
   type: typeof USER_TYPES.LOGIN_REQUEST;
@@ -307,6 +316,19 @@ export interface IUpdateUserFailure {
   type: typeof USER_TYPES.UPDATE_USER_FAILURE;
 }
 
+export interface IFetchCultureListRequest {
+  type: typeof USER_TYPES.FETCH_CULTURE_LIST_REQUEST;
+}
+
+export interface IFetchCultureListSuccess {
+  type: typeof USER_TYPES.FETCH_CULTURE_LIST_SUCCESS;
+  payload: IFetchCultureListSuccessPayload;
+}
+
+export interface IFetchCultureListFailure {
+  type: typeof USER_TYPES.FETCH_CULTURE_LIST_FAILURE;
+}
+
 export interface IFetchCountryListRequest {
   type: typeof USER_TYPES.FETCH_COUNTRY_LIST_REQUEST;
 }
@@ -405,6 +427,9 @@ export type UserActions =
   | IUpdateUserRequest
   | IUpdateUserSuccess
   | IUpdateUserFailure
+  | IFetchCultureListRequest
+  | IFetchCultureListSuccess
+  | IFetchCultureListFailure
   | IFetchCountryListRequest
   | IFetchCountryListSuccess
   | IFetchCountryListFailure

@@ -17,6 +17,8 @@ const getShowLoader = (state: AppState) => state.user.showLoader;
 const getCountryId = (state: AppState) => state.user.user.countryId;
 const getUserId = (state: AppState) => state.user.user.userId;
 const getCountryList = (state: AppState) => state.user.countryList;
+const getCultureList = (state: AppState) => state.user.cultureList;
+const getCultureListLoading = (state: AppState) => state.user.cultureListLoading;
 const getAuthToken = (state: AppState) => state.user.token;
 const getLockedUsers = (state: AppState) => state.user.lockedUsers;
 const getLockedUsersCount = (state: AppState) => state.user.totalLockedUsers;
@@ -48,6 +50,13 @@ export const showLoaderSelector = createSelector(getShowLoader, (loading) => loa
 export const countryIdSelector = createSelector(getCountryId, (countryId) => countryId);
 
 export const userIdSelector = createSelector(getUserId, (userId) => userId);
+
+export const cultureListSelector = createSelector(getCultureList, (cultureList) => cultureList);
+
+export const cultureListLoadingSelector = createSelector(
+  getCultureListLoading,
+  (cultureListLoading) => cultureListLoading
+);
 
 export const countryListSelector = createSelector(getCountryList, (countryList) => countryList);
 

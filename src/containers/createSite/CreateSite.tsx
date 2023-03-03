@@ -22,6 +22,7 @@ import { siteLoadingSelector } from '../../store/site/selectors';
 import { countryIdSelector, roleSelector } from '../../store/user/selectors';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import { formatSite } from '../../utils/commonUtils';
+import { ICulture } from '../../store/user/types';
 
 export interface IAddUserFormValues {
   email: string;
@@ -34,6 +35,8 @@ export interface IAddUserFormValues {
   roleName: ISelectOption;
   country: { countryCode?: string; id?: number };
   redRisk: boolean;
+  culture: ICulture;
+  cultureId: number;
 }
 
 interface IMatchParams {
