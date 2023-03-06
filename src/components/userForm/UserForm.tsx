@@ -125,7 +125,9 @@ const UserForm = ({
     if (!isDropdownDisable && !countryList.length) {
       dispatch(fetchCountryListRequest());
     }
-    dispatch(fetchCultureListRequest());
+    if (isSiteUser && cultureList && !cultureList.length) {
+      dispatch(fetchCultureListRequest());
+    }
     return () => {
       setAutoFetched(false);
     };
