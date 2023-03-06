@@ -70,7 +70,7 @@ export interface IFetchOUDashboardListSuccessPayload {
   isLoadMore?: boolean;
 }
 
-export interface IOpeatingUnitAdminFormvalue {
+export interface IOperatingUnitAdminFormvalue {
   id?: string;
   email: string;
   username: string;
@@ -84,7 +84,7 @@ export interface IOpeatingUnitAdminFormvalue {
   countryCode: string;
 }
 
-export type IOuAdminApiData = IOpeatingUnitAdminFormvalue;
+export type IOuAdminApiData = IOperatingUnitAdminFormvalue;
 
 export interface IOperatingUnitFormData {
   id?: string;
@@ -93,7 +93,7 @@ export interface IOperatingUnitFormData {
   countryId: number;
   parentOrganizationId: number;
   tenantId: string;
-  users: IOpeatingUnitAdminFormvalue[];
+  users: IOperatingUnitAdminFormvalue[];
 }
 
 export interface IFetchOUDashboardListRequest {
@@ -206,7 +206,7 @@ export interface IUpdateOperatingUnitFailure {
 
 export interface ICreateOperatingUnitAdminRequest {
   type: typeof ACTION_TYPES.CREATE_OPERATING_UNIT_ADMIN_REQUEST;
-  payload: IOpeatingUnitAdminFormvalue;
+  payload: IOperatingUnitAdminFormvalue;
   successCb?: () => void;
   failureCb?: (e: Error) => void;
 }
@@ -221,7 +221,7 @@ export interface ICreateOperatingUnitAdminFailure {
 
 export interface IUpdateOperatingUnitAdminRequest {
   type: typeof ACTION_TYPES.UPDATE_OPERATING_UNIT_ADMIN_REQUEST;
-  payload: IOpeatingUnitAdminFormvalue;
+  payload: IOperatingUnitAdminFormvalue;
   successCb?: () => void;
   failureCb?: (e: Error) => void;
 }

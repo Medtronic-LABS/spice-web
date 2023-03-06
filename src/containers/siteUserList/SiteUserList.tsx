@@ -153,7 +153,7 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
       ...user,
       timezone: user.timezone.id,
       roleName: user.roleName.value,
-      countryCode: user.country.countryCode
+      countryCode: user.countryCode.countryCode
     };
   };
 

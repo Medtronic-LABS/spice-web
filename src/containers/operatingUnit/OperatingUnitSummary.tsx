@@ -21,7 +21,7 @@ import {
   operatingUnitLoadingSelector
 } from '../../store/operatingUnit/selectors';
 import {
-  IOpeatingUnitAdminFormvalue,
+  IOperatingUnitAdminFormvalue,
   IOperatingUnitAdmin,
   IOperatingUnitDetail
 } from '../../store/operatingUnit/types';
@@ -42,7 +42,7 @@ export interface IAdminEditFormValues {
   phoneNumber: string;
   username: string;
   gender: string;
-  countryCode: string;
+  countryCode: { countryCode: string };
   timezone: ITimezone;
   country: { countryCode: string };
   tenantId?: string;
@@ -92,7 +92,6 @@ const OperatingUnitSummary = () => {
   const OUAdminForEdit = useRef<{ users: IAdminEditFormValues[] }>({ users: [] });
   const handleEditOUAdminClick = useCallback(
     (OUAdmin: IAdminEditFormValues) => {
-      OUAdmin.country = { countryCode: OUAdmin.countryCode };
       setIsOUAdminEdit(true);
       OUAdminForEdit.current = { users: [OUAdmin] };
       setShowOUAdminModal(true);
@@ -104,8 +103,9 @@ const OperatingUnitSummary = () => {
     OUAdminForEdit.current = { users: [] };
     setShowOUAdminModal(true);
   }, [OUAdminForEdit]);
+
   const handleOUAdminEdit = ({ users }: { users: IAdminEditFormValues[] }) => {
-    const { firstName, lastName, timezone, gender, username: email, phoneNumber, id, country } = users[0];
+    const { firstName, lastName, timezone, gender, username: email, phoneNumber, id, countryCode } = users[0];
     dispatch(
       updateOperatingUnitAdminReq({
         payload: {
@@ -118,7 +118,7 @@ const OperatingUnitSummary = () => {
           phoneNumber,
           tenantId,
           id,
-          countryCode: country.countryCode,
+          countryCode: countryCode.countryCode,
           country: { id: countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) }
         },
         successCb: () => {
@@ -134,7 +134,7 @@ const OperatingUnitSummary = () => {
   const handleOUAdminCreate = ({
     users: [{ firstName, lastName, phoneNumber, timezone, gender, email, id, country }]
   }: typeof OUAdminForEdit.current) => {
-    const payload: IOpeatingUnitAdminFormvalue = {
+    const payload: IOperatingUnitAdminFormvalue = {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       timezone: { id: Number(timezone?.id) },

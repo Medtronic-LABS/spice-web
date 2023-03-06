@@ -328,7 +328,6 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
    * @param values
    */
   private openEditModal = (values: IAccountAdmin) => {
-    values.country = { countryCode: values.countryCode };
     this.setState({ isOpenAdminModal: true, adminInitialValues: values, isAdd: false });
   };
 
@@ -372,7 +371,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
     const { tenantId } = this.props.account;
     const admin: any = users[0];
     delete admin.index;
-    admin.countryCode = admin.country.countryCode;
+    admin.countryCode = admin.countryCode.countryCode;
     if (isAdd) {
       this.props.createAccountAdmin({
         data: {

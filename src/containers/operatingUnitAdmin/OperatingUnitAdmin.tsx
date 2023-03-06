@@ -16,7 +16,7 @@ import {
   operatingUnitCountSelector,
   operatingUnitLoadingSelector
 } from '../../store/operatingUnit/selectors';
-import { IOpeatingUnitAdminFormvalue, IOperatingUnitAdmin } from '../../store/operatingUnit/types';
+import { IOperatingUnitAdminFormvalue, IOperatingUnitAdmin } from '../../store/operatingUnit/types';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import UserForm from '../../components/userForm/UserForm';
 import arrayMutators from 'final-form-arrays';
@@ -128,13 +128,13 @@ const OperatingUnitAdmin = (): React.ReactElement => {
    * @param data
    */
   const handleAdminSubmit = useCallback(
-    ({ users }: { users: IOpeatingUnitAdminFormvalue[] }) => {
+    ({ users }: { users: IOperatingUnitAdminFormvalue[] }) => {
       const admin: any = users[0];
-      admin.countryCode = admin.country.countryCode;
+      admin.countryCode = admin.countryCode.countryCode;
       admin.country = countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
       dispatch(
         updateOperatingUnitAdminReq({
-          payload: admin as IOpeatingUnitAdminFormvalue,
+          payload: admin as IOperatingUnitAdminFormvalue,
           successCb: () => {
             setIsOpenAdminModal(false);
             handlePage(APPCONSTANTS.INITIAL_PAGE);

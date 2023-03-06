@@ -129,7 +129,7 @@ const AccountAdminList = (props: IMatchProps & IDispatchProps): React.ReactEleme
    */
   const handleAdminSubmit = ({ users }: { users: IAdminEditFormValues[] }) => {
     const admin: any = users[0];
-    admin.countryCode = admin.country.countryCode;
+    admin.countryCode = admin.countryCode.countryCode;
     admin.country = countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID);
     dispatch(
       updateAccountAdmin({

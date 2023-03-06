@@ -96,11 +96,12 @@ const UserForm = ({
   const cultureList = useSelector(cultureListSelector);
   const initialEditData = useMemo<Array<Partial<any>>>(
     () => [
-      { ...initialEditValue, culture: cultureList?.find((culture) => culture.id === initialEditValue?.cultureId) }
+      isDropdownDisable
+        ? initialEditValue
+        : { ...initialEditValue, countryCode: { countryCode: initialEditValue?.countryCode } }
     ],
-    [cultureList, initialEditValue]
+    [isDropdownDisable, initialEditValue]
   );
-
   const resetAdminForm = useCallback(
     (fields, index: number) => {
       form.mutators?.resetFields?.(`${formName}[${index}]`);
@@ -121,7 +122,9 @@ const UserForm = ({
     if (!timezoneList.length) {
       dispatch(fetchTimezoneListRequest());
     }
-    dispatch(fetchCountryListRequest());
+    if (!isDropdownDisable && !countryList.length) {
+      dispatch(fetchCountryListRequest());
+    }
     dispatch(fetchCultureListRequest());
     return () => {
       setAutoFetched(false);
@@ -141,7 +144,7 @@ const UserForm = ({
         (cultureList || []).find((culture) => culture.id === initialEditValue?.cultureId)
       );
       form.change(`${formName}[${index}].phoneNumber`, user.phoneNumber);
-      form.change(`${formName}[${index}].country`, { countryCode: user.countryCode });
+      form.change(`${formName}[${index}].countryCode`, { countryCode: user.countryCode });
       form.change(`${formName}[${index}].redRisk`, user.redRisk);
       form.change(
         `${formName}[${index}].roleName`,
@@ -292,7 +295,7 @@ const UserForm = ({
                   ) : (
                     <div className='col-sm-6 col-12'>
                       <Field
-                        name={`${name}.country`}
+                        name={`${name}.countryCode`}
                         type='text'
                         validate={required}
                         render={({ input, meta }) => (

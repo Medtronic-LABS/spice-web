@@ -28,7 +28,7 @@ export interface IAddUserFormValues {
   email: string;
   firstName: string;
   lastName: string;
-  countryCode: string;
+  countryCode: { countryCode?: string; id?: number };
   phoneNumber: string;
   timezone: { id: string; description: string };
   gender: string;

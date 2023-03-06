@@ -314,11 +314,11 @@ const SiteSummary = (): React.ReactElement => {
     return {
       ...user,
       firstName: user.firstName.trim(),
-      cultureId: user.culture.id,
+      cultureId: user.culture?.id,
       lastName: user.lastName.trim(),
       timezone: { id: Number(user.timezone.id) },
       roleName: user.roleName.value,
-      countryCode: user.country.countryCode,
+      countryCode: user.countryCode.countryCode,
       country: countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID),
       redRisk: user.redRisk || false
     };
@@ -344,7 +344,7 @@ const SiteSummary = (): React.ReactElement => {
     }
   };
 
-  const siteUserFormRederer = (form?: FormApi<any>) => {
+  const siteUserFormRender = (form?: FormApi<any>) => {
     return (
       <UserForm
         form={form as FormApi<any>}
@@ -443,7 +443,7 @@ const SiteSummary = (): React.ReactElement => {
           handleCancel={() => setSiteUserModal(false)}
           handleFormSubmit={isSiteUserEdit ? handleEditUserSubmit : handleAddSiteUserSubmit}
           initialValues={siteUserForEdit.current}
-          render={siteUserFormRederer}
+          render={siteUserFormRender}
           mutators={{ ...arrayMutators }}
         />
       </div>

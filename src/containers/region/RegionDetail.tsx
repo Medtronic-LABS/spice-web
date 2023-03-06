@@ -249,7 +249,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
             handleCancel={this.handleCancelClick}
             handleFormSubmit={this.handleAdminSubmit}
             initialValues={adminInitialValues}
-            render={this.regionAdminFormRederer}
+            render={this.regionAdminFormRenderer}
             mutators={{ ...arrayMutators }}
           />
           <Modal
@@ -334,7 +334,7 @@ class RegionDetail extends React.PureComponent<Props, IRegionDetailState> {
    * Renderer for region Admin Add Edit Form
    * @param values
    */
-  private regionAdminFormRederer = (form?: FormApi<any>) => {
+  private regionAdminFormRenderer = (form?: FormApi<any>) => {
     return (
       <UserForm
         form={form as FormApi<any>}
