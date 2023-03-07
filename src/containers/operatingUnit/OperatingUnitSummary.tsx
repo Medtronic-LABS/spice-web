@@ -163,10 +163,10 @@ const OperatingUnitSummary = () => {
     );
   };
 
-  const handleOUAdminDelete = ({ data: { id, tenantId: tenantIdFromDelete } }: { data: IOperatingUnitAdmin }) => {
+  const handleOUAdminDelete = ({ data: { id } }: { data: IOperatingUnitAdmin }) => {
     dispatch(
       deleteOperatingUnitAdminReq({
-        payload: { id, tenantId: tenantIdFromDelete },
+        payload: { id, tenantId },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.OPERATING_UNIT_ADMIN_DELETE_SUCCESS);
           getOperatingUnitDetails(searchTerm);
