@@ -188,6 +188,7 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
         APPCONSTANTS.MEDICATION_REENTERED_ERROR.replace('this medication', `"${currentRecord.name}"`)
       );
     } else if (isFirstChild || !isRecordExists) {
+      const { tenantId } = this.props.match.params;
       // if all the form row values are unique then check if the current row values exists in the database
       const postData = {
         countryId: regionId,
@@ -197,7 +198,8 @@ class AddMedication extends React.PureComponent<Props, IAddMedicationState> {
         brandName: currentRecord?.brand.brand.name,
         medicationName: currentRecord?.name,
         dosageFormId: currentRecord?.dosage_form.id,
-        dosageFormName: currentRecord?.dosage_form.name
+        dosageFormName: currentRecord?.dosage_form.name,
+        tenantId
       };
       this.props.validateMedication({
         data: postData,
