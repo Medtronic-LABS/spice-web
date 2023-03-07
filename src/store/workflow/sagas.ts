@@ -68,31 +68,31 @@ function* fetchFormMeta({ formType, successCb, failureCb }: IFetchFormMetaReques
       case FormTypes.Screening:
         const {
           data: {
-            entity: { components: screening = [] }
+            entity: { components: screening }
           }
         } = yield call(workflowService.fetchFormMeta, 'screeninglog' as FormLogType);
-        result = screening;
+        result = screening || [];
         break;
       case FormTypes.Enrollment:
         const {
           data: {
-            entity: { components: enrollment = [] }
+            entity: { components: enrollment }
           }
         } = yield call(workflowService.fetchFormMeta, 'patient' as FormLogType);
-        result = enrollment;
+        result = enrollment || [];
         break;
       case FormTypes.Assessment:
         const {
           data: {
-            entity: { components: bplog = [] }
+            entity: { components: bplog }
           }
         } = yield call(workflowService.fetchFormMeta, 'bplog' as FormLogType);
         const {
           data: {
-            entity: { components: glucoselog = [] }
+            entity: { components: glucoselog }
           }
         } = yield call(workflowService.fetchFormMeta, `glucoselog` as FormLogType);
-        result = [...bplog, ...glucoselog].filter(
+        result = ([...bplog, ...glucoselog] || []).filter(
           (value, index, self) => index === self.findIndex((t) => t.key === value.key && t.type === value.type)
         );
         break;

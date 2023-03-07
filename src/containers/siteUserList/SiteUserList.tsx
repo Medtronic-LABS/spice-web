@@ -241,7 +241,7 @@ const SiteUserList = (props: IMatchProps): React.ReactElement => {
             rowsPerPage={listParams.rowsPerPage}
             handlePageChange={handlePage}
             count={userCount}
-            confirmationTitle={APPCONSTANTS.SITE_USER_DELETE_CONFIRMATION}
+            confirmationTitle={APPCONSTANTS.USER_DELETE_CONFIRMATION}
             deleteTitle={APPCONSTANTS.SITE_USER_DELETE_TITLE}
             onCustomConfirmed={handleRowEdit}
             CustomIcon={PasswordChangeIcon}

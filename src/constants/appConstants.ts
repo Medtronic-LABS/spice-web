@@ -143,6 +143,7 @@ const APPCONSTANTS = {
   REGION_ADMIN_DELETE_CONFIRMATION: 'Are you sure want to delete region admin?',
   REGION_ADMIN_DELETE_TITLE: 'Delete Region Admin',
   SITE_USER_DELETE_CONFIRMATION: 'Are you sure want to delete the site user?',
+  USER_DELETE_CONFIRMATION: 'Users will be deleted from all the linked sites. Are you sure to proceed?',
   REGION_TENANT_ERROR: 'Unable to get region information. Please try after sometime.',
   SITE_USER_DELETE_TITLE: 'Delete Site User',
   ACTIVATE_ACCOUNT_CONFIRMATION: 'Are you sure want to activate the account?',
@@ -231,6 +232,7 @@ const APPCONSTANTS = {
     { value: 'Yes', label: 'Yes' },
     { value: 'No', label: 'No' }
   ],
+  DEFAULT_CULTURE: { id: 1, name: 'English - India' },
   FORM_ID: 'formId',
   COUNTRY_ID: 'ci',
   COUNTRY_TENANT_ID: 'cti',

@@ -61,7 +61,7 @@ function* fetchMedicationList({
 function* fetchMedicationClassifications({ countryId }: IFetchClassificationsReq): SagaIterator {
   try {
     const { data } = yield call(medicationService.getMedicationClassifications as any, countryId);
-    const payload = { classifications: data };
+    const payload = { classifications: data || [] };
     yield put(fetchClassificationsSuccess(payload));
   } catch {
     yield put(fetchClassificationsFailure());

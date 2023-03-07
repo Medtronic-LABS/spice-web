@@ -78,6 +78,8 @@ const UserForm = ({
   const idRefs = useRef([new Date().getTime()]);
   const formName = 'users';
   const dispatch = useDispatch();
+  const cultureList = useSelector(cultureListSelector);
+  const isCultureListLoading = useSelector(cultureListLoadingSelector);
   const initialValue = useMemo<Array<Partial<IAdminsFormValues>>>(
     // memoizing the initial value to prevent infinite render cycles
     () => [
@@ -86,21 +88,36 @@ const UserForm = ({
         firstName: '',
         lastName: '',
         phoneNumber: '',
-        gender: ''
+        gender: '',
+        culture: cultureList?.find((culture) => culture.id === APPCONSTANTS.DEFAULT_CULTURE.id)
       }
     ],
-    []
+    [cultureList]
   );
 
   const isFormInvalid = form?.getState()?.errors?.[formName]?.length;
-  const cultureList = useSelector(cultureListSelector);
   const initialEditData = useMemo<Array<Partial<any>>>(
     () => [
       isDropdownDisable
-        ? initialEditValue
-        : { ...initialEditValue, countryCode: { countryCode: initialEditValue?.countryCode } }
+        ? {
+            ...initialEditValue,
+            culture:
+              !isCultureListLoading &&
+              cultureList?.find(
+                (culture) => culture.id === (initialEditValue?.cultureId || APPCONSTANTS.DEFAULT_CULTURE.id)
+              )
+          }
+        : {
+            ...initialEditValue,
+            countryCode: { countryCode: initialEditValue?.countryCode },
+            culture:
+              !isCultureListLoading &&
+              cultureList?.find(
+                (culture) => culture.id === (initialEditValue?.cultureId || APPCONSTANTS.DEFAULT_CULTURE.id)
+              )
+          }
     ],
-    [isDropdownDisable, initialEditValue]
+    [isDropdownDisable, initialEditValue, cultureList, isCultureListLoading]
   );
   const resetAdminForm = useCallback(
     (fields, index: number) => {
@@ -114,7 +131,6 @@ const UserForm = ({
   const isTmezoneListLoading = useSelector(loadingSelector);
   const countryList = useSelector(countryListSelector);
   const isCountryListLoading = useSelector(loadingSelector);
-  const isCultureListLoading = useSelector(cultureListLoadingSelector);
 
   const [autoFetched, setAutoFetched] = useState(false);
 
@@ -143,7 +159,7 @@ const UserForm = ({
       form.change(`${formName}[${index}].timezone`, user.timezone);
       form.change(
         `${formName}[${index}].culture`,
-        (cultureList || []).find((culture) => culture.id === initialEditValue?.cultureId)
+        (cultureList || []).find((culture) => culture.id === (user?.cultureId || APPCONSTANTS.DEFAULT_CULTURE.id))
       );
       form.change(`${formName}[${index}].phoneNumber`, user.phoneNumber);
       form.change(`${formName}[${index}].countryCode`, { countryCode: user.countryCode });
