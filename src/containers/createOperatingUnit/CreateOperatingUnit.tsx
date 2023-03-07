@@ -148,7 +148,7 @@ class CreateOperatingUnit extends React.Component<Props> {
       payload: {
         ...operatingUnit,
         name: operatingUnit.name.trim(),
-        users: users.map((user: IUserFormValues) => ({
+        users: users.map((user: any) => ({
           ...user,
           firstName: user.firstName.trim(),
           lastName: user.lastName.trim(),
@@ -157,7 +157,7 @@ class CreateOperatingUnit extends React.Component<Props> {
           country: {
             id: Number(countryId?.id) || Number(sessionStorageServices.getItem(APPCONSTANTS.COUNTRY_ID))
           },
-          countryCode: user.country.countryCode
+          countryCode: user.countryCode.countryCode
         })),
         countryId: Number(countryId?.id) || Number(sessionStorageServices.getItem(APPCONSTANTS.COUNTRY_ID)),
         account: { id: Number(account?.id) || Number(accountId) },

@@ -139,7 +139,7 @@ class CreateAccount extends React.PureComponent<Props> {
    */
   private onSubmit = ({ account, users }: IAccountFormValues) => {
     const { regionId, tenantId } = this.props.match.params;
-
+    const accountUsers = [...users] as any;
     // to be changed when working on Create Account
     const data = {
       name: account.name.trim(),
@@ -149,14 +149,14 @@ class CreateAccount extends React.PureComponent<Props> {
       countryId: Number(regionId),
       parentOrganizationId: Number(tenantId),
       tenantId: Number(tenantId),
-      users: users.map((user) => {
+      users: accountUsers.map((user: any) => {
         return {
           ...user,
           firstName: user.firstName.trim(),
           lastName: user.lastName.trim(),
           username: user.email,
           timezone: { id: Number(user.timezone.id) },
-          countryCode: user.country.countryCode,
+          countryCode: user.countryCode.countryCode,
           country: regionId,
           tenantId: user
         };

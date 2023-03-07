@@ -148,7 +148,7 @@ const CreateSite = (props: IRouteProps): React.ReactElement => {
             roles: [{ name: user.roleName.value }],
             isAdded: true,
             redRisk: user.redRisk,
-            countryCode: user.country.countryCode,
+            countryCode: user.countryCode.countryCode,
             country: {
               id: Number(countryId?.id) || Number(sessionStorageServices.getItem(APPCONSTANTS.COUNTRY_ID))
             }
