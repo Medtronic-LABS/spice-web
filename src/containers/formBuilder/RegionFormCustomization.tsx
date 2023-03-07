@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useParams } from 'react-router-dom';
 
@@ -19,6 +19,11 @@ import { PROTECTED_ROUTES } from '../../constants/route';
 import IconButton from '../../components/button/IconButton';
 import ReorderView from './components/reorder/ReorderView';
 import useFormCustomization from './hooks/useFormCustomization';
+import { Field } from 'react-final-form';
+import SelectInput from '../../components/formFields/SelectInput';
+import { fetchCultureListRequest } from '../../store/user/actions';
+import { cultureListLoadingSelector, cultureListSelector } from '../../store/user/selectors';
+import styles from './styles/FormBuilder.module.scss';
 
 interface IMatchParams {
   regionId: string;
@@ -34,6 +39,13 @@ const RegionFormCustomization = () => {
   const formGetMeta = useSelector(formMetaSelector) || [];
   const { id: formId } = useSelector(formJSONSelector) || {};
   const loading = useSelector(loadingSelector);
+  const cultureList = useSelector(cultureListSelector);
+  const isCultureListLoading = useSelector(cultureListLoadingSelector);
+  const defaultCulture = useMemo(
+    () => (cultureList || []).find((culture) => culture.id === APPCONSTANTS.DEFAULT_CULTURE.id),
+    [cultureList]
+  );
+  const [currentCulture, setCulture] = useState(defaultCulture);
 
   const {
     formRef,
@@ -58,21 +70,48 @@ const RegionFormCustomization = () => {
     setEditGroupedFieldsOrder
   } = useFormCustomization(true);
 
+  const fetchCustomizationForm = useCallback(
+    (cultureId: number) =>
+      dispatch(
+        fetchCustomizationFormRequest({
+          tenantId,
+          countryId: regionId,
+          formType: form as FormType,
+          category: 'Input_form',
+          cultureId,
+          successCb: ({ formInput, cultureId: existingCulture }) => {
+            if (!currentCulture?.id && cultureList?.length) {
+              setCulture((cultureList || []).find((culture) => culture.id === existingCulture));
+            }
+            const formJSON = JSON.parse(formInput)?.formLayout;
+            const formDataJSON = groupViewsByFamily(formJSON);
+            setCollapsedGroup(resetCollapsedCalculation(Object.keys(formDataJSON)));
+            setFormData(formDataJSON || {});
+          }
+        })
+      ),
+    [
+      cultureList,
+      currentCulture?.id,
+      dispatch,
+      form,
+      groupViewsByFamily,
+      regionId,
+      resetCollapsedCalculation,
+      setCollapsedGroup,
+      setFormData,
+      tenantId
+    ]
+  );
   useEffect(() => {
-    dispatch(
-      fetchCustomizationFormRequest({
-        tenantId,
-        countryId: regionId,
-        formType: form as FormType,
-        category: 'Input_form',
-        successCb: ({ formInput }) => {
-          const formJSON = JSON.parse(formInput)?.formLayout;
-          const formDataJSON = groupViewsByFamily(formJSON);
-          setCollapsedGroup(resetCollapsedCalculation(Object.keys(formDataJSON)));
-          setFormData(formDataJSON || {});
-        }
-      })
-    );
+    if (!currentCulture?.id) {
+      setCulture(defaultCulture);
+    }
+  }, [currentCulture?.id, defaultCulture]);
+
+  useEffect(() => {
+    dispatch(fetchCultureListRequest());
+    fetchCustomizationForm(currentCulture?.id || APPCONSTANTS.DEFAULT_CULTURE.id);
     dispatch(
       fetchFormMetaRequest({
         formType: form as FormType,
@@ -106,6 +145,7 @@ const RegionFormCustomization = () => {
         category: 'Input_form',
         tenantId,
         countryId: regionId ? regionId : '',
+        cultureId: currentCulture?.id,
         payload: newData,
         successCb: () => {
           toastCenter.success(
@@ -123,11 +163,34 @@ const RegionFormCustomization = () => {
     );
   };
 
+  const onChange = ({ name, id }: { name: string; id: number }) => {
+    if (currentCulture?.id !== id) {
+      setCulture({ name, id });
+      fetchCustomizationForm(id);
+    }
+  };
+
   return (
     <>
-      {Object.keys(formData).length && !loading ? (
+      {Object.keys(formData || {}).length && !loading ? (
         <>
           <div className='d-flex justify-content-end my-1'>
+            <div className={`pe-1 ${styles.cultureDropdown}`}>
+              <SelectInput
+                id={'input'}
+                showOnlyDropdown={true}
+                label={''}
+                required={false}
+                disabled={false}
+                input={{ onChange }}
+                labelKey={'name'}
+                valueKey={'id'}
+                value={currentCulture as any}
+                defaultValue={defaultCulture as any}
+                options={cultureList}
+                loadingOptions={isCultureListLoading}
+              />
+            </div>
             <IconButton label='Edit family order' isEdit={true} handleClick={() => setFamilyOrderModelOpen(true)} />
           </div>
           <AccordianView
@@ -137,6 +200,7 @@ const RegionFormCustomization = () => {
             addedFields={addedFields}
             allowedFields={formGetMeta}
             targetIds={targetIds}
+            culture={currentCulture}
             onSubmit={onSubmit}
             onCancel={onCancel}
             setEditGroupedFieldsOrder={setEditGroupedFieldsOrder}

@@ -32,6 +32,8 @@ interface ISelectBoxProps {
   onChange?: (e: any) => void;
   value?: { value: string; label: string };
   options: any;
+  showOnlyDropdown?: boolean;
+  defaultValue?: any;
   loadingOptions?: boolean;
   nestedObject?: boolean;
   labelKey?: string | string[];
@@ -75,6 +77,8 @@ const SelectInput = ({
   valueKey,
   nestedObject,
   labelKey,
+  showOnlyDropdown = false,
+  defaultValue,
   required = true,
   input,
   disabled = false,
@@ -112,7 +116,7 @@ const SelectInput = ({
 
   return (
     <div className={`d-flex flex-column ${styles.selectInputContainer}`}>
-      {isShowLabel && (
+      {isShowLabel && !showOnlyDropdown && (
         <label className='mb-0dot5 fs-0dot875 lh-1dot25'>
           {label}
           {required && <span className='input-asterisk'>*</span>}
@@ -134,6 +138,7 @@ const SelectInput = ({
         menuPortalTarget={isModel ? document.body : false}
         className={`select-field ${error ? 'danger' : ''}`}
         classNamePrefix='select-field'
+        defaultValue={defaultValue}
         onFocus={onFocus}
         isMulti={isMulti}
         onBlur={onBlur}
@@ -146,9 +151,11 @@ const SelectInput = ({
         getOptionValue={getOptionValue}
         isDisabled={disabled}
       />
-      <div className={styles.error}>
-        {error} {error && errorLabel}
-      </div>
+      {!showOnlyDropdown && (
+        <div className={styles.error}>
+          {error} {error && errorLabel}
+        </div>
+      )}
     </div>
   );
 };

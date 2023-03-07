@@ -40,7 +40,7 @@ const useFormCustomization = (isRegionFormCustomization?: boolean) => {
   };
 
   const [collapsedGroup, setCollapsedGroup] = useState<{ [key: string]: boolean }>(
-    resetCollapsedCalculation(Object.keys(formData))
+    resetCollapsedCalculation(Object.keys(formData || {}))
   );
 
   // add targetIds based on condition

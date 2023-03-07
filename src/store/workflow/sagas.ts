@@ -28,6 +28,7 @@ function* fetchCustomizationForm({
   accountId,
   formType,
   category,
+  cultureId,
   clinicalWorkflowId,
   successCb,
   failureCb
@@ -41,6 +42,7 @@ function* fetchCustomizationForm({
       accountId,
       formType,
       category,
+      cultureId,
       clinicalWorkflowId
     } as any);
     successCb?.(data);
@@ -125,6 +127,7 @@ function* customizeForm({
   tenantId,
   countryId,
   accountId,
+  cultureId,
   clinicalWorkflowId,
   workflowId,
   successCb,
@@ -141,7 +144,8 @@ function* customizeForm({
       countryId,
       accountId,
       clinicalWorkflowId,
-      workflowId
+      workflowId,
+      cultureId
     });
     successCb?.();
     yield put(workflowActions.customizeFormSuccess());

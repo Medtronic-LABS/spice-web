@@ -25,6 +25,7 @@ export const fetchCustomizationFormRequest = ({
   accountId,
   formType,
   category,
+  cultureId,
   clinicalWorkflowId,
   successCb,
   failureCb
@@ -35,6 +36,7 @@ export const fetchCustomizationFormRequest = ({
   accountId,
   formType,
   category,
+  cultureId,
   clinicalWorkflowId,
   successCb,
   failureCb
@@ -106,6 +108,7 @@ export const customizeFormRequest = ({
   countryId,
   accountId,
   workflowId,
+  cultureId,
   clinicalWorkflowId,
   successCb,
   failureCb
@@ -119,6 +122,7 @@ export const customizeFormRequest = ({
   category,
   accountId,
   workflowId,
+  cultureId,
   clinicalWorkflowId,
   successCb,
   failureCb

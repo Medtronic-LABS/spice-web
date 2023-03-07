@@ -16,6 +16,7 @@ export interface IFetchCustomizationFormRequest {
   tenantId: string;
   formType: string;
   category: string;
+  cultureId?: number;
   countryId: string;
   accountId?: string;
   clinicalWorkflowId?: string;
@@ -66,6 +67,7 @@ export interface ICustomizeFormRequest {
   category: string;
   tenantId: string;
   countryId: string;
+  cultureId?: number;
   payload: any;
   accountId?: string;
   clinicalWorkflowId?: string;

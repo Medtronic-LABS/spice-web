@@ -10,6 +10,7 @@ export const fetchCustomizationForm = ({
   tenantId,
   formType,
   category,
+  cultureId,
   countryId,
   accountId,
   clinicalWorkflowId
@@ -21,6 +22,7 @@ export const fetchCustomizationForm = ({
       tenantId,
       type: formType,
       category,
+      cultureId,
       countryId,
       accountId,
       clinicalWorkflowId
@@ -42,7 +44,8 @@ export const updateCustomizationForm = ({
   countryId,
   accountId,
   workflowId,
-  clinicalWorkflowId
+  clinicalWorkflowId,
+  cultureId
 }: ICustomizeFormRequest) =>
   axios({
     method: formId ? 'PUT' : 'POST',
@@ -58,7 +61,8 @@ export const updateCustomizationForm = ({
       formInput: payload,
       id: formId,
       workflow: workflowId,
-      clinicalWorkflowId
+      clinicalWorkflowId,
+      cultureId
     }
   });
 

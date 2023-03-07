@@ -28,6 +28,7 @@ interface IAccordinaViewProps {
   addedFields: any;
   allowedFields: any;
   hashFieldIdsWithTitle: any;
+  culture?: any;
 }
 
 export interface IFormValues {
@@ -164,7 +165,7 @@ const AccordianBody = ({
   );
 };
 
-const AccordianFooter = ({ initialState, submitting, values, onCancel, _presentableJson }: any) => {
+const AccordianFooter = ({ initialState, submitting, values, culture, onCancel, _presentableJson }: any) => {
   return (
     <>
       <div className='col-12 mt-1dot25 d-flex'>
@@ -174,7 +175,10 @@ const AccordianFooter = ({ initialState, submitting, values, onCancel, _presenta
         {Boolean(Object.keys(values).length) && (
           <button
             type='submit'
-            disabled={initialState && initialState.length === 0 && submitting}
+            disabled={
+              (initialState && initialState.length === 0 && submitting) ||
+              (culture?.id && culture.id !== APPCONSTANTS.DEFAULT_CULTURE.id)
+            }
             className='btn primary-btn px-1dot75'
           >
             Submit
@@ -203,7 +207,8 @@ const AccordianView = ({
   setCollapsedGroup,
   addedFields,
   allowedFields,
-  hashFieldIdsWithTitle
+  hashFieldIdsWithTitle,
+  culture
 }: IAccordinaViewProps) => {
   const accordianRef = useRef<any>([]);
   const fieldGroupRef = useRef<any>([]);
@@ -456,6 +461,7 @@ const AccordianView = ({
                 initialState={formMeta}
                 submitting={submitting}
                 values={values}
+                culture={culture}
                 onCancel={onCancel}
                 _presentableJson={presentableJson}
               />
