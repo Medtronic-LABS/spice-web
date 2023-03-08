@@ -98,6 +98,24 @@ const OperatingUnitSummary = () => {
     },
     [OUAdminForEdit]
   );
+
+  const getOperatingUnitDetails = useCallback(
+    (search: string = searchTerm) => {
+      dispatch(
+        fetchOperatingUnitDetail({
+          tenantId,
+          id: OUId,
+          searchParams: search,
+          failureCb: (e) =>
+            toastCenter.error(
+              ...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_DETAIL_FETCH_ERROR)
+            )
+        })
+      );
+    },
+    [OUId, dispatch, searchTerm, tenantId]
+  );
+
   const handleAddOUAdminClick = useCallback(() => {
     setIsOUAdminEdit(false);
     OUAdminForEdit.current = { users: [] };
@@ -132,7 +150,7 @@ const OperatingUnitSummary = () => {
     );
   };
   const handleOUAdminCreate = ({
-    users: [{ firstName, lastName, phoneNumber, timezone, gender, email, id, country }]
+    users: [{ firstName, lastName, phoneNumber, timezone, gender, email, id, countryCode }]
   }: typeof OUAdminForEdit.current) => {
     const payload: IOperatingUnitAdminFormvalue = {
       firstName: firstName.trim(),
@@ -143,7 +161,7 @@ const OperatingUnitSummary = () => {
       username: email,
       phoneNumber,
       tenantId: OUDetail.tenantId,
-      countryCode: country.countryCode,
+      countryCode: countryCode.countryCode,
       country: { id: countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.FORM_ID) }
     };
     if (id) {
@@ -177,34 +195,13 @@ const OperatingUnitSummary = () => {
     );
   };
 
-  const getOperatingUnitDetails = useCallback(
-    (search: string = searchTerm) => {
-      dispatch(
-        fetchOperatingUnitDetail({
-          tenantId,
-          id: OUId,
-          searchParams: search,
-          failureCb: (e) =>
-            toastCenter.error(
-              ...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.OPERATING_UNIT_DETAIL_FETCH_ERROR)
-            )
-        })
-      );
-    },
-    [dispatch, OUId, searchTerm, tenantId]
-  );
-
   useEffect(() => {
     getOperatingUnitDetails();
-  }, [dispatch, getOperatingUnitDetails]);
+  }, [getOperatingUnitDetails]);
 
-  const handleSearch = useCallback(
-    (search: string) => {
-      setSearchTerm(search);
-      getOperatingUnitDetails(search);
-    },
-    [getOperatingUnitDetails]
-  );
+  const handleSearch = useCallback((search: string) => {
+    setSearchTerm(search);
+  }, []);
 
   const data = useMemo(
     () => [

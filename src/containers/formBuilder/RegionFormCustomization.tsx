@@ -19,7 +19,6 @@ import { PROTECTED_ROUTES } from '../../constants/route';
 import IconButton from '../../components/button/IconButton';
 import ReorderView from './components/reorder/ReorderView';
 import useFormCustomization from './hooks/useFormCustomization';
-import { Field } from 'react-final-form';
 import SelectInput from '../../components/formFields/SelectInput';
 import { fetchCultureListRequest } from '../../store/user/actions';
 import { cultureListLoadingSelector, cultureListSelector } from '../../store/user/selectors';
