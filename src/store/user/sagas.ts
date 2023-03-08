@@ -305,7 +305,7 @@ export function* updateUser(action: IUpdateUserRequest): SagaIterator {
   }
 }
 
-export function* fetchCultureList() {
+export function* fetchCultureList(): SagaIterator {
   try {
     const {
       data: { entityList: cultureList }

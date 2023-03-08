@@ -25,7 +25,7 @@ describe('Fetch Medication List in Region', () => {
     const fetchMedicationListSpy = jest.spyOn(medicationService, 'getMedicationList').mockImplementation(
       () =>
         Promise.resolve({
-          data: { entity: medicationListDataPayload, totalCount: 10 }
+          data: { entityList: medicationListDataPayload, totalCount: 10 }
         }) as AxiosPromise
     );
     const dispatched: any = [];

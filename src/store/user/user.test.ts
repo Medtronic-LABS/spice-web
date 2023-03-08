@@ -3,6 +3,7 @@ import {
   checkRoles,
   createPassword,
   fetchCountryList,
+  fetchCultureList,
   fetchLockedUsers,
   fetchLoggedInUser,
   fetchTimezoneList,
@@ -50,6 +51,7 @@ const fetchCountryListResponseMockData = [MOCK_DATA_CONSTANTS.FETCH_COUNTRY_PAYL
 const fetchLockedUsersRequestMockData = MOCK_DATA_CONSTANTS.FETCH_LOCKED_USERS_REQUEST;
 const fetchLockedUsersResponseMockData = [MOCK_DATA_CONSTANTS.FETCH_LOCKED_USERS_RESPONSE_PAYLOAD];
 const unlockUserRequestMockData = MOCK_DATA_CONSTANTS.UNLOCK_USER_REQUEST_PAYLOAD;
+const fetchCultureListResponseMockData = MOCK_DATA_CONSTANTS.FETCH_CULTURE_LIST_RESPONSE_PAYLOAD;
 
 describe('User Login', () => {
   it('Adds user tenant id and encrypted token to store', async () => {
@@ -892,5 +894,40 @@ describe('Unlock a user', () => {
     ).toPromise();
     expect(unlockUsersListSpy).toHaveBeenCalledWith(unlockUserRequestMockData.userId);
     expect(dispatched).toEqual([loginActions.unlockUsersFailure()]);
+  });
+});
+
+describe('Fetch Culture list', () => {
+  it('Fetches Culture list', async () => {
+    const fetchCultureListSpy = jest.spyOn(userService, 'fetchCultureList').mockImplementation(() => {
+      return Promise.resolve({
+        data: { entityList: fetchCultureListResponseMockData }
+      } as AxiosResponse);
+    });
+    const dispatched: any = [];
+    await runSaga(
+      {
+        dispatch: (action) => dispatched.push(action)
+      },
+      fetchCultureList
+    ).toPromise();
+    expect(fetchCultureListSpy).toHaveBeenCalled();
+    expect(dispatched).toEqual([loginActions.fetchCultureListSuccess(fetchCultureListResponseMockData)]);
+  });
+
+  it('Fails to fetch Culture list', async () => {
+    const error = new Error('Failed to fetch culture list');
+    const fetchCultureListSpy = jest.spyOn(userService, 'fetchCultureList').mockImplementation(() => {
+      return Promise.reject(error);
+    });
+    const dispatched: any = [];
+    await runSaga(
+      {
+        dispatch: (action) => dispatched.push(action)
+      },
+      fetchCultureList
+    ).toPromise();
+    expect(fetchCultureListSpy).toHaveBeenCalled();
+    expect(dispatched).toEqual([loginActions.fetchCultureListFailure()]);
   });
 });

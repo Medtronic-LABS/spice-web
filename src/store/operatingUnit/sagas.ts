@@ -210,7 +210,7 @@ export function* fetchOperatingUnitAdminList({
   successCb,
   failureCb
 }: IFetchOperatingUnitAdminsRequest): SagaIterator {
-  payload.userType = 'operatingUnit';
+  payload.userType = 'operatingunit';
   try {
     const {
       data: { entityList: operatingUnitAdmins, totalCount: total }

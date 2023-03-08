@@ -8,6 +8,7 @@ const MOCK_DATA_CONSTANTS = {
   },
 
   FETCH_INACTIVE_ACCOUNTS_REQUEST_PAYLOAD: {
+    tenantId: '3',
     skip: 0,
     limit: 10,
     search: 'Sample'

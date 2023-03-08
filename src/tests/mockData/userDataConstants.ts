@@ -136,7 +136,17 @@ const MOCK_DATA_CONSTANTS = {
   },
   UNLOCK_USER_REQUEST_PAYLOAD: {
     userId: '4'
-  }
+  },
+  FETCH_CULTURE_LIST_RESPONSE_PAYLOAD: [
+    {
+      id: 1,
+      name: 'English - India'
+    },
+    {
+      id: 2,
+      name: 'Bengali - Bangladesh'
+    }
+  ]
 };
 
 export default MOCK_DATA_CONSTANTS;

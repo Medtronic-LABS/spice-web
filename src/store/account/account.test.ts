@@ -494,7 +494,7 @@ describe('Fetches Account List', () => {
       fetchAccounts,
       { ...(fetchInactiveAccountsRequestMockData as any), type: ACTION_TYPES.FETCH_ACCOUNTS_REQUEST }
     ).toPromise();
-    expect(fetchDeactivatedAccountsSpy).toHaveBeenCalledWith(0, 10, undefined, 'Sample');
+    expect(fetchDeactivatedAccountsSpy).toHaveBeenCalledWith(0, 10, undefined, 'Sample', '3');
     expect(dispatched).toEqual([
       accountActions.fetchAccountsSuccess({
         accounts: fetchAccountsResponseMockData as any,
