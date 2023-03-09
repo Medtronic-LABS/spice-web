@@ -33,6 +33,7 @@ export interface IUserDetail {
 
 export interface IUpdateUserDetail extends Omit<IUserDetail, 'timezone'> {
   timezone: string;
+  cultureId?: number;
 }
 
 export interface IEditUserDetail extends IUserDetail {
