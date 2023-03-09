@@ -288,7 +288,7 @@ const SiteSummary = (): React.ReactElement => {
       deleteSiteUserRequest({
         data: {
           id: user.id,
-          tenantId: Number(user.tenantId)
+          tenantId: Number(tenantId)
         },
         successCb: () => {
           refreshPage();

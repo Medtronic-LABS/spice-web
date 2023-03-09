@@ -48,6 +48,7 @@ import {
   fetchSiteDropdownFailure,
   fetchSiteDropdownSuccess
 } from './actions';
+import * as siteActions from '../site/actions';
 import {
   FETCH_SITE_LIST_REQUEST,
   FETCH_COUNTY_DROPDOWN_REQUEST,
@@ -137,6 +138,7 @@ function* createSiteRequest({ data, successCb, failureCb }: ICreateSiteRequest):
   try {
     yield call(siteListService.createSite as any, data);
     successCb?.();
+    yield put(siteActions.clearSiteDropdown());
     yield put(createSiteSuccess());
   } catch (e) {
     if (e instanceof Error) {
@@ -169,6 +171,7 @@ function* updateSiteDetailsRequest({ data, successCb, failureCb }: IUpdateSiteDe
   try {
     yield call(siteListService.updateSiteDetails as any, data);
     successCb?.();
+    yield put(siteActions.clearSiteDropdown());
     yield put(updateSiteDetailsSuccess());
   } catch (e) {
     if (e instanceof Error) {

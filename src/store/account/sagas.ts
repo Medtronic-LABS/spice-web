@@ -24,6 +24,7 @@ import {
   IDeleteAccountWorkflowModule
 } from './types';
 import * as accountActions from './actions';
+import * as siteActions from '../site/actions';
 import {
   FETCH_ACCOUNTS_REQUEST,
   CREATE_ACCOUNT_REQUEST,
@@ -207,6 +208,7 @@ function* deactivateAccount({ data, successCb, failureCb }: IDeactivateAccountRe
   try {
     yield call(accountService.deactivateAccount, data);
     yield put(accountActions.deactivateAccountSuccess());
+    yield put(siteActions.clearSiteDropdown());
     successCb?.();
   } catch (e) {
     if (e instanceof Error) {
