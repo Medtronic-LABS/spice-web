@@ -26,9 +26,6 @@ const MyProfile = (): React.ReactElement => {
         fetchUserByIdReq({
           payload: { id: userId },
           successCb: (payload) => {
-            if (payload?.roleName !== 'REGION_ADMIN') {
-              payload.country = { countryCode: payload?.countryCode || '' };
-            }
             setUserDetails(payload);
           },
           failureCb: () => {
@@ -69,15 +66,16 @@ const MyProfile = (): React.ReactElement => {
   }, []);
 
   const handleEdit = ({ users: [user] }: { users: IEditUserDetail[] }) => {
-    user.countryCode =
-      user.country && Object.keys(user.country).length > 1 ? user.country?.countryCode : user.countryCode;
-    user.firstName = user.firstName.trim();
-    user.lastName = user.lastName.trim();
-    delete user.country;
+    const newUser = { ...user } as any;
+    newUser.countryCode =
+      typeof newUser?.countryCode === 'string' ? newUser.countryCode : newUser?.countryCode?.countryCode;
+    newUser.firstName = user.firstName.trim();
+    newUser.lastName = user.lastName.trim();
+    delete newUser.country;
     setLoading(true);
     dispatch(
       updateUserRequest({
-        payload: user,
+        payload: newUser,
         successCb: () => {
           editSuccess();
         },
