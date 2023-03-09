@@ -132,7 +132,7 @@ const UserForm = ({
   const countryList = useSelector(countryListSelector);
   const isCountryListLoading = useSelector(loadingSelector);
 
-  const [autoFetched, setAutoFetched] = useState(false);
+  const [autoFetched, setAutoFetched] = useState<boolean[]>([]);
 
   useEffect(() => {
     if (!timezoneList.length) {
@@ -145,7 +145,7 @@ const UserForm = ({
       dispatch(fetchCultureListRequest());
     }
     return () => {
-      setAutoFetched(false);
+      setAutoFetched([]);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -168,7 +168,9 @@ const UserForm = ({
         `${formName}[${index}].roleName`,
         APPCONSTANTS.SITE_ROLES.find((roles) => roles.value === user.defaultRoleName)
       );
-      setAutoFetched(true);
+      const newAutoFetched = [...autoFetched];
+      newAutoFetched[index] = true;
+      setAutoFetched(newAutoFetched);
     });
   };
 
@@ -201,6 +203,9 @@ const UserForm = ({
         <div
           className='danger-text lh-1dot25 pointer'
           onClick={() => {
+            const newAutoFetched = [...autoFetched];
+            newAutoFetched.splice(index, 1);
+            setAutoFetched(newAutoFetched);
             idRefs.current = idRefs.current.filter((id) => idRefs.current[index] !== id);
             fields.remove(index);
           }}
@@ -212,12 +217,12 @@ const UserForm = ({
     );
   };
 
-  const disableSiteRoles = () => (isEdit ? isEdit : autoFetched);
+  const disableSiteRoles = (index: number) => (isEdit ? isEdit : autoFetched[index]);
 
   const formatCountryCode = (value: string) => (value ? `+${value}` : '');
 
-  const siteRolesChange = (input: any, v: any) => {
-    if (!isEdit || !autoFetched) {
+  const siteRolesChange = (input: any, v: any, index: number) => {
+    if (!isEdit || !autoFetched[index]) {
       input.onChange(v);
     }
   };
@@ -333,30 +338,6 @@ const UserForm = ({
                       />
                     </div>
                   )}
-                  {isSiteUser ? (
-                    <div className='col-sm-6 col-12'>
-                      <Field
-                        name={`${name}.culture`}
-                        type='text'
-                        render={({ input, meta }) => (
-                          <SelectInput
-                            {...(input as any)}
-                            label='Culture'
-                            errorLabel='culture'
-                            required={false}
-                            labelKey='name'
-                            valueKey='id'
-                            options={cultureList}
-                            loadingOptions={isCultureListLoading}
-                            error={isError(meta)}
-                            isModel={true}
-                          />
-                        )}
-                      />
-                    </div>
-                  ) : (
-                    <></>
-                  )}
                   <div className='col-sm-6 col-12'>
                     <Field
                       name={`${name}.phoneNumber`}
@@ -388,6 +369,30 @@ const UserForm = ({
                       )}
                     />
                   </div>
+                  {isSiteUser ? (
+                    <div className='col-sm-6 col-12'>
+                      <Field
+                        name={`${name}.culture`}
+                        type='text'
+                        render={({ input, meta }) => (
+                          <SelectInput
+                            {...(input as any)}
+                            label='Culture'
+                            errorLabel='culture'
+                            required={false}
+                            labelKey='name'
+                            valueKey='id'
+                            options={cultureList}
+                            loadingOptions={isCultureListLoading}
+                            error={isError(meta)}
+                            isModel={true}
+                          />
+                        )}
+                      />
+                    </div>
+                  ) : (
+                    <></>
+                  )}
                   {isSiteUser && (
                     <>
                       <div className='col-6'>
@@ -401,9 +406,9 @@ const UserForm = ({
                               label='Role'
                               errorLabel='role'
                               options={APPCONSTANTS.SITE_ROLES}
-                              disabled={disableSiteRoles()}
+                              disabled={disableSiteRoles(index)}
                               error={isError(meta)}
-                              onChange={(v) => siteRolesChange(input, v)}
+                              onChange={(v) => siteRolesChange(input, v, index)}
                             />
                           )}
                         />
@@ -417,13 +422,16 @@ const UserForm = ({
                       </div>
                     </>
                   )}
-                  {!disableOptions && !disableSiteRoles() && (
+                  {!disableOptions && (
                     <div className={`col-12 d-flex justify-content-between mt-0dot5 ${isLastChild ? '' : 'mb-2'}`}>
                       {handleShowAddIcon(isLastChild, fields)}
                       {handleShowRemoveIcon(fields, index)}
                       <div
                         className='theme-text lh-1dot25 pointer'
                         onClick={() => {
+                          const newAutoFetched = [...autoFetched];
+                          newAutoFetched[index] = false;
+                          setAutoFetched(newAutoFetched);
                           emailFieldRef.current?.resetEmailField?.();
                           resetAdminForm(fields, index);
                         }}
