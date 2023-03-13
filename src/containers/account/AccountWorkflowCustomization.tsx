@@ -150,7 +150,7 @@ const AccountWorkflowCustomization = (): React.ReactElement => {
         data: { id, tenantId },
         successCb: () => {
           toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.ACCOUNT_WORKFLOW_DELETE_SUCCESS);
-          handlePage((clinicalWorkflowsCount - 1) % 10 === 0 ? listParams.page - 1 : listParams.page);
+          handlePage((clinicalWorkflowsCount - 2) % 10 === 0 ? listParams.page - 1 : listParams.page);
         },
         failureCb: (e: any) =>
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.ACCOUNT_WORKFLOW_DELETE_ERROR))
