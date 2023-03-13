@@ -76,7 +76,7 @@ export const baseFieldMeta: IBaseFieldMeta = {
     order: 4.0,
     label: 'Orientation',
     options: [
-      { label: 'Horizantal', key: '0' },
+      { label: 'Horizontal', key: '0' },
       { label: 'Vertical', key: '1' }
     ],
     component: 'SELECT_INPUT'

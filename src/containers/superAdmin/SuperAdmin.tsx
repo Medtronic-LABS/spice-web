@@ -23,6 +23,7 @@ import EditSuperAdminForm from './EditSuperAdminForm';
 import { timezoneListSelector } from '../../store/user/selectors';
 import Loader from '../../components/loader/Loader';
 import { useTablePaginationHook } from '../../hooks/tablePagination';
+import { fetchTimezoneListRequest } from '../../store/user/actions';
 
 interface IRouteProps {
   history: History;
@@ -55,7 +56,10 @@ const SuperAdmin = (props: IRouteProps): React.ReactElement => {
 
   useEffect(() => {
     getSuperAdminList();
-  }, [dispatch, getSuperAdminList, listParams]);
+    if (!timezoneList?.length) {
+      dispatch(fetchTimezoneListRequest());
+    }
+  }, [dispatch, getSuperAdminList, listParams, timezoneList?.length]);
 
   /**
    * To delete super admin on submit
