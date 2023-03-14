@@ -143,6 +143,7 @@ const EmailField = forwardRef(
           setValidating(true);
           setLoading(true);
           await fetchUserByEmail(email, parentOrgId, tenantId).then((res) => fetchUserByEmailResFn(res, email));
+          setNetworkError(false);
         } catch (e: any) {
           setLoading(false);
           if (e instanceof ApiError && (e.statusCode === 406 || e.statusCode === 409 || e.statusCode === 400)) {
