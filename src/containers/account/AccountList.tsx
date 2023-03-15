@@ -39,6 +39,7 @@ import { useTablePaginationHook } from '../../hooks/tablePagination';
 import { ReactComponent as IconLegal } from '../../assets/images/icon-legal.svg';
 import { clearConsentForm } from '../../store/workflow/actions';
 import AccountConsentForm from './AccountConsentForm';
+import { loadingSelector } from '../../store/workflow/selectors';
 
 interface IMatchParams {
   regionId: string;
@@ -59,6 +60,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
   const { listParams, handleSearch, handlePage } = useTablePaginationHook();
   const dispatch = useDispatch();
   const loading = useSelector(accountsLoadingSelector);
+  const workflowLoading = useSelector(loadingSelector);
   const accountList = useSelector(getAccountsSelector);
   const accountsCount = useSelector(accountsCountSelector);
   const clinicalWorkflows = useSelector(getClinicalWorkflowSelector);
@@ -210,7 +212,7 @@ const AccountList = (props: IMatchProps & IDispatchProps): React.ReactElement =>
 
   return (
     <>
-      {loading && <Loader />}
+      {(loading || workflowLoading) && <Loader />}
       <div className={`${styles.accountContainer} row g-0dot625`}>
         <div className='col-12'>
           <DetailCard

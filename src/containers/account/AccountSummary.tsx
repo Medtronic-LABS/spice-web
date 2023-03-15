@@ -91,6 +91,7 @@ interface IDispatchProps {
 
 interface IStateProps {
   loading: boolean;
+  workflowLoading: boolean;
   account: IAccount;
   timezoneList: ITimezone[];
   role: string;
@@ -148,12 +149,12 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
   };
 
   public render() {
-    const { loading, account, role } = this.props;
+    const { loading, workflowLoading, account, role } = this.props;
     const { isOpenAdminModal, adminInitialValues, isOpenAccountModal, isAdd, isOpenDeactivateModal } = this.state;
     const isReadOnly = role === APPCONSTANTS.ROLES.ACCOUNT_ADMIN;
     return (
       <>
-        {loading && <Loader />}
+        {(loading || workflowLoading) && <Loader />}
         <div className='row g-0dot625'>
           <div className='col-12'>
             <DetailCard
@@ -490,6 +491,7 @@ class AccountSummary extends React.PureComponent<Props, IAccountDetailState> {
 
 const mapStateToProps = (state: AppState) => ({
   loading: state.account.loading,
+  workflowLoading: state.workflow.loading,
   timezoneList: state.user.timezoneList,
   account: state.account.account,
   role: state.user.user.role,
