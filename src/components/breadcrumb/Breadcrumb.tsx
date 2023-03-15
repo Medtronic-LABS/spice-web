@@ -242,8 +242,8 @@ const Breadcrumb = (): React.ReactElement => {
 
   const dispatchData = useCallback((routeObject: any, name: string) => {
     return {
-      _id: routeObject[`:${routeObject.name}Id`],
-      tenant_id: routeObject[':tenantId'],
+      id: routeObject[`:${routeObject.name}Id`],
+      tenantId: routeObject[':tenantId'],
       name
     };
   }, []);
