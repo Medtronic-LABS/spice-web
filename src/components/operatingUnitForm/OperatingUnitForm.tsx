@@ -103,7 +103,7 @@ const OperatingUnitForm = ({ nestingKey, isEdit = false, form }: IOperatingUnitF
               <SelectInput
                 {...(input as any)}
                 disabled={Boolean(accountId || isEdit)}
-                options={accountId || isEdit ? [] : accountOptions}
+                options={accountId || isEdit ? [] : accountOptions || []}
                 loadingOptions={accountOptionsLoading || accountLoading}
                 labelKey='name'
                 valueKey='id'

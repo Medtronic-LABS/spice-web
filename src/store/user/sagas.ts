@@ -228,8 +228,8 @@ export function* fetchLoggedInUser(): SagaIterator {
         }
       }
     } = yield call(userService.fetchLoggedInUser);
-    sessionStorageServices.setItem(APPCONSTANTS.USER_TENANTID, tenantId);
-    sessionStorageServices.setItem(APPCONSTANTS.COUNTRY_TENANT_ID, countryId?.tenantId);
+    tenantId && sessionStorageServices.setItem(APPCONSTANTS.USER_TENANTID, tenantId);
+    countryId?.tenantId && sessionStorageServices.setItem(APPCONSTANTS.COUNTRY_TENANT_ID, countryId?.tenantId);
     const roles = allRoles.map((role: any) => role.name);
     const filteredAdminRole: roleType | any = checkRoles(Object.values(APPCONSTANTS.ROLES), roles);
     if (!filteredAdminRole) {

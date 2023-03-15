@@ -270,7 +270,7 @@ const SiteDetailsForm = ({ form, tenantId, isEdit = false }: IAddUserFormProps &
                 valueKey={isEdit ? 'id' : 'tenantId'}
                 labelKey='name'
                 disabled={isEdit || accountId || OUId}
-                options={accountList}
+                options={accountList || []}
                 loadingOptions={accountListLoading}
                 error={(meta.touched && meta.error) || undefined}
               />
