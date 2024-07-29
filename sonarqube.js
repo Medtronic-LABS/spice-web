@@ -2,8 +2,8 @@ const sonarqubeScanner = require('sonarqube-scanner');
 
 sonarqubeScanner(
   {
-    serverUrl: process.env.REACT_APP_SONAR_URL,
-    token: process.env.REACT_APP_SONAR_TOKEN,
+    serverUrl: 'http://localhost:8000/',
+    token: 'REMOVED',
     options: {
       'sonar.sources': './src',
       'sonar.tests': './src/',
