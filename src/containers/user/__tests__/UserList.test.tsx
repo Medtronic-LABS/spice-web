@@ -6,10 +6,7 @@ import thunk from 'redux-thunk';
 import { MemoryRouter, Route } from 'react-router-dom';
 import UserList from '../UserList';
 import APPCONSTANTS from '../../../constants/appConstants';
-import {
-  fetchHFUserListRequest,
-  deleteHFUserRequest
-} from '../../../store/healthFacility/actions';
+import { fetchHFUserListRequest, deleteHFUserRequest } from '../../../store/healthFacility/actions';
 import { IHFUserGet } from '../../../store/healthFacility/types';
 import { changePassword } from '../../../store/user/actions';
 
@@ -20,7 +17,7 @@ jest.mock('../../store/healthFacility/actions', () => ({
   changePassword: jest.fn(),
   fetchUserDetailRequest: jest.fn(),
   createHFUserRequest: jest.fn(),
-  updateHFUserRequest: jest.fn(),
+  updateHFUserRequest: jest.fn()
 }));
 
 const mockStore = configureStore([thunk]);
@@ -30,22 +27,22 @@ const initialState = {
     data: { country: { id: 1 } },
     role: APPCONSTANTS.ROLES.SUPER_USER,
     email: 'test@example.com',
-    userRoles: { SPICE: [] },
+    userRoles: { SPICE: [] }
   },
   healthFacility: {
     userList: [] as IHFUserGet[], // Ensure userList is correctly typed
     userListLoading: false,
     userListTotal: 0,
     userDetailLoading: false,
-    healthFacilityList: [],
-  },
+    healthFacilityList: []
+  }
 };
 
 const renderWithStore = (state = initialState) =>
   render(
     <Provider store={mockStore(state)}>
       <MemoryRouter initialEntries={['/user-list/tenant-id']}>
-        <Route path="/user-list/:tenantId">
+        <Route path='/user-list/:tenantId'>
           <UserList />
         </Route>
       </MemoryRouter>
@@ -103,5 +100,4 @@ describe('UserList Component', () => {
     await waitFor(() => expect(changePassword).toHaveBeenCalled());
   });
 
-  // Additional test cases can be added for other functionalities
 });

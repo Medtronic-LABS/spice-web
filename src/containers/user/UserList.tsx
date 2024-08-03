@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { RouteComponentProps, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import arrayMutators from 'final-form-arrays';
 import { FormApi } from 'final-form';
 
@@ -14,7 +14,13 @@ import { useTablePaginationHook } from '../../hooks/tablePagination';
 import { IHFUserGet, IHFUserPost, IUserRole } from '../../store/healthFacility/types';
 import { columnDef } from './userListMeta';
 import CustomTable from '../../components/customTable/CustomTable';
-import { emailSelector, roleSelector, userDataSelector, userRolesSelector } from '../../store/user/selectors';
+import {
+  countryIdSelector,
+  emailSelector,
+  roleSelector,
+  userDataSelector,
+  userRolesSelector
+} from '../../store/user/selectors';
 import {
   clearSupervisorList,
   clearVillageHFList,
@@ -38,6 +44,7 @@ import { IRoles } from '../../store/user/types';
 import { formatHFUserData } from '../healthFacility/HealthFacilitySummary';
 import ResetPasswordFields, { generatePassword } from '../authentication/ResetPasswordFields';
 import { changePassword, fetchUserRolesAction } from '../../store/user/actions';
+import sessionStorageServices from '../../global/sessionStorageServices';
 
 interface IMatchParams {
   tenantId: string;
@@ -49,6 +56,8 @@ const UserList = (): React.ReactElement => {
   const { listParams, handleSearch, handlePage } = useTablePaginationHook();
   const [isOpenUserModal, setIsOpenUserModal] = useState({ isOpen: false, isEdit: false });
   const regionData = useSelector(userDataSelector).country;
+  const countryId = useSelector(countryIdSelector);
+  const countryIdValue = countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.COUNTRY_ID);
   const role = useSelector(roleSelector);
   const email = useSelector(emailSelector);
   const rolesGrouped = useSelector(userRolesSelector);
@@ -62,10 +71,10 @@ const UserList = (): React.ReactElement => {
   const userForEdit = useRef<{ users: any[] }>({ users: [] });
 
   const refreshHFUserList = useCallback(
-    (selectedIds?:{roleNameList: string[], facilityTenantIds: string[]}) =>
+    (selectedIds?: { roleNameList: string[]; facilityTenantIds: string[] }) =>
       dispatch(
         fetchHFUserListRequest({
-          countryId: regionData.id,
+          countryId: countryIdValue,
           skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
           limit: listParams.rowsPerPage,
           searchTerm: listParams.searchTerm,
@@ -77,7 +86,7 @@ const UserList = (): React.ReactElement => {
           }
         })
       ),
-    [dispatch, listParams.page, listParams.rowsPerPage, listParams.searchTerm, regionData.id]
+    [dispatch, listParams.page, listParams.rowsPerPage, listParams.searchTerm, countryIdValue]
   );
 
   useEffect(() => {
@@ -92,12 +101,12 @@ const UserList = (): React.ReactElement => {
     if (!rolesGrouped?.hasOwnProperty('SPICE')) {
       dispatch(
         fetchUserRolesAction({
-          countryId: regionData.id,
+          countryId: countryIdValue,
           failureCb: (_) => toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.USER_ROLES_FETCH_ERROR)
         })
       );
     }
-  }, [regionData.id, dispatch, rolesGrouped]);
+  }, [countryIdValue, dispatch, rolesGrouped]);
 
   const handleUserDelete = useCallback(
     ({ data: { id, organizations = [] } }: { data: { id: number; organizations: any[] } }) => {
@@ -198,7 +207,7 @@ const UserList = (): React.ReactElement => {
    */
   const handleEditSubmit = useCallback(
     ({ users }: { users: IHFUserGet[] }) => {
-      const userObj = formatHFUserData(users, regionData.id, tenantId);
+      const userObj = formatHFUserData(users, countryIdValue, tenantId);
       const data: IHFUserPost = userObj[0];
       onSubmitHandler(
         data,
@@ -218,7 +227,7 @@ const UserList = (): React.ReactElement => {
         }
       );
     },
-    [isOpenUserModal.isEdit, onSubmitHandler, regionData.id, siteUserSuccess, tenantId]
+    [isOpenUserModal.isEdit, onSubmitHandler, countryIdValue, siteUserSuccess, tenantId]
   );
 
   const userFormRenderer = (form?: FormApi<any>) => {
@@ -228,7 +237,7 @@ const UserList = (): React.ReactElement => {
         initialEditValue={userForEdit.current.users[0]}
         disableOptions={true}
         isEdit={isOpenUserModal.isEdit}
-        countryId={regionData.id}
+        countryId={countryIdValue}
         enableAutoPopulate={true}
         hfTenantId={Number(tenantId)}
         isSiteUser={true}
@@ -271,7 +280,7 @@ const UserList = (): React.ReactElement => {
   const fetchList = useCallback(() => {
     dispatch(
       fetchHFListRequest({
-        countryId: regionData.id,
+        countryId: countryIdValue,
         skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
         limit: -1,
         searchTerm: listParams.searchTerm,
@@ -279,11 +288,11 @@ const UserList = (): React.ReactElement => {
         failureCb: (e: Error) => requestFailure(e, APPCONSTANTS.HEALTH_FACILITY_LIST_FETCH_ERROR)
       })
     );
-  }, [dispatch, isSuperUser, listParams.page, listParams.rowsPerPage, listParams.searchTerm, regionData.id]);
+  }, [dispatch, isSuperUser, listParams.page, listParams.rowsPerPage, listParams.searchTerm, countryIdValue]);
 
   const onFilter = (selectedIds: any) => {
     refreshHFUserList(selectedIds);
-  }
+  };
 
   useEffect(() => {
     fetchList();
