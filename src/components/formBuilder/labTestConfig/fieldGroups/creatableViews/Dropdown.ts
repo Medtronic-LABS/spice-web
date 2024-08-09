@@ -21,6 +21,7 @@ const getEmptyData = (): IDropdownFields => ({
   family: '',
   isMandatory: false,
   isEnabled: true,
+  isEnrollment: true,
   visibility: APPCONSTANTS.VALIDITY_OPTIONS.visible.key,
   hint: '',
   optionsList: [],
@@ -30,6 +31,9 @@ const getEmptyData = (): IDropdownFields => ({
 });
 
 const customizableFieldMeta: IBaseFieldMeta = {
+  visibility: {},
+  isEnabled: {},
+  isEnrollment: {},
   isMandatory: {},
   title: {},
   fieldName: {},
