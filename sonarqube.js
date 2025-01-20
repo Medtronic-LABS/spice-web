@@ -2,7 +2,7 @@ const sonarqubeScanner = require('sonarqube-scanner');
 
 sonarqubeScanner(
   {
-    serverUrl: 'http://localhost:8000/',
+    serverUrl: 'http://localhost:9000/',
     token: 'REMOVED',
     options: {
       'sonar.sources': './src',
