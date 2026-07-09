@@ -2,7 +2,11 @@ import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Form, FormSpy } from 'react-final-form';
 import arrayMutators from 'final-form-arrays';
-import AssignSSUsersSection, { DEFAULT_SS_USER_ROW, getFilteredSubVillageOptionsForIndex } from '../AssignSSUsersSection';
+import AssignSSUsersSection, {
+  DEFAULT_SS_USER_ROW,
+  getFilteredSSIdOptionsForIndex,
+  getFilteredSubVillageOptionsForIndex
+} from '../AssignSSUsersSection';
 
 jest.mock('../../../assets/images/bin.svg', () => ({ ReactComponent: () => <span data-testid='bin-icon' /> }));
 jest.mock('../../../assets/images/plus_blue.svg', () => ({ ReactComponent: () => <span data-testid='plus-icon' /> }));
@@ -36,14 +40,19 @@ jest.mock('../../../hooks/appTypeBasedConfigs', () => ({
   })
 }));
 
+const mockSelectInputCalls: any[] = [];
 jest.mock('../../formFields/SelectInput', () => ({
   __esModule: true,
-  default: ({ label, disabled, placeholder }: any) => (
-    <div data-testid='select-input' data-disabled={disabled}>
-      {label}
-      {placeholder && <span data-testid='select-placeholder'>{placeholder}</span>}
-    </div>
-  )
+  default: (props: any) => {
+    mockSelectInputCalls.push(props);
+    const { label, disabled, placeholder } = props;
+    return (
+      <div data-testid='select-input' data-disabled={disabled}>
+        {label}
+        {placeholder && <span data-testid='select-placeholder'>{placeholder}</span>}
+      </div>
+    );
+  }
 }));
 
 jest.mock('../../formFields/TextInput', () => ({
@@ -344,7 +353,44 @@ describe('AssignSSUsersSection', () => {
   });
 
   describe('sub-village filtering by active rows', () => {
-    it('should ignore inactive rows when filtering sub-village options', () => {
+    it('should exclude SS IDs assigned to inactive rows from other active rows', () => {
+      mockSelectInputCalls.length = 0;
+      const initialValues = {
+        users: initialValuesWithShastiyaKormi.users,
+        ssUsers: [
+          { ...DEFAULT_SS_USER_ROW, isActive: true, ssId: null },
+          {
+            ...DEFAULT_SS_USER_ROW,
+            isActive: false,
+            ssId: { id: 1, name: 'SS01', displayOrder: 1 },
+            name: 'Inactive SS'
+          }
+        ]
+      };
+
+      renderWithForm(initialValues, true);
+
+      const firstRowSelectCall = mockSelectInputCalls[0];
+      const firstRowOptionIds = firstRowSelectCall.options.map((opt: any) => opt.id);
+      expect(firstRowOptionIds).not.toContain(1);
+    });
+
+    it('should include the current row SS ID in its own options even when selected', () => {
+      const ssIdOptions = [
+        { id: 1, name: 'SS01', displayOrder: 1 },
+        { id: 2, name: 'SS02', displayOrder: 2 }
+      ];
+      const ssUsers = [
+        { ...DEFAULT_SS_USER_ROW, isActive: true, ssId: { id: 1, name: 'SS01', displayOrder: 1 } },
+        { ...DEFAULT_SS_USER_ROW, isActive: false, ssId: { id: 2, name: 'SS02', displayOrder: 2 } }
+      ];
+      const filtered = getFilteredSSIdOptionsForIndex(0, ssUsers, ssIdOptions);
+      const optionIds = filtered.map((opt: any) => opt.id);
+      expect(optionIds).toContain(1);
+      expect(optionIds).not.toContain(2);
+    });
+
+    it('should exclude sub-villages assigned to inactive rows from other active rows', () => {
       mockMultiSelectCalls.length = 0;
       defaultMockState.region.subVillages = [
         { id: 1, name: 'Village 1', assignedShasthyaShebikaId: null },
@@ -362,7 +408,7 @@ describe('AssignSSUsersSection', () => {
 
       const firstRowCall = mockMultiSelectCalls[0];
       const firstRowOptionIds = firstRowCall.options.map((opt: any) => opt.id);
-      expect(firstRowOptionIds).toContain(2);
+      expect(firstRowOptionIds).not.toContain(2);
     });
 
     it('should include sub-villages assigned to SS users mapped for selected kormi', () => {
@@ -426,6 +472,35 @@ describe('AssignSSUsersSection', () => {
       expect(addButtons[0]).toBeInTheDocument();
       expect(screen.queryByTitle('Remove row')).not.toBeInTheDocument();
       expect(screen.getByTestId('active-switch')).not.toBeDisabled();
+    });
+
+    it('should preserve ssId and subVillages when reactivating an SS user row', async () => {
+      const initialValues = {
+        users: initialValuesWithShastiyaKormi.users,
+        ssUsers: [
+          {
+            ...DEFAULT_SS_USER_ROW,
+            isActive: false,
+            ssId: { id: 1, name: 'SS01', displayOrder: 1 },
+            name: 'Test SS',
+            subVillages: [{ id: 1, name: 'Village 1' }]
+          }
+        ]
+      };
+      renderWithForm(initialValues, true);
+
+      expect(screen.getByTestId('first-ss-user-ss-id')).toHaveTextContent('SS01');
+      expect(screen.getByTestId('first-ss-user-sub-village-count')).toHaveTextContent('1');
+      expect(screen.getByTestId('first-ss-user-is-active')).toHaveTextContent('false');
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('active-switch'));
+      });
+
+      expect(screen.getByTestId('first-ss-user-is-active')).toHaveTextContent('true');
+      expect(screen.getByTestId('first-ss-user-ss-id')).toHaveTextContent('SS01');
+      expect(screen.getByTestId('first-ss-user-ss-id-value')).toHaveTextContent('1');
+      expect(screen.getByTestId('first-ss-user-sub-village-count')).toHaveTextContent('1');
     });
 
   });

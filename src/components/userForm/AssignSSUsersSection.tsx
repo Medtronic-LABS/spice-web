@@ -63,7 +63,7 @@ export const getFilteredSubVillageOptionsForIndex = (
   // Get IDs of sub-villages used in other rows
   const usedInOtherRows = new Set(
     ssUsers
-      .filter((row, i) => i !== rowIndex && row?.isActive)
+      .filter((_, i) => i !== rowIndex)
       .flatMap(row => row?.subVillages ?? [])
       .map((v: any) => Number(v?.id))
       .filter((id: number) => !Number.isNaN(id))
@@ -79,6 +79,28 @@ export const getFilteredSubVillageOptionsForIndex = (
       const assignedToAllowedSS = !Number.isNaN(assignedSSId) && allowedAssignedSSIds.has(assignedSSId);
       return inCurrentRow || (notUsedElsewhere && (notAssignedToSS || assignedToAllowedSS));
     }
+  );
+};
+
+/**
+ * Filters SS ID options for a specific row, excluding SS IDs already selected in other rows
+ * (including inactive rows).
+ */
+export const getFilteredSSIdOptionsForIndex = (
+  rowIndex: number,
+  ssUsers: Array<{ ssId?: any; isActive?: boolean }>,
+  ssIdOptions: ISSPrefix[]
+): ISSPrefix[] => {
+  const currentRowSsId = ssUsers[rowIndex]?.ssId?.id;
+  const usedInOtherRows = new Set(
+    ssUsers
+      .filter((_, i) => i !== rowIndex)
+      .map(row => row?.ssId?.id)
+      .filter((id): id is number => id != null)
+  );
+
+  return (ssIdOptions ?? []).filter(
+    option => option.id === currentRowSsId || !usedInOtherRows.has(option.id)
   );
 };
 
@@ -123,7 +145,7 @@ interface ISSUserRowProps {
   index: number;
   fields: { length?: number; remove: (idx: number) => void; push: (row: typeof DEFAULT_SS_USER_ROW) => void };
   form: FormApi<any>;
-  filteredSSIdOptions: ISSPrefix[];
+  ssIdOptions: ISSPrefix[];
   ssPrefixLoading: boolean;
   subVillageSName: string;
   subVillagesList: ISubVillage[];
@@ -138,7 +160,7 @@ const SSUserRow = ({
   index,
   fields,
   form,
-  filteredSSIdOptions,
+  ssIdOptions,
   ssPrefixLoading,
   subVillageSName,
   subVillagesList,
@@ -152,6 +174,7 @@ const SSUserRow = ({
   const showAdd = isLastSSRow;
   const currentRow = ssUsers?.[index];
   const isRowDisabled = currentRow?.isActive === false;
+  const filteredSSIdOptions = getFilteredSSIdOptionsForIndex(index, ssUsers, ssIdOptions);
   const filteredSubVillageOptions = getFilteredSubVillageOptionsForIndex(
     index,
     ssUsers,
@@ -277,15 +300,7 @@ const SSUserRow = ({
                     {...input}
                     switchCheckbox={true}
                     onChange={(event) => {
-                      const wasActive = Boolean(input.checked);
-                      const willBeActive = event?.target?.checked;
-
                       input.onChange(event);
-
-                      if (!wasActive && willBeActive) {
-                        form.change(`${name}.ssId`, null);
-                        form.change(`${name}.subVillages`, null);
-                      }
                     }}
                   />
                 )}
@@ -364,12 +379,6 @@ const AssignSSUsersSection = ({ isEdit }: { isEdit?: boolean }): React.ReactElem
       const firstUserRole = values?.users?.[0]?.role;
       if (!hasShastiyaKormiRole(firstUserRole)) { return null; }
       const ssUsers = values?.ssUsers ?? [];
-      const usedIds = new Set(
-        ssUsers.filter(user => user.isActive).map(user => user.ssId?.id)
-      );
-      const filteredSSIdOptions = ssIdOptions.filter(
-        option => !usedIds.has(option.id)
-      );
 
       return (
         <div className='mb-2 mt-2'>
@@ -384,7 +393,7 @@ const AssignSSUsersSection = ({ isEdit }: { isEdit?: boolean }): React.ReactElem
                     index={rowIndex}
                     fields={fields}
                     form={form}
-                    filteredSSIdOptions={filteredSSIdOptions}
+                    ssIdOptions={ssIdOptions}
                     ssPrefixLoading={ssPrefixLoading}
                     subVillageSName={subVillageSName}
                     subVillagesList={subVillagesList}
