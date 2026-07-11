@@ -393,8 +393,8 @@ describe('AssignSSUsersSection', () => {
     it('should exclude sub-villages assigned to inactive rows from other active rows', () => {
       mockMultiSelectCalls.length = 0;
       defaultMockState.region.subVillages = [
-        { id: 1, name: 'Village 1', assignedShasthyaShebikaId: null },
-        { id: 2, name: 'Village 2', assignedShasthyaShebikaId: null }
+        { id: 1, name: 'Village 1', assignedShasthyaShebikaIsActive: null },
+        { id: 2, name: 'Village 2', assignedShasthyaShebikaIsActive: null }
       ];
       const initialValues = {
         users: initialValuesWithShastiyaKormi.users,
@@ -413,9 +413,9 @@ describe('AssignSSUsersSection', () => {
 
     it('should include sub-villages assigned to SS users mapped for selected kormi', () => {
       const subVillagesList = [
-        { id: 10, name: 'Unassigned Village', assignedShasthyaShebikaId: null },
-        { id: 11, name: 'Assigned To Allowed SS', assignedShasthyaShebikaId: 602 },
-        { id: 12, name: 'Assigned To Other SS', assignedShasthyaShebikaId: 700 }
+        { id: 10, name: 'Unassigned Village', assignedShasthyaShebikaIsActive: null },
+        { id: 11, name: 'Assigned To Allowed SS', assignedShasthyaShebikaId: 602, assignedShasthyaShebikaIsActive: true },
+        { id: 12, name: 'Assigned To Other SS', assignedShasthyaShebikaId: 700, assignedShasthyaShebikaIsActive: true }
       ];
       const filtered = getFilteredSubVillageOptionsForIndex(
         0,
@@ -431,8 +431,8 @@ describe('AssignSSUsersSection', () => {
 
     it('should exclude assigned sub-villages when assigned SS is not in mapped set', () => {
       const subVillagesList = [
-        { id: 21, name: 'Unassigned Village', assignedShasthyaShebikaId: null },
-        { id: 22, name: 'Assigned To Unmapped SS', assignedShasthyaShebikaId: 999 }
+        { id: 21, name: 'Unassigned Village', assignedShasthyaShebikaIsActive: null },
+        { id: 22, name: 'Assigned To Unmapped SS', assignedShasthyaShebikaId: 999, assignedShasthyaShebikaIsActive: true }
       ];
       const filtered = getFilteredSubVillageOptionsForIndex(
         0,
@@ -443,6 +443,45 @@ describe('AssignSSUsersSection', () => {
       const optionIds = filtered.map((opt: any) => opt.id);
       expect(optionIds).toContain(21);
       expect(optionIds).not.toContain(22);
+    });
+
+    it('should include unassigned sub-villages and exclude those assigned only to inactive SS users', () => {
+      const subVillagesList = [
+        { id: 31, name: 'Unassigned Village', assignedShasthyaShebikaIsActive: null },
+        { id: 32, name: 'Inactive SS Only', assignedShasthyaShebikaId: 888, assignedShasthyaShebikaIsActive: false }
+      ];
+      const filtered = getFilteredSubVillageOptionsForIndex(
+        0,
+        [{ ...DEFAULT_SS_USER_ROW, isActive: true, subVillages: [] }],
+        subVillagesList,
+        new Set()
+      );
+      const optionIds = filtered.map((opt: any) => opt.id);
+      expect(optionIds).toContain(31);
+      expect(optionIds).not.toContain(32);
+    });
+
+    it('should show sub-villages released from a deactivated SS in the same form', () => {
+      const subVillagesList = [
+        { id: 40, name: 'Released Village', assignedShasthyaShebikaId: 602, assignedShasthyaShebikaIsActive: false },
+        { id: 41, name: 'Still Held Village', assignedShasthyaShebikaId: 602, assignedShasthyaShebikaIsActive: false },
+        { id: 42, name: 'Other Kormi Village', assignedShasthyaShebikaId: 999, assignedShasthyaShebikaIsActive: false }
+      ];
+      const ssUsers = [
+        { ...DEFAULT_SS_USER_ROW, isActive: true, subVillages: [] },
+        { ...DEFAULT_SS_USER_ROW, isActive: false, subVillages: [{ id: 41, name: 'Still Held Village' }] }
+      ];
+      const filtered = getFilteredSubVillageOptionsForIndex(
+        0,
+        ssUsers,
+        subVillagesList,
+        new Set([602]),
+        new Set([40, 41])
+      );
+      const optionIds = filtered.map((opt: any) => opt.id);
+      expect(optionIds).toContain(40);
+      expect(optionIds).not.toContain(41);
+      expect(optionIds).not.toContain(42);
     });
   });
 

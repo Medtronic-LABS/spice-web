@@ -51,7 +51,9 @@ export const getFilteredSubVillageOptionsForIndex = (
   rowIndex: number,
   ssUsers: Array<{ ssId?: any; subVillages?: any[]; isActive?: boolean }>,
   subVillagesList: any[],
-  allowedAssignedSSIds: Set<number>
+  allowedAssignedSSIds: Set<number>,
+  /** Sub-village IDs originally assigned to this kormi's SS users (allows reassignment after form removal) */
+  kormiOwnedSubVillageIds: Set<number> = new Set()
 ): any[] => {
   // Get IDs of sub-villages currently selected in this row
   const currentRowIds = new Set(
@@ -72,12 +74,15 @@ export const getFilteredSubVillageOptionsForIndex = (
   // Return sub-villages that are either selected in current row or (not used elsewhere and not assigned to another SS)
   return (subVillagesList ?? []).filter(
     (opt: any) => {
-      const inCurrentRow = currentRowIds.has(Number(opt.id));
-      const notUsedElsewhere = !usedInOtherRows.has(Number(opt.id));
-      const notAssignedToSS = opt.assignedShasthyaShebikaId == null;
+      const optId = Number(opt.id);
+      const inCurrentRow = currentRowIds.has(optId);
+      const notUsedElsewhere = !usedInOtherRows.has(optId);
+      const notAssignedToAnySS = opt.assignedShasthyaShebikaIsActive == null;
       const assignedSSId = Number(opt?.assignedShasthyaShebikaId);
       const assignedToAllowedSS = !Number.isNaN(assignedSSId) && allowedAssignedSSIds.has(assignedSSId);
-      return inCurrentRow || (notUsedElsewhere && (notAssignedToSS || assignedToAllowedSS));
+      // Still tagged in API (active or inactive SS), but owned by this kormi and freed in the form
+      const releasedFromKormiSS = kormiOwnedSubVillageIds.has(optId);
+      return inCurrentRow || (notUsedElsewhere && (notAssignedToAnySS || assignedToAllowedSS || releasedFromKormiSS));
     }
   );
 };
@@ -152,6 +157,7 @@ interface ISSUserRowProps {
   subVillagesLoading: boolean;
   ssUsers: Array<{ ssId?: any; name?: string; subVillages?: any[]; isActive?: boolean }>;
   allowedAssignedSSIds: Set<number>;
+  kormiOwnedSubVillageIds: Set<number>;
   isEdit?: boolean;
 }
 
@@ -167,6 +173,7 @@ const SSUserRow = ({
   subVillagesLoading,
   ssUsers,
   allowedAssignedSSIds,
+  kormiOwnedSubVillageIds,
   isEdit
 }: ISSUserRowProps): React.ReactElement => {
   const isLastSSRow = (fields?.length || 0) === index + 1;
@@ -179,7 +186,8 @@ const SSUserRow = ({
     index,
     ssUsers,
     subVillagesList,
-    allowedAssignedSSIds
+    allowedAssignedSSIds,
+    kormiOwnedSubVillageIds
   );
 
   return (
@@ -338,6 +346,17 @@ const AssignSSUsersSection = ({ isEdit }: { isEdit?: boolean }): React.ReactElem
     );
   }, [ssListForUser]);
 
+  // Villages originally on this kormi's SS users — stay reassignable in-form after removal
+  // even when API still reports assignedShasthyaShebikaIsActive as true/false.
+  const kormiOwnedSubVillageIds = useMemo(() => {
+    return new Set(
+      (ssListForUser ?? [])
+        .flatMap((item: any) => item?.subVillages ?? [])
+        .map((v: any) => Number(v?.id))
+        .filter((id: number) => !Number.isNaN(id))
+    );
+  }, [ssListForUser]);
+
   useEffect(() => {
     const clearInitializedUser = () => {
       ssUsersInitializedForUserId.current = null;
@@ -400,6 +419,7 @@ const AssignSSUsersSection = ({ isEdit }: { isEdit?: boolean }): React.ReactElem
                     subVillagesLoading={subVillagesLoading}
                     ssUsers={ssUsers}
                     allowedAssignedSSIds={allowedAssignedSSIds}
+                    kormiOwnedSubVillageIds={kormiOwnedSubVillageIds}
                     isEdit={isEdit}
                   />
                 ))}

@@ -30,6 +30,10 @@ export interface ISubVillage {
   districtId: number;
   chiefdomCode: string | null;
   districtCode: string | null;
+  assignedShasthyaShebikaId?: number | null;
+  assignedShasthyaShebikaName?: string | null;
+  assignedShasthyaShebikaSsId?: string | null;
+  assignedShasthyaShebikaIsActive?: boolean | null;
 }
 
 export interface IRegionState {
