@@ -474,6 +474,8 @@ export interface IShasthyaShebikaSubVillage extends ISubVillage {
   assignedShasthyaShebikaId?: number;
   assignedShasthyaShebikaName?: string;
   assignedShasthyaShebikaSsId?: string;
+  /** When this sub-village was assigned to the SS (only in SS-scoped responses) */
+  assignedAt?: string | null;
 }
 
 /** Shasthya Shebika user item in by-shasthya-kormi-id API response */
@@ -486,6 +488,10 @@ export interface IShasthyaShebikaByKormiIdItem {
   shasthyaKormiName: string | null;
   subVillages: IShasthyaShebikaSubVillage[];
   isActive: boolean;
+  /** Only populated when the request is made with includeDeleted=true */
+  isDeleted?: boolean | null;
+  deletedAt?: string | null;
+  deletedByName?: string | null;
 }
 
 /** Response data from by-shasthya-kormi-id API: key = shasthya kormi id, value = SS user list */
@@ -494,6 +500,7 @@ export type ShasthyaShebikaByKormiIdPayload = Record<string, IShasthyaShebikaByK
 export interface IFetchShasthyaShebikaByKormiIdRequest {
   type: typeof ACTION_TYPES.FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST;
   shasthyaKormiIds: string[];
+  includeDeleted?: boolean;
   successCb?: (payload: ShasthyaShebikaByKormiIdPayload) => void;
   failureCb?: (error: Error) => void;
 }

@@ -373,7 +373,10 @@ const AssignSSUsersSection = ({ isEdit }: { isEdit?: boolean }): React.ReactElem
       return clearInitializedUser;
     }
     const options = ssPrefixList ?? [];
-    const mapped = ssListForUser.map((item: any) => mapApiSSUserToFormRow(item, options));
+    // Exclude soft-deleted SS (present in store when the view modal fetched with includeDeleted)
+    const mapped = ssListForUser
+      .filter((item: any) => !item.isDeleted)
+      .map((item: any) => mapApiSSUserToFormRow(item, options));
     form.change(ssUsersFormName, mapped);
     ssUsersInitializedForUserId.current = String(userId);
 

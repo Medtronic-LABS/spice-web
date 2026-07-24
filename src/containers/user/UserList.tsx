@@ -10,7 +10,9 @@ import CustomTable from '../../components/customTable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import Loader from '../../components/loader/Loader';
 import ModalForm from '../../components/modal/ModalForm';
+import ModalViewer from '../../components/modal/ModalViewer';
 import UserForm, { ModuleNames } from '../../components/userForm/UserForm';
+import ViewSKUserDetails from '../../components/userForm/ViewSKUserDetails';
 import APPCONSTANTS from '../../constants/appConstants';
 import { onlyCHWRoles, shastiyaKormiRole, villageBasedRoles } from '../../constants/roleConstants';
 import useAppTypeConfigs from '../../hooks/appTypeBasedConfigs';
@@ -76,6 +78,7 @@ import { Field } from 'react-final-form';
 import './UserList.scss';
 import ConfirmationModalPopup from '../../components/customTable/ConfirmationModalPopup';
 import { clearBranchesByUnion } from '../../store/branch/actions';
+import { fetchSubVillagesRequest, fetchSubVillagesSuccess } from '../../store/region/actions';
 
 export interface IMatchParams {
   tenantId: string;
@@ -148,6 +151,7 @@ const UserList = (): React.ReactElement => {
     isSupervisor: false,
     isActivating: false
   });
+  const [viewSKUser, setViewSKUser] = useState<IHFUserGet | null>(null);
 
   const { pathname } = useLocation();
   const currentModule: ModuleNames = pathname.split('/')[1];
@@ -386,6 +390,65 @@ const UserList = (): React.ReactElement => {
       }
       setIsOpenUserModal({ isOpen: true, isEdit: true });
     }
+  };
+
+  /**
+   * Handler to open the read-only view modal for an SK user.
+   * Fetches the full user detail (villages, branches, supervisor) and the
+   * SS users assigned to the SK before opening the modal.
+   * @param value
+   */
+  const openViewModal = (value: any) => {
+    const userId = value?.id == null ? null : String(value.id);
+    dispatch(
+      fetchUserDetailRequest({
+        id: Number(value?.id),
+        successCb: (user: any) => {
+          if (userId) {
+            dispatch(
+              fetchShasthyaShebikaByKormiIdRequest({
+                shasthyaKormiIds: [userId],
+                includeDeleted: true,
+                failureCb: (e) => {
+                  toastCenter.error(
+                    ...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.SHASTIYA_SHEBIKA_FETCH_FAIL)
+                  );
+                }
+              })
+            );
+          }
+          // Load the full sub-village list of the SK's unions for the coverage section
+          const villageIds = (user?.villages || [])
+            .map((village: any) => Number(village?.id ?? village))
+            .filter((id: number) => !Number.isNaN(id));
+          dispatch(fetchSubVillagesSuccess([]));
+          if (villageIds.length) {
+            dispatch(
+              fetchSubVillagesRequest({
+                villageIds,
+                failureCb: (e) => {
+                  toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.SUBVILLAGES_FETCH_FAIL));
+                }
+              })
+            );
+          }
+          setViewSKUser(user);
+        },
+        failureCb: (e) => {
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.USER_DETAIL_FETCH_FAIL));
+        }
+      })
+    );
+  };
+
+  /**
+   * Handler for view modal close.
+   * Clears shared sub-villages so the next edit form does not briefly reuse
+   * the previous SK's coverage list.
+   */
+  const handleViewModalClose = () => {
+    setViewSKUser(null);
+    dispatch(fetchSubVillagesSuccess([]));
   };
 
   /**
@@ -1137,6 +1200,8 @@ const UserList = (): React.ReactElement => {
             )}
             isDelete={true}
             isEdit={true}
+            isView={true}
+            onRowView={openViewModal}
             onRowEdit={openEditModal}
             onDeleteClick={handleUserDelete}
             page={listParams.page}
@@ -1159,12 +1224,17 @@ const UserList = (): React.ReactElement => {
               hideEditIcon: (rowData: any) => handleIconHandler(rowData),
               hideDeleteIcon: (rowData: any) => handleIconHandler(rowData),
               hideCustomIcon: (rowData: any) => handleIconHandler(rowData),
-              hideActiveToggle: (rowData: any) => rowData.username === email
+              hideActiveToggle: (rowData: any) => rowData.username === email,
+              hideViewIcon: (rowData: any) =>
+                !(rowData.roles || []).some((userRole: IUserRole) => userRole.name?.toUpperCase() === shastiyaKormiRole)
             }}
             onActivateClick={(rowData: any) => handleActivateToggle(rowData)}
             handleCustomIconClicked={handleReassignSubmit}
           />
         </DetailCard>
+        <ModalViewer show={!!viewSKUser} title='View SK User' handleCancel={handleViewModalClose} size='modal-lg'>
+          <ViewSKUserDetails user={viewSKUser as IHFUserGet} />
+        </ModalViewer>
         <ModalForm
           show={isOpenUserModal.isOpen}
           title={`${isOpenUserModal.isEdit ? 'Edit' : 'Add'} User`}

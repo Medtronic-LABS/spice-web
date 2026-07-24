@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
 import { MemoryRouter } from 'react-router-dom';
@@ -72,6 +72,24 @@ jest.mock('../../../components/modal/ModalForm', () => (props: any) => {
     </div>
   );
 });
+
+const mockModalViewerCalls: any[] = [];
+jest.mock('../../../components/modal/ModalViewer', () => (props: any) => {
+  mockModalViewerCalls.push(props);
+  return props.show ? (
+    <div data-testid='mock-modalViewer'>
+      <span>{props.title}</span>
+      <button data-testid='view-modal-close' onClick={props.handleCancel}>
+        close
+      </button>
+      {props.children}
+    </div>
+  ) : null;
+});
+
+jest.mock('../../../components/userForm/ViewSKUserDetails', () => (props: any) => (
+  <div data-testid='mock-viewSKUserDetails'>{props.user?.firstName}</div>
+));
 
 jest.mock('../../../components/customTable/ConfirmationModalPopup', () => (props: any) => {
   return (
@@ -336,6 +354,7 @@ describe('UserList Component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockModalFormCalls.length = 0;
+    mockModalViewerCalls.length = 0;
     mockHandleSearch.mockClear();
     mockHandlePage.mockClear();
   });
@@ -526,6 +545,123 @@ describe('UserList Component', () => {
         expect(failureCbSpy).toHaveBeenCalled();
         expect(successCbSpy).toHaveBeenCalled();
       }
+    });
+  });
+
+  describe('View SK User Functionality', () => {
+    const skUserRow = {
+      id: 42,
+      firstName: 'Jahanara',
+      organizations: [{ id: 1 }],
+      roles: [{ name: shastiyaKormiRole }]
+    };
+
+    it('should fetch user details and SS users, then open the view modal on view icon click', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+
+      const mockCustomTable: any = mockChildTableComponent.mock.calls[0][0];
+      expect(mockCustomTable.isView).toBe(true);
+
+      mockCustomTable.onRowView(skUserRow);
+
+      const actions = localStore.getActions();
+      const detailAction = actions.find((action: any) => action.type === FETCH_HEALTH_FACILITY_USER_DETAIL_REQUEST);
+      expect(detailAction).toBeDefined();
+      expect(detailAction?.id).toBe(42);
+
+      // Modal is not shown until the detail fetch succeeds
+      expect(screen.queryByTestId('mock-modalViewer')).not.toBeInTheDocument();
+
+      act(() => {
+        detailAction.successCb({ ...skUserRow, villages: [{ id: 10, name: 'Village A' }] });
+      });
+
+      const fetchSSAction = localStore
+        .getActions()
+        .find((action: any) => action.type === FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST);
+      expect(fetchSSAction).toBeDefined();
+      expect(fetchSSAction?.shasthyaKormiIds).toEqual(['42']);
+      // The view fetches deleted SS too so the "removed SS" section can be shown
+      expect(fetchSSAction?.includeDeleted).toBe(true);
+
+      // The SK's union sub-villages are fetched for the coverage/history sections
+      const fetchSubVillagesAction = localStore
+        .getActions()
+        .find((action: any) => action.type === 'FETCH_SUB_VILLAGES_REQUEST');
+      expect(fetchSubVillagesAction).toBeDefined();
+      expect(fetchSubVillagesAction?.villageIds).toEqual([10]);
+      expect(typeof fetchSubVillagesAction?.failureCb).toBe('function');
+
+      expect(screen.getByTestId('mock-modalViewer')).toBeInTheDocument();
+      expect(screen.getByText('View SK User')).toBeInTheDocument();
+      expect(screen.getByTestId('mock-viewSKUserDetails')).toHaveTextContent('Jahanara');
+    });
+
+    it('should close the view modal on cancel and clear shared sub-villages', () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+
+      const mockCustomTable: any = mockChildTableComponent.mock.calls[0][0];
+      mockCustomTable.onRowView(skUserRow);
+      const detailAction = localStore
+        .getActions()
+        .find((action: any) => action.type === FETCH_HEALTH_FACILITY_USER_DETAIL_REQUEST);
+      act(() => {
+        detailAction.successCb(skUserRow);
+      });
+      expect(screen.getByTestId('mock-modalViewer')).toBeInTheDocument();
+
+      localStore.clearActions();
+      fireEvent.click(screen.getByTestId('view-modal-close'));
+      expect(screen.queryByTestId('mock-modalViewer')).not.toBeInTheDocument();
+      expect(localStore.getActions()).toContainEqual({
+        type: 'FETCH_SUB_VILLAGES_SUCCESS',
+        payload: []
+      });
+    });
+
+    it('should show error toast when sub-village fetch fails from view modal', () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+
+      const mockCustomTable: any = mockChildTableComponent.mock.calls[0][0];
+      mockCustomTable.onRowView(skUserRow);
+      const detailAction = localStore
+        .getActions()
+        .find((action: any) => action.type === FETCH_HEALTH_FACILITY_USER_DETAIL_REQUEST);
+      act(() => {
+        detailAction.successCb({ ...skUserRow, villages: [{ id: 10, name: 'Village A' }] });
+      });
+
+      const fetchSubVillagesAction = localStore
+        .getActions()
+        .find((action: any) => action.type === 'FETCH_SUB_VILLAGES_REQUEST');
+      fetchSubVillagesAction.failureCb(new Error('sub-villages failed'));
+      expect(toastCenter.error).toHaveBeenCalled();
+    });
+
+    it('should show error toast when user detail fetch fails', () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+
+      const mockCustomTable: any = mockChildTableComponent.mock.calls[0][0];
+      mockCustomTable.onRowView(skUserRow);
+      const detailAction = localStore
+        .getActions()
+        .find((action: any) => action.type === FETCH_HEALTH_FACILITY_USER_DETAIL_REQUEST);
+      detailAction.failureCb(new Error('fetch failed'));
+      expect(toastCenter.error).toHaveBeenCalled();
+      expect(screen.queryByTestId('mock-modalViewer')).not.toBeInTheDocument();
+    });
+
+    it('should hide the view icon for users without the SHASTIYA_KORMI role', () => {
+      renderComponent(store);
+
+      const mockCustomTable: any = mockChildTableComponent.mock.calls[0][0];
+      expect(mockCustomTable.actionFormatter.hideViewIcon({ roles: [{ name: 'HEALTH_FACILITY_ADMIN' }] })).toBe(true);
+      expect(mockCustomTable.actionFormatter.hideViewIcon({ roles: [{ name: shastiyaKormiRole }] })).toBe(false);
+      expect(mockCustomTable.actionFormatter.hideViewIcon({})).toBe(true);
     });
   });
 

@@ -976,13 +976,25 @@ describe('healthFacilityReducer', () => {
 
   it('should handle FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST', () => {
     const action: any = {
-      type: actionTypes.FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST
+      type: actionTypes.FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST,
+      shasthyaKormiIds: ['42']
+    };
+    const stateWithCache = {
+      ...initialState,
+      shasthyaShebikaByKormiId: {
+        '42': [{ id: 1, name: 'Stale SS' }],
+        '99': [{ id: 2, name: 'Other SS' }]
+      }
     };
     const expectedState = {
-      ...initialState,
-      shasthyaShebikaByKormiIdLoading: true
+      ...stateWithCache,
+      shasthyaShebikaByKormiIdLoading: true,
+      // Clears only the requested keys so a failed reopen cannot show stale data
+      shasthyaShebikaByKormiId: {
+        '99': [{ id: 2, name: 'Other SS' }]
+      }
     };
-    expect(healthFacilityReducer(initialState, action)).toEqual(expectedState);
+    expect(healthFacilityReducer(stateWithCache, action)).toEqual(expectedState);
   });
 
   it('should handle FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_SUCCESS', () => {

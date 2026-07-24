@@ -269,10 +269,10 @@ export const getSSPrefix = () =>
     url: '/spice-service/meta/get-ss-prefix'
   });
 
-export const fetchShasthyaShebikaByShasthyaKormiId = (shasthyaKormiIds: string[]) =>
+export const fetchShasthyaShebikaByShasthyaKormiId = (shasthyaKormiIds: string[], includeDeleted: boolean = false) =>
   axios({
     method: 'POST',
-    url: '/admin-service/shasthya-shebika/by-shasthya-kormi-id',
+    url: `/admin-service/shasthya-shebika/by-shasthya-kormi-id${includeDeleted ? '?includeDeleted=true' : ''}`,
     data: shasthyaKormiIds
   });
 

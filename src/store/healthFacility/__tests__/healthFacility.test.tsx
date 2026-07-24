@@ -1511,7 +1511,7 @@ describe('HF sagas', () => {
           successCb
         }
       ).toPromise();
-      expect(fetchSSByKormiSpy).toHaveBeenCalledWith(shasthyaKormiIds);
+      expect(fetchSSByKormiSpy).toHaveBeenCalledWith(shasthyaKormiIds, false);
       expect(successCb).toHaveBeenCalledWith(payload);
       expect(dispatched).toEqual([hfActions.fetchShasthyaShebikaByKormiIdSuccess(payload)]);
     });
@@ -1535,9 +1535,27 @@ describe('HF sagas', () => {
           failureCb
         }
       ).toPromise();
-      expect(fetchSSByKormiSpy).toHaveBeenCalledWith(shasthyaKormiIds);
+      expect(fetchSSByKormiSpy).toHaveBeenCalledWith(shasthyaKormiIds, false);
       expect(failureCb).toHaveBeenCalledWith(error);
       expect(dispatched).toEqual([hfActions.fetchShasthyaShebikaByKormiIdFailure(error)]);
+    });
+
+    it('Fetch shasthya shebika by kormi id forwards includeDeleted flag to the service', async () => {
+      const shasthyaKormiIds = ['42'];
+      const payload = { '42': [] };
+      const fetchSSByKormiSpy = jest
+        .spyOn(hfService, 'fetchShasthyaShebikaByShasthyaKormiId')
+        .mockImplementation(() => Promise.resolve({ data: { data: payload } }) as any);
+      await runSaga(
+        { dispatch: () => undefined },
+        fetchShasthyaShebikaByKormiIdSaga,
+        {
+          type: ACTION_TYPES.FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST,
+          shasthyaKormiIds,
+          includeDeleted: true
+        }
+      ).toPromise();
+      expect(fetchSSByKormiSpy).toHaveBeenCalledWith(shasthyaKormiIds, true);
     });
   });
 

@@ -30,10 +30,28 @@ export interface ISubVillage {
   districtId: number;
   chiefdomCode: string | null;
   districtCode: string | null;
+  /** SS assignment info; null/absent when the sub-village is unassigned */
   assignedShasthyaShebikaId?: number | null;
   assignedShasthyaShebikaName?: string | null;
   assignedShasthyaShebikaSsId?: string | null;
   assignedShasthyaShebikaIsActive?: boolean | null;
+  assignedShasthyaShebikaIsDeleted?: boolean | null;
+  /** The SK user the assigned SS belongs to; null/absent when unassigned */
+  assignedShasthyaKormiId?: number | null;
+  assignedShasthyaKormiName?: string | null;
+  assignedShasthyaKormiIsActive?: boolean | null;
+  assignedShasthyaKormiIsDeleted?: boolean | null;
+  /** Previous-assignment history; populated only when currently unassigned but previously assigned */
+  previousShasthyaShebikaId?: number | null;
+  previousShasthyaShebikaSsId?: string | null;
+  previousShasthyaShebikaName?: string | null;
+  previousShasthyaShebikaIsActive?: boolean | null;
+  previousShasthyaShebikaIsDeleted?: boolean | null;
+  previousShasthyaKormiId?: number | null;
+  previousShasthyaKormiName?: string | null;
+  previousShasthyaKormiIsActive?: boolean | null;
+  previousShasthyaKormiIsDeleted?: boolean | null;
+  previousAssignmentUnassignedAt?: string | null;
 }
 
 export interface IRegionState {

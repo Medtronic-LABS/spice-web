@@ -12,6 +12,9 @@ jest.mock('../../../assets/images/bin.svg', () => ({
 jest.mock('../../../assets/images/icon-activate.svg', () => ({
   ReactComponent: () => <svg data-testid='activate-icon-svg' />
 }));
+jest.mock('../../../assets/images/showPass.svg', () => ({
+  ReactComponent: () => <svg data-testid='view-icon-svg' />
+}));
 
 jest.mock('../../tooltip', () => ({
   __esModule: true,
@@ -191,6 +194,58 @@ describe('CustomTable', () => {
       ...rowData[0],
       index: 0
     });
+  });
+
+  it('should render view icon for each row when isView is true', () => {
+    const newProps = {
+      ...props,
+      isView: true,
+      onRowView: jest.fn()
+    };
+
+    render(<CustomTable {...newProps} />);
+    expect(screen.getAllByTestId('view-icon').length).toBe(rowData.length);
+  });
+
+  it('should not render view icon when isView is not set', () => {
+    render(<CustomTable {...props} />);
+    expect(screen.queryByTestId('view-icon')).not.toBeInTheDocument();
+  });
+
+  it('should call onRowView with row data when view icon is clicked', () => {
+    const onRowViewMock = jest.fn();
+    const newProps = {
+      ...props,
+      isView: true,
+      onRowView: onRowViewMock
+    };
+
+    render(<CustomTable {...newProps} />);
+
+    const viewIcon = screen.getAllByTestId('view-icon')[0];
+    expect(viewIcon).toBeInTheDocument();
+
+    fireEvent.click(viewIcon);
+
+    expect(onRowViewMock).toHaveBeenCalledTimes(1);
+    expect(onRowViewMock).toHaveBeenCalledWith({
+      ...rowData[0],
+      index: 0
+    });
+  });
+
+  it('should hide view icon for rows where actionFormatter.hideViewIcon returns true', () => {
+    const newProps = {
+      ...props,
+      isView: true,
+      onRowView: jest.fn(),
+      actionFormatter: {
+        hideViewIcon: (rowDataValue: any) => rowDataValue.name === 'Jane Doe'
+      }
+    };
+
+    render(<CustomTable {...newProps} />);
+    expect(screen.getAllByTestId('view-icon').length).toBe(1);
   });
 
   it('should call onCustomConfirmed when custom icon is clicked and isPopupNeeded is false', () => {

@@ -126,7 +126,7 @@ const StringOptionsRender = ({ name, obj, field, inputProps }: any) => {
             }
             label={inputProps?.label}
             disabled={!!inputProps.disabled}
-            error={!(obj[field] || []).length ? getEmptyOptionsError(field, inputProps) : ''}
+            error={(obj[field] || []).length ? '' : getEmptyOptionsError(field, inputProps)}
             classChange={'optionsList'}
             allowOnlyNumbers={field === 'startsWith'}
           />

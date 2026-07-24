@@ -375,15 +375,18 @@ export const createHFUserFailure = (error: Error): ICreateHFUserFailure => ({
 
 export const fetchShasthyaShebikaByKormiIdRequest = ({
   shasthyaKormiIds,
+  includeDeleted,
   successCb,
   failureCb
 }: {
   shasthyaKormiIds: string[];
+  includeDeleted?: boolean;
   successCb?: (payload: ShasthyaShebikaByKormiIdPayload) => void;
   failureCb?: (error: Error) => void;
 }): IFetchShasthyaShebikaByKormiIdRequest => ({
   type: HF_TYPES.FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST,
   shasthyaKormiIds,
+  includeDeleted,
   successCb,
   failureCb
 });

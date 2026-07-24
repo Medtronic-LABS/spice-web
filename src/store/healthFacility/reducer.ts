@@ -461,11 +461,19 @@ const healthFacilityReducer = (
         ssPrefixLoading: false,
         ssPrefixList: []
       };
-    case HEALTH_FACILITY_ACTION_TYPES.FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST:
+    case HEALTH_FACILITY_ACTION_TYPES.FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST: {
+      // Clear requested keys so a failed/reopened fetch cannot show stale SS data
+      const requestedIds: string[] = Array.isArray(action.shasthyaKormiIds) ? action.shasthyaKormiIds : [];
+      const nextByKormiId = { ...state.shasthyaShebikaByKormiId };
+      requestedIds.forEach((id) => {
+        delete nextByKormiId[id];
+      });
       return {
         ...state,
-        shasthyaShebikaByKormiIdLoading: true
+        shasthyaShebikaByKormiIdLoading: true,
+        shasthyaShebikaByKormiId: nextByKormiId
       };
+    }
     case HEALTH_FACILITY_ACTION_TYPES.FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_SUCCESS: {
       const payload = action.payload && typeof action.payload === 'object' ? action.payload : {};
       return {

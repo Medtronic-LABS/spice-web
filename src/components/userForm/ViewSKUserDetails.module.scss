@@ -1,0 +1,74 @@
+.chipGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  border: 1px solid var(--secondary-btn-border-color);
+  background-color: var(--white-color, #fff);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.coverageSection {
+  .warningTitle {
+    color: var(--primary-error-color);
+    font-weight: 500;
+  }
+}
+
+.warningChip {
+  border-color: var(--primary-error-color);
+}
+
+.subtleNote {
+  color: var(--charcoal-grey-text-color, #6b7280);
+  font-style: italic;
+}
+
+.statusBadge {
+  display: inline-block;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.125rem;
+  white-space: nowrap;
+}
+
+.statusActive {
+  color: #0d5c2b;
+  background-color: #d1fae5;
+}
+
+.statusInactive {
+  color: #7a4f00;
+  background-color: #fef3c7;
+}
+
+.statusDeleted {
+  color: var(--primary-error-color);
+  background-color: rgba(214, 45, 45, 0.12);
+}
+
+.removedToggle {
+  color: var(--primary-form-header-color, #2f4cdd);
+  cursor: pointer;
+  font-size: 0.875rem;
+  width: fit-content;
+  text-decoration: underline;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.removedTable {
+  margin-top: 0.5rem;
+  opacity: 0.75;
+}

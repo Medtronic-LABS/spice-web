@@ -3,6 +3,7 @@ import React, { useRef, useState } from 'react';
 import { Field } from 'react-final-form';
 import { ReactComponent as DeleteIcon } from '../../assets/images/bin.svg';
 import { ReactComponent as EditIcon } from '../../assets/images/edit.svg';
+import { ReactComponent as ViewIcon } from '../../assets/images/showPass.svg';
 import { ReactComponent as ActivateIcon } from '../../assets/images/icon-activate.svg';
 import APPCONSTANTS from '../../constants/appConstants';
 import { IPeerSupervisor } from '../../store/healthFacility/types';
@@ -23,6 +24,7 @@ export interface IActionFormatter {
   hideDeleteIcon?: (rowData: any) => boolean;
   hideCustomIcon?: (rowData: any) => boolean;
   hideActiveToggle?: (rowData: any) => boolean;
+  hideViewIcon?: (rowData: any) => boolean;
 }
 
 interface ICustomTableProps {
@@ -46,6 +48,8 @@ interface ICustomTableProps {
   count?: number;
   isActiveKey?: string;
   isRowEdit?: boolean;
+  isView?: boolean;
+  onRowView?: (data: any) => void;
   onRowEdit?: (data: any) => void;
   onCustomConfirmed?: (data: any) => void;
   onActivateClick?: (data: any) => void;
@@ -104,6 +108,8 @@ const CustomTable = (props: ICustomTableProps) => {
     count,
     isRowEdit,
     isActiveKey,
+    isView = false,
+    onRowView,
     onRowEdit,
     onCustomConfirmed,
     onActivateClick,
@@ -181,6 +187,19 @@ const CustomTable = (props: ICustomTableProps) => {
     e.stopPropagation();
     if (onRowEdit) {
       onRowEdit({ ...rowDataValue, index: rowIndex });
+    }
+  };
+
+  /**
+   * Handles view action for a row
+   * @param {React.MouseEvent<HTMLSpanElement, MouseEvent>} e - The click event
+   * @param {any} rowDataValue - The data of the clicked row
+   * @param {number} rowIndex - The index of the clicked row
+   */
+  const handleView = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>, rowDataValue: any, rowIndex: number) => {
+    e.stopPropagation();
+    if (onRowView) {
+      onRowView({ ...rowDataValue, index: rowIndex });
     }
   };
 
@@ -291,7 +310,7 @@ const CustomTable = (props: ICustomTableProps) => {
    * @returns {boolean} True if any action is enabled, false otherwise
    */
   const isAction = () => {
-    return isEdit || isDelete || isActivate || isCustom || showActivateHeader;
+    return isEdit || isDelete || isActivate || isCustom || isView || showActivateHeader;
   };
 
   /**
@@ -382,6 +401,32 @@ const CustomTable = (props: ICustomTableProps) => {
             <EditIcon aria-labelledby={'edit-icon'} />
           </CustomTooltip>
         </div>
+      )
+    );
+  };
+
+  /**
+   * Renders view icon if conditions are met
+   * @param {IAnyObject} rowDataValue - The data of the row
+   * @param {number} rowIndex - The index of the row
+   */
+  const handleShowViewIcon = (rowDataValue: IAnyObject, rowIndex: number) => {
+    const isShowViewIcon =
+      !actionFormatter?.hideViewIcon || (actionFormatter?.hideViewIcon && !actionFormatter?.hideViewIcon(rowDataValue));
+    return (
+      isView &&
+      (fixedIconPositions || isShowViewIcon) && (
+        <button
+          type='button'
+          className={`${styles.viewIcon} ${fixedIconPositions && !isShowViewIcon ? styles.iconHidden : ''}`}
+          data-testid='view-icon'
+          aria-label='View'
+          onClick={(e) => handleView(e, rowDataValue, rowIndex)}
+        >
+          <CustomTooltip title={'View'}>
+            <ViewIcon aria-labelledby={'view-icon'} />
+          </CustomTooltip>
+        </button>
       )
     );
   };
@@ -607,6 +652,7 @@ const CustomTable = (props: ICustomTableProps) => {
                     {isAction() && (
                       <td key={rowIndex} className='text-center'>
                         <div className='d-inline-flex align-items-center'>
+                          {handleShowViewIcon(rowDataItem, rowIndex)}
                           {handleShowEditIcon(rowDataItem, rowIndex)}
                           {handleShowActivateIcon(rowDataItem, rowIndex)}
                           {handleShowCustomIcon(rowDataItem, rowIndex)}

@@ -397,7 +397,8 @@ export function* fetchShasthyaShebikaByKormiIdSaga(
   try {
     const { data: responseData } = yield call(
       hfService.fetchShasthyaShebikaByShasthyaKormiId as any,
-      action.shasthyaKormiIds
+      action.shasthyaKormiIds,
+      action.includeDeleted ?? false
     );
     const payload = responseData?.data && typeof responseData.data === 'object' ? responseData.data : {};
     yield put(fetchShasthyaShebikaByKormiIdSuccess(payload));
