@@ -177,9 +177,9 @@ const SSUserRow = ({
   isEdit
 }: ISSUserRowProps): React.ReactElement => {
   const isLastSSRow = (fields?.length || 0) === index + 1;
-  const showRemove = (fields?.length ?? 0) > 1;
-  const showAdd = isLastSSRow;
   const currentRow = ssUsers?.[index];
+  const showRemove = (fields?.length ?? 0) > 1 && currentRow?.ssId == null;
+  const showAdd = isLastSSRow;
   const isRowDisabled = currentRow?.isActive === false;
   const filteredSSIdOptions = getFilteredSSIdOptionsForIndex(index, ssUsers, ssIdOptions);
   const filteredSubVillageOptions = getFilteredSubVillageOptionsForIndex(
