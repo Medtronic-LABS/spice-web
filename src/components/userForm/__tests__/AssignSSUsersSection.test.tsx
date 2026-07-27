@@ -308,6 +308,24 @@ describe('AssignSSUsersSection', () => {
       expect(removeButtons.length).toBeGreaterThanOrEqual(1);
     });
 
+    it('should show Remove row only for rows with null ssId when multiple rows exist', () => {
+      const initialValues = {
+        users: initialValuesWithShastiyaKormi.users,
+        ssUsers: [
+          {
+            ...DEFAULT_SS_USER_ROW,
+            ssId: { id: 1, name: 'SS01', displayOrder: 1 },
+            name: 'Existing SS'
+          },
+          { ...DEFAULT_SS_USER_ROW }
+        ]
+      };
+      renderWithForm(initialValues);
+
+      expect(screen.getAllByTestId('select-input')).toHaveLength(2);
+      expect(screen.getAllByTitle('Remove row')).toHaveLength(1);
+    });
+
     it('should remove a row when Remove row is clicked', async () => {
       renderWithForm(initialValuesWithShastiyaKormi);
       await act(async () => {
