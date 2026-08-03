@@ -788,6 +788,7 @@ export interface IUserPayload {
   reportUserOrganizationIds: number[];
   insightUserOrganizationIds: number[];
   villageIds?: number[];
+  divisionIds?: number[];
   districtIds?: number[];
   chiefdomIds?: number[];
   village?: string;

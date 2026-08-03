@@ -22,6 +22,8 @@ export const chcpRole = 'CHCP';
 export const heRole = 'HE';
 export const nurseRole = 'NURSE';
 export const hoRole = 'HO';
+export const technicalTelecounselorRole = 'TECHNICAL_TELECOUNSELOR';
+export const nonTechnicalTelecounselorRole = 'NON_TECHNICAL_TELECOUNSELOR';
 // export const PHUIncharge = 'PHU_INCHARGE';
 
 // COMMUNITY

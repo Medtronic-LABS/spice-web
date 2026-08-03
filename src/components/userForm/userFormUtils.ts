@@ -6,6 +6,8 @@ import {
   hoRole,
   foRole,
   heRole,
+  technicalTelecounselorRole,
+  nonTechnicalTelecounselorRole,
   chcpRole,
   nurseRole,
   poRole,
@@ -108,7 +110,9 @@ export const getRoleFlags = (roles?: IRole | IRole[]) => {
     isDivisionalManagerSelected: roleNames.has(divisionalManagerRole),
     isHoSelected: roleNames.has(hoRole),
     isShastiyaKormiSelected: roleNames.has(shastiyaKormiRole),
-    isHESelected: roleNames.has(heRole)
+    isHESelected: roleNames.has(heRole),
+    isTechnicalTelecounselorSelected: roleNames.has(technicalTelecounselorRole),
+    isNonTechnicalTelecounselorSelected: roleNames.has(nonTechnicalTelecounselorRole)
   };
 };
 

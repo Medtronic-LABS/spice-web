@@ -84,7 +84,7 @@ import useUserFormUtils, {
 import AssignSSUsersSection from './AssignSSUsersSection';
 import { useAppDispatch } from '../../store/hooks';
 import { clearBranchesByUnion } from '../../store/branch/actions';
-import DistrictChiefdomVillageFields from './userConditionalFields/DistrictChiefdomVillageFields';
+import LocationHierarchyFields from './userConditionalFields/LocationHierarchyFields';
 import { IDistrict } from '../../store/district/types';
 
 export interface IUserFormValues {
@@ -1842,7 +1842,7 @@ const UserForm = ({
                   isHFCreate={isHFCreate}
                   showVillages={showVillage[index]}
                 />
-                <DistrictChiefdomVillageFields
+                <LocationHierarchyFields
                   form={form}
                   name={name}
                   isError={isError}

@@ -138,6 +138,11 @@ export const getUserPayload = ({
       timezone: user?.timezone?.id ? user.timezone : null,
       district: user?.district,
       chiefdom: user?.chiefdom,
+      divisionIds: [
+        ...(Array.isArray(user?.divisions) ? user.divisions : [user?.divisions])
+      ]
+        .filter((v): v is { id: number } => v && typeof v.id === 'number')
+        .map(v => v.id),
       districtIds: [
         ...(Array.isArray(user?.districts) ? user.districts : [user?.districts])
       ]

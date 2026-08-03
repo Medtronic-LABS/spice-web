@@ -144,6 +144,30 @@ describe('District sagas', () => {
       ]);
     });
 
+    it('Fetches tagged districts with divisionIds when provided', async () => {
+      const fetchTaggedDistrictsSpy = jest
+        .spyOn(districtService, 'fetchTaggedDistricts')
+        .mockImplementation(() =>
+          Promise.resolve({ data: { entityList: fetchDistrictResponseMockData, totalCount: 2 } } as AxiosResponse)
+        );
+      const dispatched: any = [];
+      await runSaga(
+        {
+          dispatch: (action) => dispatched.push(action),
+          getState: () => mockState
+        },
+        fetchTaggedDistricts,
+        { type: ACTION_TYPES.FETCH_TAGGED_DISTRICTS_REQUEST, divisionIds: [1, 2] }
+      ).toPromise();
+      expect(fetchTaggedDistrictsSpy).toHaveBeenCalledWith([1, 2]);
+      expect(dispatched).toEqual([
+        districtActions.fetchTaggedDistrictsSuccess({
+          districtList: fetchDistrictResponseMockData as any,
+          total: 2
+        })
+      ]);
+    });
+
     it('Fails to fetch tagged districts and dispatches failure', async () => {
       const error = new Error('Failed to fetch tagged districts');
       jest.spyOn(districtService, 'fetchTaggedDistricts').mockImplementation(() => Promise.reject(error));

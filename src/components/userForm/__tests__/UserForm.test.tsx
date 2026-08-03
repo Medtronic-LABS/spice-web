@@ -251,12 +251,12 @@ jest.mock('../userConditionalFields/BranchTaggingFields', () => ({
   }
 }));
 
-const mockDistrictChiefdomVillageFieldsCalls: any[] = [];
-jest.mock('../userConditionalFields/DistrictChiefdomVillageFields', () => ({
+const mockLocationHierarchyFieldsCalls: any[] = [];
+jest.mock('../userConditionalFields/LocationHierarchyFields', () => ({
   __esModule: true,
   default: (props: any) => {
-    mockDistrictChiefdomVillageFieldsCalls.push(props);
-    return <div data-testid='district-chiefdom-village-fields'>DistrictChiefdomVillageFields</div>;
+    mockLocationHierarchyFieldsCalls.push(props);
+    return <div data-testid='location-hierarchy-fields'>LocationHierarchyFields</div>;
   }
 }));
 
@@ -333,7 +333,7 @@ describe('UserForm', () => {
     mockAssignSSUsersSectionCalls.length = 0;
     mockDynamicCHFormCalls.length = 0;
     mockBranchTaggingFieldsCalls.length = 0;
-    mockDistrictChiefdomVillageFieldsCalls.length = 0;
+    mockLocationHierarchyFieldsCalls.length = 0;
     mockMultiSelectCalls.length = 0;
     mockSelectInputCalls.length = 0;
     mockGetSuiteAccessList.mockReturnValue([{ groupName: 'SPICE', label: 'SPICE' }]);
@@ -473,17 +473,17 @@ describe('UserForm', () => {
       expect(lastCall).toHaveProperty('index');
     });
 
-    it('passes DistrictChiefdomVillageFields props even when PO role is not selected', () => {
+    it('passes LocationHierarchyFields props even when PO role is not selected', () => {
       const initialValues = {
         users: [{ role: [{ name: 'OTHER_ROLE', id: 1 }], suiteAccess: [{ groupName: 'SPICE' }] }]
       };
       renderUserForm({}, defaultStoreState, initialValues);
-      expect(screen.getByTestId('district-chiefdom-village-fields')).toBeInTheDocument();
-      expect(mockDistrictChiefdomVillageFieldsCalls.length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByTestId('location-hierarchy-fields')).toBeInTheDocument();
+      expect(mockLocationHierarchyFieldsCalls.length).toBeGreaterThanOrEqual(1);
     });
 
     it(
-      'renders DistrictChiefdomVillageFields with expected props when PO is default-selected (isAdminForm)',
+      'renders LocationHierarchyFields with expected props when PO is default-selected (isAdminForm)',
       async () => {
       const storeWithPo = {
         ...defaultStoreState,
@@ -506,11 +506,11 @@ describe('UserForm', () => {
       );
       await waitFor(
         () => {
-          expect(mockDistrictChiefdomVillageFieldsCalls.length).toBeGreaterThanOrEqual(1);
+          expect(mockLocationHierarchyFieldsCalls.length).toBeGreaterThanOrEqual(1);
         },
         { timeout: 3000 }
       );
-      const lastCall = mockDistrictChiefdomVillageFieldsCalls[mockDistrictChiefdomVillageFieldsCalls.length - 1];
+      const lastCall = mockLocationHierarchyFieldsCalls[mockLocationHierarchyFieldsCalls.length - 1];
       expect(lastCall).toHaveProperty('name');
       expect(lastCall).toHaveProperty('isError');
       expect(lastCall).toHaveProperty('isHFCreate');
@@ -519,7 +519,7 @@ describe('UserForm', () => {
       }
     );
 
-    it('renders DistrictChiefdomVillageFields with expected props when HE is default-selected (isAdminForm)',
+    it('renders LocationHierarchyFields with expected props when HE is default-selected (isAdminForm)',
       async () => {
       const storeWithHe = {
         ...defaultStoreState,
@@ -541,9 +541,9 @@ describe('UserForm', () => {
         storeWithHe
       );
       await waitFor(() => {
-        expect(mockDistrictChiefdomVillageFieldsCalls.length).toBeGreaterThanOrEqual(1);
+        expect(mockLocationHierarchyFieldsCalls.length).toBeGreaterThanOrEqual(1);
       });
-      const lastCall = mockDistrictChiefdomVillageFieldsCalls[mockDistrictChiefdomVillageFieldsCalls.length - 1];
+      const lastCall = mockLocationHierarchyFieldsCalls[mockLocationHierarchyFieldsCalls.length - 1];
       expect(lastCall).toHaveProperty('name');
       expect(lastCall).toHaveProperty('isError');
       expect(lastCall).toHaveProperty('isHFCreate');
@@ -551,7 +551,7 @@ describe('UserForm', () => {
       expect(lastCall).toHaveProperty('form');
     });
 
-    it('passes DistrictChiefdomVillageFields base props when FO is default-selected', async () => {
+    it('passes LocationHierarchyFields base props when FO is default-selected', async () => {
       const storeWithFo = {
         ...defaultStoreState,
         user: {
@@ -572,9 +572,9 @@ describe('UserForm', () => {
         storeWithFo
       );
       await waitFor(() => {
-        expect(mockDistrictChiefdomVillageFieldsCalls.length).toBeGreaterThanOrEqual(1);
+        expect(mockLocationHierarchyFieldsCalls.length).toBeGreaterThanOrEqual(1);
       });
-      const lastCall = mockDistrictChiefdomVillageFieldsCalls[mockDistrictChiefdomVillageFieldsCalls.length - 1];
+      const lastCall = mockLocationHierarchyFieldsCalls[mockLocationHierarchyFieldsCalls.length - 1];
       expect(lastCall).toHaveProperty('index');
       expect(lastCall).toHaveProperty('form');
     });
@@ -850,7 +850,7 @@ describe('UserForm', () => {
       });
     });
 
-    it('passes DistrictChiefdomVillageFields base props when CHCP is selected (not PO-specific flow)', () => {
+    it('passes LocationHierarchyFields base props when CHCP is selected (not PO-specific flow)', () => {
       const initialValues = {
         users: [
           {
@@ -860,9 +860,9 @@ describe('UserForm', () => {
         ]
       };
       renderUserForm({}, defaultStoreState, initialValues);
-      expect(screen.getByTestId('district-chiefdom-village-fields')).toBeInTheDocument();
-      expect(mockDistrictChiefdomVillageFieldsCalls.length).toBeGreaterThanOrEqual(1);
-      const lastCall = mockDistrictChiefdomVillageFieldsCalls[mockDistrictChiefdomVillageFieldsCalls.length - 1];
+      expect(screen.getByTestId('location-hierarchy-fields')).toBeInTheDocument();
+      expect(mockLocationHierarchyFieldsCalls.length).toBeGreaterThanOrEqual(1);
+      const lastCall = mockLocationHierarchyFieldsCalls[mockLocationHierarchyFieldsCalls.length - 1];
       expect(lastCall).toHaveProperty('index');
       expect(lastCall).toHaveProperty('form');
     });
@@ -898,7 +898,7 @@ describe('UserForm', () => {
       });
     });
 
-    it('passes DistrictChiefdomVillageFields when HE role is in form values', () => {
+    it('passes LocationHierarchyFields when HE role is in form values', () => {
       const initialValues = {
         users: [
           {
@@ -908,8 +908,8 @@ describe('UserForm', () => {
         ]
       };
       renderUserForm({}, defaultStoreState, initialValues);
-      expect(screen.getByTestId('district-chiefdom-village-fields')).toBeInTheDocument();
-      expect(mockDistrictChiefdomVillageFieldsCalls.length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByTestId('location-hierarchy-fields')).toBeInTheDocument();
+      expect(mockLocationHierarchyFieldsCalls.length).toBeGreaterThanOrEqual(1);
     });
 
     it('calls roleChange when SPICE role is updated to HE for site user', async () => {

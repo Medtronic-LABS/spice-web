@@ -608,6 +608,28 @@ describe('formatObjectUtils', () => {
       expect(result[0].chiefdomIds).toEqual([3]);
     });
 
+    it('should map single and multiple divisions to divisionIds', () => {
+      const singleDivisionUser = {
+        ...mockUser,
+        roles: [{ id: 1, groupName: APPCONSTANTS.spiceRoleGrouped.spice }],
+        divisions: { id: 7, name: 'Division 1' }
+      };
+      const multiDivisionUser = {
+        ...mockUser,
+        roles: [{ id: 1, groupName: APPCONSTANTS.spiceRoleGrouped.spice }],
+        divisions: [{ id: 8 }, { id: 9 }, { id: 'bad' as any }]
+      };
+
+      const result = getUserPayload({
+        userFormData: [singleDivisionUser, multiDivisionUser],
+        countryId: 1,
+        appTypes: [APPCONSTANTS.appTypes.community]
+      });
+
+      expect(result[0].divisionIds).toEqual([7]);
+      expect(result[1].divisionIds).toEqual([8, 9]);
+    });
+
     it('should filter out invalid district and chiefdom entries from districtIds and chiefdomIds', () => {
       const user = {
         ...mockUser,

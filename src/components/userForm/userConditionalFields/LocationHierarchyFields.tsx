@@ -1,5 +1,5 @@
 import { FormApi } from 'final-form';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Field, useField } from 'react-final-form';
 import { useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
@@ -8,17 +8,27 @@ import MultiSelect from '../../multiSelect/MultiSelect';
 import APPCONSTANTS from '../../../constants/appConstants';
 import useAppTypeConfigs from '../../../hooks/appTypeBasedConfigs';
 import useDebouncedValue from '../../../hooks/useDebouncedValue';
+import useSyncSelection from '../../../hooks/useSyncSelection';
 import { fetchBranchesByUnionRequest } from '../../../store/branch/actions';
+import {
+  branchesByUnionSelector,
+  branchLoadingByUnionSelector
+} from '../../../store/branch/selectors';
 import { clearTaggedChiefdomList, fetchTaggedChiefdomsRequest } from '../../../store/chiefdom/actions';
 import {
   getTaggedChiefdomListSelector,
   taggedChiefdomLoadingSelector
 } from '../../../store/chiefdom/selectors';
-import { fetchTaggedDistrictsRequest } from '../../../store/district/actions';
+import { fetchTaggedDistrictsRequest, clearTaggedDistrictList } from '../../../store/district/actions';
 import {
   getTaggedDistrictListSelector,
   taggedDistrictLoadingSelector
 } from '../../../store/district/selectors';
+import { fetchDivisionListRequest } from '../../../store/division/actions';
+import {
+  divisionLoadingSelector,
+  getDivisionListSelector
+} from '../../../store/division/selectors';
 import { fetchVillagesListRequest } from '../../../store/healthFacility/actions';
 import {
   villagesListSelector,
@@ -33,7 +43,7 @@ import { getRoleFlags } from '../userFormUtils';
 import { required } from '../../../utils/validation';
 import { useAppDispatch } from '../../../store/hooks';
 
-interface IDistrictChiefdomVillageFieldsProps {
+interface ILocationHierarchyFieldsProps {
   form: FormApi<any>;
   name: string;
   isError: (meta: any) => string | undefined;
@@ -41,11 +51,7 @@ interface IDistrictChiefdomVillageFieldsProps {
   index: number;
 }
 
-interface IWithId {
-  id: number;
-}
-
-const extractIds = (data?: IWithId | IWithId[]): number[] => {
+const extractIds = (data?: { id: number | string } | { id: number | string }[]): number[] => {
   if (Array.isArray(data)) {
     return data
       .map(item => Number(item.id))
@@ -56,23 +62,28 @@ const extractIds = (data?: IWithId | IWithId[]): number[] => {
   return Number.isFinite(id) ? [id] : [];
 };
 
-const DistrictChiefdomVillageFields = ({
+const LocationHierarchyFields = ({
   form,
   name,
   isError,
   isHFCreate,
   index
-}: IDistrictChiefdomVillageFieldsProps) => {
+}: ILocationHierarchyFieldsProps) => {
+  const districtFetchSourceRef = useRef<'direct' | 'division' | null>(null);
   const dispatch = useAppDispatch();
   const { regionId } = useParams<{ tenantId: string; regionId: string }>();
   const country = useSelector(countryIdSelector);
   const countryId = Number(regionId || country?.id || sessionStorageServices.getItem(APPCONSTANTS.COUNTRY_ID));
   const taggedDistrictList = useSelector(getTaggedDistrictListSelector);
   const taggedDistrictLoading = useSelector(taggedDistrictLoadingSelector);
+  const divisionList = useSelector(getDivisionListSelector);
+  const divisionLoading = useSelector(divisionLoadingSelector);
   const taggedChiefdomList = useSelector(getTaggedChiefdomListSelector);
   const taggedChiefdomLoading = useSelector(taggedChiefdomLoadingSelector);
   const villages = useSelector(villagesListSelector);
   const villagesLoading = useSelector(villagesLoadingSelector);
+  const branchesByUnion = useSelector(branchesByUnionSelector);
+  const branchesLoading = useSelector(branchLoadingByUnionSelector);
 
   // Subscribe only to role and location fields for this user row.
   const {
@@ -82,11 +93,17 @@ const DistrictChiefdomVillageFields = ({
     input: { value: selectedDistricts }
   } = useField(`${name}.districts`, { subscription: { value: true } });
   const {
+    input: { value: selectedDivisions }
+  } = useField(`${name}.divisions`, { subscription: { value: true } });
+  const {
     input: { value: selectedChiefdoms }
   } = useField(`${name}.chiefdoms`, { subscription: { value: true } });
   const {
     input: { value: selectedVillages }
   } = useField(`${name}.villages`, { subscription: { value: true } });
+  const {
+    input: { value: selectedBranches }
+  } = useField(`${name}.branches`, { subscription: { value: true } });
   const roleFlags = getRoleFlags(spiceRole);
 
   const {
@@ -95,12 +112,28 @@ const DistrictChiefdomVillageFields = ({
     isAreaManagerSelected,
     isDivisionalManagerSelected,
     isHoSelected,
-    isHESelected
+    isHESelected,
+    isTechnicalTelecounselorSelected,
+    isNonTechnicalTelecounselorSelected,
+    isShastiyaKormiSelected
   } = roleFlags;
   const isOrganizerSelected = isPoSelected || isFoSelected;
   const isManagerSelected = isAreaManagerSelected || isDivisionalManagerSelected;
   const isDistrictScopedRole = isDivisionalManagerSelected || isHoSelected;
+  const isTelecounselorSelected =
+    isTechnicalTelecounselorSelected || isNonTechnicalTelecounselorSelected;
+  const isDirectDistrictFetchRole =
+    isPoSelected ||
+    isFoSelected ||
+    isAreaManagerSelected ||
+    isDivisionalManagerSelected ||
+    isHoSelected ||
+    isHESelected;
 
+  const selectedDivisionIds = useMemo(
+    () => extractIds(selectedDivisions),
+    [selectedDivisions]
+  );
   const selectedDistrictIds = useMemo(
     () => extractIds(selectedDistricts),
     [selectedDistricts]
@@ -114,19 +147,40 @@ const DistrictChiefdomVillageFields = ({
     [selectedVillages]
   );
 
+  const debouncedDivisionIds = useDebouncedValue(selectedDivisionIds, 500);
   const debouncedDistrictIds = useDebouncedValue(selectedDistrictIds, 500);
   const debouncedChiefdomIds = useDebouncedValue(selectedChiefdomIds, 500);
   const debouncedVillageIds = useDebouncedValue(selectedVillageIds, 500);
-
   const {
+    division: { s: divisionSName },
     district: { s: districtSName },
     chiefdom: { s: chiefdomSName },
     village: { p: villagePName }
   } = useAppTypeConfigs();
 
-  // Tagged district fetch
+  // Division fetch for telecounselor roles
   useEffect(() => {
-    if (!taggedDistrictList.length) {
+    if (isTelecounselorSelected && countryId && !divisionList.length) {
+      dispatch(
+        fetchDivisionListRequest({
+          countryId,
+          failureCb: (e) => {
+            void toastCenter.error(
+              ...getErrorToastArgs(
+                e,
+                APPCONSTANTS.OOPS,
+                formatUserToastMsg(APPCONSTANTS.REGION_FETCH_ERROR, divisionSName)
+              )
+            );
+          }
+        })
+      );
+    }
+  }, [countryId, dispatch, divisionList.length, divisionSName, isTelecounselorSelected]);
+
+  // Tagged district fetch for direct district-scoped roles
+  useEffect(() => {
+    if (isDirectDistrictFetchRole && districtFetchSourceRef.current !== 'direct') {
       dispatch(
         fetchTaggedDistrictsRequest({
           failureCb: (e) => {
@@ -140,13 +194,40 @@ const DistrictChiefdomVillageFields = ({
           }
         })
       );
+      districtFetchSourceRef.current = 'direct';
     }
-  }, [dispatch, districtSName, taggedDistrictList.length]);
+  }, [dispatch, districtSName, isDirectDistrictFetchRole]);
+
+  // Tagged district fetch for division-scoped telecounselor roles
+  useEffect(() => {
+    if (!isTelecounselorSelected) {
+      return;
+    }
+
+    dispatch(clearTaggedDistrictList());
+    districtFetchSourceRef.current = 'division';
+    if (debouncedDivisionIds.length) {
+      dispatch(
+        fetchTaggedDistrictsRequest({
+          divisionIds: debouncedDivisionIds,
+          failureCb: (e) => {
+            void toastCenter.error(
+              ...getErrorToastArgs(
+                e,
+                APPCONSTANTS.OOPS,
+                formatUserToastMsg(APPCONSTANTS.DISTRICT_FETCH_ERROR, districtSName)
+              )
+            );
+          }
+        })
+      );
+    }
+  }, [debouncedDivisionIds, dispatch, districtSName, isTelecounselorSelected]);
 
   // Tagged chiefdom fetch
   useEffect(() => {
     dispatch(clearTaggedChiefdomList());
-    if (debouncedDistrictIds.length) {
+    if (!(isDistrictScopedRole || isTelecounselorSelected) && debouncedDistrictIds.length) {
       dispatch(
         fetchTaggedChiefdomsRequest({
           districtIds: debouncedDistrictIds,
@@ -162,7 +243,7 @@ const DistrictChiefdomVillageFields = ({
         })
       );
     }
-  }, [dispatch, chiefdomSName, debouncedDistrictIds]);
+  }, [dispatch, chiefdomSName, debouncedDistrictIds, isDistrictScopedRole, isTelecounselorSelected]);
 
   // Villages fetch
   useEffect(() => {
@@ -231,21 +312,103 @@ const DistrictChiefdomVillageFields = ({
     debouncedVillageIds
   ]);
 
+  const expectingDistricts =
+    (isTelecounselorSelected && selectedDivisionIds.length > 0) || isDirectDistrictFetchRole;
+  const expectingBranches =
+    (isManagerSelected && selectedDistrictIds.length > 0) ||
+    (isOrganizerSelected && selectedVillageIds.length > 0);
+
+  useSyncSelection({
+    loading: divisionLoading,
+    list: divisionList,
+    selected: selectedDivisions,
+    fieldName: `${name}.divisions`,
+    form,
+    multiOnly: true
+  });
+
+  useSyncSelection({
+    loading: taggedDistrictLoading,
+    list: taggedDistrictList,
+    selected: selectedDistricts,
+    fieldName: `${name}.districts`,
+    form,
+    shouldClear: !expectingDistricts
+  });
+
+  useSyncSelection({
+    loading: taggedChiefdomLoading,
+    list: taggedChiefdomList,
+    selected: selectedChiefdoms,
+    fieldName: `${name}.chiefdoms`,
+    form,
+    shouldClear: selectedDistrictIds.length === 0
+  });
+
+  useSyncSelection({
+    loading: villagesLoading,
+    list: villages,
+    selected: selectedVillages,
+    fieldName: `${name}.villages`,
+    form,
+    shouldClear: !isShastiyaKormiSelected && (!isOrganizerSelected || selectedChiefdomIds.length === 0),
+    multiOnly: true
+  });
+
+  useSyncSelection({
+    loading: branchesLoading,
+    list: branchesByUnion,
+    selected: selectedBranches,
+    fieldName: `${name}.branches`,
+    form,
+    shouldClear: !expectingBranches
+  });
+
   const colClass = `${isHFCreate ? 'col-12 col-sm-6 col-lg-4' : 'col-sm-6 col-12'} `;
 
-  if (!isOrganizerSelected && !isManagerSelected && !isHoSelected && !isHESelected) {
+  if (!isOrganizerSelected && !isManagerSelected && !isHoSelected && !isHESelected && !isTelecounselorSelected) {
     return null;
   }
 
   return (
     <>
+      {isTelecounselorSelected && (
+        <div className={colClass}>
+          <Field
+            name={`${name}.divisions`}
+            type='text'
+            validate={required}
+            render={({ input, meta }) => (
+              <MultiSelect
+                {...(input as any)}
+                label={divisionSName}
+                errorLabel={divisionSName.toLowerCase()}
+                labelKey='name'
+                valueKey='id'
+                required={true}
+                isShowLabel={true}
+                isSelectAll={true}
+                isDefaultSelected={true}
+                placeholder=''
+                menuPlacement={'auto'}
+                isDisabled={false}
+                isModel={true}
+                isMulti={true}
+                options={divisionList || []}
+                loadingOptions={divisionLoading}
+                error={isError(meta)}
+              />
+            )}
+          />
+        </div>
+      )}
       <div className={colClass}>
         <Field
           name={`${name}.districts`}
           type='text'
           validate={required}
           render={({ input, meta }) =>
-            isFoSelected || isAreaManagerSelected || isDistrictScopedRole || isHESelected ? (
+            isFoSelected || isAreaManagerSelected || isDistrictScopedRole || isHESelected || isTelecounselorSelected ? (
               <MultiSelect
                 {...(input as any)}
                 label={districtSName}
@@ -264,12 +427,6 @@ const DistrictChiefdomVillageFields = ({
                 options={taggedDistrictList || []}
                 loadingOptions={taggedDistrictLoading}
                 error={isError(meta)}
-                onChange={(value: any) => {
-                  form.change(`${name}.chiefdoms`, undefined);
-                  form.change(`${name}.villages`, undefined);
-                  form.change(`${name}.branches`, undefined);
-                  input.onChange(value);
-                }}
               />
             ) : (
               <SelectInput
@@ -283,12 +440,6 @@ const DistrictChiefdomVillageFields = ({
                 error={isError(meta)}
                 isModel={true}
                 required={true}
-                onChange={(value: any) => {
-                  form.change(`${name}.chiefdoms`, undefined);
-                  form.change(`${name}.villages`, undefined);
-                  form.change(`${name}.branches`, undefined);
-                  input.onChange(value);
-                }}
               />
             )
           }
@@ -320,11 +471,6 @@ const DistrictChiefdomVillageFields = ({
                   options={taggedChiefdomList || []}
                   loadingOptions={taggedChiefdomLoading}
                   error={isError(meta)}
-                  onChange={(value: any) => {
-                    form.change(`${name}.villages`, undefined);
-                    form.change(`${name}.branches`, undefined);
-                    input.onChange(value);
-                  }}
                 />
               ) : (
                 <SelectInput
@@ -338,11 +484,6 @@ const DistrictChiefdomVillageFields = ({
                   error={isError(meta)}
                   isModel={true}
                   required={true}
-                  onChange={(value: any) => {
-                    form.change(`${name}.villages`, undefined);
-                    form.change(`${name}.branches`, undefined);
-                    input.onChange(value);
-                  }}
                 />
               )
             }
@@ -374,10 +515,6 @@ const DistrictChiefdomVillageFields = ({
                 options={villages || []}
                 loadingOptions={villagesLoading}
                 error={isError(meta)}
-                onChange={(value: any) => {
-                  form.change(`${name}.branches`, undefined);
-                  input.onChange(value);
-                }}
               />
             )}
           />
@@ -387,4 +524,4 @@ const DistrictChiefdomVillageFields = ({
   );
 };
 
-export default DistrictChiefdomVillageFields;
+export default LocationHierarchyFields;

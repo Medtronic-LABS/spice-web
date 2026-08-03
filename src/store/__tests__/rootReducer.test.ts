@@ -11,6 +11,7 @@ import chiefdomReducer from '../chiefdom/reducer';
 import programReducer from '../program/reducer';
 import commonReducer from '../common/reducer';
 import branchReducer from '../branch/reducer';
+import divisionReducer from '../division/reducer';
 
 describe('rootReducer', () => {
   it('should combine all reducers correctly', () => {
@@ -25,7 +26,8 @@ describe('rootReducer', () => {
       chiefdom: chiefdomReducer,
       program: programReducer,
       common: commonReducer,
-      branch: branchReducer
+      branch: branchReducer,
+      division: divisionReducer
     });
 
     const initialState = {
@@ -39,7 +41,8 @@ describe('rootReducer', () => {
       chiefdom: {},
       program: {},
       common: {},
-      branch: {}
+      branch: {},
+      division: {}
     };
 
     const action = { type: 'SOME_ACTION' };
@@ -62,7 +65,8 @@ describe('rootReducer', () => {
       chiefdom: chiefdomReducer,
       program: programReducer,
       common: commonReducer,
-      branch: branchReducer
+      branch: branchReducer,
+      division: divisionReducer
     });
 
     const initialState = {
@@ -76,7 +80,8 @@ describe('rootReducer', () => {
       chiefdom: {},
       program: {},
       common: {},
-      branch: {}
+      branch: {},
+      division: {}
     };
 
     const resetAction = { type: 'RESET_STORE' };

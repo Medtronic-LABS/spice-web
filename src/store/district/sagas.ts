@@ -90,9 +90,13 @@ export function* fetchDistrictList({
   }
 }
 
-export function* fetchTaggedDistricts({ successCb, failureCb }: IFetchTaggedDistrictsRequest): SagaIterator {
+export function* fetchTaggedDistricts({
+  divisionIds,
+  successCb,
+  failureCb
+}: IFetchTaggedDistrictsRequest): SagaIterator {
   try {
-    const { data } = yield call(districtService.fetchTaggedDistricts);
+    const { data } = yield call(districtService.fetchTaggedDistricts as any, divisionIds);
     const districtList = data?.entityList || data?.entity || [];
     const payload = { districtList, total: data?.totalCount ?? districtList.length };
     successCb?.(payload);

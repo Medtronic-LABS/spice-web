@@ -134,8 +134,13 @@ export const fetchDistrictsByCountryId = (countryId: string) =>
     data: {}
   });
 
-export const fetchTaggedDistricts = () =>
+export const fetchTaggedDistricts = (divisionIds?: (string | number)[]) =>
   axios({
     method: 'GET',
-    url: '/user-service/user/tagged-districts'
+    url: '/user-service/user/tagged-districts',
+    ...(divisionIds?.length && {
+      params: {
+        divisionId: divisionIds.join(',')
+      }
+    })
   });

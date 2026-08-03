@@ -223,7 +223,9 @@ describe('getRoleFlags', () => {
       isDivisionalManagerSelected: false,
       isHoSelected: false,
       isShastiyaKormiSelected: false,
-      isHESelected: false
+      isHESelected: false,
+      isTechnicalTelecounselorSelected: false,
+      isNonTechnicalTelecounselorSelected: false
     });
   });
 
@@ -235,7 +237,9 @@ describe('getRoleFlags', () => {
       isDivisionalManagerSelected: false,
       isHoSelected: false,
       isShastiyaKormiSelected: false,
-      isHESelected: false
+      isHESelected: false,
+      isTechnicalTelecounselorSelected: false,
+      isNonTechnicalTelecounselorSelected: false
     });
   });
 
@@ -253,7 +257,9 @@ describe('getRoleFlags', () => {
       isDivisionalManagerSelected: false,
       isHoSelected: false,
       isShastiyaKormiSelected: true,
-      isHESelected: false
+      isHESelected: false,
+      isTechnicalTelecounselorSelected: false,
+      isNonTechnicalTelecounselorSelected: false
     });
   });
 
@@ -265,7 +271,9 @@ describe('getRoleFlags', () => {
       isDivisionalManagerSelected: true,
       isHoSelected: false,
       isShastiyaKormiSelected: false,
-      isHESelected: false
+      isHESelected: false,
+      isTechnicalTelecounselorSelected: false,
+      isNonTechnicalTelecounselorSelected: false
     });
   });
 
@@ -277,7 +285,9 @@ describe('getRoleFlags', () => {
       isDivisionalManagerSelected: false,
       isHoSelected: false,
       isShastiyaKormiSelected: false,
-      isHESelected: true
+      isHESelected: true,
+      isTechnicalTelecounselorSelected: false,
+      isNonTechnicalTelecounselorSelected: false
     });
   });
 
@@ -289,7 +299,28 @@ describe('getRoleFlags', () => {
       isDivisionalManagerSelected: false,
       isHoSelected: true,
       isShastiyaKormiSelected: false,
-      isHESelected: false
+      isHESelected: false,
+      isTechnicalTelecounselorSelected: false,
+      isNonTechnicalTelecounselorSelected: false
+    });
+  });
+
+  test('should detect telecounselor roles in an array', () => {
+    expect(
+      getRoleFlags([
+        { name: 'TECHNICAL_TELECOUNSELOR' },
+        { name: 'NON_TECHNICAL_TELECOUNSELOR' }
+      ])
+    ).toEqual({
+      isPoSelected: false,
+      isFoSelected: false,
+      isAreaManagerSelected: false,
+      isDivisionalManagerSelected: false,
+      isHoSelected: false,
+      isShastiyaKormiSelected: false,
+      isHESelected: false,
+      isTechnicalTelecounselorSelected: true,
+      isNonTechnicalTelecounselorSelected: true
     });
   });
 });

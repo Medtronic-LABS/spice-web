@@ -353,10 +353,12 @@ export const fetchDistrictsByCountryIdFailure = (error: Error): IFetchDistrictsB
 });
 
 export const fetchTaggedDistrictsRequest = ({
+  divisionIds,
   successCb,
   failureCb
 }: Omit<IFetchTaggedDistrictsRequest, 'type'>): IFetchTaggedDistrictsRequest => ({
   type: DISTRICT_TYPES.FETCH_TAGGED_DISTRICTS_REQUEST,
+  divisionIds,
   successCb,
   failureCb
 });

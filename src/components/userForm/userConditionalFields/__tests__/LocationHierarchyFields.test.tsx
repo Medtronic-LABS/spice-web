@@ -2,8 +2,9 @@ import React from 'react';
 import { act, render, screen } from '@testing-library/react';
 import { Form } from 'react-final-form';
 import { Provider } from 'react-redux';
+import { createStore } from 'redux';
 import configureStore from 'redux-mock-store';
-import DistrictChiefdomVillageFields from '../DistrictChiefdomVillageFields';
+import LocationHierarchyFields from '../LocationHierarchyFields';
 import * as HF_ACTION_TYPES from '../../../../store/healthFacility/actionTypes';
 import {
   foRole,
@@ -11,7 +12,8 @@ import {
   areaManagerRole,
   divisionalManagerRole,
   heRole,
-  hoRole
+  hoRole,
+  technicalTelecounselorRole
 } from '../../../../constants/roleConstants';
 
 jest.mock('react-router-dom', () => ({
@@ -27,6 +29,7 @@ jest.mock('../../../../global/sessionStorageServices', () => ({
 jest.mock('../../../../hooks/appTypeBasedConfigs', () => ({
   __esModule: true,
   default: () => ({
+    division: { s: 'Division' },
     district: { s: 'County' },
     chiefdom: { s: 'Chiefdom' },
     village: { p: 'Villages' }
@@ -41,19 +44,28 @@ jest.mock('../../../formFields/SelectInput', () => ({
     return (
       <div data-testid='select-input'>
         <span>{props.label}</span>
+      {props.label === 'County' && (
         <button
           type='button'
           data-testid={`trigger-select-${props.label}`}
           onClick={() => {
-            if (props.label === 'County') {
-              props.onChange?.({ id: 10, tenantId: '55', name: 'Dist A' });
-            } else {
-              props.onChange?.({ id: 20, name: 'Chief B' });
-            }
+            props.onChange?.({ id: 10, tenantId: '55', name: 'Dist A' });
           }}
         >
           trigger
         </button>
+      )}
+      {props.label === 'Chiefdom' && (
+        <button
+          type='button'
+          data-testid={`trigger-select-${props.label}`}
+          onClick={() => {
+            props.onChange?.({ id: 20, name: 'Chief B' });
+          }}
+        >
+          trigger
+        </button>
+      )}
       </div>
     );
   }
@@ -76,6 +88,15 @@ jest.mock('../../../multiSelect/MultiSelect', () => ({
           trigger
         </button>
       )}
+      {props.label === 'Division' && (
+        <button
+          type='button'
+          data-testid='trigger-multi-Division'
+          onClick={() => props.onChange?.([{ id: 30, name: 'Div A' }, { id: 40, name: 'Div B' }])}
+        >
+          trigger
+        </button>
+      )}
     </div>
     );
   }
@@ -93,6 +114,10 @@ const baseStore = {
     taggedDistrictList: [{ id: 1, name: 'D1' }],
     loadingTaggedDistricts: false
   },
+  division: {
+    divisionList: [{ id: 30, name: 'Div A' }],
+    loading: false
+  },
   chiefdom: {
     taggedChiefdomList: [{ id: 2, name: 'C1' }],
     loadingTaggedChiefdoms: false
@@ -100,6 +125,10 @@ const baseStore = {
   healthFacility: {
     villagesList: [{ id: 3, name: 'V1' }],
     villagesLoading: false
+  },
+  branch: {
+    branchesByUnion: [],
+    loadingBranchesByUnion: false
   }
 };
 
@@ -108,7 +137,7 @@ const DEBOUNCE_MS = 500;
 const getActionsByType = (store: ReturnType<typeof mockStore>, type: string) =>
   store.getActions().filter((action: { type: string }) => action.type === type);
 
-describe('DistrictChiefdomVillageFields', () => {
+describe('LocationHierarchyFields', () => {
   const defaultProps = {
     name: 'users.0',
     isError: jest.fn((meta: any) => meta?.error),
@@ -116,7 +145,7 @@ describe('DistrictChiefdomVillageFields', () => {
   };
 
   const renderWithForm = (
-    props: Partial<React.ComponentProps<typeof DistrictChiefdomVillageFields>> = {},
+    props: Partial<React.ComponentProps<typeof LocationHierarchyFields>> = {},
     storeState = baseStore,
     initialValues: Record<string, unknown> = { users: [{ role: [{ name: poRole }] }] },
     { flushDebounce = true }: { flushDebounce?: boolean } = {}
@@ -126,7 +155,7 @@ describe('DistrictChiefdomVillageFields', () => {
       <Provider store={store}>
         <Form onSubmit={jest.fn()} initialValues={initialValues}>
           {({ form }) => (
-            <DistrictChiefdomVillageFields form={form} {...defaultProps} {...props} />
+            <LocationHierarchyFields form={form} {...defaultProps} {...props} />
           )}
         </Form>
       </Provider>
@@ -231,7 +260,7 @@ describe('DistrictChiefdomVillageFields', () => {
     expect(mockMultiSelect.mock.calls[0][0].loadingOptions).toBe(false);
   });
 
-  it('clears chiefdoms and villages when district changes', async () => {
+  it('does not clear lower hierarchy fields when district changes', async () => {
     const store = mockStore(baseStore);
     let formApi: any;
     render(
@@ -251,7 +280,7 @@ describe('DistrictChiefdomVillageFields', () => {
         >
           {({ form }) => {
             formApi = form;
-            return <DistrictChiefdomVillageFields form={form} {...defaultProps} />;
+            return <LocationHierarchyFields form={form} {...defaultProps} />;
           }}
         </Form>
       </Provider>
@@ -260,12 +289,14 @@ describe('DistrictChiefdomVillageFields', () => {
     await act(async () => {
       screen.getByTestId('trigger-select-County').click();
     });
-    expect(changeSpy).toHaveBeenCalledWith('users.0.chiefdoms', undefined);
-    expect(changeSpy).toHaveBeenCalledWith('users.0.villages', undefined);
+    expect(changeSpy).not.toHaveBeenCalledWith('users.0.chiefdoms', undefined);
+    expect(changeSpy).not.toHaveBeenCalledWith('users.0.villages', undefined);
+    expect(formApi.getState().values.users[0].chiefdoms).toEqual({ id: 2, name: 'C' });
+    expect(formApi.getState().values.users[0].villages).toEqual([{ id: 3 }]);
     changeSpy.mockRestore();
   });
 
-  it('clears villages when chiefdom changes', async () => {
+  it('does not clear villages when chiefdom changes', async () => {
     const store = mockStore(baseStore);
     let formApi: any;
     render(
@@ -285,7 +316,7 @@ describe('DistrictChiefdomVillageFields', () => {
         >
           {({ form }) => {
             formApi = form;
-            return <DistrictChiefdomVillageFields form={form} {...defaultProps} />;
+            return <LocationHierarchyFields form={form} {...defaultProps} />;
           }}
         </Form>
       </Provider>
@@ -294,7 +325,8 @@ describe('DistrictChiefdomVillageFields', () => {
     await act(async () => {
       screen.getByTestId('trigger-select-Chiefdom').click();
     });
-    expect(changeSpy).toHaveBeenCalledWith('users.0.villages', undefined);
+    expect(changeSpy).not.toHaveBeenCalledWith('users.0.villages', undefined);
+    expect(formApi.getState().values.users[0].villages).toEqual([{ id: 3 }]);
     changeSpy.mockRestore();
   });
 
@@ -583,7 +615,7 @@ describe('DistrictChiefdomVillageFields', () => {
     );
   });
 
-  it('clears branches when villages are changed via MultiSelect onChange', async () => {
+  it('does not clear branches when villages are changed via MultiSelect onChange', async () => {
     mockMultiSelect.mockClear();
     const store = mockStore(baseStore);
     let formApi: any;
@@ -605,13 +637,12 @@ describe('DistrictChiefdomVillageFields', () => {
         >
           {({ form }) => {
             formApi = form;
-            return <DistrictChiefdomVillageFields form={form} {...defaultProps} />;
+            return <LocationHierarchyFields form={form} {...defaultProps} />;
           }}
         </Form>
       </Provider>
     );
     const changeSpy = jest.spyOn(formApi!, 'change');
-    // Find the last villages MultiSelect call after render is complete
     const villagesMultiSelectProps = mockMultiSelect.mock.calls
       .filter((call) => call[0].label === 'Villages')
       .pop()?.[0];
@@ -623,7 +654,8 @@ describe('DistrictChiefdomVillageFields', () => {
       villagesMultiSelectProps?.onChange?.([{ id: 4, name: 'V2' }]);
     });
 
-    expect(changeSpy).toHaveBeenCalledWith('users.0.branches', undefined);
+    expect(changeSpy).not.toHaveBeenCalledWith('users.0.branches', undefined);
+    expect(formApi.getState().values.users[0].branches).toEqual([{ id: 101, name: 'B1' }]);
     changeSpy.mockRestore();
   });
 
@@ -695,6 +727,330 @@ describe('DistrictChiefdomVillageFields', () => {
     renderWithForm({}, baseStore, { users: [{ role: [{ name: heRole }] }] });
     const villagesCalls = mockMultiSelect.mock.calls.filter((call) => call[0].label === 'Villages');
     expect(villagesCalls.length).toBe(0);
+  });
+
+  it('dispatches fetch division list for telecounselor role when division list is empty', () => {
+    const storeState = {
+      ...baseStore,
+      division: { divisionList: [], loading: false }
+    };
+    const { store } = renderWithForm(
+      {},
+      storeState,
+      { users: [{ role: [{ name: technicalTelecounselorRole }] }] }
+    );
+    expect(store.getActions()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          type: 'FETCH_DIVISION_LIST_REQUEST',
+          countryId: 99
+        })
+      ])
+    );
+  });
+
+  it('does not dispatch fetch tagged districts on mount for telecounselor role', () => {
+    const storeState = {
+      ...baseStore,
+      district: { taggedDistrictList: [], loadingTaggedDistricts: false },
+      division: { divisionList: [{ id: 30, name: 'Div A' }], loading: false }
+    };
+    const { store } = renderWithForm(
+      {},
+      storeState,
+      { users: [{ role: [{ name: technicalTelecounselorRole }] }] }
+    );
+    expect(getActionsByType(store, 'FETCH_TAGGED_DISTRICTS_REQUEST')).toHaveLength(0);
+  });
+
+  it('dispatches fetch tagged districts with divisionIds when telecounselor selects divisions', () => {
+    const { store } = renderWithForm(
+      {},
+      baseStore,
+      {
+        users: [
+          {
+            role: [{ name: technicalTelecounselorRole }],
+            divisions: [{ id: 30 }, { id: 40 }]
+          }
+        ]
+      }
+    );
+    expect(store.getActions()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          type: 'CLEAR_TAGGED_DISTRICT_LIST'
+        }),
+        expect.objectContaining({
+          type: 'FETCH_TAGGED_DISTRICTS_REQUEST',
+          divisionIds: [30, 40]
+        })
+      ])
+    );
+  });
+
+  it('renders division multiselect only for telecounselor role', () => {
+    renderWithForm({}, baseStore, { users: [{ role: [{ name: technicalTelecounselorRole }] }] });
+    const divisionCalls = mockMultiSelect.mock.calls.filter((call) => call[0].label === 'Division');
+    expect(divisionCalls.length).toBeGreaterThanOrEqual(1);
+    expect(divisionCalls[divisionCalls.length - 1][0]).toMatchObject({
+      label: 'Division',
+      isMulti: true,
+      required: true
+    });
+  });
+
+  it('does not clear districts and downstream fields when division changes', async () => {
+    const store = mockStore(baseStore);
+    let formApi: any;
+    render(
+      <Provider store={store}>
+        <Form
+          onSubmit={jest.fn()}
+          initialValues={{
+            users: [
+              {
+                role: [{ name: technicalTelecounselorRole }],
+                divisions: [{ id: 30, name: 'Div A' }],
+                districts: [{ id: 1, name: 'D1' }],
+                chiefdoms: [{ id: 2, name: 'C1' }],
+                villages: [{ id: 3, name: 'V1' }],
+                branches: [{ id: 4, name: 'B1' }]
+              }
+            ]
+          }}
+        >
+          {({ form }) => {
+            formApi = form;
+            return <LocationHierarchyFields form={form} {...defaultProps} />;
+          }}
+        </Form>
+      </Provider>
+    );
+    const changeSpy = jest.spyOn(formApi!, 'change');
+    await act(async () => {
+      screen.getByTestId('trigger-multi-Division').click();
+    });
+    expect(changeSpy).not.toHaveBeenCalledWith('users.0.districts', undefined);
+    expect(changeSpy).not.toHaveBeenCalledWith('users.0.chiefdoms', undefined);
+    expect(changeSpy).not.toHaveBeenCalledWith('users.0.villages', undefined);
+    expect(changeSpy).not.toHaveBeenCalledWith('users.0.branches', undefined);
+    expect(formApi.getState().values.users[0].districts).toEqual([{ id: 1, name: 'D1' }]);
+    changeSpy.mockRestore();
+  });
+
+  it('prunes invalid districts when tagged district fetch completes', () => {
+    let formApi: any;
+    const loadingStore = {
+      ...baseStore,
+      district: {
+        taggedDistrictList: [{ id: 1, name: 'D1' }],
+        loadingTaggedDistricts: true
+      }
+    };
+    const store = createStore((state: any = loadingStore, action: any) =>
+      action.type === 'SET_STATE' ? action.payload : state
+    );
+    render(
+      <Provider store={store}>
+        <Form
+          onSubmit={jest.fn()}
+          initialValues={{
+            users: [
+              {
+                role: [{ name: foRole }],
+                districts: [{ id: 1, name: 'D1' }, { id: 99, name: 'Invalid' }],
+                chiefdoms: [{ id: 2, name: 'C1' }]
+              }
+            ]
+          }}
+        >
+          {({ form }) => {
+            formApi = form;
+            return <LocationHierarchyFields form={form} {...defaultProps} />;
+          }}
+        </Form>
+      </Provider>
+    );
+
+    act(() => {
+      store.dispatch({
+        type: 'SET_STATE',
+        payload: {
+          ...loadingStore,
+          district: {
+            taggedDistrictList: [{ id: 1, name: 'D1' }],
+            loadingTaggedDistricts: false
+          }
+        }
+      });
+    });
+
+    expect(formApi.getState().values.users[0].districts).toEqual([{ id: 1, name: 'D1' }]);
+  });
+
+  it('prunes invalid chiefdoms, villages, and branches after their fetches complete', () => {
+    let formApi: any;
+    const loadingStore = {
+      ...baseStore,
+      chiefdom: {
+        taggedChiefdomList: [{ id: 2, name: 'C1' }],
+        loadingTaggedChiefdoms: true
+      },
+      healthFacility: {
+        villagesList: [{ id: 3, name: 'V1' }],
+        villagesLoading: true
+      },
+      branch: {
+        branchesByUnion: [{ id: 101, name: 'B1' }],
+        loadingBranchesByUnion: true
+      }
+    };
+    const store = createStore((state: any = loadingStore, action: any) =>
+      action.type === 'SET_STATE' ? action.payload : state
+    );
+    render(
+      <Provider store={store}>
+        <Form
+          onSubmit={jest.fn()}
+          initialValues={{
+            users: [
+              {
+                role: [{ name: foRole }],
+                districts: [{ id: 1, name: 'D1' }],
+                chiefdoms: [{ id: 2, name: 'C1' }, { id: 99, name: 'Invalid C' }],
+                villages: [{ id: 3, name: 'V1' }, { id: 88, name: 'Invalid V' }],
+                branches: [{ id: 101, name: 'B1' }, { id: 202, name: 'Invalid B' }]
+              }
+            ]
+          }}
+        >
+          {({ form }) => {
+            formApi = form;
+            return <LocationHierarchyFields form={form} {...defaultProps} />;
+          }}
+        </Form>
+      </Provider>
+    );
+
+    act(() => {
+      store.dispatch({
+        type: 'SET_STATE',
+        payload: {
+          ...loadingStore,
+          chiefdom: {
+            taggedChiefdomList: [{ id: 2, name: 'C1' }],
+            loadingTaggedChiefdoms: false
+          },
+          healthFacility: {
+            villagesList: [{ id: 3, name: 'V1' }],
+            villagesLoading: false
+          },
+          branch: {
+            branchesByUnion: [{ id: 101, name: 'B1' }],
+            loadingBranchesByUnion: false
+          }
+        }
+      });
+    });
+
+    expect(formApi.getState().values.users[0].chiefdoms).toEqual([{ id: 2, name: 'C1' }]);
+    expect(formApi.getState().values.users[0].villages).toEqual([{ id: 3, name: 'V1' }]);
+    expect(formApi.getState().values.users[0].branches).toEqual([{ id: 101, name: 'B1' }]);
+  });
+
+  it('prunes invalid divisions when division fetch completes', () => {
+    let formApi: any;
+    const loadingStore = {
+      ...baseStore,
+      division: {
+        divisionList: [{ id: 30, name: 'Div A' }],
+        loading: true
+      }
+    };
+    const store = createStore((state: any = loadingStore, action: any) =>
+      action.type === 'SET_STATE' ? action.payload : state
+    );
+    render(
+      <Provider store={store}>
+        <Form
+          onSubmit={jest.fn()}
+          initialValues={{
+            users: [
+              {
+                role: [{ name: technicalTelecounselorRole }],
+                divisions: [{ id: 30, name: 'Div A' }, { id: 99, name: 'Invalid Div' }]
+              }
+            ]
+          }}
+        >
+          {({ form }) => {
+            formApi = form;
+            return <LocationHierarchyFields form={form} {...defaultProps} />;
+          }}
+        </Form>
+      </Provider>
+    );
+
+    act(() => {
+      store.dispatch({
+        type: 'SET_STATE',
+        payload: {
+          ...loadingStore,
+          division: {
+            divisionList: [{ id: 30, name: 'Div A' }],
+            loading: false
+          }
+        }
+      });
+    });
+
+    expect(formApi.getState().values.users[0].divisions).toEqual([{ id: 30, name: 'Div A' }]);
+  });
+
+  it('refetches all tagged districts when switching from telecounselor to direct district role', () => {
+    const store = mockStore(baseStore);
+    let formApi: any;
+
+    render(
+      <Provider store={store}>
+        <Form
+          onSubmit={jest.fn()}
+          initialValues={{
+            users: [
+              {
+                role: [{ name: technicalTelecounselorRole }],
+                divisions: [{ id: 30, name: 'Div A' }]
+              }
+            ]
+          }}
+        >
+          {({ form }) => {
+            formApi = form;
+            return <LocationHierarchyFields form={form} {...defaultProps} />;
+          }}
+        </Form>
+      </Provider>
+    );
+
+    act(() => {
+      jest.advanceTimersByTime(DEBOUNCE_MS);
+    });
+
+    expect(getActionsByType(store, 'FETCH_TAGGED_DISTRICTS_REQUEST')).toEqual([
+      expect.objectContaining({ divisionIds: [30] })
+    ]);
+
+    store.clearActions();
+
+    act(() => {
+      formApi.change('users.0.role', [{ name: divisionalManagerRole }]);
+    });
+
+    expect(getActionsByType(store, 'FETCH_TAGGED_DISTRICTS_REQUEST')).toEqual([
+      expect.objectContaining({ type: 'FETCH_TAGGED_DISTRICTS_REQUEST' })
+    ]);
+    expect(getActionsByType(store, 'FETCH_TAGGED_DISTRICTS_REQUEST')[0].divisionIds).toBeUndefined();
   });
 
   describe('debounced fetches', () => {
@@ -803,7 +1159,7 @@ describe('DistrictChiefdomVillageFields', () => {
           <Form onSubmit={jest.fn()} initialValues={{ users: [{ role: [{ name: poRole }] }] }}>
             {({ form }) => {
               formApi = form;
-              return <DistrictChiefdomVillageFields form={form} {...defaultProps} />;
+              return <LocationHierarchyFields form={form} {...defaultProps} />;
             }}
           </Form>
         </Provider>

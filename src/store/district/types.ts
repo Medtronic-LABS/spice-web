@@ -432,6 +432,7 @@ export interface IFetchDistrictsByCountryIdFailure {
 
 export interface IFetchTaggedDistrictsRequest {
   type: typeof ACTION_TYPES.FETCH_TAGGED_DISTRICTS_REQUEST;
+  divisionIds?: (string | number)[];
   successCb?: (payload: IFetchDistrictListSuccessPayload) => void;
   failureCb?: (error: Error) => void;
 }

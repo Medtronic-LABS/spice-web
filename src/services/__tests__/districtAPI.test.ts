@@ -272,6 +272,15 @@ describe('District APIs', () => {
     expect(mockAxios.history.get[0].url).toBe('/user-service/user/tagged-districts');
   });
 
+  it('fetchTaggedDistricts sends divisionId params when divisionIds are provided', async () => {
+    mockAxios.onGet('/user-service/user/tagged-districts').reply(200, {});
+
+    await fetchTaggedDistricts([1, 2]);
+
+    expect(mockAxios.history.get.length).toBe(1);
+    expect(mockAxios.history.get[0].params).toEqual({ divisionId: '1,2' });
+  });
+
   it('fetchDistrictAdmins sends a POST request to /user-service/user/admin-users with correct data', async () => {
     const requestData = { tenantId: '1', skip: 0, limit: 0, searchTerm: '', roleNames: ['SPICE'], countryId: 1 };
 

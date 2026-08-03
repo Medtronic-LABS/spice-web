@@ -10,6 +10,7 @@ import chiefdomReducer from './chiefdom/reducer';
 import programReducer from './program/reducer';
 import commonReducer from './common/reducer';
 import branchReducer from './branch/reducer';
+import divisionReducer from './division/reducer';
 
 const appReducer = combineReducers({
   user: userReducer,
@@ -22,7 +23,8 @@ const appReducer = combineReducers({
   chiefdom: chiefdomReducer,
   program: programReducer,
   common: commonReducer,
-  branch: branchReducer
+  branch: branchReducer,
+  division: divisionReducer
 });
 
 const rootReducer = (state: any, action: any) => {
