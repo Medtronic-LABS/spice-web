@@ -25,6 +25,7 @@ import {
   fetchHFUserListRequest,
   fetchSSPrefixRequest,
   fetchShasthyaShebikaByKormiIdRequest,
+  fetchShasthyaShebikaByKormiIdSuccess,
   fetchUserDetailRequest,
   fetchWorkflowListRequest,
   updateHFDetailsRequest,
@@ -420,16 +421,9 @@ const HealthFacilitySummary = (): React.ReactElement => {
               (selectedRole: { name?: string }) => selectedRole.name?.toUpperCase() === shastiyaKormiRole
             );
             if (hasShastiyaKormiRole && userId) {
-              dispatch(
-                fetchShasthyaShebikaByKormiIdRequest({
-                  shasthyaKormiIds: [userId],
-                  failureCb: (e) => {
-                    toastCenter.error(
-                      ...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.SHASTIYA_SHEBIKA_FETCH_FAIL)
-                    );
-                  }
-                })
-              );
+              // fetchUserDetailRequest already returns this user's (active-only) Shasthya
+              // Shebikas, so seed the store from it directly instead of firing a second request.
+              dispatch(fetchShasthyaShebikaByKormiIdSuccess({ [userId]: userData?.shasthyaShebikas || [] }));
             }
             setHFUserModal(true);
           },

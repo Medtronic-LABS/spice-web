@@ -508,6 +508,39 @@ describe('HealthFacilitySummary', () => {
       const lastUserFormCall = mockUserFormCalls[mockUserFormCalls.length - 1];
       expect(lastUserFormCall.isEdit).toBe(true);
     });
+
+    it('seeds shasthyaShebikaByKormiId from the user detail response instead of firing a second request', async () => {
+      renderComponent();
+      const tableProps = mockCustomTable.mock.calls[0][0];
+      tableProps.onRowEdit({ id: 1 });
+      let actions = store.getActions();
+      const fetchDetailAction = actions.find(
+        (a: any) => a.type === 'FETCH_HEALTH_FACILITY_USER_DETAIL_REQUEST'
+      );
+      expect(fetchDetailAction).toBeDefined();
+      const ssList = [{ ssId: { id: 1, name: 'SS01' }, name: 'SS User', phoneNumber: '+1234567890', subVillages: [] }];
+      await act(async () => {
+        fetchDetailAction.successCb({
+          id: 1,
+          firstName: 'Test',
+          lastName: 'User',
+          roles: [{ name: shastiyaKormiRole }],
+          shasthyaShebikas: ssList
+        });
+      });
+
+      actions = store.getActions();
+      const fetchSSByKormiRequestAction = actions.find(
+        (a: any) => a.type === 'FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST'
+      );
+      expect(fetchSSByKormiRequestAction).toBeUndefined();
+
+      const fetchSSByKormiSuccessAction = actions.find(
+        (a: any) => a.type === 'FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_SUCCESS'
+      );
+      expect(fetchSSByKormiSuccessAction).toBeDefined();
+      expect(fetchSSByKormiSuccessAction?.payload).toEqual({ 1: ssList });
+    });
   });
 
   describe('shasthyaShebikas payload', () => {

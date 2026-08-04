@@ -17,6 +17,7 @@ import {
   CLEAR_PEER_SUPERVISOR_LIST,
   CLEAR_VILLAGES_LIST_FROM_HF,
   FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST,
+  FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_SUCCESS,
   DELETE_SHASTHYA_SHEBIKAS_REQUEST
 } from '../../../store/healthFacility/actionTypes';
 import {
@@ -971,17 +972,34 @@ describe('UserList Component', () => {
       expect(screen.getByTestId(`mock-modalForm-${mockModalFormCalls.length}`)).toBeInTheDocument();
     });
 
-    it('should dispatch fetchShasthyaShebikaByKormiIdRequest when opening edit with user id', async () => {
+    it('should seed shasthyaShebikaByKormiId from the user detail response instead of firing a second request', async () => {
       const localStore = mockStore({ ...initialState });
       renderComponent(localStore);
       const mockCustomTable: any = mockChildTableComponent.mock.calls[0][0];
       mockCustomTable.onRowEdit({ id: 42, roles: [{ name: 'SHASTIYA_KORMI', groupName: 'SPICE' }] });
-      const actions = localStore.getActions();
-      const fetchSSByKormiAction = actions.find(
+      let actions = localStore.getActions();
+      const mockFetchDetailsType = actions.find(
+        (action: any) => action.type === FETCH_HEALTH_FACILITY_USER_DETAIL_REQUEST
+      );
+      expect(mockFetchDetailsType).toBeDefined();
+      const ssList = [{ id: 10, name: 'SSUser1', ssId: 'SS01' }];
+      mockFetchDetailsType.successCb({
+        id: 42,
+        roles: [{ name: 'SHASTIYA_KORMI', groupName: 'SPICE' }],
+        shasthyaShebikas: ssList
+      });
+
+      actions = localStore.getActions();
+      const fetchSSByKormiRequestAction = actions.find(
         (action: any) => action.type === FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST
       );
-      expect(fetchSSByKormiAction).toBeDefined();
-      expect(fetchSSByKormiAction?.shasthyaKormiIds).toEqual(['42']);
+      expect(fetchSSByKormiRequestAction).toBeUndefined();
+
+      const fetchSSByKormiSuccessAction = actions.find(
+        (action: any) => action.type === FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_SUCCESS
+      );
+      expect(fetchSSByKormiSuccessAction).toBeDefined();
+      expect(fetchSSByKormiSuccessAction?.payload).toEqual({ 42: ssList });
     });
 
     it('should handle openEditModal for edit with village-based roles', async () => {
@@ -1303,6 +1321,43 @@ describe('UserList Component', () => {
         expect(failureCbSpy).toHaveBeenCalled();
         expect(successCbSpy).toHaveBeenCalled();
       }
+    });
+
+    it('should fetch fresh user detail before opening the CHW activate modal, instead of using stale list-row villages', () => {
+      const localStore = mockStore({
+        ...initialState,
+        user: { ...initialState.user, chwList: [] }
+      });
+      renderComponent(localStore);
+
+      const mockCustomTable: any = mockChildTableComponent.mock.calls[0][0];
+      const chwUserData = {
+        id: 5,
+        tenantId: 100,
+        active: false,
+        roles: [{ name: 'CHW' }]
+      };
+      mockCustomTable.onActivateClick(chwUserData);
+
+      let actions = localStore.getActions();
+      const fetchCHWListAction = actions.find((action: any) => action.type === FETCH_CHW_LIST_REQUEST);
+      expect(fetchCHWListAction).toBeDefined();
+      act(() => {
+        fetchCHWListAction.payload.successCb({ entityList: [] });
+      });
+
+      const submitButton = screen.queryByTestId('confirmation-submit');
+      expect(submitButton).toBeInTheDocument();
+      act(() => {
+        fireEvent.click(submitButton as HTMLElement);
+      });
+
+      actions = localStore.getActions();
+      const fetchUserDetailAction = actions.find(
+        (action: any) => action.type === FETCH_HEALTH_FACILITY_USER_DETAIL_REQUEST
+      );
+      expect(fetchUserDetailAction).toBeDefined();
+      expect(fetchUserDetailAction?.id).toEqual(5);
     });
   });
 

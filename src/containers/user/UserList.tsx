@@ -14,7 +14,7 @@ import ModalViewer from '../../components/modal/ModalViewer';
 import UserForm, { ModuleNames } from '../../components/userForm/UserForm';
 import ViewSKUserDetails from '../../components/userForm/ViewSKUserDetails';
 import APPCONSTANTS from '../../constants/appConstants';
-import { onlyCHWRoles, shastiyaKormiRole, villageBasedRoles } from '../../constants/roleConstants';
+import { onlyCHWRoles, shastiyaKormiRole } from '../../constants/roleConstants';
 import useAppTypeConfigs from '../../hooks/appTypeBasedConfigs';
 import useCountryId from '../../hooks/useCountryId';
 import { useRoleOptions } from '../../hooks/roleOptionsHook';
@@ -32,6 +32,7 @@ import {
   fetchPeerSupervisorListRequest,
   fetchSSPrefixRequest,
   fetchShasthyaShebikaByKormiIdRequest,
+  fetchShasthyaShebikaByKormiIdSuccess,
   fetchUserDetailRequest,
   updateHFUserRequest
 } from '../../store/healthFacility/actions';
@@ -349,47 +350,24 @@ const UserList = (): React.ReactElement => {
     const hasShastiyaKormiRole = roles.some(
       (userRole) => userRole.name?.toUpperCase() === shastiyaKormiRole
     );
-    if ((value.roles || []).some((userRole: IUserRole) => villageBasedRoles.includes(userRole.name))) {
-      dispatch(
-        fetchUserDetailRequest({
-          id: Number(value?.id),
-          successCb: (user: any) => {
-            const postData = { ...user };
-            userForEdit.current = { users: [{ ...postData }] };
-            if (hasShastiyaKormiRole && userId) {
-              dispatch(
-                fetchShasthyaShebikaByKormiIdRequest({
-                  shasthyaKormiIds: [userId],
-                  failureCb: (e) => {
-                    toastCenter.error(
-                      ...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.SHASTIYA_SHEBIKA_FETCH_FAIL)
-                    );
-                  }
-                })
-              );
-            }
-            setIsOpenUserModal({ isOpen: true, isEdit: true });
-          },
-          failureCb: (e) => {
-            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.USER_DETAIL_FETCH_FAIL));
+    dispatch(
+      fetchUserDetailRequest({
+        id: Number(value?.id),
+        successCb: (user: any) => {
+          const postData = { ...user };
+          userForEdit.current = { users: [{ ...postData }] };
+          if (hasShastiyaKormiRole && userId) {
+            // fetchUserDetailRequest already returns this user's (active-only) Shasthya
+            // Shebikas, so seed the store from it directly instead of firing a second request.
+            dispatch(fetchShasthyaShebikaByKormiIdSuccess({ [userId]: user?.shasthyaShebikas || [] }));
           }
-        })
-      );
-    } else {
-      const postData = { ...value };
-      userForEdit.current = { users: [{ ...postData }] };
-      if (hasShastiyaKormiRole && userId) {
-        dispatch(
-          fetchShasthyaShebikaByKormiIdRequest({
-            shasthyaKormiIds: [userId],
-            failureCb: (e) => {
-              toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.SHASTIYA_SHEBIKA_FETCH_FAIL));
-            }
-          })
-        );
-      }
-      setIsOpenUserModal({ isOpen: true, isEdit: true });
-    }
+          setIsOpenUserModal({ isOpen: true, isEdit: true });
+        },
+        failureCb: (e) => {
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.USER_DETAIL_FETCH_FAIL));
+        }
+      })
+    );
   };
 
   /**
@@ -1026,8 +1004,22 @@ const UserList = (): React.ReactElement => {
             }
             // setOpenConfirmationModal({ isOpen: false, userData: data });
           } else if (isChwActivate) {
-            setOpenConfirmationModal({ isOpen: false, isActivating: false, userData: data });
-            setIsOpenCHWUserModal({ isOpen: true, isEdit: true, isActivating: true });
+            dispatch(
+              fetchUserDetailRequest({
+                id: Number(data.id),
+                successCb: (user: any) => {
+                  setOpenConfirmationModal({
+                    isOpen: false,
+                    isActivating: false,
+                    userData: { ...data, villages: user?.villages }
+                  });
+                  setIsOpenCHWUserModal({ isOpen: true, isEdit: true, isActivating: true });
+                },
+                failureCb: (e) => {
+                  toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.USER_DETAIL_FETCH_FAIL));
+                }
+              })
+            );
           } else {
             dispatch(
               updateUserStatus({
