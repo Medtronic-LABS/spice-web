@@ -34,6 +34,14 @@ export const mobCommunityRoles = ['PROVIDER', 'MID_WIFE', 'LAB_ASSISTANT', 'SRN'
 export const adminRoles = ['HEALTH_FACILITY_ADMIN', ...mobCommunityRoles];
 export const superAdminRoles = ['SUPER_ADMIN', 'SUPER_USER'];
 export const allSingleRoles = ['HE', 'CHCP', 'SHASTIYA_KORMI', 'PO', 'FO', 'AREA_MANAGER', 'DIVISIONAL_MANAGER', 'HO'];
+export const hfExcludedRoles = [
+  areaManagerRole,
+  divisionalManagerRole,
+  hoRole,
+  heRole,
+  technicalTelecounselorRole,
+  nonTechnicalTelecounselorRole
+];
 // REPORTS
 export const allReportRoles = ['REPORT_ADMIN', 'FACILITY_REPORT_ADMIN', hf4ReportUser];
 export const reportAndFacilityAdmin = ['REPORT_ADMIN', 'FACILITY_REPORT_ADMIN'];

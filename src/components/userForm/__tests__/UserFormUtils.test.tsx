@@ -9,9 +9,11 @@ import {
   foRole,
   heRole,
   hoRole,
+  nonTechnicalTelecounselorRole,
   nurseRole,
   poRole,
-  shastiyaKormiRole
+  shastiyaKormiRole,
+  technicalTelecounselorRole
 } from '../../../constants/roleConstants';
 import { IHealthFacility } from '../../../store/healthFacility/types';
 
@@ -211,6 +213,24 @@ describe('getSpiceRoleOptionsForHF', () => {
 
   it('excludes Nurse and CHCP when isHF is true and health facility type is undefined', () => {
     expect(getSpiceRoleOptionsForHF(roles, { isHF: true })).toEqual([]);
+  });
+
+  const nonHfRoles = [
+    { id: 3, name: areaManagerRole, displayName: 'Area Manager', groupName: 'SPICE', appTypes: [] },
+    { id: 4, name: divisionalManagerRole, displayName: 'Divisional Manager', groupName: 'SPICE', appTypes: [] },
+    { id: 5, name: hoRole, displayName: 'HO', groupName: 'SPICE', appTypes: [] },
+    { id: 6, name: heRole, displayName: 'HE', groupName: 'SPICE', appTypes: [] },
+    { id: 7, name: technicalTelecounselorRole, displayName: 'Technical Telecounselor', groupName: 'SPICE', appTypes: [] },
+    { id: 8, name: nonTechnicalTelecounselorRole, displayName: 'Non Technical Telecounselor', groupName: 'SPICE', appTypes: [] },
+    { id: 9, name: poRole, displayName: 'PO', groupName: 'SPICE', appTypes: [] }
+  ] as IRoles[];
+
+  it('excludes Area Manager, Divisional Manager, HO, HE and both Telecounselor roles when isHF is true', () => {
+    expect(getSpiceRoleOptionsForHF(nonHfRoles, { isHF: true })).toEqual([nonHfRoles[6]]);
+  });
+
+  it('includes Area Manager, Divisional Manager, HO, HE and both Telecounselor roles when isHF is false', () => {
+    expect(getSpiceRoleOptionsForHF(nonHfRoles, { isHF: false })).toEqual(nonHfRoles);
   });
 });
 

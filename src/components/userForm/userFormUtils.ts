@@ -13,7 +13,8 @@ import {
   poRole,
   shastiyaKormiRole,
   SPICE,
-  villageBasedRoles
+  villageBasedRoles,
+  hfExcludedRoles
 } from '../../constants/roleConstants';
 import { IHealthFacility } from '../../store/healthFacility/types';
 import { IGroupRoles, IRoles } from '../../store/user/types';
@@ -78,8 +79,10 @@ export const getSpiceRoleOptionsForHF = (
   if (!isHF) {
     return roles;
   }
-
   return roles.filter((role) => {
+    if (hfExcludedRoles.includes(role.name)) {
+      return false;
+    }
     const allowedHfTypes = ROLE_HEALTH_FACILITY_TYPE_MAP[role.name];
 
     return (
