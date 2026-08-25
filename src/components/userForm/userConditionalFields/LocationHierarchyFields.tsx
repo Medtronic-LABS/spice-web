@@ -408,7 +408,7 @@ const LocationHierarchyFields = ({
           type='text'
           validate={required}
           render={({ input, meta }) =>
-            isFoSelected || isAreaManagerSelected || isDistrictScopedRole || isHESelected || isTelecounselorSelected ? (
+            isAreaManagerSelected || isDistrictScopedRole || isTelecounselorSelected ? (
               <MultiSelect
                 {...(input as any)}
                 label={districtSName}

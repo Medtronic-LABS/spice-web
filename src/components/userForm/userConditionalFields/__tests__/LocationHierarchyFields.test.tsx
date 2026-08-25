@@ -342,11 +342,23 @@ describe('LocationHierarchyFields', () => {
     expect(cols.length).toBe(3);
   });
 
-  it('renders district and chiefdom as multiselect when FO is selected', () => {
+  it('renders district as single-select and chiefdom as multiselect when FO is selected', () => {
     renderWithForm({}, baseStore, { users: [{ role: [{ name: foRole }] }] });
-    expect(screen.queryByTestId('trigger-select-County')).not.toBeInTheDocument();
+    expect(screen.getByTestId('trigger-select-County')).toBeInTheDocument();
     expect(screen.queryByTestId('trigger-select-Chiefdom')).not.toBeInTheDocument();
-    expect(screen.getAllByTestId('multi-select').length).toBe(3);
+    expect(screen.getAllByTestId('select-input').length).toBe(1);
+    expect(screen.getAllByTestId('multi-select').length).toBe(2);
+    const districtCall = mockSelectInput.mock.calls.find((call) => call[0].label === 'County');
+    expect(districtCall?.[0]).toMatchObject({
+      label: 'County',
+      required: true
+    });
+    const chiefdomCall = mockMultiSelect.mock.calls.find((call) => call[0].label === 'Chiefdom');
+    expect(chiefdomCall?.[0]).toMatchObject({
+      label: 'Chiefdom',
+      isMulti: true,
+      required: true
+    });
   });
 
   it('calls isError with meta and passes result to SelectInput as error prop', () => {
@@ -713,13 +725,23 @@ describe('LocationHierarchyFields', () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it('renders district and chiefdom as multiselect when HE is selected', () => {
+  it('renders district as single-select and chiefdom as multiselect when HE is selected', () => {
     renderWithForm({}, baseStore, { users: [{ role: [{ name: heRole }] }] });
-    expect(screen.queryByTestId('trigger-select-County')).not.toBeInTheDocument();
+    expect(screen.getByTestId('trigger-select-County')).toBeInTheDocument();
     expect(screen.queryByTestId('trigger-select-Chiefdom')).not.toBeInTheDocument();
-    expect(screen.getAllByTestId('multi-select').length).toBe(2);
-    const labels = mockMultiSelect.mock.calls.map((call) => call[0].label);
-    expect(labels).toEqual(expect.arrayContaining(['County', 'Chiefdom']));
+    expect(screen.getAllByTestId('select-input').length).toBe(1);
+    expect(screen.getAllByTestId('multi-select').length).toBe(1);
+    const districtCall = mockSelectInput.mock.calls.find((call) => call[0].label === 'County');
+    expect(districtCall?.[0]).toMatchObject({
+      label: 'County',
+      required: true
+    });
+    const chiefdomCall = mockMultiSelect.mock.calls.find((call) => call[0].label === 'Chiefdom');
+    expect(chiefdomCall?.[0]).toMatchObject({
+      label: 'Chiefdom',
+      isMulti: true,
+      required: true
+    });
   });
 
   it('does not render villages field when HE is selected', () => {
