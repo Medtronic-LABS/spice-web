@@ -73,7 +73,7 @@ import { getUserPayload, getSSUsersPayload, hasShastiyaKormiRole } from '../../u
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import ResetPasswordFields, { generatePassword } from '../authentication/ResetPasswordFields';
 import { chwColumnDef, columnDef } from './userListMeta';
-import { filterHFByAppTypes, formatUserToastMsg } from '../../utils/commonUtils';
+import { formatUserToastMsg } from '../../utils/commonUtils';
 import Radio from '../../components/formFields/Radio';
 import { Field } from 'react-final-form';
 import './UserList.scss';
@@ -1168,7 +1168,7 @@ const UserList = (): React.ReactElement => {
               placeholder: `Search ${isCommunity ? 'Facility' : healthFacilitySname}`,
               isFacility: true,
               isSearchable: true,
-              data: filterHFByAppTypes(appTypes, healthFacilityList)?.sort((a: any, b: any) =>
+              data: healthFacilityList?.sort((a: any, b: any) =>
                 a.name.localeCompare(b.name)
               ),
               isShow: role !== HEALTH_FACILITY_ADMIN,
