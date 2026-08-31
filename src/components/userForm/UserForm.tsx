@@ -551,6 +551,12 @@ const UserForm = ({
         form.change(`${formName}[${index}].reportUserOrganization`, userData.reportUserOrganization || null);
         form.change(`${formName}[${index}].insightUserOrganization`, userData.insightUserOrganization || null);
         form.change(`${formName}[${index}].supervisor`, userData.supervisor || '');
+        form.change(
+          `${formName}[${index}].programOrganizer`,
+          userData.programOrganizer
+            ? { ...userData.programOrganizer, name: `${userData.programOrganizer.firstName} ${userData.programOrganizer.lastName}` }
+            : null
+        );
         form.change(`${formName}[${index}].selectedVillages`, userData.selectedVillages || []);
         form.change(`${formName}[${index}].timezone`, userData.timezone || []);
         form.change(`${formName}[${index}].culture`, userData.culture || null);

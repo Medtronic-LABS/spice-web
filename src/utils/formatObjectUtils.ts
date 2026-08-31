@@ -7,6 +7,15 @@ import { IHFUserGet, IHFUserPost } from '../store/healthFacility/types';
 import { IEditUserDetail, IUserPayload } from '../store/user/types';
 
 export type UserFormDataItem = IHFUserGet | IHFUserPost;
+
+/**
+ * Numeric ids of 0 are valid (e.g. a supervisor/program organizer with id 0),
+ * so a plain `Number(id) || null` would incorrectly coerce them to null.
+ */
+const toIdOrNull = (id: unknown): number | null => {
+  const numericId = Number(id);
+  return Number.isFinite(numericId) ? numericId : null;
+};
 export type AdminFormDataItem = IHFUserGet | IAdminEditFormValues | IUserFormValues | IEditUserDetail;
 /**
  * Constructs a payload for health facility data.
@@ -126,7 +135,8 @@ export const getUserPayload = ({
       countryCode: user?.countryCode?.phoneNumberCode || null,
       country: { id: Number(countryId) },
       tenantId: isSpiceExists ? resolveTenantId(user) : undefined,
-      supervisorId: Number(user.supervisor?.id) || null,
+      supervisorId: toIdOrNull(user.supervisor?.id),
+      programOrganizerId: toIdOrNull(user.programOrganizer?.id),
       roleIds: [...new Set(roleIds)],
       branches: branches
         .filter((b: IBranch) => b && typeof b.id === 'number')

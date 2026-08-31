@@ -403,6 +403,60 @@ describe('formatObjectUtils', () => {
       );
     });
 
+    it('should map programOrganizer to programOrganizerId', () => {
+      const user = {
+        ...mockUser,
+        roles: [{ id: 1 }],
+        programOrganizer: { id: 42, name: 'Jane PO' }
+      };
+
+      const result = getUserPayload({
+        userFormData: [user],
+        countryId: 1,
+        isHFCreate: false,
+        appTypes: [APPCONSTANTS.appTypes.community]
+      });
+
+      expect(result[0]).toEqual(expect.objectContaining({ programOrganizerId: 42 }));
+    });
+
+    it('should set programOrganizerId to null when no programOrganizer is selected', () => {
+      const user = {
+        ...mockUser,
+        roles: [{ id: 1 }],
+        programOrganizer: undefined
+      };
+
+      const result = getUserPayload({
+        userFormData: [user],
+        countryId: 1,
+        isHFCreate: false,
+        appTypes: [APPCONSTANTS.appTypes.community]
+      });
+
+      expect(result[0]).toEqual(expect.objectContaining({ programOrganizerId: null }));
+    });
+
+    it('should preserve a supervisorId or programOrganizerId of 0 instead of coercing it to null', () => {
+      const user = {
+        ...mockUser,
+        roles: [{ id: 1 }],
+        supervisor: { id: 0 },
+        programOrganizer: { id: 0 }
+      };
+
+      const result = getUserPayload({
+        userFormData: [user],
+        countryId: 1,
+        isHFCreate: false,
+        appTypes: [APPCONSTANTS.appTypes.community]
+      });
+
+      expect(result[0]).toEqual(
+        expect.objectContaining({ supervisorId: 0, programOrganizerId: 0 })
+      );
+    });
+
     it('should derive villageIds from the consolidated villages field only', () => {
       const user = {
         ...mockUser,

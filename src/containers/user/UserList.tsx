@@ -354,7 +354,15 @@ const UserList = (): React.ReactElement => {
       fetchUserDetailRequest({
         id: Number(value?.id),
         successCb: (user: any) => {
-          const postData = { ...user };
+          const postData = {
+            ...user,
+            programOrganizer: user.programOrganizer
+              ? {
+                  ...user.programOrganizer,
+                  name: `${user.programOrganizer.firstName} ${user.programOrganizer.lastName}`,
+                }
+              : null,
+          };
           userForEdit.current = { users: [{ ...postData }] };
           if (hasShastiyaKormiRole && userId) {
             // fetchUserDetailRequest already returns this user's (active-only) Shasthya

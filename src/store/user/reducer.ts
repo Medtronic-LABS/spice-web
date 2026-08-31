@@ -47,6 +47,8 @@ const initialStateGetter = {
   communityList: [],
   designationList: [],
   designationListLoading: false,
+  programOrganizerList: [],
+  programOrganizerListLoading: false,
   isLockedUserLoading: false,
   lockedUsers: [],
   totalLockedUsers: 0,
@@ -320,6 +322,28 @@ const userReducer = (state: IUserState = initialStateGetter, action = {} as any)
         ...state,
         designationListLoading: false,
         designationList: []
+      };
+    case USERTYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST:
+      return {
+        ...state,
+        programOrganizerListLoading: true
+      };
+    case USERTYPES.FETCH_PROGRAM_ORGANIZERS_SUCCESS:
+      return {
+        ...state,
+        programOrganizerListLoading: false,
+        programOrganizerList: action.payload
+      };
+    case USERTYPES.FETCH_PROGRAM_ORGANIZERS_FAILURE:
+      return {
+        ...state,
+        programOrganizerListLoading: false
+      };
+    case USERTYPES.CLEAR_PROGRAM_ORGANIZERS:
+      return {
+        ...state,
+        programOrganizerListLoading: false,
+        programOrganizerList: []
       };
     case USERTYPES.REMOVE_TOKEN:
       return {

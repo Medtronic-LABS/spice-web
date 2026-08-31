@@ -13,7 +13,9 @@ import {
   IUser,
   IFetchTermsConditionsRequest,
   IUpdateTermsConditionsRequest,
-  IFetchCHWListRequest
+  IFetchCHWListRequest,
+  IFetchProgramOrganizersRequest,
+  IProgramOrganizer
 } from './types';
 import APPCONSTANTS, { APP_TYPE_NAME } from '../../constants/appConstants';
 import sessionStorageServices from '../../global/sessionStorageServices';
@@ -504,6 +506,32 @@ export function* fetchDesignationListRequest(action: IActionProps): SagaIterator
 }
 
 /*
+  Worker Saga: Fired on FETCH_PROGRAM_ORGANIZERS_REQUEST action.
+  Fetches active Program Organizers by union (village) ids via
+  POST /admin-service/program-organizers/by-village-ids.
+*/
+export function* fetchProgramOrganizersSaga({
+  villageIds,
+  successCb,
+  failureCb
+}: IFetchProgramOrganizersRequest): SagaIterator {
+  try {
+    const { data } = yield call(userService.fetchProgramOrganizersByVillageIds, villageIds);
+    const list: IProgramOrganizer[] = (Array.isArray(data) ? data : []).map((po: any) => ({
+      ...po,
+      name: `${po.firstName || ''} ${po.lastName || ''}`
+    }));
+    successCb?.(list);
+    yield put(userActions.fetchProgramOrganizersSuccess(list));
+  } catch (e) {
+    if (e instanceof Error) {
+      failureCb?.(e);
+      yield put(userActions.fetchProgramOrganizersFailure(e));
+    }
+  }
+}
+
+/*
   Worker Saga: Fired on UNLOCK_USERS_REQUEST action
 */
 export function* unlockUsers({ userId, successCb, failureCb }: IUnlockUsersRequest): SagaIterator {
@@ -670,6 +698,7 @@ function* userSaga() {
   yield all([takeLatest(USERTYPES.FETCH_LOCKED_USERS_REQUEST, fetchLockedUsers)]);
   yield all([takeLatest(USERTYPES.FETCH_COMMUNITY_LIST_REQUEST, fetchCommunityListRequest)]);
   yield all([takeLatest(USERTYPES.FETCH_DESIGNATION_LIST_REQUEST, fetchDesignationListRequest)]);
+  yield all([takeLatest(USERTYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST, fetchProgramOrganizersSaga)]);
   yield all([takeLatest(USERTYPES.UNLOCK_USERS_REQUEST, unlockUsers)]);
   yield all([takeLatest(USERTYPES.FETCH_TERMS_CONDITIONS_REQUEST, fetchTermsConditionsSaga)]);
   yield all([takeLatest(USERTYPES.UPDATE_TERMS_CONDITIONS_REQUEST, updateTermsConditionsSaga)]);

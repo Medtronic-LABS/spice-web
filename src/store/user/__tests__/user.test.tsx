@@ -15,6 +15,7 @@ import {
   fetchTimezoneList,
   fetchCommunityListRequest,
   fetchDesignationListRequest,
+  fetchProgramOrganizersSaga,
   unlockUsers,
   fetchTermsConditionsSaga,
   updateTermsConditionsSaga
@@ -1565,6 +1566,116 @@ describe('User Saga', () => {
 
       expect(userService.fetchDesignationListRequest).toHaveBeenCalledWith('1');
       expect(dispatched).toEqual([userActions.fetchDesignationListFailure()]);
+    });
+  });
+
+  // fetchProgramOrganizersSaga
+  describe('Fetch Program Organizers', () => {
+    it('fetchProgramOrganizersSaga success maps firstName/lastName into a derived name', async () => {
+      jest.spyOn(userService, 'fetchProgramOrganizersByVillageIds').mockImplementation(() => {
+        return Promise.resolve({
+          data: [
+            { id: 1, firstName: 'Jane', lastName: 'Doe' },
+            { id: 2, firstName: 'John', lastName: '' }
+          ]
+        } as AxiosResponse);
+      });
+
+      const successCb = jest.fn();
+      const dispatched: any = [];
+      await runSaga(
+        {
+          dispatch: (action) => dispatched.push(action),
+          getState: () => mockState
+        },
+        fetchProgramOrganizersSaga,
+        {
+          villageIds: [10, 20],
+          successCb,
+          type: ACTION_TYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST
+        }
+      ).toPromise();
+
+      const expectedList = [
+        { id: 1, firstName: 'Jane', lastName: 'Doe', name: 'Jane Doe' },
+        { id: 2, firstName: 'John', lastName: '', name: 'John ' }
+      ];
+      expect(userService.fetchProgramOrganizersByVillageIds).toHaveBeenCalledWith([10, 20]);
+      expect(successCb).toHaveBeenCalledWith(expectedList);
+      expect(dispatched).toEqual([userActions.fetchProgramOrganizersSuccess(expectedList)]);
+    });
+
+    it('fetchProgramOrganizersSaga treats a non-array response as an empty list', async () => {
+      jest.spyOn(userService, 'fetchProgramOrganizersByVillageIds').mockImplementation(() => {
+        return Promise.resolve({ data: null } as unknown as AxiosResponse);
+      });
+
+      const successCb = jest.fn();
+      const dispatched: any = [];
+      await runSaga(
+        {
+          dispatch: (action) => dispatched.push(action),
+          getState: () => mockState
+        },
+        fetchProgramOrganizersSaga,
+        {
+          villageIds: [10],
+          successCb,
+          type: ACTION_TYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST
+        }
+      ).toPromise();
+
+      expect(successCb).toHaveBeenCalledWith([]);
+      expect(dispatched).toEqual([userActions.fetchProgramOrganizersSuccess([])]);
+    });
+
+    it('fetchProgramOrganizersSaga failure with instance of error calls failureCb and dispatches failure', async () => {
+      const e = new Error('Error');
+      jest.spyOn(userService, 'fetchProgramOrganizersByVillageIds').mockImplementation(() => {
+        return Promise.reject(e);
+      });
+
+      const failureCb = jest.fn();
+      const dispatched: any = [];
+      await runSaga(
+        {
+          dispatch: (action) => dispatched.push(action),
+          getState: () => mockState
+        },
+        fetchProgramOrganizersSaga,
+        {
+          villageIds: [10],
+          failureCb,
+          type: ACTION_TYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST
+        }
+      ).toPromise();
+
+      expect(failureCb).toHaveBeenCalledWith(e);
+      expect(dispatched).toEqual([userActions.fetchProgramOrganizersFailure(e)]);
+    });
+
+    it('fetchProgramOrganizersSaga failure without instance of error does not call failureCb or dispatch', async () => {
+      jest.spyOn(userService, 'fetchProgramOrganizersByVillageIds').mockImplementation(() => {
+        return Promise.reject('Error');
+      });
+
+      const failureCb = jest.fn();
+      const dispatched: any = [];
+      await runSaga(
+        {
+          dispatch: (action) => dispatched.push(action),
+          getState: () => mockState
+        },
+        fetchProgramOrganizersSaga,
+        {
+          villageIds: [10],
+          failureCb,
+          type: ACTION_TYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST
+        }
+      ).toPromise();
+
+      expect(failureCb).not.toHaveBeenCalled();
+      expect(dispatched).toEqual([]);
     });
   });
 

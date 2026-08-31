@@ -206,6 +206,13 @@ export const fetchDesignationListRequest = (countryId: number) =>
     url: `/admin-service/designation/list/${countryId}`
   });
 
+export const fetchProgramOrganizersByVillageIds = (villageIds: number[]) =>
+  axios({
+    method: 'POST',
+    url: '/admin-service/program-organizers/by-village-ids',
+    data: { villageIds }
+  });
+
 export const fetchTermsConditionsAPI = (countryId: number) =>
   axios({
     method: 'POST',

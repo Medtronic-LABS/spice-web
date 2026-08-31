@@ -22,6 +22,11 @@ import {
   IFetchCultureListSuccessPayload,
   IFetchDesignationList,
   IFetchDesignationListPayload,
+  IFetchProgramOrganizersRequest,
+  IFetchProgramOrganizersSuccess,
+  IFetchProgramOrganizersFailure,
+  IClearProgramOrganizers,
+  IProgramOrganizer,
   IFetchLockedUsersFailure,
   IFetchLockedUsersPayload,
   IFetchLockedUsersRequest,
@@ -428,6 +433,35 @@ export const fetchDesignationListFailure = () => ({
 
 export const clearDesignationList = () => ({
   type: USER_TYPES.CLEAR_DESIGNATION_LIST
+});
+
+export const fetchProgramOrganizersRequest = ({
+  villageIds,
+  successCb,
+  failureCb
+}: {
+  villageIds: number[];
+  successCb?: (list: IProgramOrganizer[]) => void;
+  failureCb?: (error: Error) => void;
+}): IFetchProgramOrganizersRequest => ({
+  type: USER_TYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST,
+  villageIds,
+  successCb,
+  failureCb
+});
+
+export const fetchProgramOrganizersSuccess = (payload: IProgramOrganizer[]): IFetchProgramOrganizersSuccess => ({
+  type: USER_TYPES.FETCH_PROGRAM_ORGANIZERS_SUCCESS,
+  payload
+});
+
+export const fetchProgramOrganizersFailure = (error: Error): IFetchProgramOrganizersFailure => ({
+  type: USER_TYPES.FETCH_PROGRAM_ORGANIZERS_FAILURE,
+  error
+});
+
+export const clearProgramOrganizers = (): IClearProgramOrganizers => ({
+  type: USER_TYPES.CLEAR_PROGRAM_ORGANIZERS
 });
 
 export const fetchTimezoneListSuccess = (payload: IFetchTimezoneListSuccessPayload) => ({

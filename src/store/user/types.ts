@@ -426,6 +426,8 @@ export interface IUserState {
   communityList: any[];
   islockedUsersLoading?: boolean;
   designationList: any[];
+  programOrganizerList: IProgramOrganizer[];
+  programOrganizerListLoading: boolean;
   isTermsConditionsLoading: boolean;
   termsAndConditions?: ITermsAndConditions;
   chwList: ICHWUser[];
@@ -747,6 +749,38 @@ export interface IFetchLockedUsersFailure {
   type: typeof USER_TYPES.FETCH_LOCKED_USERS_FAILURE;
 }
 
+export interface IProgramOrganizer {
+  id: number;
+  firstName: string;
+  lastName: string;
+  name: string;
+  gender?: string;
+  phoneNumber?: string;
+  username?: string;
+  email?: string;
+}
+
+export interface IFetchProgramOrganizersRequest {
+  type: typeof USER_TYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST;
+  villageIds: number[];
+  successCb?: (list: IProgramOrganizer[]) => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchProgramOrganizersSuccess {
+  type: typeof USER_TYPES.FETCH_PROGRAM_ORGANIZERS_SUCCESS;
+  payload: IProgramOrganizer[];
+}
+
+export interface IFetchProgramOrganizersFailure {
+  type: typeof USER_TYPES.FETCH_PROGRAM_ORGANIZERS_FAILURE;
+  error: Error;
+}
+
+export interface IClearProgramOrganizers {
+  type: typeof USER_TYPES.CLEAR_PROGRAM_ORGANIZERS;
+}
+
 export interface IUnlockUsersRequest {
   type: typeof USER_TYPES.UNLOCK_USERS_REQUEST;
   userId: string;
@@ -784,6 +818,7 @@ export interface IUserPayload {
   country?: any;
   tenantId?: number | null;
   supervisorId?: number | null;
+  programOrganizerId?: number | null;
   roleIds: number[];
   reportUserOrganizationIds: number[];
   insightUserOrganizationIds: number[];
@@ -1008,6 +1043,10 @@ export type UserActions =
   | IFetchDesignationListPayload
   | IDesignationList
   | IFetchDesignationList
+  | IFetchProgramOrganizersRequest
+  | IFetchProgramOrganizersSuccess
+  | IFetchProgramOrganizersFailure
+  | IClearProgramOrganizers
   | IFetchTermsConditionsRequest
   | IFetchTermsConditionsSuccess
   | IFetchTermsConditionsFailure
