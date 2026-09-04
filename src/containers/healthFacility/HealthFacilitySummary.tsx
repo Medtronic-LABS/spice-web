@@ -135,6 +135,12 @@ const HealthFacilitySummary = (): React.ReactElement => {
         value: healthFacility?.linkedVillages,
         subKey: 'name',
         style: { col: 'col-12', subCol: 'col-3 pe-1dot25' }
+      },
+      {
+        label: 'Workflows',
+        value: healthFacility?.clinicalWorkflows,
+        subKey: 'name',
+        style: { col: 'col-12', subCol: 'col-3 pe-1dot25' }
       }
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps

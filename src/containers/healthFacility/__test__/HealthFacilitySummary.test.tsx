@@ -271,6 +271,26 @@ describe('HealthFacilitySummary', () => {
       expect(screen.getByText('Facility ID')).toBeInTheDocument();
       expect(screen.getByText('Language')).toBeInTheDocument();
       expect(screen.getByText('Linked Villages')).toBeInTheDocument();
+      expect(screen.getByText('Workflows')).toBeInTheDocument();
+    });
+
+    it('renders clinical workflow names under the Workflows label', () => {
+      renderComponent({
+        ...defaultStoreState,
+        healthFacility: {
+          ...defaultStoreState.healthFacility,
+          healthFacility: {
+            ...defaultStoreState.healthFacility.healthFacility,
+            clinicalWorkflows: [
+              { id: 1, name: 'ANC', moduleType: 'anc', workflowName: 'anc', appTypes: [] },
+              { id: 2, name: 'PNC', moduleType: 'pnc', workflowName: 'pnc', appTypes: [] }
+            ]
+          }
+        }
+      });
+      expect(screen.getByText('Workflows')).toBeInTheDocument();
+      expect(screen.getByText('ANC')).toBeInTheDocument();
+      expect(screen.getByText('PNC')).toBeInTheDocument();
     });
 
     it('renders summary values when health facility has data', () => {
