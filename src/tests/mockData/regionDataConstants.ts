@@ -110,7 +110,13 @@ const MOCK_DATA_CONSTANTS = {
     ],
     total: 2
   },
-  REGION_DETAILS_REQUEST_PAYLOAD: { countryId: 1, limit: 10, skip: 0, search: '' },
+  REGION_DETAILS_REQUEST_PAYLOAD: {
+    countryId: 1,
+    limit: 10,
+    skip: 0,
+    search: '',
+    filters: { divisionIds: [], districtIds: [], chiefdomIds: [], villageIds: [] }
+  },
 
   FETCH_REGION_DETAIL_RESPONSE_PAYLOAD: {
     entityList: [MOCK_ENTITY_LIST],

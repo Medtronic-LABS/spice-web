@@ -161,6 +161,7 @@ const APPCONSTANTS = {
   DISTRICT_ADMIN_DELETE_SUCCESS: 'Module_name admin deleted successfully.',
   DISTRICT_ADMIN_DELETE_FAIL: 'Unable to delete module_name admin. Please try after sometime.',
   DISTRICT_FETCH_ERROR: 'Unable to load module_name. Please try after sometime.',
+  DIVISION_FETCH_ERROR: 'Unable to load divisions. Please try after sometime.',
   DELETE_CONSENT_CONFIRMATION: 'Are you sure you want to delete the module_name consent form?',
   // CHIEFDOM
   CHIEFDOM_CREATION_SUCCESS: 'Module_Name created successfully.',

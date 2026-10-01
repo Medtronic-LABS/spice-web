@@ -10,6 +10,7 @@ interface IFilteredData {
   key?: string;
   isSearchable: boolean;
   data: any[];
+  isSingleSelect?: boolean;
 }
 
 interface ITableFilterProps {
@@ -90,10 +91,29 @@ const TableFilter: React.FC<ITableFilterProps> = ({
   }, [updatedFilterData?.classificationIds]);
 
   /**
-   * Handles the change of selected options.
-   * @param {IOption} option - The selected option object.
+   * Handles selection for single-select filters: selecting an option replaces any previous
+   * selection, and re-selecting the same option clears it.
    */
+  const handleSingleSelectChange = (option: IOption) => {
+    const optionId = Number(option.id);
+    const isSameOption = selectedOptionsIds.includes(optionId);
+    if (isSameOption) {
+      setSelectedOptions([]);
+      setSelectedOptionsIds([]);
+      onChange([], filterData.key);
+    } else {
+      setSelectedOptions([option.name]);
+      setSelectedOptionsIds([optionId]);
+      onChange([optionId], filterData.key);
+    }
+    setIsOpen(false);
+  };
+
   const handleSelectChange = (option: IOption) => {
+    if (filterData.isSingleSelect) {
+      handleSingleSelectChange(option);
+      return;
+    }
     if (isGeneric) {
       if (option.name === selectAllLabel) {
         if (isAllSelected.current) {
@@ -326,7 +346,10 @@ const TableFilter: React.FC<ITableFilterProps> = ({
               {
                 <ul className='list-unstyled mb-0'>
                   {filteredOptions?.length ? (
-                    [...(selectAllOption ? [selectAllOption] : []), ...(filteredOptions || [undefined])].map(
+                    [
+                      ...(selectAllOption && !filterData.isSingleSelect ? [selectAllOption] : []),
+                      ...(filteredOptions || [undefined])
+                    ].map(
                       (option) => (
                         <li
                           key={option.id}
@@ -336,12 +359,18 @@ const TableFilter: React.FC<ITableFilterProps> = ({
                         >
                           <label className='d-flex align-items-center fs-6'>
                             <input
-                              type='checkbox'
+                              type={filterData.isSingleSelect ? 'radio' : 'checkbox'}
+                              name={filterData.isSingleSelect ? `${filterData.key}-filter` : undefined}
                               value={option.id}
                               checked={selectedOptionsIds.includes(option.id)}
-                              onChange={() => handleSelectChange(option)}
+                              // A native radio only fires onChange when its checked state flips, so re-clicking an
+                              // already-selected radio (to clear it) would never fire onChange. Handle the click
+                              // directly instead, which always fires regardless of prior checked state.
+                              onChange={filterData.isSingleSelect ? undefined : () => handleSelectChange(option)}
+                              onClick={filterData.isSingleSelect ? () => handleSingleSelectChange(option) : undefined}
+                              readOnly={filterData.isSingleSelect}
                               ref={(input) => {
-                                if (input) {
+                                if (input && !filterData.isSingleSelect) {
                                   input.indeterminate =
                                     option.value === '*' &&
                                     !!selectedOptions.length &&

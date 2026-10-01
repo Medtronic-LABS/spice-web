@@ -7,6 +7,9 @@ import Region from '../Region';
 import { mockRegionDetailList } from '../../../tests/mockData/regionDataConstants';
 import APPCONSTANTS from '../../../constants/appConstants';
 import * as regionActions from '../../../store/region/actions';
+import { fetchDivisionList } from '../../../services/divisionAPI';
+import { fetchTaggedDistricts } from '../../../services/districtAPI';
+import { fetchTaggedChiefdoms } from '../../../services/chiefdomAPI';
 
 // Mock the action creators to return plain objects (required by redux-mock-store)
 jest.mock('../../../store/region/actions', () => ({
@@ -25,8 +28,26 @@ jest.mock('react-router-dom', () => ({
   useParams: () => ({ regionId: '1', tenantId: '2' })
 }));
 
+jest.mock('../../../services/divisionAPI', () => ({
+  ...jest.requireActual('../../../services/divisionAPI'),
+  fetchDivisionList: jest.fn(() => Promise.resolve({ data: { entityList: [{ id: 2, name: 'Dhaka' }] } }))
+}));
+jest.mock('../../../services/districtAPI', () => ({
+  ...jest.requireActual('../../../services/districtAPI'),
+  fetchTaggedDistricts: jest.fn(() => Promise.resolve({ data: { entityList: [{ id: 5, name: 'Gazipur' }] } }))
+}));
+jest.mock('../../../services/chiefdomAPI', () => ({
+  ...jest.requireActual('../../../services/chiefdomAPI'),
+  fetchTaggedChiefdoms: jest.fn(() => Promise.resolve({ data: { entityList: [] } }))
+}));
+jest.mock('../../../services/healthFacilityAPI', () => ({
+  ...jest.requireActual('../../../services/healthFacilityAPI'),
+  fetchVillagesList: jest.fn(() => Promise.resolve({ data: { entity: [] } }))
+}));
+
 jest.mock('../../../hooks/appTypeBasedConfigs', () => () => ({
   isCommunity: false,
+  filterComponent: { filterIcon: { available: false } },
   region: { s: 'Region', p: 'Regions' },
   district: { s: 'County', p: 'Counties' },
   chiefdom: { s: 'Sub County', p: 'Sub Counties' },
@@ -218,6 +239,7 @@ describe('Region Component', () => {
     expect(regionActions.downloadFileRequest).toHaveBeenCalledWith(
       expect.objectContaining({
         countryId: 1,
+        search: '',
         successCb: expect.any(Function),
         failureCb: expect.any(Function)
       })
@@ -316,5 +338,99 @@ describe('Region Component', () => {
   it('shows search with placeholder Search Name when list has data', () => {
     renderWithProviders(<Region />, { store });
     expect(screen.getByPlaceholderText('Search Name')).toBeInTheDocument();
+  });
+
+  describe('cascading filters (Super Admin role)', () => {
+    const openFilter = (name: string) =>
+      fireEvent.click(screen.getByText(name, { selector: '.filter-placeholder' }));
+
+    beforeEach(() => {
+      store = getMockStore({ user: { user: { role: APPCONSTANTS.ROLES.SUPER_ADMIN, appTypes: [] } } });
+      store.dispatch = jest.fn();
+    });
+
+    it('fetches divisions on mount and does not fetch dependent lists without a selection', async () => {
+      renderWithProviders(<Region />, { store });
+      await waitFor(() => expect(fetchDivisionList).toHaveBeenCalledWith(1, 2));
+      expect(fetchTaggedDistricts).not.toHaveBeenCalled();
+      expect(fetchTaggedChiefdoms).not.toHaveBeenCalled();
+    });
+
+    it('fetches districts for the selected division and refetches region details with divisionIds', async () => {
+      renderWithProviders(<Region />, { store });
+      openFilter('Division');
+      fireEvent.click(await screen.findByLabelText('Dhaka'));
+
+      await waitFor(() => expect(fetchTaggedDistricts).toHaveBeenCalledWith([2]));
+      expect(regionActions.regionDetailsRequest).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          filters: { divisionIds: [2], districtIds: [], chiefdomIds: [], villageIds: [] }
+        })
+      );
+    });
+
+    it('clears downstream selections when a parent filter changes', async () => {
+      renderWithProviders(<Region />, { store });
+      openFilter('Division');
+      fireEvent.click(await screen.findByLabelText('Dhaka'));
+      openFilter('County');
+      fireEvent.click(await screen.findByLabelText('Gazipur'));
+      await waitFor(() => expect(fetchTaggedChiefdoms).toHaveBeenCalledWith([5]));
+
+      // Single-select closes the dropdown after each pick, so reopen Division before deselecting
+      openFilter('Division');
+      fireEvent.click(screen.getByLabelText('Dhaka'));
+
+      await waitFor(() =>
+        expect(regionActions.regionDetailsRequest).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            filters: { divisionIds: [], districtIds: [], chiefdomIds: [], villageIds: [] }
+          })
+        )
+      );
+    });
+
+    it('keeps the table instead of the upload screen when filters return no rows', async () => {
+      const { rerender } = renderWithProviders(<Region />, { store });
+      openFilter('Division');
+      fireEvent.click(await screen.findByLabelText('Dhaka'));
+
+      const emptyStore = getMockStore({
+        region: { ...initialState.region, detail: { ...initialState.region.detail, list: [], total: 0 } }
+      });
+      emptyStore.dispatch = jest.fn();
+      rerender(
+        <Provider store={emptyStore}>
+          <BrowserRouter>
+            <Region />
+          </BrowserRouter>
+        </Provider>
+      );
+
+      expect(screen.queryByTestId('drag-drop-files')).not.toBeInTheDocument();
+      expect(screen.getByPlaceholderText('Search Name')).toBeInTheDocument();
+    });
+  });
+
+  describe('filter visibility by role', () => {
+    it.each([[APPCONSTANTS.ROLES.SUPER_USER], [APPCONSTANTS.ROLES.SUPER_ADMIN]])(
+      'shows the Division filter for %s role',
+      (role) => {
+        store = getMockStore({ user: { user: { role, appTypes: [] } } });
+        renderWithProviders(<Region />, { store });
+        expect(screen.getByText('Division', { selector: '.filter-placeholder' })).toBeInTheDocument();
+      }
+    );
+
+    it.each([
+      [APPCONSTANTS.ROLES.REGION_ADMIN],
+      [APPCONSTANTS.ROLES.AREA_MANAGER],
+      [APPCONSTANTS.ROLES.DIVISIONAL_MANAGER],
+      [APPCONSTANTS.ROLES.HO]
+    ])('hides the Division filter for %s role', (role) => {
+      store = getMockStore({ user: { user: { role, appTypes: [] } } });
+      renderWithProviders(<Region />, { store });
+      expect(screen.queryByText('Division', { selector: '.filter-placeholder' })).not.toBeInTheDocument();
+    });
   });
 });

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IFetchRegionDetailReqPayload, IRegionPayload } from '../store/region/types';
+import { IFetchRegionDetailReqPayload, IRegionDetailsFilters, IRegionPayload } from '../store/region/types';
 
 export const uploadFile = (file: any, appTypes: string, countryId: number) => {
   const data = new FormData();
@@ -14,19 +14,35 @@ export const uploadFile = (file: any, appTypes: string, countryId: number) => {
   });
 };
 
-export const downloadFile = (countryId: number, appTypes: string[]) => {
+export const downloadFile = (
+  countryId: number,
+  appTypes: string[],
+  search?: string,
+  filters?: IRegionDetailsFilters
+) => {
   return axios({
     method: 'POST',
     url: '/admin-service/region-details/download-file',
     responseType: 'blob',
     data: {
       countryId,
-      appTypes
+      appTypes,
+      searchTerm: search || '',
+      divisionIds: filters?.divisionIds ?? [],
+      districtIds: filters?.districtIds ?? [],
+      chiefdomIds: filters?.chiefdomIds ?? [],
+      villageIds: filters?.villageIds ?? []
     }
   });
 };
 
-export const regionDetails = (countryId: number, limit: number | null, skip: number, search?: string) =>
+export const regionDetails = (
+  countryId: number,
+  limit: number | null,
+  skip: number,
+  search?: string,
+  filters?: IRegionDetailsFilters
+) =>
   axios({
     method: 'POST',
     url: '/admin-service/region-details',
@@ -34,7 +50,11 @@ export const regionDetails = (countryId: number, limit: number | null, skip: num
       countryId,
       searchTerm: search || '',
       skip: skip || 0,
-      limit: limit || 0
+      limit: limit || 0,
+      divisionIds: filters?.divisionIds ?? [],
+      districtIds: filters?.districtIds ?? [],
+      chiefdomIds: filters?.chiefdomIds ?? [],
+      villageIds: filters?.villageIds ?? []
     }
   });
 export const fetchRegions = (limit: number | null, skip: number, sort: string, search?: string) =>

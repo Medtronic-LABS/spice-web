@@ -104,7 +104,9 @@ export const stopPropogation = (e: React.BaseSyntheticEvent) => {
  */
 export const fileDownload = async (data: any, fileName: string, fileType: string, fileExtension?: string) => {
   const blob = new Blob([data], { type: fileType });
-  return saveAs(blob, fileName + (fileExtension ? fileExtension : ''), { autoBom: false });
+  // Strip only characters illegal in filenames (e.g. "." in "WARD NO. 08"); keep spaces and Unicode
+  const sanitizedFileName = fileName.replace(/[\\/:*?"<>|]/g, '_');
+  return saveAs(blob, sanitizedFileName + (fileExtension ? fileExtension : ''), { autoBom: false });
 };
 
 /**

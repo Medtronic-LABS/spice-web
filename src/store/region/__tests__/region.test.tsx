@@ -173,7 +173,8 @@ describe('Region Saga', () => {
         fetchRegionDetailPayload.countryId,
         fetchRegionDetailPayload.limit,
         fetchRegionDetailPayload.skip,
-        fetchRegionDetailPayload.search
+        fetchRegionDetailPayload.search,
+        fetchRegionDetailPayload.filters
       );
       expect(dispatched).toEqual([
         regionActions.regionDetailsSuccess({
@@ -203,7 +204,8 @@ describe('Region Saga', () => {
         fetchRegionDetailPayload.countryId,
         fetchRegionDetailPayload.limit,
         fetchRegionDetailPayload.skip,
-        fetchRegionDetailPayload.search
+        fetchRegionDetailPayload.search,
+        fetchRegionDetailPayload.filters
       );
       expect(dispatched).toEqual([regionActions.regionDetailsFailure(error)]);
     });
@@ -228,7 +230,8 @@ describe('Region Saga', () => {
         fetchRegionDetailPayload.countryId,
         fetchRegionDetailPayload.limit,
         fetchRegionDetailPayload.skip,
-        fetchRegionDetailPayload.search
+        fetchRegionDetailPayload.search,
+        fetchRegionDetailPayload.filters
       );
       expect(dispatched).not.toEqual([regionActions.regionDetailsFailure(error as any)]);
     });
@@ -405,7 +408,23 @@ describe('Region Saga', () => {
         downloadFileSaga,
         { countryId: 1, appTypes: ['COMMUNITY'], type: ACTION_TYPES.DOWNLOAD_FILE_REQUEST }
       ).toPromise();
-      expect(downloadFileSpy).toHaveBeenCalledWith(1, ['COMMUNITY']);
+      expect(downloadFileSpy).toHaveBeenCalledWith(1, ['COMMUNITY'], undefined, undefined);
+      expect(dispatched).toEqual([regionActions.downloadFileSuccess({} as any)]);
+    });
+
+    it('Download file passes the search term through to the API', async () => {
+      const downloadFileSpy = jest.spyOn(regionService, 'downloadFile').mockImplementation(() => {
+        return Promise.resolve({ data: {} as any } as AxiosResponse);
+      });
+      const dispatched: any = [];
+      await runSaga(
+        {
+          dispatch: (action) => dispatched.push(action)
+        },
+        downloadFileSaga,
+        { countryId: 1, appTypes: ['COMMUNITY'], search: 'Bombali', type: ACTION_TYPES.DOWNLOAD_FILE_REQUEST }
+      ).toPromise();
+      expect(downloadFileSpy).toHaveBeenCalledWith(1, ['COMMUNITY'], 'Bombali', undefined);
       expect(dispatched).toEqual([regionActions.downloadFileSuccess({} as any)]);
     });
 
@@ -422,7 +441,7 @@ describe('Region Saga', () => {
         downloadFileSaga,
         { countryId: 1, appTypes: ['COMMUNITY'], type: ACTION_TYPES.DOWNLOAD_FILE_REQUEST }
       ).toPromise();
-      expect(downloadFileSpy).toHaveBeenCalledWith(1, ['COMMUNITY']);
+      expect(downloadFileSpy).toHaveBeenCalledWith(1, ['COMMUNITY'], undefined, undefined);
       expect(dispatched).toEqual([regionActions.downloadFileFailure({ error })]);
     });
   });

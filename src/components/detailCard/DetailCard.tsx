@@ -52,6 +52,10 @@ interface IFilteredData {
   isShow: boolean;
   filterCount?: number;
   placeholder?: string;
+  /** Changing this remounts the filter, clearing its selection (e.g. when a parent filter changes). */
+  resetKey?: string;
+  /** When true, only one option can be selected at a time instead of the default multi-select behavior. */
+  isSingleSelect?: boolean;
 }
 
 /**
@@ -108,7 +112,7 @@ const DetailCard = ({
    */
   const renderFilter = (isFacility: boolean, filteredData: IFilteredData, isGeneric: boolean = false, id: number) => {
     return isFilter ? (
-      <div className='d-flex mt-auto' key={id}>
+      <div className='d-flex mt-auto' key={`${id}-${filteredData.resetKey ?? ''}`}>
         <Filter
           filterData={filteredData}
           isFacility={isFacility}

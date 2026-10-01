@@ -18,6 +18,14 @@ export interface IMatchParams {
   regionId: string;
 }
 
+/** Cascading geo filters for /admin-service/region-details (Division → District → Chiefdom → Village) */
+export interface IRegionDetailsFilters {
+  divisionIds: number[];
+  districtIds: number[];
+  chiefdomIds: number[];
+  villageIds: number[];
+}
+
 /** Sub-village entity from /admin-service/sub-villages-list API */
 export interface ISubVillage {
   id: number;
@@ -143,6 +151,7 @@ export interface IRegionDetailsRequest {
   limit: number | null;
   search?: string;
   countryId: number;
+  filters?: IRegionDetailsFilters;
   successCb?: (payload: any) => void;
   failureCb?: (error: Error) => void;
 }
@@ -186,6 +195,10 @@ export interface IRegionDetailList {
   countryname: string;
   countryid: number;
   countrytenantid: number;
+  divisioncode?: string | null;
+  divisionname?: string;
+  divisionid?: number;
+  divisiontenantid?: number;
   districtcode: string | null;
   districtname: string;
   districtid: number;
@@ -343,6 +356,8 @@ export interface IDownloadFileRequest {
   type: typeof ACTION_TYPES.DOWNLOAD_FILE_REQUEST;
   countryId: number;
   appTypes: string[];
+  search?: string;
+  filters?: IRegionDetailsFilters;
   successCb?: (payload: any) => void;
   failureCb?: (error: Error) => void;
 }

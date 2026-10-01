@@ -49,6 +49,37 @@ describe('Region APIs', () => {
     expect(mockAxios.history.post.length).toBe(1);
     expect(mockAxios.history.post[0].responseType).toBe('blob');
     expect(mockAxios.history.post[0].url).toBe('/admin-service/region-details/download-file');
+    expect(JSON.parse(mockAxios.history.post[0].data)).toEqual({
+      countryId: 1,
+      appTypes,
+      searchTerm: '',
+      divisionIds: [],
+      districtIds: [],
+      chiefdomIds: [],
+      villageIds: []
+    });
+  });
+
+  it('downloadFile sends the search term and requested division/district/chiefdom/village filters', async () => {
+    const appTypes = ['COMMUNITY'];
+    mockAxios.onPost('/admin-service/region-details/download-file').reply(200, {});
+
+    await downloadFile(1, appTypes, 'Bombali', {
+      divisionIds: [10],
+      districtIds: [20],
+      chiefdomIds: [30],
+      villageIds: [40]
+    });
+
+    expect(JSON.parse(mockAxios.history.post[0].data)).toEqual({
+      countryId: 1,
+      appTypes,
+      searchTerm: 'Bombali',
+      divisionIds: [10],
+      districtIds: [20],
+      chiefdomIds: [30],
+      villageIds: [40]
+    });
   });
 
   it('regionDetails sends a POST request to /admin-service/region-details', async () => {

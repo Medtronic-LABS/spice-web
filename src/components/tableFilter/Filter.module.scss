@@ -101,7 +101,8 @@
   }
 }
 
-.selectOption input[type='checkbox'] {
+.selectOption input[type='checkbox'],
+.selectOption input[type='radio'] {
   margin-right: 8px;
 }
 

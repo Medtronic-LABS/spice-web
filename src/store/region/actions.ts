@@ -23,6 +23,7 @@ import {
   IRegionDetailsSuccess,
   IRegionDetailsFailure,
   IRegionDetailList,
+  IRegionDetailsFilters,
   IDownloadFileRequest,
   IDownloadFileSuccess,
   IDownloadFileFailure,
@@ -98,6 +99,7 @@ export const regionDetailsRequest = ({
   limit,
   search,
   countryId,
+  filters,
   successCb,
   failureCb
 }: {
@@ -105,6 +107,7 @@ export const regionDetailsRequest = ({
   limit: number | null;
   search?: string;
   countryId: number;
+  filters?: IRegionDetailsFilters;
   successCb?: (payload: any) => void;
   failureCb?: (error: Error) => void;
 }): IRegionDetailsRequest => ({
@@ -113,6 +116,7 @@ export const regionDetailsRequest = ({
   limit,
   search,
   countryId,
+  filters,
   successCb,
   failureCb
 });
@@ -227,17 +231,23 @@ export const uploadFileFailure = (payload: any): IUploadFileFailure => ({
 export const downloadFileRequest = ({
   countryId,
   appTypes,
+  search,
+  filters,
   successCb,
   failureCb
 }: {
   countryId: number;
   appTypes: string[];
+  search?: string;
+  filters?: IRegionDetailsFilters;
   successCb?: (payload: any) => void;
   failureCb?: (error: Error) => void;
 }): IDownloadFileRequest => ({
   type: REGION_TYPES.DOWNLOAD_FILE_REQUEST,
   countryId,
   appTypes,
+  search,
+  filters,
   successCb,
   failureCb
 });

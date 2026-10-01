@@ -114,9 +114,16 @@ export function* uploadFileSaga({ file, appTypes, countryId, successCb, failureC
 /*
   Worker Saga: Fired on DOWNLOAD_FILE_REQUEST action
 */
-export function* downloadFileSaga({ countryId, appTypes, successCb, failureCb }: IDownloadFileRequest): SagaIterator {
+export function* downloadFileSaga({
+  countryId,
+  appTypes,
+  search,
+  filters,
+  successCb,
+  failureCb
+}: IDownloadFileRequest): SagaIterator {
   try {
-    const { data } = yield call(regionService.downloadFile, countryId, appTypes);
+    const { data } = yield call(regionService.downloadFile, countryId, appTypes, search, filters);
     successCb?.(data);
     yield put(regionActions.downloadFileSuccess(data));
   } catch (e: any) {
@@ -133,13 +140,14 @@ export function* regionDetailsSaga({
   limit,
   search,
   countryId,
+  filters,
   successCb,
   failureCb
 }: IRegionDetailsRequest): SagaIterator {
   try {
     const {
       data: { entityList: list, totalCount: total }
-    } = yield call(regionService.regionDetails, countryId, limit, skip, search);
+    } = yield call(regionService.regionDetails, countryId, limit, skip, search, filters);
     const payload = {
       list,
       total
