@@ -19,7 +19,8 @@ import useAppTypeConfigs from '../../hooks/appTypeBasedConfigs';
 import useCountryId from '../../hooks/useCountryId';
 import { useRoleOptions } from '../../hooks/roleOptionsHook';
 import { useTablePaginationHook } from '../../hooks/tablePagination';
-import { CHIEFDOM_ADMIN, HEALTH_FACILITY_ADMIN } from '../../routes';
+import { CHIEFDOM_ADMIN, HEALTH_FACILITY_ADMIN, SU_SA_AM_DM_HO } from '../../routes';
+import ApiError from '../../global/ApiError';
 import {
   clearHFList,
   clearSupervisorList,
@@ -80,6 +81,15 @@ import './UserList.scss';
 import ConfirmationModalPopup from '../../components/customTable/ConfirmationModalPopup';
 import { clearBranchesByUnion } from '../../store/branch/actions';
 import { fetchSubVillagesRequest, fetchSubVillagesSuccess } from '../../store/region/actions';
+import { fetchTaggedDistricts } from '../../services/districtAPI';
+
+// GET /user-service/user/tagged-districts: entityList is the populated-list shape used across the
+// app's list endpoints; entity is kept as a fallback for the (unused by this endpoint) single-entity
+// shape, matching how the district saga (store/district/sagas.ts) reads the same response.
+interface ITaggedDistrictsResponse {
+  entityList?: Array<{ id: number; name: string }>;
+  entity?: Array<{ id: number; name: string }>;
+}
 
 export interface IMatchParams {
   tenantId: string;
@@ -144,6 +154,10 @@ const UserList = (): React.ReactElement => {
   const userForEdit = useRef<{ users: any[] }>({ users: [] });
   const [selectedFacility, setSelectedFacility] = useState<string[]>();
   const [selectedRole, setSelectedRole] = useState<string[]>();
+  const [selectedDistrictIds, setSelectedDistrictIds] = useState<number[]>([]);
+  const [districtList, setDistrictList] = useState<Array<{ id: number; name: string }>>([]);
+  // Bumped to force a re-fetch of the tagged districts (e.g. after a 403 from a stale selection)
+  const [districtsReloadKey, setDistrictsReloadKey] = useState(0);
   const [changePasswordLoading, setChangePasswordLoading] = useState<boolean>(false);
   const [peerSupervisors, setPeerSupervisors] = useState<IPeerSupervisor[]>([]);
   const [isOpenCHWUserModal, setIsOpenCHWUserModal] = useState<IUserModalState>({
@@ -184,8 +198,15 @@ const UserList = (): React.ReactElement => {
       passwordPreference: { available: showPasswordPreference }
     },
     healthFacility: { s: healthFacilitySname, p: healthFacilityPname },
+    district: { s: districtSName },
     isCommunity
   } = useAppTypeConfigs();
+
+  // Pages already scoped to a district, chiefdom or facility don't need it; the story only defines
+  // district-filter behaviour for these roles - showing it to e.g. CHIEFDOM_ADMIN would both offer a
+  // meaningless "every district in the country" dropdown and, once a district is selected, drop that
+  // admin's tenant scoping on the backend (non-community path).
+  const showDistrictFilter = !districtId && !chiefdomId && !healthFacilityId && SU_SA_AM_DM_HO.includes(role);
 
   /**
    * useCallback hook to refresh the user list.
@@ -203,8 +224,16 @@ const UserList = (): React.ReactElement => {
         tenantBased: role === HEALTH_FACILITY_ADMIN,
         tenantId,
         tenantIds: role === HEALTH_FACILITY_ADMIN || role === CHIEFDOM_ADMIN ? [tenantId] : selectedFacility || [],
+        districtIds: selectedDistrictIds,
         failureCb: (e: Error) => {
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.USERS_LIST_FETCH_ERROR));
+          // A 403 here means the selected district(s) are no longer in the caller's scope (e.g. their
+          // assignment changed mid-session) - clear the stale selection and reload the eligible list
+          // instead of leaving an invalid chip the user can't recover from without a page refresh.
+          if (e instanceof ApiError && e.statusCode === 403 && selectedDistrictIds.length) {
+            setSelectedDistrictIds([]);
+            setDistrictsReloadKey((key) => key + 1);
+          }
         }
       })
     );
@@ -217,7 +246,8 @@ const UserList = (): React.ReactElement => {
     listParams.searchTerm,
     selectedRole,
     tenantId,
-    selectedFacility
+    selectedFacility,
+    selectedDistrictIds
   ]);
 
   /**
@@ -249,6 +279,40 @@ const UserList = (): React.ReactElement => {
   useEffect(() => {
     dispatch(fetchSSPrefixRequest());
   }, [dispatch]);
+
+  /**
+   * Loads the districts tagged to the logged-in user for the district filter.
+   * Clears any existing selection whenever the eligible set (re)loads or the filter hides, so a
+   * stale chip can't linger with no visible way to clear it (e.g. after showFilters toggles, or a
+   * forced reload from a 403).
+   */
+  useEffect(() => {
+    setSelectedDistrictIds([]);
+    if (!showFilters || !showDistrictFilter) {
+      return;
+    }
+    let ignore = false;
+    fetchTaggedDistricts()
+      .then(({ data }: { data: ITaggedDistrictsResponse }) => {
+        if (!ignore) {
+          setDistrictList(data?.entityList ?? data?.entity ?? []);
+        }
+      })
+      .catch((e) => {
+        if (!ignore) {
+          toastCenter.error(
+            ...getErrorToastArgs(
+              e,
+              APPCONSTANTS.OOPS,
+              formatUserToastMsg(APPCONSTANTS.DISTRICT_FETCH_ERROR, districtSName)
+            )
+          );
+        }
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [showFilters, showDistrictFilter, districtSName, districtsReloadKey]);
 
   /**
    * Deletes a user from the health facility
@@ -1169,10 +1233,21 @@ const UserList = (): React.ReactElement => {
             handlePage(1);
           }}
           isFilter={showFilters}
+          onChange={(ids: number[], key: string) => {
+            if (key === 'districtIds') {
+              // Select all (or manually checking every option, which the Filter component promotes to
+              // the same state) is sent as the full id list; treat it as "no filter" instead, which
+              // matches full-scope semantics on the backend (includes users with no geo link) and
+              // avoids sending every district id as a bind parameter.
+              const isEveryDistrictSelected = ids.length > 0 && ids.length === districtList.length;
+              setSelectedDistrictIds(isEveryDistrictSelected ? [] : ids);
+              handlePage(1);
+            }
+          }}
           onFilterData={[
             {
               id: 1,
-              name: `Filter by ${isCommunity ? 'Facility' : healthFacilitySname}`,
+              name: isCommunity ? 'Facility' : healthFacilitySname,
               placeholder: `Search ${isCommunity ? 'Facility' : healthFacilitySname}`,
               isFacility: true,
               isSearchable: true,
@@ -1184,12 +1259,24 @@ const UserList = (): React.ReactElement => {
             },
             {
               id: 2,
-              name: 'Filter by Role',
+              name: 'Role',
               isFacility: false,
               isSearchable: false,
               data: [...(allRoles || [])],
               isShow: true,
               filterCount: selectedRole?.length
+            },
+            {
+              id: 3,
+              name: districtSName,
+              key: 'districtIds',
+              placeholder: `Search ${districtSName}`,
+              isFacility: false,
+              isGeneric: true,
+              isSearchable: true,
+              data: districtList,
+              isShow: showDistrictFilter,
+              filterCount: selectedDistrictIds.length
             }
           ]}
         >

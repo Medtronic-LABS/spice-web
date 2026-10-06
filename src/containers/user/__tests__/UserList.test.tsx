@@ -31,6 +31,8 @@ import {
 } from '../../../store/user/actionTypes';
 import APPCONSTANTS from '../../../constants/appConstants';
 import { shastiyaKormiRole } from '../../../constants/roleConstants';
+import { fetchTaggedDistricts } from '../../../services/districtAPI';
+import ApiError from '../../../global/ApiError';
 
 // Mock react-leaflet to avoid ES module issues
 jest.mock('react-leaflet', () => ({
@@ -124,24 +126,29 @@ jest.mock('../../../containers/authentication/ResetPasswordFields', () => ({
 
 jest.mock('../../../components/loader/Loader', () => () => <div data-testid='loader'>Loading...</div>);
 
+// Latest props passed to DetailCard, so tests can inspect filters and trigger filter changes
+const mockDetailCardProps: { current: any } = { current: null };
 jest.mock('../../../components/detailCard/DetailCard', () => {
-  return ({
-    children,
-    onButtonClick,
-    onSearch,
-    setSelectedRole,
-    setSelectedFacility,
-    buttonLabel,
-    header
-  }: any) => (
-    <div data-testid='detail-card'>
-      <h2>{header}</h2>
-      <button onClick={onButtonClick}>{buttonLabel}</button>
-      <input data-testid='search-input' onChange={(e) => onSearch && onSearch(e.target.value)} />
-      {children}
-    </div>
-  );
+  return (props: any) => {
+    mockDetailCardProps.current = props;
+    const { children, onButtonClick, onSearch, buttonLabel, header } = props;
+    return (
+      <div data-testid='detail-card'>
+        <h2>{header}</h2>
+        <button onClick={onButtonClick}>{buttonLabel}</button>
+        <input data-testid='search-input' onChange={(e) => onSearch && onSearch(e.target.value)} />
+        {children}
+      </div>
+    );
+  };
 });
+
+jest.mock('../../../services/districtAPI', () => ({
+  ...jest.requireActual('../../../services/districtAPI'),
+  fetchTaggedDistricts: jest.fn(() =>
+    Promise.resolve({ data: { entityList: [{ id: 5, name: 'Gazipur' }, { id: 6, name: 'Dhaka' }] } })
+  )
+}));
 
 const mockHandleSearch = jest.fn();
 const mockHandlePage = jest.fn();
@@ -358,6 +365,176 @@ describe('UserList Component', () => {
     mockModalViewerCalls.length = 0;
     mockHandleSearch.mockClear();
     mockHandlePage.mockClear();
+  });
+
+  describe('District filter', () => {
+    const getDistrictFilter = () =>
+      mockDetailCardProps.current.onFilterData.find((filter: any) => filter.key === 'districtIds');
+
+    const getLatestListRequest = (localStore: any) => {
+      const listRequests = localStore
+        .getActions()
+        .filter((action: any) => action.type === FETCH_HEALTH_FACILITY_USER_LIST_REQUEST);
+      return listRequests[listRequests.length - 1];
+    };
+
+    it('loads tagged districts into the district filter', async () => {
+      renderComponent(store);
+      await waitFor(() =>
+        expect(getDistrictFilter().data).toEqual([
+          { id: 5, name: 'Gazipur' },
+          { id: 6, name: 'Dhaka' }
+        ])
+      );
+      expect(fetchTaggedDistricts).toHaveBeenCalledTimes(1);
+      expect(getDistrictFilter().isShow).toBe(true);
+    });
+
+    it('refetches users with the selected districtIds and resets to the first page', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+
+      act(() => mockDetailCardProps.current.onChange([5], 'districtIds'));
+
+      await waitFor(() => expect(getLatestListRequest(localStore).districtIds).toEqual([5]));
+      expect(mockHandlePage).toHaveBeenCalledWith(1);
+    });
+
+    it('treats selecting every district as "no filter" and sends an empty districtIds list', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+
+      // Selecting all available districts (id 5 and 6) must not forward the full id list - it should
+      // be indistinguishable from "no filter" on the backend.
+      act(() => mockDetailCardProps.current.onChange([5, 6], 'districtIds'));
+
+      await waitFor(() => expect(getLatestListRequest(localStore).districtIds).toEqual([]));
+    });
+
+    it('clears the districtIds filter and refetches unfiltered', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+
+      act(() => mockDetailCardProps.current.onChange([5], 'districtIds'));
+      await waitFor(() => expect(getLatestListRequest(localStore).districtIds).toEqual([5]));
+
+      act(() => mockDetailCardProps.current.onChange([], 'districtIds'));
+      await waitFor(() => expect(getLatestListRequest(localStore).districtIds).toEqual([]));
+    });
+
+    it('sends both tenantIds and districtIds when the facility and district filters are combined', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+
+      act(() => mockDetailCardProps.current.onChange([5], 'districtIds'));
+      act(() => mockDetailCardProps.current.setSelectedFacility(['10']));
+
+      await waitFor(() => {
+        const latest = getLatestListRequest(localStore);
+        expect(latest.tenantIds).toEqual(['10']);
+        expect(latest.districtIds).toEqual([5]);
+      });
+    });
+
+    it('hides the district filter and skips fetching on a district-scoped page', () => {
+      const defaultParams = mockUseParams();
+      mockUseParams.mockReturnValue({ ...defaultParams, districtId: '3' } as any);
+      renderComponent(store);
+      expect(getDistrictFilter().isShow).toBe(false);
+      expect(fetchTaggedDistricts).not.toHaveBeenCalled();
+      mockUseParams.mockReturnValue(defaultParams);
+    });
+
+    it('hides the district filter for Health Facility Admin', () => {
+      const localStore = mockStore({
+        ...initialState,
+        user: {
+          ...initialState.user,
+          user: { ...initialState.user.user, role: APPCONSTANTS.ROLES.HEALTH_FACILITY_ADMIN }
+        }
+      });
+      renderComponent(localStore);
+      expect(getDistrictFilter().isShow).toBe(false);
+      expect(fetchTaggedDistricts).not.toHaveBeenCalled();
+    });
+
+    it('hides the district filter for roles outside the story (e.g. Chiefdom Admin)', () => {
+      const localStore = mockStore({
+        ...initialState,
+        user: {
+          ...initialState.user,
+          user: { ...initialState.user.user, role: APPCONSTANTS.ROLES.CHIEFDOM_ADMIN }
+        }
+      });
+      renderComponent(localStore);
+      expect(getDistrictFilter().isShow).toBe(false);
+      expect(fetchTaggedDistricts).not.toHaveBeenCalled();
+    });
+
+    it('shows the district filter for Area Manager', async () => {
+      const localStore = mockStore({
+        ...initialState,
+        user: {
+          ...initialState.user,
+          user: { ...initialState.user.user, role: APPCONSTANTS.ROLES.AREA_MANAGER }
+        }
+      });
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().isShow).toBe(true));
+      expect(fetchTaggedDistricts).toHaveBeenCalled();
+    });
+
+    it('shows the district filter for Divisional Manager', async () => {
+      const localStore = mockStore({
+        ...initialState,
+        user: {
+          ...initialState.user,
+          user: { ...initialState.user.user, role: APPCONSTANTS.ROLES.DIVISIONAL_MANAGER }
+        }
+      });
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().isShow).toBe(true));
+      expect(fetchTaggedDistricts).toHaveBeenCalled();
+    });
+
+    it('shows the district filter for Head Office', async () => {
+      const localStore = mockStore({
+        ...initialState,
+        user: {
+          ...initialState.user,
+          user: { ...initialState.user.user, role: APPCONSTANTS.ROLES.HO }
+        }
+      });
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().isShow).toBe(true));
+      expect(fetchTaggedDistricts).toHaveBeenCalled();
+    });
+
+    it('shows an error toast when loading tagged districts fails', async () => {
+      (fetchTaggedDistricts as jest.Mock).mockRejectedValueOnce(new Error('network error'));
+      renderComponent(store);
+      await waitFor(() => expect(toastCenter.error).toHaveBeenCalled());
+    });
+
+    it('clears the stale selection and reloads districts on a 403 from the user list', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+
+      act(() => mockDetailCardProps.current.onChange([5], 'districtIds'));
+      await waitFor(() => expect(getLatestListRequest(localStore).districtIds).toEqual([5]));
+
+      act(() => {
+        getLatestListRequest(localStore).failureCb(new ApiError({ name: '403', message: 'Forbidden' }, 403));
+      });
+
+      await waitFor(() => expect(getLatestListRequest(localStore).districtIds).toEqual([]));
+      expect(fetchTaggedDistricts).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe('Component Rendering', () => {
@@ -1032,8 +1209,12 @@ describe('UserList Component', () => {
         });
         const successCbSpy: any = jest.spyOn(mockFetchDetailsType, 'successCb');
         const failureCbSpy: any = jest.spyOn(mockFetchDetailsType, 'failureCb');
-        successCbSpy();
-        failureCbSpy();
+        successCbSpy({
+          id: 1,
+          roles: [{ name: 'CHW' }, { groupName: 'SPICE' }],
+          supervisor: { firstName: 'John', lastName: 'Doe' }
+        });
+        failureCbSpy(new Error('fetch failed'));
         expect(failureCbSpy).toHaveBeenCalled();
         expect(successCbSpy).toHaveBeenCalled();
       }

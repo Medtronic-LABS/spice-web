@@ -617,6 +617,7 @@ export interface IFetchHFUserListRequest {
   isSiteUsers?: boolean | null;
   isFacilityUsersOnly?: boolean | null;
   tenantIds?: string[];
+  districtIds?: number[];
   appTypes?: string[];
   includesDisabled?: boolean;
   successCb?: (data: IHFUserGet[], total: number) => void;

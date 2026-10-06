@@ -501,6 +501,7 @@ export const fetchHFUserListRequest = ({
   tenantBased,
   tenantId,
   tenantIds,
+  districtIds,
   successCb,
   failureCb
 }: Omit<IFetchHFUserListRequest, 'type'>): IFetchHFUserListRequest => ({
@@ -516,6 +517,7 @@ export const fetchHFUserListRequest = ({
   tenantBased,
   tenantId,
   tenantIds,
+  districtIds,
   successCb,
   failureCb
 });

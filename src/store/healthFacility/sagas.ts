@@ -321,6 +321,7 @@ export function* fetchHFUserList({
   isFacilityUsersOnly,
   tenantBased,
   tenantIds,
+  districtIds,
   successCb,
   failureCb
 }: IFetchHFUserListRequest): SagaIterator {
@@ -339,6 +340,7 @@ export function* fetchHFUserList({
       includesDisabled,
       tenantBased,
       tenantIds,
+      districtIds,
       appTypes: yield select((state: AppState) => state.user?.user?.appTypes)
     });
     const payload = { users: hfUsers || [], total, limit };
