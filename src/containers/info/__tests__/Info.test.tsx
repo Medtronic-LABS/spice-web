@@ -182,12 +182,12 @@ describe('Info', () => {
   });
 
   describe('resolveActuatorServiceName', () => {
-    it('maps fhir services on staging, production, and training hosts', () => {
+    it('maps fhir services on staging, production, training, and dev hosts', () => {
       const hosts = [
         'uhis.brac.net',
         'uhis-staging.brac.net',
-        'spice-training.uhis.labsplatform.com',
-        'uhis-training.labsplatform.com'
+        'uhis-training.labsplatform.com',
+        'uhis-dev.labsplatform.com'
       ];
 
       hosts.forEach((host) => {
@@ -196,16 +196,21 @@ describe('Info', () => {
       });
     });
 
-    it('accepts training hosts with protocol prefix', () => {
-      const trainingHosts = [
-        'https://spice-training.uhis.labsplatform.com',
-        'https://uhis-training.labsplatform.com'
+    it('accepts training and dev hosts with protocol prefix', () => {
+      const nonProdHosts = [
+        'https://uhis-training.labsplatform.com',
+        'https://uhis-dev.labsplatform.com'
       ];
 
-      trainingHosts.forEach((host) => {
+      nonProdHosts.forEach((host) => {
         expect(resolveActuatorServiceName('fhir-mapper', host)).toBe('fhirmapper-service');
         expect(resolveActuatorServiceName('fhir-server', host)).toBe('fhirserver-service');
       });
+    });
+
+    it('keeps original service names on the removed training host', () => {
+      expect(resolveActuatorServiceName('fhir-mapper', 'spice-training.uhis.labsplatform.com')).toBe('fhir-mapper');
+      expect(resolveActuatorServiceName('fhir-server', 'spice-training.uhis.labsplatform.com')).toBe('fhir-server');
     });
 
     it('keeps original service names on other hosts', () => {

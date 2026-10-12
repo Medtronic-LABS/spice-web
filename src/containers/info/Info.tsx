@@ -31,10 +31,15 @@ const SERVICE_REPO_MAP: Record<string, string> = {
 };
 
 const BRAC_DEPLOYMENT_HOSTS = ['uhis-staging.brac.net', 'uhis.brac.net'] as const;
-const TRAINING_DEPLOYMENT_HOST = ['spice-training.uhis.labsplatform.com', 'uhis-training.labsplatform.com'];
+const TRAINING_DEPLOYMENT_HOSTS = ['uhis-training.labsplatform.com'];
+const DEV_DEPLOYMENT_HOSTS = ['uhis-dev.labsplatform.com'];
 
 const GITLAB_HOSTS = new Set<string>(BRAC_DEPLOYMENT_HOSTS);
-const FHIR_SERVICE_ACTUATOR_HOSTS = new Set<string>([...BRAC_DEPLOYMENT_HOSTS, ...TRAINING_DEPLOYMENT_HOST]);
+const FHIR_SERVICE_ACTUATOR_HOSTS = new Set<string>([
+  ...BRAC_DEPLOYMENT_HOSTS,
+  ...TRAINING_DEPLOYMENT_HOSTS,
+  ...DEV_DEPLOYMENT_HOSTS
+]);
 
 const FHIR_SERVICE_ACTUATOR_NAME_MAP: Record<string, string> = {
   'fhir-mapper': 'fhirmapper-service',
