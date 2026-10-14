@@ -366,6 +366,30 @@ describe('HealthFacilitySummary', () => {
       );
     });
 
+    describe('Delete user permission', () => {
+      const renderWithRole = (role: string) => {
+        renderComponent({
+          ...defaultStoreState,
+          user: {
+            ...(defaultStoreState.user as Record<string, unknown>),
+            user: { role, country: { id: 1 } }
+          }
+        });
+        return mockCustomTable.mock.calls[0][0];
+      };
+
+      it.each(['SUPER_USER', 'SUPER_ADMIN'])('enables delete for %s', (role) => {
+        expect(renderWithRole(role).isDelete).toBe(true);
+      });
+
+      it.each(['HEALTH_FACILITY_ADMIN', 'CHIEFDOM_ADMIN', 'AREA_MANAGER', 'DIVISIONAL_MANAGER', 'HO'])(
+        'disables delete for %s',
+        (role) => {
+          expect(renderWithRole(role).isDelete).toBe(false);
+        }
+      );
+    });
+
     it('opens Add User modal when Add User button is clicked', () => {
       renderComponent();
       const addUserButtons = screen

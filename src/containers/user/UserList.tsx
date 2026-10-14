@@ -27,7 +27,6 @@ import {
   clearVillageHFList,
   createHFUserRequest,
   deleteHFUserRequest,
-  deleteShasthyaShebikasRequest,
   fetchHFListRequest,
   fetchHFUserListRequest,
   fetchPeerSupervisorListRequest,
@@ -47,13 +46,7 @@ import {
   healthFacilityUsersLoadingSelector,
   peerSupervisorLoadingSelector
 } from '../../store/healthFacility/selectors';
-import {
-  IHFUserGet,
-  IHFUserPost,
-  IPeerSupervisor,
-  IUserRole,
-  ShasthyaShebikaByKormiIdPayload
-} from '../../store/healthFacility/types';
+import { IHFUserGet, IHFUserPost, IPeerSupervisor, IUserRole } from '../../store/healthFacility/types';
 import {
   changePassword,
   fetchCHWListRequest,
@@ -344,64 +337,22 @@ const UserList = (): React.ReactElement => {
 
   /**
    * Handler function for user delete
+   *
+   * Shasthya Shebikas assigned to a SHASTIYA_KORMI are cascade-deleted by the backend as part of
+   * this same request (admin-service /healthfacility/user-remove -> user-service
+   * deleteOrganizationUser -> admin-service /shasthya-shebika/remove-by-shasthya-kormi-id), so the
+   * SS are not deleted separately here: a client-side two-step delete leaves the SS gone but the
+   * user intact whenever the second call fails.
+   *
    * @param {object} data
    * @param {number} data.id - User id for user to delete
    * @param {any[]} data.organizations - user organization for user to delete
-   * @param {any[]} data.roles - user roles to check for SHASTIYA_KORMI
    */
   const handleUserDelete = useCallback(
-    ({
-      data: { id, organizations = [], roles = [] }
-    }: {
-      data: { id: number; organizations: any[]; roles: IRoles[] };
-    }) => {
-      const hasShastiyaKormiRole = roles.some(
-        (userRole) => userRole.name?.toUpperCase() === shastiyaKormiRole
-      );
-
-      // If user has SHASTIYA_KORMI role, first delete associated Shasthya Shebikas
-      if (hasShastiyaKormiRole) {
-        dispatch(
-          fetchShasthyaShebikaByKormiIdRequest({
-            shasthyaKormiIds: [String(id)],
-            successCb: (response: ShasthyaShebikaByKormiIdPayload) => {
-              // Extract SS User IDs from the response
-              const ssUserIds: string[] = response[id]?.map((item) => String(item.id)) || [];
-
-              // Delete Shasthya Shebikas if IDs exist
-              if (ssUserIds.length > 0) {
-                dispatch(
-                  deleteShasthyaShebikasRequest({
-                    ids: ssUserIds,
-                    successCb: () => {
-                      toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SHASTIYA_SHEBIKA_DELETE_SUCCESS);
-                      deleteUser(id, organizations);
-                    },
-                    failureCb: (e) => {
-                      toastCenter.error(
-                        ...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.SHASTIYA_SHEBIKA_DELETE_FAIL)
-                      );
-                    }
-                  })
-                );
-              } else {
-                // No SS users to delete, proceed with user deletion
-                deleteUser(id, organizations);
-              }
-            },
-            failureCb: (e) => {
-              toastCenter.error(
-                ...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.SHASTIYA_SHEBIKA_FETCH_FAIL)
-              );
-            }
-          })
-        );
-      } else {
-        // User doesn't have SHASTIYA_KORMI role, proceed with direct deletion
-        deleteUser(id, organizations);
-      }
+    ({ data: { id, organizations = [] } }: { data: { id: number; organizations: any[] } }) => {
+      deleteUser(id, organizations);
     },
-    [deleteUser, dispatch]
+    [deleteUser]
   );
 
   /**
@@ -1285,7 +1236,7 @@ const UserList = (): React.ReactElement => {
             columnsDef={columnDef({ healthFacilityModuleName: healthFacilitySname, isCommunity }).filter(
               (column) => !column.isHideColumn
             )}
-            isDelete={true}
+            isDelete={isSuperUser}
             isEdit={true}
             isView={true}
             onRowView={openViewModal}

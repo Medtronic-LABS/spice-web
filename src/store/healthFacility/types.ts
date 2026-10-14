@@ -517,22 +517,6 @@ export interface IFetchShasthyaShebikaByKormiIdFailure {
   error: Error;
 }
 
-export interface IDeleteShasthyaShebikasRequest {
-  type: typeof ACTION_TYPES.DELETE_SHASTHYA_SHEBIKAS_REQUEST;
-  ids: string[];
-  successCb?: () => void;
-  failureCb?: (error: Error) => void;
-}
-
-export interface IDeleteShasthyaShebikasSuccess {
-  type: typeof ACTION_TYPES.DELETE_SHASTHYA_SHEBIKAS_SUCCESS;
-}
-
-export interface IDeleteShasthyaShebikasFailure {
-  type: typeof ACTION_TYPES.DELETE_SHASTHYA_SHEBIKAS_FAILURE;
-  error: Error;
-}
-
 export interface IUpdateHFDetailsRequest {
   type: typeof ACTION_TYPES.UPDATE_HEALTH_FACILITY_DETAILS_REQUEST;
   data: IHealthFacilityPost;
@@ -1013,9 +997,6 @@ export type HealthFacilityActions =
   | IFetchShasthyaShebikaByKormiIdRequest
   | IFetchShasthyaShebikaByKormiIdSuccess
   | IFetchShasthyaShebikaByKormiIdFailure
-  | IDeleteShasthyaShebikasRequest
-  | IDeleteShasthyaShebikasSuccess
-  | IDeleteShasthyaShebikasFailure
   | IUpdateHFDetailsRequest
   | IUpdateHFDetailsSuccess
   | IUpdateHFDetailsFailure

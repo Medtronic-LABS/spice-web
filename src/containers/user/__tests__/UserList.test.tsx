@@ -17,8 +17,7 @@ import {
   CLEAR_PEER_SUPERVISOR_LIST,
   CLEAR_VILLAGES_LIST_FROM_HF,
   FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST,
-  FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_SUCCESS,
-  DELETE_SHASTHYA_SHEBIKAS_REQUEST
+  FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_SUCCESS
 } from '../../../store/healthFacility/actionTypes';
 import {
   CHANGE_PASSWORD_REQUEST,
@@ -726,6 +725,37 @@ describe('UserList Component', () => {
     });
   });
 
+  describe('Delete user permission', () => {
+    const renderWithRole = (role: string) => {
+      const localStore = mockStore({
+        ...initialState,
+        user: {
+          ...initialState.user,
+          user: { ...initialState.user.user, role }
+        }
+      });
+      renderComponent(localStore);
+      return mockChildTableComponent.mock.calls[0][0];
+    };
+
+    it.each([APPCONSTANTS.ROLES.SUPER_USER, APPCONSTANTS.ROLES.SUPER_ADMIN])(
+      'enables delete for %s',
+      (role: string) => {
+        expect(renderWithRole(role).isDelete).toBe(true);
+      }
+    );
+
+    it.each([
+      APPCONSTANTS.ROLES.HEALTH_FACILITY_ADMIN,
+      APPCONSTANTS.ROLES.CHIEFDOM_ADMIN,
+      APPCONSTANTS.ROLES.AREA_MANAGER,
+      APPCONSTANTS.ROLES.DIVISIONAL_MANAGER,
+      APPCONSTANTS.ROLES.HO
+    ])('disables delete for %s', (role: string) => {
+      expect(renderWithRole(role).isDelete).toBe(false);
+    });
+  });
+
   describe('View SK User Functionality', () => {
     const skUserRow = {
       id: 42,
@@ -890,7 +920,7 @@ describe('UserList Component', () => {
       }
     });
 
-    it('should fetch Shasthya Shebikas when deleting user with SHASTIYA_KORMI role', async () => {
+    it('should delete a SHASTIYA_KORMI user in a single request without a separate Shasthya Shebika delete', async () => {
       const localStore = mockStore({
         user: {
           user: { country: { id: 1, appTypes: [] }, email: 'test@gmail.com', role: 'SUPER_ADMIN', appTypes: [] },
@@ -922,13 +952,18 @@ describe('UserList Component', () => {
       });
 
       const actions = localStore.getActions();
-      const fetchSSAction = actions.find((action: any) => action.type === FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST);
 
-      expect(fetchSSAction).toBeDefined();
-      expect(fetchSSAction?.shasthyaKormiIds).toEqual(['42']);
+      // The backend cascade-deletes the SS as part of user-remove, so the client must not fetch
+      // them to delete them itself: doing so wipes the SS even when the user deletion later fails.
+      expect(actions.find((action: any) => action.type === FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST)).toBeUndefined();
+
+      const deleteUserAction = actions.find((action: any) => action.type === DELETE_HEALTH_FACILITY_USER_REQUEST);
+      expect(deleteUserAction).toBeDefined();
+      expect(deleteUserAction?.data.id).toBe(42);
+      expect(deleteUserAction?.data.tenantIds).toEqual([1]);
     });
 
-    it('should delete Shasthya Shebikas and then delete user for SHASTIYA_KORMI role', async () => {
+    it('should show the delete failure toast when deleting a SHASTIYA_KORMI user fails', async () => {
       const localStore = mockStore({
         user: {
           user: { country: { id: 1, appTypes: [] }, email: 'test@gmail.com', role: 'SUPER_ADMIN', appTypes: [] },
@@ -960,178 +995,15 @@ describe('UserList Component', () => {
       });
 
       const actions = localStore.getActions();
-      const fetchSSAction = actions.find((action: any) => action.type === FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST);
+      const deleteUserAction = actions.find((action: any) => action.type === DELETE_HEALTH_FACILITY_USER_REQUEST);
+      expect(deleteUserAction).toBeDefined();
 
-      if (fetchSSAction) {
-        // Simulate successful fetch with SS users
-        const mockResponse = {
-          '42': [
-            { id: 10, name: 'SSUser1', ssId: 'SS01' },
-            { id: 9, name: 'SSUser2', ssId: 'SS02' }
-          ]
-        };
-        fetchSSAction.successCb(mockResponse);
+      const error = new Error('Failed to delete user');
+      deleteUserAction.failureCb(error);
 
-        const deleteSSAction = actions.find((action: any) => action.type === DELETE_SHASTHYA_SHEBIKAS_REQUEST);
-        expect(deleteSSAction).toBeDefined();
-        expect(deleteSSAction?.ids).toEqual(['10', '9']);
-
-        // Simulate successful deletion of SS users
-        if (deleteSSAction) {
-          deleteSSAction.successCb();
-
-          const deleteUserAction = actions.find((action: any) => action.type === DELETE_HEALTH_FACILITY_USER_REQUEST);
-          expect(deleteUserAction).toBeDefined();
-          expect(deleteUserAction?.data.id).toBe(42);
-        }
-      }
-    });
-
-    it('should directly delete user when SHASTIYA_KORMI has no SS users', async () => {
-      const localStore = mockStore({
-        user: {
-          user: { country: { id: 1, appTypes: [] }, email: 'test@gmail.com', role: 'SUPER_ADMIN', appTypes: [] },
-          countryList: [],
-          userRoles: mockIGroupRoles,
-          chwList: []
-        },
-        healthFacility: {
-          healthFacilityUserList: [mockIHFUserGet],
-          healthFacilityList: [],
-          hfTotal: 0,
-          hfUserDetailLoading: false,
-          hfUsersLoading: false,
-          loading: false,
-          peerSupervisorLoading: false
-        },
-        common: { labelName: null }
-      });
-
-      renderComponent(localStore);
-
-      const mockCustomTable: any = mockChildTableComponent.mock.calls[0][0];
-      mockCustomTable.onDeleteClick({
-        data: {
-          id: 42,
-          organizations: [{ id: 1 }],
-          roles: [{ name: 'SHASTIYA_KORMI' }]
-        }
-      });
-
-      const actions = localStore.getActions();
-      const fetchSSAction = actions.find((action: any) => action.type === FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST);
-
-      if (fetchSSAction) {
-        // Simulate successful fetch with no SS users
-        const mockResponse = { '42': [] };
-        fetchSSAction.successCb(mockResponse);
-
-        // Should not dispatch deleteShasthyaShebikas
-        const deleteSSAction = actions.find((action: any) => action.type === DELETE_SHASTHYA_SHEBIKAS_REQUEST);
-        expect(deleteSSAction).toBeUndefined();
-
-        // Should directly dispatch deleteHFUserRequest
-        const deleteUserAction = actions.find((action: any) => action.type === DELETE_HEALTH_FACILITY_USER_REQUEST);
-        expect(deleteUserAction).toBeDefined();
-        expect(deleteUserAction?.data.id).toBe(42);
-      }
-    });
-
-    it('should handle failure when fetching Shasthya Shebikas', async () => {
-      const localStore = mockStore({
-        user: {
-          user: { country: { id: 1, appTypes: [] }, email: 'test@gmail.com', role: 'SUPER_ADMIN', appTypes: [] },
-          countryList: [],
-          userRoles: mockIGroupRoles,
-          chwList: []
-        },
-        healthFacility: {
-          healthFacilityUserList: [mockIHFUserGet],
-          healthFacilityList: [],
-          hfTotal: 0,
-          hfUserDetailLoading: false,
-          hfUsersLoading: false,
-          loading: false,
-          peerSupervisorLoading: false
-        },
-        common: { labelName: null }
-      });
-
-      renderComponent(localStore);
-
-      const mockCustomTable: any = mockChildTableComponent.mock.calls[0][0];
-      mockCustomTable.onDeleteClick({
-        data: {
-          id: 42,
-          organizations: [{ id: 1 }],
-          roles: [{ name: 'SHASTIYA_KORMI' }]
-        }
-      });
-
-      const actions = localStore.getActions();
-      const fetchSSAction = actions.find((action: any) => action.type === FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST);
-
-      if (fetchSSAction) {
-        const error = new Error('Failed to fetch SS users');
-        fetchSSAction.failureCb(error);
-
-        expect(toastCenter.error).toHaveBeenCalledWith(
-          ...getErrorToastArgs(error, APPCONSTANTS.OOPS, APPCONSTANTS.SHASTIYA_SHEBIKA_FETCH_FAIL)
-        );
-      }
-    });
-
-    it('should handle failure when deleting Shasthya Shebikas', async () => {
-      const localStore = mockStore({
-        user: {
-          user: { country: { id: 1, appTypes: [] }, email: 'test@gmail.com', role: 'SUPER_ADMIN', appTypes: [] },
-          countryList: [],
-          userRoles: mockIGroupRoles,
-          chwList: []
-        },
-        healthFacility: {
-          healthFacilityUserList: [mockIHFUserGet],
-          healthFacilityList: [],
-          hfTotal: 0,
-          hfUserDetailLoading: false,
-          hfUsersLoading: false,
-          loading: false,
-          peerSupervisorLoading: false
-        },
-        common: { labelName: null }
-      });
-
-      renderComponent(localStore);
-
-      const mockCustomTable: any = mockChildTableComponent.mock.calls[0][0];
-      mockCustomTable.onDeleteClick({
-        data: {
-          id: 42,
-          organizations: [{ id: 1 }],
-          roles: [{ name: 'SHASTIYA_KORMI' }]
-        }
-      });
-
-      const actions = localStore.getActions();
-      const fetchSSAction = actions.find((action: any) => action.type === FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST);
-
-      if (fetchSSAction) {
-        const mockResponse = {
-          '42': [{ id: 10, name: 'SSUser1', ssId: 'SS01' }]
-        };
-        fetchSSAction.successCb(mockResponse);
-
-        const deleteSSAction = actions.find((action: any) => action.type === DELETE_SHASTHYA_SHEBIKAS_REQUEST);
-
-        if (deleteSSAction) {
-          const error = new Error('Failed to delete SS users');
-          deleteSSAction.failureCb(error);
-
-          expect(toastCenter.error).toHaveBeenCalledWith(
-            ...getErrorToastArgs(error, APPCONSTANTS.OOPS, APPCONSTANTS.SHASTIYA_SHEBIKA_DELETE_FAIL)
-          );
-        }
-      }
+      expect(toastCenter.error).toHaveBeenCalledWith(
+        ...getErrorToastArgs(error, APPCONSTANTS.OOPS, APPCONSTANTS.USER_DELETE_FAIL)
+      );
     });
   });
 

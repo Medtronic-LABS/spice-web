@@ -259,8 +259,6 @@ const APPCONSTANTS = {
   USER_DETAIL_FETCH_FAIL: 'Unable to load the user detail. Please try after sometime.',
   SHASTIYA_SHEBIKA_FETCH_FAIL: 'Unable to load Shasthya Shebika users data. Please try after sometime.',
   SHASTIYA_SHEBIKA_CREATE_FAIL: 'Unable to create Shasthya Shebika user. Please try after sometime.',
-  SHASTIYA_SHEBIKA_DELETE_SUCCESS: 'Shasthya Shebikas deleted successfully',
-  SHASTIYA_SHEBIKA_DELETE_FAIL: 'Unable to delete Shasthya Shebikas. Please try after sometime.',
   USERS_LIST_FETCH_ERROR: 'Unable to load users. Please try after sometime.',
   NO_VILLAGE_FOUND: 'No Union available. Unions are already linked to other users.',
   NO_VILLAGE_PRESENT: 'No Unions available.',
