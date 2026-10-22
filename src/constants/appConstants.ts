@@ -356,6 +356,14 @@ const APPCONSTANTS = {
     { value: 'No', label: 'No' }
   ],
   DEACTIVATED_RECORDS_FETCH_ERROR: 'Unable to load deactivated records. Please try after sometime.',
+  FAILED_SYNC_FETCH_ERROR: 'Unable to load the failed sync list. Please try after sometime.',
+  FAILED_SYNC_RETRY_ERROR: 'Unable to retry this row. Please try after sometime.',
+  FAILED_SYNC_RETRY_FORCE_WARNING:
+    'This row’s error looks deterministic - retrying it will likely fail the same way. Force retry anyway?',
+  FAILED_SYNC_BULK_RETRY_ERROR: 'Unable to retry the failed rows. Please try after sometime.',
+  FAILED_SYNC_BULK_RETRY_INFO:
+    'Re-queues the failed rows the server considers safe to retry. DETERMINISTIC and UNKNOWN rows are never picked up here - retry those one at a time from the list.',
+  FAILED_SYNC_BULK_RETRY_NONE: 'No retryable rows were found for the selected options.',
 
   UNLOCK_USER_SUCCESS: 'User unlocked successfully.',
   UNLOCK_USER_FAIL: 'Unable to unlock the user. Please try after sometime.',

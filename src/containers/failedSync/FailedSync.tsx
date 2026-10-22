@@ -1,0 +1,592 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
+import DetailCard from '../../components/detailCard/DetailCard';
+import CustomTable from '../../components/customTable/CustomTable';
+import ModalViewer from '../../components/modal/ModalViewer';
+import ModalForm from '../../components/modal/ModalForm';
+import Checkbox from '../../components/formFields/Checkbox';
+import ResetIconUrl, { ReactComponent as RetryIcon } from '../../assets/images/reset.svg';
+import APPCONSTANTS from '../../constants/appConstants';
+import { useTablePaginationHook } from '../../hooks/tablePagination';
+import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
+import {
+  clearFailedSyncList,
+  fetchFailedSyncListRequest,
+  retryFailedSyncRequest
+} from '../../store/failedSync/actions';
+import {
+  failedSyncListSelector,
+  failedSyncLoadingSelector,
+  failedSyncTotalCountSelector
+} from '../../store/failedSync/selectors';
+import { IFailedSync, IFailedSyncRetryResult } from '../../store/failedSync/types';
+import { useAppDispatch } from '../../store/hooks';
+
+const DETERMINISTIC_CATEGORY = 'DETERMINISTIC';
+
+const SINCE_DAYS_OPTIONS = [
+  { id: 15, name: '15 Days' },
+  { id: 30, name: '30 Days' },
+  { id: 45, name: '45 Days' },
+  { id: 90, name: '90 Days' }
+];
+
+const TYPE_OPTIONS = [
+  { id: 1, name: 'Household' },
+  { id: 2, name: 'Assessment' },
+  { id: 3, name: 'HouseholdMember' }
+];
+
+const CATEGORY_OPTIONS = [
+  { id: 1, name: 'TRANSIENT' },
+  { id: 2, name: 'BLANK' },
+  { id: 3, name: 'DETERMINISTIC' },
+  { id: 4, name: 'UNKNOWN' },
+  { id: 5, name: 'STUCK' }
+];
+
+interface IFailedSyncFilters {
+  sinceDays: number | null;
+  type: string | null;
+  category: string | null;
+}
+
+/**
+ * The two widening flags of a bulk retry, as ticked in the Retry All Retryable modal. They map to the
+ * backend's includeBlank/includeStuck: without them only TRANSIENT rows are picked up.
+ */
+interface IBulkRetryOptions {
+  includeBlank: boolean;
+  includeStuck: boolean;
+}
+
+const EMPTY_BULK_RETRY_OPTIONS: IBulkRetryOptions = { includeBlank: false, includeStuck: false };
+
+/**
+ * Formats an ISO timestamp (e.g. "2026-10-12T14:59:00+05:30") as a locale date and time string.
+ */
+const formatDateTime = (value: string) =>
+  new Date(value).toLocaleString('en-GB', {
+    day: 'numeric',
+    month: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
+/**
+ * Renders every field of a Failed offline_sync row as a label/value grid, shared by the View and the
+ * force-retry confirmation modals so both show the same row details.
+ */
+const renderFailedSyncDetails = (row: IFailedSync): React.ReactElement => {
+  const fields: Array<{ label: string; value: React.ReactNode }> = [
+    { label: 'ID', value: row.id },
+    { label: 'Type', value: row.type },
+    { label: 'Status', value: row.status },
+    { label: 'Category', value: row.category },
+    { label: 'Retry Attempts', value: row.retryAttempts },
+    { label: 'Retryable', value: row.retryable ? 'Yes' : 'No' },
+    { label: 'Synced By', value: row.createdByUsername || '-' },
+    { label: 'Synced By Roles', value: row.createdByRoles?.length ? row.createdByRoles.join(', ') : '-' },
+    { label: 'Txn Id', value: row.txnId || '-' },
+    { label: 'Request Id', value: row.requestId || '-' },
+    { label: 'Parent Id', value: row.parentId ?? '-' },
+    { label: 'App Version', value: row.appVersion || '-' },
+    { label: 'Device Id', value: row.deviceId || '-' },
+    { label: 'Updated At', value: row.updatedAt ? formatDateTime(row.updatedAt) : '-' }
+  ];
+  return (
+    <div className='row g-0dot75'>
+      {fields.map((field) => (
+        <div className='col-6 mb-0dot75' key={field.label}>
+          <div className='text-muted'>{field.label}</div>
+          <div>{field.value}</div>
+        </div>
+      ))}
+      <div className='col-12'>
+        <div className='text-muted'>Error Message</div>
+        <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{row.errorMessage || '-'}</div>
+      </div>
+    </div>
+  );
+};
+
+/**
+ * FailedSync component for listing Failed offline_sync rows, for support/admin review and triage.
+ * @returns {React.ReactElement}
+ */
+const FailedSync = (): React.ReactElement => {
+  const dispatch = useAppDispatch();
+  const { listParams, handlePage } = useTablePaginationHook();
+  const failedSyncList = useSelector(failedSyncListSelector);
+  const totalCount = useSelector(failedSyncTotalCountSelector);
+  const loading = useSelector(failedSyncLoadingSelector);
+  const [filters, setFilters] = useState<IFailedSyncFilters>({ sinceDays: null, type: null, category: null });
+  const [viewRow, setViewRow] = useState<IFailedSync | null>(null);
+  const [confirmRow, setConfirmRow] = useState<IFailedSync | null>(null);
+  const [retryingId, setRetryingId] = useState<number | null>(null);
+  const [showBulkRetry, setShowBulkRetry] = useState(false);
+  const [bulkRetrying, setBulkRetrying] = useState(false);
+  const [bulkRetryOptions, setBulkRetryOptions] = useState<IBulkRetryOptions>(EMPTY_BULK_RETRY_OPTIONS);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [showSelectedRetry, setShowSelectedRetry] = useState(false);
+  const [selectedRetrying, setSelectedRetrying] = useState(false);
+
+  /**
+   * Fetches the failed sync list based on the current filters and page.
+   */
+  const fetchDetails = useCallback(() => {
+    dispatch(
+      fetchFailedSyncListRequest({
+        payload: {
+          sinceDays: filters.sinceDays,
+          type: filters.type,
+          category: filters.category,
+          skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
+          limit: listParams.rowsPerPage
+        },
+        failureCb: (e) => {
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.FAILED_SYNC_FETCH_ERROR));
+        }
+      })
+    );
+  }, [dispatch, filters, listParams.page, listParams.rowsPerPage]);
+
+  useEffect(() => {
+    fetchDetails();
+  }, [fetchDetails]);
+
+  /**
+   * Drops the selection whenever the rows behind it change. Retrying an id the user can no longer see -
+   * because the page or a filter moved on - would be a retry they never asked for.
+   */
+  useEffect(() => {
+    setSelectedIds([]);
+  }, [filters, listParams.page]);
+
+  /**
+   * Clear the failed sync list on unmount.
+   */
+  useEffect(() => {
+    return () => {
+      dispatch(clearFailedSyncList());
+    };
+  }, [dispatch]);
+
+  /**
+   * Handles the Since Days/Type/Category dropdown filter changes. Since Days stores the selected option's
+   * id directly (the day count itself); Type/Category map the id back to its option name.
+   */
+  const handleFilterChange = (optionIds: number[], key: string) => {
+    handlePage(1);
+    if (key === 'sinceDays') {
+      setFilters((prev) => ({ ...prev, sinceDays: optionIds.length ? optionIds[0] : null }));
+      return;
+    }
+    const options = key === 'type' ? TYPE_OPTIONS : CATEGORY_OPTIONS;
+    const selectedName = optionIds.length ? options.find((option) => option.id === optionIds[0])?.name ?? null : null;
+    setFilters((prev) => ({ ...prev, [key]: selectedName }));
+  };
+
+  /**
+   * Shows the toast for a retry result and refreshes the list so the row's updated status/attempts show up.
+   */
+  const handleRetryResult = useCallback(
+    (results: IFailedSyncRetryResult[]) => {
+      const result = results?.[0];
+      if (result?.outcome === 'QUEUED') {
+        toastCenter.success(APPCONSTANTS.SUCCESS, result.detail || 'Row queued for retry.');
+      } else {
+        toastCenter.error(APPCONSTANTS.OOPS, result?.detail || APPCONSTANTS.FAILED_SYNC_RETRY_ERROR);
+      }
+      fetchDetails();
+    },
+    [fetchDetails]
+  );
+
+  /**
+   * Dispatches the retry request for one row. `force` is only ever true for a DETERMINISTIC row, sent after
+   * the user confirms the force-retry modal.
+   */
+  const triggerRetry = useCallback(
+    (row: IFailedSync, force: boolean) => {
+      setRetryingId(row.id);
+      dispatch(
+        retryFailedSyncRequest({
+          payload: { ids: [row.id], force },
+          successCb: (results) => {
+            setRetryingId(null);
+            handleRetryResult(results);
+          },
+          failureCb: (e) => {
+            setRetryingId(null);
+            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.FAILED_SYNC_RETRY_ERROR));
+          }
+        })
+      );
+    },
+    [dispatch, handleRetryResult]
+  );
+
+  /**
+   * Handles the Retry button click. A DETERMINISTIC row always goes through the force-retry confirmation
+   * modal first; every other category is retried immediately.
+   */
+  const handleRetryClick = useCallback(
+    (row: IFailedSync) => {
+      if (row.category === DETERMINISTIC_CATEGORY) {
+        setConfirmRow(row);
+      } else {
+        triggerRetry(row, false);
+      }
+    },
+    [triggerRetry]
+  );
+
+  /**
+   * Confirms the force retry of the row shown in the confirmation modal.
+   */
+  const handleConfirmForceRetry = useCallback(() => {
+    if (confirmRow) {
+      triggerRetry(confirmRow, true);
+    }
+    setConfirmRow(null);
+  }, [confirmRow, triggerRetry]);
+
+  /**
+   * Opens the bulk retry modal with both options cleared, so a previous run's ticks are never resent.
+   */
+  const handleBulkRetryClick = useCallback(() => {
+    setBulkRetryOptions(EMPTY_BULK_RETRY_OPTIONS);
+    setShowBulkRetry(true);
+  }, []);
+
+  /**
+   * Toggles one of the bulk retry options.
+   */
+  const handleBulkRetryOptionChange = useCallback((key: keyof IBulkRetryOptions, checked: boolean) => {
+    setBulkRetryOptions((prev) => ({ ...prev, [key]: checked }));
+  }, []);
+
+  /**
+   * Reports a bulk retry. The server picks the rows, then skips any it cannot replay (a stuck row with no
+   * txnId, for one), so the queued count is reported against how many it picked rather than assumed.
+   */
+  const handleBulkRetryResult = useCallback(
+    (results: IFailedSyncRetryResult[]) => {
+      const picked = results?.length ?? 0;
+      const queued = results?.filter((result) => result.outcome === 'QUEUED').length ?? 0;
+      if (!picked) {
+        toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.FAILED_SYNC_BULK_RETRY_NONE);
+      } else if (queued) {
+        toastCenter.success(APPCONSTANTS.SUCCESS, `${queued} of ${picked} row(s) queued for retry.`);
+      } else {
+        toastCenter.error(APPCONSTANTS.OOPS, `None of the ${picked} row(s) picked up could be queued.`);
+      }
+      fetchDetails();
+    },
+    [fetchDetails]
+  );
+
+  /**
+   * Dispatches the bulk retry. No ids are sent, so the server selects the retryable rows itself; the
+   * Since Days filter is passed on when set so the retry covers the same window as the listing on screen.
+   */
+  const handleBulkRetrySubmit = useCallback(() => {
+    setBulkRetrying(true);
+    dispatch(
+      retryFailedSyncRequest({
+        payload: {
+          includeBlank: bulkRetryOptions.includeBlank,
+          includeStuck: bulkRetryOptions.includeStuck,
+          ...(filters.sinceDays ? { sinceDays: filters.sinceDays } : {})
+        },
+        successCb: (results) => {
+          setBulkRetrying(false);
+          setShowBulkRetry(false);
+          handleBulkRetryResult(results);
+        },
+        failureCb: (e) => {
+          setBulkRetrying(false);
+          setShowBulkRetry(false);
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.FAILED_SYNC_BULK_RETRY_ERROR));
+        }
+      })
+    );
+  }, [dispatch, bulkRetryOptions, filters.sinceDays, handleBulkRetryResult]);
+
+  /**
+   * Keeps the selection to ids that are still on the page, and narrows the table's generic id type back to
+   * the numbers the retry API takes.
+   */
+  const handleSelectionChange = useCallback((rowIds: Array<string | number>) => {
+    setSelectedIds(rowIds.map(Number).filter((id) => !Number.isNaN(id)));
+  }, []);
+
+  /**
+   * A DETERMINISTIC row would only be skipped by an unforced retry, and forcing a whole selection is not
+   * something to decide for the user, so those rows cannot be selected. They are still retryable one at a
+   * time from the list, where the force confirmation names the single row being forced.
+   */
+  const isRowSelectable = useCallback((row: IFailedSync) => row.category !== DETERMINISTIC_CATEGORY, []);
+
+  /**
+   * Reports a retry of the selected rows, naming the rows that were not queued so a partial run is not
+   * read as a complete one.
+   */
+  const handleSelectedRetryResult = useCallback(
+    (results: IFailedSyncRetryResult[]) => {
+      const sent = results?.length ?? 0;
+      const queued = results?.filter((result) => result.outcome === 'QUEUED').length ?? 0;
+      if (queued === sent && sent) {
+        toastCenter.success(APPCONSTANTS.SUCCESS, `${queued} row(s) queued for retry.`);
+      } else if (queued) {
+        toastCenter.success(APPCONSTANTS.SUCCESS, `${queued} of ${sent} row(s) queued for retry.`);
+      } else {
+        toastCenter.error(APPCONSTANTS.OOPS, results?.[0]?.detail || APPCONSTANTS.FAILED_SYNC_BULK_RETRY_ERROR);
+      }
+      setSelectedIds([]);
+      fetchDetails();
+    },
+    [fetchDetails]
+  );
+
+  /**
+   * Retries the selected rows by id. max is sent as the number selected because the server otherwise caps
+   * an id list at its own default and would silently drop the rest. No force is sent: a DETERMINISTIC row,
+   * the only kind force applies to, cannot be part of a selection.
+   */
+  const handleSelectedRetrySubmit = useCallback(() => {
+    setSelectedRetrying(true);
+    dispatch(
+      retryFailedSyncRequest({
+        payload: {
+          ids: selectedIds,
+          max: selectedIds.length
+        },
+        successCb: (results) => {
+          setSelectedRetrying(false);
+          setShowSelectedRetry(false);
+          handleSelectedRetryResult(results);
+        },
+        failureCb: (e) => {
+          setSelectedRetrying(false);
+          setShowSelectedRetry(false);
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.FAILED_SYNC_BULK_RETRY_ERROR));
+        }
+      })
+    );
+  }, [dispatch, selectedIds, handleSelectedRetryResult]);
+
+  const columnDefs = useMemo(
+    () => [
+      {
+        id: 1,
+        name: 'id',
+        label: 'ID',
+        width: '10%',
+      },
+      {
+        id: 2,
+        name: 'type',
+        label: 'Type'
+      },
+      {
+        id: 3,
+        name: 'category',
+        label: 'Category'
+      },
+      {
+        id: 4,
+        name: 'errorMessage',
+        label: 'Error Message',
+        width: '20%',
+        cellFormatter: ({ errorMessage }: IFailedSync) =>
+          errorMessage ? (
+            <div
+              style={{
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden',
+                wordBreak: 'break-word'
+              }}
+            >
+              {errorMessage}
+            </div>
+          ) : (
+            '-'
+          )
+      },
+      {
+        id: 5,
+        name: 'retryAttempts',
+        label: 'Retry Attempts',
+        width: '8%',
+      },
+      {
+        id: 6,
+        name: 'createdByUsername',
+        label: 'Synced By',
+        cellFormatter: ({ createdByUsername }: IFailedSync) => createdByUsername || '-'
+      },
+      {
+        id: 7,
+        name: 'updatedAt',
+        label: 'Updated At',
+        cellFormatter: ({ updatedAt }: IFailedSync) => (updatedAt ? formatDateTime(updatedAt) : '-')
+      }
+    ],
+    []
+  );
+
+  return (
+    <div className='row g-0dot625'>
+      <div className='col-12'>
+        <DetailCard
+          header='Failed Sync'
+          isFilter={true}
+          buttonLabel='Retry All Retryable'
+          buttonIcon={ResetIconUrl}
+          onButtonClick={handleBulkRetryClick}
+          customLabel={`Retry Selected${selectedIds.length ? ` (${selectedIds.length})` : ''}`}
+          customButtonIcon={ResetIconUrl}
+          customButtonDisabled={!selectedIds.length}
+          onCustomClick={() => setShowSelectedRetry(true)}
+          onChange={handleFilterChange}
+          onFilterData={[
+            {
+              id: 1,
+              name: 'Since Days',
+              key: 'sinceDays',
+              isFacility: false,
+              isSearchable: false,
+              isSingleSelect: true,
+              data: SINCE_DAYS_OPTIONS,
+              isShow: true
+            },
+            {
+              id: 2,
+              name: 'Type',
+              key: 'type',
+              isFacility: false,
+              isSearchable: false,
+              isSingleSelect: true,
+              data: TYPE_OPTIONS,
+              isShow: true
+            },
+            {
+              id: 3,
+              name: 'Category',
+              key: 'category',
+              isFacility: false,
+              isSearchable: false,
+              isSingleSelect: true,
+              data: CATEGORY_OPTIONS,
+              isShow: true
+            }
+          ]}
+        >
+          <CustomTable
+            loading={loading}
+            rowData={failedSyncList}
+            columnsDef={columnDefs}
+            isEdit={false}
+            isDelete={false}
+            isView={true}
+            onRowView={setViewRow}
+            isSelectable={true}
+            selectedRowIds={selectedIds}
+            isRowSelectable={isRowSelectable}
+            onSelectionChange={handleSelectionChange}
+            isCustom={true}
+            CustomIcon={RetryIcon}
+            customTitle='Retry'
+            customIconStyle={{ width: 16 }}
+            onCustomConfirmed={handleRetryClick}
+            actionFormatter={{ hideCustomIcon: (rowData: IFailedSync) => rowData.id === retryingId }}
+            page={listParams.page}
+            rowsPerPage={listParams.rowsPerPage}
+            count={totalCount}
+            handlePageChange={handlePage}
+          />
+        </DetailCard>
+      </div>
+      <ModalViewer
+        show={Boolean(viewRow)}
+        title={`Failed Sync Details - ID ${viewRow?.id ?? ''}`}
+        handleCancel={() => setViewRow(null)}
+        size='modal-lg'
+      >
+        {viewRow ? <div className='p-1dot25'>{renderFailedSyncDetails(viewRow)}</div> : <></>}
+      </ModalViewer>
+      <ModalForm
+        show={Boolean(confirmRow)}
+        title='Confirm Force Retry'
+        cancelText='Cancel'
+        submitText='Confirm'
+        handleCancel={() => setConfirmRow(null)}
+        handleFormSubmit={handleConfirmForceRetry}
+        size='modal-lg'
+      >
+        {confirmRow ? (
+          <div>
+            <p>{APPCONSTANTS.FAILED_SYNC_RETRY_FORCE_WARNING}</p>
+            {renderFailedSyncDetails(confirmRow)}
+          </div>
+        ) : (
+          <></>
+        )}
+      </ModalForm>
+      <ModalForm
+        show={showSelectedRetry}
+        title='Retry Selected Rows'
+        cancelText='Cancel'
+        submitText={selectedRetrying ? 'Retrying...' : 'Retry'}
+        submitDisabled={selectedRetrying}
+        handleCancel={() => setShowSelectedRetry(false)}
+        handleFormSubmit={handleSelectedRetrySubmit}
+      >
+        <div>
+          <p>{`Retry ${selectedIds.length} selected row(s)?`}</p>
+        </div>
+      </ModalForm>
+      <ModalForm
+        show={showBulkRetry}
+        title='Retry All Retryable'
+        cancelText='Cancel'
+        submitText={bulkRetrying ? 'Retrying...' : 'Retry'}
+        submitDisabled={bulkRetrying}
+        handleCancel={() => setShowBulkRetry(false)}
+        handleFormSubmit={handleBulkRetrySubmit}
+      >
+        <div>
+          <p>{APPCONSTANTS.FAILED_SYNC_BULK_RETRY_INFO}</p>
+          <div className='mb-0dot5'>
+            <Checkbox
+              label='Include BLANK rows'
+              name='includeBlank'
+              checked={bulkRetryOptions.includeBlank}
+              onChange={(e) => handleBulkRetryOptionChange('includeBlank', e.target.checked)}
+            />
+          </div>
+          <div className='mb-0dot75'>
+            <Checkbox
+              label='Include STUCK rows'
+              name='includeStuck'
+              checked={bulkRetryOptions.includeStuck}
+              onChange={(e) => handleBulkRetryOptionChange('includeStuck', e.target.checked)}
+            />
+          </div>
+          <div className='text-muted'>
+            {filters.sinceDays
+              ? `Covers failures from the last ${filters.sinceDays} days, matching the Since Days filter.`
+              : 'Covers the default look-back window. Set the Since Days filter to widen it.'}
+          </div>
+        </div>
+      </ModalForm>
+    </div>
+  );
+};
+
+export default FailedSync;
