@@ -72,6 +72,16 @@ interface ICustomTableProps {
   isRowDisabledStyle?: boolean;
   handleRowClick?: (data: any) => void;
   handleCustomIconClicked?: (data: any) => void;
+  /** Adds a leading checkbox column. Selection is controlled by the parent via selectedRowIds. */
+  isSelectable?: boolean;
+  /** Ids of the currently selected rows. Only meaningful with isSelectable. */
+  selectedRowIds?: Array<string | number>;
+  /** Row field holding the id used for selection. Defaults to 'id'. */
+  rowIdKey?: string;
+  /** Called with the next selection whenever a row or the header checkbox is toggled. */
+  onSelectionChange?: (selectedRowIds: Array<string | number>) => void;
+  /** Rows this returns false for cannot be selected, by their own checkbox or by the header one. */
+  isRowSelectable?: (rowData: any) => boolean;
 }
 
 export interface IColumns {
@@ -127,7 +137,12 @@ const CustomTable = (props: ICustomTableProps) => {
     handleRowClick,
     peerSupervisorList = [],
     isRowDisabledStyle = false,
-    fixedIconPositions = false
+    fixedIconPositions = false,
+    isSelectable = false,
+    selectedRowIds = [],
+    rowIdKey = 'id',
+    onSelectionChange,
+    isRowSelectable
   } = props;
 
   const [openDialog, setOpenDialog] = useState(false);
@@ -318,7 +333,99 @@ const CustomTable = (props: ICustomTableProps) => {
    * @param {boolean} actions - Whether actions are enabled
    */
   const getActionsLength = (actions: boolean) => {
-    return actions ? columnsDef.length + 1 : columnsDef.length;
+    return (actions ? columnsDef.length + 1 : columnsDef.length) + (isSelectable ? 1 : 0);
+  };
+
+  /**
+   * Whether one row may be selected at all. Rows without an id never can, since the selection is by id.
+   */
+  const canSelectRow = (rowDataItem: IAnyObject) =>
+    rowDataItem[rowIdKey] !== undefined && (!isRowSelectable || isRowSelectable(rowDataItem));
+
+  /**
+   * Ids of the selectable rows on the page, in render order.
+   */
+  const pageRowIds = (): Array<string | number> =>
+    (rowData || []).filter(canSelectRow).map((rowDataItem: IAnyObject) => rowDataItem[rowIdKey]);
+
+  /**
+   * True when every row on this page is selected. Selection is per page: the header checkbox never reaches
+   * rows the user cannot see, and ids selected on another page are left untouched by these toggles.
+   */
+  const isPageSelected = () => {
+    const ids = pageRowIds();
+    return Boolean(ids.length) && ids.every((id: string | number) => selectedRowIds.includes(id));
+  };
+
+  /**
+   * True when no row on this page can be selected, which also leaves the header checkbox inert.
+   */
+  const isPageUnselectable = () => !pageRowIds().length;
+
+  /**
+   * Adds or removes one row from the selection.
+   */
+  const handleRowSelect = (id: string | number, checked: boolean) => {
+    if (!onSelectionChange) {
+      return;
+    }
+    onSelectionChange(checked ? [...selectedRowIds, id] : selectedRowIds.filter((rowId) => rowId !== id));
+  };
+
+  /**
+   * Selects or clears every row on this page, keeping any selection made on other pages.
+   */
+  const handleSelectAll = (checked: boolean) => {
+    const ids = pageRowIds();
+    if (!onSelectionChange || !ids.length) {
+      return;
+    }
+    const untouched = selectedRowIds.filter((id) => !ids.includes(id));
+    onSelectionChange(checked ? [...untouched, ...ids] : untouched);
+  };
+
+  /**
+   * Renders the header checkbox that toggles the whole page.
+   */
+  const handleShowSelectHeader = () => {
+    return (
+      isSelectable && (
+        <th style={{ width: '40px' }} className='text-center'>
+          <Checkbox
+            name='select-all-rows'
+            aria-label='Select all rows'
+            label=''
+            size='small'
+            disabled={isPageUnselectable()}
+            readOnly={isPageUnselectable()}
+            checked={isPageSelected()}
+            onChange={(e) => handleSelectAll(e.target.checked)}
+          />
+        </th>
+      )
+    );
+  };
+
+  /**
+   * Renders one row's checkbox. The click is kept off the row so selecting never triggers a row click.
+   */
+  const handleShowSelectCell = (rowDataItem: IAnyObject) => {
+    const id = rowDataItem[rowIdKey];
+    const selectable = canSelectRow(rowDataItem);
+    return (
+      <td className='text-center' onClick={(e) => e.stopPropagation()}>
+        <Checkbox
+          name={`select-row-${id}`}
+          aria-label={`Select row ${id}`}
+          label=''
+          size='small'
+          disabled={!selectable}
+          readOnly={!selectable}
+          checked={selectable && selectedRowIds.includes(id)}
+          onChange={(e) => selectable && handleRowSelect(id, e.target.checked)}
+        />
+      </td>
+    );
   };
 
   /**
@@ -625,6 +732,7 @@ const CustomTable = (props: ICustomTableProps) => {
       <table>
         <thead>
           <tr>
+            {handleShowSelectHeader()}
             {handleShowColumnHeaders(columnsDef)}
             {handleShowPeersupervisorHeader()}
             {handleShowActionHeader(isAction())}
@@ -642,6 +750,7 @@ const CustomTable = (props: ICustomTableProps) => {
                     className={handleRowStyle(isLastChild, rowDataItem)}
                     data-testid={`row-${rowDataItem.id || rowIndex}`}
                   >
+                    {isSelectable && handleShowSelectCell(rowDataItem)}
                     {columnsDef &&
                       columnsDef.map((column: IColumns, columnIndex: number) => (
                         <td key={`cell-${column.id ?? 'idx'}-${columnIndex}`}>

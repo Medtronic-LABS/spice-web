@@ -62,6 +62,7 @@ const PrivacyPolicy = lazyRoute(() => import('./containers/privacyPolicy/Privacy
 const BranchList = lazyRoute(() => import('./containers/branch/BranchList'));
 const BranchSummary = lazyRoute(() => import('./containers/branch/BranchSummary'));
 const Info = lazyRoute(() => import('./containers/info/Info'));
+const FailedSync = lazyRoute(() => import('./containers/failedSync/FailedSync'));
 interface IRoute {
   path: string;
   exact: boolean;
@@ -396,6 +397,12 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       exact: true,
       component: BranchList,
       authorisedRoles: SU_SA_RA
+    },
+    {
+      path: PROTECTED_ROUTES.failedSync,
+      exact: true,
+      component: FailedSync,
+      authorisedRoles: SU_SA
     },
     {
       path: PROTECTED_ROUTES.branchSummary,

@@ -12,6 +12,7 @@ import programReducer from '../program/reducer';
 import commonReducer from '../common/reducer';
 import branchReducer from '../branch/reducer';
 import divisionReducer from '../division/reducer';
+import failedSyncReducer from '../failedSync/reducer';
 
 describe('rootReducer', () => {
   it('should combine all reducers correctly', () => {
@@ -27,7 +28,8 @@ describe('rootReducer', () => {
       program: programReducer,
       common: commonReducer,
       branch: branchReducer,
-      division: divisionReducer
+      division: divisionReducer,
+      failedSync: failedSyncReducer
     });
 
     const initialState = {
@@ -42,7 +44,8 @@ describe('rootReducer', () => {
       program: {},
       common: {},
       branch: {},
-      division: {}
+      division: {},
+      failedSync: {}
     };
 
     const action = { type: 'SOME_ACTION' };
@@ -66,7 +69,8 @@ describe('rootReducer', () => {
       program: programReducer,
       common: commonReducer,
       branch: branchReducer,
-      division: divisionReducer
+      division: divisionReducer,
+      failedSync: failedSyncReducer
     });
 
     const initialState = {
@@ -81,7 +85,8 @@ describe('rootReducer', () => {
       program: {},
       common: {},
       branch: {},
-      division: {}
+      division: {},
+      failedSync: {}
     };
 
     const resetAction = { type: 'RESET_STORE' };

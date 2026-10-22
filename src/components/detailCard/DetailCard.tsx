@@ -31,6 +31,8 @@ interface IDetailCardProps {
   isSearch?: boolean;
   onButtonClick?: () => void;
   onCustomClick?: (data: any) => void;
+  /** Greys out the custom button and ignores clicks on it. */
+  customButtonDisabled?: boolean;
   isFilter?: boolean;
   onFilterData?: IFilteredData[];
   className?: string;
@@ -79,6 +81,7 @@ const DetailCard = ({
   isSearch = false,
   onButtonClick,
   onCustomClick,
+  customButtonDisabled = false,
   isFilter,
   onFilterData,
   className = '',
@@ -135,7 +138,10 @@ const DetailCard = ({
    */
   const renderCustomIcon = () => {
     return customLabel && onCustomClick ? (
-      <div className={`${customIcon ? styles.customIcon : searchClass} me-1`} onClick={onCustomClick}>
+      <div
+        className={`${customIcon ? styles.customIcon : searchClass} me-1`}
+        onClick={(e) => !customButtonDisabled && onCustomClick(e)}
+      >
         {customIcon ? (
           <CustomTooltip title={customLabel}>
             {typeof customIcon === 'string' ? <img src={customIcon} alt='custom-icon' /> : <></>}
@@ -146,6 +152,7 @@ const DetailCard = ({
             buttonCustomClass={buttonCustomClass}
             customIcon={customButtonIcon}
             label={customLabel}
+            disabled={customButtonDisabled}
             handleClick={() => null}
           />
         )}

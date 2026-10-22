@@ -12,6 +12,7 @@ import programSaga from '../program/sagas';
 import commonSaga from '../common/sagas';
 import branchSaga from '../branch/sagas';
 import divisionSaga from '../division/sagas';
+import failedSyncSaga from '../failedSync/sagas';
 
 describe('rootSaga', () => {
   it('should run all the sagas', () => {
@@ -29,6 +30,7 @@ describe('rootSaga', () => {
     expect(generator.next().value).toEqual(all([fork(commonSaga)]));
     expect(generator.next().value).toEqual(all([fork(branchSaga)]));
     expect(generator.next().value).toEqual(all([fork(divisionSaga)]));
+    expect(generator.next().value).toEqual(all([fork(failedSyncSaga)]));
     expect(generator.next().done).toBe(true);
   });
 });

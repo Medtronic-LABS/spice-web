@@ -53,6 +53,7 @@ export const PROTECTED_ROUTES = {
 
   branchByRegion: '/region/:regionId/:tenantId/branch',
   branchSummary: '/branch/:branchId/:tenantId',
+  failedSync: '/region/:regionId/:tenantId/failed-sync',
 
   // AF
   healthFacilityDashboard: '/health-facility',
@@ -100,6 +101,7 @@ export const routesWithSideMenu = [
   { route: PROTECTED_ROUTES.chiefdomSummary, disabledRoles: [APPCONSTANTS.ROLES.CHIEFDOM_ADMIN] },
   { route: PROTECTED_ROUTES.branchByRegion },
   { route: PROTECTED_ROUTES.branchSummary },
+  { route: PROTECTED_ROUTES.failedSync },
   { route: PROTECTED_ROUTES.healthFacilityByRegion },
   { route: PROTECTED_ROUTES.healthFacilityByDistrict },
   { route: PROTECTED_ROUTES.healthFacilityByChiefdom },
