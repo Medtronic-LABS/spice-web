@@ -85,6 +85,7 @@ const renderFailedSyncDetails = (row: IFailedSync): React.ReactElement => {
     { label: 'Status', value: row.status },
     { label: 'Category', value: row.category },
     { label: 'Retry Attempts', value: row.retryAttempts },
+    { label: 'Manual Retry Count', value: row.manualRetryCount ?? '-' },
     { label: 'Retryable', value: row.retryable ? 'Yes' : 'No' },
     { label: 'Synced By', value: row.createdByUsername || '-' },
     { label: 'Synced By Roles', value: row.createdByRoles?.length ? row.createdByRoles.join(', ') : '-' },
@@ -420,8 +421,8 @@ const FailedSync = (): React.ReactElement => {
       },
       {
         id: 5,
-        name: 'retryAttempts',
-        label: 'Retry Attempts',
+        name: 'manualRetryCount',
+        label: 'Manual Retry Count',
         width: '8%',
       },
       {

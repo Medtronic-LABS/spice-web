@@ -22,6 +22,7 @@ describe('FailedSync', () => {
       category: 'TRANSIENT',
       errorMessage: 'Connection refused',
       retryAttempts: 1,
+      manualRetryCount: 0,
       createdByUsername: 'sk.user',
       updatedAt: '2026-10-12T14:59:00+05:30'
     }

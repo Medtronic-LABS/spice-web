@@ -9,6 +9,7 @@ export interface IFailedSync {
   type: string;
   status: string;
   retryAttempts: number;
+  manualRetryCount: number;
   txnId: string | null;
   requestId: string;
   appVersion: string | null;
