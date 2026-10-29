@@ -1,8 +1,11 @@
 import * as ACTION_TYPES from './actionTypes';
 
 /**
- * One Failed offline_sync row, as returned by GET /offline-sync/failed. Mirrors the backend's
- * FailedSyncDTO - request_data is never included.
+ * One offline_sync row, as returned by GET /offline-sync/failed and GET /offline-sync/failed/recovered.
+ * Mirrors the backend's FailedSyncDTO - request_data is never included.
+ *
+ * On the recovered listing `status` is Success, `retryable` is always false, and `errorMessage` is the
+ * last error the row recorded before it succeeded.
  */
 export interface IFailedSync {
   id: number;
@@ -22,6 +25,12 @@ export interface IFailedSync {
   retryable: boolean;
   parentId: number | null;
   updatedAt: string;
+  /**
+   * Set on the recovered listing: the id of the user who triggered the manual retry, and that user's
+   * username. Both are null on the failed listing.
+   */
+  updatedBy: number | null;
+  updatedByUsername: string | null;
 }
 
 export interface IFetchFailedSyncListRequestPayload {
@@ -30,6 +39,11 @@ export interface IFetchFailedSyncListRequestPayload {
   category?: string | null;
   skip?: number | null;
   limit?: number | null;
+  /**
+   * Reads the recovered listing (succeeded after a manual retry) instead of the failed one. The two take
+   * the same filters, so only the endpoint differs - the saga strips this before sending the query.
+   */
+  recovered?: boolean;
 }
 
 export interface IFetchFailedSyncListSuccessPayload {

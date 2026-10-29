@@ -7,7 +7,10 @@ import * as failedSyncActions from './actions';
 import { FETCH_FAILED_SYNC_LIST_REQUEST, RETRY_FAILED_SYNC_REQUEST } from './actionTypes';
 
 /**
- * Worker saga: fetches one page of Failed offline_sync rows via GET /offline-service/offline-sync/failed
+ * Worker saga: fetches one page of offline_sync rows - the Failed ones via
+ * GET /offline-service/offline-sync/failed, or, when `recovered` is set, the ones that only succeeded
+ * after a manual retry via GET /offline-service/offline-sync/failed/recovered. Both listings return the
+ * same row shape and fill the same slice, because the screen shows one of them at a time.
  */
 export function* fetchFailedSyncListSaga({
   payload,
@@ -15,7 +18,9 @@ export function* fetchFailedSyncListSaga({
   failureCb
 }: IFetchFailedSyncListRequest): SagaIterator {
   try {
-    const { data } = yield call(offlineSyncService.fetchFailedSyncList as any, payload);
+    const { recovered, ...params } = payload;
+    const fetchList = recovered ? offlineSyncService.fetchRecoveredSyncList : offlineSyncService.fetchFailedSyncList;
+    const { data } = yield call(fetchList as any, params);
     const failedSyncList = data?.data ?? [];
     const totalCount = data?.totalCount ?? 0;
     const successPayload = { failedSyncList, totalCount };

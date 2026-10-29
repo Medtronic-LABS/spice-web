@@ -58,6 +58,49 @@ describe('failedSync sagas', () => {
       expect(dispatched).toEqual([failedSyncActions.fetchFailedSyncListSuccess({ failedSyncList: [], totalCount: 0 })]);
     });
 
+    it('reads the recovered endpoint when the recovered flag is set, without sending it as a param', async () => {
+      const fetchRecoveredSpy = jest.spyOn(offlineSyncService, 'fetchRecoveredSyncList').mockResolvedValue({
+        data: { data: mockFailedSyncRows, totalCount: 1 }
+      } as AxiosResponse);
+      const fetchFailedSpy = jest.spyOn(offlineSyncService, 'fetchFailedSyncList');
+
+      const dispatched: any[] = [];
+      await runSaga(
+        { dispatch: (action) => dispatched.push(action) },
+        fetchFailedSyncListSaga,
+        {
+          type: ACTION_TYPES.FETCH_FAILED_SYNC_LIST_REQUEST,
+          payload: { ...payload, recovered: true },
+          successCb: undefined,
+          failureCb: undefined
+        }
+      ).toPromise();
+
+      // The flag only picks the endpoint - the backend has no such query param.
+      expect(fetchRecoveredSpy).toHaveBeenCalledWith(payload);
+      expect(fetchFailedSpy).not.toHaveBeenCalled();
+      expect(dispatched).toEqual([
+        failedSyncActions.fetchFailedSyncListSuccess({ failedSyncList: mockFailedSyncRows, totalCount: 1 })
+      ]);
+    });
+
+    it('reads the failed endpoint when the recovered flag is off', async () => {
+      const fetchFailedSpy = jest.spyOn(offlineSyncService, 'fetchFailedSyncList').mockResolvedValue({
+        data: { data: mockFailedSyncRows, totalCount: 1 }
+      } as AxiosResponse);
+      const fetchRecoveredSpy = jest.spyOn(offlineSyncService, 'fetchRecoveredSyncList');
+
+      await runSaga({ dispatch: () => undefined }, fetchFailedSyncListSaga, {
+        type: ACTION_TYPES.FETCH_FAILED_SYNC_LIST_REQUEST,
+        payload: { ...payload, recovered: false },
+        successCb: undefined,
+        failureCb: undefined
+      }).toPromise();
+
+      expect(fetchFailedSpy).toHaveBeenCalledWith(payload);
+      expect(fetchRecoveredSpy).not.toHaveBeenCalled();
+    });
+
     it('dispatches failure and calls failureCb on error', async () => {
       const error = new Error('Fetch failed');
       const failureCb = jest.fn();

@@ -21,8 +21,24 @@ import {
 } from '../../store/failedSync/selectors';
 import { IFailedSync, IFailedSyncRetryResult } from '../../store/failedSync/types';
 import { useAppDispatch } from '../../store/hooks';
+import styles from './FailedSync.module.scss';
 
 const DETERMINISTIC_CATEGORY = 'DETERMINISTIC';
+
+/**
+ * The two listings this screen switches between. `failed` is GET /offline-sync/failed; `recovered` is
+ * GET /offline-sync/failed/recovered, the rows that only reached Success because somebody retried them by
+ * hand. A recovered row is finished, so nothing on that tab can be retried or selected.
+ */
+type SyncTab = 'failed' | 'recovered';
+
+const FAILED_TAB: SyncTab = 'failed';
+const RECOVERED_TAB: SyncTab = 'recovered';
+
+const TABS: Array<{ id: SyncTab; label: string }> = [
+  { id: FAILED_TAB, label: 'Failed Records' },
+  { id: RECOVERED_TAB, label: 'Recovered Records' }
+];
 
 const SINCE_DAYS_OPTIONS = [
   { id: 15, name: '15 Days' },
@@ -44,6 +60,12 @@ const CATEGORY_OPTIONS = [
   { id: 4, name: 'UNKNOWN' },
   { id: 5, name: 'STUCK' }
 ];
+
+/**
+ * STUCK only ever describes an InProgress row, so it can never match a recovered one - a row that was
+ * stuck when it was retried carries no error and reads as BLANK.
+ */
+const RECOVERED_CATEGORY_OPTIONS = CATEGORY_OPTIONS.filter((option) => option.name !== 'STUCK');
 
 interface IFailedSyncFilters {
   sinceDays: number | null;
@@ -75,7 +97,27 @@ const formatDateTime = (value: string) =>
   });
 
 /**
- * Renders every field of a Failed offline_sync row as a label/value grid, shared by the View and the
+ * Renders the stored error clamped to two lines, so one long stack trace cannot push a row off screen.
+ */
+const renderErrorCell = ({ errorMessage }: IFailedSync) =>
+  errorMessage ? (
+    <div
+      style={{
+        display: '-webkit-box',
+        WebkitLineClamp: 2,
+        WebkitBoxOrient: 'vertical',
+        overflow: 'hidden',
+        wordBreak: 'break-word'
+      }}
+    >
+      {errorMessage}
+    </div>
+  ) : (
+    '-'
+  );
+
+/**
+ * Renders every field of an offline_sync row as a label/value grid, shared by the View and the
  * force-retry confirmation modals so both show the same row details.
  */
 const renderFailedSyncDetails = (row: IFailedSync): React.ReactElement => {
@@ -89,6 +131,7 @@ const renderFailedSyncDetails = (row: IFailedSync): React.ReactElement => {
     { label: 'Retryable', value: row.retryable ? 'Yes' : 'No' },
     { label: 'Synced By', value: row.createdByUsername || '-' },
     { label: 'Synced By Roles', value: row.createdByRoles?.length ? row.createdByRoles.join(', ') : '-' },
+    { label: 'Updated By', value: row.updatedByUsername || '-' },
     { label: 'Txn Id', value: row.txnId || '-' },
     { label: 'Request Id', value: row.requestId || '-' },
     { label: 'Parent Id', value: row.parentId ?? '-' },
@@ -113,7 +156,9 @@ const renderFailedSyncDetails = (row: IFailedSync): React.ReactElement => {
 };
 
 /**
- * FailedSync component for listing Failed offline_sync rows, for support/admin review and triage.
+ * FailedSync component for support/admin review and triage of offline_sync rows. Two tabs over the same
+ * table: the Failed rows waiting to be recovered, and the rows that only reached Success because somebody
+ * retried them by hand, which is where an admin confirms a retry worked.
  * @returns {React.ReactElement}
  */
 const FailedSync = (): React.ReactElement => {
@@ -122,6 +167,7 @@ const FailedSync = (): React.ReactElement => {
   const failedSyncList = useSelector(failedSyncListSelector);
   const totalCount = useSelector(failedSyncTotalCountSelector);
   const loading = useSelector(failedSyncLoadingSelector);
+  const [tab, setTab] = useState<SyncTab>(FAILED_TAB);
   const [filters, setFilters] = useState<IFailedSyncFilters>({ sinceDays: null, type: null, category: null });
   const [viewRow, setViewRow] = useState<IFailedSync | null>(null);
   const [confirmRow, setConfirmRow] = useState<IFailedSync | null>(null);
@@ -133,8 +179,11 @@ const FailedSync = (): React.ReactElement => {
   const [showSelectedRetry, setShowSelectedRetry] = useState(false);
   const [selectedRetrying, setSelectedRetrying] = useState(false);
 
+  const isRecovered = tab === RECOVERED_TAB;
+
   /**
-   * Fetches the failed sync list based on the current filters and page.
+   * Fetches the current tab's list based on the filters and page. Both tabs take the same filters and fill
+   * the same slice, so only the endpoint the saga calls differs.
    */
   const fetchDetails = useCallback(() => {
     dispatch(
@@ -144,14 +193,21 @@ const FailedSync = (): React.ReactElement => {
           type: filters.type,
           category: filters.category,
           skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
-          limit: listParams.rowsPerPage
+          limit: listParams.rowsPerPage,
+          recovered: isRecovered
         },
         failureCb: (e) => {
-          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.FAILED_SYNC_FETCH_ERROR));
+          toastCenter.error(
+            ...getErrorToastArgs(
+              e,
+              APPCONSTANTS.OOPS,
+              isRecovered ? APPCONSTANTS.RECOVERED_SYNC_FETCH_ERROR : APPCONSTANTS.FAILED_SYNC_FETCH_ERROR
+            )
+          );
         }
       })
     );
-  }, [dispatch, filters, listParams.page, listParams.rowsPerPage]);
+  }, [dispatch, filters, isRecovered, listParams.page, listParams.rowsPerPage]);
 
   useEffect(() => {
     fetchDetails();
@@ -163,7 +219,7 @@ const FailedSync = (): React.ReactElement => {
    */
   useEffect(() => {
     setSelectedIds([]);
-  }, [filters, listParams.page]);
+  }, [filters, listParams.page, tab]);
 
   /**
    * Clear the failed sync list on unmount.
@@ -188,6 +244,23 @@ const FailedSync = (): React.ReactElement => {
     const selectedName = optionIds.length ? options.find((option) => option.id === optionIds[0])?.name ?? null : null;
     setFilters((prev) => ({ ...prev, [key]: selectedName }));
   };
+
+  /**
+   * Switches between the failed and recovered listings. The two carry different rows and, for Category,
+   * different options, so the filters, the page and any selection are cleared rather than carried across -
+   * a filter left over from the other tab would silently narrow this one.
+   */
+  const handleTabChange = useCallback(
+    (nextTab: SyncTab) => {
+      if (nextTab === tab) {
+        return;
+      }
+      setTab(nextTab);
+      setFilters({ sinceDays: null, type: null, category: null });
+      handlePage(APPCONSTANTS.INITIAL_PAGE);
+    },
+    [tab, handlePage]
+  );
 
   /**
    * Shows the toast for a retry result and refreshes the list so the row's updated status/attempts show up.
@@ -379,66 +452,59 @@ const FailedSync = (): React.ReactElement => {
     );
   }, [dispatch, selectedIds, handleSelectedRetryResult]);
 
+  /**
+   * The recovered tab drops the Retryable/Error ordering of the failed one and leads with what an admin
+   * came to check: how many hand retries the record took, the error that was last recorded before it went
+   * through, who triggered the retry, and when it finally succeeded.
+   */
   const columnDefs = useMemo(
-    () => [
-      {
-        id: 1,
-        name: 'id',
-        label: 'ID',
-        width: '10%',
-      },
-      {
-        id: 2,
-        name: 'type',
-        label: 'Type'
-      },
-      {
-        id: 3,
-        name: 'category',
-        label: 'Category'
-      },
-      {
-        id: 4,
-        name: 'errorMessage',
-        label: 'Error Message',
-        width: '20%',
-        cellFormatter: ({ errorMessage }: IFailedSync) =>
-          errorMessage ? (
-            <div
-              style={{
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden',
-                wordBreak: 'break-word'
-              }}
-            >
-              {errorMessage}
-            </div>
-          ) : (
-            '-'
-          )
-      },
-      {
-        id: 5,
-        name: 'manualRetryCount',
-        label: 'Manual Retry Count',
-        width: '8%',
-      },
-      {
-        id: 6,
-        name: 'createdByUsername',
-        label: 'Synced By',
-        cellFormatter: ({ createdByUsername }: IFailedSync) => createdByUsername || '-'
-      },
-      {
-        id: 7,
-        name: 'updatedAt',
-        label: 'Updated At',
-        cellFormatter: ({ updatedAt }: IFailedSync) => (updatedAt ? formatDateTime(updatedAt) : '-')
-      }
-    ],
-    []
+    () =>
+      isRecovered
+        ? [
+            { id: 1, name: 'id', label: 'ID', width: '10%' },
+            { id: 2, name: 'type', label: 'Type' },
+            { id: 3, name: 'category', label: 'Category' },
+            { id: 4, name: 'manualRetryCount', label: 'Manual Retry Count', width: '8%' },
+            { id: 5, name: 'errorMessage', label: 'Last Error', width: '20%', cellFormatter: renderErrorCell },
+            {
+              id: 6,
+              name: 'createdByUsername',
+              label: 'Synced By',
+              cellFormatter: ({ createdByUsername }: IFailedSync) => createdByUsername || '-'
+            },
+            {
+              id: 7,
+              name: 'updatedByUsername',
+              label: 'Updated By',
+              cellFormatter: ({ updatedByUsername }: IFailedSync) => updatedByUsername || '-'
+            },
+            {
+              id: 8,
+              name: 'updatedAt',
+              label: 'Succeeded At',
+              cellFormatter: ({ updatedAt }: IFailedSync) => (updatedAt ? formatDateTime(updatedAt) : '-')
+            }
+          ]
+        : [
+            { id: 1, name: 'id', label: 'ID', width: '10%' },
+            { id: 2, name: 'type', label: 'Type' },
+            { id: 3, name: 'category', label: 'Category' },
+            { id: 4, name: 'errorMessage', label: 'Error Message', width: '20%', cellFormatter: renderErrorCell },
+            { id: 5, name: 'manualRetryCount', label: 'Manual Retry Count', width: '8%' },
+            {
+              id: 6,
+              name: 'createdByUsername',
+              label: 'Synced By',
+              cellFormatter: ({ createdByUsername }: IFailedSync) => createdByUsername || '-'
+            },
+            {
+              id: 7,
+              name: 'updatedAt',
+              label: 'Updated At',
+              cellFormatter: ({ updatedAt }: IFailedSync) => (updatedAt ? formatDateTime(updatedAt) : '-')
+            }
+          ],
+    [isRecovered]
   );
 
   return (
@@ -447,13 +513,17 @@ const FailedSync = (): React.ReactElement => {
         <DetailCard
           header='Failed Sync'
           isFilter={true}
-          buttonLabel='Retry All Retryable'
-          buttonIcon={ResetIconUrl}
-          onButtonClick={handleBulkRetryClick}
-          customLabel={`Retry Selected${selectedIds.length ? ` (${selectedIds.length})` : ''}`}
-          customButtonIcon={ResetIconUrl}
-          customButtonDisabled={!selectedIds.length}
-          onCustomClick={() => setShowSelectedRetry(true)}
+          {...(isRecovered
+            ? {}
+            : {
+                buttonLabel: 'Retry All Retryable',
+                buttonIcon: ResetIconUrl,
+                onButtonClick: handleBulkRetryClick,
+                customLabel: `Retry Selected${selectedIds.length ? ` (${selectedIds.length})` : ''}`,
+                customButtonIcon: ResetIconUrl,
+                customButtonDisabled: !selectedIds.length,
+                onCustomClick: () => setShowSelectedRetry(true)
+              })}
           onChange={handleFilterChange}
           onFilterData={[
             {
@@ -464,7 +534,8 @@ const FailedSync = (): React.ReactElement => {
               isSearchable: false,
               isSingleSelect: true,
               data: SINCE_DAYS_OPTIONS,
-              isShow: true
+              isShow: true,
+              resetKey: tab
             },
             {
               id: 2,
@@ -474,7 +545,8 @@ const FailedSync = (): React.ReactElement => {
               isSearchable: false,
               isSingleSelect: true,
               data: TYPE_OPTIONS,
-              isShow: true
+              isShow: true,
+              resetKey: tab
             },
             {
               id: 3,
@@ -483,39 +555,58 @@ const FailedSync = (): React.ReactElement => {
               isFacility: false,
               isSearchable: false,
               isSingleSelect: true,
-              data: CATEGORY_OPTIONS,
-              isShow: true
+              data: isRecovered ? RECOVERED_CATEGORY_OPTIONS : CATEGORY_OPTIONS,
+              isShow: true,
+              resetKey: tab
             }
           ]}
         >
-          <CustomTable
-            loading={loading}
-            rowData={failedSyncList}
-            columnsDef={columnDefs}
-            isEdit={false}
-            isDelete={false}
-            isView={true}
-            onRowView={setViewRow}
-            isSelectable={true}
-            selectedRowIds={selectedIds}
-            isRowSelectable={isRowSelectable}
-            onSelectionChange={handleSelectionChange}
-            isCustom={true}
-            CustomIcon={RetryIcon}
-            customTitle='Retry'
-            customIconStyle={{ width: 16 }}
-            onCustomConfirmed={handleRetryClick}
-            actionFormatter={{ hideCustomIcon: (rowData: IFailedSync) => rowData.id === retryingId }}
-            page={listParams.page}
-            rowsPerPage={listParams.rowsPerPage}
-            count={totalCount}
-            handlePageChange={handlePage}
-          />
+          <>
+            <ul className={`nav ${styles.tabs}`} role='tablist'>
+              {TABS.map(({ id, label }) => (
+                <li className='nav-item' key={id} role='presentation'>
+                  <button
+                    type='button'
+                    role='tab'
+                    aria-selected={tab === id}
+                    className={`${styles.tab} ${tab === id ? styles.active : ''}`}
+                    onClick={() => handleTabChange(id)}
+                  >
+                    {label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {isRecovered && <div className={styles.tabHint}>{APPCONSTANTS.RECOVERED_SYNC_INFO}</div>}
+            <CustomTable
+              loading={loading}
+              rowData={failedSyncList}
+              columnsDef={columnDefs}
+              isEdit={false}
+              isDelete={false}
+              isView={true}
+              onRowView={setViewRow}
+              isSelectable={!isRecovered}
+              selectedRowIds={selectedIds}
+              isRowSelectable={isRowSelectable}
+              onSelectionChange={handleSelectionChange}
+              isCustom={!isRecovered}
+              CustomIcon={RetryIcon}
+              customTitle='Retry'
+              customIconStyle={{ width: 16 }}
+              onCustomConfirmed={handleRetryClick}
+              actionFormatter={{ hideCustomIcon: (rowData: IFailedSync) => rowData.id === retryingId }}
+              page={listParams.page}
+              rowsPerPage={listParams.rowsPerPage}
+              count={totalCount}
+              handlePageChange={handlePage}
+            />
+          </>
         </DetailCard>
       </div>
       <ModalViewer
         show={Boolean(viewRow)}
-        title={`Failed Sync Details - ID ${viewRow?.id ?? ''}`}
+        title={`${isRecovered ? 'Recovered' : 'Failed'} Sync Details - ID ${viewRow?.id ?? ''}`}
         handleCancel={() => setViewRow(null)}
         size='modal-lg'
       >

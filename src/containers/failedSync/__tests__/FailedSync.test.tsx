@@ -311,4 +311,178 @@ describe('FailedSync', () => {
       expect(() => act(() => retryAction.failureCb(new Error('boom')))).not.toThrow();
     });
   });
+  describe('recovered records tab', () => {
+    const recoveredStore = mockStore({
+      failedSync: {
+        failedSyncList: [
+          {
+            id: 9,
+            type: 'Assessment',
+            status: 'Success',
+            category: 'TRANSIENT',
+            errorMessage: 'Read timed out',
+            retryAttempts: 0,
+            manualRetryCount: 2,
+            retryable: false,
+            createdByUsername: 'sk.user',
+            updatedByUsername: 'admin.user',
+            updatedAt: '2026-10-12T14:59:00+05:30'
+          }
+        ],
+        totalCount: 1,
+        loading: false,
+        error: null
+      },
+      user: { user: { country: { id: 1 }, appTypes: [] } },
+      common: { labelName: null }
+    });
+
+    /**
+     * Renders the screen and clicks through to the given tab, returning the props the table was last
+     * rendered with.
+     */
+    const openTab = (label: string) => {
+      render(
+        <Provider store={recoveredStore}>
+          <Router>
+            <FailedSync />
+          </Router>
+        </Provider>
+      );
+      recoveredStore.clearActions();
+      fireEvent.click(screen.getByText(label));
+      return mockChildComponent.mock.calls[mockChildComponent.mock.calls.length - 1][0] as any;
+    };
+
+    afterEach(() => {
+      recoveredStore.clearActions();
+    });
+
+    it('should start on the failed tab and ask for the failed listing', () => {
+      render(
+        <Provider store={recoveredStore}>
+          <Router>
+            <FailedSync />
+          </Router>
+        </Provider>
+      );
+      const fetchAction = recoveredStore
+        .getActions()
+        .find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
+      expect(fetchAction.payload.recovered).toBe(false);
+      expect(screen.getByRole('tab', { name: 'Failed Records' })).toHaveAttribute('aria-selected', 'true');
+    });
+
+    it('should ask for the recovered listing once that tab is opened', () => {
+      openTab('Recovered Records');
+      const fetchAction = recoveredStore
+        .getActions()
+        .find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
+      expect(fetchAction.payload).toEqual(
+        expect.objectContaining({ recovered: true, sinceDays: null, type: null, category: null, skip: 0 })
+      );
+      expect(screen.getByRole('tab', { name: 'Recovered Records' })).toHaveAttribute('aria-selected', 'true');
+    });
+
+    it('should show the columns an admin needs to confirm a retry worked', () => {
+      const tableProps = openTab('Recovered Records');
+      expect(tableProps.columnsDef.map((column: any) => column.label)).toEqual([
+        'ID',
+        'Type',
+        'Category',
+        'Manual Retry Count',
+        'Last Error',
+        'Synced By',
+        'Updated By',
+        'Succeeded At'
+      ]);
+      const updatedBy = tableProps.columnsDef.find((column: any) => column.label === 'Updated By');
+      expect(updatedBy.cellFormatter({ updatedByUsername: 'admin.user' })).toBe('admin.user');
+      expect(updatedBy.cellFormatter({ updatedByUsername: null })).toBe('-');
+      const succeededAt = tableProps.columnsDef.find((column: any) => column.label === 'Succeeded At');
+      expect(succeededAt.cellFormatter({ updatedAt: '2026-10-12T14:59:00+05:30' })).toEqual(
+        expect.stringContaining('2026')
+      );
+      expect(succeededAt.cellFormatter({ updatedAt: null })).toBe('-');
+      const lastError = tableProps.columnsDef.find((column: any) => column.label === 'Last Error');
+      expect(lastError.cellFormatter({ errorMessage: null })).toBe('-');
+    });
+
+    it('should offer no retry action and no row selection on a recovered record', () => {
+      const tableProps = openTab('Recovered Records');
+      expect(tableProps.isCustom).toBe(false);
+      expect(tableProps.isSelectable).toBe(false);
+      expect(screen.queryByText('Retry All Retryable')).not.toBeInTheDocument();
+      expect(screen.queryByText(/Retry Selected/)).not.toBeInTheDocument();
+    });
+
+    it('should still open the details grid, with the manual retry count on it', () => {
+      const tableProps = openTab('Recovered Records');
+      act(() => tableProps.onRowView(recoveredStore.getState().failedSync.failedSyncList[0]));
+      expect(screen.getByText('Recovered Sync Details - ID 9')).toBeInTheDocument();
+      expect(screen.getByText('Manual Retry Count')).toBeInTheDocument();
+      expect(screen.getByText('2')).toBeInTheDocument();
+    });
+
+    it('should drop the filters when the tab changes, so one tab never narrows the other', () => {
+      render(
+        <Provider store={recoveredStore}>
+          <Router>
+            <FailedSync />
+          </Router>
+        </Provider>
+      );
+      fireEvent.click(screen.getByText('Since Days'));
+      fireEvent.click(screen.getByLabelText(/15 Days/));
+      recoveredStore.clearActions();
+      fireEvent.click(screen.getByText('Recovered Records'));
+      const fetchAction = recoveredStore
+        .getActions()
+        .find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
+      expect(fetchAction.payload).toEqual(
+        expect.objectContaining({ recovered: true, sinceDays: null, type: null, category: null })
+      );
+    });
+
+    it('should go back to the failed listing when that tab is reopened', () => {
+      render(
+        <Provider store={recoveredStore}>
+          <Router>
+            <FailedSync />
+          </Router>
+        </Provider>
+      );
+      fireEvent.click(screen.getByText('Recovered Records'));
+      recoveredStore.clearActions();
+      fireEvent.click(screen.getByText('Failed Records'));
+      const fetchAction = recoveredStore
+        .getActions()
+        .find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
+      expect(fetchAction.payload.recovered).toBe(false);
+      expect(screen.getByText('Retry All Retryable')).toBeInTheDocument();
+    });
+
+    it('should not refetch when the tab already open is clicked again', () => {
+      render(
+        <Provider store={recoveredStore}>
+          <Router>
+            <FailedSync />
+          </Router>
+        </Provider>
+      );
+      recoveredStore.clearActions();
+      fireEvent.click(screen.getByText('Failed Records'));
+      expect(
+        recoveredStore.getActions().filter((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST)
+      ).toHaveLength(0);
+    });
+
+    it('should report a recovered listing failure without throwing', () => {
+      openTab('Recovered Records');
+      const fetchAction = recoveredStore
+        .getActions()
+        .find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
+      expect(() => fetchAction.failureCb(new Error('boom'))).not.toThrow();
+    });
+  });
 });

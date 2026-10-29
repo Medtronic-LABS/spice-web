@@ -362,6 +362,9 @@ const APPCONSTANTS = {
   FAILED_SYNC_BULK_RETRY_INFO:
     'Re-queues the failed rows the server considers safe to retry. DETERMINISTIC and UNKNOWN rows are never picked up here - retry those one at a time from the list.',
   FAILED_SYNC_BULK_RETRY_NONE: 'No retryable rows were found for the selected options.',
+  RECOVERED_SYNC_FETCH_ERROR: 'Unable to load the recovered sync list. Please try after sometime.',
+  RECOVERED_SYNC_INFO:
+    'Records that only went through because someone retried them by hand. The category is read from the last error stored before the record succeeded, so it may differ from the one shown when it was retried.',
 
   UNLOCK_USER_SUCCESS: 'User unlocked successfully.',
   UNLOCK_USER_FAIL: 'Unable to unlock the user. Please try after sometime.',
