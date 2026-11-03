@@ -3,6 +3,7 @@ import MockAdapter from 'axios-mock-adapter';
 import {
   login,
   logout,
+  refreshSession,
   fetchLoggedInUser,
   fetchUserRoles,
   changePasswordReq,
@@ -33,21 +34,39 @@ describe('User APIs', () => {
     mockAxios.reset();
   });
 
-  it('login sends a POST request to /auth-service/session with correct data', async () => {
-    const username = 'user';
-    const password = 'pass';
-    const formData = new FormData();
-    formData.append('username', username);
-    formData.append('password', password);
+  const formEntries = (data: FormData) => Array.from(data.entries());
 
+  it('login sends a POST request to /auth-service/session with correct data', async () => {
     mockAxios.onPost('/auth-service/session').reply(200, {});
 
-    await login(username, password);
+    await login('user', 'pass');
 
     expect(mockAxios.history.post.length).toBe(1);
     expect(mockAxios.history.post[0].url).toBe('/auth-service/session');
     expect(mockAxios.history.post[0].headers['Content-Type']).toBe('multipart/form-data');
-    expect(mockAxios.history.post[0].data).toEqual(formData);
+    expect(formEntries(mockAxios.history.post[0].data)).toEqual([
+      ['username', 'user'],
+      ['password', 'pass'],
+      ['rememberMe', 'false']
+    ]);
+  });
+
+  it('login forwards the Remember me choice to the server', async () => {
+    mockAxios.onPost('/auth-service/session').reply(200, {});
+
+    await login('user', 'pass', true);
+
+    expect(mockAxios.history.post[0].data.get('rememberMe')).toBe('true');
+  });
+
+  it('refreshSession posts to /auth-service/refresh without a body or credentials', async () => {
+    mockAxios.onPost('/auth-service/refresh').reply(200, {});
+
+    await refreshSession();
+
+    expect(mockAxios.history.post.length).toBe(1);
+    expect(mockAxios.history.post[0].url).toBe('/auth-service/refresh');
+    expect(mockAxios.history.post[0].data).toBeUndefined();
   });
 
   it('logout sends a GET request to /auth-service/logout with correct token header', async () => {

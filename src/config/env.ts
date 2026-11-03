@@ -58,9 +58,6 @@ export const appEnv = {
   get passwordHashKey(): string | undefined {
     return readEnv('REACT_APP_PASSWORD_HASH_KEY');
   },
-  get cryptrSecretKey(): string | undefined {
-    return readEnv('REACT_APP_CRYPTR_SECRET_KEY');
-  },
   get googleAnalyticsTrackingId(): string | undefined {
     return readEnv('REACT_APP_GA_TRACKING_ID');
   },

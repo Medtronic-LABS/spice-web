@@ -8,7 +8,6 @@ import { loginRequest } from '../../../store/user/actions';
 import toastCenter from '../../../utils/toastCenter';
 import localStorageServices from '../../../global/localStorageServices';
 import APPCONSTANTS from '../../../constants/appConstants';
-import * as commonUtils from '../../../utils/commonUtils';
 
 const mockStore = configureMockStore([]);
 
@@ -424,19 +423,13 @@ describe('Login', () => {
   });
 
   describe('Remember Me Functionality', () => {
-    it('should load saved credentials from localStorage', () => {
-      const mockUsername = 'saved@example.com';
-      const mockPassword = 'encrypted-password';
-      const mockDecryptedPassword = 'decrypted-password';
-
+    it('prefills the username and checkbox but never a password', () => {
       (localStorageServices.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key === APPCONSTANTS.USERNAME) { return mockUsername; }
-        if (key === APPCONSTANTS.PASSWORD) { return mockPassword; }
+        if (key === APPCONSTANTS.USERNAME) { return 'saved@example.com'; }
         if (key === APPCONSTANTS.REMEMBER_ME) { return true; }
+        if (key === APPCONSTANTS.LEGACY_PASSWORD) { return 'legacy-ciphertext'; }
         return null;
       });
-
-      jest.spyOn(commonUtils, 'decryptData').mockReturnValue(mockDecryptedPassword);
 
       renderLogin();
 
@@ -444,9 +437,10 @@ describe('Login', () => {
       const passwordInput = screen.getByLabelText(/password/i) as HTMLInputElement;
       const rememberMeCheckbox = screen.getByRole('checkbox') as HTMLInputElement;
 
-      expect(emailInput.value).toBe(mockUsername);
-      expect(passwordInput.value).toBe(mockDecryptedPassword);
+      expect(emailInput.value).toBe('saved@example.com');
+      expect(passwordInput.value).toBe('');
       expect(rememberMeCheckbox.checked).toBe(true);
+      expect(localStorageServices.getItem).not.toHaveBeenCalledWith(APPCONSTANTS.LEGACY_PASSWORD);
     });
 
     it('should handle missing saved credentials', () => {
@@ -456,44 +450,11 @@ describe('Login', () => {
 
       const emailInput = screen.getByLabelText(/email, username or mobile number/i) as HTMLInputElement;
       const passwordInput = screen.getByLabelText(/password/i) as HTMLInputElement;
+      const rememberMeCheckbox = screen.getByRole('checkbox') as HTMLInputElement;
 
       expect(emailInput.value).toBe('');
       expect(passwordInput.value).toBe('');
-    });
-
-    it('should decrypt saved password on load', () => {
-      const mockPassword = 'encrypted-password';
-      const mockDecryptedPassword = 'decrypted-password';
-
-      (localStorageServices.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key === APPCONSTANTS.PASSWORD) { return mockPassword; }
-        return null;
-      });
-
-      const decryptSpy = jest.spyOn(commonUtils, 'decryptData').mockReturnValue(mockDecryptedPassword);
-
-      renderLogin();
-
-      expect(decryptSpy).toHaveBeenCalledWith(mockPassword);
-    });
-
-    it('should update initialFormValues when username and password exist in localStorage', () => {
-      const mockUsername = 'saved@example.com';
-      const mockPassword = 'encrypted-password';
-      const mockDecryptedPassword = 'decrypted-password';
-
-      (localStorageServices.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key === APPCONSTANTS.USERNAME) { return mockUsername; }
-        if (key === APPCONSTANTS.PASSWORD) { return mockPassword; }
-        return null;
-      });
-
-      jest.spyOn(commonUtils, 'decryptData').mockReturnValue(mockDecryptedPassword);
-
-      renderLogin();
-
-      const emailInput = screen.getByLabelText(/email, username or mobile number/i) as HTMLInputElement;
-      expect(emailInput.value).toBe(mockUsername);
+      expect(rememberMeCheckbox.checked).toBe(false);
     });
   });
 
@@ -565,24 +526,12 @@ describe('Login', () => {
       });
     });
 
-    it('should update initial form values on username/password change in useEffect', () => {
-      const mockUsername = 'saved@example.com';
-      const mockPassword = 'encrypted-password';
-      const mockDecryptedPassword = 'decrypted-password';
-
-      (localStorageServices.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key === APPCONSTANTS.USERNAME) { return mockUsername; }
-        if (key === APPCONSTANTS.PASSWORD) { return mockPassword; }
-        return null;
-      });
-
-      jest.spyOn(commonUtils, 'decryptData').mockReturnValue(mockDecryptedPassword);
-
+    it('reads only the username and remember flag from localStorage', () => {
       renderLogin();
 
       expect(localStorageServices.getItem).toHaveBeenCalledWith(APPCONSTANTS.USERNAME);
-      expect(localStorageServices.getItem).toHaveBeenCalledWith(APPCONSTANTS.PASSWORD);
       expect(localStorageServices.getItem).toHaveBeenCalledWith(APPCONSTANTS.REMEMBER_ME);
+      expect(localStorageServices.getItem).not.toHaveBeenCalledWith(APPCONSTANTS.LEGACY_PASSWORD);
     });
   });
 
@@ -648,19 +597,6 @@ describe('Login', () => {
       // Just verify that the inputs accept the values
       expect((emailInput as HTMLInputElement).value).toBe('test+tag@example.com');
       expect((passwordInput as HTMLInputElement).value).toBe('password123');
-    });
-
-    it('should handle decryptData returning null', () => {
-      const mockPassword = 'encrypted-password';
-
-      (localStorageServices.getItem as jest.Mock).mockImplementation((key: string) => {
-        if (key === APPCONSTANTS.PASSWORD) { return mockPassword; }
-        return null;
-      });
-
-      jest.spyOn(commonUtils, 'decryptData').mockReturnValue(null as any);
-
-      expect(() => renderLogin()).not.toThrow();
     });
   });
 

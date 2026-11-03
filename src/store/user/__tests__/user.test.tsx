@@ -38,11 +38,6 @@ jest.mock('crypto-js', () => ({
   }
 }));
 
-// Mock encryptData function
-jest.mock('../../../utils/commonUtils', () => ({
-  encryptData: jest.fn((password) => password)
-}));
-
 // Mock the selector function used in the saga
 const mockState = {
   user: {
@@ -116,7 +111,7 @@ describe('User Saga', () => {
         }
       ).toPromise();
 
-      expect(loginUserSpy).toHaveBeenCalledWith(username, hashedPassword);
+      expect(loginUserSpy).toHaveBeenCalledWith(username, hashedPassword, expect.any(Boolean));
       expect(fetchLoggedInUserSpy).toHaveBeenCalled();
       expect(dispatched).toEqual([
         userActions.addUserTenantID(userTenantID),
@@ -168,7 +163,7 @@ describe('User Saga', () => {
         }
       ).toPromise();
 
-      expect(loginUserSpy).toHaveBeenCalledWith(username, hashedPassword);
+      expect(loginUserSpy).toHaveBeenCalledWith(username, hashedPassword, expect.any(Boolean));
       expect(fetchLoggedInUserSpy).toHaveBeenCalled();
       expect(dispatched).toEqual([
         userActions.addUserTenantID(userTenantID),
@@ -218,7 +213,7 @@ describe('User Saga', () => {
         }
       ).toPromise();
 
-      expect(loginUserSpy).toHaveBeenCalledWith(username, hashedPassword);
+      expect(loginUserSpy).toHaveBeenCalledWith(username, hashedPassword, expect.any(Boolean));
       expect(fetchLoggedInUserSpy).toHaveBeenCalled();
       expect(dispatched).toEqual([
         userActions.addUserTenantID(userTenantID),
@@ -277,7 +272,7 @@ describe('User Saga', () => {
         }
       ).toPromise();
 
-      expect(loginUserSpy).toHaveBeenCalledWith(username, hashedPassword);
+      expect(loginUserSpy).toHaveBeenCalledWith(username, hashedPassword, expect.any(Boolean));
       expect(fetchLoggedInUserSpy).toHaveBeenCalled();
       expect(dispatched).toEqual([
         userActions.addUserTenantID(userTenantID),
@@ -342,7 +337,7 @@ describe('User Saga', () => {
         }
       ).toPromise();
 
-      expect(loginUserSpy).toHaveBeenCalledWith(username, hashedPassword);
+      expect(loginUserSpy).toHaveBeenCalledWith(username, hashedPassword, expect.any(Boolean));
       expect(fetchLoggedInUserSpy).toHaveBeenCalled();
       expect(dispatched).toEqual([
         userActions.addUserTenantID(userTenantID),
@@ -384,7 +379,7 @@ describe('User Saga', () => {
           type: ACTION_TYPES.LOGIN_REQUEST
         }
       ).toPromise();
-      expect(loginUserSpy).toHaveBeenCalledWith(username, hashedPassword);
+      expect(loginUserSpy).toHaveBeenCalledWith(username, hashedPassword, expect.any(Boolean));
       expect(dispatched).toEqual([userActions.resetStore(), userActions.loginFailure({ error })]);
       expect(loginUserSpy).toHaveBeenCalledTimes(1);
     });
@@ -408,7 +403,7 @@ describe('User Saga', () => {
           type: ACTION_TYPES.LOGIN_REQUEST
         }
       ).toPromise();
-      expect(loginUserSpy).toHaveBeenCalledWith(username, hashedPassword);
+      expect(loginUserSpy).toHaveBeenCalledWith(username, hashedPassword, expect.any(Boolean));
       expect(dispatched).not.toEqual([userActions.resetStore(), userActions.loginFailure({ error })]);
       expect(loginUserSpy).toHaveBeenCalledTimes(1);
     });
@@ -420,37 +415,39 @@ describe('User Saga', () => {
       jest.clearAllMocks();
     });
 
-    it('should set items in local storage when rememberMe is true', () => {
-      const username = 'testuser';
-      const password = 'testpassword';
-      const rememberMe = true;
-
+    it('stores only username and the remember flag when rememberMe is true', () => {
       const setItemsSpy = jest.spyOn(localStorageServices, 'setItems');
+      const deleteItemSpy = jest.spyOn(localStorageServices, 'deleteItem');
       const deleteItemsSpy = jest.spyOn(localStorageServices, 'deleteItems');
 
-      updateRememberMe(username, password, rememberMe);
+      updateRememberMe('testuser', true);
 
       expect(setItemsSpy).toHaveBeenCalledWith([
-        { key: APPCONSTANTS.USERNAME, value: username },
-        { key: APPCONSTANTS.PASSWORD, value: password },
-        { key: APPCONSTANTS.REMEMBER_ME, value: rememberMe }
+        { key: APPCONSTANTS.USERNAME, value: 'testuser' },
+        { key: APPCONSTANTS.REMEMBER_ME, value: true }
       ]);
       expect(deleteItemsSpy).not.toHaveBeenCalled();
+      // legacy encrypted password is purged on every login
+      expect(deleteItemSpy).toHaveBeenCalledWith(APPCONSTANTS.LEGACY_PASSWORD);
     });
 
-    it('should delete items from local storage when rememberMe is false', () => {
-      const rememberMe = false;
+    it('never writes a password-like value to localStorage', () => {
+      const setItemSpy = jest.spyOn(Storage.prototype, 'setItem');
 
+      updateRememberMe('testuser', true);
+
+      const written = setItemSpy.mock.calls.map(([key]) => key);
+      expect(written).not.toContain(APPCONSTANTS.LEGACY_PASSWORD);
+      expect(written.sort()).toEqual([APPCONSTANTS.REMEMBER_ME, APPCONSTANTS.USERNAME].sort());
+    });
+
+    it('deletes items from local storage when rememberMe is false', () => {
       const deleteItemsSpy = jest.spyOn(localStorageServices, 'deleteItems');
       const setItemsSpy = jest.spyOn(localStorageServices, 'setItems');
 
-      updateRememberMe('testuser', 'testpassword', rememberMe);
+      updateRememberMe('testuser', false);
 
-      expect(deleteItemsSpy).toHaveBeenCalledWith([
-        APPCONSTANTS.USERNAME,
-        APPCONSTANTS.PASSWORD,
-        APPCONSTANTS.REMEMBER_ME
-      ]);
+      expect(deleteItemsSpy).toHaveBeenCalledWith([APPCONSTANTS.USERNAME, APPCONSTANTS.REMEMBER_ME]);
       expect(setItemsSpy).not.toHaveBeenCalled();
     });
 
@@ -461,7 +458,7 @@ describe('User Saga', () => {
         throw error;
       });
 
-      updateRememberMe('testuser', 'testpassword', true);
+      updateRememberMe('testuser', true);
 
       expect(consoleErrorSpy).toHaveBeenCalledWith('Error occured', error);
     });

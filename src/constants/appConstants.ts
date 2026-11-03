@@ -6,17 +6,10 @@ const APPCONSTANTS = {
   APP_VERSION: 'av',
   SECRET_TOKEN: 'sat',
   USERNAME: 'un',
-  PASSWORD: 'pw',
+  // Legacy key. Held an AES-encrypted password hash until UHIS-2851; only ever read to purge it.
+  LEGACY_PASSWORD: 'pw',
   REMEMBER_ME: 'rm',
   TENANT_ID: 'ti',
-  ENCRYPTION: {
-    ALGM: 'aes-256-gcm',
-    IV: 'ncd@123',
-    SALT: 'ncd@123',
-    ITERATION: 2048,
-    KEYLEN: 32,
-    DIGEST: 'sha512'
-  },
   PAGINATION_RANGE: 5,
   INITIAL_PAGE: 1,
   ROWS_PER_PAGE_OF_TABLE: 10,

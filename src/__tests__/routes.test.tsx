@@ -16,8 +16,7 @@ import { goToUrl } from '../utils/routeUtil';
 
 // Mocking the utility functions
 jest.mock('../utils/routeUtil', () => ({
-  goToUrl: jest.fn(),
-  decryptData: jest.fn()
+  goToUrl: jest.fn()
 }));
 
 // Mock react-leaflet to avoid ES module issues

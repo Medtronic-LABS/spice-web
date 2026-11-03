@@ -4,6 +4,8 @@ import ApiError from './ApiError';
 import ERRORS from '../constants/errors';
 import APPCONSTANTS from '../constants/appConstants';
 import sessionStorageServices from './sessionStorageServices';
+import localStorageServices from './localStorageServices';
+import { refreshSession } from '../services/userAPI';
 import { fetchLoggedInUser, resetStore, sessionTimedout } from '../store/user/actions';
 import { PUBLIC_ROUTES } from '../constants/route';
 import { appEnv } from '../config/env';
@@ -12,6 +14,67 @@ const publicRoutes = [
   PUBLIC_ROUTES.privacyPolicy,
   PUBLIC_ROUTES.info,
 ];
+
+const AUTH_ENDPOINTS = ['/auth-service/session', '/auth-service/refresh', '/auth-service/logout'];
+const HTTP_UNAUTHORIZED = 401;
+const HTTP_CONFLICT = 409;
+
+let refreshInFlight: Promise<boolean> | null = null;
+
+const REFRESH_CONFLICT_RETRIES = 2;
+const REFRESH_CONFLICT_DELAY_MS = 300;
+
+const delay = (ms: number) =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, ms);
+  });
+
+const refreshWithConflictRetry = async (): Promise<boolean> => {
+  for (let attempt = 0; attempt <= REFRESH_CONFLICT_RETRIES; attempt += 1) {
+    const response: AxiosResponse = await refreshSession();
+    if (response?.status === HTTP_CONFLICT) {
+      // Another tab/request rotated the cookie a moment ago and its Set-Cookie may not have been applied yet.
+      // Retrying right away would reuse the stale cookie, so wait briefly and refresh again with the new one.
+      await delay(REFRESH_CONFLICT_DELAY_MS);
+    } else if (response?.status === 200) {
+      const tenantId = response.headers?.tenantid;
+      if (tenantId) {
+        sessionStorageServices.setItem(APPCONSTANTS.USER_TENANTID, tenantId);
+      }
+      sessionStorageServices.setItem('iLi', true);
+      return true;
+    } else {
+      return false;
+    }
+  }
+  return false;
+};
+
+/**
+ * Silently exchanges the HttpOnly RememberMe cookie (set by the server on a Remember me login) for a new session.
+ * Concurrent 401s share one request.
+ * @return {Promise<boolean>} true when the session was renewed
+ */
+const silentRefresh = (): Promise<boolean> => {
+  if (!refreshInFlight) {
+    refreshInFlight = refreshWithConflictRetry()
+      .catch(() => false)
+      .finally(() => {
+        refreshInFlight = null;
+      });
+  }
+  return refreshInFlight;
+};
+
+const canRefresh = (response: AxiosResponse): boolean => {
+  const config: any = response.config || {};
+  return (
+    response.status === HTTP_UNAUTHORIZED &&
+    !config.retriedAfterRefresh &&
+    !AUTH_ENDPOINTS.includes(config.url) &&
+    Boolean(localStorageServices.getItem(APPCONSTANTS.REMEMBER_ME))
+  );
+};
 
 /**
  * Handles the response status and throws appropriate errors.
@@ -88,8 +151,26 @@ export const setupInterceptors = (store: any) => {
     (error: any) => Promise.reject(error)
   );
 
+  // One-time cleanup: before UHIS-2851 Remember me kept an AES-encrypted password hash in localStorage.
+  localStorageServices.deleteItem(APPCONSTANTS.LEGACY_PASSWORD);
+
   axios.interceptors.response.use(
-    (response: AxiosResponse) => responseStatusReturn(response, store),
+    (response: AxiosResponse) => {
+      if (response.config?.url === '/auth-service/refresh') {
+        // Callers inspect the status themselves; a failed refresh must not raise a session-timeout.
+        return response;
+      }
+      if (canRefresh(response)) {
+        return silentRefresh().then((renewed) => {
+          if (renewed) {
+            return axios.request({ ...response.config, retriedAfterRefresh: true } as any);
+          }
+          localStorageServices.deleteItem(APPCONSTANTS.REMEMBER_ME);
+          return responseStatusReturn(response, store);
+        });
+      }
+      return responseStatusReturn(response, store);
+    },
     (error) => {
       if (error && error?.message && error?.message !== ERRORS.NETWORK_ERROR.name) {
         return error;

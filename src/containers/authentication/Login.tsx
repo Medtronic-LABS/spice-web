@@ -8,7 +8,6 @@ import { composeValidators, required, validateLoginIdentifier } from '../../util
 import styles from './Authentication.module.scss';
 import localStorageServices from '../../global/localStorageServices';
 import APPCONSTANTS from '../../constants/appConstants';
-import { decryptData } from '../../utils/commonUtils';
 import showPass from '../../assets/images/showPass.svg';
 import hidePass from '../../assets/images/hidePass.svg';
 import { PUBLIC_ROUTES } from '../../constants/route';
@@ -29,27 +28,19 @@ interface ILoginForm {
 const Login = (props: any): React.ReactElement => {
   const dispatch = useAppDispatch();
   const username = localStorageServices.getItem(APPCONSTANTS.USERNAME);
-  const password = localStorageServices.getItem(APPCONSTANTS.PASSWORD);
   const rememberMe = localStorageServices.getItem(APPCONSTANTS.REMEMBER_ME);
   const initialFormValues = useRef({
     email: username || '',
-    password: password ? decryptData(password) : '',
-    rememberMe
+    password: '',
+    rememberMe: Boolean(rememberMe)
   } as ILoginForm);
   const [isShowPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    if (username && password) {
-      initialFormValues.current = {
-        email: username,
-        password: decryptData(password),
-        rememberMe: true
-      };
-    }
     return () => {
       toastCenter.dismissAllToast();
     };
-  }, [password, username]);
+  }, []);
 
   /**
    * Handles the form submission

@@ -10,10 +10,11 @@ interface IUserStatusPayload {
   tenantId?: number;
 }
 
-export const login = (username: string, password: string) => {
+export const login = (username: string, password: string, rememberMe = false) => {
   const data = new FormData();
   data.append('username', username);
   data.append('password', password);
+  data.append('rememberMe', String(rememberMe));
   return axios({
     method: 'POST',
     url: '/auth-service/session',
@@ -21,6 +22,16 @@ export const login = (username: string, password: string) => {
     headers: { 'Content-Type': 'multipart/form-data' }
   });
 };
+
+/**
+ * Exchanges the HttpOnly RememberMe cookie (set by the server on a Remember me login) for a new session.
+ * No body or credentials are sent; the browser attaches the cookie.
+ */
+export const refreshSession = () =>
+  axios({
+    method: 'POST',
+    url: '/auth-service/refresh'
+  });
 
 export const logout = () =>
   axios({
