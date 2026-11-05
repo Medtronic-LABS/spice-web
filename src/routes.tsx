@@ -63,6 +63,7 @@ const BranchList = lazyRoute(() => import('./containers/branch/BranchList'));
 const BranchSummary = lazyRoute(() => import('./containers/branch/BranchSummary'));
 const Info = lazyRoute(() => import('./containers/info/Info'));
 const FailedSync = lazyRoute(() => import('./containers/failedSync/FailedSync'));
+const DeviceWhitelist = lazyRoute(() => import('./containers/deviceWhitelist/DeviceWhitelist'));
 interface IRoute {
   path: string;
   exact: boolean;
@@ -402,6 +403,12 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.failedSync,
       exact: true,
       component: FailedSync,
+      authorisedRoles: SU_SA
+    },
+    {
+      path: PROTECTED_ROUTES.deviceWhitelist,
+      exact: true,
+      component: DeviceWhitelist,
       authorisedRoles: SU_SA
     },
     {

@@ -13,6 +13,7 @@ import commonSaga from '../common/sagas';
 import branchSaga from '../branch/sagas';
 import divisionSaga from '../division/sagas';
 import failedSyncSaga from '../failedSync/sagas';
+import deviceWhitelistSaga from '../deviceWhitelist/sagas';
 
 describe('rootSaga', () => {
   it('should run all the sagas', () => {
@@ -31,6 +32,7 @@ describe('rootSaga', () => {
     expect(generator.next().value).toEqual(all([fork(branchSaga)]));
     expect(generator.next().value).toEqual(all([fork(divisionSaga)]));
     expect(generator.next().value).toEqual(all([fork(failedSyncSaga)]));
+    expect(generator.next().value).toEqual(all([fork(deviceWhitelistSaga)]));
     expect(generator.next().done).toBe(true);
   });
 });

@@ -13,6 +13,7 @@ import commonReducer from '../common/reducer';
 import branchReducer from '../branch/reducer';
 import divisionReducer from '../division/reducer';
 import failedSyncReducer from '../failedSync/reducer';
+import deviceWhitelistReducer from '../deviceWhitelist/reducer';
 
 describe('rootReducer', () => {
   it('should combine all reducers correctly', () => {
@@ -29,7 +30,8 @@ describe('rootReducer', () => {
       common: commonReducer,
       branch: branchReducer,
       division: divisionReducer,
-      failedSync: failedSyncReducer
+      failedSync: failedSyncReducer,
+      deviceWhitelist: deviceWhitelistReducer
     });
 
     const initialState = {
@@ -45,7 +47,8 @@ describe('rootReducer', () => {
       common: {},
       branch: {},
       division: {},
-      failedSync: {}
+      failedSync: {},
+      deviceWhitelist: {}
     };
 
     const action = { type: 'SOME_ACTION' };
@@ -70,7 +73,8 @@ describe('rootReducer', () => {
       common: commonReducer,
       branch: branchReducer,
       division: divisionReducer,
-      failedSync: failedSyncReducer
+      failedSync: failedSyncReducer,
+      deviceWhitelist: deviceWhitelistReducer
     });
 
     const initialState = {
@@ -86,7 +90,8 @@ describe('rootReducer', () => {
       common: {},
       branch: {},
       division: {},
-      failedSync: {}
+      failedSync: {},
+      deviceWhitelist: {}
     };
 
     const resetAction = { type: 'RESET_STORE' };

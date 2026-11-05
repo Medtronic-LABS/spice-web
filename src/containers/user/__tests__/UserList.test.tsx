@@ -31,6 +31,7 @@ import {
 import APPCONSTANTS from '../../../constants/appConstants';
 import { shastiyaKormiRole } from '../../../constants/roleConstants';
 import { fetchTaggedDistricts } from '../../../services/districtAPI';
+import { deleteUserDeviceMapping, fetchUserDeviceMapping } from '../../../services/userAPI';
 import ApiError from '../../../global/ApiError';
 
 // Mock react-leaflet to avoid ES module issues
@@ -147,6 +148,12 @@ jest.mock('../../../services/districtAPI', () => ({
   fetchTaggedDistricts: jest.fn(() =>
     Promise.resolve({ data: { entityList: [{ id: 5, name: 'Gazipur' }, { id: 6, name: 'Dhaka' }] } })
   )
+}));
+
+jest.mock('../../../services/userAPI', () => ({
+  ...jest.requireActual('../../../services/userAPI'),
+  fetchUserDeviceMapping: jest.fn(),
+  deleteUserDeviceMapping: jest.fn()
 }));
 
 const mockHandleSearch = jest.fn();
@@ -1411,6 +1418,133 @@ describe('UserList Component', () => {
       );
       expect(fetchUserDetailAction).toBeDefined();
       expect(fetchUserDetailAction?.id).toEqual(5);
+    });
+  });
+
+  describe('Mobile Device Mapping', () => {
+    const nurseRow = { id: 7, username: 'nurse@example.com', roles: [{ name: 'NURSE' }] };
+    const device = { name: 'Galaxy Tab', model: 'SM-T225', type: 'Tablet', deviceId: 'abc-123' };
+
+    const renderWithRole = (role: string) => {
+      renderComponent(
+        mockStore({ ...initialState, user: { ...initialState.user, user: { ...initialState.user.user, role } } })
+      );
+      return mockChildTableComponent.mock.calls[0][0].extraActionIcons;
+    };
+
+    const openDeviceModal = async () => {
+      const [mobileDeviceIcon] = renderWithRole(APPCONSTANTS.ROLES.SUPER_ADMIN);
+      act(() => {
+        mobileDeviceIcon.onClick(nurseRow);
+      });
+      await waitFor(() => expect(fetchUserDeviceMapping).toHaveBeenCalledWith(7));
+    };
+
+    it.each(['NURSE', 'SHASTIYA_KORMI', 'PO', 'FO', 'CHCP', 'HE', 'TECHNICAL_TELECOUNSELOR', 'NON_TECHNICAL_TELECOUNSELOR'])(
+      'shows the mobile device icon for %s users',
+      (userRole: string) => {
+        const [mobileDeviceIcon] = renderWithRole(APPCONSTANTS.ROLES.SUPER_ADMIN);
+        expect(mobileDeviceIcon.title).toBe('Mobile Device');
+        expect(mobileDeviceIcon.hideIcon({ roles: [{ name: userRole }] })).toBe(false);
+      }
+    );
+
+    it('hides the mobile device icon for non-mobile users', () => {
+      const [mobileDeviceIcon] = renderWithRole(APPCONSTANTS.ROLES.SUPER_ADMIN);
+      expect(mobileDeviceIcon.hideIcon({ roles: [{ name: 'AREA_MANAGER' }] })).toBe(true);
+      expect(mobileDeviceIcon.hideIcon({})).toBe(true);
+    });
+
+    it.each([
+      APPCONSTANTS.ROLES.SUPER_USER,
+      APPCONSTANTS.ROLES.SUPER_ADMIN,
+      APPCONSTANTS.ROLES.AREA_MANAGER,
+      APPCONSTANTS.ROLES.DIVISIONAL_MANAGER
+    ])('offers the mobile device icon to %s', (role: string) => {
+      expect(renderWithRole(role)).toHaveLength(1);
+    });
+
+    it.each([APPCONSTANTS.ROLES.HEALTH_FACILITY_ADMIN, APPCONSTANTS.ROLES.CHIEFDOM_ADMIN, APPCONSTANTS.ROLES.HO])(
+      'does not offer the mobile device icon to %s',
+      (role: string) => {
+        expect(renderWithRole(role)).toHaveLength(0);
+      }
+    );
+
+    it('shows the device details in a modal and deletes the mapping', async () => {
+      (fetchUserDeviceMapping as jest.Mock).mockResolvedValue({ data: { entity: device } });
+      (deleteUserDeviceMapping as jest.Mock).mockResolvedValue({ data: {} });
+      await openDeviceModal();
+
+      expect(await screen.findByTestId('delete-device-mapping')).toBeInTheDocument();
+      expect(screen.getByText('Mobile Device')).toBeInTheDocument();
+      expect(screen.getByTestId('device-Device Name')).toHaveTextContent('Galaxy Tab');
+      expect(screen.getByTestId('device-Model')).toHaveTextContent('SM-T225');
+      expect(screen.getByTestId('device-Type')).toHaveTextContent('Tablet');
+      expect(screen.getByTestId('device-Device ID')).toHaveTextContent('abc-123');
+      expect(screen.getByText(APPCONSTANTS.DEVICE_MAPPING_DELETE_NOTE)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByTestId('delete-device-mapping'));
+
+      await waitFor(() => expect(deleteUserDeviceMapping).toHaveBeenCalledWith(7));
+      await waitFor(() =>
+        expect(toastCenter.success).toHaveBeenCalledWith(APPCONSTANTS.SUCCESS, APPCONSTANTS.DEVICE_MAPPING_DELETE_SUCCESS)
+      );
+      expect(screen.queryByTestId('delete-device-mapping')).not.toBeInTheDocument();
+    });
+
+    it('keeps the modal open and shows an error toast when the delete fails', async () => {
+      (fetchUserDeviceMapping as jest.Mock).mockResolvedValue({ data: { entity: device } });
+      (deleteUserDeviceMapping as jest.Mock).mockRejectedValue(new Error('failed'));
+      await openDeviceModal();
+
+      fireEvent.click(await screen.findByTestId('delete-device-mapping'));
+
+      await waitFor(() =>
+        expect(getErrorToastArgs).toHaveBeenCalledWith(
+          expect.any(Error),
+          APPCONSTANTS.OOPS,
+          APPCONSTANTS.DEVICE_MAPPING_DELETE_FAIL
+        )
+      );
+      expect(toastCenter.error).toHaveBeenCalled();
+      expect(screen.getByTestId('delete-device-mapping')).toBeInTheDocument();
+    });
+
+    it('shows a toast instead of the modal when the user has no device', async () => {
+      (fetchUserDeviceMapping as jest.Mock).mockRejectedValue(
+        new ApiError({ name: '404', message: 'User not found.' }, 404)
+      );
+      await openDeviceModal();
+
+      await waitFor(() =>
+        expect(toastCenter.error).toHaveBeenCalledWith(APPCONSTANTS.OOPS, APPCONSTANTS.DEVICE_DETAILS_NOT_FOUND)
+      );
+      expect(screen.queryByTestId('delete-device-mapping')).not.toBeInTheDocument();
+    });
+
+    it('shows a toast when the response has no device details', async () => {
+      (fetchUserDeviceMapping as jest.Mock).mockResolvedValue({ data: {} });
+      await openDeviceModal();
+
+      await waitFor(() =>
+        expect(toastCenter.error).toHaveBeenCalledWith(APPCONSTANTS.OOPS, APPCONSTANTS.DEVICE_DETAILS_NOT_FOUND)
+      );
+      expect(screen.queryByTestId('delete-device-mapping')).not.toBeInTheDocument();
+    });
+
+    it('shows the fetch failure toast for other errors', async () => {
+      (fetchUserDeviceMapping as jest.Mock).mockRejectedValue(new Error('boom'));
+      await openDeviceModal();
+
+      await waitFor(() =>
+        expect(getErrorToastArgs).toHaveBeenCalledWith(
+          expect.any(Error),
+          APPCONSTANTS.OOPS,
+          APPCONSTANTS.DEVICE_DETAILS_FETCH_FAIL
+        )
+      );
+      expect(screen.queryByTestId('delete-device-mapping')).not.toBeInTheDocument();
     });
   });
 

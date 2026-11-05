@@ -250,6 +250,12 @@ const APPCONSTANTS = {
   USER_DELETE_SUCCESS: 'User deleted successfully.',
   USER_DELETE_FAIL: 'Unable to delete the user. Please try after sometime.',
   USER_DETAIL_FETCH_FAIL: 'Unable to load the user detail. Please try after sometime.',
+  DEVICE_DETAILS_NOT_FOUND: 'No device is currently mapped to this user.',
+  DEVICE_DETAILS_FETCH_FAIL: 'Unable to load the device details. Please try after sometime.',
+  DEVICE_MAPPING_DELETE_SUCCESS: 'Device mapping deleted successfully.',
+  DEVICE_MAPPING_DELETE_FAIL: 'Unable to delete the device mapping. Please try after sometime.',
+  DEVICE_MAPPING_DELETE_NOTE:
+    'Deleting the device mapping releases this user from the registered device and logs them out of all active sessions. The user can then log in from a new device, which will be mapped on their next login.',
   SHASTIYA_SHEBIKA_FETCH_FAIL: 'Unable to load Shasthya Shebika users data. Please try after sometime.',
   SHASTIYA_SHEBIKA_CREATE_FAIL: 'Unable to create Shasthya Shebika user. Please try after sometime.',
   USERS_LIST_FETCH_ERROR: 'Unable to load users. Please try after sometime.',
@@ -358,6 +364,15 @@ const APPCONSTANTS = {
   RECOVERED_SYNC_FETCH_ERROR: 'Unable to load the recovered sync list. Please try after sometime.',
   RECOVERED_SYNC_INFO:
     'Records that only went through because someone retried them by hand. The category is read from the last error stored before the record succeeded, so it may differ from the one shown when it was retried.',
+  DEVICE_WHITELIST_FETCH_ERROR: 'Unable to load the whitelisted devices. Please try after sometime.',
+  DEVICE_WHITELIST_CREATE_SUCCESS: 'Device whitelisted successfully.',
+  DEVICE_WHITELIST_CREATE_ERROR: 'Unable to whitelist the device. Please try after sometime.',
+  DEVICE_WHITELIST_ACTIVATE_SUCCESS: 'Device activated successfully.',
+  DEVICE_WHITELIST_DEACTIVATE_SUCCESS: 'Device deactivated successfully.',
+  DEVICE_WHITELIST_STATUS_ERROR: 'Unable to update the device status. Please try after sometime.',
+  DEVICE_WHITELIST_DEVICE_ID_REQUIRED: 'Please enter device ID',
+  DEVICE_WHITELIST_INVALID_DEVICE_ID:
+    'Device ID can only contain letters, numbers, dots, hyphens and underscores (max 128 characters).',
 
   UNLOCK_USER_SUCCESS: 'User unlocked successfully.',
   UNLOCK_USER_FAIL: 'Unable to unlock the user. Please try after sometime.',

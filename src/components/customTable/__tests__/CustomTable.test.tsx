@@ -248,6 +248,33 @@ describe('CustomTable', () => {
     expect(screen.getAllByTestId('view-icon').length).toBe(1);
   });
 
+  it('should render extra action icons, skip hidden rows and pass the row data on click', () => {
+    const onClickMock = jest.fn();
+    const handleRowClickMock = jest.fn();
+    render(
+      <CustomTable
+        {...props}
+        isEdit={false}
+        isDelete={false}
+        handleRowClick={handleRowClickMock}
+        extraActionIcons={[
+          {
+            key: 'extra',
+            title: 'Extra',
+            Icon: () => <svg data-testid='extra-icon-svg' />,
+            onClick: onClickMock,
+            hideIcon: (rowDataValue: any) => rowDataValue.name === 'Jane Doe'
+          }
+        ]}
+      />
+    );
+    const extraIcons = screen.getAllByTestId('extra-icon');
+    expect(extraIcons.length).toBe(1);
+    fireEvent.click(extraIcons[0]);
+    expect(onClickMock).toHaveBeenCalledWith({ ...rowData[0], index: 0 });
+    expect(handleRowClickMock).not.toHaveBeenCalled();
+  });
+
   it('should call onCustomConfirmed when custom icon is clicked and isPopupNeeded is false', () => {
     const onCustomConfirmedMock = jest.fn();
     const newProps = {

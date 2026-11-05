@@ -27,6 +27,15 @@ export interface IActionFormatter {
   hideViewIcon?: (rowData: any) => boolean;
 }
 
+export interface IExtraActionIcon {
+  key: string;
+  title: string;
+  Icon: any;
+  iconStyle?: React.CSSProperties;
+  onClick: (data: any) => void;
+  hideIcon?: (rowData: any) => boolean;
+}
+
 interface ICustomTableProps {
   handlePageChange?: (pageNo: number, rowsPerPage?: number) => void;
   columnsDef: IColumns[];
@@ -72,6 +81,8 @@ interface ICustomTableProps {
   isRowDisabledStyle?: boolean;
   handleRowClick?: (data: any) => void;
   handleCustomIconClicked?: (data: any) => void;
+  /** Additional action icons rendered after the custom icon, each with its own click handler. */
+  extraActionIcons?: IExtraActionIcon[];
   /** Adds a leading checkbox column. Selection is controlled by the parent via selectedRowIds. */
   isSelectable?: boolean;
   /** Ids of the currently selected rows. Only meaningful with isSelectable. */
@@ -142,7 +153,8 @@ const CustomTable = (props: ICustomTableProps) => {
     selectedRowIds = [],
     rowIdKey = 'id',
     onSelectionChange,
-    isRowSelectable
+    isRowSelectable,
+    extraActionIcons = []
   } = props;
 
   const [openDialog, setOpenDialog] = useState(false);
@@ -325,7 +337,7 @@ const CustomTable = (props: ICustomTableProps) => {
    * @returns {boolean} True if any action is enabled, false otherwise
    */
   const isAction = () => {
-    return isEdit || isDelete || isActivate || isCustom || isView || showActivateHeader;
+    return isEdit || isDelete || isActivate || isCustom || isView || showActivateHeader || !!extraActionIcons.length;
   };
 
   /**
@@ -617,6 +629,33 @@ const CustomTable = (props: ICustomTableProps) => {
   };
 
   /**
+   * Renders the extra action icons that are not hidden for the row
+   * @param {IAnyObject} rowDataValue - The data of the row
+   * @param {number} rowIndex - The index of the row
+   */
+  const handleShowExtraActionIcons = (rowDataValue: IAnyObject, rowIndex: number) =>
+    extraActionIcons.map(({ key, title, Icon, iconStyle, onClick, hideIcon }) => {
+      const isShowIcon = !hideIcon || !hideIcon(rowDataValue);
+      return fixedIconPositions || isShowIcon ? (
+        <div
+          key={key}
+          className={`${styles.customIcon} ${fixedIconPositions && !isShowIcon ? styles.iconHidden : ''}`}
+          data-testid={`${key}-icon`}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (isShowIcon) {
+              onClick({ ...rowDataValue, index: rowIndex });
+            }
+          }}
+        >
+          <CustomTooltip title={title}>
+            <Icon style={iconStyle} aria-labelledby={`${key}-icon`} />
+          </CustomTooltip>
+        </div>
+      ) : null;
+    });
+
+  /**
    * Renders delete icon if conditions are met
    * @param {IAnyObject} rowDataValue - The data of the row
    * @param {number} rowIndex - The index of the row
@@ -765,6 +804,7 @@ const CustomTable = (props: ICustomTableProps) => {
                           {handleShowEditIcon(rowDataItem, rowIndex)}
                           {handleShowActivateIcon(rowDataItem, rowIndex)}
                           {handleShowCustomIcon(rowDataItem, rowIndex)}
+                          {handleShowExtraActionIcons(rowDataItem, rowIndex)}
                           {handleShowCheckbox(rowDataItem, rowIndex)}
                           {handleShowDeleteIcon(rowDataItem, rowIndex)}
                         </div>

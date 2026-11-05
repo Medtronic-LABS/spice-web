@@ -12,6 +12,7 @@ import commonSaga from './common/sagas';
 import branchSaga from './branch/sagas';
 import divisionSaga from './division/sagas';
 import failedSyncSaga from './failedSync/sagas';
+import deviceWhitelistSaga from './deviceWhitelist/sagas';
 
 export function* rootSaga() {
   yield all([fork(userSaga)]);
@@ -27,4 +28,5 @@ export function* rootSaga() {
   yield all([fork(branchSaga)]);
   yield all([fork(divisionSaga)]);
   yield all([fork(failedSyncSaga)]);
+  yield all([fork(deviceWhitelistSaga)]);
 }
