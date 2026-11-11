@@ -272,7 +272,7 @@ describe('FailedSync', () => {
       expect(screen.queryByText('Retry Selected Rows')).not.toBeInTheDocument();
     });
 
-    it('should refuse to select a DETERMINISTIC row', () => {
+    it('should refuse to select a DETERMINISTIC or DUPLICATE row', () => {
       render(
         <Provider store={selectionStore}>
           <Router>
@@ -284,6 +284,20 @@ describe('FailedSync', () => {
       expect(tableProps.isRowSelectable({ category: 'TRANSIENT' })).toBe(true);
       expect(tableProps.isRowSelectable({ category: 'BLANK' })).toBe(true);
       expect(tableProps.isRowSelectable({ category: 'DETERMINISTIC' })).toBe(false);
+      expect(tableProps.isRowSelectable({ category: 'DUPLICATE' })).toBe(false);
+    });
+
+    it('should hide the per-row Retry action on a DUPLICATE row but keep it on others', () => {
+      render(
+        <Provider store={selectionStore}>
+          <Router>
+            <FailedSync />
+          </Router>
+        </Provider>
+      );
+      const tableProps: any = mockChildComponent.mock.calls[0][0];
+      expect(tableProps.actionFormatter.hideCustomIcon({ id: 4, category: 'DUPLICATE' })).toBe(true);
+      expect(tableProps.actionFormatter.hideCustomIcon({ id: 5, category: 'UNKNOWN' })).toBe(false);
     });
 
     it('should retry the selected ids with max set to the number selected', () => {

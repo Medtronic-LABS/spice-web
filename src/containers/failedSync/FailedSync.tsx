@@ -24,6 +24,8 @@ import { useAppDispatch } from '../../store/hooks';
 import styles from './FailedSync.module.scss';
 
 const DETERMINISTIC_CATEGORY = 'DETERMINISTIC';
+/** Rows rejected for reusing a txnId within their request. Listed, but never retried - the server refuses. */
+const DUPLICATE_CATEGORY = 'DUPLICATE';
 
 /**
  * The two listings this screen switches between. `failed` is GET /offline-sync/failed; `recovered` is
@@ -58,7 +60,8 @@ const CATEGORY_OPTIONS = [
   { id: 2, name: 'BLANK' },
   { id: 3, name: 'DETERMINISTIC' },
   { id: 4, name: 'UNKNOWN' },
-  { id: 5, name: 'STUCK' }
+  { id: 5, name: 'STUCK' },
+  { id: 6, name: 'DUPLICATE' }
 ];
 
 /**
@@ -400,9 +403,13 @@ const FailedSync = (): React.ReactElement => {
   /**
    * A DETERMINISTIC row would only be skipped by an unforced retry, and forcing a whole selection is not
    * something to decide for the user, so those rows cannot be selected. They are still retryable one at a
-   * time from the list, where the force confirmation names the single row being forced.
+   * time from the list, where the force confirmation names the single row being forced. A DUPLICATE row is
+   * never retryable, so it cannot be selected either.
    */
-  const isRowSelectable = useCallback((row: IFailedSync) => row.category !== DETERMINISTIC_CATEGORY, []);
+  const isRowSelectable = useCallback(
+    (row: IFailedSync) => row.category !== DETERMINISTIC_CATEGORY && row.category !== DUPLICATE_CATEGORY,
+    []
+  );
 
   /**
    * Reports a retry of the selected rows, naming the rows that were not queued so a partial run is not
@@ -595,7 +602,10 @@ const FailedSync = (): React.ReactElement => {
               customTitle='Retry'
               customIconStyle={{ width: 16 }}
               onCustomConfirmed={handleRetryClick}
-              actionFormatter={{ hideCustomIcon: (rowData: IFailedSync) => rowData.id === retryingId }}
+              actionFormatter={{
+                hideCustomIcon: (rowData: IFailedSync) =>
+                  rowData.id === retryingId || rowData.category === DUPLICATE_CATEGORY
+              }}
               page={listParams.page}
               rowsPerPage={listParams.rowsPerPage}
               count={totalCount}
