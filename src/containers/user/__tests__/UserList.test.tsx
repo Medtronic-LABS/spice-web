@@ -1424,6 +1424,21 @@ describe('UserList Component', () => {
   describe('Mobile Device Mapping', () => {
     const nurseRow = { id: 7, username: 'nurse@example.com', roles: [{ name: 'NURSE' }] };
     const device = { name: 'Galaxy Tab', model: 'SM-T225', type: 'Tablet', deviceId: 'abc-123' };
+    // scripts/test.js loads .env into process.env, so the flag is set explicitly here instead of
+    // inheriting whatever the developer happens to have in their untracked .env (UHIS-3443).
+    const originalDeviceBindingFlag = process.env.REACT_APP_DEVICE_BINDING_ENABLED;
+
+    beforeEach(() => {
+      process.env.REACT_APP_DEVICE_BINDING_ENABLED = 'true';
+    });
+
+    afterAll(() => {
+      if (originalDeviceBindingFlag === undefined) {
+        delete process.env.REACT_APP_DEVICE_BINDING_ENABLED;
+      } else {
+        process.env.REACT_APP_DEVICE_BINDING_ENABLED = originalDeviceBindingFlag;
+      }
+    });
 
     const renderWithRole = (role: string) => {
       renderComponent(
@@ -1470,6 +1485,20 @@ describe('UserList Component', () => {
         expect(renderWithRole(role)).toHaveLength(0);
       }
     );
+
+    it.each([
+      ['unset', undefined],
+      ['false', 'false'],
+      ['an unexpected value', 'yes']
+    ])('hides the mobile device icon from every role when the device binding flag is %s', (_label, flagValue) => {
+      if (flagValue === undefined) {
+        delete process.env.REACT_APP_DEVICE_BINDING_ENABLED;
+      } else {
+        process.env.REACT_APP_DEVICE_BINDING_ENABLED = flagValue;
+      }
+
+      expect(renderWithRole(APPCONSTANTS.ROLES.SUPER_ADMIN)).toHaveLength(0);
+    });
 
     it('shows the device details in a modal and deletes the mapping', async () => {
       (fetchUserDeviceMapping as jest.Mock).mockResolvedValue({ data: { entity: device } });

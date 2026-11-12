@@ -16,6 +16,7 @@ import {
   loadingSelector
 } from './store/user/selectors';
 import Loader from './components/loader/Loader';
+import { appEnv } from './config/env';
 import { goToUrl } from './utils/routeUtil';
 import { useRouteComponentProps } from './utils/routerCompat';
 
@@ -421,6 +422,17 @@ const protectedRoutes: IProtectedRoute[] = (() => {
 })();
 
 /**
+ * Checks a route against its feature flag, if it has one. Evaluated while rendering rather than when
+ * this module loads, so the flag is never captured at import time (UHIS-3443). A disabled route is
+ * not registered at all, so a direct URL falls through to the catch-all and redirects to the landing
+ * page.
+ * @param {IProtectedRoute} route - The route to check
+ * @returns {boolean} True when the route's feature is enabled, or when it has no feature flag
+ */
+const isRouteFeatureEnabled = (route: IProtectedRoute): boolean =>
+  route.path !== PROTECTED_ROUTES.deviceWhitelist || appEnv.deviceBindingEnabled;
+
+/**
  * Public routes configuration.
  */
 const publicRoutes = [
@@ -483,7 +495,8 @@ export const AppRoutes = () => {
       <Suspense fallback={<Loader />}>
         <Routes>
           {protectedRoutes.map((route: IProtectedRoute) =>
-            route.authorisedRoles?.includes(role) || route.path === PROTECTED_ROUTES.landingPage ? (
+            (route.authorisedRoles?.includes(role) || route.path === PROTECTED_ROUTES.landingPage) &&
+            isRouteFeatureEnabled(route) ? (
               <Route path={route.path} key={route.path} element={<RouteElement route={route} />} />
             ) : null
           )}
