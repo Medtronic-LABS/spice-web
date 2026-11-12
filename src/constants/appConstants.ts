@@ -373,6 +373,10 @@ const APPCONSTANTS = {
   DEVICE_WHITELIST_DEVICE_ID_REQUIRED: 'Please enter device ID',
   DEVICE_WHITELIST_INVALID_DEVICE_ID:
     'Device ID can only contain letters, numbers, dots, hyphens and underscores (max 128 characters).',
+  // Side menu entry name seeded by the user-service migration
+  // V2026_11_02_003__ADD_DEVICE_WHITELIST_SIDE_MENU_FOR_SUPER_USER_SUPER_ADMIN.sql. The menu is
+  // served by the API, so this name is how the device binding feature flag filters it out.
+  WHITELIST_DEVICE_MENU_NAME: 'WHITELIST_DEVICE',
 
   UNLOCK_USER_SUCCESS: 'User unlocked successfully.',
   UNLOCK_USER_FAIL: 'Unable to unlock the user. Please try after sometime.',

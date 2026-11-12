@@ -85,6 +85,11 @@ jest.mock('../containers/healthFacility/HealthFacilitySummary', () => ({
   default: () => <div>HealthFacilitySummary</div>
 }));
 
+jest.mock('../containers/deviceWhitelist/DeviceWhitelist', () => ({
+  __esModule: true,
+  default: () => <div>DeviceWhitelist</div>
+}));
+
 const healthFacilitySummaryPath = PROTECTED_ROUTES.healthFacilitySummary
   .replace(':healthFacilityId', '1')
   .replace(':tenantId', '101');
@@ -250,5 +255,47 @@ describe('health facility summary route authorisation', () => {
     expect(SU_SA_RA_DA_CDA_HFA_AM_DM_HO).toContain(AREA_MANAGER);
     expect(SU_SA_RA_DA_CDA_HFA_AM_DM_HO).toContain(DIVISIONAL_MANAGER);
     expect(SU_SA_RA_DA_CDA_HFA_AM_DM_HO).toContain(HO);
+  });
+});
+
+describe('device whitelist route feature flag', () => {
+  // The flag is read while rendering, so it can be changed per test (UHIS-3443). scripts/test.js
+  // loads .env into process.env, so it is set explicitly rather than inherited from an untracked
+  // .env that differs between developers and CI.
+  const originalDeviceBindingFlag = process.env.REACT_APP_DEVICE_BINDING_ENABLED;
+  const deviceWhitelistPath = PROTECTED_ROUTES.deviceWhitelist.replace(':regionId', '1').replace(':tenantId', '101');
+
+  const renderDeviceWhitelistRoute = (flagValue?: string) => {
+    if (flagValue === undefined) {
+      delete process.env.REACT_APP_DEVICE_BINDING_ENABLED;
+    } else {
+      process.env.REACT_APP_DEVICE_BINDING_ENABLED = flagValue;
+    }
+
+    return renderLoggedInRoute(APPCONSTANTS.ROLES.SUPER_ADMIN, deviceWhitelistPath);
+  };
+
+  afterAll(() => {
+    if (originalDeviceBindingFlag === undefined) {
+      delete process.env.REACT_APP_DEVICE_BINDING_ENABLED;
+    } else {
+      process.env.REACT_APP_DEVICE_BINDING_ENABLED = originalDeviceBindingFlag;
+    }
+  });
+
+  it('renders the device whitelist screen for super admin when the flag is true', async () => {
+    renderDeviceWhitelistRoute('true');
+
+    expect(await screen.findByText('DeviceWhitelist')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['unset', undefined],
+    ['false', 'false']
+  ])('redirects to the landing page when the flag is %s', async (_label, flagValue) => {
+    renderDeviceWhitelistRoute(flagValue);
+
+    expect(await screen.findByText('Admin')).toBeInTheDocument();
+    expect(screen.queryByText('DeviceWhitelist')).not.toBeInTheDocument();
   });
 });

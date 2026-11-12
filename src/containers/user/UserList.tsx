@@ -15,6 +15,7 @@ import ModalViewer from '../../components/modal/ModalViewer';
 import UserForm, { ModuleNames } from '../../components/userForm/UserForm';
 import ViewSKUserDetails from '../../components/userForm/ViewSKUserDetails';
 import ViewDeviceDetails, { IUserDeviceDetails } from '../../components/userForm/ViewDeviceDetails';
+import { appEnv } from '../../config/env';
 import APPCONSTANTS from '../../constants/appConstants';
 import { mobileDeviceRoles, onlyCHWRoles, shastiyaKormiRole } from '../../constants/roleConstants';
 import useAppTypeConfigs from '../../hooks/appTypeBasedConfigs';
@@ -1324,7 +1325,8 @@ const UserList = (): React.ReactElement => {
             onActivateClick={(rowData: any) => handleActivateToggle(rowData)}
             handleCustomIconClicked={handleReassignSubmit}
             extraActionIcons={
-              DEVICE_MAPPING_MANAGER_ROLES.includes(role)
+              // Device binding feature flag (UHIS-3443) gates the action for every role.
+              appEnv.deviceBindingEnabled && DEVICE_MAPPING_MANAGER_ROLES.includes(role)
                 ? [
                     {
                       key: 'mobile-device',

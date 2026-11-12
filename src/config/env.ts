@@ -17,6 +17,20 @@ const readNumericEnv = (key: string, fallback: number): number => {
   return Number.isFinite(value) && value > 0 ? value : fallback;
 };
 
+/**
+ * Reads a boolean feature flag. Only the exact string 'true' (case-insensitive, trimmed) enables a
+ * flag, so a missing, empty or malformed value always falls back - matching the backend defaults.
+ */
+const readBooleanEnv = (key: string, fallback = false): boolean => {
+  const value = readEnv(key);
+
+  if (value === undefined || value.trim() === '') {
+    return fallback;
+  }
+
+  return value.trim().toLowerCase() === 'true';
+};
+
 const isLocalHostname = (hostname?: string): boolean => hostname === 'localhost' || hostname === '127.0.0.1';
 
 const parseUrl = (value?: string): URL | undefined => {
@@ -63,5 +77,14 @@ export const appEnv = {
   },
   get organizationSuccessDelayTime(): number {
     return readNumericEnv('REACT_APP_ORG_SUCCESS_DELAY_TIME', 1000);
+  },
+  /**
+   * Mirrors the user-service DEVICE_BINDING_ENABLED flag (UHIS-3229) and gates the device whitelist
+   * screen, the user list mobile device action and the WHITELIST_DEVICE side menu entry. This is a
+   * visibility control only - enforcement stays in DeviceBindingService and the SU_SA role checks.
+   * Baked in at build time, so toggling it needs a rebuild. Defaults to false.
+   */
+  get deviceBindingEnabled(): boolean {
+    return readBooleanEnv('REACT_APP_DEVICE_BINDING_ENABLED', false);
   },
 };

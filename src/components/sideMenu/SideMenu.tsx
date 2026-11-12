@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { appEnv } from '../../config/env';
 import { PROTECTED_ROUTES, routesWithSideMenu } from '../../constants/route';
 import styles from './SideMenu.module.scss';
 import { fetchSideMenuRequest } from '../../store/common/actions';
@@ -189,7 +190,11 @@ const SideMenu = memo(({ className }: ISideMenuProps) => {
    */
   const formatMenuItems = useCallback(
     (rawMenu: ISideMenu[]) => {
-      let choosenRoutes: ISideMenu[] = [...rawMenu];
+      // The WHITELIST_DEVICE entry is seeded in the database and served by the side menu API, so the
+      // device binding feature flag (UHIS-3443) has to filter it out of the response here.
+      let choosenRoutes: ISideMenu[] = appEnv.deviceBindingEnabled
+        ? [...rawMenu]
+        : rawMenu.filter((menu: ISideMenu) => menu?.name !== APPCONSTANTS.WHITELIST_DEVICE_MENU_NAME);
       choosenRoutes = choosenRoutes.map((menu: ISideMenu) => {
         menu = { ...menu };
         const contextAwareRoute = getContextAwareRoute(menu?.route);
