@@ -1,5 +1,5 @@
 import styles from './Authentication.module.scss';
-import Logo from '../../assets/images/app-logo-name.png';
+import Logo from '../../assets/images/app-logo.svg';
 import { Form } from 'react-final-form';
 import ResetPasswordFields, { generatePassword } from './ResetPasswordFields';
 import { Link, RouteComponentProps } from 'react-router-dom';
@@ -115,7 +115,7 @@ const ResetPassword = (props: Props) => {
     <div className={styles.loginPage}>
       <div className={styles.loginFormContainer}>
         <div className={`${styles.brand} text-center`}>
-          <img src={Logo} alt='Medtronics' />
+          <img src={Logo} alt='SPICE' />
         </div>
         <div className={`primary-title text-center ${styles.loginTitle}`}>Reset your password</div>
         <Form

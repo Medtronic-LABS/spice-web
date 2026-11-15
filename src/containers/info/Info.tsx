@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import Logo from '../../assets/images/app-logo-name.png';
+import Logo from '../../assets/images/app-logo.svg';
 import { appEnv } from '../../config/env';
 
 import styles from './Info.module.scss';

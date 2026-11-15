@@ -134,7 +134,7 @@ describe('ResetPassword', () => {
 
     // Wait for the logo to appear
     await waitFor(() => {
-      const img = screen.getByAltText('Medtronics');
+      const img = screen.getByAltText('SPICE');
       expect(img).toBeInTheDocument();
     });
   });

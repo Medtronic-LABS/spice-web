@@ -72,7 +72,7 @@ describe('Login', () => {
 
     it('should contain a logo', () => {
       renderLogin();
-      expect(screen.getByAltText('Medtronic')).toBeInTheDocument();
+      expect(screen.getByAltText('SPICE')).toBeInTheDocument();
     });
 
     it('should contain email/username input field', () => {
@@ -616,7 +616,7 @@ describe('Login', () => {
 
     it('should have accessible logo', () => {
       renderLogin();
-      const logo = screen.getByAltText('Medtronic');
+      const logo = screen.getByAltText('SPICE');
       expect(logo).toBeInTheDocument();
     });
 

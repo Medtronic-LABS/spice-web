@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import NavBarLogo from '../../assets/images/app-logo-name.png';
+import NavBarLogo from '../../assets/images/nav-bar-logo.svg';
 import LogoutIcon from '../../assets/images/power-switch.svg';
 import CaretDownIcon from '../../assets/images/caret-down-grey.svg';
 import UserMenu from './UserMenu';

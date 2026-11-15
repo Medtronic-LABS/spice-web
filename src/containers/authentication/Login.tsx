@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Field, Form } from 'react-final-form';
 import { Link } from 'react-router-dom';
-import Logo from '../../assets/images/app-logo-name.png';
+import Logo from '../../assets/images/app-logo.svg';
 import Checkbox from '../../components/formFields/Checkbox';
 import TextInput from '../../components/formFields/TextInput';
 import { composeValidators, required, validateLoginIdentifier } from '../../utils/validation';
@@ -84,7 +84,7 @@ const Login = (props: any): React.ReactElement => {
     <div className={styles.loginPage}>
       <div className={styles.loginFormContainer}>
         <div className={`${styles.brand} text-center`}>
-          <img src={Logo} alt='Medtronic' />
+          <img src={Logo} alt='SPICE' />
         </div>
         <div className='primary-title text-center'>
           <b>Welcome</b>

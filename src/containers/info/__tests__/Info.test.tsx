@@ -5,7 +5,7 @@ import '@testing-library/jest-dom';
 import APPCONSTANTS, { BACKEND_SERVICES } from '../../../constants/appConstants';
 import Info, { getCommitUrl, resolveActuatorServiceName } from '../Info';
 
-jest.mock('../../../assets/images/app-logo-name.png', () => 'logo.png');
+jest.mock('../../../assets/images/app-logo.svg', () => 'logo.png');
 
 jest.mock('../../../config/env', () => ({
   appEnv: {

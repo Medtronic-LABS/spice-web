@@ -19,7 +19,7 @@ describe('PrivacyPolicy', () => {
   it('should render a logo image with the correct props', () => {
     render(<PrivacyPolicy />);
 
-    const logo = screen.getByAltText('Medtronics');
+    const logo = screen.getByAltText('SPICE');
 
     expect(logo.tagName).toBe('IMG');
     expect(logo).toHaveClass(styles.logo);

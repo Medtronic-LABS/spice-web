@@ -7,7 +7,7 @@ import '@testing-library/jest-dom';
 import APPCONSTANTS, { ROLE_LABELS } from '../../../constants/appConstants';
 import { LOGOUT_REQUEST } from '../../../store/user/actionTypes';
 
-jest.mock('../../../assets/images/app-logo-name.png', () => 'app-logo-name.png');
+jest.mock('../../../assets/images/nav-bar-logo.svg', () => 'nav-bar-logo.svg');
 
 const mockStore = configureStore();
 const { ROLES, SUITE_ACCESS } = APPCONSTANTS;
