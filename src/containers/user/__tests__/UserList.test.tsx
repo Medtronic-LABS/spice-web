@@ -384,6 +384,15 @@ describe('UserList Component', () => {
       return listRequests[listRequests.length - 1];
     };
 
+    const getFacilityFilter = () => mockDetailCardProps.current.onFilterData.find((filter: any) => filter.isFacility);
+
+    const getLatestHFListRequest = (localStore: any) => {
+      const listRequests = localStore
+        .getActions()
+        .filter((action: any) => action.type === FETCH_HEALTH_FACILITY_LIST_REQUEST);
+      return listRequests[listRequests.length - 1];
+    };
+
     it('loads tagged districts into the district filter', async () => {
       renderComponent(store);
       await waitFor(() =>
@@ -444,6 +453,229 @@ describe('UserList Component', () => {
         expect(latest.tenantIds).toEqual(['10']);
         expect(latest.districtIds).toEqual([5]);
       });
+    });
+
+    it('refetches the facility list scoped to the selected district', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+
+      act(() => mockDetailCardProps.current.onChange([5], 'districtIds'));
+
+      await waitFor(() => expect(getLatestHFListRequest(localStore).districtIds).toEqual([5]));
+    });
+
+    it('refetches every facility once the district filter is cleared', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+
+      act(() => mockDetailCardProps.current.onChange([5], 'districtIds'));
+      await waitFor(() => expect(getLatestHFListRequest(localStore).districtIds).toEqual([5]));
+
+      act(() => mockDetailCardProps.current.onChange([], 'districtIds'));
+      await waitFor(() => expect(getLatestHFListRequest(localStore).districtIds).toEqual([]));
+    });
+
+    it('refetches every facility when every district is selected', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+
+      act(() => mockDetailCardProps.current.onChange([5, 6], 'districtIds'));
+
+      await waitFor(() => expect(getLatestHFListRequest(localStore).districtIds).toEqual([]));
+    });
+
+    const selectDistrictWithFacilities = async (localStore: any, districtIds: number[], facilities: any[]) => {
+      act(() => mockDetailCardProps.current.onChange(districtIds, 'districtIds'));
+      await waitFor(() => expect(getLatestHFListRequest(localStore).districtIds).toEqual(districtIds));
+      // Replay the facility-list fetch succeeding with the facilities available for that district.
+      act(() =>
+        getLatestHFListRequest(localStore).successCb({ healthFacilityList: facilities, total: facilities.length })
+      );
+    };
+
+    it('keeps a facility selection that is still valid for the newly selected district', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+
+      act(() => mockDetailCardProps.current.setSelectedFacility(['10']));
+      await waitFor(() => expect(getLatestListRequest(localStore).tenantIds).toEqual(['10']));
+
+      // The re-fetched list still contains the selected facility, so the selection must survive.
+      await selectDistrictWithFacilities(localStore, [5], [{ id: 1, name: 'HF One', tenantId: 10 }]);
+
+      await waitFor(() => {
+        const latest = getLatestListRequest(localStore);
+        expect(latest.tenantIds).toEqual(['10']);
+        expect(latest.districtIds).toEqual([5]);
+      });
+      expect(getFacilityFilter().filterCount).toBe(1);
+    });
+
+    it('drops only the facilities missing from the list fetched for the new district', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+
+      act(() => mockDetailCardProps.current.setSelectedFacility(['10', '20']));
+      await waitFor(() => expect(getLatestListRequest(localStore).tenantIds).toEqual(['10', '20']));
+
+      // Only facility 20 is available under the new district, so facility 10 is dropped.
+      await selectDistrictWithFacilities(localStore, [5], [{ id: 2, name: 'HF Two', tenantId: 20 }]);
+
+      await waitFor(() => expect(getLatestListRequest(localStore).tenantIds).toEqual(['20']));
+      expect(getFacilityFilter().filterCount).toBe(1);
+    });
+
+    it('clears the facility selection when none of the facilities are valid for the new district', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+
+      act(() => mockDetailCardProps.current.setSelectedFacility(['10']));
+      await waitFor(() => expect(getLatestListRequest(localStore).tenantIds).toEqual(['10']));
+
+      await selectDistrictWithFacilities(localStore, [5], [{ id: 2, name: 'HF Two', tenantId: 20 }]);
+
+      await waitFor(() => expect(getLatestListRequest(localStore).tenantIds).toEqual([]));
+      expect(getFacilityFilter().filterCount).toBe(0);
+    });
+
+    it('keeps the facility selection when the district filter is untouched', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+
+      act(() => mockDetailCardProps.current.setSelectedFacility(['10']));
+
+      await waitFor(() => expect(getLatestListRequest(localStore).tenantIds).toEqual(['10']));
+      expect(getFacilityFilter().filterCount).toBe(1);
+    });
+
+    const countListRequests = (localStore: any) =>
+      localStore.getActions().filter((action: any) => action.type === FETCH_HEALTH_FACILITY_USER_LIST_REQUEST).length;
+
+    // Replays the unfiltered facility-list load, so the component knows which district each facility
+    // belongs to before the district filter is touched.
+    const loadAllFacilities = (localStore: any) =>
+      act(() =>
+        getLatestHFListRequest(localStore).successCb({
+          healthFacilityList: [
+            { id: 1, name: 'HF One', tenantId: 10, district: { id: 5 } },
+            { id: 2, name: 'HF Two', tenantId: 20, district: { id: 6 } }
+          ],
+          total: 2
+        })
+      );
+
+    it('sends exactly one user-list request when a district change invalidates the facility selection', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+      loadAllFacilities(localStore);
+
+      act(() => mockDetailCardProps.current.setSelectedFacility(['10']));
+      await waitFor(() => expect(getLatestListRequest(localStore).tenantIds).toEqual(['10']));
+
+      const requestsBefore = countListRequests(localStore);
+      // Facility 10 belongs to district 5, so moving to district 6 drops it. The drop has to happen
+      // in the same update as the district change - otherwise a first request goes out with the
+      // stale facility filter and a second follows once the facility list comes back.
+      act(() => mockDetailCardProps.current.onChange([6], 'districtIds'));
+
+      await waitFor(() => {
+        const latest = getLatestListRequest(localStore);
+        expect(latest.districtIds).toEqual([6]);
+        expect(latest.tenantIds).toEqual([]);
+      });
+      expect(countListRequests(localStore) - requestsBefore).toBe(1);
+    });
+
+    it('sends exactly one user-list request when the facility selection survives a district change', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+      loadAllFacilities(localStore);
+
+      act(() => mockDetailCardProps.current.setSelectedFacility(['10']));
+      await waitFor(() => expect(getLatestListRequest(localStore).tenantIds).toEqual(['10']));
+
+      const requestsBefore = countListRequests(localStore);
+      act(() => mockDetailCardProps.current.onChange([5], 'districtIds'));
+      await waitFor(() => expect(getLatestListRequest(localStore).districtIds).toEqual([5]));
+      // The facility list for district 5 arrives and still offers facility 10 - the follow-up prune
+      // must be a no-op rather than another round trip.
+      act(() =>
+        getLatestHFListRequest(localStore).successCb({
+          healthFacilityList: [{ id: 1, name: 'HF One', tenantId: 10, district: { id: 5 } }],
+          total: 1
+        })
+      );
+
+      await waitFor(() => expect(getLatestListRequest(localStore).tenantIds).toEqual(['10']));
+      expect(countListRequests(localStore) - requestsBefore).toBe(1);
+    });
+
+    it('ignores a facility-list response that arrives after a newer request', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+      loadAllFacilities(localStore);
+
+      act(() => mockDetailCardProps.current.setSelectedFacility(['10']));
+      await waitFor(() => expect(getLatestListRequest(localStore).tenantIds).toEqual(['10']));
+
+      // District 5 is picked and its (slow) facility request goes out...
+      act(() => mockDetailCardProps.current.onChange([5], 'districtIds'));
+      await waitFor(() => expect(getLatestHFListRequest(localStore).districtIds).toEqual([5]));
+      const staleRequest = getLatestHFListRequest(localStore);
+
+      // ...then the user clears the district filter, superseding it.
+      act(() => mockDetailCardProps.current.onChange([], 'districtIds'));
+      await waitFor(() => expect(getLatestHFListRequest(localStore).districtIds).toEqual([]));
+      const requestsBefore = countListRequests(localStore);
+
+      // The superseded response lands last. It must not become the dropdown's options, and it must
+      // not prune the selection against facilities for a district that is no longer selected.
+      act(() => staleRequest.successCb({ healthFacilityList: [{ id: 99, name: 'Stale HF', tenantId: 99 }], total: 1 }));
+
+      expect(getFacilityFilter().data.map((facility: any) => facility.tenantId)).toEqual([10, 20]);
+      expect(getFacilityFilter().filterCount).toBe(1);
+      expect(getLatestListRequest(localStore).tenantIds).toEqual(['10']);
+      expect(countListRequests(localStore)).toBe(requestsBefore);
+    });
+
+    it('shows the facilities from the latest response once it arrives', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+      loadAllFacilities(localStore);
+
+      act(() => mockDetailCardProps.current.onChange([6], 'districtIds'));
+      await waitFor(() => expect(getLatestHFListRequest(localStore).districtIds).toEqual([6]));
+      act(() =>
+        getLatestHFListRequest(localStore).successCb({
+          healthFacilityList: [{ id: 2, name: 'HF Two', tenantId: 20, district: { id: 6 } }],
+          total: 1
+        })
+      );
+
+      await waitFor(() => expect(getFacilityFilter().data.map((facility: any) => facility.id)).toEqual([2]));
+    });
+
+    it('does not refetch the facility list when the district filter stays empty', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+
+      // The tagged-districts load clears the selection, but clearing an already-empty selection
+      // must not kick off a second, identical facility fetch.
+      expect(
+        localStore.getActions().filter((action: any) => action.type === FETCH_HEALTH_FACILITY_LIST_REQUEST)
+      ).toHaveLength(1);
     });
 
     it('hides the district filter and skips fetching on a district-scoped page', () => {
@@ -540,6 +772,63 @@ describe('UserList Component', () => {
 
       await waitFor(() => expect(getLatestListRequest(localStore).districtIds).toEqual([]));
       expect(fetchTaggedDistricts).toHaveBeenCalledTimes(2);
+    });
+
+    it('clears the facility selection too on a 403 from the user list', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+      loadAllFacilities(localStore);
+
+      act(() => mockDetailCardProps.current.onChange([5], 'districtIds'));
+      act(() => mockDetailCardProps.current.setSelectedFacility(['10']));
+      await waitFor(() => {
+        const latest = getLatestListRequest(localStore);
+        expect(latest.districtIds).toEqual([5]);
+        expect(latest.tenantIds).toEqual(['10']);
+      });
+
+      act(() => {
+        getLatestListRequest(localStore).failureCb(new ApiError({ name: '403', message: 'Forbidden' }, 403));
+      });
+
+      // The facility was picked from a list scoped to a district the caller has just lost access
+      // to, so leaving it applied would keep filtering the reloaded list by an unreachable facility.
+      await waitFor(() => {
+        const latest = getLatestListRequest(localStore);
+        expect(latest.districtIds).toEqual([]);
+        expect(latest.tenantIds).toEqual([]);
+      });
+      expect(getFacilityFilter().selectedTenantIds).toEqual([]);
+    });
+
+    it('clears a facility-only selection on a 403 from the user list', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+      loadAllFacilities(localStore);
+
+      act(() => mockDetailCardProps.current.setSelectedFacility(['10']));
+      await waitFor(() => expect(getLatestListRequest(localStore).tenantIds).toEqual(['10']));
+
+      act(() => {
+        getLatestListRequest(localStore).failureCb(new ApiError({ name: '403', message: 'Forbidden' }, 403));
+      });
+
+      await waitFor(() => expect(getLatestListRequest(localStore).tenantIds).toEqual([]));
+    });
+
+    it('hands the facility filter the parent selection so the ticks match the request', async () => {
+      const localStore = mockStore(initialState);
+      renderComponent(localStore);
+      await waitFor(() => expect(getDistrictFilter().data).toHaveLength(2));
+      loadAllFacilities(localStore);
+
+      act(() => mockDetailCardProps.current.setSelectedFacility(['10']));
+
+      await waitFor(() => expect(getLatestListRequest(localStore).tenantIds).toEqual(['10']));
+      // There is one source of truth: whatever the request filters on is what the dropdown ticks.
+      expect(getFacilityFilter().selectedTenantIds).toEqual(['10']);
     });
   });
 

@@ -401,4 +401,162 @@ describe('TableFilter Component', () => {
       expect(selectAllCheckbox.checked).toBe(false);
     }, { timeout: 500 });
   });
+
+  describe('facility filter controlled by the parent', () => {
+    const facilityOption = (id: number) => ({
+      id,
+      name: `Option ${id}`,
+      tenantId: `tenant${id}`,
+      organizations: [{ name: `Org ${id}` }],
+      displayName: `Org ${id}`
+    });
+
+    /**
+     * Stands in for the parent that owns the facility selection (UserList): it feeds the selected
+     * tenant ids down and applies whatever the filter sends back, so these tests exercise the real
+     * round trip rather than a selection the filter keeps to itself.
+     */
+    const ControlledFacilityFilter = ({
+      data,
+      initialTenantIds = []
+    }: {
+      data: any[];
+      initialTenantIds?: string[];
+    }) => {
+      const [selectedTenantIds, setSelectedTenantIds] = React.useState<string[]>(initialTenantIds);
+      return (
+        <TableFilter
+          {...defaultProps}
+          isFacility={true}
+          setSelectedFacility={(update: any) => {
+            mockSetSelectedFacility(update);
+            setSelectedTenantIds((prev) => (typeof update === 'function' ? update(prev) : update));
+          }}
+          filterData={{ ...defaultProps.filterData, data, selectedTenantIds }}
+        />
+      );
+    };
+
+    const renderControlled = (data: any[], initialTenantIds: string[] = []) => {
+      const view = render(
+        <Provider store={store}>
+          <ControlledFacilityFilter data={data} initialTenantIds={initialTenantIds} />
+        </Provider>
+      );
+      fireEvent.click(screen.getByText('Test Filter'));
+      return view;
+    };
+
+    // The derivation tests drive the filter directly, so each render states exactly what the parent
+    // holds - which is the whole point of the facility filter being controlled.
+    const facilityProps = (data: any[], selectedTenantIds: string[]) => ({
+      ...defaultProps,
+      isFacility: true,
+      setSelectedFacility: mockSetSelectedFacility,
+      filterData: { ...defaultProps.filterData, data, selectedTenantIds }
+    });
+
+    const renderDerived = (data: any[], selectedTenantIds: string[]) => {
+      const view = render(
+        <Provider store={store}>
+          <TableFilter {...facilityProps(data, selectedTenantIds)} />
+        </Provider>
+      );
+      fireEvent.click(screen.getByText('Test Filter'));
+      return view;
+    };
+
+    const rerenderDerived = (rerender: any, data: any[], selectedTenantIds: string[]) =>
+      rerender(
+        <Provider store={store}>
+          <TableFilter {...facilityProps(data, selectedTenantIds)} />
+        </Provider>
+      );
+
+    const checkboxFor = (id: number) => screen.getByLabelText(`Option ${id} Org ${id}`) as HTMLInputElement;
+    const selectAllCheckbox = () => screen.getByLabelText('Select all') as HTMLInputElement;
+
+    it('ticks exactly the facilities the parent has selected', () => {
+      renderDerived([facilityOption(1), facilityOption(2)], ['tenant1']);
+
+      expect(checkboxFor(1).checked).toBe(true);
+      expect(checkboxFor(2).checked).toBe(false);
+    });
+
+    it('unticks a facility as soon as the parent drops it, without waiting for new options', async () => {
+      const { rerender } = renderDerived([facilityOption(1), facilityOption(2)], ['tenant1', 'tenant2']);
+      expect(checkboxFor(2).checked).toBe(true);
+
+      // The parent trims the selection on a district change, before the re-fetched option list has
+      // arrived. The tick has to go with it - a stale tick means the dropdown is claiming a filter
+      // that is no longer being applied.
+      rerenderDerived(rerender, [facilityOption(1), facilityOption(2)], ['tenant1']);
+
+      await waitFor(() => expect(checkboxFor(2).checked).toBe(false));
+      expect(checkboxFor(1).checked).toBe(true);
+    });
+
+    it('keeps the tick for a facility that survives a re-fetch of the option list', async () => {
+      const { rerender } = renderDerived([facilityOption(1), facilityOption(2)], ['tenant1']);
+
+      // The option list is re-fetched (e.g. for a newly selected district) without option 2.
+      rerenderDerived(rerender, [facilityOption(1), facilityOption(3)], ['tenant1']);
+
+      await waitFor(() => expect(checkboxFor(1).checked).toBe(true));
+      expect(checkboxFor(3).checked).toBe(false);
+      expect(screen.queryByLabelText('Option 2 Org 2')).not.toBeInTheDocument();
+    });
+
+    it('derives "Select all" from whether the parent selection covers every option on offer', async () => {
+      const { rerender } = renderDerived([facilityOption(1), facilityOption(2)], ['tenant1']);
+      expect(selectAllCheckbox().checked).toBe(false);
+
+      // Option 2 drops out of the list, so the one option left is the one already selected.
+      rerenderDerived(rerender, [facilityOption(1)], ['tenant1']);
+
+      await waitFor(() => expect(selectAllCheckbox().checked).toBe(true));
+    });
+
+    it('sends every tenant id up on "Select all" and ticks them all when they come back', async () => {
+      renderControlled([facilityOption(1), facilityOption(2)]);
+
+      await act(async () => {
+        fireEvent.click(selectAllCheckbox());
+      });
+
+      await waitFor(() => {
+        expect(checkboxFor(1).checked).toBe(true);
+        expect(checkboxFor(2).checked).toBe(true);
+        expect(selectAllCheckbox().checked).toBe(true);
+      });
+    });
+
+    it('clears the parent selection on Reset', async () => {
+      renderControlled([facilityOption(1), facilityOption(2)], ['tenant1', 'tenant2']);
+
+      await act(async () => {
+        fireEvent.click(screen.getByText('Reset'));
+      });
+
+      expect(mockSetSelectedFacility).toHaveBeenLastCalledWith([]);
+      await waitFor(() => {
+        expect(checkboxFor(1).checked).toBe(false);
+        expect(checkboxFor(2).checked).toBe(false);
+      });
+    });
+
+    it('ticks and unticks an individual facility through the parent', async () => {
+      renderControlled([facilityOption(1), facilityOption(2)]);
+
+      await act(async () => {
+        fireEvent.click(checkboxFor(1));
+      });
+      await waitFor(() => expect(checkboxFor(1).checked).toBe(true));
+
+      await act(async () => {
+        fireEvent.click(checkboxFor(1));
+      });
+      await waitFor(() => expect(checkboxFor(1).checked).toBe(false));
+    });
+  });
 });

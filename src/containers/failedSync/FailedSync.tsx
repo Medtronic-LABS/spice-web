@@ -49,6 +49,16 @@ const SINCE_DAYS_OPTIONS = [
   { id: 90, name: '90 Days' }
 ];
 
+/**
+ * A recovered row is a Success row, and the nightly archival job (UHIS-3441) moves those out of the live
+ * table 30 days after the retry that recovered them. A longer window comes back no fuller than 30 days,
+ * which reads as missing data rather than as archived data, so the recovered tab stops at 30. Failed rows
+ * are archived at 90 days and keep the full list.
+ */
+const RECOVERED_MAX_SINCE_DAYS = 30;
+
+const RECOVERED_SINCE_DAYS_OPTIONS = SINCE_DAYS_OPTIONS.filter((option) => option.id <= RECOVERED_MAX_SINCE_DAYS);
+
 const TYPE_OPTIONS = [
   { id: 1, name: 'Household' },
   { id: 2, name: 'Assessment' },
@@ -540,7 +550,7 @@ const FailedSync = (): React.ReactElement => {
               isFacility: false,
               isSearchable: false,
               isSingleSelect: true,
-              data: SINCE_DAYS_OPTIONS,
+              data: isRecovered ? RECOVERED_SINCE_DAYS_OPTIONS : SINCE_DAYS_OPTIONS,
               isShow: true,
               resetKey: tab
             },

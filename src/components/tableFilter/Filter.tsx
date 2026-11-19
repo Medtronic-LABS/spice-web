@@ -11,6 +11,13 @@ interface IFilteredData {
   isSearchable: boolean;
   data: any[];
   isSingleSelect?: boolean;
+  /**
+   * Facility filter only: the tenant ids the parent currently has selected. The facility filter is
+   * fully controlled by this - the checkboxes are derived from it rather than from a second copy of
+   * the selection held in here, so what is ticked and what is actually being filtered on can never
+   * drift apart (e.g. while the option list is being re-fetched for a newly selected district).
+   */
+  selectedTenantIds?: Array<string | number>;
 }
 
 interface ITableFilterProps {
@@ -91,6 +98,51 @@ const TableFilter: React.FC<ITableFilterProps> = ({
   }, [updatedFilterData?.classificationIds]);
 
   /**
+   * The facility filter is controlled by its parent: `filterData.selectedTenantIds` is the single
+   * source of truth for what is ticked, and the checked options are derived from it on every render
+   * against the options currently on offer.
+   *
+   * This is deliberately not mirrored into local state. The facility list is re-fetched whenever the
+   * district filter changes, and a local copy would have to be pruned against each new list in step
+   * with the parent's own prune - two independent implementations that drift apart in exactly the
+   * cases that matter (the parent drops a facility the new district can't contain, but the tick
+   * stays until the re-fetch lands, or forever if it fails). Deriving instead means a selection the
+   * parent has dropped is never shown as checked, and the parent never has to push state back in.
+   *
+   * Every other filter type keeps its own selection state, unchanged.
+   */
+  const facilitySelection = (() => {
+    if (!isFacility) {
+      return null;
+    }
+    const options = filterData?.data || [];
+    const selectedTenantIds = new Set((filterData?.selectedTenantIds || []).map(String));
+    const checkedOptions = options.filter((option: any) => selectedTenantIds.has(String(option?.tenantId)));
+    const ids = checkedOptions.map((option: any) => option.id);
+    const names = checkedOptions.map((option: any) => option.name);
+    // "Select all" is a pseudo-option that isn't part of the data, so it is re-derived from whether
+    // the parent's selection covers every option currently offered.
+    const allSelected = options.length > 0 && checkedOptions.length === options.length;
+    if (allSelected) {
+      ids.push(selectAllOptionData.id);
+      names.push(selectAllLabel);
+    }
+    return { ids, names, allSelected };
+  })();
+
+  // What the dropdown renders from: the parent's selection for the facility filter, this component's
+  // own state for every other filter.
+  const checkedOptionIds: any[] = facilitySelection ? facilitySelection.ids : selectedOptionsIds;
+  const checkedOptionNames: string[] = facilitySelection ? facilitySelection.names : selectedOptions;
+
+  /**
+   * Whether every option on offer is currently selected, read from whichever source owns the
+   * selection for this filter.
+   * @returns {boolean} True when the "Select all" option should read as checked.
+   */
+  const isEveryOptionSelected = () => (facilitySelection ? facilitySelection.allSelected : isAllSelected.current);
+
+  /**
    * Handles selection for single-select filters: selecting an option replaces any previous
    * selection, and re-selecting the same option clears it.
    */
@@ -135,7 +187,7 @@ const TableFilter: React.FC<ITableFilterProps> = ({
       }
     } else if (isFacility) {
       if (option.name === selectAllLabel) {
-        if (isAllSelected.current) {
+        if (isEveryOptionSelected()) {
           setSelectedFacility([]);
         } else {
           setSelectedFacility(() => {
@@ -167,7 +219,11 @@ const TableFilter: React.FC<ITableFilterProps> = ({
       }
     }
 
-    // Update the selected options state
+    // Update the selected options state. The facility filter has none of its own - it was told the
+    // parent above, and re-derives its checkboxes from what comes back down.
+    if (facilitySelection) {
+      return;
+    }
     if (option.name === selectAllLabel) {
       if (isAllSelected.current) {
         isAllSelected.current = false;
@@ -303,10 +359,16 @@ const TableFilter: React.FC<ITableFilterProps> = ({
     `${(user.organizations || []).map((org) => org.name).join(', ')}`;
 
   const getSelectValueFn = () => {
-    return selectedOptions.length >= filteredOptions.length ? filteredOptions.length : selectedOptions.length;
+    return checkedOptionNames.length >= filteredOptions.length ? filteredOptions.length : checkedOptionNames.length;
   };
 
   const handleReset = () => {
+    // The facility filter's selection lives in the parent, so clear it there rather than faking an
+    // "everything is selected" state and toggling it off.
+    if (facilitySelection) {
+      setSelectedFacility([]);
+      return;
+    }
     isAllSelected.current = true;
     handleSelectChange(selectAllOptionData as any);
   };
@@ -320,7 +382,7 @@ const TableFilter: React.FC<ITableFilterProps> = ({
             ref={dropdownContainerRef}
           >
             <div className='d-flex align-items-center'>
-              {selectedOptions.length && showCountIcon && getSelectValueFn() > 0 ? (
+              {checkedOptionNames.length && showCountIcon && getSelectValueFn() > 0 ? (
                 <span className='  badge rounded-pill bg-primary'>{getSelectValueFn()}</span>
               ) : (
                 <FilterListIcon />
@@ -355,14 +417,14 @@ const TableFilter: React.FC<ITableFilterProps> = ({
                           key={option.id}
                           className={`${styles.selectOption} ${
                             option.value === '*' ? styles.selectAllLi : ''
-                          } px-1 py-0dot5 d-flex ${selectedOptionsIds.includes(option.id) && styles.selectedDropdown}`}
+                          } px-1 py-0dot5 d-flex ${checkedOptionIds.includes(option.id) && styles.selectedDropdown}`}
                         >
                           <label className='d-flex align-items-center fs-6'>
                             <input
                               type={filterData.isSingleSelect ? 'radio' : 'checkbox'}
                               name={filterData.isSingleSelect ? `${filterData.key}-filter` : undefined}
                               value={option.id}
-                              checked={selectedOptionsIds.includes(option.id)}
+                              checked={checkedOptionIds.includes(option.id)}
                               // A native radio only fires onChange when its checked state flips, so re-clicking an
                               // already-selected radio (to clear it) would never fire onChange. Handle the click
                               // directly instead, which always fires regardless of prior checked state.
@@ -373,8 +435,8 @@ const TableFilter: React.FC<ITableFilterProps> = ({
                                 if (input && !filterData.isSingleSelect) {
                                   input.indeterminate =
                                     option.value === '*' &&
-                                    !!selectedOptions.length &&
-                                    selectedOptions.length < filteredOptions.length;
+                                    !!checkedOptionNames.length &&
+                                    checkedOptionNames.length < filteredOptions.length;
                                 }
                               }}
                               className='mr-2'
@@ -382,7 +444,7 @@ const TableFilter: React.FC<ITableFilterProps> = ({
                             {(!isFacility ? option.displayName : option.name) || option.name}{' '}
                             {formatHealthFacility(option)}
                           </label>
-                          {option.value === '*' && !!selectedOptions.length && (
+                          {option.value === '*' && !!checkedOptionNames.length && (
                             <label className={`${styles.closeIcon}`} onClick={handleReset}>
                               Reset
                             </label>

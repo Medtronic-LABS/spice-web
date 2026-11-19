@@ -47,7 +47,6 @@ import {
   updateHFUserRequest
 } from '../../store/healthFacility/actions';
 import {
-  healthFacilityListSelector,
   healthFacilityListUsersTotalSelector,
   healthFacilityLoadingSelector,
   healthFacilityUserListSelector,
@@ -56,7 +55,7 @@ import {
   healthFacilityUsersLoadingSelector,
   peerSupervisorLoadingSelector
 } from '../../store/healthFacility/selectors';
-import { IHFUserGet, IHFUserPost, IPeerSupervisor, IUserRole } from '../../store/healthFacility/types';
+import { IHealthFacility, IHFUserGet, IHFUserPost, IPeerSupervisor, IUserRole } from '../../store/healthFacility/types';
 import {
   changePassword,
   fetchCHWListRequest,
@@ -154,7 +153,6 @@ const UserList = (): React.ReactElement => {
   const hfOperationsLoading = useSelector(healthFacilityLoadingSelector);
   const hfUserCount = useSelector(healthFacilityListUsersTotalSelector);
   const hfUserDetailLoading = useSelector(userDetailLoadingSelector);
-  const healthFacilityList = useSelector(healthFacilityListSelector);
   const chwList = useSelector(chwListSelector);
   const peerSupervisorLoading = useSelector(peerSupervisorLoadingSelector);
   const isSuperUser = [APPCONSTANTS.ROLES.SUPER_ADMIN, APPCONSTANTS.ROLES.SUPER_USER].includes(role);
@@ -162,6 +160,15 @@ const UserList = (): React.ReactElement => {
   const [selectedFacility, setSelectedFacility] = useState<string[]>();
   const [selectedRole, setSelectedRole] = useState<string[]>();
   const [selectedDistrictIds, setSelectedDistrictIds] = useState<number[]>([]);
+  // Options for the facility filter are kept in this component rather than read back from the redux
+  // list: the fetch runs on `takeEvery`, so a slow response for a previously selected district can
+  // still land after a newer one and overwrite the store. Only the response for the latest request
+  // (see `facilityRequestIdRef`) is allowed to reach this state, so the dropdown can never show
+  // facilities belonging to districts that are no longer selected.
+  const [facilityOptions, setFacilityOptions] = useState<IHealthFacility[]>([]);
+  // Incremented for every facility-list request; a response whose id no longer matches is stale and
+  // is dropped (both its options and the selection prune it would otherwise run).
+  const facilityRequestIdRef = useRef(0);
   const [districtList, setDistrictList] = useState<Array<{ id: number; name: string }>>([]);
   // Bumped to force a re-fetch of the tagged districts (e.g. after a 403 from a stale selection)
   const [districtsReloadKey, setDistrictsReloadKey] = useState(0);
@@ -236,11 +243,17 @@ const UserList = (): React.ReactElement => {
         districtIds: selectedDistrictIds,
         failureCb: (e: Error) => {
           toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.USERS_LIST_FETCH_ERROR));
-          // A 403 here means the selected district(s) are no longer in the caller's scope (e.g. their
-          // assignment changed mid-session) - clear the stale selection and reload the eligible list
-          // instead of leaving an invalid chip the user can't recover from without a page refresh.
-          if (e instanceof ApiError && e.statusCode === 403 && selectedDistrictIds.length) {
-            setSelectedDistrictIds([]);
+          // A 403 here means the current filter scope is no longer the caller's to query (e.g. their
+          // assignment changed mid-session) - clear the stale selections and reload the eligible
+          // districts instead of leaving invalid chips the user can't recover from without a page
+          // refresh. The facility selection goes too: it was only ever picked from a list scoped to
+          // those districts, so keeping it applied would silently filter the reloaded list by a
+          // facility the caller can no longer reach. Both setters keep the identity of an already
+          // empty selection, and the two updates batch into a single refetch.
+          const hasFilterSelection = Boolean(selectedDistrictIds.length || selectedFacility?.length);
+          if (e instanceof ApiError && e.statusCode === 403 && hasFilterSelection) {
+            setSelectedDistrictIds((prev) => (prev.length ? [] : prev));
+            setSelectedFacility((prev) => (prev?.length ? [] : prev));
             setDistrictsReloadKey((key) => key + 1);
           }
         }
@@ -295,7 +308,9 @@ const UserList = (): React.ReactElement => {
    * forced reload from a 403).
    */
   useEffect(() => {
-    setSelectedDistrictIds([]);
+    // Keep the identity stable when nothing is selected - a fresh [] would invalidate the user-list
+    // and facility-list callbacks and trigger a redundant round of fetches.
+    setSelectedDistrictIds((prev) => (prev.length ? [] : prev));
     if (!showFilters || !showDistrictFilter) {
       return;
     }
@@ -865,6 +880,10 @@ const UserList = (): React.ReactElement => {
    */
   const fetchList = useCallback(() => {
     if (showFilters) {
+      // Claim this request as the newest one. Responses are matched against it below so an earlier,
+      // slower response can't clobber the options (or prune the selection) for the current districts.
+      facilityRequestIdRef.current += 1;
+      const requestId = facilityRequestIdRef.current;
       dispatch(
         fetchHFListRequest({
           countryId: countryIdValue,
@@ -872,6 +891,36 @@ const UserList = (): React.ReactElement => {
           limit: null,
           userBased: !isSuperUser,
           tenantIds: [],
+          // An empty list means "no district filter", so the dropdown falls back to every facility
+          // the caller can see.
+          districtIds: selectedDistrictIds,
+          successCb: ({ healthFacilityList: facilities }: { healthFacilityList: IHealthFacility[] }) => {
+            // A response for a superseded request describes districts the user has already moved on
+            // from - showing its facilities (or pruning the selection against them) would silently
+            // drop valid picks, so it is ignored entirely.
+            if (requestId !== facilityRequestIdRef.current) {
+              return;
+            }
+            const options = facilities || [];
+            setFacilityOptions(options);
+            // The facility list has just been re-scoped (e.g. to a newly selected district), so
+            // validate the current selection against it: facilities that are still offered stay
+            // selected, and only the ones that dropped out of the list are removed. Keeping the
+            // valid ones saves the user from re-picking them after every district change.
+            // In the common case the district handler has already pruned the selection from the
+            // options it had, so this is a no-op safety net (e.g. for a list that changed without a
+            // district change, or options that carried no district to judge by).
+            const availableTenantIds = new Set(options.map((hf) => String(hf.tenantId)));
+            setSelectedFacility((prev) => {
+              if (!prev?.length) {
+                return prev;
+              }
+              const stillValid = prev.filter((hfTenantId) => availableTenantIds.has(String(hfTenantId)));
+              // Keep the identity stable when nothing was dropped, so the user list isn't re-fetched
+              // for an unchanged filter.
+              return stillValid.length === prev.length ? prev : stillValid;
+            });
+          },
           failureCb: (e: Error) => {
             toastCenter.error(
               ...getErrorToastArgs(
@@ -885,18 +934,62 @@ const UserList = (): React.ReactElement => {
       );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch, isSuperUser, countryIdValue, showFilters]);
+  }, [dispatch, isSuperUser, countryIdValue, showFilters, selectedDistrictIds]);
 
   /**
-   * useEffect to invoke fetchlist function when component mounts
+   * useEffect to invoke fetchList on mount and whenever the district selection changes, so the
+   * facility dropdown only ever offers facilities inside the selected district(s).
    */
   useEffect(() => {
     fetchList();
-    return () => {
+  }, [fetchList]);
+
+  /**
+   * Drops the cached facility list on unmount only - clearing it between district re-fetches would
+   * blank the dropdown mid-flight.
+   */
+  useEffect(
+    () => () => {
       dispatch(clearHFList());
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    },
+    [dispatch]
+  );
+
+  /**
+   * Drops the facilities that the newly selected district(s) can no longer contain, using the
+   * facility options already in hand. Doing this in the same update as the district change keeps a
+   * district change to a single admin-users request: without it the selection would only be trimmed
+   * once the re-fetched facility list arrived, firing a second request with a stale facility filter
+   * in between (and leaving the order of the two responses to decide which page is shown).
+   *
+   * Only selections that can be *proven* invalid are removed. A facility that isn't among the known
+   * options, or whose option carries no district, is left untouched for the re-fetch's successCb to
+   * judge against the authoritative list.
+   *
+   * @param {number[]} districtIds - The district ids that are now selected ([] means "no filter").
+   * @returns {void}
+   */
+  const pruneFacilitiesForDistricts = (districtIds: number[]) => {
+    setSelectedFacility((prev) => {
+      // No selection to trim, or no district filter at all - every facility stays valid.
+      if (!prev?.length || !districtIds.length || !facilityOptions.length) {
+        return prev;
+      }
+      const districtIdsInScope = new Set(districtIds.map(String));
+      const optionsByTenantId = new Map(facilityOptions.map((hf) => [String(hf.tenantId), hf]));
+      const stillValid = prev.filter((hfTenantId) => {
+        const option = optionsByTenantId.get(String(hfTenantId));
+        const facilityDistrictId = option?.district?.id;
+        if (facilityDistrictId === undefined || facilityDistrictId === null) {
+          return true;
+        }
+        return districtIdsInScope.has(String(facilityDistrictId));
+      });
+      // Keep the identity stable when nothing was dropped, so the user list isn't re-fetched for an
+      // unchanged filter.
+      return stillValid.length === prev.length ? prev : stillValid;
+    });
+  };
 
   /**
    * Icon Handler for edit, password reset and delete
@@ -1249,32 +1342,23 @@ const UserList = (): React.ReactElement => {
               // matches full-scope semantics on the backend (includes users with no geo link) and
               // avoids sending every district id as a bind parameter.
               const isEveryDistrictSelected = ids.length > 0 && ids.length === districtList.length;
-              setSelectedDistrictIds(isEveryDistrictSelected ? [] : ids);
+              const nextDistrictIds = isEveryDistrictSelected ? [] : ids;
+              setSelectedDistrictIds(nextDistrictIds);
+              // Trim the facility selection in the same update, from the options already loaded:
+              // facilities still inside the new district(s) are kept and only the ones that can no
+              // longer be reached are dropped. Both state updates are batched into one render, so
+              // the district change costs exactly one admin-users request - with the correct
+              // facility filter already applied. The facility list is still re-fetched below, but
+              // purely to refresh the dropdown's options.
+              pruneFacilitiesForDistricts(nextDistrictIds);
               handlePage(1);
             }
           }}
           onFilterData={[
+            // Ordered to match how the filters narrow each other: district scopes the facility list,
+            // and role applies on top of both.
             {
               id: 1,
-              name: isCommunity ? 'Facility' : healthFacilitySname,
-              placeholder: `Search ${isCommunity ? 'Facility' : healthFacilitySname}`,
-              isFacility: true,
-              isSearchable: true,
-              data: healthFacilityList?.sort((a: any, b: any) => a.name.localeCompare(b.name)),
-              isShow: role !== HEALTH_FACILITY_ADMIN,
-              filterCount: selectedFacility?.length
-            },
-            {
-              id: 2,
-              name: 'Role',
-              isFacility: false,
-              isSearchable: false,
-              data: [...(allRoles || [])],
-              isShow: true,
-              filterCount: selectedRole?.length
-            },
-            {
-              id: 3,
               name: districtSName,
               key: 'districtIds',
               placeholder: `Search ${districtSName}`,
@@ -1284,6 +1368,29 @@ const UserList = (): React.ReactElement => {
               data: districtList,
               isShow: showDistrictFilter,
               filterCount: selectedDistrictIds.length
+            },
+            {
+              id: 2,
+              name: isCommunity ? 'Facility' : healthFacilitySname,
+              placeholder: `Search ${isCommunity ? 'Facility' : healthFacilitySname}`,
+              isFacility: true,
+              isSearchable: true,
+              // Sorted on a copy - the options array is state, and sort() mutates in place.
+              data: [...facilityOptions].sort((a: any, b: any) => a.name.localeCompare(b.name)),
+              isShow: role !== HEALTH_FACILITY_ADMIN,
+              filterCount: selectedFacility?.length,
+              // This state is what the request is built from, so handing it to the filter makes it
+              // the one source of truth for which facilities read as checked.
+              selectedTenantIds: selectedFacility || []
+            },
+            {
+              id: 3,
+              name: 'Role',
+              isFacility: false,
+              isSearchable: false,
+              data: [...(allRoles || [])],
+              isShow: true,
+              filterCount: selectedRole?.length
             }
           ]}
         >
