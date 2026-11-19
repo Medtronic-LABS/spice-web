@@ -438,6 +438,30 @@ describe('FailedSync', () => {
       expect(screen.getByText('2')).toBeInTheDocument();
     });
 
+    it('should offer no Since Days window past 30 days on the recovered tab', () => {
+      openTab('Recovered Records');
+      fireEvent.click(screen.getByText('Since Days'));
+      expect(screen.getByLabelText(/15 Days/)).toBeInTheDocument();
+      expect(screen.getByLabelText(/30 Days/)).toBeInTheDocument();
+      expect(screen.queryByLabelText(/45 Days/)).not.toBeInTheDocument();
+      expect(screen.queryByLabelText(/90 Days/)).not.toBeInTheDocument();
+    });
+
+    it('should keep the full Since Days list on the failed tab, whose rows live 90 days', () => {
+      render(
+        <Provider store={recoveredStore}>
+          <Router>
+            <FailedSync />
+          </Router>
+        </Provider>
+      );
+      fireEvent.click(screen.getByText('Since Days'));
+      expect(screen.getByLabelText(/15 Days/)).toBeInTheDocument();
+      expect(screen.getByLabelText(/30 Days/)).toBeInTheDocument();
+      expect(screen.getByLabelText(/45 Days/)).toBeInTheDocument();
+      expect(screen.getByLabelText(/90 Days/)).toBeInTheDocument();
+    });
+
     it('should drop the filters when the tab changes, so one tab never narrows the other', () => {
       render(
         <Provider store={recoveredStore}>
