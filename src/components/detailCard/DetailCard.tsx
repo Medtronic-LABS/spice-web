@@ -58,6 +58,12 @@ interface IFilteredData {
   resetKey?: string;
   /** When true, only one option can be selected at a time instead of the default multi-select behavior. */
   isSingleSelect?: boolean;
+  /**
+   * Facility filter only: the tenant ids the parent currently has selected. The facility filter is
+   * controlled by this - it derives its checkboxes from it instead of keeping its own copy of the
+   * selection, so the ticks always match what is actually being filtered on.
+   */
+  selectedTenantIds?: Array<string | number>;
 }
 
 /**
