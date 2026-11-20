@@ -1,0 +1,10 @@
+// primary-btn reads its colours from these variables; point them at the theme red for the destructive action
+.deleteBtn {
+  --primary-btn-background: var(--red);
+  --primary-btn-hover-background: var(--red);
+  --primary-btn-active-background: var(--red);
+  --primary-btn-outline: var(--red);
+  &:hover:not(:disabled) {
+    filter: brightness(0.9);
+  }
+}

@@ -20,7 +20,6 @@ import {
 import APPCONSTANTS, { APP_TYPE_NAME } from '../../constants/appConstants';
 import sessionStorageServices from '../../global/sessionStorageServices';
 import localStorageServices from '../../global/localStorageServices';
-import { encryptData } from '../../utils/commonUtils';
 import * as CryptoJS from 'crypto-js';
 import * as userService from '../../services/userAPI';
 import * as userActions from './actions';
@@ -115,7 +114,7 @@ export function* login({ username, password, rememberMe, successCb, failureCb }:
     const {
       headers,
       data: { isTermsAndConditionsAccepted }
-    } = yield call(userService.login, username, hashedPassword);
+    } = yield call(userService.login, username, hashedPassword, rememberMe);
     const headerTenantId = getHeaderValue(headers || {}, 'tenantid');
     sessionStorageServices.setItem('iLi', true);
     if (headerTenantId) {
@@ -159,7 +158,7 @@ export function* login({ username, password, rememberMe, successCb, failureCb }:
       ({ suiteAccessName }: { suiteAccessName: string }) => suiteAccessName === ADMIN
     );
     const resolvedAppTypes = resolveAppTypes(country, profileAppTypes, spiceAdminRole, allRoles);
-    updateRememberMe(username, password, rememberMe);
+    updateRememberMe(username, rememberMe);
     const payload: IUser = {
       email,
       firstName,
@@ -195,6 +194,8 @@ export function* login({ username, password, rememberMe, successCb, failureCb }:
 export function* logout(): SagaIterator {
   try {
     yield call(userService.logout);
+    // The server revoked the persistent session; drop the hint so no silent refresh is attempted.
+    localStorageServices.deleteItem(APPCONSTANTS.REMEMBER_ME);
     sessionStorageServices.clearAllItem();
     localStorageServices.deleteItem(APP_TYPE_NAME);
     yield put(userActions.resetStore());
@@ -206,16 +207,21 @@ export function* logout(): SagaIterator {
   }
 }
 
-export function updateRememberMe(username: string, password: string, rememberMe: boolean) {
+/**
+ * Remembers the username and the Remember me choice for prefilling the login form. The password (or any
+ * derivative of it) is never stored in the browser: persistence across restarts is handled by the server-issued
+ * HttpOnly session cookie. The REMEMBER_ME flag is only a hint for whether a silent refresh is worth attempting.
+ */
+export function updateRememberMe(username: string, rememberMe: boolean) {
   try {
+    localStorageServices.deleteItem(APPCONSTANTS.LEGACY_PASSWORD);
     if (rememberMe) {
       localStorageServices.setItems([
         { key: APPCONSTANTS.USERNAME, value: username },
-        { key: APPCONSTANTS.PASSWORD, value: encryptData(password) },
         { key: APPCONSTANTS.REMEMBER_ME, value: rememberMe }
       ]);
     } else {
-      localStorageServices.deleteItems([APPCONSTANTS.USERNAME, APPCONSTANTS.PASSWORD, APPCONSTANTS.REMEMBER_ME]);
+      localStorageServices.deleteItems([APPCONSTANTS.USERNAME, APPCONSTANTS.REMEMBER_ME]);
     }
   } catch (e) {
     console.error('Error occured', e);

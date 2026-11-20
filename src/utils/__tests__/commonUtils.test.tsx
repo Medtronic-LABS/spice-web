@@ -1,7 +1,5 @@
 import { saveAs } from 'file-saver';
 import {
-  decryptData,
-  encryptData,
   appendZeroBefore,
   resetFields,
   stopPropogation,
@@ -23,23 +21,10 @@ jest.mock('file-saver', () => ({
   saveAs: jest.fn()
 }));
 describe('commonUtils', () => {
-  beforeEach(() => {
-    process.env.REACT_APP_CRYPTR_SECRET_KEY = 'spice_uat';
-  });
-  describe('decryptData', () => {
-    it('should decrypt the password correctly', () => {
-      const password = 'encryptedPassword';
-      const decrypted = decryptData(password);
-      expect(decrypted).toBe('');
-    });
-  });
-
-  describe('encryptData', () => {
-    it('should encrypt the value correctly', () => {
-      const value = 'plainValue';
-      const encrypted = encryptData(value);
-      expect(encrypted).not.toBe(value);
-    });
+  it('no longer exposes reversible password helpers (UHIS-2851)', () => {
+    const utils = jest.requireActual('../commonUtils');
+    expect(utils.encryptData).toBeUndefined();
+    expect(utils.decryptData).toBeUndefined();
   });
 
   describe('appendZeroBefore', () => {

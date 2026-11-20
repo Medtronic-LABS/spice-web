@@ -6,17 +6,10 @@ const APPCONSTANTS = {
   APP_VERSION: 'av',
   SECRET_TOKEN: 'sat',
   USERNAME: 'un',
-  PASSWORD: 'pw',
+  // Legacy key. Held an AES-encrypted password hash until UHIS-2851; only ever read to purge it.
+  LEGACY_PASSWORD: 'pw',
   REMEMBER_ME: 'rm',
   TENANT_ID: 'ti',
-  ENCRYPTION: {
-    ALGM: 'aes-256-gcm',
-    IV: 'ncd@123',
-    SALT: 'ncd@123',
-    ITERATION: 2048,
-    KEYLEN: 32,
-    DIGEST: 'sha512'
-  },
   PAGINATION_RANGE: 5,
   INITIAL_PAGE: 1,
   ROWS_PER_PAGE_OF_TABLE: 10,
@@ -257,10 +250,14 @@ const APPCONSTANTS = {
   USER_DELETE_SUCCESS: 'User deleted successfully.',
   USER_DELETE_FAIL: 'Unable to delete the user. Please try after sometime.',
   USER_DETAIL_FETCH_FAIL: 'Unable to load the user detail. Please try after sometime.',
+  DEVICE_DETAILS_NOT_FOUND: 'No device is currently mapped to this user.',
+  DEVICE_DETAILS_FETCH_FAIL: 'Unable to load the device details. Please try after sometime.',
+  DEVICE_MAPPING_DELETE_SUCCESS: 'Device mapping deleted successfully.',
+  DEVICE_MAPPING_DELETE_FAIL: 'Unable to delete the device mapping. Please try after sometime.',
+  DEVICE_MAPPING_DELETE_NOTE:
+    'Deleting the device mapping releases this user from the registered device and logs them out of all active sessions. The user can then log in from a new device, which will be mapped on their next login.',
   SHASTIYA_SHEBIKA_FETCH_FAIL: 'Unable to load Shasthya Shebika users data. Please try after sometime.',
   SHASTIYA_SHEBIKA_CREATE_FAIL: 'Unable to create Shasthya Shebika user. Please try after sometime.',
-  SHASTIYA_SHEBIKA_DELETE_SUCCESS: 'Shasthya Shebikas deleted successfully',
-  SHASTIYA_SHEBIKA_DELETE_FAIL: 'Unable to delete Shasthya Shebikas. Please try after sometime.',
   USERS_LIST_FETCH_ERROR: 'Unable to load users. Please try after sometime.',
   NO_VILLAGE_FOUND: 'No Union available. Unions are already linked to other users.',
   NO_VILLAGE_PRESENT: 'No Unions available.',
@@ -356,6 +353,30 @@ const APPCONSTANTS = {
     { value: 'No', label: 'No' }
   ],
   DEACTIVATED_RECORDS_FETCH_ERROR: 'Unable to load deactivated records. Please try after sometime.',
+  FAILED_SYNC_FETCH_ERROR: 'Unable to load the failed sync list. Please try after sometime.',
+  FAILED_SYNC_RETRY_ERROR: 'Unable to retry this row. Please try after sometime.',
+  FAILED_SYNC_RETRY_FORCE_WARNING:
+    'This row’s error looks deterministic - retrying it will likely fail the same way. Force retry anyway?',
+  FAILED_SYNC_BULK_RETRY_ERROR: 'Unable to retry the failed rows. Please try after sometime.',
+  FAILED_SYNC_BULK_RETRY_INFO:
+    'Re-queues the failed rows the server considers safe to retry. DETERMINISTIC and UNKNOWN rows are never picked up here - retry those one at a time from the list.',
+  FAILED_SYNC_BULK_RETRY_NONE: 'No retryable rows were found for the selected options.',
+  RECOVERED_SYNC_FETCH_ERROR: 'Unable to load the recovered sync list. Please try after sometime.',
+  RECOVERED_SYNC_INFO:
+    'Records that only went through because someone retried them by hand. The category is read from the last error stored before the record succeeded, so it may differ from the one shown when it was retried.',
+  DEVICE_WHITELIST_FETCH_ERROR: 'Unable to load the whitelisted devices. Please try after sometime.',
+  DEVICE_WHITELIST_CREATE_SUCCESS: 'Device whitelisted successfully.',
+  DEVICE_WHITELIST_CREATE_ERROR: 'Unable to whitelist the device. Please try after sometime.',
+  DEVICE_WHITELIST_ACTIVATE_SUCCESS: 'Device activated successfully.',
+  DEVICE_WHITELIST_DEACTIVATE_SUCCESS: 'Device deactivated successfully.',
+  DEVICE_WHITELIST_STATUS_ERROR: 'Unable to update the device status. Please try after sometime.',
+  DEVICE_WHITELIST_DEVICE_ID_REQUIRED: 'Please enter device ID',
+  DEVICE_WHITELIST_INVALID_DEVICE_ID:
+    'Device ID can only contain letters, numbers, dots, hyphens and underscores (max 128 characters).',
+  // Side menu entry name seeded by the user-service migration
+  // V2026_11_02_003__ADD_DEVICE_WHITELIST_SIDE_MENU_FOR_SUPER_USER_SUPER_ADMIN.sql. The menu is
+  // served by the API, so this name is how the device binding feature flag filters it out.
+  WHITELIST_DEVICE_MENU_NAME: 'WHITELIST_DEVICE',
 
   UNLOCK_USER_SUCCESS: 'User unlocked successfully.',
   UNLOCK_USER_FAIL: 'Unable to unlock the user. Please try after sometime.',

@@ -11,6 +11,8 @@ import programReducer from './program/reducer';
 import commonReducer from './common/reducer';
 import branchReducer from './branch/reducer';
 import divisionReducer from './division/reducer';
+import failedSyncReducer from './failedSync/reducer';
+import deviceWhitelistReducer from './deviceWhitelist/reducer';
 
 const appReducer = combineReducers({
   user: userReducer,
@@ -24,7 +26,9 @@ const appReducer = combineReducers({
   program: programReducer,
   common: commonReducer,
   branch: branchReducer,
-  division: divisionReducer
+  division: divisionReducer,
+  failedSync: failedSyncReducer,
+  deviceWhitelist: deviceWhitelistReducer
 });
 
 const rootReducer = (state: any, action: any) => {

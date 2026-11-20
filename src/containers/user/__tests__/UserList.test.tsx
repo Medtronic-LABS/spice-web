@@ -17,8 +17,7 @@ import {
   CLEAR_PEER_SUPERVISOR_LIST,
   CLEAR_VILLAGES_LIST_FROM_HF,
   FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST,
-  FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_SUCCESS,
-  DELETE_SHASTHYA_SHEBIKAS_REQUEST
+  FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_SUCCESS
 } from '../../../store/healthFacility/actionTypes';
 import {
   CHANGE_PASSWORD_REQUEST,
@@ -32,6 +31,7 @@ import {
 import APPCONSTANTS from '../../../constants/appConstants';
 import { shastiyaKormiRole } from '../../../constants/roleConstants';
 import { fetchTaggedDistricts } from '../../../services/districtAPI';
+import { deleteUserDeviceMapping, fetchUserDeviceMapping } from '../../../services/userAPI';
 import ApiError from '../../../global/ApiError';
 
 // Mock react-leaflet to avoid ES module issues
@@ -148,6 +148,12 @@ jest.mock('../../../services/districtAPI', () => ({
   fetchTaggedDistricts: jest.fn(() =>
     Promise.resolve({ data: { entityList: [{ id: 5, name: 'Gazipur' }, { id: 6, name: 'Dhaka' }] } })
   )
+}));
+
+jest.mock('../../../services/userAPI', () => ({
+  ...jest.requireActual('../../../services/userAPI'),
+  fetchUserDeviceMapping: jest.fn(),
+  deleteUserDeviceMapping: jest.fn()
 }));
 
 const mockHandleSearch = jest.fn();
@@ -726,6 +732,37 @@ describe('UserList Component', () => {
     });
   });
 
+  describe('Delete user permission', () => {
+    const renderWithRole = (role: string) => {
+      const localStore = mockStore({
+        ...initialState,
+        user: {
+          ...initialState.user,
+          user: { ...initialState.user.user, role }
+        }
+      });
+      renderComponent(localStore);
+      return mockChildTableComponent.mock.calls[0][0];
+    };
+
+    it.each([APPCONSTANTS.ROLES.SUPER_USER, APPCONSTANTS.ROLES.SUPER_ADMIN])(
+      'enables delete for %s',
+      (role: string) => {
+        expect(renderWithRole(role).isDelete).toBe(true);
+      }
+    );
+
+    it.each([
+      APPCONSTANTS.ROLES.HEALTH_FACILITY_ADMIN,
+      APPCONSTANTS.ROLES.CHIEFDOM_ADMIN,
+      APPCONSTANTS.ROLES.AREA_MANAGER,
+      APPCONSTANTS.ROLES.DIVISIONAL_MANAGER,
+      APPCONSTANTS.ROLES.HO
+    ])('disables delete for %s', (role: string) => {
+      expect(renderWithRole(role).isDelete).toBe(false);
+    });
+  });
+
   describe('View SK User Functionality', () => {
     const skUserRow = {
       id: 42,
@@ -890,7 +927,7 @@ describe('UserList Component', () => {
       }
     });
 
-    it('should fetch Shasthya Shebikas when deleting user with SHASTIYA_KORMI role', async () => {
+    it('should delete a SHASTIYA_KORMI user in a single request without a separate Shasthya Shebika delete', async () => {
       const localStore = mockStore({
         user: {
           user: { country: { id: 1, appTypes: [] }, email: 'test@gmail.com', role: 'SUPER_ADMIN', appTypes: [] },
@@ -922,13 +959,18 @@ describe('UserList Component', () => {
       });
 
       const actions = localStore.getActions();
-      const fetchSSAction = actions.find((action: any) => action.type === FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST);
 
-      expect(fetchSSAction).toBeDefined();
-      expect(fetchSSAction?.shasthyaKormiIds).toEqual(['42']);
+      // The backend cascade-deletes the SS as part of user-remove, so the client must not fetch
+      // them to delete them itself: doing so wipes the SS even when the user deletion later fails.
+      expect(actions.find((action: any) => action.type === FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST)).toBeUndefined();
+
+      const deleteUserAction = actions.find((action: any) => action.type === DELETE_HEALTH_FACILITY_USER_REQUEST);
+      expect(deleteUserAction).toBeDefined();
+      expect(deleteUserAction?.data.id).toBe(42);
+      expect(deleteUserAction?.data.tenantIds).toEqual([1]);
     });
 
-    it('should delete Shasthya Shebikas and then delete user for SHASTIYA_KORMI role', async () => {
+    it('should show the delete failure toast when deleting a SHASTIYA_KORMI user fails', async () => {
       const localStore = mockStore({
         user: {
           user: { country: { id: 1, appTypes: [] }, email: 'test@gmail.com', role: 'SUPER_ADMIN', appTypes: [] },
@@ -960,178 +1002,15 @@ describe('UserList Component', () => {
       });
 
       const actions = localStore.getActions();
-      const fetchSSAction = actions.find((action: any) => action.type === FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST);
+      const deleteUserAction = actions.find((action: any) => action.type === DELETE_HEALTH_FACILITY_USER_REQUEST);
+      expect(deleteUserAction).toBeDefined();
 
-      if (fetchSSAction) {
-        // Simulate successful fetch with SS users
-        const mockResponse = {
-          '42': [
-            { id: 10, name: 'SSUser1', ssId: 'SS01' },
-            { id: 9, name: 'SSUser2', ssId: 'SS02' }
-          ]
-        };
-        fetchSSAction.successCb(mockResponse);
+      const error = new Error('Failed to delete user');
+      deleteUserAction.failureCb(error);
 
-        const deleteSSAction = actions.find((action: any) => action.type === DELETE_SHASTHYA_SHEBIKAS_REQUEST);
-        expect(deleteSSAction).toBeDefined();
-        expect(deleteSSAction?.ids).toEqual(['10', '9']);
-
-        // Simulate successful deletion of SS users
-        if (deleteSSAction) {
-          deleteSSAction.successCb();
-
-          const deleteUserAction = actions.find((action: any) => action.type === DELETE_HEALTH_FACILITY_USER_REQUEST);
-          expect(deleteUserAction).toBeDefined();
-          expect(deleteUserAction?.data.id).toBe(42);
-        }
-      }
-    });
-
-    it('should directly delete user when SHASTIYA_KORMI has no SS users', async () => {
-      const localStore = mockStore({
-        user: {
-          user: { country: { id: 1, appTypes: [] }, email: 'test@gmail.com', role: 'SUPER_ADMIN', appTypes: [] },
-          countryList: [],
-          userRoles: mockIGroupRoles,
-          chwList: []
-        },
-        healthFacility: {
-          healthFacilityUserList: [mockIHFUserGet],
-          healthFacilityList: [],
-          hfTotal: 0,
-          hfUserDetailLoading: false,
-          hfUsersLoading: false,
-          loading: false,
-          peerSupervisorLoading: false
-        },
-        common: { labelName: null }
-      });
-
-      renderComponent(localStore);
-
-      const mockCustomTable: any = mockChildTableComponent.mock.calls[0][0];
-      mockCustomTable.onDeleteClick({
-        data: {
-          id: 42,
-          organizations: [{ id: 1 }],
-          roles: [{ name: 'SHASTIYA_KORMI' }]
-        }
-      });
-
-      const actions = localStore.getActions();
-      const fetchSSAction = actions.find((action: any) => action.type === FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST);
-
-      if (fetchSSAction) {
-        // Simulate successful fetch with no SS users
-        const mockResponse = { '42': [] };
-        fetchSSAction.successCb(mockResponse);
-
-        // Should not dispatch deleteShasthyaShebikas
-        const deleteSSAction = actions.find((action: any) => action.type === DELETE_SHASTHYA_SHEBIKAS_REQUEST);
-        expect(deleteSSAction).toBeUndefined();
-
-        // Should directly dispatch deleteHFUserRequest
-        const deleteUserAction = actions.find((action: any) => action.type === DELETE_HEALTH_FACILITY_USER_REQUEST);
-        expect(deleteUserAction).toBeDefined();
-        expect(deleteUserAction?.data.id).toBe(42);
-      }
-    });
-
-    it('should handle failure when fetching Shasthya Shebikas', async () => {
-      const localStore = mockStore({
-        user: {
-          user: { country: { id: 1, appTypes: [] }, email: 'test@gmail.com', role: 'SUPER_ADMIN', appTypes: [] },
-          countryList: [],
-          userRoles: mockIGroupRoles,
-          chwList: []
-        },
-        healthFacility: {
-          healthFacilityUserList: [mockIHFUserGet],
-          healthFacilityList: [],
-          hfTotal: 0,
-          hfUserDetailLoading: false,
-          hfUsersLoading: false,
-          loading: false,
-          peerSupervisorLoading: false
-        },
-        common: { labelName: null }
-      });
-
-      renderComponent(localStore);
-
-      const mockCustomTable: any = mockChildTableComponent.mock.calls[0][0];
-      mockCustomTable.onDeleteClick({
-        data: {
-          id: 42,
-          organizations: [{ id: 1 }],
-          roles: [{ name: 'SHASTIYA_KORMI' }]
-        }
-      });
-
-      const actions = localStore.getActions();
-      const fetchSSAction = actions.find((action: any) => action.type === FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST);
-
-      if (fetchSSAction) {
-        const error = new Error('Failed to fetch SS users');
-        fetchSSAction.failureCb(error);
-
-        expect(toastCenter.error).toHaveBeenCalledWith(
-          ...getErrorToastArgs(error, APPCONSTANTS.OOPS, APPCONSTANTS.SHASTIYA_SHEBIKA_FETCH_FAIL)
-        );
-      }
-    });
-
-    it('should handle failure when deleting Shasthya Shebikas', async () => {
-      const localStore = mockStore({
-        user: {
-          user: { country: { id: 1, appTypes: [] }, email: 'test@gmail.com', role: 'SUPER_ADMIN', appTypes: [] },
-          countryList: [],
-          userRoles: mockIGroupRoles,
-          chwList: []
-        },
-        healthFacility: {
-          healthFacilityUserList: [mockIHFUserGet],
-          healthFacilityList: [],
-          hfTotal: 0,
-          hfUserDetailLoading: false,
-          hfUsersLoading: false,
-          loading: false,
-          peerSupervisorLoading: false
-        },
-        common: { labelName: null }
-      });
-
-      renderComponent(localStore);
-
-      const mockCustomTable: any = mockChildTableComponent.mock.calls[0][0];
-      mockCustomTable.onDeleteClick({
-        data: {
-          id: 42,
-          organizations: [{ id: 1 }],
-          roles: [{ name: 'SHASTIYA_KORMI' }]
-        }
-      });
-
-      const actions = localStore.getActions();
-      const fetchSSAction = actions.find((action: any) => action.type === FETCH_SHASTHYA_SHEBIKA_BY_KORMI_ID_REQUEST);
-
-      if (fetchSSAction) {
-        const mockResponse = {
-          '42': [{ id: 10, name: 'SSUser1', ssId: 'SS01' }]
-        };
-        fetchSSAction.successCb(mockResponse);
-
-        const deleteSSAction = actions.find((action: any) => action.type === DELETE_SHASTHYA_SHEBIKAS_REQUEST);
-
-        if (deleteSSAction) {
-          const error = new Error('Failed to delete SS users');
-          deleteSSAction.failureCb(error);
-
-          expect(toastCenter.error).toHaveBeenCalledWith(
-            ...getErrorToastArgs(error, APPCONSTANTS.OOPS, APPCONSTANTS.SHASTIYA_SHEBIKA_DELETE_FAIL)
-          );
-        }
-      }
+      expect(toastCenter.error).toHaveBeenCalledWith(
+        ...getErrorToastArgs(error, APPCONSTANTS.OOPS, APPCONSTANTS.USER_DELETE_FAIL)
+      );
     });
   });
 
@@ -1539,6 +1418,162 @@ describe('UserList Component', () => {
       );
       expect(fetchUserDetailAction).toBeDefined();
       expect(fetchUserDetailAction?.id).toEqual(5);
+    });
+  });
+
+  describe('Mobile Device Mapping', () => {
+    const nurseRow = { id: 7, username: 'nurse@example.com', roles: [{ name: 'NURSE' }] };
+    const device = { name: 'Galaxy Tab', model: 'SM-T225', type: 'Tablet', deviceId: 'abc-123' };
+    // scripts/test.js loads .env into process.env, so the flag is set explicitly here instead of
+    // inheriting whatever the developer happens to have in their untracked .env (UHIS-3443).
+    const originalDeviceBindingFlag = process.env.REACT_APP_DEVICE_BINDING_ENABLED;
+
+    beforeEach(() => {
+      process.env.REACT_APP_DEVICE_BINDING_ENABLED = 'true';
+    });
+
+    afterAll(() => {
+      if (originalDeviceBindingFlag === undefined) {
+        delete process.env.REACT_APP_DEVICE_BINDING_ENABLED;
+      } else {
+        process.env.REACT_APP_DEVICE_BINDING_ENABLED = originalDeviceBindingFlag;
+      }
+    });
+
+    const renderWithRole = (role: string) => {
+      renderComponent(
+        mockStore({ ...initialState, user: { ...initialState.user, user: { ...initialState.user.user, role } } })
+      );
+      return mockChildTableComponent.mock.calls[0][0].extraActionIcons;
+    };
+
+    const openDeviceModal = async () => {
+      const [mobileDeviceIcon] = renderWithRole(APPCONSTANTS.ROLES.SUPER_ADMIN);
+      act(() => {
+        mobileDeviceIcon.onClick(nurseRow);
+      });
+      await waitFor(() => expect(fetchUserDeviceMapping).toHaveBeenCalledWith(7));
+    };
+
+    it.each(['NURSE', 'SHASTIYA_KORMI', 'PO', 'FO', 'CHCP', 'HE', 'TECHNICAL_TELECOUNSELOR', 'NON_TECHNICAL_TELECOUNSELOR'])(
+      'shows the mobile device icon for %s users',
+      (userRole: string) => {
+        const [mobileDeviceIcon] = renderWithRole(APPCONSTANTS.ROLES.SUPER_ADMIN);
+        expect(mobileDeviceIcon.title).toBe('Mobile Device');
+        expect(mobileDeviceIcon.hideIcon({ roles: [{ name: userRole }] })).toBe(false);
+      }
+    );
+
+    it('hides the mobile device icon for non-mobile users', () => {
+      const [mobileDeviceIcon] = renderWithRole(APPCONSTANTS.ROLES.SUPER_ADMIN);
+      expect(mobileDeviceIcon.hideIcon({ roles: [{ name: 'AREA_MANAGER' }] })).toBe(true);
+      expect(mobileDeviceIcon.hideIcon({})).toBe(true);
+    });
+
+    it.each([
+      APPCONSTANTS.ROLES.SUPER_USER,
+      APPCONSTANTS.ROLES.SUPER_ADMIN,
+      APPCONSTANTS.ROLES.AREA_MANAGER,
+      APPCONSTANTS.ROLES.DIVISIONAL_MANAGER
+    ])('offers the mobile device icon to %s', (role: string) => {
+      expect(renderWithRole(role)).toHaveLength(1);
+    });
+
+    it.each([APPCONSTANTS.ROLES.HEALTH_FACILITY_ADMIN, APPCONSTANTS.ROLES.CHIEFDOM_ADMIN, APPCONSTANTS.ROLES.HO])(
+      'does not offer the mobile device icon to %s',
+      (role: string) => {
+        expect(renderWithRole(role)).toHaveLength(0);
+      }
+    );
+
+    it.each([
+      ['unset', undefined],
+      ['false', 'false'],
+      ['an unexpected value', 'yes']
+    ])('hides the mobile device icon from every role when the device binding flag is %s', (_label, flagValue) => {
+      if (flagValue === undefined) {
+        delete process.env.REACT_APP_DEVICE_BINDING_ENABLED;
+      } else {
+        process.env.REACT_APP_DEVICE_BINDING_ENABLED = flagValue;
+      }
+
+      expect(renderWithRole(APPCONSTANTS.ROLES.SUPER_ADMIN)).toHaveLength(0);
+    });
+
+    it('shows the device details in a modal and deletes the mapping', async () => {
+      (fetchUserDeviceMapping as jest.Mock).mockResolvedValue({ data: { entity: device } });
+      (deleteUserDeviceMapping as jest.Mock).mockResolvedValue({ data: {} });
+      await openDeviceModal();
+
+      expect(await screen.findByTestId('delete-device-mapping')).toBeInTheDocument();
+      expect(screen.getByText('Mobile Device')).toBeInTheDocument();
+      expect(screen.getByTestId('device-Device Name')).toHaveTextContent('Galaxy Tab');
+      expect(screen.getByTestId('device-Model')).toHaveTextContent('SM-T225');
+      expect(screen.getByTestId('device-Type')).toHaveTextContent('Tablet');
+      expect(screen.getByTestId('device-Device ID')).toHaveTextContent('abc-123');
+      expect(screen.getByText(APPCONSTANTS.DEVICE_MAPPING_DELETE_NOTE)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByTestId('delete-device-mapping'));
+
+      await waitFor(() => expect(deleteUserDeviceMapping).toHaveBeenCalledWith(7));
+      await waitFor(() =>
+        expect(toastCenter.success).toHaveBeenCalledWith(APPCONSTANTS.SUCCESS, APPCONSTANTS.DEVICE_MAPPING_DELETE_SUCCESS)
+      );
+      expect(screen.queryByTestId('delete-device-mapping')).not.toBeInTheDocument();
+    });
+
+    it('keeps the modal open and shows an error toast when the delete fails', async () => {
+      (fetchUserDeviceMapping as jest.Mock).mockResolvedValue({ data: { entity: device } });
+      (deleteUserDeviceMapping as jest.Mock).mockRejectedValue(new Error('failed'));
+      await openDeviceModal();
+
+      fireEvent.click(await screen.findByTestId('delete-device-mapping'));
+
+      await waitFor(() =>
+        expect(getErrorToastArgs).toHaveBeenCalledWith(
+          expect.any(Error),
+          APPCONSTANTS.OOPS,
+          APPCONSTANTS.DEVICE_MAPPING_DELETE_FAIL
+        )
+      );
+      expect(toastCenter.error).toHaveBeenCalled();
+      expect(screen.getByTestId('delete-device-mapping')).toBeInTheDocument();
+    });
+
+    it('shows a toast instead of the modal when the user has no device', async () => {
+      (fetchUserDeviceMapping as jest.Mock).mockRejectedValue(
+        new ApiError({ name: '404', message: 'User not found.' }, 404)
+      );
+      await openDeviceModal();
+
+      await waitFor(() =>
+        expect(toastCenter.error).toHaveBeenCalledWith(APPCONSTANTS.OOPS, APPCONSTANTS.DEVICE_DETAILS_NOT_FOUND)
+      );
+      expect(screen.queryByTestId('delete-device-mapping')).not.toBeInTheDocument();
+    });
+
+    it('shows a toast when the response has no device details', async () => {
+      (fetchUserDeviceMapping as jest.Mock).mockResolvedValue({ data: {} });
+      await openDeviceModal();
+
+      await waitFor(() =>
+        expect(toastCenter.error).toHaveBeenCalledWith(APPCONSTANTS.OOPS, APPCONSTANTS.DEVICE_DETAILS_NOT_FOUND)
+      );
+      expect(screen.queryByTestId('delete-device-mapping')).not.toBeInTheDocument();
+    });
+
+    it('shows the fetch failure toast for other errors', async () => {
+      (fetchUserDeviceMapping as jest.Mock).mockRejectedValue(new Error('boom'));
+      await openDeviceModal();
+
+      await waitFor(() =>
+        expect(getErrorToastArgs).toHaveBeenCalledWith(
+          expect.any(Error),
+          APPCONSTANTS.OOPS,
+          APPCONSTANTS.DEVICE_DETAILS_FETCH_FAIL
+        )
+      );
+      expect(screen.queryByTestId('delete-device-mapping')).not.toBeInTheDocument();
     });
   });
 

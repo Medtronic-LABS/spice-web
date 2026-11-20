@@ -248,6 +248,33 @@ describe('CustomTable', () => {
     expect(screen.getAllByTestId('view-icon').length).toBe(1);
   });
 
+  it('should render extra action icons, skip hidden rows and pass the row data on click', () => {
+    const onClickMock = jest.fn();
+    const handleRowClickMock = jest.fn();
+    render(
+      <CustomTable
+        {...props}
+        isEdit={false}
+        isDelete={false}
+        handleRowClick={handleRowClickMock}
+        extraActionIcons={[
+          {
+            key: 'extra',
+            title: 'Extra',
+            Icon: () => <svg data-testid='extra-icon-svg' />,
+            onClick: onClickMock,
+            hideIcon: (rowDataValue: any) => rowDataValue.name === 'Jane Doe'
+          }
+        ]}
+      />
+    );
+    const extraIcons = screen.getAllByTestId('extra-icon');
+    expect(extraIcons.length).toBe(1);
+    fireEvent.click(extraIcons[0]);
+    expect(onClickMock).toHaveBeenCalledWith({ ...rowData[0], index: 0 });
+    expect(handleRowClickMock).not.toHaveBeenCalled();
+  });
+
   it('should call onCustomConfirmed when custom icon is clicked and isPopupNeeded is false', () => {
     const onCustomConfirmedMock = jest.fn();
     const newProps = {
@@ -450,5 +477,199 @@ describe('CustomTable', () => {
     render(<CustomTable {...newProps} />);
     expect(screen.getAllByTestId('edit-icon').length).toBe(2);
     expect(screen.getAllByTestId('delete-icon').length).toBe(2);
+  });
+
+  describe('row selection', () => {
+    const selectableRows: any = [
+      { id: 1, name: 'John Doe', email: 'john.doe@example.com' },
+      { id: 2, name: 'Jane Doe', email: 'jane.doe@example.com' }
+    ];
+
+    it('should not render any selection checkbox while isSelectable is off', () => {
+      render(<CustomTable {...props} rowData={selectableRows} />);
+      expect(screen.queryByLabelText('Select all rows')).not.toBeInTheDocument();
+      expect(screen.queryByLabelText('Select row 1')).not.toBeInTheDocument();
+    });
+
+    it('should add the selected row id on tick and remove it on untick', () => {
+      const onSelectionChange = jest.fn();
+      const { rerender } = render(
+        <CustomTable
+          {...props}
+          rowData={selectableRows}
+          isSelectable={true}
+          selectedRowIds={[]}
+          onSelectionChange={onSelectionChange}
+        />
+      );
+      fireEvent.click(screen.getByLabelText('Select row 1'));
+      expect(onSelectionChange).toHaveBeenCalledWith([1]);
+
+      rerender(
+        <CustomTable
+          {...props}
+          rowData={selectableRows}
+          isSelectable={true}
+          selectedRowIds={[1]}
+          onSelectionChange={onSelectionChange}
+        />
+      );
+      fireEvent.click(screen.getByLabelText('Select row 1'));
+      expect(onSelectionChange).toHaveBeenLastCalledWith([]);
+    });
+
+    it('should select and clear every row on the page from the header checkbox', () => {
+      const onSelectionChange = jest.fn();
+      const { rerender } = render(
+        <CustomTable
+          {...props}
+          rowData={selectableRows}
+          isSelectable={true}
+          selectedRowIds={[]}
+          onSelectionChange={onSelectionChange}
+        />
+      );
+      fireEvent.click(screen.getByLabelText('Select all rows'));
+      expect(onSelectionChange).toHaveBeenCalledWith([1, 2]);
+
+      rerender(
+        <CustomTable
+          {...props}
+          rowData={selectableRows}
+          isSelectable={true}
+          selectedRowIds={[1, 2]}
+          onSelectionChange={onSelectionChange}
+        />
+      );
+      expect(screen.getByLabelText('Select all rows')).toBeChecked();
+      fireEvent.click(screen.getByLabelText('Select all rows'));
+      expect(onSelectionChange).toHaveBeenLastCalledWith([]);
+    });
+
+    it('should keep ids selected on another page when the header checkbox is cleared', () => {
+      const onSelectionChange = jest.fn();
+      render(
+        <CustomTable
+          {...props}
+          rowData={selectableRows}
+          isSelectable={true}
+          selectedRowIds={[1, 2, 99]}
+          onSelectionChange={onSelectionChange}
+        />
+      );
+      fireEvent.click(screen.getByLabelText('Select all rows'));
+      expect(onSelectionChange).toHaveBeenCalledWith([99]);
+    });
+
+    it('should leave the header checkbox unchecked while only some rows are selected', () => {
+      render(
+        <CustomTable
+          {...props}
+          rowData={selectableRows}
+          isSelectable={true}
+          selectedRowIds={[1]}
+          onSelectionChange={jest.fn()}
+        />
+      );
+      expect(screen.getByLabelText('Select all rows')).not.toBeChecked();
+      expect(screen.getByLabelText('Select row 1')).toBeChecked();
+      expect(screen.getByLabelText('Select row 2')).not.toBeChecked();
+    });
+
+    it('should not trigger a row click when a row checkbox is ticked', () => {
+      const handleRowClick = jest.fn();
+      render(
+        <CustomTable
+          {...props}
+          rowData={selectableRows}
+          isSelectable={true}
+          selectedRowIds={[]}
+          onSelectionChange={jest.fn()}
+          handleRowClick={handleRowClick}
+        />
+      );
+      fireEvent.click(screen.getByLabelText('Select row 1'));
+      expect(handleRowClick).not.toHaveBeenCalled();
+    });
+
+    it('should not let isRowSelectable rows be selected', () => {
+      const onSelectionChange = jest.fn();
+      render(
+        <CustomTable
+          {...props}
+          rowData={selectableRows}
+          isSelectable={true}
+          selectedRowIds={[]}
+          isRowSelectable={(row: any) => row.id !== 2}
+          onSelectionChange={onSelectionChange}
+        />
+      );
+      expect(screen.getByLabelText('Select row 2')).toBeDisabled();
+      fireEvent.click(screen.getByLabelText('Select row 2'));
+      expect(onSelectionChange).not.toHaveBeenCalled();
+    });
+
+    it('should leave unselectable rows out of the header checkbox', () => {
+      const onSelectionChange = jest.fn();
+      const { rerender } = render(
+        <CustomTable
+          {...props}
+          rowData={selectableRows}
+          isSelectable={true}
+          selectedRowIds={[]}
+          isRowSelectable={(row: any) => row.id !== 2}
+          onSelectionChange={onSelectionChange}
+        />
+      );
+      fireEvent.click(screen.getByLabelText('Select all rows'));
+      expect(onSelectionChange).toHaveBeenCalledWith([1]);
+
+      rerender(
+        <CustomTable
+          {...props}
+          rowData={selectableRows}
+          isSelectable={true}
+          selectedRowIds={[1]}
+          isRowSelectable={(row: any) => row.id !== 2}
+          onSelectionChange={onSelectionChange}
+        />
+      );
+      expect(screen.getByLabelText('Select all rows')).toBeChecked();
+    });
+
+    it('should disable the header checkbox when no row on the page can be selected', () => {
+      const onSelectionChange = jest.fn();
+      render(
+        <CustomTable
+          {...props}
+          rowData={selectableRows}
+          isSelectable={true}
+          selectedRowIds={[]}
+          isRowSelectable={() => false}
+          onSelectionChange={onSelectionChange}
+        />
+      );
+      expect(screen.getByLabelText('Select all rows')).toBeDisabled();
+      expect(screen.getByLabelText('Select all rows')).not.toBeChecked();
+      fireEvent.click(screen.getByLabelText('Select all rows'));
+      expect(onSelectionChange).not.toHaveBeenCalled();
+    });
+
+    it('should resolve row ids through rowIdKey when one is given', () => {
+      const onSelectionChange = jest.fn();
+      render(
+        <CustomTable
+          {...props}
+          columnsDef={[{ id: 1, name: 'code', label: 'Code' }]}
+          rowData={[{ code: 'A1' }, { code: 'B2' }]}
+          isSelectable={true}
+          rowIdKey='code'
+          selectedRowIds={[]}
+          onSelectionChange={onSelectionChange}
+        />
+      );
+      fireEvent.click(screen.getByLabelText('Select row B2'));
+      expect(onSelectionChange).toHaveBeenCalledWith(['B2']);
+    });
   });
 });

@@ -6,6 +6,7 @@ import { useLocation, useParams } from 'react-router-dom';
 import { useAppDispatch } from '../../store/hooks';
 
 import { ReactComponent as PasswordChangeIcon } from '../../assets/images/reset-password.svg';
+import { ReactComponent as MobileDeviceIcon } from '../../assets/images/mobile-device.svg';
 import CustomTable from '../../components/customTable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import Loader from '../../components/loader/Loader';
@@ -13,13 +14,22 @@ import ModalForm from '../../components/modal/ModalForm';
 import ModalViewer from '../../components/modal/ModalViewer';
 import UserForm, { ModuleNames } from '../../components/userForm/UserForm';
 import ViewSKUserDetails from '../../components/userForm/ViewSKUserDetails';
+import ViewDeviceDetails, { IUserDeviceDetails } from '../../components/userForm/ViewDeviceDetails';
+import { appEnv } from '../../config/env';
 import APPCONSTANTS from '../../constants/appConstants';
-import { onlyCHWRoles, shastiyaKormiRole } from '../../constants/roleConstants';
+import { mobileDeviceRoles, onlyCHWRoles, shastiyaKormiRole } from '../../constants/roleConstants';
 import useAppTypeConfigs from '../../hooks/appTypeBasedConfigs';
 import useCountryId from '../../hooks/useCountryId';
 import { useRoleOptions } from '../../hooks/roleOptionsHook';
 import { useTablePaginationHook } from '../../hooks/tablePagination';
-import { CHIEFDOM_ADMIN, HEALTH_FACILITY_ADMIN, SU_SA_AM_DM_HO } from '../../routes';
+import {
+  AREA_MANAGER,
+  CHIEFDOM_ADMIN,
+  DIVISIONAL_MANAGER,
+  HEALTH_FACILITY_ADMIN,
+  SU_SA,
+  SU_SA_AM_DM_HO
+} from '../../routes';
 import ApiError from '../../global/ApiError';
 import {
   clearHFList,
@@ -27,7 +37,6 @@ import {
   clearVillageHFList,
   createHFUserRequest,
   deleteHFUserRequest,
-  deleteShasthyaShebikasRequest,
   fetchHFListRequest,
   fetchHFUserListRequest,
   fetchPeerSupervisorListRequest,
@@ -47,13 +56,7 @@ import {
   healthFacilityUsersLoadingSelector,
   peerSupervisorLoadingSelector
 } from '../../store/healthFacility/selectors';
-import {
-  IHFUserGet,
-  IHFUserPost,
-  IPeerSupervisor,
-  IUserRole,
-  ShasthyaShebikaByKormiIdPayload
-} from '../../store/healthFacility/types';
+import { IHFUserGet, IHFUserPost, IPeerSupervisor, IUserRole } from '../../store/healthFacility/types';
 import {
   changePassword,
   fetchCHWListRequest,
@@ -63,12 +66,7 @@ import {
   reassignCHWRequest,
   offlineSyncRequest
 } from '../../store/user/actions';
-import {
-  emailSelector,
-  roleSelector,
-  userRolesSelector,
-  chwListSelector
-} from '../../store/user/selectors';
+import { emailSelector, roleSelector, userRolesSelector, chwListSelector } from '../../store/user/selectors';
 import { IRoles } from '../../store/user/types';
 import { getUserPayload, getSSUsersPayload, hasShastiyaKormiRole } from '../../utils/formatObjectUtils';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
@@ -82,6 +80,7 @@ import ConfirmationModalPopup from '../../components/customTable/ConfirmationMod
 import { clearBranchesByUnion } from '../../store/branch/actions';
 import { fetchSubVillagesRequest, fetchSubVillagesSuccess } from '../../store/region/actions';
 import { fetchTaggedDistricts } from '../../services/districtAPI';
+import { deleteUserDeviceMapping, fetchUserDeviceMapping } from '../../services/userAPI';
 
 // GET /user-service/user/tagged-districts: entityList is the populated-list shape used across the
 // app's list endpoints; entity is kept as a fallback for the (unused by this endpoint) single-entity
@@ -115,6 +114,14 @@ interface ICHWListModal {
   isOpen: boolean;
   userData?: any;
 }
+
+interface IDeviceMappingModal {
+  userId: number;
+  device: IUserDeviceDetails;
+}
+
+// The device-mapping APIs are restricted to these roles on the backend (DeviceBindingAdminService)
+const DEVICE_MAPPING_MANAGER_ROLES = [...SU_SA, AREA_MANAGER, DIVISIONAL_MANAGER];
 
 /**
  * Component for User List
@@ -167,6 +174,8 @@ const UserList = (): React.ReactElement => {
     isActivating: false
   });
   const [viewSKUser, setViewSKUser] = useState<IHFUserGet | null>(null);
+  const [deviceMapping, setDeviceMapping] = useState<IDeviceMappingModal | null>(null);
+  const [deviceMappingLoading, setDeviceMappingLoading] = useState<boolean>(false);
 
   const { pathname } = useLocation();
   const currentModule: ModuleNames = pathname.split('/')[1];
@@ -275,7 +284,6 @@ const UserList = (): React.ReactElement => {
     }
   }, [countryIdValue, dispatch, rolesGrouped, showFilters]);
 
-
   useEffect(() => {
     dispatch(fetchSSPrefixRequest());
   }, [dispatch]);
@@ -344,64 +352,22 @@ const UserList = (): React.ReactElement => {
 
   /**
    * Handler function for user delete
+   *
+   * Shasthya Shebikas assigned to a SHASTIYA_KORMI are cascade-deleted by the backend as part of
+   * this same request (admin-service /healthfacility/user-remove -> user-service
+   * deleteOrganizationUser -> admin-service /shasthya-shebika/remove-by-shasthya-kormi-id), so the
+   * SS are not deleted separately here: a client-side two-step delete leaves the SS gone but the
+   * user intact whenever the second call fails.
+   *
    * @param {object} data
    * @param {number} data.id - User id for user to delete
    * @param {any[]} data.organizations - user organization for user to delete
-   * @param {any[]} data.roles - user roles to check for SHASTIYA_KORMI
    */
   const handleUserDelete = useCallback(
-    ({
-      data: { id, organizations = [], roles = [] }
-    }: {
-      data: { id: number; organizations: any[]; roles: IRoles[] };
-    }) => {
-      const hasShastiyaKormiRole = roles.some(
-        (userRole) => userRole.name?.toUpperCase() === shastiyaKormiRole
-      );
-
-      // If user has SHASTIYA_KORMI role, first delete associated Shasthya Shebikas
-      if (hasShastiyaKormiRole) {
-        dispatch(
-          fetchShasthyaShebikaByKormiIdRequest({
-            shasthyaKormiIds: [String(id)],
-            successCb: (response: ShasthyaShebikaByKormiIdPayload) => {
-              // Extract SS User IDs from the response
-              const ssUserIds: string[] = response[id]?.map((item) => String(item.id)) || [];
-
-              // Delete Shasthya Shebikas if IDs exist
-              if (ssUserIds.length > 0) {
-                dispatch(
-                  deleteShasthyaShebikasRequest({
-                    ids: ssUserIds,
-                    successCb: () => {
-                      toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SHASTIYA_SHEBIKA_DELETE_SUCCESS);
-                      deleteUser(id, organizations);
-                    },
-                    failureCb: (e) => {
-                      toastCenter.error(
-                        ...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.SHASTIYA_SHEBIKA_DELETE_FAIL)
-                      );
-                    }
-                  })
-                );
-              } else {
-                // No SS users to delete, proceed with user deletion
-                deleteUser(id, organizations);
-              }
-            },
-            failureCb: (e) => {
-              toastCenter.error(
-                ...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.SHASTIYA_SHEBIKA_FETCH_FAIL)
-              );
-            }
-          })
-        );
-      } else {
-        // User doesn't have SHASTIYA_KORMI role, proceed with direct deletion
-        deleteUser(id, organizations);
-      }
+    ({ data: { id, organizations = [] } }: { data: { id: number; organizations: any[] } }) => {
+      deleteUser(id, organizations);
     },
-    [deleteUser, dispatch]
+    [deleteUser]
   );
 
   /**
@@ -410,10 +376,8 @@ const UserList = (): React.ReactElement => {
    */
   const openEditModal = (value: any) => {
     const userId = value?.id == null ? null : String(value.id);
-    const { roles = [] } : { roles: any[] } = value;
-    const hasShastiyaKormiRole = roles.some(
-      (userRole) => userRole.name?.toUpperCase() === shastiyaKormiRole
-    );
+    const { roles = [] }: { roles: any[] } = value;
+    const hasShastiyaKormiRole = roles.some((userRole) => userRole.name?.toUpperCase() === shastiyaKormiRole);
     dispatch(
       fetchUserDetailRequest({
         id: Number(value?.id),
@@ -423,9 +387,9 @@ const UserList = (): React.ReactElement => {
             programOrganizer: user.programOrganizer
               ? {
                   ...user.programOrganizer,
-                  name: `${user.programOrganizer.firstName} ${user.programOrganizer.lastName}`,
+                  name: `${user.programOrganizer.firstName} ${user.programOrganizer.lastName}`
                 }
-              : null,
+              : null
           };
           userForEdit.current = { users: [{ ...postData }] };
           if (hasShastiyaKormiRole && userId) {
@@ -499,6 +463,52 @@ const UserList = (): React.ReactElement => {
   const handleViewModalClose = () => {
     setViewSKUser(null);
     dispatch(fetchSubVillagesSuccess([]));
+  };
+
+  /**
+   * Handler for mobile device icon click.
+   * Fetches the device the user is registered on and opens the device modal; a 404 means
+   * the user has no active device.
+   * @param value - row data of the user
+   */
+  const openDeviceMappingModal = (value: any) => {
+    const userId = Number(value?.id);
+    setDeviceMappingLoading(true);
+    fetchUserDeviceMapping(userId)
+      .then(({ data }: { data: { entity?: IUserDeviceDetails } }) => {
+        if (data?.entity) {
+          setDeviceMapping({ userId, device: data.entity });
+        } else {
+          toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.DEVICE_DETAILS_NOT_FOUND);
+        }
+      })
+      .catch((e) => {
+        if (e instanceof ApiError && e.statusCode === 404) {
+          toastCenter.error(APPCONSTANTS.OOPS, APPCONSTANTS.DEVICE_DETAILS_NOT_FOUND);
+        } else {
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.DEVICE_DETAILS_FETCH_FAIL));
+        }
+      })
+      .finally(() => setDeviceMappingLoading(false));
+  };
+
+  /**
+   * Handler for the delete device mapping button in the device modal
+   */
+  const handleDeleteDeviceMapping = () => {
+    if (!deviceMapping) {
+      return;
+    }
+    setDeviceMappingLoading(true);
+    deleteUserDeviceMapping(deviceMapping.userId)
+      .then(() => {
+        toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.DEVICE_MAPPING_DELETE_SUCCESS);
+        setDeviceMapping(null);
+      })
+      .catch((e) => {
+        toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.DEVICE_MAPPING_DELETE_FAIL));
+      })
+      .finally(() => setDeviceMappingLoading(false));
   };
 
   /**
@@ -622,7 +632,7 @@ const UserList = (): React.ReactElement => {
    * Handler for edit user form submit.
    */
   const handleEditSubmit = useCallback(
-    ({ users, ssUsers }: { users: IHFUserGet[], ssUsers?: any[] }) => {
+    ({ users, ssUsers }: { users: IHFUserGet[]; ssUsers?: any[] }) => {
       const userObj = getUserPayload({
         userFormData: users,
         countryId: countryIdValue,
@@ -645,9 +655,7 @@ const UserList = (): React.ReactElement => {
           tenantId: openConfirmationModal.userData.tenantId
         };
         onSubmitHandler(payload, reassignCHWRequest, siteActivateUserSuccess, (e) => {
-          toastCenter.error(
-            ...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.HEALTH_FACILITY_USER_UPDATE_ERROR)
-          );
+          toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.HEALTH_FACILITY_USER_UPDATE_ERROR));
         });
       } else {
         // Regular user update/create
@@ -1048,8 +1056,8 @@ const UserList = (): React.ReactElement => {
         isCHW && data.active
           ? MESSAGES.OFFLINE_SYNC_MESSAGE
           : isDeactivatingPeerSupervisor
-          ? MESSAGES.PEER_SUPERVISOR_DEACTIVATION
-          : MESSAGES.STANDARD_CONFIRMATION(data.active);
+            ? MESSAGES.PEER_SUPERVISOR_DEACTIVATION
+            : MESSAGES.STANDARD_CONFIRMATION(data.active);
 
       const { cancel: cancelText, submit: submitText } = isDeactivatingPeerSupervisor
         ? BUTTON_TEXT.PEER_SUPERVISOR
@@ -1214,6 +1222,7 @@ const UserList = (): React.ReactElement => {
       {(hfUserDetailLoading ||
         hfOperationsLoading ||
         changePasswordLoading ||
+        deviceMappingLoading ||
         healthFacilityUserListLoading ||
         peerSupervisorLoading) && <Loader />}
       <div className='col-12'>
@@ -1251,9 +1260,7 @@ const UserList = (): React.ReactElement => {
               placeholder: `Search ${isCommunity ? 'Facility' : healthFacilitySname}`,
               isFacility: true,
               isSearchable: true,
-              data: healthFacilityList?.sort((a: any, b: any) =>
-                a.name.localeCompare(b.name)
-              ),
+              data: healthFacilityList?.sort((a: any, b: any) => a.name.localeCompare(b.name)),
               isShow: role !== HEALTH_FACILITY_ADMIN,
               filterCount: selectedFacility?.length
             },
@@ -1285,7 +1292,7 @@ const UserList = (): React.ReactElement => {
             columnsDef={columnDef({ healthFacilityModuleName: healthFacilitySname, isCommunity }).filter(
               (column) => !column.isHideColumn
             )}
-            isDelete={true}
+            isDelete={isSuperUser}
             isEdit={true}
             isView={true}
             onRowView={openViewModal}
@@ -1317,10 +1324,36 @@ const UserList = (): React.ReactElement => {
             }}
             onActivateClick={(rowData: any) => handleActivateToggle(rowData)}
             handleCustomIconClicked={handleReassignSubmit}
+            extraActionIcons={
+              // Device binding feature flag (UHIS-3443) gates the action for every role.
+              appEnv.deviceBindingEnabled && DEVICE_MAPPING_MANAGER_ROLES.includes(role)
+                ? [
+                    {
+                      key: 'mobile-device',
+                      title: 'Mobile Device',
+                      Icon: MobileDeviceIcon,
+                      iconStyle: { width: 18 },
+                      onClick: openDeviceMappingModal,
+                      hideIcon: (rowData: any) =>
+                        !(rowData.roles || []).some((userRole: IUserRole) =>
+                          mobileDeviceRoles.includes(userRole.name?.toUpperCase())
+                        )
+                    }
+                  ]
+                : []
+            }
           />
         </DetailCard>
         <ModalViewer show={!!viewSKUser} title='View SK User' handleCancel={handleViewModalClose} size='modal-lg'>
           <ViewSKUserDetails user={viewSKUser as IHFUserGet} />
+        </ModalViewer>
+        <ModalViewer show={!!deviceMapping} title='Mobile Device' handleCancel={() => setDeviceMapping(null)}>
+          <ViewDeviceDetails
+            device={deviceMapping?.device as IUserDeviceDetails}
+            deleteDisabled={deviceMappingLoading}
+            onCancel={() => setDeviceMapping(null)}
+            onDelete={handleDeleteDeviceMapping}
+          />
         </ModalViewer>
         <ModalForm
           show={isOpenUserModal.isOpen}

@@ -26,6 +26,18 @@ export const technicalTelecounselorRole = 'TECHNICAL_TELECOUNSELOR';
 export const nonTechnicalTelecounselorRole = 'NON_TECHNICAL_TELECOUNSELOR';
 // export const PHUIncharge = 'PHU_INCHARGE';
 
+// Roles that log in from the mobile app and are bound to a device
+export const mobileDeviceRoles = [
+  nurseRole,
+  shastiyaKormiRole,
+  poRole,
+  foRole,
+  chcpRole,
+  heRole,
+  technicalTelecounselorRole,
+  nonTechnicalTelecounselorRole
+];
+
 // COMMUNITY
 export const onlyCHWRoles = ['CHW'];
 export const onlyPeerSupervisor = [peerSupervisor];

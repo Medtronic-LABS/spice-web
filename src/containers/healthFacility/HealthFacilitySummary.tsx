@@ -20,11 +20,9 @@ import {
   clearVillageHFList,
   createHFUserRequest,
   deleteHFUserRequest,
-  deleteShasthyaShebikasRequest,
   fetchHFSummaryRequest,
   fetchHFUserListRequest,
   fetchSSPrefixRequest,
-  fetchShasthyaShebikaByKormiIdRequest,
   fetchShasthyaShebikaByKormiIdSuccess,
   fetchUserDetailRequest,
   fetchWorkflowListRequest,
@@ -44,7 +42,6 @@ import {
   IHealthFacility,
   IHealthFacilityForm,
   IPeerSupervisor,
-  ShasthyaShebikaByKormiIdPayload,
   IVillages
 } from '../../store/healthFacility/types';
 import { countryIdSelector, roleSelector, userRolesSelector } from '../../store/user/selectors';
@@ -90,6 +87,7 @@ const HealthFacilitySummary = (): React.ReactElement => {
   const countryId = useSelector(countryIdSelector);
   const countryIdValue = countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.COUNTRY_ID);
   const role = useSelector(roleSelector);
+  const isSuperUser = [APPCONSTANTS.ROLES.SUPER_ADMIN, APPCONSTANTS.ROLES.SUPER_USER].includes(role);
   const hfUserDetailLoading = useSelector(userDetailLoadingSelector);
   const rolesGrouped = useSelector(userRolesSelector);
   const workflows = useSelector(workflowListSelector);
@@ -203,7 +201,7 @@ const HealthFacilitySummary = (): React.ReactElement => {
         skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
         limit: listParams.rowsPerPage,
         searchTerm: listParams.searchTerm,
-        userBased: !(role === APPCONSTANTS.ROLES.SUPER_ADMIN || role === APPCONSTANTS.ROLES.SUPER_USER),
+        userBased: !isSuperUser,
         tenantBased: true,
         isSiteUsers: null,
         isFacilityUsersOnly: healthFacilityId || districtId || chiefdomId ? true : false,
@@ -535,71 +533,38 @@ const HealthFacilitySummary = (): React.ReactElement => {
 
   /**
    * Handles the click event to delete a health facility user
+   *
+   * Shasthya Shebikas assigned to a SHASTIYA_KORMI are cascade-deleted by the backend as part of
+   * this same request (admin-service /healthfacility/user-remove -> user-service
+   * deleteOrganizationUser -> admin-service /shasthya-shebika/remove-by-shasthya-kormi-id), so the
+   * SS are not deleted separately here. The backend only cascades when the user is being fully
+   * removed (their last organization), which a client-side delete cannot know: deleting the SS from
+   * here wiped them even when this facility was only one of several and the user survived.
+   *
    * @param {Object} param0 - The delete parameters
    */
-  const handleUserDelete = ({
-    data: { id, roles = [] }
-  }: {
-    data: { id: number; roles?: Array<{ name?: string }> };
-  }) => {
-    const deleteUser = () => {
-      dispatch(
-        deleteHFUserRequest({
-          data: {
-            id,
-            appTypes,
-            countryId: countryIdValue,
-            tenantIds: [Number(tenantId)]
-          },
-          successCb: () => {
-            toastCenter.success(
-              APPCONSTANTS.SUCCESS,
-              formatUserToastMsg(APPCONSTANTS.HEALTH_FACILITY_USER_DELETE_SUCCESS, healthFacilitySName)
-            );
-            refreshHFUserList();
-            refreshHFDetails();
-          },
-          failureCb: (e) => {
-            fetchFailure(e, formatUserToastMsg(APPCONSTANTS.HEALTH_FACILITY_USER_DELETE_FAIL, healthFacilitySName));
-          }
-        })
-      );
-    };
-
-    const hasShastiyaKormiRole = roles.some((selectedRole) => selectedRole.name?.toUpperCase() === shastiyaKormiRole);
-    if (hasShastiyaKormiRole) {
-      dispatch(
-        fetchShasthyaShebikaByKormiIdRequest({
-          shasthyaKormiIds: [String(id)],
-          successCb: (response: ShasthyaShebikaByKormiIdPayload) => {
-            const ssUserIds: string[] = response?.[id]?.map((item) => String(item.id)) ?? [];
-            if (ssUserIds.length > 0) {
-              dispatch(
-                deleteShasthyaShebikasRequest({
-                  ids: ssUserIds,
-                  successCb: () => {
-                    toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.SHASTIYA_SHEBIKA_DELETE_SUCCESS);
-                    deleteUser();
-                  },
-                  failureCb: (e) => {
-                    toastCenter.error(
-                      ...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.SHASTIYA_SHEBIKA_DELETE_FAIL)
-                    );
-                  }
-                })
-              );
-            } else {
-              deleteUser();
-            }
-          },
-          failureCb: (e) => {
-            toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.SHASTIYA_SHEBIKA_FETCH_FAIL));
-          }
-        })
-      );
-    } else {
-      deleteUser();
-    }
+  const handleUserDelete = ({ data: { id } }: { data: { id: number } }) => {
+    dispatch(
+      deleteHFUserRequest({
+        data: {
+          id,
+          appTypes,
+          countryId: countryIdValue,
+          tenantIds: [Number(tenantId)]
+        },
+        successCb: () => {
+          toastCenter.success(
+            APPCONSTANTS.SUCCESS,
+            formatUserToastMsg(APPCONSTANTS.HEALTH_FACILITY_USER_DELETE_SUCCESS, healthFacilitySName)
+          );
+          refreshHFUserList();
+          refreshHFDetails();
+        },
+        failureCb: (e) => {
+          fetchFailure(e, formatUserToastMsg(APPCONSTANTS.HEALTH_FACILITY_USER_DELETE_FAIL, healthFacilitySName));
+        }
+      })
+    );
   };
 
   /**
@@ -808,7 +773,7 @@ const HealthFacilitySummary = (): React.ReactElement => {
                 }
               ]}
               isEdit={true}
-              isDelete={true}
+              isDelete={isSuperUser}
               page={listParams.page}
               rowsPerPage={listParams.rowsPerPage}
               count={hfUsers.total}

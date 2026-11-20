@@ -298,4 +298,74 @@ describe('SideMenu', () => {
     expect(getByText('Users').closest('a')).toHaveAttribute('href', '/district/1/4/user');
     unmount();
   });
+
+  describe('device binding feature flag', () => {
+    // The WHITELIST_DEVICE entry is seeded in the database and arrives through the side menu API,
+    // so the flag filters it out of the response (UHIS-3443). scripts/test.js loads .env into
+    // process.env, so the flag is set explicitly rather than inherited from an untracked .env.
+    const originalDeviceBindingFlag = process.env.REACT_APP_DEVICE_BINDING_ENABLED;
+
+    const storeWithWhitelistMenu = () =>
+      mockStore({
+        ...initialState,
+        common: {
+          ...initialState.common,
+          sideMenu: {
+            list: {
+              BY_REGION: [
+                {
+                  name: 'REGION',
+                  order: 0,
+                  route: PROTECTED_ROUTES.region,
+                  displayName: 'Region'
+                },
+                {
+                  name: 'WHITELIST_DEVICE',
+                  order: 1,
+                  route: PROTECTED_ROUTES.deviceWhitelist,
+                  displayName: 'Device Whitelist'
+                }
+              ]
+            }
+          }
+        }
+      });
+
+    afterAll(() => {
+      if (originalDeviceBindingFlag === undefined) {
+        delete process.env.REACT_APP_DEVICE_BINDING_ENABLED;
+      } else {
+        process.env.REACT_APP_DEVICE_BINDING_ENABLED = originalDeviceBindingFlag;
+      }
+    });
+
+    it.each([
+      ['unset', undefined],
+      ['false', 'false']
+    ])('hides the Device Whitelist menu entry when the flag is %s', (_label, flagValue) => {
+      if (flagValue === undefined) {
+        delete process.env.REACT_APP_DEVICE_BINDING_ENABLED;
+      } else {
+        process.env.REACT_APP_DEVICE_BINDING_ENABLED = flagValue;
+      }
+
+      const { getByText, queryByText, unmount } = renderComponent(
+        storeWithWhitelistMenu(),
+        '/region/2/3',
+        PROTECTED_ROUTES.region
+      );
+      expect(getByText('Region')).toBeInTheDocument();
+      expect(queryByText('Device Whitelist')).not.toBeInTheDocument();
+      unmount();
+    });
+
+    it('shows the Device Whitelist menu entry when the flag is true', () => {
+      process.env.REACT_APP_DEVICE_BINDING_ENABLED = 'true';
+
+      const { getByText, unmount } = renderComponent(storeWithWhitelistMenu(), '/region/2/3', PROTECTED_ROUTES.region);
+      expect(getByText('Region')).toBeInTheDocument();
+      expect(getByText('Device Whitelist')).toBeInTheDocument();
+      unmount();
+    });
+  });
 });

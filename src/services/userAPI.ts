@@ -10,10 +10,11 @@ interface IUserStatusPayload {
   tenantId?: number;
 }
 
-export const login = (username: string, password: string) => {
+export const login = (username: string, password: string, rememberMe = false) => {
   const data = new FormData();
   data.append('username', username);
   data.append('password', password);
+  data.append('rememberMe', String(rememberMe));
   return axios({
     method: 'POST',
     url: '/auth-service/session',
@@ -21,6 +22,16 @@ export const login = (username: string, password: string) => {
     headers: { 'Content-Type': 'multipart/form-data' }
   });
 };
+
+/**
+ * Exchanges the HttpOnly RememberMe cookie (set by the server on a Remember me login) for a new session.
+ * No body or credentials are sent; the browser attaches the cookie.
+ */
+export const refreshSession = () =>
+  axios({
+    method: 'POST',
+    url: '/auth-service/refresh'
+  });
 
 export const logout = () =>
   axios({
@@ -41,34 +52,34 @@ export const updateUser = (payload: IUpdateUserDetail) =>
     url: '/user-service/user/update',
     data: payload
   });
-  export const fetchUserByUsername = ({
-    username,
-    tenantId,
-    parentOrganizationId,
-    ignoreTenantId,
-    isSiteUsers,
-    appTypes
-  }: {
-    appTypes: string[];
-    username: string;
-    tenantId?: number | undefined;
-    parentOrganizationId?: string;
-    ignoreTenantId?: string;
-    isSiteUsers?: boolean;
-  }) =>
-    axios({
-      method: 'POST',
-      url: '/user-service/user/validate-user',
-      data: {
-        email: '',
-        appTypes,
-        username,
-        parentOrganizationId,
-        ignoreTenantId,
-        isSiteUsers,
-        tenantId
-      }
-    });
+export const fetchUserByUsername = ({
+  username,
+  tenantId,
+  parentOrganizationId,
+  ignoreTenantId,
+  isSiteUsers,
+  appTypes
+}: {
+  appTypes: string[];
+  username: string;
+  tenantId?: number | undefined;
+  parentOrganizationId?: string;
+  ignoreTenantId?: string;
+  isSiteUsers?: boolean;
+}) =>
+  axios({
+    method: 'POST',
+    url: '/user-service/user/validate-user',
+    data: {
+      email: '',
+      appTypes,
+      username,
+      parentOrganizationId,
+      ignoreTenantId,
+      isSiteUsers,
+      tenantId
+    }
+  });
 export const fetchUserByEmail = ({
   email,
   tenantId,
@@ -191,6 +202,18 @@ export const unlockUsers = (id: string) =>
     method: 'POST',
     url: '/user-service/user/unlock',
     data: { id }
+  });
+
+export const fetchUserDeviceMapping = (userId: number) =>
+  axios({
+    method: 'GET',
+    url: `/user-service/user/device-mapping/${userId}`
+  });
+
+export const deleteUserDeviceMapping = (userId: number) =>
+  axios({
+    method: 'DELETE',
+    url: `/user-service/user/device-mapping/${userId}`
   });
 
 export const fetchCommunityListRequest = (countryId: number) =>

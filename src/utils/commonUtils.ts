@@ -1,12 +1,8 @@
-import * as CryptoJS from 'crypto-js';
 import { saveAs } from 'file-saver';
 import React from 'react';
 import APPCONSTANTS, { NAMING_VARIABLES } from '../constants/appConstants';
 import { redRisk } from '../constants/roleConstants';
 import { IHFUserGet, IUserRole } from '../store/healthFacility/types';
-import { appEnv } from '../config/env';
-
-const cryptoJsLib = (CryptoJS as typeof CryptoJS & { default?: typeof CryptoJS }).default || CryptoJS;
 
 export const jsonParse = (value: any) => {
   if (value) {
@@ -18,39 +14,6 @@ export const jsonParse = (value: any) => {
   } else {
     return null;
   }
-};
-
-/**
- * Generates an encryption key using PBKDF2.
- * @return {CryptoJS.lib.WordArray} The generated encryption key
- */
-const getEncryptionKey = () => {
-  return cryptoJsLib.PBKDF2(appEnv.cryptrSecretKey as string, APPCONSTANTS.ENCRYPTION.SALT, {
-    keySize: APPCONSTANTS.ENCRYPTION.KEYLEN / 32,
-    iterations: APPCONSTANTS.ENCRYPTION.ITERATION
-  });
-};
-
-/**
- * Decrypts the given password.
- * @param {string} password - The encrypted password to decrypt
- * @return {string} The decrypted password
- */
-export const decryptData = (password: string) => {
-  const key = getEncryptionKey();
-  const iv = cryptoJsLib.enc.Utf8.parse(APPCONSTANTS.ENCRYPTION.IV);
-  return cryptoJsLib.AES.decrypt(password, cryptoJsLib.enc.Utf8.parse(key as any), { iv }).toString(cryptoJsLib.enc.Utf8);
-};
-
-/**
- * Encrypts the given value.
- * @param {string} value - The value to encrypt
- * @return {string} The encrypted value
- */
-export const encryptData = (value: string) => {
-  const key = getEncryptionKey();
-  const iv = cryptoJsLib.enc.Utf8.parse(APPCONSTANTS.ENCRYPTION.IV);
-  return cryptoJsLib.AES.encrypt(value, cryptoJsLib.enc.Utf8.parse(key as any), { iv }).toString();
 };
 
 /**
