@@ -14,8 +14,8 @@ import {
   IFetchTermsConditionsRequest,
   IUpdateTermsConditionsRequest,
   IFetchCHWListRequest,
-  IFetchProgramOrganizersRequest,
-  IProgramOrganizer
+  IFetchShasthyaKormiCandidatesRequest,
+  IShasthyaKormiCandidate
 } from './types';
 import APPCONSTANTS, { APP_TYPE_NAME } from '../../constants/appConstants';
 import sessionStorageServices from '../../global/sessionStorageServices';
@@ -512,27 +512,33 @@ export function* fetchDesignationListRequest(action: IActionProps): SagaIterator
 }
 
 /*
-  Worker Saga: Fired on FETCH_PROGRAM_ORGANIZERS_REQUEST action.
-  Fetches active Program Organizers by union (village) ids via
-  POST /admin-service/program-organizers/by-village-ids.
+  Worker Saga: Fired on FETCH_SHASTHYA_KORMI_CANDIDATES_REQUEST action.
+  Fetches every active Shasthya Kormi in the given unions, with linking status, via
+  POST /admin-service/shasthya-kormi/link-status. Filtering is left to the form.
 */
-export function* fetchProgramOrganizersSaga({
+export function* fetchShasthyaKormiCandidatesSaga({
   villageIds,
   successCb,
   failureCb
-}: IFetchProgramOrganizersRequest): SagaIterator {
+}: IFetchShasthyaKormiCandidatesRequest): SagaIterator {
   try {
-    const { data } = yield call(userService.fetchProgramOrganizersByVillageIds, villageIds);
-    const list: IProgramOrganizer[] = (Array.isArray(data) ? data : []).map((po: any) => ({
-      ...po,
-      name: `${po.firstName || ''} ${po.lastName || ''}`
+    const { data } = yield call(userService.fetchShasthyaKormiCandidates, villageIds);
+    const list: IShasthyaKormiCandidate[] = (Array.isArray(data) ? data : []).map((sk: any) => ({
+      id: sk.id,
+      firstName: sk.firstName,
+      lastName: sk.lastName,
+      name: `${sk.firstName || ''} ${sk.lastName || ''}`.trim(),
+      // Defaulted rather than trusted: an older server that omits these must read as "unlinked"
+      // and stay selectable, not silently disappear from every picker.
+      isLinked: Boolean(sk.isLinked),
+      linkedPoId: sk.linkedPoId ?? null
     }));
     successCb?.(list);
-    yield put(userActions.fetchProgramOrganizersSuccess(list));
+    yield put(userActions.fetchShasthyaKormiCandidatesSuccess(list));
   } catch (e) {
     if (e instanceof Error) {
       failureCb?.(e);
-      yield put(userActions.fetchProgramOrganizersFailure(e));
+      yield put(userActions.fetchShasthyaKormiCandidatesFailure(e));
     }
   }
 }
@@ -704,7 +710,7 @@ function* userSaga() {
   yield all([takeLatest(USERTYPES.FETCH_LOCKED_USERS_REQUEST, fetchLockedUsers)]);
   yield all([takeLatest(USERTYPES.FETCH_COMMUNITY_LIST_REQUEST, fetchCommunityListRequest)]);
   yield all([takeLatest(USERTYPES.FETCH_DESIGNATION_LIST_REQUEST, fetchDesignationListRequest)]);
-  yield all([takeLatest(USERTYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST, fetchProgramOrganizersSaga)]);
+  yield all([takeLatest(USERTYPES.FETCH_SHASTHYA_KORMI_CANDIDATES_REQUEST, fetchShasthyaKormiCandidatesSaga)]);
   yield all([takeLatest(USERTYPES.UNLOCK_USERS_REQUEST, unlockUsers)]);
   yield all([takeLatest(USERTYPES.FETCH_TERMS_CONDITIONS_REQUEST, fetchTermsConditionsSaga)]);
   yield all([takeLatest(USERTYPES.UPDATE_TERMS_CONDITIONS_REQUEST, updateTermsConditionsSaga)]);

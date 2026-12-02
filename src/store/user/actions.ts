@@ -22,11 +22,11 @@ import {
   IFetchCultureListSuccessPayload,
   IFetchDesignationList,
   IFetchDesignationListPayload,
-  IFetchProgramOrganizersRequest,
-  IFetchProgramOrganizersSuccess,
-  IFetchProgramOrganizersFailure,
-  IClearProgramOrganizers,
-  IProgramOrganizer,
+  IFetchShasthyaKormiCandidatesRequest,
+  IFetchShasthyaKormiCandidatesSuccess,
+  IFetchShasthyaKormiCandidatesFailure,
+  IClearShasthyaKormiCandidates,
+  IShasthyaKormiCandidate,
   IFetchLockedUsersFailure,
   IFetchLockedUsersPayload,
   IFetchLockedUsersRequest,
@@ -435,33 +435,33 @@ export const clearDesignationList = () => ({
   type: USER_TYPES.CLEAR_DESIGNATION_LIST
 });
 
-export const fetchProgramOrganizersRequest = ({
+export const fetchShasthyaKormiCandidatesRequest = ({
   villageIds,
   successCb,
   failureCb
 }: {
   villageIds: number[];
-  successCb?: (list: IProgramOrganizer[]) => void;
+  successCb?: (list: IShasthyaKormiCandidate[]) => void;
   failureCb?: (error: Error) => void;
-}): IFetchProgramOrganizersRequest => ({
-  type: USER_TYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST,
+}): IFetchShasthyaKormiCandidatesRequest => ({
+  type: USER_TYPES.FETCH_SHASTHYA_KORMI_CANDIDATES_REQUEST,
   villageIds,
   successCb,
   failureCb
 });
 
-export const fetchProgramOrganizersSuccess = (payload: IProgramOrganizer[]): IFetchProgramOrganizersSuccess => ({
-  type: USER_TYPES.FETCH_PROGRAM_ORGANIZERS_SUCCESS,
+export const fetchShasthyaKormiCandidatesSuccess = (payload: IShasthyaKormiCandidate[]): IFetchShasthyaKormiCandidatesSuccess => ({
+  type: USER_TYPES.FETCH_SHASTHYA_KORMI_CANDIDATES_SUCCESS,
   payload
 });
 
-export const fetchProgramOrganizersFailure = (error: Error): IFetchProgramOrganizersFailure => ({
-  type: USER_TYPES.FETCH_PROGRAM_ORGANIZERS_FAILURE,
+export const fetchShasthyaKormiCandidatesFailure = (error: Error): IFetchShasthyaKormiCandidatesFailure => ({
+  type: USER_TYPES.FETCH_SHASTHYA_KORMI_CANDIDATES_FAILURE,
   error
 });
 
-export const clearProgramOrganizers = (): IClearProgramOrganizers => ({
-  type: USER_TYPES.CLEAR_PROGRAM_ORGANIZERS
+export const clearShasthyaKormiCandidates = (): IClearShasthyaKormiCandidates => ({
+  type: USER_TYPES.CLEAR_SHASTHYA_KORMI_CANDIDATES
 });
 
 export const fetchTimezoneListSuccess = (payload: IFetchTimezoneListSuccessPayload) => ({

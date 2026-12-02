@@ -17,7 +17,7 @@ import ViewSKUserDetails from '../../components/userForm/ViewSKUserDetails';
 import ViewDeviceDetails, { IUserDeviceDetails } from '../../components/userForm/ViewDeviceDetails';
 import { appEnv } from '../../config/env';
 import APPCONSTANTS from '../../constants/appConstants';
-import { mobileDeviceRoles, onlyCHWRoles, shastiyaKormiRole } from '../../constants/roleConstants';
+import { mobileDeviceRoles, onlyCHWRoles, poRole, shastiyaKormiRole } from '../../constants/roleConstants';
 import useAppTypeConfigs from '../../hooks/appTypeBasedConfigs';
 import useCountryId from '../../hooks/useCountryId';
 import { useRoleOptions } from '../../hooks/roleOptionsHook';
@@ -146,6 +146,16 @@ const UserList = (): React.ReactElement => {
     isOpen: false
   });
   const [selectedOption, setSelectedOption] = useState('');
+  /**
+   * The Shastiya Kormis a union change is about to unmap, held between pressing Save and
+   * confirming. Kept apart from openConfirmationModal, which carries peer-supervisor
+   * reassignment semantics that do not apply here.
+   */
+  const [unmapConfirmation, setUnmapConfirmation] = useState<{
+    isOpen: boolean;
+    names: string[];
+    proceed?: () => void;
+  }>({ isOpen: false, names: [] });
   const role = useSelector(roleSelector);
   const email = useSelector(emailSelector);
   const rolesGrouped = useSelector(userRolesSelector);
@@ -399,12 +409,13 @@ const UserList = (): React.ReactElement => {
         successCb: (user: any) => {
           const postData = {
             ...user,
-            programOrganizer: user.programOrganizer
-              ? {
-                  ...user.programOrganizer,
-                  name: `${user.programOrganizer.firstName} ${user.programOrganizer.lastName}`
-                }
-              : null
+            // A Program Organizer's current team, labelled for the multi-select. These arrive
+            // already scoped to open mappings, so an SK whose mapping was closed does not
+            // reappear pre-selected on the next edit.
+            shasthyaKormis: (user.shasthyaKormis || []).map((sk: any) => ({
+              ...sk,
+              name: `${sk.firstName || ''} ${sk.lastName || ''}`.trim()
+            }))
           };
           userForEdit.current = { users: [{ ...postData }] };
           if (hasShastiyaKormiRole && userId) {
@@ -644,9 +655,10 @@ const UserList = (): React.ReactElement => {
   };
 
   /**
-   * Handler for edit user form submit.
+   * Submits the user form. Reached directly, or through handleEditSubmit's confirmation when a
+   * union change is about to unmap Shastiya Kormis.
    */
-  const handleEditSubmit = useCallback(
+  const submitUserForm = useCallback(
     ({ users, ssUsers }: { users: IHFUserGet[]; ssUsers?: any[] }) => {
       const userObj = getUserPayload({
         userFormData: users,
@@ -705,6 +717,41 @@ const UserList = (): React.ReactElement => {
       isOpenUserModal.isEdit,
       siteUserSuccess
     ]
+  );
+
+  /**
+   * Form submit handler.
+   *
+   * Narrowing a Program Organizer's unions unmaps any Shastiya Kormi left with no union in
+   * common, and nothing reopens a closed mapping afterwards - reactivation deliberately does
+   * not - so an unnoticed unmap cannot be undone from the UI. This confirmation is what stands
+   * between that rule and silent data loss.
+   *
+   * The names come from the hidden field the picker's prune fills in, not from a diff computed
+   * here: by the time Save is pressed the pruning has already run and the dropped entries are
+   * no longer in the selection to be diffed against anything.
+   *
+   * Only SKs removed as a side effect of a union change appear here. One the admin deselected
+   * by hand is a deliberate act and needs no confirmation.
+   */
+  const handleEditSubmit = useCallback(
+    (values: { users: IHFUserGet[]; ssUsers?: any[] }) => {
+      const unmapped: Array<{ id: number; name?: string; firstName?: string; lastName?: string }> =
+        (values?.users as any)?.[0]?.unmappedShasthyaKormis || [];
+      if (!unmapped.length) {
+        submitUserForm(values);
+        return;
+      }
+      setUnmapConfirmation({
+        isOpen: true,
+        names: unmapped.map((sk) => sk.name || `${sk.firstName || ''} ${sk.lastName || ''}`.trim()),
+        proceed: () => {
+          setUnmapConfirmation({ isOpen: false, names: [] });
+          submitUserForm(values);
+        }
+      });
+    },
+    [submitUserForm]
   );
 
   /**
@@ -1124,6 +1171,8 @@ const UserList = (): React.ReactElement => {
       const isPeerSupervisor = Boolean(peerSupervisorRoleId); // will be true if role ID is found
 
       const isDeactivatingPeerSupervisor = data.active && isPeerSupervisor && CHWData.length;
+      const isDeactivatingProgramOrganizer =
+        data.active && data.roles.some((role: { name: string }) => role.name === poRole);
       const MESSAGES = {
         PEER_SUPERVISOR_DEACTIVATION: APPCONSTANTS.PEER_SUPERVISOR_DEACTIVATION,
         STANDARD_CONFIRMATION: (willActivate: boolean) =>
@@ -1155,6 +1204,58 @@ const UserList = (): React.ReactElement => {
       const { cancel: cancelText, submit: submitText } = isDeactivatingPeerSupervisor
         ? BUTTON_TEXT.PEER_SUPERVISOR
         : BUTTON_TEXT.STANDARD;
+      // Deactivating a Program Organizer closes every mapping it holds, and reactivating it
+      // later brings back an empty team rather than the old one. The admin is told how many
+      // people that affects before they confirm, because afterwards there is no way back.
+      if (isDeactivatingProgramOrganizer && !isDeactivatingPeerSupervisor) {
+        dispatch(
+          fetchUserDetailRequest({
+            id: Number(data.id),
+            successCb: (poUser: any) => {
+              const teamSize = (poUser?.shasthyaKormis || []).length;
+              setOpenConfirmationModal({
+                isOpen: true,
+                isActivating: false,
+                userData: data,
+                title: 'Deactivate User',
+                cancelText: BUTTON_TEXT.STANDARD.cancel,
+                submitText: BUTTON_TEXT.STANDARD.submit,
+                message: teamSize
+                  ? `Deactivating this Program Organizer will unassign ${teamSize} Shastiya Kormi${
+                      teamSize === 1 ? '' : 's'
+                    }. They will not be reassigned if this user is activated again. Are you sure you want to continue?`
+                  : MESSAGES.STANDARD_CONFIRMATION(true),
+                onConfirm: () => {
+                  dispatch(
+                    updateUserStatus({
+                      id: data.id,
+                      isActive: false,
+                      tenantId: data.tenantId,
+                      countryId: countryIdValue,
+                      appTypes,
+                      successCb: () => {
+                        toastCenter.success(APPCONSTANTS.SUCCESS, APPCONSTANTS.USER_DEACTIVATED);
+                        userForEdit.current = { users: [] };
+                        setOpenConfirmationModal({ isOpen: false, isActivating: false, userData: {} });
+                        refreshHFUserList();
+                      },
+                      failureCb: (e: Error) => {
+                        toastCenter.error(
+                          ...getErrorToastArgs(e, APPCONSTANTS.ERROR, APPCONSTANTS.USER_STATUS_UPDATE_FAILED)
+                        );
+                      }
+                    })
+                  );
+                }
+              });
+            },
+            failureCb: (e: Error) => {
+              toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.USER_DETAIL_FETCH_FAIL));
+            }
+          })
+        );
+        return;
+      }
       setOpenConfirmationModal({
         isOpen: true,
         isActivating: !data.active,
@@ -1496,6 +1597,20 @@ const UserList = (): React.ReactElement => {
         >
           {userPasswordChangeUI()}
         </ModalForm>
+        <ConfirmationModalPopup
+          isOpen={unmapConfirmation.isOpen}
+          popupTitle='Unassign Shastiya Kormis'
+          popupSize='modal-md'
+          confirmationMessage={`The following Shastiya Kormi${
+            unmapConfirmation.names.length === 1 ? '' : 's'
+          } no longer share a union with this Program Organizer and will be unassigned: ${unmapConfirmation.names.join(
+            ', '
+          )}. They will not be reassigned automatically. Do you want to continue?`}
+          cancelText='Cancel'
+          submitText='Continue'
+          handleCancel={() => setUnmapConfirmation({ isOpen: false, names: [] })}
+          handleSubmit={() => unmapConfirmation.proceed?.()}
+        />
         <ConfirmationModalPopup
           isOpen={openConfirmationModal.isOpen}
           WarningMessage={openConfirmationModal?.WarningMessage || ''}

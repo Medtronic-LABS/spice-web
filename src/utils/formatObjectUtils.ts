@@ -136,7 +136,11 @@ export const getUserPayload = ({
       country: { id: Number(countryId) },
       tenantId: isSpiceExists ? resolveTenantId(user) : undefined,
       supervisorId: toIdOrNull(user.supervisor?.id),
-      programOrganizerId: toIdOrNull(user.programOrganizer?.id),
+      // Always sent, never omitted: the server rejects an absent skIds on a PO update rather
+      // than reading it as "clear the team", so a PO with no Shastiya Kormis sends [].
+      skIds: (Array.isArray(user?.shasthyaKormis) ? user.shasthyaKormis : [])
+        .map((sk: { id?: number }) => Number(sk?.id))
+        .filter((id: number) => Number.isFinite(id)),
       roleIds: [...new Set(roleIds)],
       branches: branches
         .filter((b: IBranch) => b && typeof b.id === 'number')

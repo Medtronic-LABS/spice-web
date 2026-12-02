@@ -229,10 +229,15 @@ export const fetchDesignationListRequest = (countryId: number) =>
     url: `/admin-service/designation/list/${countryId}`
   });
 
-export const fetchProgramOrganizersByVillageIds = (villageIds: number[]) =>
+/**
+ * Every active Shasthya Kormi in the given unions, linked and unlinked alike, each with its
+ * current linking status. Feeds the Shasthya Kormi picker on the Program Organizer form; the
+ * caller does the filtering, because only it knows which PO is being edited.
+ */
+export const fetchShasthyaKormiCandidates = (villageIds: number[]) =>
   axios({
     method: 'POST',
-    url: '/admin-service/program-organizers/by-village-ids',
+    url: '/admin-service/shasthya-kormi/link-status',
     data: { villageIds }
   });
 

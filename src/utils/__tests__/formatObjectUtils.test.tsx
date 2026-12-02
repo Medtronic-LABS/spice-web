@@ -403,11 +403,11 @@ describe('formatObjectUtils', () => {
       );
     });
 
-    it('should map programOrganizer to programOrganizerId', () => {
+    it('should map the selected Shastiya Kormis to skIds', () => {
       const user = {
         ...mockUser,
         roles: [{ id: 1 }],
-        programOrganizer: { id: 42, name: 'Jane PO' }
+        shasthyaKormis: [{ id: 42, name: 'Jane SK' }, { id: 43, name: 'John SK' }]
       };
 
       const result = getUserPayload({
@@ -417,14 +417,14 @@ describe('formatObjectUtils', () => {
         appTypes: [APPCONSTANTS.appTypes.community]
       });
 
-      expect(result[0]).toEqual(expect.objectContaining({ programOrganizerId: 42 }));
+      expect(result[0]).toEqual(expect.objectContaining({ skIds: [42, 43] }));
     });
 
-    it('should set programOrganizerId to null when no programOrganizer is selected', () => {
+    it('should send an empty skIds array rather than omitting the field', () => {
       const user = {
         ...mockUser,
         roles: [{ id: 1 }],
-        programOrganizer: undefined
+        shasthyaKormis: undefined
       };
 
       const result = getUserPayload({
@@ -434,15 +434,17 @@ describe('formatObjectUtils', () => {
         appTypes: [APPCONSTANTS.appTypes.community]
       });
 
-      expect(result[0]).toEqual(expect.objectContaining({ programOrganizerId: null }));
+      // Not omitted: the server rejects an absent skIds on a PO update rather than reading it
+      // as "clear the team", so a PO with no Shastiya Kormis has to send [].
+      expect(result[0]).toHaveProperty('skIds', []);
     });
 
-    it('should preserve a supervisorId or programOrganizerId of 0 instead of coercing it to null', () => {
+    it('should preserve a supervisorId of 0 and drop Shastiya Kormis without a numeric id', () => {
       const user = {
         ...mockUser,
         roles: [{ id: 1 }],
         supervisor: { id: 0 },
-        programOrganizer: { id: 0 }
+        shasthyaKormis: [{ id: 0 }, { id: undefined }, { id: 44 }]
       };
 
       const result = getUserPayload({
@@ -453,7 +455,7 @@ describe('formatObjectUtils', () => {
       });
 
       expect(result[0]).toEqual(
-        expect.objectContaining({ supervisorId: 0, programOrganizerId: 0 })
+        expect.objectContaining({ supervisorId: 0, skIds: [0, 44] })
       );
     });
 

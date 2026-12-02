@@ -1,11 +1,9 @@
 import { Field } from 'react-final-form';
 import { useMemo, useCallback, useEffect, useRef } from 'react';
-import { useSelector } from 'react-redux';
 import { useAppDispatch } from '../../../store/hooks';
 
 import debounce from 'lodash/debounce';
 import useAppTypeConfigs from '../../../hooks/appTypeBasedConfigs';
-import useSyncSelection from '../../../hooks/useSyncSelection';
 import { fetchSubVillagesRequest, fetchSubVillagesSuccess } from '../../../store/region/actions';
 import { required } from '../../../utils/validation';
 import SelectInput from '../../formFields/SelectInput';
@@ -17,8 +15,6 @@ import { IVillages } from '../../../store/healthFacility/types';
 import { IRoles } from '../../../store/user/types';
 import { shastiyaKormiRole } from '../../../constants/roleConstants';
 import { fetchBranchesByUnionRequest } from '../../../store/branch/actions';
-import { clearProgramOrganizers, fetchProgramOrganizersRequest } from '../../../store/user/actions';
-import { programOrganizerListSelector, programOrganizerLoadingSelector } from '../../../store/user/selectors';
 
 // Stable empty array to avoid new reference when not in HF create (prevents infinite loop in useMemo/useEffect)
 const EMPTY_VILLAGES: IVillages[] = [];
@@ -63,9 +59,6 @@ export const DynamicCHForm = ({
     () => spiceRoleList.some((r: IRoles) => r?.name === shastiyaKormiRole),
     [spiceRoleList]
   );
-  const programOrganizerList = useSelector(programOrganizerListSelector);
-  const programOrganizerLoading = useSelector(programOrganizerLoadingSelector);
-
   const fetchSubVillages = useCallback(
     (villageIds: number[]) => {
       if (isShastiyaKormiSelected) {
@@ -85,18 +78,6 @@ export const DynamicCHForm = ({
             }
           })
         );
-        if (villageIds.length > 0) {
-          dispatch(
-            fetchProgramOrganizersRequest({
-              villageIds,
-              failureCb: (e) => {
-                toastCenter.error(...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.PROGRAM_ORGANIZERS_FETCH_FAIL));
-              }
-            })
-          );
-        } else {
-          dispatch(clearProgramOrganizers());
-        }
       }
     },
     [dispatch, isShastiyaKormiSelected]
@@ -177,17 +158,6 @@ export const DynamicCHForm = ({
 
   useEffect(() => () => debouncedFetchSubVillages.cancel(), [debouncedFetchSubVillages]);
 
-  // Clears the selected Program Organizer when the union selection changes and they're no
-  // longer eligible (not present in the freshly-fetched, union-filtered options list).
-  useSyncSelection({
-    loading: programOrganizerLoading,
-    list: programOrganizerList,
-    selected: formValues?.programOrganizer,
-    fieldName: `${name}.programOrganizer`,
-    form,
-    shouldClear: extractVillageIds(formValues?.villages).length === 0
-  });
-
   // Memoize the edit disabled state
   const isEditDisabled = useMemo(() => {
     const selectedRoles = formValues?.selectedRoles || [];
@@ -223,9 +193,6 @@ export const DynamicCHForm = ({
           } else {
             debouncedFetchSubVillages.cancel();
             dispatch(fetchSubVillagesSuccess([]));
-            if (isShastiyaKormiSelected) {
-              dispatch(clearProgramOrganizers());
-            }
           }
         }}
       />
@@ -262,26 +229,9 @@ export const DynamicCHForm = ({
     [communityList, isError]
   );
 
-  // Memoize the Program Organizer field render function. Optional — an SK can be
-  // created/updated with no Program Organizer selected.
-  const renderProgramOrganizerField = useCallback(
-    ({ input, meta }: any) => (
-      <SelectInput
-        {...input}
-        label='Program Organizer'
-        errorLabel='program organizer'
-        required={false}
-        labelKey='name'
-        valueKey='id'
-        options={programOrganizerList || []}
-        loadingOptions={programOrganizerLoading}
-        isDisabled={isProfile}
-        error={isError(meta)}
-        isModel={true}
-      />
-    ),
-    [programOrganizerList, programOrganizerLoading, isProfile, isError]
-  );
+  // The Program Organizer field was removed from this form. Mapping is managed from the PO
+  // form, which owns the Shasthya Kormi picker; tagging from both sides would give two sources of
+  // truth for one row.
 
   if (!showVillages) {
     return null;
@@ -297,11 +247,6 @@ export const DynamicCHForm = ({
           render={renderAssignedVillagesField}
         />
       </div>
-      {isShastiyaKormiSelected && (
-        <div className={`${isHFCreate ? 'col-12 col-sm-6 col-lg-4' : 'col-sm-6 col-12'} `}>
-          <Field name={`${name}.programOrganizer`} type='text' render={renderProgramOrganizerField} />
-        </div>
-      )}
       {isChaUser && (
         <div className={`${isHFCreate ? 'col-12 col-sm-6 col-lg-4' : 'col-sm-6 col-12'} `}>
           <Field name={`${name}.communityUnit`} type='text' render={renderCommunityUnitField} />

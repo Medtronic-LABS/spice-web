@@ -552,10 +552,11 @@ const UserForm = ({
         form.change(`${formName}[${index}].insightUserOrganization`, userData.insightUserOrganization || null);
         form.change(`${formName}[${index}].supervisor`, userData.supervisor || '');
         form.change(
-          `${formName}[${index}].programOrganizer`,
-          userData.programOrganizer
-            ? { ...userData.programOrganizer, name: `${userData.programOrganizer.firstName} ${userData.programOrganizer.lastName}` }
-            : null
+          `${formName}[${index}].shasthyaKormis`,
+          (userData.shasthyaKormis || []).map((sk: any) => ({
+            ...sk,
+            name: `${sk.firstName || ''} ${sk.lastName || ''}`.trim()
+          }))
         );
         form.change(`${formName}[${index}].selectedVillages`, userData.selectedVillages || []);
         form.change(`${formName}[${index}].timezone`, userData.timezone || []);

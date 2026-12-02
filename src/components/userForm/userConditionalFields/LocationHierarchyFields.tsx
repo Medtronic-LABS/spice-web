@@ -1,5 +1,5 @@
 import { FormApi } from 'final-form';
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Field, useField } from 'react-final-form';
 import { useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
@@ -35,7 +35,13 @@ import {
   villagesLoadingSelector
 } from '../../../store/healthFacility/selectors';
 import { IVillages } from '../../../store/healthFacility/types';
-import { countryIdSelector } from '../../../store/user/selectors';
+import { clearShasthyaKormiCandidates, fetchShasthyaKormiCandidatesRequest } from '../../../store/user/actions';
+import {
+  countryIdSelector,
+  shasthyaKormiCandidateListSelector,
+  shasthyaKormiCandidateLoadingSelector
+} from '../../../store/user/selectors';
+import { IShasthyaKormiCandidate } from '../../../store/user/types';
 import { formatUserToastMsg } from '../../../utils/commonUtils';
 import toastCenter, { getErrorToastArgs } from '../../../utils/toastCenter';
 import sessionStorageServices from '../../../global/sessionStorageServices';
@@ -84,6 +90,14 @@ const LocationHierarchyFields = ({
   const villagesLoading = useSelector(villagesLoadingSelector);
   const branchesByUnion = useSelector(branchesByUnionSelector);
   const branchesLoading = useSelector(branchLoadingByUnionSelector);
+  const shasthyaKormiCandidates = useSelector(shasthyaKormiCandidateListSelector);
+  const shasthyaKormiCandidatesLoading = useSelector(shasthyaKormiCandidateLoadingSelector);
+  // On FETCH_SHASTHYA_KORMI_CANDIDATES_FAILURE the reducer only clears loading - it leaves
+  // shasthyaKormiCandidateList as whatever it was before (stale, or empty on a first load).
+  // useSyncSelection below has no way to tell that apart from a genuine successful fetch, so a
+  // failed request would otherwise be read as "here is the real list" and prune every selected
+  // Shastiya Kormi out of the PO's team, ready to be wiped on the next Save.
+  const [shasthyaKormiFetchFailed, setShasthyaKormiFetchFailed] = useState(false);
 
   // Subscribe only to role and location fields for this user row.
   const {
@@ -104,6 +118,17 @@ const LocationHierarchyFields = ({
   const {
     input: { value: selectedBranches }
   } = useField(`${name}.branches`, { subscription: { value: true } });
+  const {
+    input: { value: selectedShasthyaKormis }
+  } = useField(`${name}.shasthyaKormis`, { subscription: { value: true } });
+  // The hidden id field UserForm keeps for auto-populated and edited users. It is written as
+  // `userData.id || ''` in the auto-populate path, so it can hold an empty string rather than
+  // null - coerce before comparing it with a numeric linkedPoId, or a create form compares '' to
+  // a number and silently treats every linked SK as belonging to someone else.
+  const {
+    input: { value: editingUserIdRaw }
+  } = useField(`${name}.id`, { subscription: { value: true } });
+  const editingUserId = Number(editingUserIdRaw) || null;
   const roleFlags = getRoleFlags(spiceRole);
 
   const {
@@ -312,6 +337,98 @@ const LocationHierarchyFields = ({
     debouncedVillageIds
   ]);
 
+  // Shasthya Kormi candidates, refetched whenever the PO's union selection changes. Debounced
+  // through the same debouncedVillageIds the branch fetch above uses, so dragging through several
+  // unions issues one request rather than one per click.
+  useEffect(() => {
+    if (!isPoSelected) {
+      return;
+    }
+    if (!debouncedVillageIds.length) {
+      setShasthyaKormiFetchFailed(false);
+      dispatch(clearShasthyaKormiCandidates());
+      return;
+    }
+    setShasthyaKormiFetchFailed(false);
+    dispatch(
+      fetchShasthyaKormiCandidatesRequest({
+        villageIds: debouncedVillageIds,
+        failureCb: (e) => {
+          setShasthyaKormiFetchFailed(true);
+          toastCenter.error(
+            ...getErrorToastArgs(e, APPCONSTANTS.OOPS, APPCONSTANTS.SHASTHYA_KORMI_CANDIDATES_FETCH_FAIL)
+          );
+        }
+      })
+    );
+  }, [dispatch, isPoSelected, debouncedVillageIds]);
+
+  /**
+   * What the picker may offer.
+   *
+   * An SK linked to ANOTHER Program Organizer is hidden rather than shown disabled: the API
+   * returns no PO name, so a disabled row could not say why it is unavailable, and a disabled
+   * row with no reason is worse than no row.
+   *
+   * An SK linked to THIS Program Organizer stays - they are the PO's own current team, and
+   * dropping them from the options is exactly how the edit flow would silently clear its own
+   * mapping, because the pruning below removes any selection that is not in the list.
+   *
+   * On create there is no id yet, so every linked SK belongs to someone else.
+   */
+  const selectableShasthyaKormis = useMemo(
+    () =>
+      (shasthyaKormiCandidates || []).filter(
+        (candidate: IShasthyaKormiCandidate) =>
+          !candidate.isLinked || (editingUserId !== null && candidate.linkedPoId === editingUserId)
+      ),
+    [shasthyaKormiCandidates, editingUserId]
+  );
+
+  /**
+   * Remembers the SKs the union change just dropped, so the form can name them in a confirmation
+   * before saving. Held in a hidden form field rather than component state because the
+   * confirmation happens at submit time, in UserForm, several levels up.
+   *
+   * Accumulated rather than replaced: an admin can remove two unions in a row before saving, and
+   * only naming the casualties of the last one would under-report the damage.
+   */
+  const handlePrunedShasthyaKormis = useCallback(
+    (removed: IShasthyaKormiCandidate[]) => {
+      if (!removed.length) {
+        return;
+      }
+      const alreadyRecorded = form.getState().values?.users?.[index]?.unmappedShasthyaKormis || [];
+      const merged = [...alreadyRecorded];
+      removed.forEach((candidate) => {
+        if (!merged.some((item: IShasthyaKormiCandidate) => Number(item?.id) === Number(candidate?.id))) {
+          merged.push(candidate);
+        }
+      });
+      form.change(`${name}.unmappedShasthyaKormis`, merged);
+    },
+    [form, index, name]
+  );
+
+  // Drops selected SKs that the new union selection no longer offers. This is what produces the
+  // narrowing on the client; the server applies the same rule independently and is the authority.
+  //
+  // `loading` here is deliberately not just shasthyaKormiCandidatesLoading: after a failed fetch
+  // that flag goes back to false while the candidate list is stale/empty, and a plain loading flag
+  // would make useSyncSelection read that as "the fetch just completed, prune anything missing" -
+  // silently dropping the PO's real team. Holding this true until a fetch actually succeeds keeps
+  // the hook from ever treating a failed fetch's list as ground truth.
+  useSyncSelection({
+    loading: shasthyaKormiCandidatesLoading || shasthyaKormiFetchFailed,
+    list: selectableShasthyaKormis,
+    selected: selectedShasthyaKormis,
+    fieldName: `${name}.shasthyaKormis`,
+    form,
+    multiOnly: true,
+    shouldClear: isPoSelected && selectedVillageIds.length === 0,
+    onPrune: handlePrunedShasthyaKormis
+  });
+
   const expectingDistricts =
     (isTelecounselorSelected && selectedDivisionIds.length > 0) || isDirectDistrictFetchRole;
   const expectingBranches =
@@ -514,6 +631,33 @@ const LocationHierarchyFields = ({
                 isMulti={true}
                 options={villages || []}
                 loadingOptions={villagesLoading}
+                error={isError(meta)}
+              />
+            )}
+          />
+        </div>
+      )}
+      {isPoSelected && (
+        <div className={colClass}>
+          <Field
+            name={`${name}.shasthyaKormis`}
+            type='text'
+            render={({ input, meta }) => (
+              <MultiSelect
+                {...(input as any)}
+                label='Shastiya Kormis'
+                errorLabel='shastiya kormis'
+                labelKey='name'
+                valueKey='id'
+                required={false}
+                isShowLabel={true}
+                isSelectAll={true}
+                placeholder=''
+                menuPlacement={'auto'}
+                isModel={true}
+                isMulti={true}
+                options={selectableShasthyaKormis || []}
+                loadingOptions={shasthyaKormiCandidatesLoading}
                 error={isError(meta)}
               />
             )}

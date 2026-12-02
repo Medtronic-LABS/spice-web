@@ -948,63 +948,63 @@ describe('userReducer', () => {
     expect(userReducer(initialState, action)).toEqual(expectedState);
   });
 
-  it('should handle FETCH_PROGRAM_ORGANIZERS_REQUEST', () => {
+  it('should handle FETCH_SHASTHYA_KORMI_CANDIDATES_REQUEST', () => {
     const initialState: any = {
-      programOrganizerListLoading: false,
-      programOrganizerList: ['STALE_PO']
+      shasthyaKormiCandidateListLoading: false,
+      shasthyaKormiCandidateList: ['STALE_PO']
     };
     const action: any = {
-      type: USERTYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST
+      type: USERTYPES.FETCH_SHASTHYA_KORMI_CANDIDATES_REQUEST
     };
     const expectedState = {
-      programOrganizerListLoading: true,
-      programOrganizerList: ['STALE_PO']
+      shasthyaKormiCandidateListLoading: true,
+      shasthyaKormiCandidateList: ['STALE_PO']
     };
     expect(userReducer(initialState, action)).toEqual(expectedState);
   });
 
-  it('should handle FETCH_PROGRAM_ORGANIZERS_SUCCESS', () => {
+  it('should handle FETCH_SHASTHYA_KORMI_CANDIDATES_SUCCESS', () => {
     const initialState: any = {
-      programOrganizerListLoading: true,
-      programOrganizerList: []
+      shasthyaKormiCandidateListLoading: true,
+      shasthyaKormiCandidateList: []
     };
     const action: any = {
-      type: USERTYPES.FETCH_PROGRAM_ORGANIZERS_SUCCESS,
+      type: USERTYPES.FETCH_SHASTHYA_KORMI_CANDIDATES_SUCCESS,
       payload: [{ id: 1, name: 'PO 1' }]
     };
     const expectedState = {
-      programOrganizerListLoading: false,
-      programOrganizerList: [{ id: 1, name: 'PO 1' }]
+      shasthyaKormiCandidateListLoading: false,
+      shasthyaKormiCandidateList: [{ id: 1, name: 'PO 1' }]
     };
     expect(userReducer(initialState, action)).toEqual(expectedState);
   });
 
-  it('should handle FETCH_PROGRAM_ORGANIZERS_FAILURE', () => {
+  it('should handle FETCH_SHASTHYA_KORMI_CANDIDATES_FAILURE', () => {
     const initialState: any = {
-      programOrganizerListLoading: true,
-      programOrganizerList: []
+      shasthyaKormiCandidateListLoading: true,
+      shasthyaKormiCandidateList: []
     };
     const action: any = {
-      type: USERTYPES.FETCH_PROGRAM_ORGANIZERS_FAILURE
+      type: USERTYPES.FETCH_SHASTHYA_KORMI_CANDIDATES_FAILURE
     };
     const expectedState = {
-      programOrganizerListLoading: false,
-      programOrganizerList: []
+      shasthyaKormiCandidateListLoading: false,
+      shasthyaKormiCandidateList: []
     };
     expect(userReducer(initialState, action)).toEqual(expectedState);
   });
 
-  it('should handle CLEAR_PROGRAM_ORGANIZERS', () => {
+  it('should handle CLEAR_SHASTHYA_KORMI_CANDIDATES', () => {
     const initialState: any = {
-      programOrganizerListLoading: true,
-      programOrganizerList: [{ id: 1, name: 'PO 1' }]
+      shasthyaKormiCandidateListLoading: true,
+      shasthyaKormiCandidateList: [{ id: 1, name: 'PO 1' }]
     };
     const action: any = {
-      type: USERTYPES.CLEAR_PROGRAM_ORGANIZERS
+      type: USERTYPES.CLEAR_SHASTHYA_KORMI_CANDIDATES
     };
     const expectedState = {
-      programOrganizerListLoading: false,
-      programOrganizerList: []
+      shasthyaKormiCandidateListLoading: false,
+      shasthyaKormiCandidateList: []
     };
     expect(userReducer(initialState, action)).toEqual(expectedState);
   });

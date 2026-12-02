@@ -184,8 +184,10 @@ describe('LocationHierarchyFields', () => {
     expect(screen.getAllByTestId('select-input').length).toBe(2);
     expect(screen.getByText('County')).toBeInTheDocument();
     expect(screen.getByText('Chiefdom')).toBeInTheDocument();
-    expect(screen.getByTestId('multi-select')).toBeInTheDocument();
+    // Two multi-selects for a Program Organizer now: unions and the Shastiya Kormi picker.
+    expect(screen.getAllByTestId('multi-select').length).toBe(2);
     expect(screen.getByText('Villages')).toBeInTheDocument();
+    expect(screen.getByText('Shastiya Kormis')).toBeInTheDocument();
   });
 
   it('dispatches fetch tagged districts when tagged district list is empty', () => {
@@ -256,8 +258,11 @@ describe('LocationHierarchyFields', () => {
     expect(districtCall?.[0].options).toEqual(baseStore.district.taggedDistrictList);
     expect(districtCall?.[0].loadingOptions).toBe(false);
     expect(chiefdomCall?.[0].options).toEqual(baseStore.chiefdom.taggedChiefdomList);
-    expect(mockMultiSelect.mock.calls[0][0].options).toEqual(baseStore.healthFacility.villagesList);
-    expect(mockMultiSelect.mock.calls[0][0].loadingOptions).toBe(false);
+    // Found by label rather than call order, so that moving either multi-select cannot
+    // silently point this assertion at the wrong field.
+    const villageCall = mockMultiSelect.mock.calls.find((c) => c[0].label === 'Villages');
+    expect(villageCall?.[0].options).toEqual(baseStore.healthFacility.villagesList);
+    expect(villageCall?.[0].loadingOptions).toBe(false);
   });
 
   it('does not clear lower hierarchy fields when district changes', async () => {
@@ -330,16 +335,156 @@ describe('LocationHierarchyFields', () => {
     changeSpy.mockRestore();
   });
 
+  describe('Shastiya Kormi picker', () => {
+    const candidate = (id: number, isLinked = false, linkedPoId: number | null = null) => ({
+      id,
+      firstName: `SK${id}`,
+      lastName: 'Test',
+      name: `SK${id} Test`,
+      isLinked,
+      linkedPoId
+    });
+
+    const storeWithCandidates = (list: any[]) => ({
+      ...baseStore,
+      user: {
+        ...baseStore.user,
+        shasthyaKormiCandidateList: list,
+        shasthyaKormiCandidateListLoading: false
+      }
+    });
+
+    const pickerOptions = () =>
+      mockMultiSelect.mock.calls.find((c) => c[0].label === 'Shastiya Kormis')?.[0].options;
+
+    it('is not rendered for a Field Organizer', () => {
+      renderWithForm({}, baseStore, { users: [{ role: [{ name: foRole }] }] });
+      expect(screen.queryByText('Shastiya Kormis')).not.toBeInTheDocument();
+    });
+
+    it('offers unlinked candidates', () => {
+      renderWithForm({}, storeWithCandidates([candidate(1)]));
+      expect(pickerOptions()).toEqual([candidate(1)]);
+    });
+
+    it('hides a candidate linked to another Program Organizer', () => {
+      // Hidden rather than disabled: the API returns no PO name, so a disabled row could not
+      // say why it is unavailable.
+      renderWithForm({}, storeWithCandidates([candidate(1, true, 999)]), { users: [{ role: [{ name: poRole }], id: 58 }] });
+      expect(pickerOptions()).toEqual([]);
+    });
+
+    it('keeps a candidate linked to the Program Organizer being edited', () => {
+      // This is the team the form is meant to show. Dropping them from the options is how the
+      // edit flow would silently clear its own mapping, because the prune removes any selection
+      // the list no longer contains.
+      renderWithForm({}, storeWithCandidates([candidate(1, true, 58)]), { users: [{ role: [{ name: poRole }], id: 58 }] });
+      expect(pickerOptions()).toEqual([candidate(1, true, 58)]);
+    });
+
+    it('hides every linked candidate on create, where there is no id yet', () => {
+      renderWithForm({}, storeWithCandidates([candidate(1, true, 58), candidate(2)]));
+      expect(pickerOptions()).toEqual([candidate(2)]);
+    });
+
+    it('treats an empty-string id as no id rather than comparing it with a number', () => {
+      // The auto-populate path writes `userData.id || ''`, so the hidden field can hold ''.
+      renderWithForm({}, storeWithCandidates([candidate(1, true, 58)]), { users: [{ role: [{ name: poRole }], id: '' }] });
+      expect(pickerOptions()).toEqual([]);
+    });
+
+    it('does not prune the current selection when the candidate fetch fails', () => {
+      // Reproduces the real reducer sequence: loading starts true (fetch in flight), and
+      // FETCH_SHASTHYA_KORMI_CANDIDATES_FAILURE only clears loading - it leaves the candidate
+      // list as it was (empty here). Without the fix, that loading-true -> loading-false edge
+      // reads to useSyncSelection as "the fetch just completed", pruning every selected SK not
+      // in the (empty) list and wiping the PO's real team on the next Save.
+      //
+      // A single real store (via createStore + SET_STATE) is used, not redux-mock-store, so
+      // `dispatch`'s identity stays stable across the state transition below - a mock store per
+      // state snapshot would change `dispatch` and spuriously re-trigger the candidate fetch.
+      const selectedShasthyaKormis = [{ id: 1, firstName: 'SK1', lastName: 'Test' }];
+      let formApi: any;
+      const loadingStoreState = {
+        ...baseStore,
+        user: {
+          ...baseStore.user,
+          shasthyaKormiCandidateList: [],
+          shasthyaKormiCandidateListLoading: true
+        }
+      };
+      const store = createStore((state: any = loadingStoreState, action: any) =>
+        action.type === 'SET_STATE' ? action.payload : state
+      );
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      render(
+        <Provider store={store}>
+          <Form
+            onSubmit={jest.fn()}
+            initialValues={{
+              users: [
+                {
+                  role: [{ name: poRole }],
+                  id: 58,
+                  districts: { id: 5, name: 'D' },
+                  chiefdoms: { id: 7, name: 'C' },
+                  villages: [{ id: 100 }],
+                  shasthyaKormis: selectedShasthyaKormis
+                }
+              ]
+            }}
+          >
+            {({ form }) => {
+              formApi = form;
+              return <LocationHierarchyFields form={form} {...defaultProps} />;
+            }}
+          </Form>
+        </Provider>
+      );
+      act(() => {
+        jest.advanceTimersByTime(DEBOUNCE_MS);
+      });
+
+      const fetchAction = dispatchSpy.mock.calls
+        .map((call) => call[0])
+        .find((action: any) => action.type === 'FETCH_SHASTHYA_KORMI_CANDIDATES_REQUEST');
+      expect(fetchAction).toBeDefined();
+
+      act(() => {
+        fetchAction.failureCb(new Error('network error'));
+      });
+
+      // Mirrors the reducer's FAILURE case: loading clears, candidate list stays as it was.
+      act(() => {
+        store.dispatch({
+          type: 'SET_STATE',
+          payload: {
+            ...loadingStoreState,
+            user: {
+              ...loadingStoreState.user,
+              shasthyaKormiCandidateListLoading: false
+            }
+          }
+        });
+      });
+
+      expect(formApi.getState().values.users[0].shasthyaKormis).toEqual(selectedShasthyaKormis);
+      dispatchSpy.mockRestore();
+    });
+  });
+
   it('applies col-sm-6 col-12 when isHFCreate is false or undefined', () => {
     const { container } = renderWithForm();
+    // Four for a Program Organizer: district, chiefdom, unions, Shastiya Kormis.
     const cols = container.querySelectorAll('.col-sm-6.col-12');
-    expect(cols.length).toBe(3);
+    expect(cols.length).toBe(4);
   });
 
   it('applies col-12 col-sm-6 col-lg-4 when isHFCreate is true', () => {
     const { container } = renderWithForm({ isHFCreate: true });
     const cols = container.querySelectorAll('.col-12.col-sm-6.col-lg-4');
-    expect(cols.length).toBe(3);
+    expect(cols.length).toBe(4);
   });
 
   it('renders district as single-select and chiefdom as multiselect when FO is selected', () => {

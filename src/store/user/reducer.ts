@@ -47,8 +47,8 @@ const initialStateGetter = {
   communityList: [],
   designationList: [],
   designationListLoading: false,
-  programOrganizerList: [],
-  programOrganizerListLoading: false,
+  shasthyaKormiCandidateList: [],
+  shasthyaKormiCandidateListLoading: false,
   isLockedUserLoading: false,
   lockedUsers: [],
   totalLockedUsers: 0,
@@ -323,27 +323,27 @@ const userReducer = (state: IUserState = initialStateGetter, action = {} as any)
         designationListLoading: false,
         designationList: []
       };
-    case USERTYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST:
+    case USERTYPES.FETCH_SHASTHYA_KORMI_CANDIDATES_REQUEST:
       return {
         ...state,
-        programOrganizerListLoading: true
+        shasthyaKormiCandidateListLoading: true
       };
-    case USERTYPES.FETCH_PROGRAM_ORGANIZERS_SUCCESS:
+    case USERTYPES.FETCH_SHASTHYA_KORMI_CANDIDATES_SUCCESS:
       return {
         ...state,
-        programOrganizerListLoading: false,
-        programOrganizerList: action.payload
+        shasthyaKormiCandidateListLoading: false,
+        shasthyaKormiCandidateList: action.payload
       };
-    case USERTYPES.FETCH_PROGRAM_ORGANIZERS_FAILURE:
+    case USERTYPES.FETCH_SHASTHYA_KORMI_CANDIDATES_FAILURE:
       return {
         ...state,
-        programOrganizerListLoading: false
+        shasthyaKormiCandidateListLoading: false
       };
-    case USERTYPES.CLEAR_PROGRAM_ORGANIZERS:
+    case USERTYPES.CLEAR_SHASTHYA_KORMI_CANDIDATES:
       return {
         ...state,
-        programOrganizerListLoading: false,
-        programOrganizerList: []
+        shasthyaKormiCandidateListLoading: false,
+        shasthyaKormiCandidateList: []
       };
     case USERTYPES.REMOVE_TOKEN:
       return {

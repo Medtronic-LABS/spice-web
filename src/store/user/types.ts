@@ -426,8 +426,8 @@ export interface IUserState {
   communityList: any[];
   islockedUsersLoading?: boolean;
   designationList: any[];
-  programOrganizerList: IProgramOrganizer[];
-  programOrganizerListLoading: boolean;
+  shasthyaKormiCandidateList: IShasthyaKormiCandidate[];
+  shasthyaKormiCandidateListLoading: boolean;
   isTermsConditionsLoading: boolean;
   termsAndConditions?: ITermsAndConditions;
   chwList: ICHWUser[];
@@ -749,36 +749,41 @@ export interface IFetchLockedUsersFailure {
   type: typeof USER_TYPES.FETCH_LOCKED_USERS_FAILURE;
 }
 
-export interface IProgramOrganizer {
+/**
+ * A Shasthya Kormi offered by the Program Organizer form's picker.
+ *
+ * `name` is derived in the saga for the select component; everything else comes straight from
+ * the API. `isLinked` reflects an OPEN sk_po mapping only, and `linkedPoId` is for identity
+ * comparison against the PO being edited - no PO name is returned, because no screen shows one.
+ */
+export interface IShasthyaKormiCandidate {
   id: number;
   firstName: string;
   lastName: string;
   name: string;
-  gender?: string;
-  phoneNumber?: string;
-  username?: string;
-  email?: string;
+  isLinked: boolean;
+  linkedPoId: number | null;
 }
 
-export interface IFetchProgramOrganizersRequest {
-  type: typeof USER_TYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST;
+export interface IFetchShasthyaKormiCandidatesRequest {
+  type: typeof USER_TYPES.FETCH_SHASTHYA_KORMI_CANDIDATES_REQUEST;
   villageIds: number[];
-  successCb?: (list: IProgramOrganizer[]) => void;
+  successCb?: (list: IShasthyaKormiCandidate[]) => void;
   failureCb?: (error: Error) => void;
 }
 
-export interface IFetchProgramOrganizersSuccess {
-  type: typeof USER_TYPES.FETCH_PROGRAM_ORGANIZERS_SUCCESS;
-  payload: IProgramOrganizer[];
+export interface IFetchShasthyaKormiCandidatesSuccess {
+  type: typeof USER_TYPES.FETCH_SHASTHYA_KORMI_CANDIDATES_SUCCESS;
+  payload: IShasthyaKormiCandidate[];
 }
 
-export interface IFetchProgramOrganizersFailure {
-  type: typeof USER_TYPES.FETCH_PROGRAM_ORGANIZERS_FAILURE;
+export interface IFetchShasthyaKormiCandidatesFailure {
+  type: typeof USER_TYPES.FETCH_SHASTHYA_KORMI_CANDIDATES_FAILURE;
   error: Error;
 }
 
-export interface IClearProgramOrganizers {
-  type: typeof USER_TYPES.CLEAR_PROGRAM_ORGANIZERS;
+export interface IClearShasthyaKormiCandidates {
+  type: typeof USER_TYPES.CLEAR_SHASTHYA_KORMI_CANDIDATES;
 }
 
 export interface IUnlockUsersRequest {
@@ -818,7 +823,12 @@ export interface IUserPayload {
   country?: any;
   tenantId?: number | null;
   supervisorId?: number | null;
-  programOrganizerId?: number | null;
+  /**
+   * The Program Organizer's Shasthya Kormi team. Always sent on a PO create/update - an empty
+   * array explicitly clears the team, and the server rejects the field being absent on update
+   * rather than reading it as "clear".
+   */
+  skIds?: number[];
   roleIds: number[];
   reportUserOrganizationIds: number[];
   insightUserOrganizationIds: number[];
@@ -1043,10 +1053,10 @@ export type UserActions =
   | IFetchDesignationListPayload
   | IDesignationList
   | IFetchDesignationList
-  | IFetchProgramOrganizersRequest
-  | IFetchProgramOrganizersSuccess
-  | IFetchProgramOrganizersFailure
-  | IClearProgramOrganizers
+  | IFetchShasthyaKormiCandidatesRequest
+  | IFetchShasthyaKormiCandidatesSuccess
+  | IFetchShasthyaKormiCandidatesFailure
+  | IClearShasthyaKormiCandidates
   | IFetchTermsConditionsRequest
   | IFetchTermsConditionsSuccess
   | IFetchTermsConditionsFailure
