@@ -257,7 +257,7 @@ export interface IHFUserGet {
   tenantId: number;
   villages?: number[];
   supervisor: string | null;
-  programOrganizer?: { id: number; firstName?: string; lastName?: string } | null;
+  shasthyaKormis?: Array<{ id: number; firstName?: string; lastName?: string }>;
   district?: { tenantId: string | number };
   county?: { tenantId: string | number };
   organizations: Array<{
@@ -297,7 +297,7 @@ export interface IHFUserPost {
   chiefdom?: string;
   village?: string;
   supervisorId?: number | null;
-  programOrganizerId?: number | null;
+  skIds?: number[];
   villageIds?: number[];
   timezone?: { id: number; name?: string };
   redRisk?: boolean;

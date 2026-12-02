@@ -15,7 +15,7 @@ import {
   fetchTimezoneList,
   fetchCommunityListRequest,
   fetchDesignationListRequest,
-  fetchProgramOrganizersSaga,
+  fetchShasthyaKormiCandidatesSaga,
   unlockUsers,
   fetchTermsConditionsSaga,
   updateTermsConditionsSaga
@@ -1566,13 +1566,15 @@ describe('User Saga', () => {
     });
   });
 
-  // fetchProgramOrganizersSaga
-  describe('Fetch Program Organizers', () => {
-    it('fetchProgramOrganizersSaga success maps firstName/lastName into a derived name', async () => {
-      jest.spyOn(userService, 'fetchProgramOrganizersByVillageIds').mockImplementation(() => {
+  // fetchShasthyaKormiCandidatesSaga
+  describe('Fetch Shastiya Kormi candidates', () => {
+    it('fetchShasthyaKormiCandidatesSaga derives a name and normalises the linking fields', async () => {
+      jest.spyOn(userService, 'fetchShasthyaKormiCandidates').mockImplementation(() => {
         return Promise.resolve({
           data: [
-            { id: 1, firstName: 'Jane', lastName: 'Doe' },
+            { id: 1, firstName: 'Jane', lastName: 'Doe', isLinked: true, linkedPoId: 58 },
+            // No linking fields at all: must read as unlinked rather than disappearing from
+            // every picker, which is what an older server would otherwise cause.
             { id: 2, firstName: 'John', lastName: '' }
           ]
         } as AxiosResponse);
@@ -1585,25 +1587,25 @@ describe('User Saga', () => {
           dispatch: (action) => dispatched.push(action),
           getState: () => mockState
         },
-        fetchProgramOrganizersSaga,
+        fetchShasthyaKormiCandidatesSaga,
         {
           villageIds: [10, 20],
           successCb,
-          type: ACTION_TYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST
+          type: ACTION_TYPES.FETCH_SHASTHYA_KORMI_CANDIDATES_REQUEST
         }
       ).toPromise();
 
       const expectedList = [
-        { id: 1, firstName: 'Jane', lastName: 'Doe', name: 'Jane Doe' },
-        { id: 2, firstName: 'John', lastName: '', name: 'John ' }
+        { id: 1, firstName: 'Jane', lastName: 'Doe', name: 'Jane Doe', isLinked: true, linkedPoId: 58 },
+        { id: 2, firstName: 'John', lastName: '', name: 'John', isLinked: false, linkedPoId: null }
       ];
-      expect(userService.fetchProgramOrganizersByVillageIds).toHaveBeenCalledWith([10, 20]);
+      expect(userService.fetchShasthyaKormiCandidates).toHaveBeenCalledWith([10, 20]);
       expect(successCb).toHaveBeenCalledWith(expectedList);
-      expect(dispatched).toEqual([userActions.fetchProgramOrganizersSuccess(expectedList)]);
+      expect(dispatched).toEqual([userActions.fetchShasthyaKormiCandidatesSuccess(expectedList)]);
     });
 
-    it('fetchProgramOrganizersSaga treats a non-array response as an empty list', async () => {
-      jest.spyOn(userService, 'fetchProgramOrganizersByVillageIds').mockImplementation(() => {
+    it('fetchShasthyaKormiCandidatesSaga treats a non-array response as an empty list', async () => {
+      jest.spyOn(userService, 'fetchShasthyaKormiCandidates').mockImplementation(() => {
         return Promise.resolve({ data: null } as unknown as AxiosResponse);
       });
 
@@ -1614,21 +1616,21 @@ describe('User Saga', () => {
           dispatch: (action) => dispatched.push(action),
           getState: () => mockState
         },
-        fetchProgramOrganizersSaga,
+        fetchShasthyaKormiCandidatesSaga,
         {
           villageIds: [10],
           successCb,
-          type: ACTION_TYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST
+          type: ACTION_TYPES.FETCH_SHASTHYA_KORMI_CANDIDATES_REQUEST
         }
       ).toPromise();
 
       expect(successCb).toHaveBeenCalledWith([]);
-      expect(dispatched).toEqual([userActions.fetchProgramOrganizersSuccess([])]);
+      expect(dispatched).toEqual([userActions.fetchShasthyaKormiCandidatesSuccess([])]);
     });
 
-    it('fetchProgramOrganizersSaga failure with instance of error calls failureCb and dispatches failure', async () => {
+    it('fetchShasthyaKormiCandidatesSaga failure with instance of error calls failureCb and dispatches failure', async () => {
       const e = new Error('Error');
-      jest.spyOn(userService, 'fetchProgramOrganizersByVillageIds').mockImplementation(() => {
+      jest.spyOn(userService, 'fetchShasthyaKormiCandidates').mockImplementation(() => {
         return Promise.reject(e);
       });
 
@@ -1639,20 +1641,20 @@ describe('User Saga', () => {
           dispatch: (action) => dispatched.push(action),
           getState: () => mockState
         },
-        fetchProgramOrganizersSaga,
+        fetchShasthyaKormiCandidatesSaga,
         {
           villageIds: [10],
           failureCb,
-          type: ACTION_TYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST
+          type: ACTION_TYPES.FETCH_SHASTHYA_KORMI_CANDIDATES_REQUEST
         }
       ).toPromise();
 
       expect(failureCb).toHaveBeenCalledWith(e);
-      expect(dispatched).toEqual([userActions.fetchProgramOrganizersFailure(e)]);
+      expect(dispatched).toEqual([userActions.fetchShasthyaKormiCandidatesFailure(e)]);
     });
 
-    it('fetchProgramOrganizersSaga failure without instance of error does not call failureCb or dispatch', async () => {
-      jest.spyOn(userService, 'fetchProgramOrganizersByVillageIds').mockImplementation(() => {
+    it('fetchShasthyaKormiCandidatesSaga failure without instance of error does not call failureCb or dispatch', async () => {
+      jest.spyOn(userService, 'fetchShasthyaKormiCandidates').mockImplementation(() => {
         return Promise.reject('Error');
       });
 
@@ -1663,11 +1665,11 @@ describe('User Saga', () => {
           dispatch: (action) => dispatched.push(action),
           getState: () => mockState
         },
-        fetchProgramOrganizersSaga,
+        fetchShasthyaKormiCandidatesSaga,
         {
           villageIds: [10],
           failureCb,
-          type: ACTION_TYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST
+          type: ACTION_TYPES.FETCH_SHASTHYA_KORMI_CANDIDATES_REQUEST
         }
       ).toPromise();
 

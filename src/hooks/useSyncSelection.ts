@@ -32,6 +32,16 @@ interface IUseSyncSelectionParams<T extends IWithId> {
   form: FormApi<any>;
   shouldClear?: boolean;
   multiOnly?: boolean;
+  /**
+   * Called with the entries this hook just removed from a multi-select, when it removes any.
+   *
+   * Pruning is otherwise silent: the hook computes the surviving entries, writes them back and
+   * discards the rest, so by the time anything downstream looks at the field the removed items
+   * are gone and unrecoverable. A caller that has to tell the user what disappeared - the
+   * Program Organizer form, which must name the Shasthya Kormis a union change will unmap -
+   * has no other moment to capture them.
+   */
+  onPrune?: (removed: T[]) => void;
 }
 
 /**
@@ -45,7 +55,8 @@ const useSyncSelection = <T extends IWithId>({
   fieldName,
   form,
   shouldClear = false,
-  multiOnly = false
+  multiOnly = false,
+  onPrune
 }: IUseSyncSelectionParams<T>): void => {
   const prevLoadingRef = useRef(loading);
 
@@ -71,6 +82,7 @@ const useSyncSelection = <T extends IWithId>({
     if (Array.isArray(selected)) {
       const valid = selected.filter(item => idSet.has(Number(item?.id)));
       if (valid.length !== selected.length) {
+        onPrune?.(selected.filter(item => !idSet.has(Number(item?.id))));
         form.change(fieldName, valid);
       }
       return;
@@ -79,7 +91,7 @@ const useSyncSelection = <T extends IWithId>({
     if (selected && !idSet.has(Number(selected.id))) {
       form.change(fieldName, undefined);
     }
-  }, [loading, list, selected, shouldClear, multiOnly, fieldName, form]);
+  }, [loading, list, selected, shouldClear, multiOnly, fieldName, form, onPrune]);
 };
 
 export default useSyncSelection;

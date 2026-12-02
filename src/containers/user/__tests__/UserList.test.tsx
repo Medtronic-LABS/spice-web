@@ -99,6 +99,7 @@ jest.mock('../../../components/customTable/ConfirmationModalPopup', () => (props
     <div data-testid={`mock-confirmationModal-${props.isOpen}`}>
       {props.isOpen && (
         <>
+          <span data-testid={`confirmation-message-${props.popupTitle}`}>{props.confirmationMessage}</span>
           <button onClick={props.handleCancel} data-testid='confirmation-cancel'>Cancel</button>
           <button onClick={props.handleSubmit} data-testid='confirmation-submit'>Submit</button>
           {props.customButtonLabel && (
@@ -2166,4 +2167,87 @@ describe('UserList Component', () => {
       }
     });
   });
+
+  describe('Shastiya Kormi unmap confirmation', () => {
+    const poFormValues = (unmapped: any[]) => ({
+      users: [
+        {
+          firstName: 'Jane',
+          lastName: 'PO',
+          username: 'janepo',
+          roles: [{ groupName: 'SPICE' }],
+          unmappedShasthyaKormis: unmapped
+        }
+      ]
+    });
+
+    const openUserModal = async (localStore: any) => {
+      renderComponent(localStore);
+      fireEvent.click(screen.getByText('Add User'));
+      await waitFor(() => expect(mockModalFormCalls[0]).toBeDefined());
+      return mockModalFormCalls[0] as any;
+    };
+
+    it('submits straight through when no Shastiya Kormi is being unmapped', async () => {
+      const localStore = mockStore(store.getState());
+      const modalForm = await openUserModal(localStore);
+
+      modalForm.handleFormSubmit(poFormValues([]));
+
+      expect(
+        localStore.getActions().some((a: any) => a.type === CREATE_HEALTH_FACILITY_USER_REQUEST)
+      ).toBe(true);
+    });
+
+    it('holds the save and names the Shastiya Kormis a union change will unmap', async () => {
+      const localStore = mockStore(store.getState());
+      const modalForm = await openUserModal(localStore);
+
+      modalForm.handleFormSubmit(poFormValues([{ id: 7, name: 'SK Seven' }]));
+
+      // Nothing is saved yet: the unmap is irreversible from the UI, so it is confirmed first.
+      expect(
+        localStore.getActions().some((a: any) => a.type === CREATE_HEALTH_FACILITY_USER_REQUEST)
+      ).toBe(false);
+      await waitFor(() =>
+        expect(screen.getByTestId('confirmation-message-Unassign Shastiya Kormis')).toHaveTextContent(
+          'SK Seven'
+        )
+      );
+    });
+
+    it('saves once the unmap is confirmed', async () => {
+      const localStore = mockStore(store.getState());
+      const modalForm = await openUserModal(localStore);
+
+      modalForm.handleFormSubmit(poFormValues([{ id: 7, name: 'SK Seven' }]));
+      await waitFor(() =>
+        expect(screen.getByTestId('confirmation-message-Unassign Shastiya Kormis')).toBeInTheDocument()
+      );
+      fireEvent.click(screen.getAllByTestId('confirmation-submit')[0]);
+
+      await waitFor(() =>
+        expect(
+          localStore.getActions().some((a: any) => a.type === CREATE_HEALTH_FACILITY_USER_REQUEST)
+        ).toBe(true)
+      );
+    });
+
+    it('cancelling leaves the form untouched and saves nothing', async () => {
+      const localStore = mockStore(store.getState());
+      const modalForm = await openUserModal(localStore);
+
+      modalForm.handleFormSubmit(poFormValues([{ id: 7, name: 'SK Seven' }]));
+      await waitFor(() =>
+        expect(screen.getByTestId('confirmation-message-Unassign Shastiya Kormis')).toBeInTheDocument()
+      );
+      fireEvent.click(screen.getAllByTestId('confirmation-cancel')[0]);
+
+      expect(
+        localStore.getActions().some((a: any) => a.type === CREATE_HEALTH_FACILITY_USER_REQUEST)
+      ).toBe(false);
+    });
+  });
+
+
 });
