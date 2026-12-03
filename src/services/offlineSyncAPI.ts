@@ -28,3 +28,15 @@ export const retryFailedSync = (payload: IFailedSyncRetryPayload) =>
     url: '/offline-service/offline-sync/failed/retry',
     data: payload
   });
+
+/**
+ * Sync health of one offline app user (SK, PO, FO or CHCP). The server answers 400 for any other user.
+ * sinceDays scopes failedUploads to that look-back window (server default 7, max 90) - the same filter
+ * Failed Sync's own sinceDays takes; omit it, or pass null, for the default.
+ */
+export const fetchUserSyncHealth = (userId: number, sinceDays?: number | null) =>
+  axios({
+    method: 'GET',
+    url: `/offline-service/offline-sync/health/users/${userId}`,
+    params: sinceDays ? { sinceDays } : {}
+  });

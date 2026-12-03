@@ -2,11 +2,14 @@ import { FormApi } from 'final-form';
 import arrayMutators from 'final-form-arrays';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useLocation, useParams } from 'react-router-dom';
+import { generatePath, useLocation, useParams } from 'react-router-dom';
+import { useHistoryCompat as useHistory } from '../../utils/routerCompat';
+import { PROTECTED_ROUTES } from '../../constants/route';
 import { useAppDispatch } from '../../store/hooks';
 
 import { ReactComponent as PasswordChangeIcon } from '../../assets/images/reset-password.svg';
 import { ReactComponent as MobileDeviceIcon } from '../../assets/images/mobile-device.svg';
+import { ReactComponent as SyncHealthIcon } from '../../assets/images/sync-health.svg';
 import CustomTable from '../../components/customTable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
 import Loader from '../../components/loader/Loader';
@@ -17,7 +20,14 @@ import ViewSKUserDetails from '../../components/userForm/ViewSKUserDetails';
 import ViewDeviceDetails, { IUserDeviceDetails } from '../../components/userForm/ViewDeviceDetails';
 import { appEnv } from '../../config/env';
 import APPCONSTANTS from '../../constants/appConstants';
-import { mobileDeviceRoles, onlyCHWRoles, poRole, shastiyaKormiRole } from '../../constants/roleConstants';
+import {
+  chcpRole,
+  foRole,
+  mobileDeviceRoles,
+  onlyCHWRoles,
+  poRole,
+  shastiyaKormiRole
+} from '../../constants/roleConstants';
 import useAppTypeConfigs from '../../hooks/appTypeBasedConfigs';
 import useCountryId from '../../hooks/useCountryId';
 import { useRoleOptions } from '../../hooks/roleOptionsHook';
@@ -119,6 +129,9 @@ interface IDeviceMappingModal {
   device: IUserDeviceDetails;
 }
 
+// Roles that sync from the app (the Sync health API answers 400 for anyone else)
+const SYNC_HEALTH_ROLES = [shastiyaKormiRole, poRole, foRole, chcpRole];
+
 // The device-mapping APIs are restricted to these roles on the backend (DeviceBindingAdminService)
 const DEVICE_MAPPING_MANAGER_ROLES = [...SU_SA, AREA_MANAGER, DIVISIONAL_MANAGER];
 
@@ -128,6 +141,7 @@ const DEVICE_MAPPING_MANAGER_ROLES = [...SU_SA, AREA_MANAGER, DIVISIONAL_MANAGER
  */
 const UserList = (): React.ReactElement => {
   const dispatch = useAppDispatch();
+  const history = useHistory();
   const { tenantId, regionId, healthFacilityId, districtId, chiefdomId } = useParams<IMatchParams>();
   const countryIdValue = useCountryId({ regionId });
   const healthFacilityUserListLoading = useSelector(healthFacilityUsersLoadingSelector);
@@ -1516,6 +1530,7 @@ const UserList = (): React.ReactElement => {
             CustomIcon={PasswordChangeIcon}
             customTitle='Change Password'
             isCustom={true}
+            fixedIconPositions={true} // each action keeps its own column, so rows with fewer actions line up
             customIconStyle={{ width: 18 }}
             showActivateHeader={showActiveToggle}
             showActiveToggle={(rowData) => {
@@ -1532,9 +1547,9 @@ const UserList = (): React.ReactElement => {
             }}
             onActivateClick={(rowData: any) => handleActivateToggle(rowData)}
             handleCustomIconClicked={handleReassignSubmit}
-            extraActionIcons={
+            extraActionIcons={[
               // Device binding feature flag (UHIS-3443) gates the action for every role.
-              appEnv.deviceBindingEnabled && DEVICE_MAPPING_MANAGER_ROLES.includes(role)
+              ...(appEnv.deviceBindingEnabled && DEVICE_MAPPING_MANAGER_ROLES.includes(role)
                 ? [
                     {
                       key: 'mobile-device',
@@ -1548,8 +1563,27 @@ const UserList = (): React.ReactElement => {
                         )
                     }
                   ]
-                : []
-            }
+                : []),
+              // Admin-only, and only where the route has a region to hang off (the user list by region).
+              ...(SU_SA.includes(role) && regionId && tenantId
+                ? [
+                    {
+                      key: 'sync-health',
+                      title: 'Sync Health',
+                      Icon: SyncHealthIcon,
+                      iconStyle: { width: 18 },
+                      onClick: (rowData: any) =>
+                        history.push(
+                          generatePath(PROTECTED_ROUTES.syncHealth, { regionId, tenantId, userId: String(rowData.id) })
+                        ),
+                      hideIcon: (rowData: any) =>
+                        !(rowData.roles || []).some((userRole: IUserRole) =>
+                          SYNC_HEALTH_ROLES.includes(userRole.name?.toUpperCase())
+                        )
+                    }
+                  ]
+                : [])
+            ]}
           />
         </DetailCard>
         <ModalViewer show={!!viewSKUser} title='View SK User' handleCancel={handleViewModalClose} size='modal-lg'>

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { useLocation } from 'react-router-dom';
+import { useHistoryCompat as useHistory } from '../../utils/routerCompat';
 import DetailCard from '../../components/detailCard/DetailCard';
 import CustomTable from '../../components/customTable/CustomTable';
 import ModalViewer from '../../components/modal/ModalViewer';
@@ -176,12 +178,34 @@ const renderFailedSyncDetails = (row: IFailedSync): React.ReactElement => {
  */
 const FailedSync = (): React.ReactElement => {
   const dispatch = useAppDispatch();
+  const history = useHistory();
+  const { search, pathname } = useLocation();
+  // Set by the Sync health page's "Failed uploads" link: narrows both tabs to one user's uploads.
+  const spiceUserId = useMemo(() => {
+    const value = Number(new URLSearchParams(search).get('spiceUserId'));
+    return Number.isInteger(value) && value > 0 ? value : null;
+  }, [search]);
   const { listParams, handlePage } = useTablePaginationHook();
   const failedSyncList = useSelector(failedSyncListSelector);
   const totalCount = useSelector(failedSyncTotalCountSelector);
   const loading = useSelector(failedSyncLoadingSelector);
   const [tab, setTab] = useState<SyncTab>(FAILED_TAB);
-  const [filters, setFilters] = useState<IFailedSyncFilters>({ sinceDays: null, type: null, category: null });
+  /**
+   * Also set by the Sync health page's link, alongside spiceUserId: the window its failedUploads count was
+   * taken over. Read only once, for the initial filters state below - the landing tab is always FAILED_TAB,
+   * so it is checked against the fuller of the two Since Days option lists. Unlike spiceUserId this is not
+   * kept in sync with the URL afterwards: the Since Days filter (Filter/TableFilter) only reads an initial
+   * selection on mount, same as every non-facility filter.
+   */
+  const initialSinceDays = (() => {
+    const value = Number(new URLSearchParams(search).get('sinceDays'));
+    return SINCE_DAYS_OPTIONS.some((option) => option.id === value) ? value : null;
+  })();
+  const [filters, setFilters] = useState<IFailedSyncFilters>({
+    sinceDays: initialSinceDays,
+    type: null,
+    category: null
+  });
   const [viewRow, setViewRow] = useState<IFailedSync | null>(null);
   const [confirmRow, setConfirmRow] = useState<IFailedSync | null>(null);
   const [retryingId, setRetryingId] = useState<number | null>(null);
@@ -205,6 +229,7 @@ const FailedSync = (): React.ReactElement => {
           sinceDays: filters.sinceDays,
           type: filters.type,
           category: filters.category,
+          spiceUserId,
           skip: (listParams.page - APPCONSTANTS.INITIAL_PAGE) * listParams.rowsPerPage,
           limit: listParams.rowsPerPage,
           recovered: isRecovered
@@ -220,7 +245,7 @@ const FailedSync = (): React.ReactElement => {
         }
       })
     );
-  }, [dispatch, filters, isRecovered, listParams.page, listParams.rowsPerPage]);
+  }, [dispatch, filters, isRecovered, listParams.page, listParams.rowsPerPage, spiceUserId]);
 
   useEffect(() => {
     fetchDetails();
@@ -232,7 +257,7 @@ const FailedSync = (): React.ReactElement => {
    */
   useEffect(() => {
     setSelectedIds([]);
-  }, [filters, listParams.page, tab]);
+  }, [filters, listParams.page, tab, spiceUserId]);
 
   /**
    * Clear the failed sync list on unmount.
@@ -254,7 +279,7 @@ const FailedSync = (): React.ReactElement => {
       return;
     }
     const options = key === 'type' ? TYPE_OPTIONS : CATEGORY_OPTIONS;
-    const selectedName = optionIds.length ? options.find((option) => option.id === optionIds[0])?.name ?? null : null;
+    const selectedName = optionIds.length ? (options.find((option) => option.id === optionIds[0])?.name ?? null) : null;
     setFilters((prev) => ({ ...prev, [key]: selectedName }));
   };
 
@@ -378,6 +403,8 @@ const FailedSync = (): React.ReactElement => {
   /**
    * Dispatches the bulk retry. No ids are sent, so the server selects the retryable rows itself; the
    * Since Days filter is passed on when set so the retry covers the same window as the listing on screen.
+   * spiceUserId is passed on too, so a bulk retry run while the page is filtered to one user only ever
+   * re-queues that user's rows, never anyone else's.
    */
   const handleBulkRetrySubmit = useCallback(() => {
     setBulkRetrying(true);
@@ -386,7 +413,8 @@ const FailedSync = (): React.ReactElement => {
         payload: {
           includeBlank: bulkRetryOptions.includeBlank,
           includeStuck: bulkRetryOptions.includeStuck,
-          ...(filters.sinceDays ? { sinceDays: filters.sinceDays } : {})
+          ...(filters.sinceDays ? { sinceDays: filters.sinceDays } : {}),
+          ...(spiceUserId ? { spiceUserId } : {})
         },
         successCb: (results) => {
           setBulkRetrying(false);
@@ -400,7 +428,7 @@ const FailedSync = (): React.ReactElement => {
         }
       })
     );
-  }, [dispatch, bulkRetryOptions, filters.sinceDays, handleBulkRetryResult]);
+  }, [dispatch, bulkRetryOptions, filters.sinceDays, spiceUserId, handleBulkRetryResult]);
 
   /**
    * Keeps the selection to ids that are still on the page, and narrows the table's generic id type back to
@@ -552,7 +580,8 @@ const FailedSync = (): React.ReactElement => {
               isSingleSelect: true,
               data: isRecovered ? RECOVERED_SINCE_DAYS_OPTIONS : SINCE_DAYS_OPTIONS,
               isShow: true,
-              resetKey: tab
+              resetKey: tab,
+              initialSelectedIds: filters.sinceDays ? [filters.sinceDays] : []
             },
             {
               id: 2,
@@ -594,6 +623,18 @@ const FailedSync = (): React.ReactElement => {
                 </li>
               ))}
             </ul>
+            {spiceUserId && (
+              <div className={styles.tabHint}>
+                {`Showing uploads of user ${spiceUserId} only. `}
+                <button
+                  type='button'
+                  className='btn btn-link p-0 align-baseline'
+                  onClick={() => history.push(pathname)}
+                >
+                  Show all users
+                </button>
+              </div>
+            )}
             {isRecovered && <div className={styles.tabHint}>{APPCONSTANTS.RECOVERED_SYNC_INFO}</div>}
             <CustomTable
               loading={loading}
@@ -695,6 +736,9 @@ const FailedSync = (): React.ReactElement => {
               ? `Covers failures from the last ${filters.sinceDays} days, matching the Since Days filter.`
               : 'Covers the default look-back window. Set the Since Days filter to widen it.'}
           </div>
+          {spiceUserId && (
+            <div className='text-muted'>{`Scoped to user ${spiceUserId} only, matching the page's user filter.`}</div>
+          )}
         </div>
       </ModalForm>
     </div>
