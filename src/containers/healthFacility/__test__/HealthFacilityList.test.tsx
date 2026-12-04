@@ -527,4 +527,73 @@ describe('HealthFacilityList Component', () => {
     expect(screen.getByTestId('detail-card-button')).toBeInTheDocument();
     expect(screen.getByText('Health Facility')).toBeInTheDocument();
   });
+
+  describe('Area Manager read-only access', () => {
+    const areaManagerStore = () =>
+      mockStore({
+        healthFacility: {
+          healthFacilityList: mockHealthFacilityList.map((item) => ({ ...item, active: true })),
+          hfTotal: mockHealthFacilityList.length,
+          loading: false,
+          hfTypes: [],
+          chiefdomList: []
+        },
+        user: {
+          user: {
+            role: 'AREA_MANAGER',
+            country: { id: 1, appTypes: [] },
+            appTypes: []
+          }
+        },
+        district: { taggedDistrictList: [], taggedDistrictTotal: 0, loadingTaggedDistricts: false },
+        chiefdom: { taggedChiefdomList: [], taggedChiefdomTotal: 0, loadingTaggedChiefdoms: false },
+        common: { labelName: null }
+      });
+
+    it('hides the Add button label and does not navigate when clicked', () => {
+      mockHistoryPush.mockClear();
+      render(
+        <Provider store={areaManagerStore()}>
+          <Router>
+            <HealthFacilityList />
+          </Router>
+        </Provider>
+      );
+
+      const addButton = screen.getByTestId('detail-card-button');
+      expect(addButton).toHaveTextContent('');
+      fireEvent.click(addButton);
+      expect(mockHistoryPush).not.toHaveBeenCalled();
+    });
+
+    it('does not dispatch fetchHFSummaryRequest when the row Edit action is clicked', () => {
+      const fetchHFSummaryRequestSpy = jest.spyOn(healthFacilityActions, 'fetchHFSummaryRequest');
+      render(
+        <Provider store={areaManagerStore()}>
+          <Router>
+            <HealthFacilityList />
+          </Router>
+        </Provider>
+      );
+
+      const [editButton] = screen.getAllByTestId('edit-icon');
+      fireEvent.click(editButton);
+
+      expect(fetchHFSummaryRequestSpy).not.toHaveBeenCalled();
+    });
+
+    it('does not show the Active/Inactive toggle even when the app type supports it', () => {
+      mockIsCommunity = true;
+      render(
+        <Provider store={areaManagerStore()}>
+          <Router>
+            <HealthFacilityList />
+          </Router>
+        </Provider>
+      );
+
+      expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+      mockIsCommunity = false;
+    });
+  });
 });

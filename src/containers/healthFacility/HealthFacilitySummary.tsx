@@ -88,6 +88,7 @@ const HealthFacilitySummary = (): React.ReactElement => {
   const countryIdValue = countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.COUNTRY_ID);
   const role = useSelector(roleSelector);
   const isSuperUser = [APPCONSTANTS.ROLES.SUPER_ADMIN, APPCONSTANTS.ROLES.SUPER_USER].includes(role);
+  const isReadOnly = new Set([APPCONSTANTS.ROLES.AREA_MANAGER]).has(role);
   const hfUserDetailLoading = useSelector(userDetailLoadingSelector);
   const rolesGrouped = useSelector(userRolesSelector);
   const workflows = useSelector(workflowListSelector);
@@ -708,10 +709,10 @@ const HealthFacilitySummary = (): React.ReactElement => {
       <div className='row g-0dot625'>
         <div className='col-12'>
           <DetailCard
-            buttonLabel={`Edit ${healthFacilitySName}`}
-            isEdit={true}
+            buttonLabel={isReadOnly ? undefined : `Edit ${healthFacilitySName}`}
+            isEdit={!isReadOnly}
             header={`${healthFacilitySName} Summary`}
-            onButtonClick={openHFEditModal}
+            onButtonClick={isReadOnly ? undefined : openHFEditModal}
           >
             <div className='row gy-1 mt-0dot25 mb-1dot25 mx-0dot5'>
               {lableData.map(({ label, value, style, subKey }, index) => (

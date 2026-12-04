@@ -106,6 +106,7 @@ export const SU_SA_RA_DA_CDA_HFA = [...SU_SA_RA_DA_CDA, HEALTH_FACILITY_ADMIN];
 export const A = [HEALTH_FACILITY_ADMIN];
 export const AM_DM_HO = [AREA_MANAGER, DIVISIONAL_MANAGER, HO];
 export const SU_SA_AM_DM_HO = [...SU_SA, ...AM_DM_HO];
+export const SU_SA_DM_HO = [...SU_SA, DIVISIONAL_MANAGER, HO];
 export const SU_SA_RA_AM_DM_HO = [...SU_SA_RA, ...AM_DM_HO];
 export const SU_SA_RA_DA_CDA_HFA_AM_DM_HO = [...SU_SA_RA_DA_CDA_HFA, ...AM_DM_HO];
 
@@ -283,7 +284,7 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.createHealthFacilityByRegion,
       exact: true,
       component: CreateHealthFacility,
-      authorisedRoles: SU_SA_AM_DM_HO
+      authorisedRoles: SU_SA_DM_HO
     },
     {
       path: PROTECTED_ROUTES.createHealthFacilityByDistrict,
