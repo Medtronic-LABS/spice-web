@@ -11,16 +11,6 @@ import { HOME_PAGE_BY_ROLE } from '../../../constants/route';
 import { createMemoryHistory } from 'history';
 import { HistoryRouter as Router } from '../../../tests/routerTestUtils';
 
-// Mock react-leaflet and leaflet CSS to avoid ESM issues pulled via routes
-jest.mock('react-leaflet', () => ({
-  MapContainer: ({ children }: any) => <div data-testid='map-container'>{children}</div>,
-  TileLayer: () => <div data-testid='tile-layer' />,
-  Marker: ({ children }: any) => <div data-testid='marker'>{children}</div>,
-  Popup: ({ children }: any) => <div data-testid='popup'>{children}</div>,
-  useMap: () => ({ setView: jest.fn(), getCenter: () => ({ lat: 0, lng: 0 }) }),
-  useMapEvent: jest.fn(),
-  useMapEvents: jest.fn()
-}));
 jest.mock('leaflet/dist/leaflet.css', () => ({}));
 
 // Mock assets
