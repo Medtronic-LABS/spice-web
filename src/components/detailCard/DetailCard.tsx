@@ -64,6 +64,11 @@ interface IFilteredData {
    * selection, so the ticks always match what is actually being filtered on.
    */
   selectedTenantIds?: Array<string | number>;
+  /**
+   * Every other filter's initial ticked option(s), read once on mount (e.g. seeded from a query param on
+   * first load). A later change needs a changed `resetKey` to force a remount and be picked up.
+   */
+  initialSelectedIds?: Array<string | number>;
 }
 
 /**

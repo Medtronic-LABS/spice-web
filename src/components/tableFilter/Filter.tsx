@@ -18,6 +18,13 @@ interface IFilteredData {
    * drift apart (e.g. while the option list is being re-fetched for a newly selected district).
    */
   selectedTenantIds?: Array<string | number>;
+  /**
+   * Every non-facility filter otherwise always mounts with nothing ticked, even when the parent already
+   * has a value for it (e.g. seeded from a query param on first load). Read once, as this component's
+   * initial state - unlike selectedTenantIds, it is not read again after mount, so a later parent change
+   * needs a remount (e.g. via a changed `resetKey`) to be reflected.
+   */
+  initialSelectedIds?: Array<string | number>;
 }
 
 interface ITableFilterProps {
@@ -49,8 +56,15 @@ const TableFilter: React.FC<ITableFilterProps> = ({
   placeholder,
   updatedFilterData
 }: ITableFilterProps) => {
-  const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
-  const [selectedOptionsIds, setSelectedOptionsIds] = useState<number[]>([]);
+  const [selectedOptions, setSelectedOptions] = useState<string[]>(() => {
+    const initialIds = new Set((filterData.initialSelectedIds ?? []).map(String));
+    return initialIds.size
+      ? filterData.data.filter((option) => initialIds.has(String(option.id))).map((option) => option.name)
+      : [];
+  });
+  const [selectedOptionsIds, setSelectedOptionsIds] = useState<number[]>(() =>
+    (filterData.initialSelectedIds ?? []).map(Number).filter((id) => !Number.isNaN(id))
+  );
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const {

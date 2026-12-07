@@ -82,6 +82,7 @@ const HealthFacilityList = (): React.ReactElement => {
   const { regionId, tenantId, districtId, chiefdomId } = useParams<IMatchParams>();
   const countryId = useCountryId({ regionId });
   const isSuperUser = [APPCONSTANTS.ROLES.SUPER_ADMIN, APPCONSTANTS.ROLES.SUPER_USER].includes(role);
+  const isReadOnly = new Set([APPCONSTANTS.ROLES.AREA_MANAGER]).has(role);
   const {
     isCommunity,
     appTypes,
@@ -486,11 +487,11 @@ const HealthFacilityList = (): React.ReactElement => {
       {loading && <Loader />}
       <div className='col-12'>
         <DetailCard
-          buttonLabel={'Add'}
+          buttonLabel={isReadOnly ? undefined : 'Add'}
           header={healthFacilitySName}
           isSearch={true}
           onSearch={handleSearch}
-          onButtonClick={openCreateHealthFacility}
+          onButtonClick={isReadOnly ? undefined : openCreateHealthFacility}
           onChange={handleFilterChange}
           updatedFilterData={filters}
           isFilter={true}
@@ -560,11 +561,11 @@ const HealthFacilityList = (): React.ReactElement => {
               }
             ]}
             isDelete={false}
-            isEdit={true}
+            isEdit={!isReadOnly}
             page={listParams.page}
             rowsPerPage={listParams.rowsPerPage}
             count={healthFacilityCount}
-            onRowEdit={openEditDialogue}
+            onRowEdit={isReadOnly ? undefined : openEditDialogue}
             handlePageChange={handlePage}
             handleRowClick={(rowData) => (rowData.active ? handleRowClick(rowData) : undefined)}
             confirmationTitle={formatUserToastMsg(
@@ -572,7 +573,7 @@ const HealthFacilityList = (): React.ReactElement => {
               healthFacilitySName
             )}
             deleteTitle={formatUserToastMsg(APPCONSTANTS.HEALTH_FACILITY_DELETE_TITLE, healthFacilitySName)}
-            showActiveToggle={() => isCommunity}
+            showActiveToggle={() => isCommunity && !isReadOnly}
             customIconStyle={{ width: 18 }}
             isActiveKey='active'
             onActivateClick={(rowData: any) => {
@@ -585,7 +586,7 @@ const HealthFacilityList = (): React.ReactElement => {
             isRowDisabledStyle={true}
             fixedIconPositions={true}
             actionFormatter={{
-              hideEditIcon: (rowData: any) => !rowData.active
+              hideEditIcon: (rowData: any) => !rowData.active || isReadOnly
             }}
           />
         </DetailCard>

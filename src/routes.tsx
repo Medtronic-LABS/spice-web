@@ -22,8 +22,9 @@ import { useRouteComponentProps } from './utils/routerCompat';
 
 type RouteComponent = ComponentType<any> | LazyExoticComponent<ComponentType<any>>;
 
-const lazyRoute = (loadComponent: () => Promise<{ default: ComponentType<any> }>): LazyExoticComponent<ComponentType<any>> =>
-  lazy(loadComponent);
+const lazyRoute = (
+  loadComponent: () => Promise<{ default: ComponentType<any> }>
+): LazyExoticComponent<ComponentType<any>> => lazy(loadComponent);
 
 const Login = lazyRoute(() => import('./containers/authentication/Login'));
 const Region = lazyRoute(() => import('./containers/region/Region'));
@@ -64,6 +65,7 @@ const BranchList = lazyRoute(() => import('./containers/branch/BranchList'));
 const BranchSummary = lazyRoute(() => import('./containers/branch/BranchSummary'));
 const Info = lazyRoute(() => import('./containers/info/Info'));
 const FailedSync = lazyRoute(() => import('./containers/failedSync/FailedSync'));
+const SyncHealth = lazyRoute(() => import('./containers/syncHealth/SyncHealth'));
 const DeviceWhitelist = lazyRoute(() => import('./containers/deviceWhitelist/DeviceWhitelist'));
 interface IRoute {
   path: string;
@@ -81,8 +83,17 @@ const RouteElement = ({ route }: { route: IRoute }) => {
   return <route.component key={routeProps.location.key} {...routeProps} />;
 };
 
-export const { SUPER_USER, SUPER_ADMIN, HEALTH_FACILITY_ADMIN, REGION_ADMIN, DISTRICT_ADMIN, CHIEFDOM_ADMIN, AREA_MANAGER, DIVISIONAL_MANAGER, HO } =
-  APPCONSTANTS.ROLES;
+export const {
+  SUPER_USER,
+  SUPER_ADMIN,
+  HEALTH_FACILITY_ADMIN,
+  REGION_ADMIN,
+  DISTRICT_ADMIN,
+  CHIEFDOM_ADMIN,
+  AREA_MANAGER,
+  DIVISIONAL_MANAGER,
+  HO
+} = APPCONSTANTS.ROLES;
 export const { REPORT_ADMIN, SPICE_INSIGHTS_DEVELOPER, SPICE_INSIGHTS_USER, FACILITY_REPORT_ADMIN } =
   APPCONSTANTS.COMMUNITY_ROLES;
 export const SU_SA = [SUPER_ADMIN, SUPER_USER];
@@ -95,6 +106,7 @@ export const SU_SA_RA_DA_CDA_HFA = [...SU_SA_RA_DA_CDA, HEALTH_FACILITY_ADMIN];
 export const A = [HEALTH_FACILITY_ADMIN];
 export const AM_DM_HO = [AREA_MANAGER, DIVISIONAL_MANAGER, HO];
 export const SU_SA_AM_DM_HO = [...SU_SA, ...AM_DM_HO];
+export const SU_SA_DM_HO = [...SU_SA, DIVISIONAL_MANAGER, HO];
 export const SU_SA_RA_AM_DM_HO = [...SU_SA_RA, ...AM_DM_HO];
 export const SU_SA_RA_DA_CDA_HFA_AM_DM_HO = [...SU_SA_RA_DA_CDA_HFA, ...AM_DM_HO];
 
@@ -272,7 +284,7 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.createHealthFacilityByRegion,
       exact: true,
       component: CreateHealthFacility,
-      authorisedRoles: SU_SA_AM_DM_HO
+      authorisedRoles: SU_SA_DM_HO
     },
     {
       path: PROTECTED_ROUTES.createHealthFacilityByDistrict,
@@ -404,6 +416,12 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.failedSync,
       exact: true,
       component: FailedSync,
+      authorisedRoles: SU_SA
+    },
+    {
+      path: PROTECTED_ROUTES.syncHealth,
+      exact: true,
+      component: SyncHealth,
       authorisedRoles: SU_SA
     },
     {

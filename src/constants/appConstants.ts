@@ -354,6 +354,8 @@ const APPCONSTANTS = {
   ],
   DEACTIVATED_RECORDS_FETCH_ERROR: 'Unable to load deactivated records. Please try after sometime.',
   FAILED_SYNC_FETCH_ERROR: 'Unable to load the failed sync list. Please try after sometime.',
+  SYNC_HEALTH_FETCH_ERROR: 'Unable to load the sync health. Please try after sometime.',
+  SYNC_HEALTH_NOT_APP_USER: 'Sync health is available for SK, PO, FO and CHCP users only.',
   FAILED_SYNC_RETRY_ERROR: 'Unable to retry this row. Please try after sometime.',
   FAILED_SYNC_RETRY_FORCE_WARNING:
     'This row’s error looks deterministic - retrying it will likely fail the same way. Force retry anyway?',

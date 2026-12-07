@@ -1,8 +1,8 @@
 import 'leaflet/dist/leaflet.css';
-import { MapContainer, TileLayer } from 'react-leaflet';
-import DraggableMarker from './DraggableMarker';
+import L from 'leaflet';
+import { useEffect, useRef } from 'react';
+import markerIcon from '../../assets/images/marker.svg';
 import './MapContainer.scss';
-import UpdateMapCenter from './UpdateMapCenter';
 
 interface IMapContainer {
   showMarkerPopup?: boolean;
@@ -39,48 +39,73 @@ const MapWrapper = ({
   showMarkerPopup = false,
   disableMarker = false
 }: IMapContainer) => {
-  const { position, setPosition } = positionState;
+  const { setPosition } = positionState;
   const { tempPosition, setTempPosition } = tempPositionState;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const markerRef = useRef<L.Marker | null>(null);
 
-  const updateInputValue = () => {
-    setTempPosition({
-      latitude: parseFloat(position.latitude),
-      longitude: parseFloat(position.longitude)
-    });
+  // Keep the latest callbacks reachable from the long-lived dragend listener.
+  const onDragEnd = useRef((_pos: { latitude: number; longitude: number }) => {});
+  onDragEnd.current = (pos) => {
+    setPosition(pos);
+    setTempPosition(pos);
   };
 
-  const handleMarkerDragEnd = (newPosition: any) => {
-    // Update the marker position
-    setPosition(newPosition);
-    // Update the tempPosition for the input fields
-    setTempPosition({
-      latitude: newPosition.latitude,
-      longitude: newPosition.longitude
+  // Create the map and marker once.
+  useEffect(() => {
+    const center = L.latLng(tempPosition.latitude, tempPosition.longitude);
+    const map = L.map(containerRef.current as HTMLDivElement, { center, zoom: 7, scrollWheelZoom: false });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '' }).addTo(map);
+    const marker = L.marker(center, {
+      icon: L.icon({ iconUrl: markerIcon, iconSize: [32, 32] })
+    }).addTo(map);
+    marker.on('dragend', () => {
+      const { lat, lng } = marker.getLatLng();
+      onDragEnd.current({ latitude: lat, longitude: lng });
     });
-  };
+    mapRef.current = map;
+    markerRef.current = marker;
+    return () => {
+      map.remove();
+      mapRef.current = null;
+      markerRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  return (
-    <>
-      <MapContainer
-        className='ds-block m-auto'
-        style={{ height: '250px', width: '700px' }}
-        center={[tempPosition.latitude, tempPosition.longitude]}
-        zoom={7}
-        scrollWheelZoom={false}
-      >
-        <UpdateMapCenter center={[tempPosition.latitude, tempPosition.longitude]} />
-        <TileLayer attribution='' url='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png' />
-        <DraggableMarker
-          isDraggable={!disableMarker}
-          onChange={updateInputValue}
-          position={tempPosition}
-          showPopup={showMarkerPopup}
-          setPosition={setPosition}
-          onMarkerDragEnd={handleMarkerDragEnd}
-        />
-      </MapContainer>
-    </>
-  );
+  // Re-center the map and move the marker when the position changes.
+  useEffect(() => {
+    const latLng = L.latLng(tempPosition.latitude, tempPosition.longitude);
+    mapRef.current?.setView(latLng);
+    markerRef.current?.setLatLng(latLng);
+  }, [tempPosition.latitude, tempPosition.longitude]);
+
+  useEffect(() => {
+    const marker = markerRef.current;
+    if (!marker) {
+      return;
+    }
+    if (disableMarker) {
+      marker.dragging?.disable();
+    } else {
+      marker.dragging?.enable();
+    }
+  }, [disableMarker]);
+
+  useEffect(() => {
+    const marker = markerRef.current;
+    if (!marker) {
+      return;
+    }
+    if (showMarkerPopup) {
+      marker.bindPopup(`Your position: ${tempPosition.latitude}, ${tempPosition.longitude}`, { minWidth: 90 });
+    } else {
+      marker.unbindPopup();
+    }
+  }, [showMarkerPopup, tempPosition.latitude, tempPosition.longitude]);
+
+  return <div ref={containerRef} className='ds-block m-auto' style={{ height: '250px', width: '700px' }} />;
 };
 
 export default MapWrapper;

@@ -54,6 +54,7 @@ export const PROTECTED_ROUTES = {
   branchByRegion: '/region/:regionId/:tenantId/branch',
   branchSummary: '/branch/:branchId/:tenantId',
   failedSync: '/region/:regionId/:tenantId/failed-sync',
+  syncHealth: '/region/:regionId/:tenantId/sync-health/:userId',
   deviceWhitelist: '/region/:regionId/:tenantId/whitelist-device',
 
   // AF
@@ -103,6 +104,7 @@ export const routesWithSideMenu = [
   { route: PROTECTED_ROUTES.branchByRegion },
   { route: PROTECTED_ROUTES.branchSummary },
   { route: PROTECTED_ROUTES.failedSync },
+  { route: PROTECTED_ROUTES.syncHealth },
   { route: PROTECTED_ROUTES.deviceWhitelist },
   { route: PROTECTED_ROUTES.healthFacilityByRegion },
   { route: PROTECTED_ROUTES.healthFacilityByDistrict },

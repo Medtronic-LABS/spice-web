@@ -37,6 +37,8 @@ export interface IFetchFailedSyncListRequestPayload {
   sinceDays?: number | null;
   type?: string | null;
   category?: string | null;
+  /** Only rows this user uploaded; the Sync health page links here. */
+  spiceUserId?: number | null;
   skip?: number | null;
   limit?: number | null;
   /**
@@ -94,6 +96,11 @@ export interface IFailedSyncRetryPayload {
   sinceDays?: number | null;
   /** Row cap for one call. Sent with an id list so the server's own default cannot truncate it. */
   max?: number;
+  /**
+   * When no ids are sent, scopes the server's own pick to this user's rows - the same spiceUserId the list
+   * was filtered to. Has no effect when ids are sent; those are always retried regardless of this value.
+   */
+  spiceUserId?: number | null;
 }
 
 /**

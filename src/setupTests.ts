@@ -5,7 +5,11 @@
 import React from 'react';
 import '@testing-library/jest-dom';
 import 'jest-canvas-mock';
+import { setGlobalDevModeChecks } from 'reselect';
 import { TextDecoder, TextEncoder } from 'util';
+
+// Many identity selectors (createSelector(x, v => v)) exist; the dev-mode warning only adds test log noise.
+setGlobalDevModeChecks({ identityFunctionCheck: 'never' });
 
 global.React = React;
 global.TextEncoder = TextEncoder;

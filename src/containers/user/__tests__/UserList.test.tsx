@@ -34,16 +34,6 @@ import { fetchTaggedDistricts } from '../../../services/districtAPI';
 import { deleteUserDeviceMapping, fetchUserDeviceMapping } from '../../../services/userAPI';
 import ApiError from '../../../global/ApiError';
 
-// Mock react-leaflet to avoid ES module issues
-jest.mock('react-leaflet', () => ({
-  MapContainer: ({ children }: any) => <div data-testid='map-container'>{children}</div>,
-  TileLayer: () => <div data-testid='tile-layer' />,
-  Marker: ({ children }: any) => <div data-testid='marker'>{children}</div>,
-  Popup: ({ children }: any) => <div data-testid='popup'>{children}</div>,
-  useMap: () => ({ setView: jest.fn(), getCenter: () => ({ lat: 0, lng: 0 }) }),
-  useMapEvent: jest.fn(),
-  useMapEvents: jest.fn()
-}));
 jest.mock('leaflet/dist/leaflet.css', () => ({}));
 
 const mockChildComponent = jest.fn();
@@ -100,8 +90,12 @@ jest.mock('../../../components/customTable/ConfirmationModalPopup', () => (props
       {props.isOpen && (
         <>
           <span data-testid={`confirmation-message-${props.popupTitle}`}>{props.confirmationMessage}</span>
-          <button onClick={props.handleCancel} data-testid='confirmation-cancel'>Cancel</button>
-          <button onClick={props.handleSubmit} data-testid='confirmation-submit'>Submit</button>
+          <button onClick={props.handleCancel} data-testid='confirmation-cancel'>
+            Cancel
+          </button>
+          <button onClick={props.handleSubmit} data-testid='confirmation-submit'>
+            Submit
+          </button>
           {props.customButtonLabel && (
             <button onClick={props.handleCustomButton} data-testid='confirmation-custom'>
               {props.customButtonLabel}
@@ -147,7 +141,14 @@ jest.mock('../../../components/detailCard/DetailCard', () => {
 jest.mock('../../../services/districtAPI', () => ({
   ...jest.requireActual('../../../services/districtAPI'),
   fetchTaggedDistricts: jest.fn(() =>
-    Promise.resolve({ data: { entityList: [{ id: 5, name: 'Gazipur' }, { id: 6, name: 'Dhaka' }] } })
+    Promise.resolve({
+      data: {
+        entityList: [
+          { id: 5, name: 'Gazipur' },
+          { id: 6, name: 'Dhaka' }
+        ]
+      }
+    })
   )
 }));
 
@@ -834,14 +835,10 @@ describe('UserList Component', () => {
   });
 
   describe('Component Rendering', () => {
-    it(
-      'should render without crashing',
-      async () => {
-        renderWithMemoryRouter(store);
-        expect(await screen.findByText(/Users/i, {}, { timeout: 10000 })).toBeInTheDocument();
-      },
-      15000
-    );
+    it('should render without crashing', async () => {
+      renderWithMemoryRouter(store);
+      expect(await screen.findByText(/Users/i, {}, { timeout: 10000 })).toBeInTheDocument();
+    }, 15000);
 
     it('should render DetailCard with correct header and button', () => {
       renderComponent(store);
@@ -1171,9 +1168,7 @@ describe('UserList Component', () => {
   });
 
   describe('Delete User Functionality', () => {
-    it(
-      'should call deleteHFUserRequest and show success message on successful deletion for regular user',
-      async () => {
+    it('should call deleteHFUserRequest and show success message on successful deletion for regular user', async () => {
       const localStore = mockStore({
         user: {
           user: { country: { id: 1, appTypes: [] }, email: 'test@gmail.com', role: 'SUPER_ADMIN', appTypes: [] },
@@ -1711,6 +1706,52 @@ describe('UserList Component', () => {
     });
   });
 
+  it('keeps every row action in its own column', () => {
+    renderComponent();
+    expect(mockChildTableComponent.mock.calls[0][0].fixedIconPositions).toBe(true);
+  });
+
+  describe('Sync Health icon', () => {
+    const findSyncHealthIcon = (role: string, params: Record<string, string | undefined>) => {
+      mockUseParams.mockReturnValue(params);
+      renderComponent(
+        mockStore({ ...initialState, user: { ...initialState.user, user: { ...initialState.user.user, role } } })
+      );
+      const icons = mockChildTableComponent.mock.calls[0][0].extraActionIcons as any[];
+      return icons.find((icon) => icon.key === 'sync-health');
+    };
+
+    // Put the file's default route params back, so later tests render as before.
+    const defaultParams = mockUseParams();
+    afterEach(() => mockUseParams.mockReturnValue(defaultParams));
+
+    it.each(['SHASTIYA_KORMI', 'PO', 'FO', 'CHCP'])(
+      'shows the Sync Health icon for %s users to a super admin',
+      (userRole) => {
+        const icon = findSyncHealthIcon(APPCONSTANTS.ROLES.SUPER_ADMIN, { regionId: '1', tenantId: '2' });
+        expect(icon.title).toBe('Sync Health');
+        expect(icon.hideIcon({ roles: [{ name: userRole }] })).toBe(false);
+      }
+    );
+
+    it('hides the Sync Health icon for users that never sync from the app', () => {
+      const icon = findSyncHealthIcon(APPCONSTANTS.ROLES.SUPER_ADMIN, { regionId: '1', tenantId: '2' });
+      expect(icon.hideIcon({ roles: [{ name: 'NURSE' }] })).toBe(true);
+      expect(icon.hideIcon({})).toBe(true);
+    });
+
+    it.each([APPCONSTANTS.ROLES.AREA_MANAGER, APPCONSTANTS.ROLES.HEALTH_FACILITY_ADMIN])(
+      'does not offer the Sync Health icon to %s',
+      (role) => {
+        expect(findSyncHealthIcon(role, { regionId: '1', tenantId: '2' })).toBeUndefined();
+      }
+    );
+
+    it('does not offer the Sync Health icon where the route has no region', () => {
+      expect(findSyncHealthIcon(APPCONSTANTS.ROLES.SUPER_ADMIN, {})).toBeUndefined();
+    });
+  });
+
   describe('Mobile Device Mapping', () => {
     const nurseRow = { id: 7, username: 'nurse@example.com', roles: [{ name: 'NURSE' }] };
     const device = { name: 'Galaxy Tab', model: 'SM-T225', type: 'Tablet', deviceId: 'abc-123' };
@@ -1745,14 +1786,20 @@ describe('UserList Component', () => {
       await waitFor(() => expect(fetchUserDeviceMapping).toHaveBeenCalledWith(7));
     };
 
-    it.each(['NURSE', 'SHASTIYA_KORMI', 'PO', 'FO', 'CHCP', 'HE', 'TECHNICAL_TELECOUNSELOR', 'NON_TECHNICAL_TELECOUNSELOR'])(
-      'shows the mobile device icon for %s users',
-      (userRole: string) => {
-        const [mobileDeviceIcon] = renderWithRole(APPCONSTANTS.ROLES.SUPER_ADMIN);
-        expect(mobileDeviceIcon.title).toBe('Mobile Device');
-        expect(mobileDeviceIcon.hideIcon({ roles: [{ name: userRole }] })).toBe(false);
-      }
-    );
+    it.each([
+      'NURSE',
+      'SHASTIYA_KORMI',
+      'PO',
+      'FO',
+      'CHCP',
+      'HE',
+      'TECHNICAL_TELECOUNSELOR',
+      'NON_TECHNICAL_TELECOUNSELOR'
+    ])('shows the mobile device icon for %s users', (userRole: string) => {
+      const [mobileDeviceIcon] = renderWithRole(APPCONSTANTS.ROLES.SUPER_ADMIN);
+      expect(mobileDeviceIcon.title).toBe('Mobile Device');
+      expect(mobileDeviceIcon.hideIcon({ roles: [{ name: userRole }] })).toBe(false);
+    });
 
     it('hides the mobile device icon for non-mobile users', () => {
       const [mobileDeviceIcon] = renderWithRole(APPCONSTANTS.ROLES.SUPER_ADMIN);
@@ -1807,7 +1854,10 @@ describe('UserList Component', () => {
 
       await waitFor(() => expect(deleteUserDeviceMapping).toHaveBeenCalledWith(7));
       await waitFor(() =>
-        expect(toastCenter.success).toHaveBeenCalledWith(APPCONSTANTS.SUCCESS, APPCONSTANTS.DEVICE_MAPPING_DELETE_SUCCESS)
+        expect(toastCenter.success).toHaveBeenCalledWith(
+          APPCONSTANTS.SUCCESS,
+          APPCONSTANTS.DEVICE_MAPPING_DELETE_SUCCESS
+        )
       );
       expect(screen.queryByTestId('delete-device-mapping')).not.toBeInTheDocument();
     });
@@ -1868,7 +1918,7 @@ describe('UserList Component', () => {
   });
 
   describe('Action Formatters', () => {
-    it('should hide edit, delete, and custom icons for the user\'s own row', () => {
+    it("should hide edit, delete, and custom icons for the user's own row", () => {
       renderComponent(store);
       const mockCustomTable: any = mockChildTableComponent.mock.calls[0][0];
       const result = mockCustomTable.actionFormatter.hideEditIcon({ username: 'test@example.com' });
@@ -1883,7 +1933,7 @@ describe('UserList Component', () => {
       expect(result).toBe(false);
     });
 
-    it('should hide active toggle for the user\'s own row', () => {
+    it("should hide active toggle for the user's own row", () => {
       renderComponent(store);
       const mockCustomTable: any = mockChildTableComponent.mock.calls[0][0];
       const result = mockCustomTable.actionFormatter.hideActiveToggle({ username: 'test@example.com' });

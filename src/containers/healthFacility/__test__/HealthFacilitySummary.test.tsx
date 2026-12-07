@@ -258,6 +258,29 @@ describe('HealthFacilitySummary', () => {
       expect(screen.getByText('Edit Health Facility')).toBeInTheDocument();
     });
 
+    it.each(['AREA_MANAGER'])('hides the Edit Health Facility button for %s (UHIS-3577)', (role) => {
+      renderComponent({
+        ...defaultStoreState,
+        user: {
+          ...defaultStoreState.user,
+          user: { ...defaultStoreState.user.user, role }
+        }
+      });
+      expect(screen.getByText('Health Facility Summary')).toBeInTheDocument();
+      expect(screen.queryByText('Edit Health Facility')).not.toBeInTheDocument();
+    });
+
+    it.each(['SUPER_ADMIN', 'DIVISIONAL_MANAGER', 'HO'])('still shows the Edit Health Facility button for %s', (role) => {
+      renderComponent({
+        ...defaultStoreState,
+        user: {
+          ...defaultStoreState.user,
+          user: { ...defaultStoreState.user.user, role }
+        }
+      });
+      expect(screen.getByText('Edit Health Facility')).toBeInTheDocument();
+    });
+
     it('renders summary labels from health facility data', () => {
       renderComponent();
       expect(screen.getByText('Health Facility Name')).toBeInTheDocument();

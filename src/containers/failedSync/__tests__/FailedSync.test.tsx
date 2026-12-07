@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
-import { BrowserRouter as Router } from 'react-router-dom';
+import { BrowserRouter as Router, MemoryRouter } from 'react-router-dom';
 import configureStore from 'redux-mock-store';
 import FailedSync from '../FailedSync';
 import { FETCH_FAILED_SYNC_LIST_REQUEST, RETRY_FAILED_SYNC_REQUEST } from '../../../store/failedSync/actionTypes';
@@ -72,6 +72,61 @@ describe('FailedSync', () => {
     expect(fetchAction.payload).toEqual(
       expect.objectContaining({ sinceDays: null, type: null, category: null, skip: 0, limit: 10 })
     );
+  });
+
+  it('should narrow the list to one user when the URL carries spiceUserId', () => {
+    const userStore = mockStore(store.getState());
+    render(
+      <Provider store={userStore}>
+        <MemoryRouter initialEntries={['/failed-sync?spiceUserId=7']}>
+          <FailedSync />
+        </MemoryRouter>
+      </Provider>
+    );
+    const fetchAction = userStore.getActions().find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
+    expect(fetchAction.payload).toEqual(expect.objectContaining({ spiceUserId: 7 }));
+    expect(screen.getByText(/Showing uploads of user 7 only/)).toBeInTheDocument();
+  });
+
+  it('should ignore a spiceUserId that is not a positive whole number', () => {
+    const userStore = mockStore(store.getState());
+    render(
+      <Provider store={userStore}>
+        <MemoryRouter initialEntries={['/failed-sync?spiceUserId=abc']}>
+          <FailedSync />
+        </MemoryRouter>
+      </Provider>
+    );
+    const fetchAction = userStore.getActions().find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
+    expect(fetchAction.payload.spiceUserId).toBeNull();
+  });
+
+  it('should seed the Since Days filter and its fetch from a sinceDays query param', () => {
+    const userStore = mockStore(store.getState());
+    render(
+      <Provider store={userStore}>
+        <MemoryRouter initialEntries={['/failed-sync?sinceDays=30']}>
+          <FailedSync />
+        </MemoryRouter>
+      </Provider>
+    );
+    const fetchAction = userStore.getActions().find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
+    expect(fetchAction.payload).toEqual(expect.objectContaining({ sinceDays: 30 }));
+    fireEvent.click(screen.getByText('Since Days'));
+    expect(screen.getByRole('radio', { name: '30 Days' })).toBeChecked();
+  });
+
+  it('should ignore a sinceDays query param that is not one of the offered options', () => {
+    const userStore = mockStore(store.getState());
+    render(
+      <Provider store={userStore}>
+        <MemoryRouter initialEntries={['/failed-sync?sinceDays=7']}>
+          <FailedSync />
+        </MemoryRouter>
+      </Provider>
+    );
+    const fetchAction = userStore.getActions().find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
+    expect(fetchAction.payload.sinceDays).toBeNull();
   });
 
   it('should call the failureCb and show a toast on failure', () => {
@@ -167,6 +222,27 @@ describe('FailedSync', () => {
   it('should handle a bulk retry failure without throwing', () => {
     const retryAction = submitBulkRetry();
     expect(() => act(() => retryAction.failureCb(new Error('boom')))).not.toThrow();
+  });
+
+  it('should scope a bulk retry to spiceUserId when the URL carries one', () => {
+    const userStore = mockStore(store.getState());
+    render(
+      <Provider store={userStore}>
+        <MemoryRouter initialEntries={['/failed-sync?spiceUserId=7']}>
+          <FailedSync />
+        </MemoryRouter>
+      </Provider>
+    );
+    userStore.clearActions();
+    fireEvent.click(screen.getByText('Retry All Retryable'));
+    fireEvent.click(screen.getByText('Retry'));
+    const retryAction = userStore.getActions().find((action) => action.type === RETRY_FAILED_SYNC_REQUEST);
+    expect(retryAction.payload).toEqual({ includeBlank: false, includeStuck: false, spiceUserId: 7 });
+  });
+
+  it('should not send spiceUserId on a bulk retry when the URL carries none', () => {
+    const retryAction = submitBulkRetry();
+    expect(retryAction.payload.spiceUserId).toBeUndefined();
   });
 
   it('should unmount without errors and clear the list', () => {
@@ -380,18 +456,14 @@ describe('FailedSync', () => {
           </Router>
         </Provider>
       );
-      const fetchAction = recoveredStore
-        .getActions()
-        .find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
+      const fetchAction = recoveredStore.getActions().find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
       expect(fetchAction.payload.recovered).toBe(false);
       expect(screen.getByRole('tab', { name: 'Failed Records' })).toHaveAttribute('aria-selected', 'true');
     });
 
     it('should ask for the recovered listing once that tab is opened', () => {
       openTab('Recovered Records');
-      const fetchAction = recoveredStore
-        .getActions()
-        .find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
+      const fetchAction = recoveredStore.getActions().find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
       expect(fetchAction.payload).toEqual(
         expect.objectContaining({ recovered: true, sinceDays: null, type: null, category: null, skip: 0 })
       );
@@ -474,9 +546,7 @@ describe('FailedSync', () => {
       fireEvent.click(screen.getByLabelText(/15 Days/));
       recoveredStore.clearActions();
       fireEvent.click(screen.getByText('Recovered Records'));
-      const fetchAction = recoveredStore
-        .getActions()
-        .find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
+      const fetchAction = recoveredStore.getActions().find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
       expect(fetchAction.payload).toEqual(
         expect.objectContaining({ recovered: true, sinceDays: null, type: null, category: null })
       );
@@ -493,9 +563,7 @@ describe('FailedSync', () => {
       fireEvent.click(screen.getByText('Recovered Records'));
       recoveredStore.clearActions();
       fireEvent.click(screen.getByText('Failed Records'));
-      const fetchAction = recoveredStore
-        .getActions()
-        .find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
+      const fetchAction = recoveredStore.getActions().find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
       expect(fetchAction.payload.recovered).toBe(false);
       expect(screen.getByText('Retry All Retryable')).toBeInTheDocument();
     });
@@ -517,9 +585,7 @@ describe('FailedSync', () => {
 
     it('should report a recovered listing failure without throwing', () => {
       openTab('Recovered Records');
-      const fetchAction = recoveredStore
-        .getActions()
-        .find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
+      const fetchAction = recoveredStore.getActions().find((action) => action.type === FETCH_FAILED_SYNC_LIST_REQUEST);
       expect(() => fetchAction.failureCb(new Error('boom'))).not.toThrow();
     });
   });

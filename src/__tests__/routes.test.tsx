@@ -8,6 +8,7 @@ import {
   AREA_MANAGER,
   DIVISIONAL_MANAGER,
   HO,
+  SU_SA_DM_HO,
   SU_SA_RA_DA_CDA_HFA_AM_DM_HO
 } from '../routes';
 import APPCONSTANTS from '../constants/appConstants';
@@ -17,20 +18,6 @@ import { goToUrl } from '../utils/routeUtil';
 // Mocking the utility functions
 jest.mock('../utils/routeUtil', () => ({
   goToUrl: jest.fn()
-}));
-
-// Mock react-leaflet to avoid ES module issues
-jest.mock('react-leaflet', () => ({
-  MapContainer: ({ children }: any) => <div data-testid='map-container'>{children}</div>,
-  TileLayer: () => <div data-testid='tile-layer' />,
-  Marker: ({ children }: any) => <div data-testid='marker'>{children}</div>,
-  Popup: ({ children }: any) => <div data-testid='popup'>{children}</div>,
-  useMap: () => ({
-    setView: jest.fn(),
-    getCenter: () => ({ lat: 0, lng: 0 })
-  }),
-  useMapEvent: jest.fn(),
-  useMapEvents: jest.fn()
 }));
 
 jest.mock('../assets/images/admin.svg', () => ({
@@ -88,6 +75,11 @@ jest.mock('../containers/healthFacility/HealthFacilitySummary', () => ({
 jest.mock('../containers/deviceWhitelist/DeviceWhitelist', () => ({
   __esModule: true,
   default: () => <div>DeviceWhitelist</div>
+}));
+
+jest.mock('../containers/createHealthFacility/CreateHealthFacility', () => ({
+  __esModule: true,
+  default: () => <div>CreateHealthFacility</div>
 }));
 
 const healthFacilitySummaryPath = PROTECTED_ROUTES.healthFacilitySummary
@@ -255,6 +247,35 @@ describe('health facility summary route authorisation', () => {
     expect(SU_SA_RA_DA_CDA_HFA_AM_DM_HO).toContain(AREA_MANAGER);
     expect(SU_SA_RA_DA_CDA_HFA_AM_DM_HO).toContain(DIVISIONAL_MANAGER);
     expect(SU_SA_RA_DA_CDA_HFA_AM_DM_HO).toContain(HO);
+  });
+});
+
+describe('create health facility by region route authorisation (UHIS-3577)', () => {
+  const createHealthFacilityByRegionPath = PROTECTED_ROUTES.createHealthFacilityByRegion
+    .replace(':regionId', '1')
+    .replace(':tenantId', '101');
+
+  it('excludes the area manager from authorised roles while keeping divisional manager and head office', () => {
+    expect(SU_SA_DM_HO).not.toContain(AREA_MANAGER);
+    expect(SU_SA_DM_HO).toContain(DIVISIONAL_MANAGER);
+    expect(SU_SA_DM_HO).toContain(HO);
+  });
+
+  it('redirects an area manager navigating directly to the create route to the landing page', async () => {
+    renderLoggedInRoute(AREA_MANAGER, createHealthFacilityByRegionPath);
+
+    expect(await screen.findByText('Admin')).toBeInTheDocument();
+    expect(screen.queryByText('CreateHealthFacility')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['divisional manager', DIVISIONAL_MANAGER],
+    ['head office', HO]
+  ])('renders the create route for %s', async (_label, role) => {
+    renderLoggedInRoute(role, createHealthFacilityByRegionPath);
+
+    expect(await screen.findByText('CreateHealthFacility')).toBeInTheDocument();
+    expect(screen.queryByText('Admin')).not.toBeInTheDocument();
   });
 });
 
