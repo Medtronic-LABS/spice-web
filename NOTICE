@@ -1,0 +1,8 @@
+SPICE (spice-web)
+Copyright 2026 Medtronic LABS
+
+This product is licensed under the Apache License, Version 2.0. See the LICENSE file.
+
+Clinical content (terminologies, risk tables, medication lists and similar reference data) that appears in
+this repository is not covered by the Apache License and stays under its owners' terms. See
+https://github.com/Medtronic-LABS/spice-platform/issues/18.
