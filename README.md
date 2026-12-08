@@ -18,7 +18,7 @@
    Sample environment config file `.env.example` rename the file to `.env` and customize the variable `REACT_APP_BASE_URL`.
 
    - Npm version 8.0.0
-   - Node version 24.x.x
+   - Node version 24.x.x (`.nvmrc` and `mise.toml` pin it)
 
 3. Install your dependencies
 
