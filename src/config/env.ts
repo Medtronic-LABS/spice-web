@@ -1,8 +1,18 @@
+import type { AppConfig } from '../../deploy/config/AppConfig';
+
 type NodeEnv = 'development' | 'production' | 'test';
 
-const readEnv = (key: string): string | undefined => {
-  if (typeof __APP_ENV__ !== 'undefined' && __APP_ENV__[key] !== undefined) {
-    return __APP_ENV__[key];
+/**
+ * Deployment values (REACT_APP_*) come from window.__APP_CONFIG__, fetched once at
+ * bootstrap (see src/index.tsx) from /config.json - the same build is promoted across
+ * every environment and only that file differs. The process.env fallback is never hit in
+ * a real browser (no `process` global there); it exists so Jest specs that set
+ * process.env.REACT_APP_* directly keep working without mocking window.__APP_CONFIG__.
+ * `key` is typed against AppConfig so a typo in a key name is caught at compile time.
+ */
+const readEnv = (key: keyof AppConfig): string | undefined => {
+  if (typeof window !== 'undefined' && window.__APP_CONFIG__?.[key] !== undefined) {
+    return window.__APP_CONFIG__[key];
   }
 
   if (typeof process !== 'undefined') {
@@ -12,7 +22,7 @@ const readEnv = (key: string): string | undefined => {
   return undefined;
 };
 
-const readNumericEnv = (key: string, fallback: number): number => {
+const readNumericEnv = (key: keyof AppConfig, fallback: number): number => {
   const value = Number(readEnv(key));
   return Number.isFinite(value) && value > 0 ? value : fallback;
 };
@@ -21,7 +31,7 @@ const readNumericEnv = (key: string, fallback: number): number => {
  * Reads a boolean feature flag. Only the exact string 'true' (case-insensitive, trimmed) enables a
  * flag, so a missing, empty or malformed value always falls back - matching the backend defaults.
  */
-const readBooleanEnv = (key: string, fallback = false): boolean => {
+const readBooleanEnv = (key: keyof AppConfig, fallback = false): boolean => {
   const value = readEnv(key);
 
   if (value === undefined || value.trim() === '') {
@@ -50,12 +60,17 @@ const shouldUseProxyBaseUrl = (baseUrl?: string): boolean => {
 };
 
 export const appEnv = {
+  /**
+   * Build mode, not deployment config: identical for every promoted environment (always
+   * "production" for a `vite build`), so this intentionally reads the build-time constant
+   * directly instead of going through the runtime config.
+   */
   get nodeEnv(): NodeEnv {
-    const nodeEnv = readEnv('NODE_ENV');
+    const nodeEnv = process.env.NODE_ENV;
     return nodeEnv === 'production' || nodeEnv === 'test' ? nodeEnv : 'development';
   },
   get publicUrl(): string {
-    return readEnv('PUBLIC_URL') || '';
+    return process.env.PUBLIC_URL || '';
   },
   get baseUrl(): string | undefined {
     return readEnv('REACT_APP_BASE_URL');
@@ -82,7 +97,8 @@ export const appEnv = {
    * Mirrors the user-service DEVICE_BINDING_ENABLED flag (UHIS-3229) and gates the device whitelist
    * screen, the user list mobile device action and the WHITELIST_DEVICE side menu entry. This is a
    * visibility control only - enforcement stays in DeviceBindingService and the SU_SA role checks.
-   * Baked in at build time, so toggling it needs a rebuild. Defaults to false.
+   * Read from the runtime config, so toggling it is a config change and a promote, not a rebuild.
+   * Defaults to false.
    */
   get deviceBindingEnabled(): boolean {
     return readBooleanEnv('REACT_APP_DEVICE_BINDING_ENABLED', false);
