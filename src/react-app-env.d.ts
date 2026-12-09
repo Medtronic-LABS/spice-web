@@ -3,13 +3,22 @@
 /// <reference types="react-dom" />
 /// <reference types="vite/client" />
 
-declare const __APP_ENV__: Record<string, string | undefined>;
-
 declare namespace NodeJS {
   interface ProcessEnv {
     readonly NODE_ENV: 'development' | 'production' | 'test';
     readonly PUBLIC_URL: string;
   }
+}
+
+interface Window {
+  /**
+   * Runtime deployment config fetched from /config.json at bootstrap (see
+   * src/index.tsx). Typed generically here to keep this an ambient script file (adding
+   * an `import` turns it into a module and silently scopes every `declare module '*.ext'`
+   * below to this file only). src/config/env.ts imports deploy/config/AppConfig.ts
+   * directly for the typed version.
+   */
+  __APP_CONFIG__?: Record<string, string | undefined>;
 }
 
 declare module '*.avif' {

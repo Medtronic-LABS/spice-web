@@ -4,19 +4,6 @@ import react from '@vitejs/plugin-react';
 import svgr from '@svgr/rollup';
 import { defineConfig, loadEnv, type ProxyOptions } from 'vite';
 
-const buildClientEnv = (mode: string) => {
-  const loadedEnv = loadEnv(mode, process.cwd(), '');
-  const mergedEnv = { ...loadedEnv, ...process.env };
-
-  return Object.entries(mergedEnv).reduce<Record<string, string>>((env, [key, value]) => {
-    if (typeof value === 'string' && (key === 'NODE_ENV' || key === 'PUBLIC_URL' || key.startsWith('REACT_APP_'))) {
-      env[key] = value;
-    }
-
-    return env;
-  }, {});
-};
-
 const getHttpsConfig = () => {
   if (process.env.HTTPS !== 'true') {
     return false;
@@ -184,11 +171,15 @@ const getManualChunkName = (id: string) => {
 };
 
 export default defineConfig(({ mode }) => {
-  const clientEnv = buildClientEnv(mode);
+  // Dev-server-only: used solely to pick the local proxy target below, never shipped to
+  // the browser bundle. The app itself reads REACT_APP_BASE_URL from
+  // window.__APP_CONFIG__ at runtime (see src/config/env.ts) so the build stays
+  // environment-agnostic.
+  const localEnv = loadEnv(mode, process.cwd(), '');
   const host = process.env.HOST || '0.0.0.0';
   const port = Number(process.env.PORT || 3000);
   const buildPath = process.env.BUILD_PATH || 'build';
-  const serviceProxy = buildServiceProxies(clientEnv.REACT_APP_BASE_URL);
+  const serviceProxy = buildServiceProxies(localEnv.REACT_APP_BASE_URL);
 
   return {
     plugins: [
@@ -199,14 +190,6 @@ export default defineConfig(({ mode }) => {
         svgo: false,
       }),
     ],
-    define: {
-      __APP_ENV__: JSON.stringify({
-        NODE_ENV: mode,
-        PUBLIC_URL: clientEnv.PUBLIC_URL || '',
-        ...clientEnv,
-      }),
-    },
-    envPrefix: ['VITE_', 'REACT_APP_'],
     css: {
       preprocessorOptions: {
         scss: {
