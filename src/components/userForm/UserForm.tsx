@@ -77,6 +77,7 @@ import { DynamicCHForm } from './userConditionalFields/DynamicCHForm';
 import BranchTaggingFields from './userConditionalFields/BranchTaggingFields';
 import useUserFormUtils, {
   filterRolesByAppTypeFn,
+  getMultiDistrictAdminReportDefaults,
   getHfFilteredByRole,
   getSpiceRoleOptionsForHF,
   isVillageBasedRoleSelection
@@ -1263,6 +1264,18 @@ const UserForm = ({
                                   (reportRole: { name: string }) => reportRole.name !== hf4ReportUser
                                 );
                                 form.change(`${formName}[${index}].reportRoles`, reportRolesNew);
+                              }
+                              // The multi-district admin (DSO) always gets the Reports suite with Report Admin (UHIS-3579)
+                              const multiDistrictAdminDefaults = getMultiDistrictAdminReportDefaults({
+                                selectedSpiceRoles: values,
+                                reportRoleOptions: reportRolesRef.current,
+                                suiteAccessOptions: suiteAccess,
+                                currentSuiteAccess: formSuiteAccess
+                              });
+                              if (multiDistrictAdminDefaults) {
+                                reportRolesNew = multiDistrictAdminDefaults.reportRoles;
+                                form.change(`${formName}[${index}].suiteAccess`, multiDistrictAdminDefaults.suiteAccess);
+                                form.change(`${formName}[${index}].reportRoles`, multiDistrictAdminDefaults.reportRoles);
                               }
                               const currentAllRoles = [...reportRolesNew, ...insightRoles, ...values];
                               getRoleOptions(index, currentAllRoles);

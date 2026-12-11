@@ -137,6 +137,7 @@ const LocationHierarchyFields = ({
     isAreaManagerSelected,
     isDivisionalManagerSelected,
     isHoSelected,
+    isMultiDistrictAdminSelected,
     isHESelected,
     isTechnicalTelecounselorSelected,
     isNonTechnicalTelecounselorSelected,
@@ -147,6 +148,9 @@ const LocationHierarchyFields = ({
   const isDistrictScopedRole = isDivisionalManagerSelected || isHoSelected;
   const isTelecounselorSelected =
     isTechnicalTelecounselorSelected || isNonTechnicalTelecounselorSelected;
+  // Telecounselors and the multi-district admin (DSO) pick Division(s) first, then District(s) under them.
+  // Division only narrows the District list; access comes from the selected Districts.
+  const isDivisionPickerRole = isTelecounselorSelected || isMultiDistrictAdminSelected;
   const isDirectDistrictFetchRole =
     isPoSelected ||
     isFoSelected ||
@@ -183,9 +187,9 @@ const LocationHierarchyFields = ({
     village: { p: villagePName }
   } = useAppTypeConfigs();
 
-  // Division fetch for telecounselor roles
+  // Division fetch for roles that pick Division first (telecounselor, DSO)
   useEffect(() => {
-    if (isTelecounselorSelected && countryId && !divisionList.length) {
+    if (isDivisionPickerRole && countryId && !divisionList.length) {
       dispatch(
         fetchDivisionListRequest({
           countryId,
@@ -201,7 +205,7 @@ const LocationHierarchyFields = ({
         })
       );
     }
-  }, [countryId, dispatch, divisionList.length, divisionSName, isTelecounselorSelected]);
+  }, [countryId, dispatch, divisionList.length, divisionSName, isDivisionPickerRole]);
 
   // Tagged district fetch for direct district-scoped roles
   useEffect(() => {
@@ -223,9 +227,9 @@ const LocationHierarchyFields = ({
     }
   }, [dispatch, districtSName, isDirectDistrictFetchRole]);
 
-  // Tagged district fetch for division-scoped telecounselor roles
+  // District options under the picked Divisions (telecounselor, DSO)
   useEffect(() => {
-    if (!isTelecounselorSelected) {
+    if (!isDivisionPickerRole) {
       return;
     }
 
@@ -247,12 +251,12 @@ const LocationHierarchyFields = ({
         })
       );
     }
-  }, [debouncedDivisionIds, dispatch, districtSName, isTelecounselorSelected]);
+  }, [debouncedDivisionIds, dispatch, districtSName, isDivisionPickerRole]);
 
   // Tagged chiefdom fetch
   useEffect(() => {
     dispatch(clearTaggedChiefdomList());
-    if (!(isDistrictScopedRole || isTelecounselorSelected) && debouncedDistrictIds.length) {
+    if (!(isDistrictScopedRole || isDivisionPickerRole) && debouncedDistrictIds.length) {
       dispatch(
         fetchTaggedChiefdomsRequest({
           districtIds: debouncedDistrictIds,
@@ -268,7 +272,7 @@ const LocationHierarchyFields = ({
         })
       );
     }
-  }, [dispatch, chiefdomSName, debouncedDistrictIds, isDistrictScopedRole, isTelecounselorSelected]);
+  }, [dispatch, chiefdomSName, debouncedDistrictIds, isDistrictScopedRole, isDivisionPickerRole]);
 
   // Villages fetch
   useEffect(() => {
@@ -430,7 +434,7 @@ const LocationHierarchyFields = ({
   });
 
   const expectingDistricts =
-    (isTelecounselorSelected && selectedDivisionIds.length > 0) || isDirectDistrictFetchRole;
+    (isDivisionPickerRole && selectedDivisionIds.length > 0) || isDirectDistrictFetchRole;
   const expectingBranches =
     (isManagerSelected && selectedDistrictIds.length > 0) ||
     (isOrganizerSelected && selectedVillageIds.length > 0);
@@ -459,7 +463,7 @@ const LocationHierarchyFields = ({
     selected: selectedChiefdoms,
     fieldName: `${name}.chiefdoms`,
     form,
-    shouldClear: selectedDistrictIds.length === 0
+    shouldClear: selectedDistrictIds.length === 0 || isMultiDistrictAdminSelected
   });
 
   useSyncSelection({
@@ -483,13 +487,13 @@ const LocationHierarchyFields = ({
 
   const colClass = `${isHFCreate ? 'col-12 col-sm-6 col-lg-4' : 'col-sm-6 col-12'} `;
 
-  if (!isOrganizerSelected && !isManagerSelected && !isHoSelected && !isHESelected && !isTelecounselorSelected) {
+  if (!isOrganizerSelected && !isManagerSelected && !isHoSelected && !isHESelected && !isDivisionPickerRole) {
     return null;
   }
 
   return (
     <>
-      {isTelecounselorSelected && (
+      {isDivisionPickerRole && (
         <div className={colClass}>
           <Field
             name={`${name}.divisions`}
@@ -525,7 +529,7 @@ const LocationHierarchyFields = ({
           type='text'
           validate={required}
           render={({ input, meta }) =>
-            isAreaManagerSelected || isDistrictScopedRole || isTelecounselorSelected ? (
+            isAreaManagerSelected || isDistrictScopedRole || isDivisionPickerRole ? (
               <MultiSelect
                 {...(input as any)}
                 label={districtSName}

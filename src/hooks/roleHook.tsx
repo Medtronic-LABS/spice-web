@@ -40,7 +40,8 @@ import {
   allSingleRoles,
   areaManagerRole,
   divisionalManagerRole,
-  hoRole
+  hoRole,
+  multiDistrictAdminRole
 } from '../constants/roleConstants';
 import { IRoles } from '../store/user/types';
 import useAppTypeConfigs from './appTypeBasedConfigs';
@@ -127,7 +128,7 @@ export const filterSPICERoles = (
       return false;
     }
     const adminFormRoles = suiteNameLower === spiceRole.spice;
-    const isManagerRole = [areaManagerRole, divisionalManagerRole, hoRole].includes(name);
+    const isManagerRole = [areaManagerRole, divisionalManagerRole, hoRole, multiDistrictAdminRole].includes(name);
     const siteUserCondition = !adminFormRoles || isManagerRole;
     const isHFCondition = siteUserCondition || name === hfAdminRole;
     const isCommunityCondition = isHFCondition || name === superAdminRole;
@@ -432,6 +433,18 @@ export const useRoleMeta = ({
           selectedSuite: SPICE,
           disabledSPICERoles: { suite: SPICE, validSpiceRoles: CHPARoles },
           disabledREPORTSRoles: { suite: REPORTS, validReportRoles: allReportRoles },
+          disabledINSIGHTSRoles: { suite: INSIGHTS, validInsightRoles: allInsightRoles }
+        },
+        {
+          // Multi-district admin / DSO (UHIS-3579): like the other single admin roles, but the only report role it can hold is
+          // Report Admin - every other REPORTS role is disabled (and Report Admin is auto-selected by UserForm).
+          selectedRoles: [multiDistrictAdminRole],
+          selectedSuite: SPICE,
+          disabledSPICERoles: {
+            suite: SPICE,
+            validSpiceRoles: getValidSpiceRoleForAllAFRoles()
+          },
+          disabledREPORTSRoles: { suite: REPORTS, validReportRoles: reportAdminRole },
           disabledINSIGHTSRoles: { suite: INSIGHTS, validInsightRoles: allInsightRoles }
         },
         {

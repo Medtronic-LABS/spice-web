@@ -4,6 +4,7 @@ import {
   areaManagerRole,
   divisionalManagerRole,
   hoRole,
+  multiDistrictAdminRole,
   foRole,
   heRole,
   technicalTelecounselorRole,
@@ -13,6 +14,8 @@ import {
   poRole,
   shastiyaKormiRole,
   SPICE,
+  REPORTS,
+  reportAdminRole,
   villageBasedRoles,
   hfExcludedRoles
 } from '../../constants/roleConstants';
@@ -112,11 +115,50 @@ export const getRoleFlags = (roles?: IRole | IRole[]) => {
     isAreaManagerSelected: roleNames.has(areaManagerRole),
     isDivisionalManagerSelected: roleNames.has(divisionalManagerRole),
     isHoSelected: roleNames.has(hoRole),
+    isMultiDistrictAdminSelected: roleNames.has(multiDistrictAdminRole),
     isShastiyaKormiSelected: roleNames.has(shastiyaKormiRole),
     isHESelected: roleNames.has(heRole),
     isTechnicalTelecounselorSelected: roleNames.has(technicalTelecounselorRole),
     isNonTechnicalTelecounselorSelected: roleNames.has(nonTechnicalTelecounselorRole)
   };
+};
+
+interface IReportSuiteOption {
+  groupName: string;
+}
+
+/**
+ * The multi-district admin (DSO) always gets the Reports suite with the Report Admin role (UHIS-3579): the
+ * user does not pick it.
+ *
+ * Returns the suite access and report roles the form should hold once that role is among the selected SPICE
+ * roles, or undefined when it is not selected or the options needed to do it are not available (the
+ * logged-in user cannot assign the Reports suite or Report Admin) - in which case the form is left alone.
+ */
+export const getMultiDistrictAdminReportDefaults = ({
+  selectedSpiceRoles,
+  reportRoleOptions,
+  suiteAccessOptions,
+  currentSuiteAccess
+}: {
+  selectedSpiceRoles?: IRole[];
+  reportRoleOptions: IRoles[];
+  suiteAccessOptions: IReportSuiteOption[];
+  currentSuiteAccess?: IReportSuiteOption[];
+}) => {
+  if (!getRoleFlags(selectedSpiceRoles).isMultiDistrictAdminSelected) {
+    return undefined;
+  }
+  const reportAdmin = (reportRoleOptions || []).find((role) => reportAdminRole.includes(role.name));
+  const reportsSuite = (suiteAccessOptions || []).find((suite) => suite.groupName === REPORTS);
+  if (!reportAdmin || !reportsSuite) {
+    return undefined;
+  }
+  const suiteAccess = [...(currentSuiteAccess || [])];
+  if (!suiteAccess.some((suite) => suite.groupName === REPORTS)) {
+    suiteAccess.push(reportsSuite);
+  }
+  return { suiteAccess, reportRoles: [reportAdmin] };
 };
 
 const useUserFormUtils = () => {
