@@ -57,6 +57,7 @@ import {
 import { IRoles, IUser, IUserFormProps } from '../../store/user/types';
 import { formatCountryCode, formatUserToastMsg, removeRedRiskFromRoleArray } from '../../utils/commonUtils';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
+import { withProgramOrganizerLabels } from '../../utils/personNameUtils';
 import {
   composeValidators,
   convertToNumber,
@@ -552,13 +553,11 @@ const UserForm = ({
         form.change(`${formName}[${index}].reportUserOrganization`, userData.reportUserOrganization || null);
         form.change(`${formName}[${index}].insightUserOrganization`, userData.insightUserOrganization || null);
         form.change(`${formName}[${index}].supervisor`, userData.supervisor || '');
-        form.change(
-          `${formName}[${index}].shasthyaKormis`,
-          (userData.shasthyaKormis || []).map((sk: any) => ({
-            ...sk,
-            name: `${sk.firstName || ''} ${sk.lastName || ''}`.trim()
-          }))
-        );
+        // Required, not cosmetic: an empty field is saved as programOrganizerId: null, which would
+        // clear this SK's existing mapping when they are added to another facility.
+        const { programOrganizer, shasthyaKormis } = withProgramOrganizerLabels(userData);
+        form.change(`${formName}[${index}].programOrganizer`, programOrganizer);
+        form.change(`${formName}[${index}].shasthyaKormis`, shasthyaKormis);
         form.change(`${formName}[${index}].selectedVillages`, userData.selectedVillages || []);
         form.change(`${formName}[${index}].timezone`, userData.timezone || []);
         form.change(`${formName}[${index}].culture`, userData.culture || null);

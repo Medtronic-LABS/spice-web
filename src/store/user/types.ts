@@ -426,6 +426,8 @@ export interface IUserState {
   communityList: any[];
   islockedUsersLoading?: boolean;
   designationList: any[];
+  programOrganizerList: IProgramOrganizer[];
+  programOrganizerListLoading: boolean;
   shasthyaKormiCandidateList: IShasthyaKormiCandidate[];
   shasthyaKormiCandidateListLoading: boolean;
   isTermsConditionsLoading: boolean;
@@ -750,6 +752,40 @@ export interface IFetchLockedUsersFailure {
 }
 
 /**
+ * A Program Organizer offered by the Shasthya Kormi form's Program Organizer field: an active PO
+ * who shares at least one union with the SK. `name` is derived in the saga for the select component.
+ */
+// One option of the SK form's Program Organizer dropdown. The server sends id and name only
+// (ProgramOrganizerUserSummaryDTO); `name` is built client-side by withPersonName.
+export interface IProgramOrganizer {
+  id: number;
+  firstName: string;
+  lastName: string;
+  name: string;
+}
+
+export interface IFetchProgramOrganizersRequest {
+  type: typeof USER_TYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST;
+  villageIds: number[];
+  successCb?: (list: IProgramOrganizer[]) => void;
+  failureCb?: (error: Error) => void;
+}
+
+export interface IFetchProgramOrganizersSuccess {
+  type: typeof USER_TYPES.FETCH_PROGRAM_ORGANIZERS_SUCCESS;
+  payload: IProgramOrganizer[];
+}
+
+export interface IFetchProgramOrganizersFailure {
+  type: typeof USER_TYPES.FETCH_PROGRAM_ORGANIZERS_FAILURE;
+  error: Error;
+}
+
+export interface IClearProgramOrganizers {
+  type: typeof USER_TYPES.CLEAR_PROGRAM_ORGANIZERS;
+}
+
+/**
  * A Shasthya Kormi offered by the Program Organizer form's picker.
  *
  * `name` is derived in the saga for the select component; everything else comes straight from
@@ -823,6 +859,11 @@ export interface IUserPayload {
   country?: any;
   tenantId?: number | null;
   supervisorId?: number | null;
+  /**
+   * The Shasthya Kormi's Program Organizer, from the SK form. Optional; null clears the SK's
+   * current mapping. Ignored by the server for users without the Shasthya Kormi role.
+   */
+  programOrganizerId?: number | null;
   /**
    * The Program Organizer's Shasthya Kormi team. Always sent on a PO create/update - an empty
    * array explicitly clears the team, and the server rejects the field being absent on update
@@ -1053,6 +1094,10 @@ export type UserActions =
   | IFetchDesignationListPayload
   | IDesignationList
   | IFetchDesignationList
+  | IFetchProgramOrganizersRequest
+  | IFetchProgramOrganizersSuccess
+  | IFetchProgramOrganizersFailure
+  | IClearProgramOrganizers
   | IFetchShasthyaKormiCandidatesRequest
   | IFetchShasthyaKormiCandidatesSuccess
   | IFetchShasthyaKormiCandidatesFailure

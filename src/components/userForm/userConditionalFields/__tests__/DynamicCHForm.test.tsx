@@ -4,7 +4,7 @@ import { Form } from 'react-final-form';
 import { DynamicCHForm } from '../DynamicCHForm';
 
 const mockDispatch = jest.fn();
-let mockUserState = {};
+let mockUserState: any = { programOrganizerList: [] as any[], programOrganizerListLoading: false };
 jest.mock('react-redux', () => ({
   useDispatch: () => mockDispatch,
   useSelector: (selector: any) => selector({ user: mockUserState })
@@ -103,6 +103,7 @@ describe('DynamicCHForm', () => {
     mockMultiSelect.mockClear();
     mockIsCHPCHWSelected.mockReturnValue(false);
     mockDispatch.mockImplementation((action: any) => action);
+    mockUserState = { programOrganizerList: [], programOrganizerListLoading: false };
   });
 
   it('returns null when showVillages is false', () => {
@@ -386,7 +387,171 @@ describe('DynamicCHForm', () => {
     });
   });
 
-  // The 'Program Organizer' describe block was removed with the field itself. Mapping is
-  // managed from the Program Organizer form now, so this form neither fetches candidates nor
-  // holds a selection to prune. The replacement coverage lives with the PO form's picker.
+  describe('Program Organizer', () => {
+    const shastiyaKormiProps = { spiceRoleList: [{ name: shastiyaKormiRole }] };
+
+    it('renders the Program Organizer field when Shastiya Kormi role is selected', () => {
+      renderWithForm(shastiyaKormiProps);
+      expect(screen.getByText('Program Organizer')).toBeInTheDocument();
+    });
+
+    it('does not render the Program Organizer field when Shastiya Kormi role is not selected', () => {
+      renderWithForm();
+      expect(screen.queryByText('Program Organizer')).not.toBeInTheDocument();
+    });
+
+    it('dispatches fetchProgramOrganizersRequest with the selected village ids when unions are selected', () => {
+      const oneVillage = [{ id: 42, name: 'Single Village' }];
+      renderWithForm({ ...shastiyaKormiProps, villages: [oneVillage] as any });
+
+      expect(mockDispatch).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'FETCH_PROGRAM_ORGANIZERS_REQUEST',
+          villageIds: [42]
+        })
+      );
+    });
+
+    it('dispatches clearProgramOrganizers when the union selection is cleared', () => {
+      const oneVillage = [{ id: 42, name: 'Single Village' }];
+      renderWithForm({ ...shastiyaKormiProps, villages: [oneVillage] as any });
+      mockDispatch.mockClear();
+
+      act(() => {
+        getAssignedVillagesProps()?.onChange([]);
+      });
+
+      expect(mockDispatch).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'CLEAR_PROGRAM_ORGANIZERS' })
+      );
+    });
+
+    it('clears an already-selected Program Organizer on mount when no unions are selected', () => {
+      let capturedForm: any;
+      const initialValues = {
+        users: [
+          {
+            selectedVillages: [],
+            healthfacility: {},
+            selectedRoles: [],
+            programOrganizer: { id: 5, name: 'John Doe' }
+          }
+        ]
+      };
+      render(
+        <Form onSubmit={jest.fn()} initialValues={initialValues}>
+          {({ form }) => {
+            capturedForm = form;
+            return <DynamicCHForm {...defaultProps} {...shastiyaKormiProps} form={form} />;
+          }}
+        </Form>
+      );
+
+      expect(capturedForm.getState().values.users[0].programOrganizer).toBeUndefined();
+    });
+
+    it('prunes the selected Program Organizer once the fetch completes and it is no longer eligible', () => {
+      mockUserState = { programOrganizerList: [], programOrganizerListLoading: true };
+      let capturedForm: any;
+      const initialValues = {
+        users: [
+          {
+            selectedVillages: [{ id: 1, name: 'Village A' }],
+            healthfacility: {},
+            selectedRoles: [],
+            villages: [{ id: 1, name: 'Village A' }],
+            programOrganizer: { id: 5, name: 'John Doe' }
+          }
+        ]
+      };
+      const renderUi = () => (
+        <Form onSubmit={jest.fn()} initialValues={initialValues}>
+          {({ form }) => {
+            capturedForm = form;
+            return <DynamicCHForm {...defaultProps} {...shastiyaKormiProps} form={form} />;
+          }}
+        </Form>
+      );
+      const { rerender } = render(renderUi());
+      expect(capturedForm.getState().values.users[0].programOrganizer).toEqual({ id: 5, name: 'John Doe' });
+
+      mockUserState = { programOrganizerList: [{ id: 7, name: 'Other PO' }], programOrganizerListLoading: false };
+      rerender(renderUi());
+
+      expect(capturedForm.getState().values.users[0].programOrganizer).toBeUndefined();
+    });
+
+    it('keeps the selected Program Organizer once the fetch completes and it is still eligible', () => {
+      mockUserState = { programOrganizerList: [], programOrganizerListLoading: true };
+      let capturedForm: any;
+      const initialValues = {
+        users: [
+          {
+            selectedVillages: [{ id: 1, name: 'Village A' }],
+            healthfacility: {},
+            selectedRoles: [],
+            villages: [{ id: 1, name: 'Village A' }],
+            programOrganizer: { id: 5, name: 'John Doe' }
+          }
+        ]
+      };
+      const renderUi = () => (
+        <Form onSubmit={jest.fn()} initialValues={initialValues}>
+          {({ form }) => {
+            capturedForm = form;
+            return <DynamicCHForm {...defaultProps} {...shastiyaKormiProps} form={form} />;
+          }}
+        </Form>
+      );
+      const { rerender } = render(renderUi());
+
+      mockUserState = {
+        programOrganizerList: [{ id: 5, name: 'John Doe' }],
+        programOrganizerListLoading: false
+      };
+      rerender(renderUi());
+
+      expect(capturedForm.getState().values.users[0].programOrganizer).toEqual({ id: 5, name: 'John Doe' });
+    });
+    it('keeps the selected Program Organizer when the fetch fails instead of pruning it against a stale list', () => {
+      mockUserState = { programOrganizerList: [], programOrganizerListLoading: true };
+      let capturedForm: any;
+      // One stable reference: a fresh array per render would re-run the single-option auto-fetch.
+      const villageOptions = [[{ id: 1, name: 'Village A' }]] as any;
+      const initialValues = {
+        users: [
+          {
+            selectedVillages: [{ id: 1, name: 'Village A' }],
+            healthfacility: {},
+            selectedRoles: [],
+            villages: [{ id: 1, name: 'Village A' }],
+            programOrganizer: { id: 5, name: 'John Doe' }
+          }
+        ]
+      };
+      const renderUi = () => (
+        <Form onSubmit={jest.fn()} initialValues={initialValues}>
+          {({ form }) => {
+            capturedForm = form;
+            return <DynamicCHForm {...defaultProps} {...shastiyaKormiProps} villages={villageOptions} form={form} />;
+          }}
+        </Form>
+      );
+      const { rerender } = render(renderUi());
+
+      const request = mockDispatch.mock.calls
+        .map(([action]: any[]) => action)
+        .find((action: any) => action?.type === 'FETCH_PROGRAM_ORGANIZERS_REQUEST');
+      expect(request).toBeDefined();
+      act(() => {
+        request.failureCb(new Error('network'));
+      });
+
+      // The failure clears loading but leaves the list stale/empty.
+      mockUserState = { programOrganizerList: [], programOrganizerListLoading: false };
+      rerender(renderUi());
+
+      expect(capturedForm.getState().values.users[0].programOrganizer).toEqual({ id: 5, name: 'John Doe' });
+    });
+  });
 });

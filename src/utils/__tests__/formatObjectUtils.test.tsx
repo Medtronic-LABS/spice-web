@@ -403,6 +403,57 @@ describe('formatObjectUtils', () => {
       );
     });
 
+    it('should map programOrganizer to programOrganizerId', () => {
+      const user = {
+        ...mockUser,
+        roles: [{ id: 1 }],
+        programOrganizer: { id: 42, name: 'Jane PO' }
+      };
+
+      const result = getUserPayload({
+        userFormData: [user],
+        countryId: 1,
+        isHFCreate: false,
+        appTypes: [APPCONSTANTS.appTypes.community]
+      });
+
+      expect(result[0]).toEqual(expect.objectContaining({ programOrganizerId: 42 }));
+    });
+
+    it('should set programOrganizerId to null when no programOrganizer is selected', () => {
+      const user = {
+        ...mockUser,
+        roles: [{ id: 1 }],
+        programOrganizer: undefined
+      };
+
+      const result = getUserPayload({
+        userFormData: [user],
+        countryId: 1,
+        isHFCreate: false,
+        appTypes: [APPCONSTANTS.appTypes.community]
+      });
+
+      expect(result[0]).toEqual(expect.objectContaining({ programOrganizerId: null }));
+    });
+
+    it('should preserve a programOrganizerId of 0 instead of coercing it to null', () => {
+      const user = {
+        ...mockUser,
+        roles: [{ id: 1 }],
+        programOrganizer: { id: 0 }
+      };
+
+      const result = getUserPayload({
+        userFormData: [user],
+        countryId: 1,
+        spiceRolesGroup: [],
+        appTypes: [APPCONSTANTS.appTypes.community]
+      });
+
+      expect(result[0]).toEqual(expect.objectContaining({ programOrganizerId: 0 }));
+    });
+
     it('should map the selected Shastiya Kormis to skIds', () => {
       const user = {
         ...mockUser,

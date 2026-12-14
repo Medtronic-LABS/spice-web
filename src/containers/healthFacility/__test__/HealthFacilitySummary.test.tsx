@@ -576,6 +576,29 @@ describe('HealthFacilitySummary', () => {
       expect(lastUserFormCall.isEdit).toBe(true);
     });
 
+    it('labels the SK Program Organizer and the PO team for the edit form (UHIS-3774)', async () => {
+      renderComponent();
+      mockCustomTable.mock.calls[0][0].onRowEdit({ id: 1 });
+      const fetchDetailAction = store
+        .getActions()
+        .find((a: any) => a.type === 'FETCH_HEALTH_FACILITY_USER_DETAIL_REQUEST');
+      await act(async () => {
+        fetchDetailAction.successCb({
+          id: 1,
+          roles: [],
+          programOrganizer: { id: 7, firstName: 'Rafiq', lastName: 'Islam' },
+          shasthyaKormis: [{ id: 8, firstName: 'Jahanara', lastName: null }]
+        });
+      });
+      await waitFor(() => {
+        const editUserModal = mockModalFormCalls.filter((m) => m.title === 'Edit User' && m.show).pop();
+        expect(editUserModal).toBeDefined();
+        const [editedUser] = editUserModal.initialValues.users;
+        expect(editedUser.programOrganizer).toEqual({ id: 7, firstName: 'Rafiq', lastName: 'Islam', name: 'Rafiq Islam' });
+        expect(editedUser.shasthyaKormis).toEqual([{ id: 8, firstName: 'Jahanara', lastName: null, name: 'Jahanara' }]);
+      });
+    });
+
     it('seeds shasthyaShebikaByKormiId from the user detail response instead of firing a second request', async () => {
       renderComponent();
       const tableProps = mockCustomTable.mock.calls[0][0];

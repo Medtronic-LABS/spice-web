@@ -136,6 +136,9 @@ export const getUserPayload = ({
       country: { id: Number(countryId) },
       tenantId: isSpiceExists ? resolveTenantId(user) : undefined,
       supervisorId: toIdOrNull(user.supervisor?.id),
+      // The SK form's Program Organizer. Sent for every user, like before UHIS-3226; null clears an
+      // SK's mapping, and the server ignores it for users without the Shasthya Kormi role.
+      programOrganizerId: toIdOrNull(user.programOrganizer?.id),
       // Always sent, never omitted: the server rejects an absent skIds on a PO update rather
       // than reading it as "clear the team", so a PO with no Shastiya Kormis sends [].
       skIds: (Array.isArray(user?.shasthyaKormis) ? user.shasthyaKormis : [])

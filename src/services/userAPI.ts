@@ -230,6 +230,17 @@ export const fetchDesignationListRequest = (countryId: number) =>
   });
 
 /**
+ * Active Program Organizers who share a union with the given unions. Feeds the Program Organizer
+ * field on the Shasthya Kormi form.
+ */
+export const fetchProgramOrganizersByVillageIds = (villageIds: number[]) =>
+  axios({
+    method: 'POST',
+    url: '/admin-service/program-organizers/by-village-ids',
+    data: { villageIds }
+  });
+
+/**
  * Every active Shasthya Kormi in the given unions, linked and unlinked alike, each with its
  * current linking status. Feeds the Shasthya Kormi picker on the Program Organizer form; the
  * caller does the filtering, because only it knows which PO is being edited.

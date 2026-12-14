@@ -77,6 +77,7 @@ const skUser = {
     { id: 11, name: 'Village B' }
   ],
   supervisor: null,
+  programOrganizer: { id: 77, firstName: 'Rafiq', lastName: 'Islam' },
   organizations: [],
   branches: [{ id: 50, name: 'Branch One' }]
 } as unknown as IHFUserGet;
@@ -90,6 +91,17 @@ describe('ViewSKUserDetails', () => {
     expect(screen.getByText('Female')).toBeInTheDocument();
     expect(screen.getByText('Shasthya Kormi')).toBeInTheDocument();
     expect(screen.getByText('Branch One')).toBeInTheDocument();
+  });
+
+  it('should render the linked program organizer name', () => {
+    render(<ViewSKUserDetails user={skUser} />);
+    expect(screen.getByText('Program Organizer')).toBeInTheDocument();
+    expect(screen.getByText('Rafiq Islam')).toBeInTheDocument();
+  });
+
+  it('should render a placeholder when no program organizer is linked', () => {
+    render(<ViewSKUserDetails user={{ ...skUser, programOrganizer: null } as unknown as IHFUserGet} />);
+    expect(screen.getByText('Program Organizer').nextSibling).toHaveTextContent('--');
   });
 
   it('should render assigned unions as a comma separated list', () => {
