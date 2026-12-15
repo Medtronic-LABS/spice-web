@@ -1271,6 +1271,36 @@ describe('LocationHierarchyFields', () => {
     });
   });
 
+  it.each([
+    ['Divisional Manager', divisionalManagerRole],
+    ['Head Office', hoRole]
+  ])('drops the branch-derived upazilas a %s is seeded with on edit (UHIS-3955)', (_label, role) => {
+    // The user response derives chiefdoms from the branches; with no Upazila field they must not be
+    // sent back, or the server rejects the update. The mock store has no reducer, so the list the
+    // CLEAR_TAGGED_CHIEFDOM_LIST action leaves behind is modelled as empty.
+    const store = mockStore({ ...baseStore, chiefdom: { taggedChiefdomList: [], loadingTaggedChiefdoms: false } });
+    let formApi: any;
+    render(
+      <Provider store={store}>
+        <Form
+          onSubmit={jest.fn()}
+          initialValues={{
+            users: [{ role: [{ name: role }], districts: [{ id: 1 }], chiefdoms: [{ id: 2, name: 'C1' }] }]
+          }}
+        >
+          {({ form }) => {
+            formApi = form;
+            return <LocationHierarchyFields form={form} {...defaultProps} />;
+          }}
+        </Form>
+      </Provider>
+    );
+    act(() => {
+      jest.advanceTimersByTime(DEBOUNCE_MS);
+    });
+    expect(formApi.getState().values.users[0].chiefdoms).toEqual([]);
+  });
+
   it('refetches all tagged districts when switching from telecounselor to direct district role', () => {
     const store = mockStore(baseStore);
     let formApi: any;

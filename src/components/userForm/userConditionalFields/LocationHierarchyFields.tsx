@@ -463,7 +463,9 @@ const LocationHierarchyFields = ({
     selected: selectedChiefdoms,
     fieldName: `${name}.chiefdoms`,
     form,
-    shouldClear: selectedDistrictIds.length === 0 || isMultiDistrictAdminSelected
+    // DSO, DM and HO have no Upazila field. On edit the form is seeded with the upazilas the server
+    // derives from the user's branches; clear them so they are not sent back as chiefdomIds.
+    shouldClear: selectedDistrictIds.length === 0 || isMultiDistrictAdminSelected || isDistrictScopedRole
   });
 
   useSyncSelection({
