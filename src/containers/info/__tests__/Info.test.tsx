@@ -177,6 +177,58 @@ describe('Info', () => {
     );
   });
 
+  it('maps simple-integration-service commits to its own repository', () => {
+    expect(getCommitUrl('simple-integration-service', 'sis-commit-id', 'uhis-dev.labsplatform.com')).toBe(
+      'https://bitbucket.org/MDTLabs/simple-integration-service/commits/sis-commit-id'
+    );
+  });
+
+  it('keeps the simple-integration-service actuator name on dev and other hosts', () => {
+    expect(resolveActuatorServiceName('simple-integration-service', 'uhis-dev.labsplatform.com')).toBe(
+      'simple-integration-service'
+    );
+    expect(resolveActuatorServiceName('simple-integration-service', 'localhost')).toBe('simple-integration-service');
+  });
+
+  it('displays the simple-integration-service commit with a link to its repository', async () => {
+    mockFetch.mockImplementation((url: string) =>
+      Promise.resolve(
+        url === '/simple-integration-service/actuator/info'
+          ? buildActuatorResponse('simple-integration-service', 'sis-full-commit-id')
+          : { ok: false }
+      )
+    );
+
+    render(<Info />);
+
+    const serviceCell = await screen.findByText('simple-integration-service');
+    const serviceRow = serviceCell.closest('tr') as HTMLElement;
+    const link = within(serviceRow).getByRole('link', { name: 'sis-full-commit-id' });
+
+    expect(mockFetch).toHaveBeenCalledWith('/simple-integration-service/actuator/info');
+    expect(link).toHaveAttribute(
+      'href',
+      'https://bitbucket.org/MDTLabs/simple-integration-service/commits/sis-full-commit-id'
+    );
+  });
+
+  it('shows simple-integration-service as not available when the service is down', async () => {
+    mockFetch.mockImplementation((url: string) =>
+      url === '/simple-integration-service/actuator/info'
+        ? Promise.reject(new Error('Service unavailable'))
+        : Promise.resolve({ ok: false })
+    );
+
+    render(<Info />);
+
+    const serviceCell = await screen.findByText('simple-integration-service');
+    const serviceRow = serviceCell.closest('tr') as HTMLElement;
+
+    expect(within(serviceRow).getAllByRole('cell')[1]).toHaveTextContent(APPCONSTANTS.NOT_AVAILABLE);
+    expect(within(serviceRow).queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByRole('table')).toBeInTheDocument();
+  });
+
   it('returns null when commit is unavailable', () => {
     expect(getCommitUrl('spice-web', APPCONSTANTS.NOT_AVAILABLE, 'localhost')).toBeNull();
   });

@@ -573,6 +573,7 @@ export const BACKEND_SERVICES = [
   'fhir-server',
   'notification-service',
   'offline-service',
+  'simple-integration-service',
   'spice-service',
   'user-service'
 ];
