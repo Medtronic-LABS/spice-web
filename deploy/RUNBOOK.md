@@ -81,3 +81,23 @@ app's own `/version.json` over HTTPS.
 for that commit. GHCR does not expire these automatically; prune old package versions
 from the GitHub package page if needed. A SHA that was never pushed has to be built
 first (push a new commit, or re-run the `uhis-dev` branch pipeline for it).
+
+## Staging and prod, and the version record
+
+This file only covers `dev`, `qa` and `training`. **Staging and prod are not promoted from this
+repo.** They are promoted from GitLab (`devops/bhp-uhis-deploy-scripts`, Run pipeline: pick `staging` or
+`prod` and tick `spice_web` / `report_web`; prod needs approval) from the same GHCR artifact.
+
+Every promote here ends with `scripts/record-version.sh`, which writes the SHA to
+`frontend/versions/<env>/<app>.yaml` on `MDTLabs/deploy-scripts` `main` (needs the workspace variables
+`CI_BOT_USER`, `CI_BOT_TOKEN`). Staging promotion takes its SHA from `training.yaml`, so check that file
+if a promote log shows `WARNING: frontend version NOT recorded`. A recording problem never fails the deploy.
+Rollbacks are recorded the same way, so the file always shows what is live.
+
+## Leaving GIT_SHA empty
+
+`promote-uhis-qa` and `promote-uhis-training` can be run with `GIT_SHA` empty. They then promote the SHA currently deployed to
+the previous environment (QA takes dev's, training takes QA's) and print which SHA was used. Entering a SHA works as before.
+An empty `GIT_SHA` is refused for `promote-uhis-dev` and for `ROLLBACK = yes`, where there is no previous environment to take it
+from: enter the full 40-character SHA. During a release freeze, entering the SHA is the safer habit, because "latest on dev" is
+whatever was merged last. The SHA actually promoted is the one recorded in deploy-scripts (`scripts/record-version.sh`).
