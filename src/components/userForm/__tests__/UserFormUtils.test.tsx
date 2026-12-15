@@ -1,5 +1,10 @@
 import { renderHook, act } from '@testing-library/react';
-import useUserFormUtils, { getHfFilteredByRole, getRoleFlags, getSpiceRoleOptionsForHF } from '../userFormUtils';
+import useUserFormUtils, {
+  getMultiDistrictAdminReportDefaults,
+  getHfFilteredByRole,
+  getRoleFlags,
+  getSpiceRoleOptionsForHF
+} from '../userFormUtils';
 import { IRoles } from '../../../store/user/types';
 import APPCONSTANTS from '../../../constants/appConstants';
 import {
@@ -242,6 +247,7 @@ describe('getRoleFlags', () => {
       isAreaManagerSelected: false,
       isDivisionalManagerSelected: false,
       isHoSelected: false,
+      isMultiDistrictAdminSelected: false,
       isShastiyaKormiSelected: false,
       isHESelected: false,
       isTechnicalTelecounselorSelected: false,
@@ -256,6 +262,7 @@ describe('getRoleFlags', () => {
       isAreaManagerSelected: false,
       isDivisionalManagerSelected: false,
       isHoSelected: false,
+      isMultiDistrictAdminSelected: false,
       isShastiyaKormiSelected: false,
       isHESelected: false,
       isTechnicalTelecounselorSelected: false,
@@ -276,6 +283,7 @@ describe('getRoleFlags', () => {
       isAreaManagerSelected: true,
       isDivisionalManagerSelected: false,
       isHoSelected: false,
+      isMultiDistrictAdminSelected: false,
       isShastiyaKormiSelected: true,
       isHESelected: false,
       isTechnicalTelecounselorSelected: false,
@@ -290,6 +298,7 @@ describe('getRoleFlags', () => {
       isAreaManagerSelected: false,
       isDivisionalManagerSelected: true,
       isHoSelected: false,
+      isMultiDistrictAdminSelected: false,
       isShastiyaKormiSelected: false,
       isHESelected: false,
       isTechnicalTelecounselorSelected: false,
@@ -304,6 +313,7 @@ describe('getRoleFlags', () => {
       isAreaManagerSelected: false,
       isDivisionalManagerSelected: false,
       isHoSelected: false,
+      isMultiDistrictAdminSelected: false,
       isShastiyaKormiSelected: false,
       isHESelected: true,
       isTechnicalTelecounselorSelected: false,
@@ -318,6 +328,7 @@ describe('getRoleFlags', () => {
       isAreaManagerSelected: false,
       isDivisionalManagerSelected: false,
       isHoSelected: true,
+      isMultiDistrictAdminSelected: false,
       isShastiyaKormiSelected: false,
       isHESelected: false,
       isTechnicalTelecounselorSelected: false,
@@ -337,10 +348,84 @@ describe('getRoleFlags', () => {
       isAreaManagerSelected: false,
       isDivisionalManagerSelected: false,
       isHoSelected: false,
+      isMultiDistrictAdminSelected: false,
       isShastiyaKormiSelected: false,
       isHESelected: false,
       isTechnicalTelecounselorSelected: true,
       isNonTechnicalTelecounselorSelected: true
     });
+  });
+});
+
+describe('getRoleFlags - DSO', () => {
+  test('flags only DSO when DSO is selected', () => {
+    const flags = getRoleFlags({ name: 'MULTI_DISTRICT_ADMIN' });
+    expect(flags.isMultiDistrictAdminSelected).toBe(true);
+    expect(Object.entries(flags).filter(([, value]) => value)).toEqual([['isMultiDistrictAdminSelected', true]]);
+  });
+
+  test('does not flag DSO for Head Office', () => {
+    expect(getRoleFlags({ name: hoRole }).isMultiDistrictAdminSelected).toBe(false);
+  });
+});
+
+describe('getMultiDistrictAdminReportDefaults', () => {
+  const reportAdmin = { id: 7, name: 'REPORT_ADMIN', groupName: 'REPORTS' } as IRoles;
+  const facilityReportAdmin = { id: 8, name: 'FACILITY_REPORT_ADMIN', groupName: 'REPORTS' } as IRoles;
+  const spiceSuite = { groupName: 'SPICE', label: 'SPICE', id: 'SPICE' };
+  const reportsSuite = { groupName: 'REPORTS', label: 'REPORTS', id: 'REPORTS' };
+
+  test('adds the Reports suite and Report Admin when DSO is selected', () => {
+    expect(
+      getMultiDistrictAdminReportDefaults({
+        selectedSpiceRoles: [{ name: 'MULTI_DISTRICT_ADMIN' }],
+        reportRoleOptions: [facilityReportAdmin, reportAdmin],
+        suiteAccessOptions: [reportsSuite, spiceSuite],
+        currentSuiteAccess: [spiceSuite]
+      })
+    ).toEqual({ suiteAccess: [spiceSuite, reportsSuite], reportRoles: [reportAdmin] });
+  });
+
+  test('does not duplicate the Reports suite when it is already selected', () => {
+    const result = getMultiDistrictAdminReportDefaults({
+      selectedSpiceRoles: [{ name: 'MULTI_DISTRICT_ADMIN' }],
+      reportRoleOptions: [reportAdmin],
+      suiteAccessOptions: [reportsSuite, spiceSuite],
+      currentSuiteAccess: [spiceSuite, reportsSuite]
+    });
+    expect(result?.suiteAccess).toEqual([spiceSuite, reportsSuite]);
+  });
+
+  test('does nothing for any other role', () => {
+    expect(
+      getMultiDistrictAdminReportDefaults({
+        selectedSpiceRoles: [{ name: hoRole }],
+        reportRoleOptions: [reportAdmin],
+        suiteAccessOptions: [reportsSuite, spiceSuite],
+        currentSuiteAccess: [spiceSuite]
+      })
+    ).toBeUndefined();
+  });
+
+  test('does nothing when the logged-in user cannot assign Report Admin', () => {
+    expect(
+      getMultiDistrictAdminReportDefaults({
+        selectedSpiceRoles: [{ name: 'MULTI_DISTRICT_ADMIN' }],
+        reportRoleOptions: [facilityReportAdmin],
+        suiteAccessOptions: [reportsSuite, spiceSuite],
+        currentSuiteAccess: [spiceSuite]
+      })
+    ).toBeUndefined();
+  });
+
+  test('does nothing when the Reports suite is not assignable', () => {
+    expect(
+      getMultiDistrictAdminReportDefaults({
+        selectedSpiceRoles: [{ name: 'MULTI_DISTRICT_ADMIN' }],
+        reportRoleOptions: [reportAdmin],
+        suiteAccessOptions: [spiceSuite],
+        currentSuiteAccess: [spiceSuite]
+      })
+    ).toBeUndefined();
   });
 });

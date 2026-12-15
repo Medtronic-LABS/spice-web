@@ -27,6 +27,7 @@ const localServicePorts: Record<string, number> = {
   '/fhir-server': 8091,
   '/notification-service': 8084,
   '/offline-service': 8093,
+  '/simple-integration-service': 8095,
   '/spice-service': 8087,
   '/user-service': 8085,
 };
@@ -92,6 +93,7 @@ const buildServiceProxies = (target?: string) => {
     '/fhir-mapper': proxyConfig,
     '/fhir-server': proxyConfig,
     '/cql-service': proxyConfig,
+    '/simple-integration-service': proxyConfig,
   };
 };
 

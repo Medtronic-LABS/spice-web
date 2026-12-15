@@ -157,6 +157,10 @@ const ViewSKUserDetails = ({ user }: IViewSKUserDetailsProps) => {
     { label: 'Gender', value: user?.gender },
     { label: 'Role', value: (user?.roles || []).map((role) => role.displayName || role.name).join(', ') },
     { label: 'Branch', value: (user?.branches || []).map((branch) => branch.name).join(', ') },
+    {
+      label: 'Program Organizer',
+      value: [user?.programOrganizer?.firstName, user?.programOrganizer?.lastName].filter(Boolean).join(' ')
+    },
     { label: `Assigned ${villagePname}`, value: formatVillages(user?.villages as any[]) }
   ];
 

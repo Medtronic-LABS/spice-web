@@ -22,6 +22,11 @@ export const chcpRole = 'CHCP';
 export const heRole = 'HE';
 export const nurseRole = 'NURSE';
 export const hoRole = 'HO';
+// Multi-district admin (UHIS-3578), shown as "DSO" in Bangladesh through its country_role display name. Web only.
+// Its access is DISTRICT-scoped on the server (role.geo_scope_level); Division is only a picker on the user form.
+// The UI rules keyed on this name (Division picker, health-facility exclusion, manager grouping, Report Admin
+// defaults) are the remaining name-based rules for this role.
+export const multiDistrictAdminRole = 'MULTI_DISTRICT_ADMIN';
 export const technicalTelecounselorRole = 'TECHNICAL_TELECOUNSELOR';
 export const nonTechnicalTelecounselorRole = 'NON_TECHNICAL_TELECOUNSELOR';
 // export const PHUIncharge = 'PHU_INCHARGE';
@@ -50,6 +55,7 @@ export const hfExcludedRoles = [
   areaManagerRole,
   divisionalManagerRole,
   hoRole,
+  multiDistrictAdminRole,
   heRole,
   technicalTelecounselorRole,
   nonTechnicalTelecounselorRole

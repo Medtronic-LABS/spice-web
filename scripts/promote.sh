@@ -20,8 +20,36 @@ set -euo pipefail
 
 APP_PREFIX="${1:?app-prefix required}"
 ENV_NAME="${2:?env-name required}"
-SHA="${3:?sha required}"
+SHA="${3:-}"
 PREVIOUS_ENV_BUCKET="${4:-}"
+
+# SHA of the build currently deployed to the previous environment (the promote gate), read once.
+prev_sha=""
+if [ -n "$PREVIOUS_ENV_BUCKET" ]; then
+  # gsutil's own error stays visible, so "no access" and "no version.json" differ.
+  if ! prev_json="$(gsutil cat "gs://${PREVIOUS_ENV_BUCKET}/version.json")"; then
+    echo "ERROR: could not read gs://${PREVIOUS_ENV_BUCKET}/version.json (see the gsutil message above)."
+    exit 1
+  fi
+  prev_sha="$(printf '%s' "$prev_json" \
+    | grep -o '"sha"[[:space:]]*:[[:space:]]*"[^"]*"' | sed -E 's/.*"([^"]*)"$/\1/' || true)"
+fi
+
+# No SHA entered: promote the build that is currently on the previous environment (dev for QA, QA for training).
+# Not possible without a previous environment (dev, or a rollback that skips the gate): an explicit SHA is required there.
+if [ -z "$SHA" ]; then
+  if [ -z "$PREVIOUS_ENV_BUCKET" ]; then
+    echo "ERROR: no GIT_SHA entered. Enter the full 40-character SHA to promote to ${ENV_NAME} (git rev-parse <short-sha>)."
+    echo "       Leaving it empty only works when there is a previous environment to take it from (QA takes dev's, training takes QA's), not for dev or a ROLLBACK."
+    exit 1
+  fi
+  if [ -z "$prev_sha" ]; then
+    echo "ERROR: no GIT_SHA entered and gs://${PREVIOUS_ENV_BUCKET}/version.json has no SHA to use. Promote that environment first, or enter a SHA."
+    exit 1
+  fi
+  SHA="$prev_sha"
+  echo "No GIT_SHA entered: using the SHA currently deployed to gs://${PREVIOUS_ENV_BUCKET}: ${SHA}"
+fi
 
 if ! [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
   echo "ERROR: '${SHA}' is not a full commit SHA. Use all 40 characters (git rev-parse <short-sha>)."
@@ -46,19 +74,10 @@ write() {
 
 GHCR_REF="ghcr.io/medtronic-labs/uhis-frontend-artifacts:${APP_PREFIX}-${SHA}"
 
-if [ -n "$PREVIOUS_ENV_BUCKET" ]; then
-  # gsutil's own error stays visible, so "no access" and "no version.json" differ.
-  if ! prev_json="$(gsutil cat "gs://${PREVIOUS_ENV_BUCKET}/version.json")"; then
-    echo "ERROR: could not read gs://${PREVIOUS_ENV_BUCKET}/version.json (see the gsutil message above)."
-    exit 1
-  fi
-  prev_sha="$(printf '%s' "$prev_json" \
-    | grep -o '"sha"[[:space:]]*:[[:space:]]*"[^"]*"' | sed -E 's/.*"([^"]*)"$/\1/' || true)"
-  if [ "$prev_sha" != "$SHA" ]; then
-    echo "ERROR: SHA ${SHA} is not the SHA currently deployed to gs://${PREVIOUS_ENV_BUCKET} (found: ${prev_sha:-none})."
-    echo "Promote that environment first, or promote the SHA that's already there."
-    exit 1
-  fi
+if [ -n "$PREVIOUS_ENV_BUCKET" ] && [ "$prev_sha" != "$SHA" ]; then
+  echo "ERROR: SHA ${SHA} is not the SHA currently deployed to gs://${PREVIOUS_ENV_BUCKET} (found: ${prev_sha:-none})."
+  echo "Promote that environment first, or promote the SHA that's already there."
+  exit 1
 fi
 
 rm -rf ./artifact
@@ -93,6 +112,8 @@ write gsutil -h "Cache-Control:no-cache,max-age=0,must-revalidate" \
 
 write gcloud compute url-maps invalidate-cdn-cache "${URL_MAP_NAME}" \
   --path="/index.html" --path="/config.json" --path="/version.json" --quiet
+
+printf '%s\n' "$SHA" > promoted-sha.txt
 
 if [ "$DRY_RUN" = "1" ]; then
   echo "Dry run complete for ${APP_PREFIX} SHA ${SHA} -> ${ENV_NAME}; nothing was written."

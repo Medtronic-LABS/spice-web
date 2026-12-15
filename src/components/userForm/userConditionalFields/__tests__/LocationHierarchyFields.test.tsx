@@ -13,6 +13,7 @@ import {
   divisionalManagerRole,
   heRole,
   hoRole,
+  multiDistrictAdminRole,
   technicalTelecounselorRole
 } from '../../../../constants/roleConstants';
 
@@ -1173,6 +1174,131 @@ describe('LocationHierarchyFields', () => {
     });
 
     expect(formApi.getState().values.users[0].divisions).toEqual([{ id: 30, name: 'Div A' }]);
+  });
+
+  describe('DSO (UHIS-3579)', () => {
+    const dsoUsers = (extra: Record<string, unknown> = {}) => ({ users: [{ role: [{ name: multiDistrictAdminRole }], ...extra }] });
+
+    it('fetches the division list when the division list is empty', () => {
+      const { store } = renderWithForm({}, { ...baseStore, division: { divisionList: [], loading: false } }, dsoUsers());
+      expect(getActionsByType(store, 'FETCH_DIVISION_LIST_REQUEST')).toHaveLength(1);
+    });
+
+    it('renders required Division and District multi-selects and nothing finer-grained', () => {
+      renderWithForm({}, baseStore, dsoUsers());
+      // Exactly Division then District (labelled 'County' by the mocked app-type config): no
+      // upazila, union or Shastiya Kormi picker.
+      const labels = [...new Set(mockMultiSelect.mock.calls.map((call) => call[0].label))];
+      expect(labels).toEqual(['Division', 'County']);
+      const division = mockMultiSelect.mock.calls.filter((call) => call[0].label === 'Division').pop()![0];
+      const district = mockMultiSelect.mock.calls.filter((call) => call[0].label === 'County').pop()![0];
+      expect(division).toMatchObject({ isMulti: true, required: true });
+      expect(district).toMatchObject({ isMulti: true, required: true });
+      expect(mockSelectInput).not.toHaveBeenCalled();
+    });
+
+    it('loads districts only for the selected divisions, not the whole country', () => {
+      const { store } = renderWithForm({}, baseStore, dsoUsers({ divisions: [{ id: 30 }, { id: 40 }] }));
+      expect(getActionsByType(store, 'FETCH_TAGGED_DISTRICTS_REQUEST')).toEqual([
+        expect.objectContaining({ divisionIds: [30, 40] })
+      ]);
+    });
+
+    it('does not fetch districts before a division is selected', () => {
+      const { store } = renderWithForm({}, baseStore, dsoUsers());
+      expect(getActionsByType(store, 'FETCH_TAGGED_DISTRICTS_REQUEST')).toHaveLength(0);
+    });
+
+    it.each([
+      ['Divisional Manager', divisionalManagerRole],
+      ['Head Office', hoRole]
+    ])('does not show the Division picker for %s, which shares DISTRICT scope', (_label, role) => {
+      renderWithForm({}, baseStore, { users: [{ role: [{ name: role }] }] });
+      const labels = mockMultiSelect.mock.calls.map((call) => call[0].label);
+      expect(labels).not.toContain('Division');
+      expect(labels).toContain('County');
+    });
+
+    it('shows the saved divisions and districts when an existing user is edited', () => {
+      renderWithForm(
+        {},
+        baseStore,
+        dsoUsers({ divisions: [{ id: 30, name: 'Div A' }], districts: [{ id: 1, name: 'D1' }] })
+      );
+      const division = mockMultiSelect.mock.calls.filter((call) => call[0].label === 'Division').pop()![0];
+      const district = mockMultiSelect.mock.calls.filter((call) => call[0].label === 'County').pop()![0];
+      expect(division.value).toEqual([expect.objectContaining({ id: 30 })]);
+      expect(district.value).toEqual([expect.objectContaining({ id: 1 })]);
+    });
+
+    it('does not fetch upazilas, unions or branches', () => {
+      const { store } = renderWithForm(
+        {},
+        baseStore,
+        dsoUsers({ divisions: [{ id: 30 }], districts: [{ id: 1 }] })
+      );
+      expect(getActionsByType(store, 'FETCH_TAGGED_CHIEFDOMS_REQUEST')).toHaveLength(0);
+      expect(getActionsByType(store, HF_ACTION_TYPES.FETCH_VILLAGES_LIST_REQUEST_FOR_HF)).toHaveLength(0);
+      expect(getActionsByType(store, 'FETCH_BRANCHES_BY_UNION_REQUEST')).toHaveLength(0);
+    });
+
+    it('drops an upazila left over from a previously selected role', () => {
+      // The chiefdom effect dispatches CLEAR_TAGGED_CHIEFDOM_LIST, so by the time the sync runs the
+      // real store's list is empty; the mock store has no reducer, so model that here.
+      const store = mockStore({ ...baseStore, chiefdom: { taggedChiefdomList: [], loadingTaggedChiefdoms: false } });
+      let formApi: any;
+      render(
+        <Provider store={store}>
+          <Form
+            onSubmit={jest.fn()}
+            initialValues={dsoUsers({
+              divisions: [{ id: 30 }],
+              districts: [{ id: 1 }],
+              chiefdoms: [{ id: 2, name: 'C1' }]
+            })}
+          >
+            {({ form }) => {
+              formApi = form;
+              return <LocationHierarchyFields form={form} {...defaultProps} />;
+            }}
+          </Form>
+        </Provider>
+      );
+      act(() => {
+        jest.advanceTimersByTime(DEBOUNCE_MS);
+      });
+      expect(formApi.getState().values.users[0].chiefdoms).toEqual([]);
+    });
+  });
+
+  it.each([
+    ['Divisional Manager', divisionalManagerRole],
+    ['Head Office', hoRole]
+  ])('drops the branch-derived upazilas a %s is seeded with on edit (UHIS-3955)', (_label, role) => {
+    // The user response derives chiefdoms from the branches; with no Upazila field they must not be
+    // sent back, or the server rejects the update. The mock store has no reducer, so the list the
+    // CLEAR_TAGGED_CHIEFDOM_LIST action leaves behind is modelled as empty.
+    const store = mockStore({ ...baseStore, chiefdom: { taggedChiefdomList: [], loadingTaggedChiefdoms: false } });
+    let formApi: any;
+    render(
+      <Provider store={store}>
+        <Form
+          onSubmit={jest.fn()}
+          initialValues={{
+            users: [{ role: [{ name: role }], districts: [{ id: 1 }], chiefdoms: [{ id: 2, name: 'C1' }] }]
+          }}
+        >
+          {({ form }) => {
+            formApi = form;
+            return <LocationHierarchyFields form={form} {...defaultProps} />;
+          }}
+        </Form>
+      </Provider>
+    );
+    act(() => {
+      jest.advanceTimersByTime(DEBOUNCE_MS);
+    });
+    expect(formApi.getState().values.users[0].chiefdoms).toEqual([]);
   });
 
   it('refetches all tagged districts when switching from telecounselor to direct district role', () => {

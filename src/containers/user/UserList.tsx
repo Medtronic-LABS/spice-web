@@ -79,6 +79,7 @@ import { emailSelector, roleSelector, userRolesSelector, chwListSelector } from 
 import { IRoles } from '../../store/user/types';
 import { getUserPayload, getSSUsersPayload, hasShastiyaKormiRole } from '../../utils/formatObjectUtils';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
+import { withProgramOrganizerLabels } from '../../utils/personNameUtils';
 import ResetPasswordFields, { generatePassword } from '../authentication/ResetPasswordFields';
 import { chwColumnDef, columnDef } from './userListMeta';
 import { formatUserToastMsg } from '../../utils/commonUtils';
@@ -421,16 +422,10 @@ const UserList = (): React.ReactElement => {
       fetchUserDetailRequest({
         id: Number(value?.id),
         successCb: (user: any) => {
-          const postData = {
-            ...user,
-            // A Program Organizer's current team, labelled for the multi-select. These arrive
-            // already scoped to open mappings, so an SK whose mapping was closed does not
-            // reappear pre-selected on the next edit.
-            shasthyaKormis: (user.shasthyaKormis || []).map((sk: any) => ({
-              ...sk,
-              name: `${sk.firstName || ''} ${sk.lastName || ''}`.trim()
-            }))
-          };
+          // Labels the SK's current Program Organizer and the PO's current team for the selects.
+          // The team arrives already scoped to open mappings, so an SK whose mapping was closed
+          // does not reappear pre-selected on the next edit.
+          const postData = withProgramOrganizerLabels(user);
           userForEdit.current = { users: [{ ...postData }] };
           if (hasShastiyaKormiRole && userId) {
             // fetchUserDetailRequest already returns this user's (active-only) Shasthya

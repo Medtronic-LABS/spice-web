@@ -34,6 +34,8 @@ const getLockedUsersCount = (state: AppState) => state.user.totalLockedUsers;
 const getcommunityList = (state: AppState) => state.user.communityList;
 const getLockedUsersLoading = (state: AppState) => state.user.islockedUsersLoading;
 const getDesignationList = (state: AppState) => state.user.designationList;
+const getProgramOrganizerList = (state: AppState) => state.user.programOrganizerList;
+const getProgramOrganizerListLoading = (state: AppState) => state.user.programOrganizerListLoading;
 const getShasthyaKormiCandidateList = (state: AppState) => state.user.shasthyaKormiCandidateList;
 const getShasthyaKormiCandidateListLoading = (state: AppState) => state.user.shasthyaKormiCandidateListLoading;
 const getIsTACLoading = (state: AppState) => state.user.isTermsConditionsLoading;
@@ -77,6 +79,11 @@ export const lockedUsers = createSelector(getLockedUsers, (users) => users);
 export const lockedUsersCount = createSelector(getLockedUsersCount, (total) => total);
 export const isLockedUserLoading = createSelector(getLockedUsersLoading, (loading) => loading);
 export const designationListSelector = createSelector(getDesignationList, (designationList) => designationList);
+export const programOrganizerListSelector = createSelector(getProgramOrganizerList, (list) => list);
+export const programOrganizerLoadingSelector = createSelector(
+  getProgramOrganizerListLoading,
+  (loading) => loading
+);
 export const shasthyaKormiCandidateListSelector = createSelector(getShasthyaKormiCandidateList, (list) => list);
 export const shasthyaKormiCandidateLoadingSelector = createSelector(
   getShasthyaKormiCandidateListLoading,

@@ -57,6 +57,7 @@ import {
 import { IRoles, IUser, IUserFormProps } from '../../store/user/types';
 import { formatCountryCode, formatUserToastMsg, removeRedRiskFromRoleArray } from '../../utils/commonUtils';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
+import { withProgramOrganizerLabels } from '../../utils/personNameUtils';
 import {
   composeValidators,
   convertToNumber,
@@ -77,6 +78,7 @@ import { DynamicCHForm } from './userConditionalFields/DynamicCHForm';
 import BranchTaggingFields from './userConditionalFields/BranchTaggingFields';
 import useUserFormUtils, {
   filterRolesByAppTypeFn,
+  getMultiDistrictAdminReportDefaults,
   getHfFilteredByRole,
   getSpiceRoleOptionsForHF,
   isVillageBasedRoleSelection
@@ -551,13 +553,11 @@ const UserForm = ({
         form.change(`${formName}[${index}].reportUserOrganization`, userData.reportUserOrganization || null);
         form.change(`${formName}[${index}].insightUserOrganization`, userData.insightUserOrganization || null);
         form.change(`${formName}[${index}].supervisor`, userData.supervisor || '');
-        form.change(
-          `${formName}[${index}].shasthyaKormis`,
-          (userData.shasthyaKormis || []).map((sk: any) => ({
-            ...sk,
-            name: `${sk.firstName || ''} ${sk.lastName || ''}`.trim()
-          }))
-        );
+        // Required, not cosmetic: an empty field is saved as programOrganizerId: null, which would
+        // clear this SK's existing mapping when they are added to another facility.
+        const { programOrganizer, shasthyaKormis } = withProgramOrganizerLabels(userData);
+        form.change(`${formName}[${index}].programOrganizer`, programOrganizer);
+        form.change(`${formName}[${index}].shasthyaKormis`, shasthyaKormis);
         form.change(`${formName}[${index}].selectedVillages`, userData.selectedVillages || []);
         form.change(`${formName}[${index}].timezone`, userData.timezone || []);
         form.change(`${formName}[${index}].culture`, userData.culture || null);
@@ -1263,6 +1263,18 @@ const UserForm = ({
                                   (reportRole: { name: string }) => reportRole.name !== hf4ReportUser
                                 );
                                 form.change(`${formName}[${index}].reportRoles`, reportRolesNew);
+                              }
+                              // The multi-district admin (DSO) always gets the Reports suite with Report Admin (UHIS-3579)
+                              const multiDistrictAdminDefaults = getMultiDistrictAdminReportDefaults({
+                                selectedSpiceRoles: values,
+                                reportRoleOptions: reportRolesRef.current,
+                                suiteAccessOptions: suiteAccess,
+                                currentSuiteAccess: formSuiteAccess
+                              });
+                              if (multiDistrictAdminDefaults) {
+                                reportRolesNew = multiDistrictAdminDefaults.reportRoles;
+                                form.change(`${formName}[${index}].suiteAccess`, multiDistrictAdminDefaults.suiteAccess);
+                                form.change(`${formName}[${index}].reportRoles`, multiDistrictAdminDefaults.reportRoles);
                               }
                               const currentAllRoles = [...reportRolesNew, ...insightRoles, ...values];
                               getRoleOptions(index, currentAllRoles);

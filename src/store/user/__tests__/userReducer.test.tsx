@@ -948,6 +948,67 @@ describe('userReducer', () => {
     expect(userReducer(initialState, action)).toEqual(expectedState);
   });
 
+  it('should handle FETCH_PROGRAM_ORGANIZERS_REQUEST', () => {
+    const initialState: any = {
+      programOrganizerListLoading: false,
+      programOrganizerList: ['STALE_PO']
+    };
+    const action: any = {
+      type: USERTYPES.FETCH_PROGRAM_ORGANIZERS_REQUEST
+    };
+    const expectedState = {
+      programOrganizerListLoading: true,
+      programOrganizerList: ['STALE_PO']
+    };
+    expect(userReducer(initialState, action)).toEqual(expectedState);
+  });
+
+  it('should handle FETCH_PROGRAM_ORGANIZERS_SUCCESS', () => {
+    const initialState: any = {
+      programOrganizerListLoading: true,
+      programOrganizerList: []
+    };
+    const action: any = {
+      type: USERTYPES.FETCH_PROGRAM_ORGANIZERS_SUCCESS,
+      payload: [{ id: 1, name: 'PO 1' }]
+    };
+    const expectedState = {
+      programOrganizerListLoading: false,
+      programOrganizerList: [{ id: 1, name: 'PO 1' }]
+    };
+    expect(userReducer(initialState, action)).toEqual(expectedState);
+  });
+
+  it('should handle FETCH_PROGRAM_ORGANIZERS_FAILURE', () => {
+    const initialState: any = {
+      programOrganizerListLoading: true,
+      programOrganizerList: []
+    };
+    const action: any = {
+      type: USERTYPES.FETCH_PROGRAM_ORGANIZERS_FAILURE
+    };
+    const expectedState = {
+      programOrganizerListLoading: false,
+      programOrganizerList: []
+    };
+    expect(userReducer(initialState, action)).toEqual(expectedState);
+  });
+
+  it('should handle CLEAR_PROGRAM_ORGANIZERS', () => {
+    const initialState: any = {
+      programOrganizerListLoading: true,
+      programOrganizerList: [{ id: 1, name: 'PO 1' }]
+    };
+    const action: any = {
+      type: USERTYPES.CLEAR_PROGRAM_ORGANIZERS
+    };
+    const expectedState = {
+      programOrganizerListLoading: false,
+      programOrganizerList: []
+    };
+    expect(userReducer(initialState, action)).toEqual(expectedState);
+  });
+
   it('should handle FETCH_SHASTHYA_KORMI_CANDIDATES_REQUEST', () => {
     const initialState: any = {
       shasthyaKormiCandidateListLoading: false,

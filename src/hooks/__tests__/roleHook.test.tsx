@@ -19,7 +19,8 @@ import {
   allSingleRoles,
   areaManagerRole,
   divisionalManagerRole,
-  hoRole
+  hoRole,
+  multiDistrictAdminRole
 } from '../../constants/roleConstants';
 
 jest.mock('../appTypeBasedConfigs', () => ({
@@ -248,6 +249,12 @@ describe('roleHook', () => {
       expect(result.map((r) => r.name)).toEqual(
         expect.arrayContaining([areaManagerRole, divisionalManagerRole, hoRole])
       );
+    });
+
+    it('should include DSO for site users with admin suiteAccessName', () => {
+      const roles = [createRole({ name: multiDistrictAdminRole, groupName: SPICE, suiteAccessName: 'admin' })];
+      const result = filterSPICERoles(roles, { ...baseOptions, isSiteUser: true, isCommunity: true }, []);
+      expect(result.map((r) => r.name)).toEqual([multiDistrictAdminRole]);
     });
   });
 
@@ -532,5 +539,34 @@ describe('roleHook', () => {
       expect(disabledSpiceNames).not.toContain(singleRole);
       }
     );
+
+    describe('DSO', () => {
+      const selectDso = () => {
+        const onRoleChange = jest.fn();
+        const { result } = renderHook(() =>
+          useRoleMeta({ ...defaultMetaProps, formData: [], disabledRoles: { current: [{}] }, onRoleChange })
+        );
+        const dso = createRole({ name: multiDistrictAdminRole, groupName: SPICE, id: 1 });
+        const nurse = createRole({ name: 'NURSE', groupName: SPICE, id: 2 });
+        const reportAdmin = createRole({ name: reportAdminRole[0], groupName: REPORTS, id: 10 });
+        const facilityReportAdmin = createRole({ name: 'FACILITY_REPORT_ADMIN', groupName: REPORTS, id: 11 });
+        result.current.roleChange({
+          allRoles: [dso],
+          index: 0,
+          appTypeBasedRoles: { SPICE: [dso, nurse], REPORTS: [reportAdmin, facilityReportAdmin], INSIGHTS: [] }
+        });
+        return onRoleChange.mock.calls[0][0].disabledRoles[0];
+      };
+
+      it('disables every other SPICE role', () => {
+        const disabled = selectDso();
+        expect(disabled.SPICE.map((r: IRoles) => r.name)).toEqual(['NURSE']);
+      });
+
+      it('leaves Report Admin as the only selectable report role', () => {
+        const disabled = selectDso();
+        expect(disabled.REPORTS.map((r: IRoles) => r.name)).toEqual(['FACILITY_REPORT_ADMIN']);
+      });
+    });
   });
 });

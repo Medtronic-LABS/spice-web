@@ -25,6 +25,7 @@ const SERVICE_REPO_MAP: Record<string, string> = {
   'fhir-server': 'fhir-server',
   'notification-service': 'notification-service',
   'offline-service': 'offline-service',
+  'simple-integration-service': 'simple-integration-service',
   'spice-service': 'spice-service',
   'spice-web': 'spice_web',
   'user-service': 'user-service'

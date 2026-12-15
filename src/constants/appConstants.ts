@@ -46,7 +46,8 @@ const APPCONSTANTS = {
     PEER_SUPERVISOR: 'PEER_SUPERVISOR',
     AREA_MANAGER: 'AREA_MANAGER',
     DIVISIONAL_MANAGER: 'DIVISIONAL_MANAGER',
-    HO: 'HO'
+    HO: 'HO',
+    MULTI_DISTRICT_ADMIN: 'MULTI_DISTRICT_ADMIN'
   },
   ALL_ROLES: {
     SUPER_USER: 'SUPER_USER',
@@ -264,6 +265,7 @@ const APPCONSTANTS = {
   VILLAGES_FETCH_FAIL: 'Failed to fetch Unions. Please try after sometime.',
   SUBVILLAGES_FETCH_FAIL: 'Failed to fetch villages. Please try after sometime.',
   BRANCHES_BY_UNIONS_FETCH_FAIL: 'Failed to fetch branches. Please try after sometime.',
+  PROGRAM_ORGANIZERS_FETCH_FAIL: 'Failed to fetch Program Organizers. Please try after sometime.',
   SHASTHYA_KORMI_CANDIDATES_FETCH_FAIL: 'Failed to fetch Shastiya Kormis. Please try after sometime.',
   ADD_ANOTHER_USER: 'Add Another User',
   IS_TERMS_CONDITIONS_DISMISSED: 'isTacD',
@@ -571,6 +573,7 @@ export const BACKEND_SERVICES = [
   'fhir-server',
   'notification-service',
   'offline-service',
+  'simple-integration-service',
   'spice-service',
   'user-service'
 ];

@@ -54,6 +54,7 @@ import {
   ISSUserInputItem
 } from '../../utils/formatObjectUtils';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
+import { withProgramOrganizerLabels } from '../../utils/personNameUtils';
 import HealthFacilityDetailsForm from '../createHealthFacility/HealthFacilityDetailsForm';
 import { onlyCHWRoles, shastiyaKormiRole } from '../../constants/roleConstants';
 import ConfirmationModalPopup from '../../components/customTable/ConfirmationModalPopup';
@@ -420,7 +421,9 @@ const HealthFacilitySummary = (): React.ReactElement => {
           id: Number(user?.id),
           successCb: (userData: any) => {
             setIsHFUserEdit(true);
-            const postData = { ...userData };
+            // Label the SK's Program Organizer and the PO's SK team for the form's selects,
+            // the same as the User list edit; otherwise the PO field loads looking empty.
+            const postData = withProgramOrganizerLabels(userData);
             hfUserForEdit.current = { users: [{ ...postData }] };
             const hasShastiyaKormiRole = (postData.roles || []).some(
               (selectedRole: { name?: string }) => selectedRole.name?.toUpperCase() === shastiyaKormiRole

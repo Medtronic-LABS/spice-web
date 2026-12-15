@@ -72,7 +72,8 @@ jest.mock('../userFormUtils', () => {
     filterRolesByAppTypeFn: (roles: any) => roles || {},
     isVillageBasedRoleSelection: jest.fn(() => false),
     getHfFilteredByRole: actual.getHfFilteredByRole,
-    getSpiceRoleOptionsForHF: actual.getSpiceRoleOptionsForHF
+    getSpiceRoleOptionsForHF: actual.getSpiceRoleOptionsForHF,
+    getMultiDistrictAdminReportDefaults: actual.getMultiDistrictAdminReportDefaults
   };
 });
 
@@ -222,6 +223,15 @@ jest.mock('../../multiSelect/MultiSelect', () => ({
             }
           >
             trigger-nurse
+          </button>
+          <button
+            type='button'
+            data-testid='spice-role-change-trigger-dso'
+            onClick={() =>
+              props.onChange([{ id: 9, name: 'MULTI_DISTRICT_ADMIN', displayName: 'DSO', groupName: 'SPICE' }], 0)
+            }
+          >
+            trigger-dso
           </button>
         </>
       )}
@@ -837,6 +847,88 @@ describe('UserForm', () => {
             allRoles: expect.arrayContaining([expect.objectContaining({ name: chcpRole })])
           })
         );
+      });
+    });
+
+    describe('DSO role (UHIS-3579)', () => {
+      const reportAdmin = { id: 7, name: 'REPORT_ADMIN', displayName: 'Report Admin', groupName: 'REPORTS' };
+      const facilityReportAdmin = {
+        id: 8,
+        name: 'FACILITY_REPORT_ADMIN',
+        displayName: 'Facility Report Admin',
+        groupName: 'REPORTS'
+      };
+      const dsoData = [
+        {
+          suiteAccess: [{ groupName: 'SPICE', label: 'SPICE' }],
+          role: [],
+          roles: [],
+          reportRoles: [],
+          insightRoles: []
+        }
+      ];
+
+      const offerReportRoles = (reportRoleOptions: any[]) =>
+        mockGetRoleOptions.mockImplementation(() => {
+          mockRoleOptionsFn?.({
+            spiceRoleOptions: [{ id: 9, name: 'MULTI_DISTRICT_ADMIN', displayName: 'DSO', groupName: 'SPICE', appTypes: ['web'] }],
+            reportRoleOptions,
+            insightRoleOptions: []
+          });
+        });
+
+      it('selects the Reports suite and the Report Admin role when DSO is chosen', async () => {
+        mockGetSuiteAccessList.mockReturnValue([
+          { groupName: 'REPORTS', label: 'REPORTS' },
+          { groupName: 'SPICE', label: 'SPICE' }
+        ]);
+        offerReportRoles([facilityReportAdmin, reportAdmin]);
+        mockRoleChange.mockClear();
+        renderUserForm({ isSiteUser: true, data: dsoData }, storeWithChcpRole);
+
+        await waitFor(() => {
+          expect(screen.getByTestId('spice-role-change-trigger-dso')).toBeInTheDocument();
+        });
+        fireEvent.click(screen.getByTestId('spice-role-change-trigger-dso'));
+
+        await waitFor(() => {
+          expect(mockRoleChange).toHaveBeenCalledWith(
+            expect.objectContaining({
+              allRoles: expect.arrayContaining([
+                expect.objectContaining({ name: 'MULTI_DISTRICT_ADMIN' }),
+                expect.objectContaining({ name: 'REPORT_ADMIN' })
+              ])
+            })
+          );
+        });
+        const lastCall = mockRoleChange.mock.calls[mockRoleChange.mock.calls.length - 1][0];
+        expect(lastCall.allRoles.map((role: { name: string }) => role.name)).not.toContain('FACILITY_REPORT_ADMIN');
+        // the Reports suite is now selected, so its role field is rendered
+        await waitFor(() => {
+          expect(screen.getByText('REPORTS Role')).toBeInTheDocument();
+        });
+      });
+
+      it('leaves the report role alone when the logged-in user cannot assign Report Admin', async () => {
+        mockGetSuiteAccessList.mockReturnValue([
+          { groupName: 'REPORTS', label: 'REPORTS' },
+          { groupName: 'SPICE', label: 'SPICE' }
+        ]);
+        offerReportRoles([facilityReportAdmin]);
+        mockRoleChange.mockClear();
+        renderUserForm({ isSiteUser: true, data: dsoData }, storeWithChcpRole);
+
+        await waitFor(() => {
+          expect(screen.getByTestId('spice-role-change-trigger-dso')).toBeInTheDocument();
+        });
+        fireEvent.click(screen.getByTestId('spice-role-change-trigger-dso'));
+
+        await waitFor(() => {
+          expect(mockRoleChange).toHaveBeenCalled();
+        });
+        const lastCall = mockRoleChange.mock.calls[mockRoleChange.mock.calls.length - 1][0];
+        expect(lastCall.allRoles.map((role: { name: string }) => role.name)).toEqual(['MULTI_DISTRICT_ADMIN']);
+        expect(screen.queryByText('REPORTS Role')).not.toBeInTheDocument();
       });
     });
 
