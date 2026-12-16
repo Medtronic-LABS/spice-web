@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { appEnv } from '../../config/env';
-import { PROTECTED_ROUTES, routesWithSideMenu } from '../../constants/route';
+import { FAILED_SYNC_ROLES, PROTECTED_ROUTES, routesWithSideMenu } from '../../constants/route';
 import styles from './SideMenu.module.scss';
 import { fetchSideMenuRequest } from '../../store/common/actions';
 import { getLoadingSelector, getSideMenuSelector } from '../../store/common/selectors';
@@ -195,6 +195,11 @@ const SideMenu = memo(({ className }: ISideMenuProps) => {
       let choosenRoutes: ISideMenu[] = appEnv.deviceBindingEnabled
         ? [...rawMenu]
         : rawMenu.filter((menu: ISideMenu) => menu?.name !== APPCONSTANTS.WHITELIST_DEVICE_MENU_NAME);
+      // The FAILED_SYNC entry is seeded in the menu data for both SUPER_USER and SUPER_ADMIN, but only roles in
+      // FAILED_SYNC_ROLES may see it (UHIS-3981): the same list the Failed Sync route and the Sync Health links use.
+      if (!(role && FAILED_SYNC_ROLES.includes(role))) {
+        choosenRoutes = choosenRoutes.filter((menu: ISideMenu) => menu?.name !== APPCONSTANTS.FAILED_SYNC_MENU_NAME);
+      }
       choosenRoutes = choosenRoutes.map((menu: ISideMenu) => {
         menu = { ...menu };
         const contextAwareRoute = getContextAwareRoute(menu?.route);
@@ -216,7 +221,7 @@ const SideMenu = memo(({ className }: ISideMenuProps) => {
       setFetchedSideMenu(choosenRoutes);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [appTypes, chiefdomId, countryIdValue, countryTenantId, districtId, healthFacilityId, regionId, branchId, tenantId, userTenantIdValue, getContextAwareRoute, getTenantIdForRoute]
+    [appTypes, chiefdomId, countryIdValue, countryTenantId, districtId, healthFacilityId, regionId, branchId, tenantId, userTenantIdValue, getContextAwareRoute, getTenantIdForRoute, role]
   );
 
   /**

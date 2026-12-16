@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Link, generatePath, useParams } from 'react-router-dom';
 import DetailCard from '../../components/detailCard/DetailCard';
 import APPCONSTANTS from '../../constants/appConstants';
-import { PROTECTED_ROUTES } from '../../constants/route';
+import { FAILED_SYNC_ROLES, PROTECTED_ROUTES } from '../../constants/route';
 import { useHistoryCompat as useHistory } from '../../utils/routerCompat';
 import { fetchUserSyncHealth } from '../../services/offlineSyncAPI';
+import { roleSelector } from '../../store/user/selectors';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import styles from './SyncHealth.module.scss';
 import { ISyncHealth, ISyncHealthDaily, SyncHealthReason } from './types';
@@ -175,6 +177,9 @@ const SyncHealth = (): React.ReactElement => {
   const [hover, setHover] = useState<IChartHover | null>(null);
   const [sinceDays, setSinceDays] = useState<number | null>(null);
   const history = useHistory();
+  const role = useSelector(roleSelector);
+  // Only roles allowed into Failed Sync (UHIS-3981) get a link to it. Super Admin keeps this page without one.
+  const canOpenFailedSync = !!role && FAILED_SYNC_ROLES.includes(role);
 
   /**
    * Handles the Since Days filter change. Widening it asks the server to count failedUploads (and the
@@ -313,12 +318,12 @@ const SyncHealth = (): React.ReactElement => {
                   <div className={styles.fact}>
                     <div className={styles.label}>{`Failed uploads (last ${data.failedUploadsSinceDays} days)`}</div>
                     <div className={styles.value}>
-                      {data.failedUploads > 0 ? (
+                      {data.failedUploads > 0 && canOpenFailedSync ? (
                         <Link to={failedSyncLink} className={styles.factLink}>
                           {data.failedUploads}
                         </Link>
                       ) : (
-                        0
+                        data.failedUploads
                       )}
                     </div>
                   </div>
@@ -384,11 +389,13 @@ const SyncHealth = (): React.ReactElement => {
                   )}
                 </div>
 
-                <div className='mt-1'>
-                  <Link to={failedSyncLink} className='btn secondary-btn px-1dot125'>
-                    View failed and recovered uploads
-                  </Link>
-                </div>
+                {canOpenFailedSync && (
+                  <div className='mt-1'>
+                    <Link to={failedSyncLink} className='btn secondary-btn px-1dot125'>
+                      View failed and recovered uploads
+                    </Link>
+                  </div>
+                )}
               </>
             )}
           </div>

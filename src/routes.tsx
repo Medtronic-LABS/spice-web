@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, type ComponentType, type LazyExoticComponent } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
-import { PROTECTED_ROUTES, PUBLIC_ROUTES } from './constants/route';
+import { FAILED_SYNC_ROLES, PROTECTED_ROUTES, PUBLIC_ROUTES } from './constants/route';
 import { AppLayout } from './components/appLayout/AppLayout';
 
 import APPCONSTANTS from './constants/appConstants';
@@ -416,7 +416,8 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.failedSync,
       exact: true,
       component: FailedSync,
-      authorisedRoles: SU_SA
+      // UHIS-3981: Super User only (shared with the Sync Health links). Sync Health below keeps SU_SA.
+      authorisedRoles: FAILED_SYNC_ROLES
     },
     {
       path: PROTECTED_ROUTES.syncHealth,

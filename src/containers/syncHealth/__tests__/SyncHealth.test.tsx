@@ -5,6 +5,7 @@ import configureStore from 'redux-mock-store';
 import SyncHealth from '../SyncHealth';
 import { fetchUserSyncHealth } from '../../../services/offlineSyncAPI';
 import toastCenter from '../../../utils/toastCenter';
+import { FAILED_SYNC_ROLES } from '../../../constants/route';
 
 jest.mock('../../../services/offlineSyncAPI');
 jest.mock('../../../utils/toastCenter', () => ({
@@ -19,7 +20,7 @@ const mockFetch = fetchUserSyncHealth as jest.Mock;
 // otherwise holds all of its own state locally.
 const mockStore = configureStore([]);
 const store = mockStore({
-  user: { country: { id: 1 }, appTypes: [] },
+  user: { user: { role: 'SUPER_USER' }, country: { id: 1 }, appTypes: [] },
   common: { labelName: null }
 });
 
@@ -191,5 +192,121 @@ describe('SyncHealth', () => {
     renderPage();
 
     await waitFor(() => expect(toastCenter.error).toHaveBeenCalled());
+  });
+});
+
+describe('SyncHealth entry points into Failed Sync (UHIS-3981)', () => {
+  const BUTTON = 'View failed and recovered uploads';
+  const FAILED_SYNC_HREF = '/region/1/2/failed-sync?spiceUserId=7&sinceDays=7';
+
+  afterEach(() => jest.clearAllMocks());
+
+  // The role lives at state.user.user.role. The page itself is the same for every role; only the links differ.
+  const renderAs = (role?: string) =>
+    render(
+      <Provider
+        store={mockStore({
+          user: { user: role ? { role } : undefined, country: { id: 1 }, appTypes: [] },
+          common: { labelName: null }
+        })}
+      >
+        <MemoryRouter initialEntries={['/region/1/2/sync-health/7']}>
+          <Routes>
+            <Route path='/region/:regionId/:tenantId/sync-health/:userId' element={<SyncHealth />} />
+          </Routes>
+        </MemoryRouter>
+      </Provider>
+    );
+
+  const failedUploadsValue = () => screen.getByText('Failed uploads (last 7 days)').nextElementSibling as HTMLElement;
+
+  it('shows the failed-uploads count to SUPER_ADMIN as plain text, not a link', async () => {
+    mockFetch.mockResolvedValue({ data: { ...base, status: 'ATTENTION', reasons: ['FAILED_UPLOADS'], failedUploads: 3 } });
+    renderAs('SUPER_ADMIN');
+
+    expect(await screen.findByText('Failed uploads (last 7 days)')).toBeInTheDocument();
+    expect(failedUploadsValue()).toHaveTextContent('3');
+    expect(failedUploadsValue().querySelector('a')).toBeNull();
+    expect(screen.queryByRole('link', { name: '3' })).not.toBeInTheDocument();
+  });
+
+  it('hides the Failed Sync button from SUPER_ADMIN and links nowhere near Failed Sync', async () => {
+    mockFetch.mockResolvedValue({ data: { ...base, status: 'ATTENTION', reasons: ['FAILED_UPLOADS'], failedUploads: 3 } });
+    const { container } = renderAs('SUPER_ADMIN');
+
+    expect(await screen.findByText('Failed uploads (last 7 days)')).toBeInTheDocument();
+    expect(screen.queryByText(BUTTON)).not.toBeInTheDocument();
+    expect(container.querySelector('a[href*="failed-sync"]')).toBeNull();
+  });
+
+  it('shows SUPER_ADMIN a zero count as plain text with no button', async () => {
+    mockFetch.mockResolvedValue({ data: base });
+    renderAs('SUPER_ADMIN');
+
+    expect(await screen.findByText('Failed uploads (last 7 days)')).toBeInTheDocument();
+    expect(failedUploadsValue()).toHaveTextContent('0');
+    expect(screen.queryByText(BUTTON)).not.toBeInTheDocument();
+  });
+
+  it('keeps the rest of the page for SUPER_ADMIN: banner, stuck details and devices', async () => {
+    mockFetch.mockResolvedValue({
+      data: {
+        ...base,
+        status: 'STUCK',
+        reasons: ['STUCK', 'FAILED_UPLOADS'],
+        failedUploads: 3,
+        stuck: { since: '2026-11-02T16:35:00Z', checks: 239 }
+      }
+    });
+    renderAs('SUPER_ADMIN');
+
+    expect(await screen.findByText('Sync is stuck')).toBeInTheDocument();
+    expect(screen.getByText(/239 checks/)).toBeInTheDocument();
+    expect(screen.getByText('dev-1')).toBeInTheDocument();
+    expect(mockFetch).toHaveBeenCalledWith(7, null);
+  });
+
+  it('keeps the clickable count and the button for SUPER_USER', async () => {
+    mockFetch.mockResolvedValue({ data: { ...base, status: 'ATTENTION', reasons: ['FAILED_UPLOADS'], failedUploads: 3 } });
+    renderAs('SUPER_USER');
+
+    expect(await screen.findByRole('link', { name: '3' })).toHaveAttribute('href', FAILED_SYNC_HREF);
+    expect(screen.getByRole('link', { name: BUTTON })).toHaveAttribute('href', FAILED_SYNC_HREF);
+  });
+
+  // Links are driven by the same allow list as the Failed Sync route, so a role outside it never gets one.
+  // (These roles cannot open Sync Health at all: its route is SU_SA. This only pins the rule.)
+  it.each([['REGION_ADMIN'], ['HO'], [undefined]])(
+    'shows %s no Failed Sync links, because it is outside the Failed Sync allow list',
+    async (role) => {
+      mockFetch.mockResolvedValue({ data: { ...base, status: 'ATTENTION', reasons: ['FAILED_UPLOADS'], failedUploads: 3 } });
+      const { container } = renderAs(role);
+
+      expect(await screen.findByText('Failed uploads (last 7 days)')).toBeInTheDocument();
+      expect(failedUploadsValue()).toHaveTextContent('3');
+      expect(container.querySelector('a[href*="failed-sync"]')).toBeNull();
+      expect(screen.queryByText(BUTTON)).not.toBeInTheDocument();
+    }
+  );
+
+  it.each(FAILED_SYNC_ROLES)('shows %s, a role in the Failed Sync allow list, both links', async (role) => {
+    mockFetch.mockResolvedValue({ data: { ...base, status: 'ATTENTION', reasons: ['FAILED_UPLOADS'], failedUploads: 3 } });
+    renderAs(role);
+
+    expect(await screen.findByRole('link', { name: '3' })).toHaveAttribute('href', FAILED_SYNC_HREF);
+    expect(screen.getByRole('link', { name: BUTTON })).toHaveAttribute('href', FAILED_SYNC_HREF);
+  });
+
+  it('keeps Super User as the only role in the Failed Sync allow list', () => {
+    expect(FAILED_SYNC_ROLES).toEqual(['SUPER_USER']);
+  });
+
+  it('keeps the button for SUPER_USER even when nothing has failed, as before', async () => {
+    mockFetch.mockResolvedValue({ data: base });
+    renderAs('SUPER_USER');
+
+    expect(await screen.findByRole('link', { name: BUTTON })).toHaveAttribute('href', FAILED_SYNC_HREF);
+    expect(failedUploadsValue()).toHaveTextContent('0');
+    expect(failedUploadsValue().querySelector('a')).toBeNull();
   });
 });
