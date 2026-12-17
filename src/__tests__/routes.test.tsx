@@ -72,6 +72,16 @@ jest.mock('../containers/healthFacility/HealthFacilitySummary', () => ({
   default: () => <div>HealthFacilitySummary</div>
 }));
 
+jest.mock('../containers/failedSync/FailedSync', () => ({
+  __esModule: true,
+  default: () => <div>FailedSync</div>
+}));
+
+jest.mock('../containers/syncHealth/SyncHealth', () => ({
+  __esModule: true,
+  default: () => <div>SyncHealth</div>
+}));
+
 jest.mock('../containers/deviceWhitelist/DeviceWhitelist', () => ({
   __esModule: true,
   default: () => <div>DeviceWhitelist</div>
@@ -318,5 +328,45 @@ describe('device whitelist route feature flag', () => {
 
     expect(await screen.findByText('Admin')).toBeInTheDocument();
     expect(screen.queryByText('DeviceWhitelist')).not.toBeInTheDocument();
+  });
+});
+
+describe('failed sync route authorisation (UHIS-3981)', () => {
+  const failedSyncPath = PROTECTED_ROUTES.failedSync.replace(':regionId', '1').replace(':tenantId', '2');
+  const syncHealthPath = PROTECTED_ROUTES.syncHealth
+    .replace(':regionId', '1')
+    .replace(':tenantId', '2')
+    .replace(':userId', '5');
+
+  it('renders the failed sync screen for super user', async () => {
+    renderLoggedInRoute(APPCONSTANTS.ROLES.SUPER_USER, failedSyncPath);
+
+    expect(await screen.findByText('FailedSync')).toBeInTheDocument();
+  });
+
+  it.each([APPCONSTANTS.ROLES.SUPER_ADMIN, APPCONSTANTS.ROLES.REGION_ADMIN])(
+    'redirects %s to the landing page instead of the failed sync screen',
+    async (role) => {
+      renderLoggedInRoute(role, failedSyncPath);
+
+      expect(await screen.findByText('Admin')).toBeInTheDocument();
+      expect(screen.queryByText('FailedSync')).not.toBeInTheDocument();
+    }
+  );
+
+  it.each([APPCONSTANTS.ROLES.SUPER_USER, APPCONSTANTS.ROLES.SUPER_ADMIN])(
+    'keeps the sync health screen available to %s',
+    async (role) => {
+      renderLoggedInRoute(role, syncHealthPath);
+
+      expect(await screen.findByText('SyncHealth')).toBeInTheDocument();
+    }
+  );
+
+  it('keeps the sync health screen closed to roles outside super user and super admin', async () => {
+    renderLoggedInRoute(APPCONSTANTS.ROLES.REGION_ADMIN, syncHealthPath);
+
+    expect(await screen.findByText('Admin')).toBeInTheDocument();
+    expect(screen.queryByText('SyncHealth')).not.toBeInTheDocument();
   });
 });

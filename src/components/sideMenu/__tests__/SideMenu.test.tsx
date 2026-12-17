@@ -8,7 +8,7 @@ import MOCK_DATA_CONSTANTS from '../../../tests/mockData/commonDataConstants';
 import { LegacyRoute as Route } from '../../../tests/routerTestUtils';
 import { createMemoryHistory } from 'history';
 import { FETCH_SIDEMENU_REQUEST } from '../../../store/common/actionTypes';
-import { PROTECTED_ROUTES } from '../../../constants/route';
+import { FAILED_SYNC_ROLES, PROTECTED_ROUTES } from '../../../constants/route';
 
 const { ROLES } = APPCONSTANTS;
 const mockStore = configureMockStore();
@@ -366,6 +366,87 @@ describe('SideMenu', () => {
       expect(getByText('Region')).toBeInTheDocument();
       expect(getByText('Device Whitelist')).toBeInTheDocument();
       unmount();
+    });
+  });
+
+  describe('failed sync menu entry (UHIS-3981)', () => {
+    // FAILED_SYNC is seeded in the menu data for SUPER_USER and SUPER_ADMIN and arrives through the side menu API
+    // (public.menu has no per-item flag, and the endpoint ignores the row-level flags). So the menu applies the same
+    // FAILED_SYNC_ROLES allow list as the Failed Sync route and the Sync Health links.
+    const storeFor = (role?: string) =>
+      mockStore({
+        ...initialState,
+        user: { user: { role, country: { id: 1 } } },
+        common: {
+          ...initialState.common,
+          sideMenu: {
+            list: {
+              BY_REGION: [
+                { name: 'REGION', order: 0, route: PROTECTED_ROUTES.region, displayName: 'Region' },
+                { name: 'FAILED_SYNC', order: 1, route: PROTECTED_ROUTES.failedSync, displayName: 'Failed Sync' }
+              ]
+            }
+          }
+        }
+      });
+
+    const otherRoles = Object.values(ROLES).filter(
+      (role) => role !== ROLES.SUPER_ADMIN && !FAILED_SYNC_ROLES.includes(role)
+    );
+
+    it('keeps the Failed Sync entry for super user', () => {
+      const { getByText, unmount } = renderComponent(
+        storeFor(ROLES.SUPER_USER),
+        '/region/2/3',
+        PROTECTED_ROUTES.region
+      );
+      expect(getByText('Region')).toBeInTheDocument();
+      expect(getByText('Failed Sync')).toBeInTheDocument();
+      unmount();
+    });
+
+    it('hides the Failed Sync entry for super admin but keeps its other entries', () => {
+      const { getByText, queryByText, unmount } = renderComponent(
+        storeFor(ROLES.SUPER_ADMIN),
+        '/region/2/3',
+        PROTECTED_ROUTES.region
+      );
+      expect(getByText('Region')).toBeInTheDocument();
+      expect(queryByText('Failed Sync')).not.toBeInTheDocument();
+      unmount();
+    });
+
+    it.each(otherRoles)(
+      'hides the Failed Sync entry for %s, a role outside the allow list, but keeps its other entries',
+      (role) => {
+        const { getByText, queryByText, unmount } = renderComponent(
+          storeFor(role),
+          '/region/2/3',
+          PROTECTED_ROUTES.region
+        );
+        expect(getByText('Region')).toBeInTheDocument();
+        expect(queryByText('Failed Sync')).not.toBeInTheDocument();
+        unmount();
+      }
+    );
+
+    it('hides the Failed Sync entry while the role is not known yet', () => {
+      const { getByText, queryByText, unmount } = renderComponent(
+        storeFor(undefined),
+        '/region/2/3',
+        PROTECTED_ROUTES.region
+      );
+      expect(getByText('Region')).toBeInTheDocument();
+      expect(queryByText('Failed Sync')).not.toBeInTheDocument();
+      unmount();
+    });
+
+    it('shows the Failed Sync entry to exactly the roles in FAILED_SYNC_ROLES', () => {
+      Object.values(ROLES).forEach((role) => {
+        const { queryByText, unmount } = renderComponent(storeFor(role), '/region/2/3', PROTECTED_ROUTES.region);
+        expect(Boolean(queryByText('Failed Sync'))).toBe(FAILED_SYNC_ROLES.includes(role));
+        unmount();
+      });
     });
   });
 });

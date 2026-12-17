@@ -381,6 +381,8 @@ const APPCONSTANTS = {
   // V2026_11_02_003__ADD_DEVICE_WHITELIST_SIDE_MENU_FOR_SUPER_USER_SUPER_ADMIN.sql. The menu is
   // served by the API, so this name is how the device binding feature flag filters it out.
   WHITELIST_DEVICE_MENU_NAME: 'WHITELIST_DEVICE',
+  // Side menu entry name seeded by V2026_10_19_000__ADD_FAILED_SYNC_SIDE_MENU_FOR_SUPER_USER_SUPER_ADMIN.sql.
+  FAILED_SYNC_MENU_NAME: 'FAILED_SYNC',
 
   UNLOCK_USER_SUCCESS: 'User unlocked successfully.',
   UNLOCK_USER_FAIL: 'Unable to unlock the user. Please try after sometime.',

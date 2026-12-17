@@ -93,6 +93,9 @@ export const PROTECTED_ROUTES = {
   workflowCustomization: '/region/:regionId/:tenantId/:form/workflowCustomize/:clinicalWorkflowId/:workflowId'
 };
 
+/** Roles that may open Failed Sync, and so the only roles shown a link to it (UHIS-3981). Sync Health uses SU_SA. */
+export const FAILED_SYNC_ROLES: string[] = [APPCONSTANTS.ROLES.SUPER_USER];
+
 export const routesWithSideMenu = [
   { route: PROTECTED_ROUTES.regionSummary },
   { route: PROTECTED_ROUTES.customizationByRegion },
