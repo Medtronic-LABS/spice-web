@@ -1,4 +1,5 @@
 import APPCONSTANTS from './appConstants';
+import { PERMISSION_KEYS } from './permissionKeys';
 
 export const PUBLIC_ROUTES = {
   login: '/',
@@ -195,6 +196,17 @@ export const HOME_PAGE_BY_ROLE = {
   [APPCONSTANTS.ROLES.DIVISIONAL_MANAGER]: PROTECTED_ROUTES.regionDashboard,
   [APPCONSTANTS.ROLES.HO]: PROTECTED_ROUTES.regionDashboard,
 };
+
+/**
+ * The admin home page for a user: the role's entry in HOME_PAGE_BY_ROLE, else the region dashboard for a user
+ * holding REGION_VIEW (UHIS-3797; roles that use permission keys have no entry here), else the landing page.
+ * @param {string} role - The logged-in user's role
+ * @param {string[]} permissions - The logged-in user's permission keys
+ * @returns {string} The home page path; the landing page when the user has none
+ */
+export const getHomePageForUser = (role: string, permissions: readonly string[] = []): string =>
+  HOME_PAGE_BY_ROLE[role] ||
+  (permissions.includes(PERMISSION_KEYS.REGION_VIEW) ? PROTECTED_ROUTES.regionDashboard : PROTECTED_ROUTES.landingPage);
 
 export const COMMUNITY_HOME_PAGE_BY_ROLE = {
   [APPCONSTANTS.ROLES.SUPER_USER]: PROTECTED_ROUTES.regionDashboard,

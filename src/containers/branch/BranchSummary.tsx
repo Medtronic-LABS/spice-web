@@ -15,9 +15,9 @@ import { IBranch, IUpdateBranchRequestPayload } from '../../store/branch/types';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { mapBranchToUpdatePayload } from '../../utils/formatObjectUtils';
 import BranchForm from './BranchForm';
-import { fetchDistrictListRequest } from '../../store/district/actions';
-import { getDistrictListSelector } from '../../store/district/selectors';
-import useCountryId from '../../hooks/useCountryId';
+import { fetchTaggedDistrictsRequest } from '../../store/district/actions';
+import { usePermissions } from '../../hooks/usePermissions';
+import { PERMISSION_KEYS } from '../../constants/permissionKeys';
 import { formatUserToastMsg } from '../../utils/commonUtils';
 
 interface IBranchSummaryRouteParams {
@@ -28,10 +28,11 @@ interface IBranchSummaryRouteParams {
 const BranchSummary: React.FC = () => {
   const dispatch = useAppDispatch();
   const { branchId, tenantId } = useParams<IBranchSummaryRouteParams>();
-  const countryId = useCountryId();
   const branchSummary = useSelector(branchSummarySelector);
   const loading = useSelector(branchLoadingSelector);
-  const districtList = useSelector(getDistrictListSelector);
+  const { can } = usePermissions();
+  // UHIS-3797: Edit needs BRANCH_EDIT for users on permission keys; others keep today's behaviour.
+  const canEdit = can(PERMISSION_KEYS.BRANCH_EDIT, true);
   const {
     district: { s: districtSName },
     chiefdom: { s: chiefdomSName }
@@ -64,13 +65,11 @@ const BranchSummary: React.FC = () => {
     }
   }, [branchId, dispatch]);
 
+  // District options for the edit form, from the user-scoped tagged-districts API (UHIS-3797).
   useEffect(() => {
-    if (tenantId && !districtList.length) {
+    if (tenantId && canEdit) {
       dispatch(
-        fetchDistrictListRequest({
-          countryId,
-          tenantId,
-          isActive: true,
+        fetchTaggedDistrictsRequest({
           failureCb: (e) => {
             toastCenter.error(
               ...getErrorToastArgs(
@@ -83,7 +82,7 @@ const BranchSummary: React.FC = () => {
         })
       );
     }
-  }, [dispatch, districtList.length, countryId, tenantId, districtSName]);
+  }, [dispatch, tenantId, canEdit, districtSName]);
 
   const openEditModal = useCallback(() => {
     setEditModalOpen(true);
@@ -117,9 +116,9 @@ const BranchSummary: React.FC = () => {
         <div className='col-12'>
           <DetailCard
             header='Branch Summary'
-            buttonLabel='Edit Branch'
-            isEdit={true}
-            onButtonClick={openEditModal}
+            buttonLabel={canEdit ? 'Edit Branch' : undefined}
+            isEdit={canEdit}
+            onButtonClick={canEdit ? openEditModal : undefined}
           >
             <div className='row gy-1 mt-0dot25 mb-1dot25 mx-0dot5'>
               {labelData.map(({ label, value }) => (

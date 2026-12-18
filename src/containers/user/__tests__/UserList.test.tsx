@@ -2008,6 +2008,35 @@ describe('UserList Component', () => {
       expect(typeof fetchUserListAction.failureCb).toBe('function');
     });
 
+    const getListRequestForRole = (role: string) => {
+      const localStore = mockStore({
+        ...initialState,
+        user: { ...initialState.user, user: { ...initialState.user.user, role } }
+      });
+      renderComponent(localStore);
+      return localStore.getActions().find((action: any) => action.type === FETCH_HEALTH_FACILITY_USER_LIST_REQUEST);
+    };
+
+    // Geo-scoped roles: without the flag the backend drops inactive users, so a user they deactivate vanishes.
+    it.each([
+      APPCONSTANTS.ROLES.AREA_MANAGER,
+      APPCONSTANTS.ROLES.DIVISIONAL_MANAGER,
+      APPCONSTANTS.ROLES.HO,
+      APPCONSTANTS.ROLES.MULTI_DISTRICT_ADMIN
+    ])('asks for inactive users too for %s', (role: string) => {
+      expect(getListRequestForRole(role).includesDisabled).toBe(true);
+    });
+
+    // Unscoped roles already get inactive users; on the community path the flag would narrow their list instead.
+    it.each([
+      APPCONSTANTS.ROLES.SUPER_ADMIN,
+      APPCONSTANTS.ROLES.SUPER_USER,
+      APPCONSTANTS.ROLES.REGION_ADMIN,
+      APPCONSTANTS.ROLES.HEALTH_FACILITY_ADMIN
+    ])('does not send includesDisabled for %s', (role: string) => {
+      expect(getListRequestForRole(role).includesDisabled).toBeUndefined();
+    });
+
     it('should call fetch user list on mount', async () => {
       const localStore = mockStore({
         user: {

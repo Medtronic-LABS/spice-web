@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, type ComponentType, type LazyExoticC
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 import { FAILED_SYNC_ROLES, PROTECTED_ROUTES, PUBLIC_ROUTES } from './constants/route';
+import { PERMISSION_KEYS, PermissionKey } from './constants/permissionKeys';
 import { AppLayout } from './components/appLayout/AppLayout';
 
 import APPCONSTANTS from './constants/appConstants';
@@ -13,7 +14,8 @@ import {
   initializingSelector,
   getIsLoggingInSelector,
   getIsLoggingOutSelector,
-  loadingSelector
+  loadingSelector,
+  permissionsSelector
 } from './store/user/selectors';
 import Loader from './components/loader/Loader';
 import { appEnv } from './config/env';
@@ -75,6 +77,11 @@ interface IRoute {
 
 interface IProtectedRoute extends IRoute {
   authorisedRoles?: string[];
+  /**
+   * UHIS-3797: a user holding this web permission key may open the route even when their role is not in
+   * authorisedRoles. Only MULTI_DISTRICT_ADMIN has keys today; existing roles still use authorisedRoles.
+   */
+  permissionKey?: PermissionKey;
 }
 
 const RouteElement = ({ route }: { route: IRoute }) => {
@@ -164,13 +171,15 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.regionDashboard,
       exact: true,
       component: RegionDashboard,
-      authorisedRoles: SU_SA_AM_DM_HO
+      authorisedRoles: SU_SA_AM_DM_HO,
+      permissionKey: PERMISSION_KEYS.REGION_VIEW
     },
     {
       path: PROTECTED_ROUTES.region,
       exact: true,
       component: Region,
-      authorisedRoles: SU_SA_RA_AM_DM_HO
+      authorisedRoles: SU_SA_RA_AM_DM_HO,
+      permissionKey: PERMISSION_KEYS.REGION_VIEW
     },
     {
       path: PROTECTED_ROUTES.createRegion,
@@ -260,13 +269,15 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.healthFacilitySummary,
       exact: true,
       component: HealthFacilitySummary,
-      authorisedRoles: SU_SA_RA_DA_CDA_HFA_AM_DM_HO
+      authorisedRoles: SU_SA_RA_DA_CDA_HFA_AM_DM_HO,
+      permissionKey: PERMISSION_KEYS.HEALTH_FACILITY_VIEW
     },
     {
       path: PROTECTED_ROUTES.healthFacilityByRegion,
       exact: true,
       component: HealthFacilityList,
-      authorisedRoles: SU_SA_AM_DM_HO
+      authorisedRoles: SU_SA_AM_DM_HO,
+      permissionKey: PERMISSION_KEYS.HEALTH_FACILITY_VIEW
     },
     {
       path: PROTECTED_ROUTES.healthFacilityByDistrict,
@@ -284,7 +295,8 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.createHealthFacilityByRegion,
       exact: true,
       component: CreateHealthFacility,
-      authorisedRoles: SU_SA_DM_HO
+      authorisedRoles: SU_SA_DM_HO,
+      permissionKey: PERMISSION_KEYS.HEALTH_FACILITY_EDIT
     },
     {
       path: PROTECTED_ROUTES.createHealthFacilityByDistrict,
@@ -314,7 +326,8 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.userByRegion,
       exact: true,
       component: UserList,
-      authorisedRoles: SU_SA_AM_DM_HO
+      authorisedRoles: SU_SA_AM_DM_HO,
+      permissionKey: PERMISSION_KEYS.USER_VIEW
     },
     {
       path: PROTECTED_ROUTES.userByDistrict,
@@ -368,13 +381,15 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.medicationByRegion,
       exact: false,
       component: MedicationList,
-      authorisedRoles: SU_SA_RA
+      authorisedRoles: SU_SA_RA,
+      permissionKey: PERMISSION_KEYS.MEDICATION_VIEW
     },
     {
       path: PROTECTED_ROUTES.labTestByRegion,
       exact: false,
       component: LabTestList,
-      authorisedRoles: SU_SA_RA
+      authorisedRoles: SU_SA_RA,
+      permissionKey: PERMISSION_KEYS.LAB_TEST_VIEW
     },
     {
       path: PROTECTED_ROUTES.customizeLabTest,
@@ -410,7 +425,8 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.branchByRegion,
       exact: true,
       component: BranchList,
-      authorisedRoles: SU_SA_RA
+      authorisedRoles: SU_SA_RA,
+      permissionKey: PERMISSION_KEYS.BRANCH_VIEW
     },
     {
       path: PROTECTED_ROUTES.failedSync,
@@ -435,7 +451,8 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.branchSummary,
       exact: true,
       component: BranchSummary,
-      authorisedRoles: SU_SA_RA
+      authorisedRoles: SU_SA_RA,
+      permissionKey: PERMISSION_KEYS.BRANCH_VIEW
     }
   ];
 })();
@@ -450,6 +467,20 @@ const protectedRoutes: IProtectedRoute[] = (() => {
  */
 const isRouteFeatureEnabled = (route: IProtectedRoute): boolean =>
   route.path !== PROTECTED_ROUTES.deviceWhitelist || appEnv.deviceBindingEnabled;
+
+/**
+ * A route is registered when the user's role is authorised for it, when the user holds its permission key
+ * (UHIS-3797), or when it is the landing page. Routes without a key stay role-only, so a key holder cannot
+ * reach them even by typing the URL: the catch-all redirects to the landing page.
+ * @param {IProtectedRoute} route - The route to check
+ * @param {string} role - The logged-in user's role
+ * @param {string[]} permissions - The logged-in user's permission keys
+ * @returns {boolean} True when the route may be registered for this user
+ */
+export const isRouteAllowed = (route: IProtectedRoute, role: string, permissions: readonly string[]): boolean =>
+  Boolean(route.authorisedRoles?.includes(role)) ||
+  Boolean(route.permissionKey && permissions.includes(route.permissionKey)) ||
+  route.path === PROTECTED_ROUTES.landingPage;
 
 /**
  * Public routes configuration.
@@ -491,6 +522,7 @@ export const AppRoutes = () => {
   const loading = useSelector(loadingSelector);
   const isLoggedIn = useSelector(getIsLoggedInSelector);
   const role = useSelector(roleSelector);
+  const permissions = useSelector(permissionsSelector);
   const data = useSelector(userDataSelector);
 
   const params = new URLSearchParams(document.location.search);
@@ -514,8 +546,7 @@ export const AppRoutes = () => {
       <Suspense fallback={<Loader />}>
         <Routes>
           {protectedRoutes.map((route: IProtectedRoute) =>
-            (route.authorisedRoles?.includes(role) || route.path === PROTECTED_ROUTES.landingPage) &&
-            isRouteFeatureEnabled(route) ? (
+            isRouteAllowed(route, role, permissions) && isRouteFeatureEnabled(route) ? (
               <Route path={route.path} key={route.path} element={<RouteElement route={route} />} />
             ) : null
           )}

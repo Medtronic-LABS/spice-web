@@ -17,16 +17,17 @@ import {
   createBranchRequest,
   updateBranchRequest
 } from '../../store/branch/actions';
-import { fetchDistrictListRequest } from '../../store/district/actions';
+import { fetchTaggedDistrictsRequest } from '../../store/district/actions';
 import { branchListSelector, branchLoadingSelector, branchTotalCountSelector } from '../../store/branch/selectors';
 import { IBranch, ICreateBranchRequestPayload, IUpdateBranchRequestPayload } from '../../store/branch/types';
 import { FormApi } from 'final-form';
 import useAppTypeConfigs from '../../hooks/appTypeBasedConfigs';
-import { getDistrictListSelector } from '../../store/district/selectors';
-import { chiefdomListSelector as getAllChiefdomsSelector } from '../../store/healthFacility/selectors';
+import { getTaggedDistrictListSelector } from '../../store/district/selectors';
+import useTaggedChiefdoms from '../../hooks/useTaggedChiefdoms';
+import { usePermissions } from '../../hooks/usePermissions';
+import { PERMISSION_KEYS } from '../../constants/permissionKeys';
 import useCountryId from '../../hooks/useCountryId';
 import { formatUserToastMsg } from '../../utils/commonUtils';
-import { clearChiefdomList, fetchChiefdomListRequest } from '../../store/healthFacility/actions';
 import { mapBranchToCreatePayload, mapBranchToUpdatePayload } from '../../utils/formatObjectUtils';
 import { useHistoryCompat as useHistory } from '../../utils/routerCompat';
 import { PROTECTED_ROUTES } from '../../constants/route';
@@ -62,8 +63,10 @@ const BranchList = (): React.ReactElement => {
   const branchList = useSelector(branchListSelector);
   const branchCount = useSelector(branchTotalCountSelector);
   const loading = useSelector(branchLoadingSelector);
-  const districtList = useSelector(getDistrictListSelector);
-  const chiefdomList = useSelector(getAllChiefdomsSelector);
+  const districtList = useSelector(getTaggedDistrictListSelector);
+  const { can } = usePermissions();
+  // UHIS-3797: Add and Edit need BRANCH_EDIT for users on permission keys; others keep today's behaviour.
+  const canEdit = can(PERMISSION_KEYS.BRANCH_EDIT, true);
   const [branchModal, setBranchModal] = useState<{
     isOpen: boolean;
     data: IBranch | null;
@@ -78,6 +81,10 @@ const BranchList = (): React.ReactElement => {
     district: { s: districtSName },
     chiefdom: { s: chiefdomSName }
   } = useAppTypeConfigs();
+  const { options: chiefdomList } = useTaggedChiefdoms(
+    filters.districtIds,
+    formatUserToastMsg(APPCONSTANTS.CHIEFDOM_FETCH_ERROR, chiefdomSName)
+  );
 
   /**
    * Fetch branch list API
@@ -112,15 +119,13 @@ const BranchList = (): React.ReactElement => {
   );
 
   /**
-   * Fetch district options on initial page load
+   * Fetch district options on page load from the user-scoped tagged-districts API (UHIS-3797). Always
+   * refetched: other screens share this store list and may have narrowed it by division.
    */
   useEffect(() => {
-    if (tenantId && !districtList.length) {
+    if (tenantId) {
       dispatch(
-        fetchDistrictListRequest({
-          countryId,
-          tenantId,
-          isActive: true,
+        fetchTaggedDistrictsRequest({
           failureCb: (e) => {
             toastCenter.error(
               ...getErrorToastArgs(
@@ -133,7 +138,7 @@ const BranchList = (): React.ReactElement => {
         })
       );
     }
-  }, [dispatch, districtList.length, countryId, tenantId, districtSName]);
+  }, [dispatch, tenantId, districtSName]);
 
   /**
    * Invoke fetch on mount and when listParams (search/page) change
@@ -151,19 +156,10 @@ const BranchList = (): React.ReactElement => {
     };
   }, [dispatch]);
 
+  // A district change clears the upazila selection; useTaggedChiefdoms reloads the options.
   useEffect(() => {
-    dispatch(clearChiefdomList());
-    setFilters((prev) => ({ ...prev, chiefdomIds: [] }));
-    if (filters.districtIds.length) {
-      dispatch(
-        fetchChiefdomListRequest({
-          countryId: Number(countryId),
-          districtIds: filters.districtIds
-        })
-      );
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters.districtIds, countryId, tenantId]);
+    setFilters((prev) => (prev.chiefdomIds.length ? { ...prev, chiefdomIds: [] } : prev));
+  }, [filters.districtIds]);
 
   const handleAddClick = useCallback(() => {
     setBranchModal({ isOpen: true, data: null, isEdit: false });
@@ -239,12 +235,12 @@ const BranchList = (): React.ReactElement => {
       {loading && <Loader />}
       <div className='col-12'>
         <DetailCard
-          buttonLabel='Add'
+          buttonLabel={canEdit ? 'Add' : undefined}
           header='Branch'
           isSearch={true}
           searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_CODE}
           onSearch={handleSearch}
-          onButtonClick={handleAddClick}
+          onButtonClick={canEdit ? handleAddClick : undefined}
           onChange={handleFilterChange}
           updatedFilterData={filters}
           isFilter={true}
@@ -303,12 +299,12 @@ const BranchList = (): React.ReactElement => {
                 cellFormatter: ({ chiefdom }) => chiefdom?.name
               }
             ]}
-            isEdit={true}
+            isEdit={canEdit}
             isDelete={false}
             page={branchCount > APPCONSTANTS.ROWS_PER_PAGE_OF_TABLE ? listParams.page : 0}
             rowsPerPage={listParams.rowsPerPage}
             count={branchCount}
-            onRowEdit={openBranchModal}
+            onRowEdit={canEdit ? openBranchModal : undefined}
             handlePageChange={handlePage}
             handleRowClick={(rowData) => (rowData.isActive ? handleRowClick(rowData) : undefined)}
           />

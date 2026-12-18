@@ -87,6 +87,16 @@ jest.mock('../containers/deviceWhitelist/DeviceWhitelist', () => ({
   default: () => <div>DeviceWhitelist</div>
 }));
 
+jest.mock('../containers/medication/AddMedication', () => ({
+  __esModule: true,
+  default: () => <div>AddMedication</div>
+}));
+
+jest.mock('../containers/labtest/LabTestCustomizationLayout', () => ({
+  __esModule: true,
+  default: () => <div>LabTestCustomization</div>
+}));
+
 jest.mock('../containers/createHealthFacility/CreateHealthFacility', () => ({
   __esModule: true,
   default: () => <div>CreateHealthFacility</div>
@@ -368,5 +378,106 @@ describe('failed sync route authorisation (UHIS-3981)', () => {
 
     expect(await screen.findByText('Admin')).toBeInTheDocument();
     expect(screen.queryByText('SyncHealth')).not.toBeInTheDocument();
+  });
+});
+
+describe('AppRoutes permission keys (UHIS-3797)', () => {
+  const MULTI_DISTRICT_ADMIN = APPCONSTANTS.ROLES.MULTI_DISTRICT_ADMIN;
+  const DSO_KEYS = [
+    'REGION_VIEW',
+    'REGION_DOWNLOAD',
+    'REGION_UPLOAD',
+    'BRANCH_VIEW',
+    'BRANCH_EDIT',
+    'HEALTH_FACILITY_VIEW',
+    'HEALTH_FACILITY_EDIT',
+    'USER_VIEW',
+    'USER_EDIT',
+    'MEDICATION_VIEW',
+    'LAB_TEST_VIEW'
+  ];
+  const originalDeviceBindingFlag = process.env.REACT_APP_DEVICE_BINDING_ENABLED;
+  const regionPath = (path: string) => path.replace(':regionId', '1').replace(':tenantId', '101');
+
+  const renderWithKeys = (role: string, permissions: string[], path: string) =>
+    render(
+      <Provider
+        store={mockStore({
+          user: {
+            ...initialState.user,
+            isLoggedIn: true,
+            user: {
+              ...initialState.user.user,
+              role,
+              permissions,
+              suiteAccess: [APPCONSTANTS.SUITE_ACCESS.ADMIN]
+            }
+          }
+        })}
+      >
+        <MemoryRouter initialEntries={[path]}>
+          <AppRoutes />
+        </MemoryRouter>
+      </Provider>
+    );
+
+  beforeAll(() => {
+    // Device whitelist must be switched on, so its absence below is due to the key rule, not the flag.
+    process.env.REACT_APP_DEVICE_BINDING_ENABLED = 'true';
+  });
+
+  afterAll(() => {
+    if (originalDeviceBindingFlag === undefined) {
+      delete process.env.REACT_APP_DEVICE_BINDING_ENABLED;
+    } else {
+      process.env.REACT_APP_DEVICE_BINDING_ENABLED = originalDeviceBindingFlag;
+    }
+  });
+
+  it('opens a keyed screen for a role that is in no authorisedRoles list', async () => {
+    renderWithKeys(MULTI_DISTRICT_ADMIN, DSO_KEYS, healthFacilitySummaryPath);
+
+    expect(await screen.findByText('HealthFacilitySummary')).toBeInTheDocument();
+  });
+
+  it('opens the create health facility screen with HEALTH_FACILITY_EDIT', async () => {
+    renderWithKeys(MULTI_DISTRICT_ADMIN, DSO_KEYS, regionPath(PROTECTED_ROUTES.createHealthFacilityByRegion));
+
+    expect(await screen.findByText('CreateHealthFacility')).toBeInTheDocument();
+  });
+
+  it('redirects to the landing page when the screen key is missing', async () => {
+    const withoutEdit = DSO_KEYS.filter((key) => key !== 'HEALTH_FACILITY_EDIT');
+    renderWithKeys(MULTI_DISTRICT_ADMIN, withoutEdit, regionPath(PROTECTED_ROUTES.createHealthFacilityByRegion));
+
+    expect(await screen.findByText('Admin')).toBeInTheDocument();
+    expect(screen.queryByText('CreateHealthFacility')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['Failed Sync', regionPath(PROTECTED_ROUTES.failedSync), 'FailedSync'],
+    ['Sync Health', regionPath(PROTECTED_ROUTES.syncHealth).replace(':userId', '5'), 'SyncHealth'],
+    ['Device Whitelisting', regionPath(PROTECTED_ROUTES.deviceWhitelist), 'DeviceWhitelist'],
+    ['Create Medication', regionPath(PROTECTED_ROUTES.createMedication), 'AddMedication'],
+    [
+      'Customize Lab Test',
+      regionPath(PROTECTED_ROUTES.customizeLabTest)
+        .replace(':labTestName', 'cbc')
+        .replace(':identifier', 'x')
+        .replace(':testId', '9'),
+      'LabTestCustomization'
+    ]
+  ])('keeps %s unreachable for a key holder, even by URL', async (_label, path, screenText) => {
+    renderWithKeys(MULTI_DISTRICT_ADMIN, DSO_KEYS, path);
+
+    expect(await screen.findByText('Admin')).toBeInTheDocument();
+    expect(screen.queryByText(screenText)).not.toBeInTheDocument();
+  });
+
+  it('keeps role-based access for a user without keys', async () => {
+    // Super User, not Super Admin: UHIS-3981 narrowed Failed Sync to FAILED_SYNC_ROLES.
+    renderWithKeys(APPCONSTANTS.ROLES.SUPER_USER, [], regionPath(PROTECTED_ROUTES.failedSync));
+
+    expect(await screen.findByText('FailedSync')).toBeInTheDocument();
   });
 });

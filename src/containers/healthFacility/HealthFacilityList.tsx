@@ -38,6 +38,8 @@ import { getTaggedDistrictListSelector } from '../../store/district/selectors';
 import { getTaggedChiefdomListSelector } from '../../store/chiefdom/selectors';
 import { IHealthFacility, IHealthFacilityForm } from '../../store/healthFacility/types';
 import { roleSelector } from '../../store/user/selectors';
+import { usePermissions } from '../../hooks/usePermissions';
+import { PERMISSION_KEYS } from '../../constants/permissionKeys';
 import { formatHealthFacility } from '../../utils/formatObjectUtils';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import HealthFacilityDetailsForm from '../createHealthFacility/HealthFacilityDetailsForm';
@@ -82,7 +84,9 @@ const HealthFacilityList = (): React.ReactElement => {
   const { regionId, tenantId, districtId, chiefdomId } = useParams<IMatchParams>();
   const countryId = useCountryId({ regionId });
   const isSuperUser = [APPCONSTANTS.ROLES.SUPER_ADMIN, APPCONSTANTS.ROLES.SUPER_USER].includes(role);
-  const isReadOnly = new Set([APPCONSTANTS.ROLES.AREA_MANAGER]).has(role);
+  const { can } = usePermissions();
+  // UHIS-3797: users on permission keys need HEALTH_FACILITY_EDIT to add or edit; others keep the AM rule.
+  const isReadOnly = !can(PERMISSION_KEYS.HEALTH_FACILITY_EDIT, !new Set([APPCONSTANTS.ROLES.AREA_MANAGER]).has(role));
   const {
     isCommunity,
     appTypes,

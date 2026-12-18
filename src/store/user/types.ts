@@ -94,6 +94,8 @@ export interface IUser {
   organizations?: IOrganizations[] | [];
   isTermsConditionsLoading?: boolean;
   termsAndConditions?: ITermsAndConditions;
+  /** Web permission keys from the profile (UHIS-3797); empty for roles that do not use keys. */
+  permissions?: string[];
 }
 
 export interface IPhoneNumberCode {

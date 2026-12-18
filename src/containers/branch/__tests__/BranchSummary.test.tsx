@@ -337,7 +337,7 @@ describe('BranchSummary', () => {
     });
   });
 
-  it('dispatches fetchDistrictListRequest when tenantId is present and districtList is empty', async () => {
+  it('dispatches fetchTaggedDistrictsRequest when tenantId is present', async () => {
     store = mockStore({
       ...defaultStoreState,
       district: { districtList: [], loading: false }
@@ -355,7 +355,7 @@ describe('BranchSummary', () => {
 
     await waitFor(() => {
       const actions = store.getActions();
-      expect(actions.some((a: { type: string }) => a.type === 'FETCH_DISTRICT_LIST_REQUEST')).toBe(true);
+      expect(actions.some((a: { type: string }) => a.type === 'FETCH_TAGGED_DISTRICTS_REQUEST')).toBe(true);
     });
   });
 
@@ -378,7 +378,7 @@ describe('BranchSummary', () => {
     });
   });
 
-  it('calls toastCenter.error when fetchDistrictListRequest failureCb is invoked', async () => {
+  it('calls toastCenter.error when fetchTaggedDistrictsRequest failureCb is invoked', async () => {
     const toastCenter = require('../../../utils/toastCenter').default;
     store = mockStore({
       ...defaultStoreState,
@@ -397,7 +397,7 @@ describe('BranchSummary', () => {
 
     await waitFor(() => {
       const actions = store.getActions();
-      const fetchDistrictAction = actions.find((a: any) => a.type === 'FETCH_DISTRICT_LIST_REQUEST');
+      const fetchDistrictAction = actions.find((a: any) => a.type === 'FETCH_TAGGED_DISTRICTS_REQUEST');
       expect(fetchDistrictAction).toBeDefined();
       expect(typeof fetchDistrictAction?.failureCb).toBe('function');
       fetchDistrictAction.failureCb(new Error('District fetch failed'));
@@ -474,5 +474,26 @@ describe('BranchSummary', () => {
     });
 
     expect(toastCenter.error).toHaveBeenCalled();
+  });
+
+  it('hides Edit Branch and skips the district fetch without BRANCH_EDIT (UHIS-3797)', async () => {
+    store = mockStore({
+      ...defaultStoreState,
+      user: { user: { ...defaultStoreState.user.user, permissions: ['BRANCH_VIEW'] } }
+    });
+
+    render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={['/branch/1/tenant/1']}>
+          <Route path='/branch/:branchId/tenant/:tenantId'>
+            <BranchSummary />
+          </Route>
+        </MemoryRouter>
+      </Provider>
+    );
+
+    await waitFor(() => expect(screen.getByText('Branch Summary')).toBeInTheDocument());
+    expect(screen.queryByText('Edit Branch')).not.toBeInTheDocument();
+    expect(store.getActions().some((a: { type: string }) => a.type === 'FETCH_TAGGED_DISTRICTS_REQUEST')).toBe(false);
   });
 });

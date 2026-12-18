@@ -31,6 +31,23 @@ export const technicalTelecounselorRole = 'TECHNICAL_TELECOUNSELOR';
 export const nonTechnicalTelecounselorRole = 'NON_TECHNICAL_TELECOUNSELOR';
 // export const PHUIncharge = 'PHU_INCHARGE';
 
+// Roles a MULTI_DISTRICT_ADMIN may assign on the user form (UHIS-3797, comment 54458). Role-specific UI rule:
+// the server enforces the same list on create and update (UHIS-3796, MultiDistrictAdminUserPolicy). The
+// telecounselor roles became assignable when UHIS-3896 moved them from DIVISION to DISTRICT scope; the
+// server refused them while they were DIVISION-scoped.
+export const multiDistrictAdminAssignableRoles = [
+  shastiyaKormiRole,
+  poRole,
+  foRole,
+  areaManagerRole,
+  divisionalManagerRole,
+  nurseRole,
+  chcpRole,
+  heRole,
+  technicalTelecounselorRole,
+  nonTechnicalTelecounselorRole
+];
+
 // Roles that log in from the mobile app and are bound to a device
 export const mobileDeviceRoles = [
   nurseRole,

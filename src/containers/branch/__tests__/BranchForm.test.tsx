@@ -20,11 +20,9 @@ jest.mock('../../../hooks/appTypeBasedConfigs', () => ({
   })
 }));
 
-jest.mock('../../../store/chiefdom/actions', () => ({
-  fetchChiefdomDropdownRequest: jest.fn((payload: { tenantId: string }) => ({
-    type: 'FETCH_CHIEFDOM_DROPDOWN_REQUEST',
-    payload
-  }))
+const mockFetchTaggedChiefdoms = jest.fn();
+jest.mock('../../../services/chiefdomAPI', () => ({
+  fetchTaggedChiefdoms: (...args: unknown[]) => mockFetchTaggedChiefdoms(...args)
 }));
 
 jest.mock('../../../components/formFields/TextInput', () => ({
@@ -62,12 +60,8 @@ jest.mock('../../../components/formFields/SelectInput', () => ({
 
 const defaultStoreState = {
   district: {
-    districtList: [{ id: 1, name: 'District A', tenantId: 100 }],
-    loading: false
-  },
-  chiefdom: {
-    dropdownChiefdomList: [{ id: 1, name: 'Chiefdom A' }],
-    dropdownChiefdomListLoading: false
+    taggedDistrictList: [{ id: 1, name: 'District A', tenantId: 100 }],
+    loadingTaggedDistricts: false
   }
 };
 
@@ -92,6 +86,7 @@ describe('BranchForm', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     store.clearActions();
+    mockFetchTaggedChiefdoms.mockResolvedValue({ data: { entityList: [{ id: 1, name: 'Chiefdom A' }] } });
   });
 
   it('renders all form fields', () => {
@@ -133,21 +128,14 @@ describe('BranchForm', () => {
     expect(screen.getByText('District')).toBeInTheDocument();
   });
 
-  it('dispatches fetchChiefdomDropdownRequest when district is changed', async () => {
+  it('loads tagged chiefdoms for the district that is selected', async () => {
     const { getByTestId } = renderWithForm();
-    const districtSelectButton = getByTestId('select-district');
 
     await act(async () => {
-      districtSelectButton.click();
+      getByTestId('select-district').click();
     });
 
-    const actions = store.getActions();
-    expect(actions).toContainEqual(
-      expect.objectContaining({
-        type: 'FETCH_CHIEFDOM_DROPDOWN_REQUEST',
-        payload: { tenantId: '100' }
-      })
-    );
+    expect(mockFetchTaggedChiefdoms).toHaveBeenCalledWith(['1']);
   });
 
   it('updates form when chiefdom is selected', async () => {
@@ -214,31 +202,18 @@ describe('BranchForm', () => {
     expect(screen.getByText('District')).toBeInTheDocument();
   });
 
-  it('dispatches fetchChiefdomDropdownRequest on mount when district has tenantId', () => {
-    renderWithForm(
-      { isEdit: false },
-      { branch: { district: { id: 1, name: 'District A', tenantId: 100 } } }
-    );
-    const actions = store.getActions();
-    expect(actions).toContainEqual(
-      expect.objectContaining({
-        type: 'FETCH_CHIEFDOM_DROPDOWN_REQUEST',
-        payload: { tenantId: '100' }
-      })
-    );
+  it('loads tagged chiefdoms on mount when a district is already set', async () => {
+    await act(async () => {
+      renderWithForm({ isEdit: true }, { branch: { district: { id: 1, name: 'District A', tenantId: 100 } } });
+    });
+    expect(mockFetchTaggedChiefdoms).toHaveBeenCalledWith(['1']);
   });
 
-  it('does not dispatch fetchChiefdomDropdownRequest on mount when district tenantId is missing', () => {
-    renderWithForm(
-      { isEdit: true },
-      { branch: { district: { id: 1, name: 'District A' } } }
-    );
-    const actions = store.getActions();
-    expect(actions).not.toContainEqual(
-      expect.objectContaining({
-        type: 'FETCH_CHIEFDOM_DROPDOWN_REQUEST'
-      })
-    );
+  it('does not load chiefdoms while no district is set', async () => {
+    await act(async () => {
+      renderWithForm({ isEdit: false }, {});
+    });
+    expect(mockFetchTaggedChiefdoms).not.toHaveBeenCalled();
   });
 
   const positionCountLabels = [

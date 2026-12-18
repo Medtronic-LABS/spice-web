@@ -4,14 +4,14 @@ import { useLocation } from 'react-router';
 import { useAppDispatch } from '../../store/hooks';
 
 import { ReactComponent as HomeIcon } from '../../assets/images/home.svg';
-import { HOME_PAGE_BY_ROLE, PROTECTED_ROUTES } from '../../constants/route';
+import { getHomePageForUser, PROTECTED_ROUTES } from '../../constants/route';
 import { useSelector } from 'react-redux';
 import { getRegionDetailsSelector } from '../../store/region/selectors';
 import { districtSelector } from '../../store/district/selectors';
 import { getChiefdomDetailSelector } from '../../store/chiefdom/selectors';
 import { healthFacilitySelector } from '../../store/healthFacility/selectors';
 import { branchSummarySelector } from '../../store/branch/selectors';
-import { roleSelector, getUserSuiteAccessSelector } from '../../store/user/selectors';
+import { roleSelector, getUserSuiteAccessSelector, permissionsSelector } from '../../store/user/selectors';
 import { clearDistrictDetails, setDistrictDetails } from '../../store/district/actions';
 import APPCONSTANTS from '../../constants/appConstants';
 
@@ -103,6 +103,7 @@ const Breadcrumb = (): React.ReactElement => {
   const branchTenantId = (branch as { tenantId?: string } | undefined)?.tenantId;
   const role = useSelector(roleSelector);
   const userSuiteAccess = useSelector(getUserSuiteAccessSelector);
+  const permissions = useSelector(permissionsSelector);
 
   const {
     district: { s: districtSName },
@@ -432,9 +433,9 @@ const Breadcrumb = (): React.ReactElement => {
     if (suiteAccess.length > 1) {
       return PROTECTED_ROUTES.landingPage;
     } else {
-      return HOME_PAGE_BY_ROLE[currentUserRole];
+      return getHomePageForUser(currentUserRole, permissions);
     }
-  }, []);
+  }, [permissions]);
 
   return (
     <div className={`${styles.breadcrumb} d-flex align-items-center`}>
