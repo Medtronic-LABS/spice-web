@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
 import { MemoryRouter } from 'react-router-dom';
@@ -132,6 +132,12 @@ jest.mock('../HealthFacilityDetailsForm', () => {
     }
   };
 });
+
+const mockFetchNewFacilityWorkflowItems = jest.fn();
+jest.mock('../../../services/healthFacilityAPI', () => ({
+  ...jest.requireActual('../../../services/healthFacilityAPI'),
+  fetchNewFacilityWorkflowItems: () => mockFetchNewFacilityWorkflowItems()
+}));
 
 jest.mock('../../../containers/healthFacility/Workflows', () => ({
   __esModule: true,
@@ -441,6 +447,79 @@ describe('CreateHealthFacility', () => {
       mockUserFormValues.ssUsers = [];
       const payload = await submitCreateHealthFacility();
       expect(payload.data.users[0].shasthyaShebikas).toEqual([]);
+    });
+  });
+
+  // UHIS-4059: linked KPIs, service recipients and tele support on Create Health Facility
+  describe('linked items on create', () => {
+    const rmnch = { id: 4, name: 'rmnch', hasInitialValue: true, readOnly: false, appTypes: ['COMMUNITY'] };
+    const items = [
+      { key: 'rmnch.kpi.anc', clinicalWorkflowId: 4, type: 'KPI', name: 'ANC', dependsOn: null, selected: true },
+      { key: 'rmnch.kpi.pnc', clinicalWorkflowId: 4, type: 'KPI', name: 'PNC', dependsOn: null, selected: true }
+    ];
+
+    /** Opens the Workflows step and answers the workflow list request, as the saga would. */
+    const openWorkflowStep = async () => {
+      renderCreateHealthFacility();
+      await waitFor(() => expect(screen.getByTestId('create-site-form')).toBeInTheDocument());
+      fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+      await waitFor(() => expect(screen.getByTestId('workflows')).toBeInTheDocument());
+      const { fetchWorkflowListRequest } = require('../../../store/healthFacility/actions');
+      const { successCb } = fetchWorkflowListRequest.mock.calls[fetchWorkflowListRequest.mock.calls.length - 1][0];
+      await act(async () => {
+        await successCb([rmnch]);
+      });
+    };
+
+    it('shows every item of the new facility, checked, under the workflows', async () => {
+      mockFetchNewFacilityWorkflowItems.mockResolvedValue({ data: { entity: items } });
+      await openWorkflowStep();
+
+      await waitFor(() => expect(screen.getByTestId('workflow-item-rmnch.kpi.pnc')).toBeInTheDocument());
+      expect(screen.getByTestId('workflow-item-rmnch.kpi.anc').querySelector('input')).toBeChecked();
+      expect(screen.getByTestId('workflow-item-rmnch.kpi.pnc').querySelector('input')).toBeChecked();
+    });
+
+    it('sends the items with the unchecked one to the create request', async () => {
+      mockFetchNewFacilityWorkflowItems.mockResolvedValue({ data: { entity: items } });
+      await openWorkflowStep();
+      await waitFor(() => expect(screen.getByTestId('workflow-item-rmnch.kpi.pnc')).toBeInTheDocument());
+
+      fireEvent.click(screen.getByTestId('workflow-item-rmnch.kpi.pnc').querySelector('input') as HTMLInputElement);
+      await waitFor(() =>
+        expect(screen.getByTestId('workflow-item-rmnch.kpi.pnc').querySelector('input')).not.toBeChecked()
+      );
+      fireEvent.click(screen.getByTestId('icon-btn-Add-User'));
+      await waitFor(() => expect(screen.getByTestId('user-form')).toBeInTheDocument());
+      fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+
+      const { formatHealthFacility } = require('../../../utils/formatObjectUtils');
+      await waitFor(() => expect(formatHealthFacility).toHaveBeenCalled());
+      const sent = formatHealthFacility.mock.calls[formatHealthFacility.mock.calls.length - 1][0];
+      expect(sent.workflowItems.find((item: any) => item.key === 'rmnch.kpi.pnc').selected).toBe(false);
+      expect(sent.workflowItems.find((item: any) => item.key === 'rmnch.kpi.anc').selected).toBe(true);
+    });
+
+    it.each([
+      [
+        'the Workflow Builder is off',
+        () => mockFetchNewFacilityWorkflowItems.mockResolvedValue({ data: { entity: null } })
+      ],
+      ['the item call fails', () => mockFetchNewFacilityWorkflowItems.mockRejectedValue(new Error('network'))]
+    ])('shows no items and creates as before when %s', async (_case, setUp) => {
+      setUp();
+      await openWorkflowStep();
+
+      await waitFor(() => expect(mockFetchNewFacilityWorkflowItems).toHaveBeenCalled());
+      expect(screen.queryByTestId('workflow-item-rmnch.kpi.pnc')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('icon-btn-Add-User'));
+      await waitFor(() => expect(screen.getByTestId('user-form')).toBeInTheDocument());
+      fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+      const { formatHealthFacility } = require('../../../utils/formatObjectUtils');
+      await waitFor(() => expect(formatHealthFacility).toHaveBeenCalled());
+      expect(
+        formatHealthFacility.mock.calls[formatHealthFacility.mock.calls.length - 1][0].workflowItems
+      ).toBeUndefined();
     });
   });
 });

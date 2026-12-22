@@ -83,6 +83,16 @@ export const fetchHFSummary = (tenantId: string, id: number, appTypes: string[])
     }
   });
 
+/**
+ * UHIS-4059: the dashboard KPIs, service recipients and tele support items a new facility can have, all checked
+ * (UHIS-4058). The entity is empty while the Workflow Builder is off.
+ */
+export const fetchNewFacilityWorkflowItems = () =>
+  axios({
+    method: 'GET',
+    url: '/admin-service/healthfacility/workflow-items'
+  });
+
 export const updateHFDetails = (data: IHealthFacilityPost) =>
   axios({
     method: 'PUT',
