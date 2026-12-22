@@ -1496,7 +1496,11 @@ const UserList = (): React.ReactElement => {
               isSearchable: true,
               data: districtList,
               isShow: showDistrictFilter,
-              filterCount: selectedDistrictIds.length
+              filterCount: selectedDistrictIds.length,
+              // The filter keeps its own copy of what is ticked, so clearing selectedDistrictIds here
+              // (the 403 recovery) would leave the old tick and count badge showing. Remounting it
+              // whenever the districts are force-reloaded resets that copy to match.
+              resetKey: String(districtsReloadKey)
             },
             {
               id: 2,
