@@ -58,6 +58,7 @@ import {
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { withProgramOrganizerLabels } from '../../utils/personNameUtils';
 import HealthFacilityDetailsForm from '../createHealthFacility/HealthFacilityDetailsForm';
+import { savedSummary } from './workflowItemUtils';
 import { onlyCHWRoles, shastiyaKormiRole } from '../../constants/roleConstants';
 import ConfirmationModalPopup from '../../components/customTable/ConfirmationModalPopup';
 import { offlineSyncRequest, updateUserStatus } from '../../store/user/actions';
@@ -388,7 +389,7 @@ const HealthFacilitySummary = (): React.ReactElement => {
         dispatch(
           updateHFDetailsRequest({
             data: postData,
-            successCb: hfUpdateSuccess,
+            successCb: () => hfUpdateSuccess(healthFacilityData),
             failureCb: (e) => {
               fetchFailure(
                 e,
@@ -405,10 +406,12 @@ const HealthFacilitySummary = (): React.ReactElement => {
   /**
    * Handles the success response after updating health facility details
    */
-  const hfUpdateSuccess = () => {
+  const hfUpdateSuccess = (saved: IHealthFacility) => {
     toastCenter.success(
       APPCONSTANTS.SUCCESS,
-      formatUserToastMsg(APPCONSTANTS.HEALTH_FACILITY_DETAILS_UPDATE_SUCCESS, healthFacilitySName)
+      saved.workflowItems
+        ? savedSummary(saved)
+        : formatUserToastMsg(APPCONSTANTS.HEALTH_FACILITY_DETAILS_UPDATE_SUCCESS, healthFacilitySName)
     );
     refreshHFDetails();
     refreshHFUserList();

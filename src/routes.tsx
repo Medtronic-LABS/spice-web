@@ -49,6 +49,13 @@ const CreateDistrict = lazyRoute(() => import('./containers/createDistrict/Creat
 const DistrictSummary = lazyRoute(() => import('./containers/district/DistrictSummary'));
 const DistrictDashboard = lazyRoute(() => import('./containers/district/DistrictDashboard'));
 const LockedUsers = lazyRoute(() => import('./containers/lockedUsers/LockedUsers'));
+const MenuSettings = lazyRoute(() => import('./containers/menuSettings/MenuSettings'));
+const ListValues = lazyRoute(() => import('./containers/listValues/ListValues'));
+const RedirectToWorkflows = lazyRoute(() => import('./containers/workflows/RedirectToWorkflows'));
+const CvdChart = lazyRoute(() => import('./containers/cvdChart/CvdChart'));
+const Workflows = lazyRoute(() => import('./containers/workflows/Workflows'));
+const RedirectToWorkflowQuestions = lazyRoute(() => import('./containers/workflows/RedirectToWorkflowQuestions'));
+const WorkflowPage = lazyRoute(() => import('./containers/workflows/WorkflowPage'));
 const UserList = lazyRoute(() => import('./containers/user/UserList'));
 const Admins = lazyRoute(() => import('./containers/admins/AdminList'));
 const ChiefdomDashboard = lazyRoute(() => import('./containers/chiefdom/ChiefdomDashboard'));
@@ -99,11 +106,15 @@ export const {
   CHIEFDOM_ADMIN,
   AREA_MANAGER,
   DIVISIONAL_MANAGER,
-  HO
+  HO,
+  PROGRAM_ADMIN
 } = APPCONSTANTS.ROLES;
 export const { REPORT_ADMIN, SPICE_INSIGHTS_DEVELOPER, SPICE_INSIGHTS_USER, FACILITY_REPORT_ADMIN } =
   APPCONSTANTS.COMMUNITY_ROLES;
 export const SU_SA = [SUPER_ADMIN, SUPER_USER];
+// Workflows (UHIS-3850): the Program Administrator and the super user only, not SUPER_ADMIN (PO, 2026-12-16).
+// The pages also check workflow.view, and the server checks the permission of every call.
+export const WORKFLOW_ROLES = [SUPER_USER, PROGRAM_ADMIN];
 export const SU_SA_RA = [...SU_SA, REGION_ADMIN];
 export const SU_SA_RA_DA = [...SU_SA_RA, DISTRICT_ADMIN];
 export const SU_SA_HFA = [...SU_SA, HEALTH_FACILITY_ADMIN];
@@ -166,6 +177,66 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       exact: true,
       component: LockedUsers,
       authorisedRoles: Object.values(APPCONSTANTS.ROLES)
+    },
+    {
+      path: PROTECTED_ROUTES.listValues,
+      exact: true,
+      component: ListValues,
+      authorisedRoles: SU_SA
+    },
+    {
+      path: PROTECTED_ROUTES.clinicalForms,
+      exact: true,
+      component: RedirectToWorkflows,
+      authorisedRoles: SU_SA
+    },
+    {
+      path: PROTECTED_ROUTES.cvdChart,
+      exact: true,
+      component: CvdChart,
+      authorisedRoles: SU_SA
+    },
+    {
+      path: PROTECTED_ROUTES.workflows,
+      exact: true,
+      component: Workflows,
+      authorisedRoles: WORKFLOW_ROLES
+    },
+    {
+      path: PROTECTED_ROUTES.workflowPage,
+      exact: true,
+      component: WorkflowPage,
+      authorisedRoles: WORKFLOW_ROLES
+    },
+    {
+      path: PROTECTED_ROUTES.workflowQuestions,
+      exact: true,
+      component: WorkflowPage,
+      authorisedRoles: WORKFLOW_ROLES
+    },
+    {
+      path: PROTECTED_ROUTES.workflowTranslations,
+      exact: true,
+      component: WorkflowPage,
+      authorisedRoles: WORKFLOW_ROLES
+    },
+    {
+      path: PROTECTED_ROUTES.clinicalFormEdit,
+      exact: true,
+      component: RedirectToWorkflowQuestions,
+      authorisedRoles: WORKFLOW_ROLES
+    },
+    {
+      path: PROTECTED_ROUTES.workflowSettings,
+      exact: true,
+      component: RedirectToWorkflows,
+      authorisedRoles: WORKFLOW_ROLES
+    },
+    {
+      path: PROTECTED_ROUTES.menuSettings,
+      exact: true,
+      component: MenuSettings,
+      authorisedRoles: SU_SA
     },
     {
       path: PROTECTED_ROUTES.regionDashboard,

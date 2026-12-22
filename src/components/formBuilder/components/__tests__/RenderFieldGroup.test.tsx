@@ -5,7 +5,16 @@ import { getConfigByViewType as getCustomizationConfigViewType } from '../../uti
 
 jest.mock('../../utils/FieldUtils');
 jest.mock('../../utils/CustomizationFieldUtils');
-jest.mock('../RenderFields', () => () => <div data-testid='mock-render-fields'>Rendered Field</div>);
+jest.mock('../RenderFields', () => ({ inputProps }: any) => (
+  <div data-testid='mock-render-fields' data-label={inputProps?.label}>
+    Rendered Field
+  </div>
+));
+jest.mock('../../../../hooks/useSecondLanguage', () => ({
+  __esModule: true,
+  NO_LANGUAGE_NAME: 'Translation',
+  default: () => ({ code: 'sw', name: 'Kiswahili' })
+}));
 
 describe('RenderFieldGroups', () => {
   const mockProps = {
@@ -52,6 +61,30 @@ describe('RenderFieldGroups', () => {
 
     const renderedFields = screen.getAllByTestId('mock-render-fields');
     expect(renderedFields).toHaveLength(2);
+  });
+
+  it('offers second-language fields on every view type of the region builder only (UHIS-3399)', () => {
+    const withCulture = { ...mockProps, obj: { viewType: 'text', field1: 'a', titleCulture: 'ক', hintCulture: 'খ' } };
+    render(<RenderFieldGroups {...withCulture} isCustomizationForm={true} />);
+    expect(screen.getAllByTestId('mock-render-fields')).toHaveLength(3); // field1 + both translation keys
+  });
+
+  it("names the server's second language in the translation boxes' labels", () => {
+    const withCulture = { ...mockProps, obj: { viewType: 'text', titleCulture: 'Uzito', hintCulture: 'kg' } };
+    render(<RenderFieldGroups {...withCulture} isCustomizationForm={true} />);
+    expect(screen.getAllByTestId('mock-render-fields').map((e) => e.getAttribute('data-label'))).toEqual([
+      'Display Name (Kiswahili)',
+      'Placeholder (Kiswahili)'
+    ]);
+  });
+
+  it('does not offer second-language fields in the plain or workflow forms', () => {
+    const withCulture = { ...mockProps, obj: { viewType: 'text', field1: 'a', titleCulture: 'ক' } };
+    const { unmount } = render(<RenderFieldGroups {...withCulture} />);
+    expect(screen.getAllByTestId('mock-render-fields')).toHaveLength(1);
+    unmount();
+    render(<RenderFieldGroups {...withCulture} isCustomizationForm={true} isWorkFlowCustomization={true} />);
+    expect(screen.getAllByTestId('mock-render-fields')).toHaveLength(1);
   });
 
   it('uses correct config getter based on isCustomizationForm prop', () => {

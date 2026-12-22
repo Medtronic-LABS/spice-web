@@ -120,6 +120,15 @@ describe('getJSON function', () => {
     }
   });
 
+  it('keeps a real unitMeasurement on any field and drops an empty one (UHIS-3398)', () => {
+    const kept: any = EDIT_TEXT_CONFIG.getJSON?.({ id: 'weight', unitMeasurement: 'kg' });
+    expect(kept.unitMeasurement).toBe('kg');
+    const dropped: any = EDIT_TEXT_CONFIG.getJSON?.({ id: 'weight', unitMeasurement: undefined });
+    expect('unitMeasurement' in dropped).toBe(false);
+    const empty: any = EDIT_TEXT_CONFIG.getJSON?.({ id: 'weight', unitMeasurement: '' });
+    expect('unitMeasurement' in empty).toBe(false);
+  });
+
   it('should not convert maxValue property if it is not present in the json object', () => {
     const json = {
       id: '1',

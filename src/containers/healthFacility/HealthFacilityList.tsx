@@ -43,6 +43,7 @@ import { PERMISSION_KEYS } from '../../constants/permissionKeys';
 import { formatHealthFacility } from '../../utils/formatObjectUtils';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import HealthFacilityDetailsForm from '../createHealthFacility/HealthFacilityDetailsForm';
+import { savedSummary } from './workflowItemUtils';
 import { filterByAppTypes, formatUserToastMsg } from '../../utils/commonUtils';
 import ConfirmationModalPopup from '../../components/customTable/ConfirmationModalPopup';
 import { useHistoryCompat as useHistory } from '../../utils/routerCompat';
@@ -297,13 +298,14 @@ const HealthFacilityList = (): React.ReactElement => {
     );
   };
 
-  const hfUpdateActivateSuccess = (isActivating = false) => {
+  const hfUpdateActivateSuccess = (isActivating = false, summary?: string) => {
     toastCenter.success(
       APPCONSTANTS.SUCCESS,
-      formatUserToastMsg(
-        APPCONSTANTS[`HEALTH_FACILITY_${isActivating ? 'DETAILS_UPDATE' : 'ACTIVATE'}_SUCCESS`],
-        healthFacilitySName
-      )
+      summary ||
+        formatUserToastMsg(
+          APPCONSTANTS[`HEALTH_FACILITY_${isActivating ? 'DETAILS_UPDATE' : 'ACTIVATE'}_SUCCESS`],
+          healthFacilitySName
+        )
     );
     fetchList({});
     closeHealthFacilityEditModal(true);
@@ -394,7 +396,8 @@ const HealthFacilityList = (): React.ReactElement => {
         dispatch(
           updateHFDetailsRequest({
             data: postData,
-            successCb: hfUpdateActivateSuccess,
+            successCb: () =>
+              hfUpdateActivateSuccess(false, healthFacility.workflowItems ? savedSummary(healthFacility) : undefined),
             failureCb: (e) => {
               fetchFailure(
                 e,

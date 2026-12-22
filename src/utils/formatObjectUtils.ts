@@ -1,3 +1,4 @@
+import { unselectedItemKeys } from '../containers/healthFacility/workflowItemUtils';
 import { IUserFormValues } from '../components/userForm/UserForm';
 import APPCONSTANTS, { NAMING_VARIABLES } from '../constants/appConstants';
 import { shastiyaKormiRole } from '../constants/roleConstants';
@@ -49,9 +50,18 @@ export const formatHealthFacility = (hf: any, countryId: number | string, appTyp
     linkedSupervisorIds: (hf.peerSupervisors || []).map(({ id }: { id: number }) => id),
     linkedVillageIds: (hf.linkedVillages || []).map(({ id }: { id: number }) => id),
     customizedWorkflowIds: hf.customizedWorkflows || [],
-    clinicalWorkflowIds: hf.clinicalWorkflows
+    clinicalWorkflowIds: hf.clinicalWorkflows,
+    ...(hf.workflowItems && { unselectedItems: unselectedItemKeys(hf.workflowItems, hf.clinicalWorkflows || []) })
   };
   return postData;
+};
+
+/** The user's branches as a list: none, one, or several. */
+const branchesOf = (value: IBranch | IBranch[] | undefined | null): IBranch[] => {
+  if (!value) {
+    return [];
+  }
+  return Array.isArray(value) ? value : [value];
 };
 
 /**
@@ -114,14 +124,7 @@ export const getUserPayload = ({
     );
     roleIds = adjustRoleIds(user, roleIds, isHFAdmin);
 
-    let branches: IBranch[] = [];
-    if (user?.branches) {
-      if (Array.isArray(user.branches)) {
-        branches = user.branches;
-      } else {
-        branches = [user.branches];
-      }
-    }
+    const branches = branchesOf(user?.branches);
 
     const userPayload: IUserPayload = {
       appTypes,

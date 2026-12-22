@@ -1619,4 +1619,64 @@ describe('RenderFields', () => {
 
     expect(container.firstChild).not.toBeNull();
   });
+  describe('region builder, existing fields only (UHIS-3399)', () => {
+    const region = {
+      ...defaultProps,
+      isCustomizationForm: true,
+      isWorkFlowCustomization: false,
+      hashFieldIdsWithFieldName: {},
+      hashFieldIdsWithTitle: {},
+      obj: {
+        id: 'weight',
+        fieldName: 'weight',
+        title: 'Weight',
+        titleCulture: 'ওজন',
+        inputType: 1,
+        viewType: 'EditText'
+      }
+    };
+    const renderField = (props: any) =>
+      render(
+        <Provider store={store}>
+          <BrowserRouter>
+            <RenderFields {...props} />
+          </BrowserRouter>
+        </Provider>
+      );
+
+    it('lets the admin edit the display name but not the field name', () => {
+      const title = renderField({
+        ...region,
+        fieldName: 'title',
+        inputProps: { label: 'Display Name', component: 'TEXT_FIELD' }
+      });
+      expect(title.container.querySelector('input')).not.toBeDisabled();
+      title.unmount();
+      const name = renderField({
+        ...region,
+        fieldName: 'fieldName',
+        inputProps: { label: 'Field Name', component: 'TEXT_FIELD' }
+      });
+      expect(name.container.querySelector('input')).toBeDisabled();
+    });
+
+    it('shows a Bangla field for the Bangla keys', () => {
+      renderField({
+        ...region,
+        fieldName: 'titleCulture',
+        inputProps: { label: 'Display Name (Bangla)', component: 'TEXT_FIELD' }
+      });
+      expect(screen.getByTestId('culture-text-field')).toBeInTheDocument();
+    });
+
+    it('does not use the Bangla field outside the region builder', () => {
+      renderField({
+        ...region,
+        isCustomizationForm: false,
+        fieldName: 'titleCulture',
+        inputProps: { label: 'x', component: 'TEXT_FIELD' }
+      });
+      expect(screen.queryByTestId('culture-text-field')).toBeNull();
+    });
+  });
 });

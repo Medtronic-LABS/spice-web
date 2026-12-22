@@ -6,6 +6,9 @@ import RenderFields from './RenderFields';
 import { baseFieldMeta as regionBaseFieldMeta } from '../customizationConfig/BaseFieldConfig';
 import { IComponentConfig as ICustomizationComponentConfig } from '../types/CustomizationComponentConfig';
 import { getConfigByViewType as getCustomizationConfigViewType } from '../utils/CustomizationFieldUtils';
+import { CULTURE_KEYS, withLanguage } from '../utils/CultureFields';
+import useSecondLanguage, { NO_LANGUAGE_NAME } from '../../../hooks/useSecondLanguage';
+import ContextRuleFields from './fieldUI/ContextRuleFields';
 
 /**
  * Renders a group of fields based on the provided configuration.
@@ -32,6 +35,7 @@ const RenderFieldGroups = ({
   isCustomizationForm = false,
   isWorkFlowCustomization = false
 }: any) => {
+  const languageName = useSecondLanguage()?.name || NO_LANGUAGE_NAME;
   let componentConfig: IComponentConfig | ICustomizationComponentConfig;
 
   if (isCustomizationForm) {
@@ -55,7 +59,13 @@ const RenderFieldGroups = ({
           );
         })
         .map((field) => {
-          if (componentConfig.customizableFieldMeta.hasOwnProperty(field)) {
+          // Second-language text is offered on every view type of the region builder, whichever fields the type lists
+          const isCultureField = isCustomizationForm && !isWorkFlowCustomization && CULTURE_KEYS.includes(field);
+          // UHIS-3411: a field that carries a gestational-age rule gets its editor in the region builder
+          if (isCustomizationForm && !isWorkFlowCustomization && field === 'contextRule') {
+            return <ContextRuleFields key={field} name={`${name}.${field}`} obj={obj} />;
+          }
+          if (isCultureField || componentConfig.customizableFieldMeta.hasOwnProperty(field)) {
             const inputProps = {
               ...(isCustomizationForm
                 ? regionBaseFieldMeta[field as keyof IBaseFieldMeta]
@@ -63,6 +73,7 @@ const RenderFieldGroups = ({
               ...componentConfig.customizableFieldMeta[field as keyof IBaseFieldMeta],
               ...(isCustomizationForm ? { disabled: obj.readOnly === true } : {})
             };
+            if (isCultureField) inputProps.label = withLanguage(inputProps.label, languageName);
             return (
               <RenderFields
                 key={field}

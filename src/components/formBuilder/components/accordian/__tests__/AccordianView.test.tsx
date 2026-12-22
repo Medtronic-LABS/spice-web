@@ -549,6 +549,28 @@ describe('AccordianView', () => {
       expect(screen.getByText('Bg test')).toBeInTheDocument();
     });
 
+    // UHIS-3411: the bundled ANC form has fields in families that have no card (summary, counsellingFollowUp);
+    // the header used to throw on them and the whole editor showed an error page.
+    it('renders a family that has no card, using the family name as its title', () => {
+      const localProps = {
+        ...defaultProps,
+        formMeta: {
+          summary: {
+            gapsInAnc: { id: 'gapsInAnc', viewType: 'EditText', title: 'Gaps', family: 'summary', fieldName: 'gapsInAnc', isMandatory: false }
+          }
+        },
+        collapsedGroup: { summary: true }
+      };
+      render(
+        <Provider store={store}>
+          <BrowserRouter>
+            <AccordianView {...localProps} />
+          </BrowserRouter>
+        </Provider>
+      );
+      expect(screen.getByText('summary')).toBeInTheDocument();
+    });
+
     it('renders Add New Field button when isShow is true', () => {
       render(
         <Provider store={store}>

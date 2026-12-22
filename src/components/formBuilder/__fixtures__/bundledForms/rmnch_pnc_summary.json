@@ -1,0 +1,225 @@
+{
+    "formLayout": [
+        {
+            "id": "importantCounseling",
+            "viewType": "CardView",
+            "isSummary": true,
+            "title": "Important counseling",
+            "titleCulture": "জরুরী পরামর্শ",
+            "visibility": "gone"
+        },
+        {
+            "id": "pncHighBpSystolic",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "Blood pressure",
+            "titleCulture": "রক্তচাপ",
+            "instructions": [
+                "Your blood pressure is higher than normal. During pregnancy, high blood pressure can cause serious problems for both you and your baby, such as pre-eclampsia or eclampsia.<br>Please visit the nearest health center today and see a doctor. Follow the doctor's advice and check your blood pressure regularly."
+            ],
+            "instructionsCulture": [
+                "আপনার রক্তচাপ স্বাভাবিকের তুলনায় বেশি পাওয়া গেছে। গর্ভাবস্থায়/ প্রসব পরবর্তী অবস্থায় উচ্চ রক্তচাপ থেকে যেকোনো সময় প্রি-এক্লাম্পসিয়া বা এক্লাম্পসিয়া হতে পারে, যা মা ও শিশুর জীবনের জন্য অত্যন্ত ঝুঁকিপূর্ণ। তাই দেরি না করে আজই নিকটস্থ স্বাস্থ্যকেন্দ্রে গিয়ে চিকিৎসকের পরামর্শ নিন। চিকিৎসকের পরামর্শ অনুযায়ী নিয়মিত রক্তচাপ পরীক্ষা ও ফলোআপ করবেন।"
+            ],
+            "condition": [
+                {
+                    "targetId": "systolic",
+                    "greaterThanOrEqual": 140
+                }
+            ]
+        },
+        {
+            "id": "pncHighBpDiastolic",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "Blood pressure",
+            "titleCulture": "রক্তচাপ",
+            "instructions": [
+                "Your blood pressure is higher than normal. During pregnancy, high blood pressure can cause serious problems for both you and your baby, such as pre-eclampsia or eclampsia.<br>Please visit the nearest health center today and see a doctor. Follow the doctor's advice and check your blood pressure regularly."
+            ],
+            "instructionsCulture": [
+                "আপনার রক্তচাপ স্বাভাবিকের তুলনায় বেশি পাওয়া গেছে। গর্ভাবস্থায়/ প্রসব পরবর্তী অবস্থায় উচ্চ রক্তচাপ থেকে যেকোনো সময় প্রি-এক্লাম্পসিয়া বা এক্লাম্পসিয়া হতে পারে, যা মা ও শিশুর জীবনের জন্য অত্যন্ত ঝুঁকিপূর্ণ। তাই দেরি না করে আজই নিকটস্থ স্বাস্থ্যকেন্দ্রে গিয়ে চিকিৎসকের পরামর্শ নিন। চিকিৎসকের পরামর্শ অনুযায়ী নিয়মিত রক্তচাপ পরীক্ষা ও ফলোআপ করবেন।"
+            ],
+            "condition": [
+                {
+                    "targetId": "diastolic",
+                    "greaterThanOrEqual": 90
+                }
+            ]
+        },
+        {
+            "id": "pncLowSugarFasting",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "Blood glucose",
+            "titleCulture": "রক্তের গ্লুকোজ",
+            "instructions": [
+                "• Check responsiveness. Can they talk and swallow?<br>• If yes: give fast-acting sugar (glucose, sugar water, juice), wait 10-15 minutes, recheck. If still unwell or it happens again, refer to a doctor the same day.<br>• If no (drowsy, confused, unconscious): don't give anything by mouth. Lay them on their side, and take them to the nearest facility right away; don't wait.<br>• Anyone who's had an episode, regardless of outcome, should still see a doctor for the underlying cause."
+            ],
+            "instructionsCulture": [
+                "• প্রথমে দেখুন সেবাগ্রহীতা সাড়া দিচ্ছেন কিনা এবং কথা বলতে বা গিলতে পারছেন কিনা।<br>• যদি সাড়া দেন এবং গিলতে পারেন: তাকে দ্রুত মিষ্টি কিছু খাওয়ান, যেমন চিনি-পানি, গ্লুকোজ, শরবত বা জুস। ১০-১৫ মিনিট অপেক্ষা করুন, তারপর আবার দেখুন তিনি কেমন বোধ করছেন। যদি ভালো না লাগে বা আবার একই সমস্যা হয়, দেরি না করে সেদিনই ডাক্তার দেখান।<br>• যদি তিনি ঘুমিয়ে থাকেন, অচেতন বা বিভ্রান্ত থাকেন: তাকে মুখে কিছু খাওয়াবেন না, এতে শ্বাসনালীতে আটকে যাওয়ার ঝুঁকি থাকে। তাকে একপাশে কাত করে শুইয়ে দিন এবং দ্রুত নিকটস্থ স্বাস্থ্যকেন্দ্রে নিয়ে যান, অপেক্ষা করবেন না।<br>• সব ক্ষেত্রেই মনে রাখবেন: বাড়িতে সুস্থ হয়ে গেলেও তাকে ডাক্তারের কাছে পরামর্শ নিতে বলুন।"
+            ],
+            "condition": [
+                {
+                    "targetId": "bloodSugar",
+                    "eq": "fasting"
+                },
+                {
+                    "targetId": "fastingBloodSugar",
+                    "greaterThanOrEqual": 0.1
+                },
+                {
+                    "targetId": "fastingBloodSugar",
+                    "lessThanOrEqual": 3.9
+                }
+            ]
+        },
+        {
+            "id": "pncLowSugarRandom",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "Blood glucose",
+            "titleCulture": "রক্তের গ্লুকোজ",
+            "instructions": [
+                "• Check responsiveness. Can they talk and swallow?<br>• If yes: give fast-acting sugar (glucose, sugar water, juice), wait 10-15 minutes, recheck. If still unwell or it happens again, refer to a doctor the same day.<br>• If no (drowsy, confused, unconscious): don't give anything by mouth. Lay them on their side, and take them to the nearest facility right away; don't wait.<br>• Anyone who's had an episode, regardless of outcome, should still see a doctor for the underlying cause."
+            ],
+            "instructionsCulture": [
+                "• প্রথমে দেখুন সেবাগ্রহীতা সাড়া দিচ্ছেন কিনা এবং কথা বলতে বা গিলতে পারছেন কিনা।<br>• যদি সাড়া দেন এবং গিলতে পারেন: তাকে দ্রুত মিষ্টি কিছু খাওয়ান, যেমন চিনি-পানি, গ্লুকোজ, শরবত বা জুস। ১০-১৫ মিনিট অপেক্ষা করুন, তারপর আবার দেখুন তিনি কেমন বোধ করছেন। যদি ভালো না লাগে বা আবার একই সমস্যা হয়, দেরি না করে সেদিনই ডাক্তার দেখান।<br>• যদি তিনি ঘুমিয়ে থাকেন, অচেতন বা বিভ্রান্ত থাকেন: তাকে মুখে কিছু খাওয়াবেন না, এতে শ্বাসনালীতে আটকে যাওয়ার ঝুঁকি থাকে। তাকে একপাশে কাত করে শুইয়ে দিন এবং দ্রুত নিকটস্থ স্বাস্থ্যকেন্দ্রে নিয়ে যান, অপেক্ষা করবেন না।<br>• সব ক্ষেত্রেই মনে রাখবেন: বাড়িতে সুস্থ হয়ে গেলেও তাকে ডাক্তারের কাছে পরামর্শ নিতে বলুন।"
+            ],
+            "condition": [
+                {
+                    "targetId": "bloodSugar",
+                    "eq": "random"
+                },
+                {
+                    "targetId": "randomBloodSugar",
+                    "greaterThanOrEqual": 0.1
+                },
+                {
+                    "targetId": "randomBloodSugar",
+                    "lessThanOrEqual": 3.9
+                }
+            ]
+        },
+        {
+            "id": "pncHighSugarFasting",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "Blood glucose",
+            "titleCulture": "রক্তের গ্লুকোজ",
+            "instructions": [
+                "• Your blood glucose/sugar level is higher than normal. Therefore, visit the nearest Upazila Health Complex (UHC) or NCD Corner as soon as possible so that a doctor can examine you thoroughly and initiate treatment promptly. Take your medications regularly as prescribed by the doctor.<br>• Check your blood glucose/sugar level regularly and ensure it remains under control.<br>• Limit the consumption of 5 white foods, particularly sugar or any sweets, salt, rice, white flour bread, and potatoes.<br>• Consume plenty of green vegetables to feel full and curb hunger.<br>• Maintain a healthy body weight according to your height.<br>• Exercise or walk briskly for at least 30 minutes every day to break a sweat.<br>• Avoid all forms of tobacco- such as cigarettes, bidi, chewing tobacco and alcohol consumption.<br>• Avoid adding extra salt to your meals and stay away from fatty foods."
+            ],
+            "instructionsCulture": [
+                "• আপনার রক্তে গ্লুকোজ/ শর্করার মাত্রা স্বাভাবিকের তুলনায় বেশি। তাই দ্রুত নিকটস্থ উপজেলা স্বাস্থ্য কমপ্লেক্সে (UHC)/ NCD কর্নারে যান, যাতে আপনাকে ডাক্তার ভালোভাবে পরীক্ষা করতে পারে এবং দ্রুত চিকিৎসা শুরু করতে পারে।<br>• ডাক্তারের পরামর্শ মত নিয়মিত ঔষধ খেতে হবে।<br>• আপনার রক্তে গ্লুকোজ/শর্করার মাত্রা নিয়মিত পরীক্ষা করে দেখতে হবে এবং তা নিয়ন্ত্রণে আছে কিনা নিশ্চিত করতে হবে।<br>• ৫টি সাদা খাবার বিশেষ করে চিনি বা যেকোন মিষ্টি জাতীয় খাবার, লবণ, ভাত, সাদা আটার রুটি এবং আলু খাওয়ার পরিমাণ সীমিত করতে হবে।<br>• সবুজ শাক-সবজি বেশী করে খাওয়া যাবে, যাতে পেট ভরে যায় এবং ক্ষুধা না থাকে।<br>• শরীরের উচ্চতা অনুযায়ী ওজন নিয়ন্ত্রণে রাখতে হবে।<br>• প্রতিদিন কমপক্ষে ৩০ মিনিট হাটা বা ঘাম ঝরানো ব্যায়াম করতে হবে।<br>• সব ধরণের তামাক যেমন -সিগারেট, বিড়ি, জর্দা, গুল ও মদ্যপান পরিহার করতে হবে।<br>• পাতে আলগা লবন এবং চর্বি জাতীয় খাবার পরিহার করতে হবে।"
+            ],
+            "condition": [
+                {
+                    "targetId": "bloodSugar",
+                    "eq": "fasting"
+                },
+                {
+                    "targetId": "fastingBloodSugar",
+                    "greaterThanOrEqual": 7
+                }
+            ]
+        },
+        {
+            "id": "pncHighSugarRandom",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "Blood glucose",
+            "titleCulture": "রক্তের গ্লুকোজ",
+            "instructions": [
+                "• Your blood glucose/sugar level is higher than normal. Therefore, visit the nearest Upazila Health Complex (UHC) or NCD Corner as soon as possible so that a doctor can examine you thoroughly and initiate treatment promptly. Take your medications regularly as prescribed by the doctor.<br>• Check your blood glucose/sugar level regularly and ensure it remains under control.<br>• Limit the consumption of 5 white foods, particularly sugar or any sweets, salt, rice, white flour bread, and potatoes.<br>• Consume plenty of green vegetables to feel full and curb hunger.<br>• Maintain a healthy body weight according to your height.<br>• Exercise or walk briskly for at least 30 minutes every day to break a sweat.<br>• Avoid all forms of tobacco- such as cigarettes, bidi, chewing tobacco and alcohol consumption.<br>• Avoid adding extra salt to your meals and stay away from fatty foods."
+            ],
+            "instructionsCulture": [
+                "• আপনার রক্তে গ্লুকোজ/ শর্করার মাত্রা স্বাভাবিকের তুলনায় বেশি। তাই দ্রুত নিকটস্থ উপজেলা স্বাস্থ্য কমপ্লেক্সে (UHC)/ NCD কর্নারে যান, যাতে আপনাকে ডাক্তার ভালোভাবে পরীক্ষা করতে পারে এবং দ্রুত চিকিৎসা শুরু করতে পারে।<br>• ডাক্তারের পরামর্শ মত নিয়মিত ঔষধ খেতে হবে।<br>• আপনার রক্তে গ্লুকোজ/শর্করার মাত্রা নিয়মিত পরীক্ষা করে দেখতে হবে এবং তা নিয়ন্ত্রণে আছে কিনা নিশ্চিত করতে হবে।<br>• ৫টি সাদা খাবার বিশেষ করে চিনি বা যেকোন মিষ্টি জাতীয় খাবার, লবণ, ভাত, সাদা আটার রুটি এবং আলু খাওয়ার পরিমাণ সীমিত করতে হবে।<br>• সবুজ শাক-সবজি বেশী করে খাওয়া যাবে, যাতে পেট ভরে যায় এবং ক্ষুধা না থাকে।<br>• শরীরের উচ্চতা অনুযায়ী ওজন নিয়ন্ত্রণে রাখতে হবে।<br>• প্রতিদিন কমপক্ষে ৩০ মিনিট হাটা বা ঘাম ঝরানো ব্যায়াম করতে হবে।<br>• সব ধরণের তামাক যেমন -সিগারেট, বিড়ি, জর্দা, গুল ও মদ্যপান পরিহার করতে হবে।<br>• পাতে আলগা লবন এবং চর্বি জাতীয় খাবার পরিহার করতে হবে।"
+            ],
+            "condition": [
+                {
+                    "targetId": "bloodSugar",
+                    "eq": "random"
+                },
+                {
+                    "targetId": "randomBloodSugar",
+                    "greaterThanOrEqual": 11.1
+                }
+            ]
+        },
+        {
+            "familyOrder": 4,
+            "id": "counselling",
+            "isSummary": true,
+            "title": "COUNSELING & EDUCATION",
+            "titleCulture": "পরামর্শ",
+            "viewType": "CardView",
+            "visibility": "gone"
+        },
+        {
+            "family": "counselling",
+            "id": "motherCare",
+            "instructions": [
+                "• In addition to 3 main meals, have 2 snacks every day and drink at least 8–10 glasses of water daily.<br>• Take one iron tablet and one calcium tablet every day for 3 months after childbirth.<br>• Take one high-dose Vitamin A capsule within 42 days after childbirth.<br>• Use safe and clean sanitary pads.<br>• After urinating or passing stool, wash the area with plenty of clean water and keep the delivery area clean and dry.<br>• Avoid heavy physical work for at least 42 days after childbirth.<br>• Start using a suitable family planning method as soon as possible after childbirth. To choose the method that is right for you, contact your local Community Clinic or Family Welfare Centre (FWC)."
+            ],
+            "instructionsCulture": [
+                "• ৩ বেলা প্রধান খাবারের পাশাপাশি ২ বেলা নাস্তা জাতীয় খাবার এবং প্রতিদিন কমপক্ষে ৮-১০ গ্লাস পানি পান করুন।<br>• বাচ্চা হওয়ার ৩ মাস পর্যন্ত প্রতিদিন ১টি করে আয়রন ও ক্যালসিয়াম বড়ি খান।<br>• বাচ্চা হওয়ার ৪২ দিনের মধ্যে ১টি উচ্চক্ষমতা সম্পন্ন ভিটামিন-এ ক্যাপসুল খান।<br>• নিরাপদ স্যানিটারি ন্যাপকিন ব্যবহার করুন।<br>• পায়খানা-প্রস্রাবের পর প্রচুর পরিষ্কার পানি ব্যবহার করুন এবং প্রসবের স্থান শুকনো রাখুন।<br>• অন্ততপক্ষে ৪২ দিন পর্যন্ত কোন ভারী কাজ করবেন না।<br>• প্রসবের পর যত দ্রুত সম্ভব উপযুক্ত পরিবার পরিকল্পনার পদ্ধতি ব্যবহার করতে হবে। পছন্দমতো পরিবার পরিকল্পনা পদ্ধতি গ্রহনের জন্য নিজ এলাকার কমিউনিটি ক্লিনিক অথবা পরিবার কল্যাণ কেন্দ্রে (FWC) যোগাযোগ করতে হবে।"
+            ],
+            "isSummary": true,
+            "orderId": 2,
+            "title": "Postnatal Care of the Mother",
+            "titleCulture": "প্রসব পরবর্তী মায়ের পরিচর্যা",
+            "viewType": "ExpandableInstruction",
+            "visibility": "gone"
+        },
+        {
+            "family": "counselling",
+            "id": "newbornCare",
+            "instructions": [
+                "• Immediately after birth, gently wipe the baby with a clean, dry, soft cotton cloth.<br>• After applying 7.1% chlorhexidine once, do not apply anything else to the baby's umbilical cord. Keep the cord clean and dry.<br>• Immediately after drying the baby, place the newborn skin-to-skin with the mother. Then wrap the baby's head and body with a cloth to keep the baby warm.<br>• Start breastfeeding within 1 hour of birth and give the baby the mother's first milk (colostrum).<br>• Do not bathe the baby during the first 3 days after birth.<br>• Give the baby only breast milk for the first 6 months.<br>• Give the baby all vaccines on time.<br>• If the newborn shows any danger signs, take the baby to the nearest hospital immediately."
+            ],
+            "instructionsCulture": [
+                "• জন্মের সাথে সাথে শিশুকে পরিষ্কার ও শুকনো নরম সুতি কাপড় দিয়ে মোছানো।<br>• একবার ৭.১% ক্লোরহেক্সিডিন লাগানোর পর নাভিতে অন্য কিছুই না লাগানো এবং নাভি শুষ্ক রাখা।<br>• মোছানোর সাথে সাথে মায়ের ত্বকের সাথে শিশুর ত্বক স্পর্শে রাখা এবং পরবর্তীতে মাথা ও শরীর কাপড়ে জড়িয়ে উষ্ণ রাখা।<br>• জন্মের ১ ঘন্টার মধ্যে শিশুকে শালদুধ খাওয়ান।<br>• জন্মের ৩ দিনের মধ্যে কোনোভাবেই শিশুকে গোসল না করানো।<br>• জন্মের ৬ মাস পর্যন্ত শুধুমাত্র মায়ের বুকের দুধ খাওয়ান।<br>• শিশুকে সময়মত টিকা দিন।<br>• নবজাতকের যেকোনো বিপদচিহ্ন দেখা গেলে দ্রুত নিকটস্থ হাসপাতালে নিয়ে যেতে হবে।"
+            ],
+            "isSummary": true,
+            "orderId": 3,
+            "title": "Newborn Care",
+            "titleCulture": "নবজাতকের যত্ন",
+            "viewType": "ExpandableInstruction",
+            "visibility": "gone"
+        },
+        {
+            "family": "counselling",
+            "id": "newbornDangerSigns",
+            "instructions": [
+                "• Fast breathing or chest indrawing while breathing<br>• Unable to breastfeed or unable to suck<br>• Fever or Hypothermia<br>• Baby is extremely lethargic or floppy<br>• Seizures<br>• Pus or infection around the umbilical cord"
+            ],
+            "instructionsCulture": [
+                "• দ্রুত শ্বাস নেওয়া বা বুকের খাঁচা ডেবে যাওয়া<br>• বুকের দুধ টানতে না পারা বা না চোষা<br>• জ্বর বা শরীর ঠান্ডা হয়ে যাওয়া<br>• নেতিয়ে পড়া<br>• খিঁচুনি<br>• নাভি পাকা"
+            ],
+            "isSummary": true,
+            "orderId": 4,
+            "title": "Newborn Danger Signs",
+            "titleCulture": "নবজাতকের বিপদচিহ্ন",
+            "viewType": "ExpandableInstruction",
+            "visibility": "gone"
+        }
+    ]
+}

@@ -48,6 +48,11 @@ export interface IBaseFieldMeta {
   isNeededDefault?: ITextAttributeProps;
   localDataCache?: ITextAttributeProps;
   hint?: ITextAttributeProps;
+  titleCulture?: ITextAttributeProps;
+  maxAge?: ITextAttributeProps;
+  hintCulture?: ITextAttributeProps;
+  cultureErrorMessage?: ITextAttributeProps;
+  instructionsCulture?: IAttributeProps;
   errorMessage?: ITextAttributeProps;
   familyOrder?: ITextAttributeProps;
   fieldName?: ITextAttributeProps;

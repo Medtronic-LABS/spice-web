@@ -27,6 +27,8 @@ export const hoRole = 'HO';
 // The UI rules keyed on this name (Division picker, health-facility exclusion, manager grouping, Report Admin
 // defaults) are the remaining name-based rules for this role.
 export const multiDistrictAdminRole = 'MULTI_DISTRICT_ADMIN';
+// Program Administrator (UHIS-3850): web only, works in the Workflow Builder. Given from the region's Users page.
+export const programAdminRole = 'PROGRAM_ADMIN';
 export const technicalTelecounselorRole = 'TECHNICAL_TELECOUNSELOR';
 export const nonTechnicalTelecounselorRole = 'NON_TECHNICAL_TELECOUNSELOR';
 // export const PHUIncharge = 'PHU_INCHARGE';
@@ -67,7 +69,17 @@ export const chwPeerRoles = ['CHW', peerSupervisor];
 export const mobCommunityRoles = ['PROVIDER', 'MID_WIFE', 'LAB_ASSISTANT', 'SRN', 'SECHN', 'CHA', 'MCHA'];
 export const adminRoles = ['HEALTH_FACILITY_ADMIN', ...mobCommunityRoles];
 export const superAdminRoles = ['SUPER_ADMIN', 'SUPER_USER'];
-export const allSingleRoles = ['HE', 'CHCP', 'SHASTIYA_KORMI', 'PO', 'FO', 'AREA_MANAGER', 'DIVISIONAL_MANAGER', 'HO'];
+export const allSingleRoles = [
+  'HE',
+  'CHCP',
+  'SHASTIYA_KORMI',
+  'PO',
+  'FO',
+  'AREA_MANAGER',
+  'DIVISIONAL_MANAGER',
+  'HO',
+  programAdminRole
+];
 export const hfExcludedRoles = [
   areaManagerRole,
   divisionalManagerRole,

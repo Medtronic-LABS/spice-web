@@ -1,0 +1,168 @@
+{
+    "formLayout": [
+        {
+            "id": "importantCounseling",
+            "viewType": "CardView",
+            "isSummary": true,
+            "title": "Important counselling",
+            "titleCulture": "জরুরী পরামর্শ",
+            "visibility": "gone"
+        },
+        {
+            "id": "ncdHighBpSystolic",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "Blood pressure",
+            "titleCulture": "রক্তচাপ",
+            "instructions": [
+                "• Your blood pressure has been found to be higher than normal. Please visit the nearest Upazila Health Complex (UHC) / NCD Corner as soon as possible so that a doctor can examine you properly and start treatment promptly.<br>• Take your medicines regularly every day as advised by your doctor, and monitor your blood pressure regularly.<br>• Maintain a healthy weight according to your age and height.<br>• Walk for at least 30 minutes every day or do enough physical activity to make you sweat.<br>• Avoid smoking and alcohol consumption.<br>• Limit foods high in oil and fat, such as beef and mutton.<br>• Avoid adding extra salt to your meals.<br>• (Reassurance): If you take your medicines regularly and follow a healthy lifestyle, your condition can remain under control. So, there is no need to worry excessively. Walk for some time every day or do something that makes you feel good, and get enough sleep. These can help reduce stress."
+            ],
+            "instructionsCulture": [
+                "• আপনার রক্তচাপ স্বাভাবিকের চেয়ে বেশি পাওয়া গিয়েছে। আপনি দ্রুত নিকটস্থ উপজেলা স্বাস্থ্য কমপ্লেক্সে (UHC)/ NCD কর্নার যান, যাতে আপনাকে ডাক্তার ভালোভাবে পরীক্ষা করে দ্রুত চিকিৎসা শুরু করতে পারেন।<br>• চিকিৎসকের পরামর্শ অনুযায়ী প্রতিদিন নিয়মিত ঔষধ খেতে হবে এবং নিয়মিত রক্তচাপ পরিমাপ করতে হবে<br>• বয়স ও উচ্চতা অনুযায়ী ওজন নিয়ন্ত্রণে রাখতে হবে।<br>• প্রতিদিন কমপক্ষে ৩০ মিনিট হাটা বা ঘাম ঝরানো ব্যায়াম করতে হবে।<br>• ধুমপান, মদ্যপান পরিহার করতে হবে।<br>• তেল /চর্বি জাতীয় খাবার যেমন-গরু/খাসির মাংস ইত্যাদি খাওয়া নিয়ন্ত্রণ করতে হবে।<br>• পাতে আলগা লবণ খাওয়া বাদ দিতে হবে।<br>• (দুশ্চি) নিয়মিত ওষুধ খেলে এবং জীবনযাত্রায় নিয়ম মেনে চললে আপনার রোগ নিয়ন্ত্রণে থাকবে, তাই এই নিয়ে বাড়তি দুশ্চিন্তা করার দরকার নেই। প্রতিদিন কিছুক্ষণ হাঁটাহাঁটি করুন, অথবা যা করলে মন ভালো লাগে এমন কিছু করুন, এবং পর্যাপ্ত ঘুমান। এতে মানসিক চাপ কমবে।"
+            ],
+            "condition": [
+                {
+                    "targetId": "avgSystolic",
+                    "greaterThanOrEqual": 140
+                }
+            ]
+        },
+        {
+            "id": "ncdHighBpDiastolic",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "Blood pressure",
+            "titleCulture": "রক্তচাপ",
+            "instructions": [
+                "• Your blood pressure has been found to be higher than normal. Please visit the nearest Upazila Health Complex (UHC) / NCD Corner as soon as possible so that a doctor can examine you properly and start treatment promptly.<br>• Take your medicines regularly every day as advised by your doctor, and monitor your blood pressure regularly.<br>• Maintain a healthy weight according to your age and height.<br>• Walk for at least 30 minutes every day or do enough physical activity to make you sweat.<br>• Avoid smoking and alcohol consumption.<br>• Limit foods high in oil and fat, such as beef and mutton.<br>• Avoid adding extra salt to your meals.<br>• (Reassurance): If you take your medicines regularly and follow a healthy lifestyle, your condition can remain under control. So, there is no need to worry excessively. Walk for some time every day or do something that makes you feel good, and get enough sleep. These can help reduce stress."
+            ],
+            "instructionsCulture": [
+                "• আপনার রক্তচাপ স্বাভাবিকের চেয়ে বেশি পাওয়া গিয়েছে। আপনি দ্রুত নিকটস্থ উপজেলা স্বাস্থ্য কমপ্লেক্সে (UHC)/ NCD কর্নার যান, যাতে আপনাকে ডাক্তার ভালোভাবে পরীক্ষা করে দ্রুত চিকিৎসা শুরু করতে পারেন।<br>• চিকিৎসকের পরামর্শ অনুযায়ী প্রতিদিন নিয়মিত ঔষধ খেতে হবে এবং নিয়মিত রক্তচাপ পরিমাপ করতে হবে<br>• বয়স ও উচ্চতা অনুযায়ী ওজন নিয়ন্ত্রণে রাখতে হবে।<br>• প্রতিদিন কমপক্ষে ৩০ মিনিট হাটা বা ঘাম ঝরানো ব্যায়াম করতে হবে।<br>• ধুমপান, মদ্যপান পরিহার করতে হবে।<br>• তেল /চর্বি জাতীয় খাবার যেমন-গরু/খাসির মাংস ইত্যাদি খাওয়া নিয়ন্ত্রণ করতে হবে।<br>• পাতে আলগা লবণ খাওয়া বাদ দিতে হবে।<br>• (দুশ্চি) নিয়মিত ওষুধ খেলে এবং জীবনযাত্রায় নিয়ম মেনে চললে আপনার রোগ নিয়ন্ত্রণে থাকবে, তাই এই নিয়ে বাড়তি দুশ্চিন্তা করার দরকার নেই। প্রতিদিন কিছুক্ষণ হাঁটাহাঁটি করুন, অথবা যা করলে মন ভালো লাগে এমন কিছু করুন, এবং পর্যাপ্ত ঘুমান। এতে মানসিক চাপ কমবে।"
+            ],
+            "condition": [
+                {
+                    "targetId": "avgDiastolic",
+                    "greaterThanOrEqual": 90
+                }
+            ]
+        },
+        {
+            "id": "ncdLowSugarFasting",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 2,
+            "visibility": "gone",
+            "title": "Blood glucose",
+            "titleCulture": "রক্তের গ্লুকোজ",
+            "instructions": [
+                "• Check responsiveness. Can they talk and swallow?<br>• If yes: give fast-acting sugar (glucose, sugar water, juice), wait 10-15 minutes, recheck. If still unwell or it happens again, refer to a doctor the same day.<br>• If no (drowsy, confused, unconscious): don't give anything by mouth. Lay them on their side, and take them to the nearest facility right away; don't wait.<br>• Anyone who's had an episode, regardless of outcome, should still see a doctor for the underlying cause."
+            ],
+            "instructionsCulture": [
+                "• প্রথমে দেখুন সেবাগ্রহীতা সাড়া দিচ্ছেন কিনা এবং কথা বলতে বা গিলতে পারছেন কিনা।<br>• যদি সাড়া দেন এবং গিলতে পারেন: তাকে দ্রুত মিষ্টি কিছু খাওয়ান, যেমন চিনি-পানি, গ্লুকোজ, শরবত বা জুস। ১০-১৫ মিনিট অপেক্ষা করুন, তারপর আবার দেখুন তিনি কেমন বোধ করছেন। যদি ভালো না লাগে বা আবার একই সমস্যা হয়, দেরি না করে সেদিনই ডাক্তার দেখান।<br>• যদি তিনি ঘুমিয়ে থাকেন, অচেতন বা বিভ্রান্ত থাকেন: তাকে মুখে কিছু খাওয়াবেন না, এতে শ্বাসনালীতে আটকে যাওয়ার ঝুঁকি থাকে। তাকে একপাশে কাত করে শুইয়ে দিন এবং দ্রুত নিকটস্থ স্বাস্থ্যকেন্দ্রে নিয়ে যান, অপেক্ষা করবেন না।<br>• সব ক্ষেত্রেই মনে রাখবেন: বাড়িতে সুস্থ হয়ে গেলেও তাকে ডাক্তারের কাছে পরামর্শ নিতে বলুন।"
+            ],
+            "condition": [
+                {
+                    "targetId": "glucoseType",
+                    "eq": "fbs"
+                },
+                {
+                    "targetId": "glucose",
+                    "greaterThanOrEqual": 0.1
+                },
+                {
+                    "targetId": "glucose",
+                    "lessThanOrEqual": 3.9
+                }
+            ]
+        },
+        {
+            "id": "ncdLowSugarRandom",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 2,
+            "visibility": "gone",
+            "title": "Blood glucose",
+            "titleCulture": "রক্তের গ্লুকোজ",
+            "instructions": [
+                "• Check responsiveness. Can they talk and swallow?<br>• If yes: give fast-acting sugar (glucose, sugar water, juice), wait 10-15 minutes, recheck. If still unwell or it happens again, refer to a doctor the same day.<br>• If no (drowsy, confused, unconscious): don't give anything by mouth. Lay them on their side, and take them to the nearest facility right away; don't wait.<br>• Anyone who's had an episode, regardless of outcome, should still see a doctor for the underlying cause."
+            ],
+            "instructionsCulture": [
+                "• প্রথমে দেখুন সেবাগ্রহীতা সাড়া দিচ্ছেন কিনা এবং কথা বলতে বা গিলতে পারছেন কিনা।<br>• যদি সাড়া দেন এবং গিলতে পারেন: তাকে দ্রুত মিষ্টি কিছু খাওয়ান, যেমন চিনি-পানি, গ্লুকোজ, শরবত বা জুস। ১০-১৫ মিনিট অপেক্ষা করুন, তারপর আবার দেখুন তিনি কেমন বোধ করছেন। যদি ভালো না লাগে বা আবার একই সমস্যা হয়, দেরি না করে সেদিনই ডাক্তার দেখান।<br>• যদি তিনি ঘুমিয়ে থাকেন, অচেতন বা বিভ্রান্ত থাকেন: তাকে মুখে কিছু খাওয়াবেন না, এতে শ্বাসনালীতে আটকে যাওয়ার ঝুঁকি থাকে। তাকে একপাশে কাত করে শুইয়ে দিন এবং দ্রুত নিকটস্থ স্বাস্থ্যকেন্দ্রে নিয়ে যান, অপেক্ষা করবেন না।<br>• সব ক্ষেত্রেই মনে রাখবেন: বাড়িতে সুস্থ হয়ে গেলেও তাকে ডাক্তারের কাছে পরামর্শ নিতে বলুন।"
+            ],
+            "condition": [
+                {
+                    "targetId": "glucoseType",
+                    "eq": "rbs"
+                },
+                {
+                    "targetId": "glucose",
+                    "greaterThanOrEqual": 0.1
+                },
+                {
+                    "targetId": "glucose",
+                    "lessThanOrEqual": 3.9
+                }
+            ]
+        },
+        {
+            "id": "ncdHighSugarFasting",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 2,
+            "visibility": "gone",
+            "title": "Blood glucose",
+            "titleCulture": "রক্তের গ্লুকোজ",
+            "instructions": [
+                "• Your blood glucose/sugar level is higher than normal. Therefore, visit the nearest Upazila Health Complex (UHC) or NCD Corner as soon as possible so that a doctor can examine you thoroughly and initiate treatment promptly. Take your medications regularly as prescribed by the doctor.<br>• Check your blood glucose/sugar level regularly and ensure it remains under control.<br>• Limit the consumption of 5 white foods, particularly sugar or any sweets, salt, rice, white flour bread, and potatoes.<br>• Consume plenty of green vegetables to feel full and curb hunger.<br>• Maintain a healthy body weight according to your height.<br>• Exercise or walk briskly for at least 30 minutes every day to break a sweat.<br>• Avoid all forms of tobacco- such as cigarettes, bidi, chewing tobacco and alcohol consumption.<br>• Avoid adding extra salt to your meals and stay away from fatty foods."
+            ],
+            "instructionsCulture": [
+                "• আপনার রক্তে গ্লুকোজ/ শর্করার মাত্রা স্বাভাবিকের তুলনায় বেশি। তাই দ্রুত নিকটস্থ উপজেলা স্বাস্থ্য কমপ্লেক্সে (UHC)/ NCD কর্নারে যান, যাতে আপনাকে ডাক্তার ভালোভাবে পরীক্ষা করতে পারে এবং দ্রুত চিকিৎসা শুরু করতে পারে।<br>• ডাক্তারের পরামর্শ মত নিয়মিত ঔষধ খেতে হবে<br>• আপনার রক্তে গ্লুকোজ/শর্করার মাত্রা নিয়মিত পরীক্ষা করে দেখতে হবে এবং তা নিয়ন্ত্রণে আছে কিনা নিশ্চিত করতে হবে।<br>• ৫টি সাদা খাবার বিশেষ করে চিনি বা যেকোন মিষ্টি জাতীয় খাবার, লবণ, ভাত, সাদা আটার রুটি এবং আলু খাওয়ার পরিমাণ সীমিত করতে হবে।<br>• সবুজ শাক-সবজি বেশী করে খাওয়া যাবে, যাতে পেট ভরে যায় এবং ক্ষুধা না থাকে।<br>• শরীরের উচ্চতা অনুযায়ী ওজন নিয়ন্ত্রণে রাখতে হবে।<br>• প্রতিদিন কমপক্ষে ৩০ মিনিট হাটা বা ঘাম ঝরানো ব্যায়াম করতে হবে।<br>• সব ধরণের তামাক যেমন -সিগারেট, বিড়ি, জর্দা, গুল ও মদ্যপান পরিহার করতে হবে।<br>• পাতে আলগা লবন এবং চর্বি জাতীয় খাবার পরিহার করতে হবে।"
+            ],
+            "condition": [
+                {
+                    "targetId": "glucoseType",
+                    "eq": "fbs"
+                },
+                {
+                    "targetId": "glucose",
+                    "greaterThanOrEqual": 7
+                }
+            ]
+        },
+        {
+            "id": "ncdHighSugarRandom",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 2,
+            "visibility": "gone",
+            "title": "Blood glucose",
+            "titleCulture": "রক্তের গ্লুকোজ",
+            "instructions": [
+                "• Your blood glucose/sugar level is higher than normal. Therefore, visit the nearest Upazila Health Complex (UHC) or NCD Corner as soon as possible so that a doctor can examine you thoroughly and initiate treatment promptly. Take your medications regularly as prescribed by the doctor.<br>• Check your blood glucose/sugar level regularly and ensure it remains under control.<br>• Limit the consumption of 5 white foods, particularly sugar or any sweets, salt, rice, white flour bread, and potatoes.<br>• Consume plenty of green vegetables to feel full and curb hunger.<br>• Maintain a healthy body weight according to your height.<br>• Exercise or walk briskly for at least 30 minutes every day to break a sweat.<br>• Avoid all forms of tobacco- such as cigarettes, bidi, chewing tobacco and alcohol consumption.<br>• Avoid adding extra salt to your meals and stay away from fatty foods."
+            ],
+            "instructionsCulture": [
+                "• আপনার রক্তে গ্লুকোজ/ শর্করার মাত্রা স্বাভাবিকের তুলনায় বেশি। তাই দ্রুত নিকটস্থ উপজেলা স্বাস্থ্য কমপ্লেক্সে (UHC)/ NCD কর্নারে যান, যাতে আপনাকে ডাক্তার ভালোভাবে পরীক্ষা করতে পারে এবং দ্রুত চিকিৎসা শুরু করতে পারে।<br>• ডাক্তারের পরামর্শ মত নিয়মিত ঔষধ খেতে হবে<br>• আপনার রক্তে গ্লুকোজ/শর্করার মাত্রা নিয়মিত পরীক্ষা করে দেখতে হবে এবং তা নিয়ন্ত্রণে আছে কিনা নিশ্চিত করতে হবে।<br>• ৫টি সাদা খাবার বিশেষ করে চিনি বা যেকোন মিষ্টি জাতীয় খাবার, লবণ, ভাত, সাদা আটার রুটি এবং আলু খাওয়ার পরিমাণ সীমিত করতে হবে।<br>• সবুজ শাক-সবজি বেশী করে খাওয়া যাবে, যাতে পেট ভরে যায় এবং ক্ষুধা না থাকে।<br>• শরীরের উচ্চতা অনুযায়ী ওজন নিয়ন্ত্রণে রাখতে হবে।<br>• প্রতিদিন কমপক্ষে ৩০ মিনিট হাটা বা ঘাম ঝরানো ব্যায়াম করতে হবে।<br>• সব ধরণের তামাক যেমন -সিগারেট, বিড়ি, জর্দা, গুল ও মদ্যপান পরিহার করতে হবে।<br>• পাতে আলগা লবন এবং চর্বি জাতীয় খাবার পরিহার করতে হবে।"
+            ],
+            "condition": [
+                {
+                    "targetId": "glucoseType",
+                    "eq": "rbs"
+                },
+                {
+                    "targetId": "glucose",
+                    "greaterThanOrEqual": 11.1
+                }
+            ]
+        }
+    ]
+}

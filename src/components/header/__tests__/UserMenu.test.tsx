@@ -99,6 +99,34 @@ describe('UserMenu Component', () => {
     unmount();
   });
 
+  test('does not offer the CVD Risk Chart, List Values or Menu Settings (their screens stay built)', () => {
+    const { queryByText, unmount } = render(
+      <Provider store={store}>
+        <BrowserRouter>
+          <UserMenu role={ROLES.SUPER_ADMIN} />
+        </BrowserRouter>
+      </Provider>
+    );
+    expect(queryByText('CVD Risk Chart')).not.toBeInTheDocument();
+    expect(queryByText('List Values')).not.toBeInTheDocument();
+    expect(queryByText('Menu Settings')).not.toBeInTheDocument();
+    unmount();
+  });
+
+  // UHIS-3421: Clinical Forms and Workflow Settings moved to the Workflows entry of the left menu.
+  test('no longer lists Clinical Forms or Workflow Settings', () => {
+    const { queryByText, unmount } = render(
+      <Provider store={store}>
+        <BrowserRouter>
+          <UserMenu role={ROLES.SUPER_ADMIN} />
+        </BrowserRouter>
+      </Provider>
+    );
+    expect(queryByText('Clinical Forms')).not.toBeInTheDocument();
+    expect(queryByText('Workflow Settings')).not.toBeInTheDocument();
+    unmount();
+  });
+
   test('renders all menu items for region admin role', () => {
     const { getByText, unmount } = render(
       <Provider store={store}>

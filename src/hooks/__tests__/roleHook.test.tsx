@@ -20,7 +20,8 @@ import {
   areaManagerRole,
   divisionalManagerRole,
   hoRole,
-  multiDistrictAdminRole
+  multiDistrictAdminRole,
+  programAdminRole
 } from '../../constants/roleConstants';
 
 jest.mock('../appTypeBasedConfigs', () => ({
@@ -255,6 +256,18 @@ describe('roleHook', () => {
       const roles = [createRole({ name: multiDistrictAdminRole, groupName: SPICE, suiteAccessName: 'admin' })];
       const result = filterSPICERoles(roles, { ...baseOptions, isSiteUser: true, isCommunity: true }, []);
       expect(result.map((r) => r.name)).toEqual([multiDistrictAdminRole]);
+    });
+
+    it('offers Program Administrator on the region user form, and not on a health facility form', () => {
+      const roles = [createRole({ name: programAdminRole, groupName: SPICE, suiteAccessName: 'admin' })];
+      const onRegion = filterSPICERoles(roles, { ...baseOptions, isSiteUser: true, isCommunity: true }, []);
+      const onHealthFacility = filterSPICERoles(
+        roles,
+        { ...baseOptions, isSiteUser: true, isCommunity: true, isHF: true },
+        []
+      );
+      expect(onRegion.map((r) => r.name)).toEqual([programAdminRole]);
+      expect(onHealthFacility).toEqual([]);
     });
   });
 

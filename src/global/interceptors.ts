@@ -117,6 +117,10 @@ const responseStatusReturn = (response: AxiosResponse, store: any) => {
         throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS }, 406);
       case 400:
         throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS }, 400);
+      case 422:
+        // UHIS-3820: a Workflow Builder change outside the edit policy, or a draft that cannot be published yet;
+        // the message names each problem, so it is shown as it is.
+        throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS }, 422);
       case 432:
         throw new ApiError({ ...response.data, name: APPCONSTANTS.OOPS }, 432);
       case 408:

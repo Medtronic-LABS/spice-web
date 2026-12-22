@@ -1,0 +1,764 @@
+{
+    "formLayout": [
+        {
+            "id": "importantCounseling",
+            "viewType": "CardView",
+            "isSummary": true,
+            "title": "Important counseling",
+            "titleCulture": "জরুরী পরামর্শ",
+            "visibility": "gone"
+        },
+        {
+            "id": "ancWeightUnder",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "Weight",
+            "titleCulture": "ওজন",
+            "instructions": [
+                "Your current weight is well below normal. According to your BMI, you should gain 12.5–18 kg throughout pregnancy. Weight usually starts increasing regularly from the 4th month. Therefore, maintaining a balanced diet, adequate rest, and regular weight monitoring from this stage is essential. Gaining too much or too little weight can be risky for both mother and baby."
+            ],
+            "instructionsCulture": [
+                "আপনার বর্তমান ওজন স্বাভাবিকের তুলনায় অনেক কম। BMI অনুযায়ী পুরো গর্ভকালীন সময়ে ১২.৫–১৮ কেজি ওজন বৃদ্ধি প্রয়োজন। সাধারণত ৪র্থ মাস থেকে নিয়মিত ওজন বাড়া শুরু হয়। তাই এই সময় থেকে সুষম খাবার, পর্যাপ্ত বিশ্রাম এবং নিয়মিত ওজন পর্যবেক্ষণ জরুরি। খুব বেশি বা খুব কম ওজন বৃদ্ধি উভয়ই মা ও শিশুর জন্য ঝুঁকিপূর্ণ।"
+            ],
+            "condition": [
+                {
+                    "targetId": "bmi",
+                    "greaterThanOrEqual": 0.1
+                },
+                {
+                    "targetId": "bmi",
+                    "lessThanOrEqual": 18.49
+                }
+            ]
+        },
+        {
+            "id": "ancWeightNormal",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "Weight",
+            "titleCulture": "ওজন",
+            "instructions": [
+                "Your weight is within the normal range. According to your BMI, you should gain 11.5–16 kg throughout pregnancy. Weight usually starts increasing regularly from the 4th month. Maintaining a balanced diet and monitoring your weight regularly is essential. Gaining too much or too little weight can be risky for both mother and baby."
+            ],
+            "instructionsCulture": [
+                "আপনার ওজন স্বাভাবিক সীমার মধ্যে আছে। BMI অনুযায়ী পুরো গর্ভকালীন সময়ে ১১.৫–১৬ কেজি ওজন বৃদ্ধি প্রয়োজন। সাধারণত ৪র্থ মাস থেকে নিয়মিত ওজন বাড়তে শুরু করে। তাই সুষম খাবার গ্রহণ ও নিয়মিত ওজন পর্যালোচনা জরুরি। খুব বেশি বা খুব কম ওজন বৃদ্ধি উভয়ই মা ও শিশুর জন্য ঝুঁকিপূর্ণ।"
+            ],
+            "condition": [
+                {
+                    "targetId": "bmi",
+                    "greaterThanOrEqual": 18.5
+                },
+                {
+                    "targetId": "bmi",
+                    "lessThanOrEqual": 24.9
+                }
+            ]
+        },
+        {
+            "id": "ancWeightOver",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "Weight",
+            "titleCulture": "ওজন",
+            "instructions": [
+                "Your current weight is above the normal range. According to your BMI, you should aim to gain a total of 7–11.5 kg throughout your pregnancy. Gaining more than the recommended range can pose risks for both the mother and the baby, so it is important to monitor your weight regularly."
+            ],
+            "instructionsCulture": [
+                "আপনার বর্তমান ওজন স্বাভাবিকের তুলনায় বেশি। BMI অনুযায়ী পুরো গর্ভকালীন সময়ে আপনার মোট ৭–১১.৫ কেজি ওজন বৃদ্ধি হওয়া উচিত। নির্ধারিত সীমার চেয়ে বেশি ওজন বৃদ্ধি মা ও শিশুর জন্য ঝুঁকির কারণ হতে পারে, তাই নিয়মিত ওজন পর্যবেক্ষণ করা গুরুত্বপূর্ণ।"
+            ],
+            "condition": [
+                {
+                    "targetId": "bmi",
+                    "greaterThanOrEqual": 25
+                },
+                {
+                    "targetId": "bmi",
+                    "lessThanOrEqual": 29.9
+                }
+            ]
+        },
+        {
+            "id": "ancWeightObese",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "Weight",
+            "titleCulture": "ওজন",
+            "instructions": [
+                "Your current weight is significantly above the normal range. According to your BMI, you should aim to gain a total of 5–9 kg throughout your pregnancy. Gaining more than the recommended range can be risky for both you and your baby. Therefore, it is very important to monitor your weight regularly during pregnancy."
+            ],
+            "instructionsCulture": [
+                "আপনার বর্তমান ওজন স্বাভাবিকের তুলনায় অনেক বেশি। BMI অনুযায়ী পুরো গর্ভকালীন সময়ে আপনার মোট ৫–৯ কেজি ওজন বৃদ্ধি হওয়া উচিত। নির্ধারিত সীমার চেয়ে বেশি ওজন বৃদ্ধি মা ও শিশুর জন্য ঝুঁকিপূর্ণ হতে পারে। তাই গর্ভকালীন সময়ে নিয়মিতভাবে ওজন পর্যবেক্ষণ করা খুবই গুরুত্বপূর্ণ।"
+            ],
+            "condition": [
+                {
+                    "targetId": "bmi",
+                    "greaterThanOrEqual": 30
+                }
+            ]
+        },
+        {
+            "id": "ancAnemiaMild",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 2,
+            "visibility": "gone",
+            "title": "Anemia",
+            "titleCulture": "রক্তস্বল্পতা",
+            "instructions": [
+                "You have mild anemia, which is common during pregnancy. Continue eating nutritious, iron-rich foods. Keep taking your iron tablets daily as advised."
+            ],
+            "instructionsCulture": [
+                "আপনার হালকা রক্তস্বল্পতা আছে, যা গর্ভাবস্থায় খুবই সাধারণ। পুষ্টিকর ও আয়রনসমৃদ্ধ খাবার খেতে থাকুন। লেবু বা আমলকির মতো ভিটামিন C যুক্ত খাবার খান, এতে আয়রন ভালো কাজ করে। প্রতিদিন নিয়মিত আয়রন ট্যাবলেট গ্রহণ করুন।"
+            ],
+            "condition": [
+                {
+                    "targetId": "hemoglobin",
+                    "greaterThanOrEqual": 10
+                },
+                {
+                    "targetId": "hemoglobin",
+                    "lessThanOrEqual": 10.9
+                }
+            ]
+        },
+        {
+            "id": "ancAnemiaModerate",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 2,
+            "visibility": "gone",
+            "title": "Anemia",
+            "titleCulture": "রক্তস্বল্পতা",
+            "instructions": [
+                "• You have moderate anemia in pregnancy. This can make you feel tired and weak, and it raises the risk of complications during delivery. For the baby, it increases the chance of preterm birth or low birth weight. So it's worth taking care of this now.<br>• Eat more meat, liver, eggs, lentils, raw banana (kachkola), and green leafy vegetables every day.<br>• Eat foods rich in vitamin C, like lemon or amloki, with your meals; this helps your body absorb iron better.<br>• Don't drink tea or coffee within an hour before or after eating, since it cuts iron absorption. Don't take your iron tablet together with a calcium tablet or milk either, for the same reason; leave at least a 2-hour gap between them.<br>• Take your iron tablet every day as prescribed, even once you start feeling better; don't stop on your own. Keep up with your follow-up visits.<br>• If you feel very tired, dizzy, short of breath, or notice your heart racing, contact your nearest health facility or doctor right away rather than waiting for your next visit."
+            ],
+            "instructionsCulture": [
+                "• আপনার গর্ভাবস্থায় মাঝারি মাত্রার রক্তস্বল্পতা রয়েছে। এতে আপনি ক্লান্ত ও দুর্বল বোধ করতে পারেন, এবং প্রসবের সময় জটিলতার ঝুঁকি বাড়ে। শিশুর ক্ষেত্রে অপরিণত জন্ম বা কম ওজন নিয়ে জন্মের সম্ভাবনা বেড়ে যায়। তাই এখনই যত্ন নেওয়া জরুরি।<br>• প্রতিদিনের খাবারে মাংস, কলিজা, ডিম, ডাল, কাঁচকলা এবং সবুজ শাকসবজি বেশি রাখুন।<br>• খাবারের সাথে লেবু, আমলকি বা অন্য ভিটামিন C যুক্ত খাবার খান, এতে আয়রন শরীরে ভালোভাবে শোষিত হয়।<br>• খাওয়ার আগে বা পরে অন্তত ১ ঘণ্টা চা বা কফি পান করবেন না, এতে আয়রন শোষণ কমে যায়। আয়রন ট্যাবলেট ক্যালসিয়াম ট্যাবলেট বা দুধের সাথে একসাথে খাবেন না, এতেও আয়রন কম শোষিত হয়। দুটোর মধ্যে অন্তত ২ ঘণ্টার ব্যবধান রাখুন।<br>• ডাক্তারের পরামর্শ অনুযায়ী প্রতিদিন আয়রন ট্যাবলেট খান, শরীর ভালো লাগলেও নিজে থেকে বন্ধ করবেন না। নিয়মিত ফলোআপে যান।<br>• যদি প্রচণ্ড ক্লান্তি, মাথা ঘোরা, শ্বাসকষ্ট বা বুক ধড়ফড় অনুভব করেন, দেরি না করে নিকটস্থ স্বাস্থ্যকেন্দ্রে বা ডাক্তারের সাথে যোগাযোগ করুন।"
+            ],
+            "condition": [
+                {
+                    "targetId": "hemoglobin",
+                    "greaterThanOrEqual": 7
+                },
+                {
+                    "targetId": "hemoglobin",
+                    "lessThanOrEqual": 9.9
+                }
+            ]
+        },
+        {
+            "id": "ancAnemiaSevere",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 2,
+            "visibility": "gone",
+            "title": "Anemia",
+            "titleCulture": "রক্তস্বল্পতা",
+            "instructions": [
+                "You have severe anemia. Kindly visit the nearest hospital or doctor as soon as possible for further management. Only an iron-rich diet and iron tablets won’t be sufficient for you."
+            ],
+            "instructionsCulture": [
+                "আপনার মারাত্মক রক্তস্বল্পতা রয়েছে। দ্রুত নিকটস্থ হাসপাতালে বা চিকিৎসকের কাছে যান। এবং ডাক্তারের পরামর্শ অনুযায়ী চিকিৎসা গ্রহণ করুন। শুধুমাত্র আয়রনসমৃদ্ধ খাবার ও ট্যাবলেট আপনার জন্য যথেষ্ট নয়।"
+            ],
+            "condition": [
+                {
+                    "targetId": "hemoglobin",
+                    "greaterThanOrEqual": 0.1
+                },
+                {
+                    "targetId": "hemoglobin",
+                    "lessThanOrEqual": 6.9
+                }
+            ]
+        },
+        {
+            "id": "ancHighBpSystolic",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 3,
+            "visibility": "gone",
+            "title": "Blood pressure",
+            "titleCulture": "রক্তচাপ",
+            "instructions": [
+                "Your blood pressure is higher than normal. During pregnancy, high blood pressure can cause serious problems for both you and your baby, such as pre-eclampsia or eclampsia.<br>Please visit the nearest health center today and see a doctor. Follow the doctor's advice and check your blood pressure regularly."
+            ],
+            "instructionsCulture": [
+                "আপনার রক্তচাপ স্বাভাবিকের তুলনায় বেশি পাওয়া গেছে। গর্ভাবস্থায়/ প্রসব পরবর্তী অবস্থায় উচ্চ রক্তচাপ থেকে যেকোনো সময় প্রি-এক্লাম্পসিয়া বা এক্লাম্পসিয়া হতে পারে, যা মা ও শিশুর জীবনের জন্য অত্যন্ত ঝুঁকিপূর্ণ। তাই দেরি না করে আজই নিকটস্থ স্বাস্থ্যকেন্দ্রে গিয়ে চিকিৎসকের পরামর্শ নিন। চিকিৎসকের পরামর্শ অনুযায়ী নিয়মিত রক্তচাপ পরীক্ষা ও ফলোআপ করবেন।"
+            ],
+            "condition": [
+                {
+                    "targetId": "systolic",
+                    "greaterThanOrEqual": 140
+                }
+            ]
+        },
+        {
+            "id": "ancHighBpDiastolic",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 3,
+            "visibility": "gone",
+            "title": "Blood pressure",
+            "titleCulture": "রক্তচাপ",
+            "instructions": [
+                "Your blood pressure is higher than normal. During pregnancy, high blood pressure can cause serious problems for both you and your baby, such as pre-eclampsia or eclampsia.<br>Please visit the nearest health center today and see a doctor. Follow the doctor's advice and check your blood pressure regularly."
+            ],
+            "instructionsCulture": [
+                "আপনার রক্তচাপ স্বাভাবিকের তুলনায় বেশি পাওয়া গেছে। গর্ভাবস্থায়/ প্রসব পরবর্তী অবস্থায় উচ্চ রক্তচাপ থেকে যেকোনো সময় প্রি-এক্লাম্পসিয়া বা এক্লাম্পসিয়া হতে পারে, যা মা ও শিশুর জীবনের জন্য অত্যন্ত ঝুঁকিপূর্ণ। তাই দেরি না করে আজই নিকটস্থ স্বাস্থ্যকেন্দ্রে গিয়ে চিকিৎসকের পরামর্শ নিন। চিকিৎসকের পরামর্শ অনুযায়ী নিয়মিত রক্তচাপ পরীক্ষা ও ফলোআপ করবেন।"
+            ],
+            "condition": [
+                {
+                    "targetId": "diastolic",
+                    "greaterThanOrEqual": 90
+                }
+            ]
+        },
+        {
+            "id": "ancLowSugarFasting",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 4,
+            "visibility": "gone",
+            "title": "Blood glucose",
+            "titleCulture": "রক্তের গ্লুকোজ",
+            "instructions": [
+                "• Check responsiveness. Can they talk and swallow?<br>• If yes: give fast-acting sugar (glucose, sugar water, juice), wait 10-15 minutes, recheck. If still unwell or it happens again, refer to a doctor the same day.<br>• If no (drowsy, confused, unconscious): don't give anything by mouth. Lay them on their side, and take them to the nearest facility right away; don't wait.<br>• Anyone who's had an episode, regardless of outcome, should still see a doctor for the underlying cause."
+            ],
+            "instructionsCulture": [
+                "• প্রথমে দেখুন সেবাগ্রহীতা সাড়া দিচ্ছেন কিনা এবং কথা বলতে বা গিলতে পারছেন কিনা।<br>• যদি সাড়া দেন এবং গিলতে পারেন: তাকে দ্রুত মিষ্টি কিছু খাওয়ান, যেমন চিনি-পানি, গ্লুকোজ, শরবত বা জুস। ১০-১৫ মিনিট অপেক্ষা করুন, তারপর আবার দেখুন তিনি কেমন বোধ করছেন। যদি ভালো না লাগে বা আবার একই সমস্যা হয়, দেরি না করে সেদিনই ডাক্তার দেখান।<br>• যদি তিনি ঘুমিয়ে থাকেন, অচেতন বা বিভ্রান্ত থাকেন: তাকে মুখে কিছু খাওয়াবেন না, এতে শ্বাসনালীতে আটকে যাওয়ার ঝুঁকি থাকে। তাকে একপাশে কাত করে শুইয়ে দিন এবং দ্রুত নিকটস্থ স্বাস্থ্যকেন্দ্রে নিয়ে যান, অপেক্ষা করবেন না।<br>• সব ক্ষেত্রেই মনে রাখবেন: বাড়িতে সুস্থ হয়ে গেলেও তাকে ডাক্তারের কাছে পরামর্শ নিতে বলুন।"
+            ],
+            "condition": [
+                {
+                    "targetId": "bloodSugar",
+                    "eq": "fasting"
+                },
+                {
+                    "targetId": "bloodSugarFasting",
+                    "greaterThanOrEqual": 0.1
+                },
+                {
+                    "targetId": "bloodSugarFasting",
+                    "lessThanOrEqual": 3.9
+                }
+            ]
+        },
+        {
+            "id": "ancLowSugarRandom",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 4,
+            "visibility": "gone",
+            "title": "Blood glucose",
+            "titleCulture": "রক্তের গ্লুকোজ",
+            "instructions": [
+                "• Check responsiveness. Can they talk and swallow?<br>• If yes: give fast-acting sugar (glucose, sugar water, juice), wait 10-15 minutes, recheck. If still unwell or it happens again, refer to a doctor the same day.<br>• If no (drowsy, confused, unconscious): don't give anything by mouth. Lay them on their side, and take them to the nearest facility right away; don't wait.<br>• Anyone who's had an episode, regardless of outcome, should still see a doctor for the underlying cause."
+            ],
+            "instructionsCulture": [
+                "• প্রথমে দেখুন সেবাগ্রহীতা সাড়া দিচ্ছেন কিনা এবং কথা বলতে বা গিলতে পারছেন কিনা।<br>• যদি সাড়া দেন এবং গিলতে পারেন: তাকে দ্রুত মিষ্টি কিছু খাওয়ান, যেমন চিনি-পানি, গ্লুকোজ, শরবত বা জুস। ১০-১৫ মিনিট অপেক্ষা করুন, তারপর আবার দেখুন তিনি কেমন বোধ করছেন। যদি ভালো না লাগে বা আবার একই সমস্যা হয়, দেরি না করে সেদিনই ডাক্তার দেখান।<br>• যদি তিনি ঘুমিয়ে থাকেন, অচেতন বা বিভ্রান্ত থাকেন: তাকে মুখে কিছু খাওয়াবেন না, এতে শ্বাসনালীতে আটকে যাওয়ার ঝুঁকি থাকে। তাকে একপাশে কাত করে শুইয়ে দিন এবং দ্রুত নিকটস্থ স্বাস্থ্যকেন্দ্রে নিয়ে যান, অপেক্ষা করবেন না।<br>• সব ক্ষেত্রেই মনে রাখবেন: বাড়িতে সুস্থ হয়ে গেলেও তাকে ডাক্তারের কাছে পরামর্শ নিতে বলুন।"
+            ],
+            "condition": [
+                {
+                    "targetId": "bloodSugar",
+                    "eq": "random"
+                },
+                {
+                    "targetId": "bloodSugarRandom",
+                    "greaterThanOrEqual": 0.1
+                },
+                {
+                    "targetId": "bloodSugarRandom",
+                    "lessThanOrEqual": 3.9
+                }
+            ]
+        },
+        {
+            "id": "ancHighSugarFasting",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 4,
+            "visibility": "gone",
+            "title": "Blood glucose",
+            "titleCulture": "রক্তের গ্লুকোজ",
+            "instructions": [
+                "Your blood sugar level has been found to be high. High blood sugar during pregnancy may increase health risks for both the mother and the baby. Therefore, please visit the nearest health center as soon as possible for a doctor's consultation and the necessary tests. Please bring your ANC card with you when you visit the health center."
+            ],
+            "instructionsCulture": [
+                "আপনার রক্তে শর্করার মাত্রা বেশি পাওয়া গেছে। গর্ভাবস্থায় রক্তে শর্করা বেশি থাকলে মা ও শিশুর ঝুঁকি বাড়তে পারে। তাই দ্রুত নিকটস্থ স্বাস্থ্যকেন্দ্রে গিয়ে চিকিৎসকের পরামর্শ ও প্রয়োজনীয় পরীক্ষা করান। এবং যাওয়ার সময় আপনি ANC কার্ডটি সঙ্গে করে নিয়ে যাবেন।"
+            ],
+            "condition": [
+                {
+                    "targetId": "bloodSugar",
+                    "eq": "fasting"
+                },
+                {
+                    "targetId": "bloodSugarFasting",
+                    "greaterThanOrEqual": 5.1
+                }
+            ]
+        },
+        {
+            "id": "ancHighSugarRandom",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 4,
+            "visibility": "gone",
+            "title": "Blood glucose",
+            "titleCulture": "রক্তের গ্লুকোজ",
+            "instructions": [
+                "Your blood sugar level has been found to be high. High blood sugar during pregnancy may increase health risks for both the mother and the baby. Therefore, please visit the nearest health center as soon as possible for a doctor's consultation and the necessary tests. Please bring your ANC card with you when you visit the health center."
+            ],
+            "instructionsCulture": [
+                "আপনার রক্তে শর্করার মাত্রা বেশি পাওয়া গেছে। গর্ভাবস্থায় রক্তে শর্করা বেশি থাকলে মা ও শিশুর ঝুঁকি বাড়তে পারে। তাই দ্রুত নিকটস্থ স্বাস্থ্যকেন্দ্রে গিয়ে চিকিৎসকের পরামর্শ ও প্রয়োজনীয় পরীক্ষা করান। এবং যাওয়ার সময় আপনি ANC কার্ডটি সঙ্গে করে নিয়ে যাবেন।"
+            ],
+            "condition": [
+                {
+                    "targetId": "bloodSugar",
+                    "eq": "random"
+                },
+                {
+                    "targetId": "bloodSugarRandom",
+                    "greaterThanOrEqual": 8.5
+                }
+            ]
+        },
+        {
+            "id": "nutritionCounselling",
+            "viewType": "CardView",
+            "isSummary": true,
+            "title": "Nutrition Counselling",
+            "titleCulture": "পুষ্টি পরামর্শ",
+            "visibility": "gone"
+        },
+        {
+            "id": "nutritionWeightUnder",
+            "family": "nutritionCounselling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "",
+            "titleCulture": "",
+            "instructions": [
+                "Your current weight is well below normal. According to your BMI, you should gain 12.5–18 kg throughout pregnancy. Weight usually starts increasing regularly from the 4th month. Therefore, maintaining a balanced diet, adequate rest, and regular weight monitoring from this stage is essential. Gaining too much or too little weight can be risky for both mother and baby."
+            ],
+            "instructionsCulture": [
+                "আপনার বর্তমান ওজন স্বাভাবিকের তুলনায় অনেক কম। BMI অনুযায়ী পুরো গর্ভকালীন সময়ে ১২.৫–১৮ কেজি ওজন বৃদ্ধি প্রয়োজন। সাধারণত ৪র্থ মাস থেকে নিয়মিত ওজন বাড়া শুরু হয়। তাই এই সময় থেকে সুষম খাবার, পর্যাপ্ত বিশ্রাম এবং নিয়মিত ওজন পর্যবেক্ষণ জরুরি। খুব বেশি বা খুব কম ওজন বৃদ্ধি উভয়ই মা ও শিশুর জন্য ঝুঁকিপূর্ণ।"
+            ],
+            "condition": [
+                {
+                    "targetId": "bmi",
+                    "greaterThanOrEqual": 0.1
+                },
+                {
+                    "targetId": "bmi",
+                    "lessThanOrEqual": 18.49
+                }
+            ]
+        },
+        {
+            "id": "nutritionWeightNormal",
+            "family": "nutritionCounselling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "",
+            "titleCulture": "",
+            "instructions": [
+                "Your weight is within the normal range. According to your BMI, you should gain 11.5–16 kg throughout pregnancy. Weight usually starts increasing regularly from the 4th month. Maintaining a balanced diet and monitoring your weight regularly is essential. Gaining too much or too little weight can be risky for both mother and baby."
+            ],
+            "instructionsCulture": [
+                "আপনার ওজন স্বাভাবিক সীমার মধ্যে আছে। BMI অনুযায়ী পুরো গর্ভকালীন সময়ে ১১.৫–১৬ কেজি ওজন বৃদ্ধি প্রয়োজন। সাধারণত ৪র্থ মাস থেকে নিয়মিত ওজন বাড়তে শুরু করে। তাই সুষম খাবার গ্রহণ ও নিয়মিত ওজন পর্যালোচনা জরুরি। খুব বেশি বা খুব কম ওজন বৃদ্ধি উভয়ই মা ও শিশুর জন্য ঝুঁকিপূর্ণ।"
+            ],
+            "condition": [
+                {
+                    "targetId": "bmi",
+                    "greaterThanOrEqual": 18.5
+                },
+                {
+                    "targetId": "bmi",
+                    "lessThanOrEqual": 24.9
+                }
+            ]
+        },
+        {
+            "id": "nutritionWeightOver",
+            "family": "nutritionCounselling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "",
+            "titleCulture": "",
+            "instructions": [
+                "Your current weight is above the normal range. According to your BMI, you should aim to gain a total of 7–11.5 kg throughout your pregnancy. Gaining more than the recommended range can pose risks for both the mother and the baby, so it is important to monitor your weight regularly."
+            ],
+            "instructionsCulture": [
+                "আপনার বর্তমান ওজন স্বাভাবিকের তুলনায় বেশি। BMI অনুযায়ী পুরো গর্ভকালীন সময়ে আপনার মোট ৭–১১.৫ কেজি ওজন বৃদ্ধি হওয়া উচিত। নির্ধারিত সীমার চেয়ে বেশি ওজন বৃদ্ধি মা ও শিশুর জন্য ঝুঁকির কারণ হতে পারে, তাই নিয়মিত ওজন পর্যবেক্ষণ করা গুরুত্বপূর্ণ।"
+            ],
+            "condition": [
+                {
+                    "targetId": "bmi",
+                    "greaterThanOrEqual": 25
+                },
+                {
+                    "targetId": "bmi",
+                    "lessThanOrEqual": 29.9
+                }
+            ]
+        },
+        {
+            "id": "nutritionWeightObese",
+            "family": "nutritionCounselling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "",
+            "titleCulture": "",
+            "instructions": [
+                "Your current weight is significantly above the normal range. According to your BMI, you should aim to gain a total of 5–9 kg throughout your pregnancy. Gaining more than the recommended range can be risky for both you and your baby. Therefore, it is very important to monitor your weight regularly during pregnancy."
+            ],
+            "instructionsCulture": [
+                "আপনার বর্তমান ওজন স্বাভাবিকের তুলনায় অনেক বেশি। BMI অনুযায়ী পুরো গর্ভকালীন সময়ে আপনার মোট ৫–৯ কেজি ওজন বৃদ্ধি হওয়া উচিত। নির্ধারিত সীমার চেয়ে বেশি ওজন বৃদ্ধি মা ও শিশুর জন্য ঝুঁকিপূর্ণ হতে পারে। তাই গর্ভকালীন সময়ে নিয়মিতভাবে ওজন পর্যবেক্ষণ করা খুবই গুরুত্বপূর্ণ।"
+            ],
+            "condition": [
+                {
+                    "targetId": "bmi",
+                    "greaterThanOrEqual": 30
+                }
+            ]
+        },
+        {
+            "id": "nutritionAnemiaMild",
+            "family": "nutritionCounselling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 2,
+            "visibility": "gone",
+            "title": "",
+            "titleCulture": "",
+            "instructions": [
+                "You have mild anemia, which is common during pregnancy. Continue eating nutritious, iron-rich foods. Keep taking your iron tablets daily as advised."
+            ],
+            "instructionsCulture": [
+                "আপনার হালকা রক্তস্বল্পতা আছে, যা গর্ভাবস্থায় খুবই সাধারণ। পুষ্টিকর ও আয়রনসমৃদ্ধ খাবার খেতে থাকুন। লেবু বা আমলকির মতো ভিটামিন C যুক্ত খাবার খান, এতে আয়রন ভালো কাজ করে। প্রতিদিন নিয়মিত আয়রন ট্যাবলেট গ্রহণ করুন।"
+            ],
+            "condition": [
+                {
+                    "targetId": "hemoglobin",
+                    "greaterThanOrEqual": 10
+                },
+                {
+                    "targetId": "hemoglobin",
+                    "lessThanOrEqual": 10.99
+                }
+            ]
+        },
+        {
+            "id": "nutritionAnemiaModerate",
+            "family": "nutritionCounselling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 2,
+            "visibility": "gone",
+            "title": "",
+            "titleCulture": "",
+            "instructions": [
+                "In moderate anemia, eat more iron-rich foods such as meat, liver, eggs, green leafy vegetables, lentils, green plantain, and jaggery. Do not discard the water used for cooking rice or vegetables. Take vitamin C–rich foods (like lemon or amla) to improve iron absorption. Consult a doctor to adjust your iron tablet dose."
+            ],
+            "instructionsCulture": [
+                "আপনার মাঝারি রক্তস্বল্পতা রয়েছে মাংস, কলিজা, ডিম, সবুজ শাকসবজি, ডাল, কাঁচাকলা জাতীয় খাবার বেশি করে খাবেন।  ভাত বা সবজি রান্নার পানি ফেলে দেবেন না। লেবু বা আমলকির মতো ভিটামিন C যুক্ত খাবার খান, এতে আয়রন ভালো কাজ করে। আয়রন ট্যাবলেটের মাত্রা ঠিক করতে ডাক্তারের পরামর্শ নিন।"
+            ],
+            "condition": [
+                {
+                    "targetId": "hemoglobin",
+                    "greaterThanOrEqual": 8
+                },
+                {
+                    "targetId": "hemoglobin",
+                    "lessThanOrEqual": 9.99
+                }
+            ]
+        },
+        {
+            "id": "nutritionAnemiaSevere",
+            "family": "nutritionCounselling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 2,
+            "visibility": "gone",
+            "title": "",
+            "titleCulture": "",
+            "instructions": [
+                "You have severe anemia. Kindly visit a hospital or doctor as soon as possible for further management. Only Iron-rich diet and iron tablets won’t be sufficient for you."
+            ],
+            "instructionsCulture": [
+                "আপনার মারাত্মক রক্তস্বল্পতা রয়েছে। দ্রুত হাসপাতালে বা চিকিৎসকের কাছে যান। এবং ডাক্তারের পরামর্শ অনুযায়ী চিকিৎসা গ্রহণ করুন। শুধুমাত্র আয়রনসমৃদ্ধ খাবার ও ট্যাবলেট আপনার জন্য যথেষ্ট নয়।"
+            ],
+            "condition": [
+                {
+                    "targetId": "hemoglobin",
+                    "greaterThanOrEqual": 0.1
+                },
+                {
+                    "targetId": "hemoglobin",
+                    "lessThanOrEqual": 7.99
+                }
+            ]
+        },
+        {
+            "id": "nutritionLowSugarFasting",
+            "family": "nutritionCounselling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 3,
+            "visibility": "gone",
+            "title": "",
+            "titleCulture": "",
+            "instructions": [
+                "Your blood sugar level is low. Take a sweet drink or something sugary, such as sugar, immediately and consult a doctor."
+            ],
+            "instructionsCulture": [
+                "আপনার রক্তে চিনির পরিমান কমে গেছে। সঙ্গে সঙ্গে মিষ্টি পানীয় বা কোনো মিষ্টি খাবার যেমন চিনি বা চিনি দিয়ে সরবত খান এবং ডাক্তারের পরামর্শ নিন।"
+            ],
+            "condition": [
+                {
+                    "targetId": "bloodSugarFasting",
+                    "greaterThanOrEqual": 0.1
+                },
+                {
+                    "targetId": "bloodSugarFasting",
+                    "lessThanOrEqual": 3.99
+                }
+            ]
+        },
+        {
+            "id": "nutritionLowSugarRandom",
+            "family": "nutritionCounselling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 3,
+            "visibility": "gone",
+            "title": "",
+            "titleCulture": "",
+            "instructions": [
+                "Your blood sugar level is low. Take a sweet drink or something sugary, such as sugar, immediately and consult a doctor."
+            ],
+            "instructionsCulture": [
+                "আপনার রক্তে চিনির পরিমান কমে গেছে। সঙ্গে সঙ্গে মিষ্টি পানীয় বা কোনো মিষ্টি খাবার যেমন চিনি বা চিনি দিয়ে সরবত খান এবং ডাক্তারের পরামর্শ নিন।"
+            ],
+            "condition": [
+                {
+                    "targetId": "bloodSugarRandom",
+                    "greaterThanOrEqual": 0.1
+                },
+                {
+                    "targetId": "bloodSugarRandom",
+                    "lessThanOrEqual": 3.99
+                }
+            ]
+        },
+        {
+            "id": "counselling",
+            "viewType": "CardView",
+            "isSummary": true,
+            "title": "Counseling",
+            "titleCulture": "পরামর্শ",
+            "visibility": "gone"
+        },
+        {
+            "id": "ancCareFirstTrimester",
+            "family": "counselling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "Care during antenatal period",
+            "titleCulture": "গর্ভকালীন সময়ে যত্ন",
+            "instructions": [
+                "• During the first 12 weeks of pregnancy, take one folic acid tablet every day. It helps your baby's brain develop properly.<br>• Get about 8 hours of sleep at night and take 2 hours of rest during the day.<br>• Avoid heavy physical work.<br>• Avoid sexual intercourse and unnecessary travel during this time, as they may increase the risk of miscarriage.<br>• During pregnancy, you should receive at least 4 antenatal care (ANC) check-ups. At least 1 of these should be with a doctor or at a health center.<br>• If you notice any danger signs during pregnancy, go to the nearest hospital immediately."
+            ],
+            "instructionsCulture": [
+                "• গর্ভধারণের প্রথম ১২ সপ্তাহ প্রতিদিন ১টি করে ফলিক এসিড খেতে হবে, বাচ্চার মস্তিষ্ক গঠনের জন্য।<br>• রাতে ৮ ঘণ্টা ঘুম, দুপুরে ২ ঘণ্টা বিশ্রাম নিতে হবে।<br>• ভারী কাজ করা যাবে না।<br>• এই সময়ে সহবাস ও অপ্রয়োজনীয় ভ্রমণ এড়িয়ে চলুন, এতে গর্ভপাতের ঝুঁকি থাকে।<br>• গর্ভকালীন সময়ে কমপক্ষে ৪টি স্বাস্থ্যসেবা নিতে হবে এবং অন্তত ১টি গর্ভকালীন স্বাস্থ্যসেবা চিকিৎসকের কাছে অথবা স্বাস্থ্যকেন্দ্র হতে নিতে হবে।<br>• গর্ভাবস্থায় যেকোনো বিপদচিহ্ন দেখা গেলে দ্রুত নিকটস্থ হাসপাতালে যেতে হবে।"
+            ],
+            "condition": [
+                {
+                    "targetId": "gestationalAgeWeeks",
+                    "greaterThanOrEqual": 0
+                },
+                {
+                    "targetId": "gestationalAgeWeeks",
+                    "lessThanOrEqual": 12
+                }
+            ]
+        },
+        {
+            "id": "ancCareSecondTrimester",
+            "family": "counselling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "Care during antenatal period",
+            "titleCulture": "গর্ভকালীন সময়ে যত্ন",
+            "instructions": [
+                "• Never take iron and calcium tablets at the same time. Take iron in the afternoon with lemon or another source of vitamin C, and take calcium in the morning and at night.<br>• Get at least 8 hours of sleep every day and take 2 hours of rest during the day.<br>• Avoid heavy physical work.<br>• Take the TT (tetanus) vaccine as advised by your doctor to help prevent tetanus after childbirth.<br>• Keep track of your baby's movements. Your baby should move at least 10 times within 12 hours.<br>• During pregnancy, you should receive at least 4 antenatal care (ANC) check-ups. At least 1 of these should be with a doctor or at a health center.<br>• If you notice any danger signs during pregnancy, go to the nearest hospital immediately."
+            ],
+            "instructionsCulture": [
+                "• আয়রন ও ক্যালসিয়াম বড়ি কখনো একসাথে খাওয়া যাবে না: দুপুরে আয়রন (সাথে লেবু), সকাল-রাতে ক্যালসিয়াম।<br>• প্রতিদিন কমপক্ষে ৮ ঘণ্টা ঘুম এবং দুপুরে ২ ঘণ্টা বিশ্রাম নিবেন।<br>• ভারী কাজ করা যাবে না।<br>• প্রসব পরবর্তী ধনুষ্টঙ্কার প্রতিরোধে চিকিৎসকের পরামর্শ অনুযায়ী টিটি টিকা নিতে হবে।<br>• বাচ্চার নড়াচড়া খেয়াল রাখতে হবে: প্রতি ১২ ঘণ্টায় অন্তত ১০ বার।<br>• গর্ভকালীন সময়ে কমপক্ষে ৪টি স্বাস্থ্যসেবা নিতে হবে এবং অন্তত ১টি গর্ভকালীন স্বাস্থ্যসেবা চিকিৎসকের কাছে অথবা স্বাস্থ্যকেন্দ্র হতে নিতে হবে।<br>• গর্ভাবস্থায় যেকোনো বিপদচিহ্ন দেখা গেলে দ্রুত নিকটস্থ হাসপাতালে যেতে হবে।"
+            ],
+            "condition": [
+                {
+                    "targetId": "gestationalAgeWeeks",
+                    "greaterThanOrEqual": 13
+                },
+                {
+                    "targetId": "gestationalAgeWeeks",
+                    "lessThanOrEqual": 28
+                }
+            ]
+        },
+        {
+            "id": "ancCareThirdTrimester",
+            "family": "counselling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "Care during antenatal period",
+            "titleCulture": "গর্ভকালীন সময়ে যত্ন",
+            "instructions": [
+                "• Never take iron and calcium tablets at the same time. Take iron in the afternoon with lemon, and calcium in the morning and at night.<br>• Avoid heavy physical work.<br>• Keep track of your baby's movements. Your baby should move at least 10 times within 12 hours.<br>• If you have not had one already, you must have an antenatal check-up with a doctor and an ultrasound during this time.<br>• If you notice any danger signs during pregnancy, go to the nearest hospital immediately."
+            ],
+            "instructionsCulture": [
+                "• আয়রন ও ক্যালসিয়াম বড়ি কখনো একসাথে খাওয়া যাবে না: দুপুরে আয়রন (সাথে লেবু), সকাল-রাতে ক্যালসিয়াম।<br>• ভারী কাজ করা যাবে না।<br>• বাচ্চার নড়াচড়া খেয়াল রাখতে হবে: প্রতি ১২ ঘণ্টায় অন্তত ১০ বার।<br>• আগে না করা থাকলে এই সময়ে অবশ্যই চিকিৎসকের কাছ থেকে একটি গর্ভকালীন স্বাস্থ্যসেবা এবং আল্ট্রাসোনোগ্রাম করাতে হবে।<br>• গর্ভাবস্থায় যেকোনো বিপদচিহ্ন দেখা গেলে দ্রুত নিকটস্থ হাসপাতালে যেতে হবে।"
+            ],
+            "condition": [
+                {
+                    "targetId": "gestationalAgeWeeks",
+                    "greaterThanOrEqual": 29
+                }
+            ]
+        },
+        {
+            "id": "ancDangerSigns",
+            "family": "counselling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 2,
+            "visibility": "gone",
+            "title": "Danger signs during pregnancy",
+            "titleCulture": "গর্ভকালীন সময়ে বিপদচিহ্ন",
+            "instructions": [
+                "• Bleeding during pregnancy<br>• Heavy bleeding during or after childbirth / Retained placenta<br>• Swelling of the body, severe headache and blurred vision during pregnancy, labour or after childbirth<br>• Convulsions during pregnancy, labour or after childbirth<br>• Any part of the baby other than the head presenting first during labour<br>• Labour lasting more than 12 hours<br>• Fever or foul-smelling discharge for more than three days during pregnancy or after childbirth"
+            ],
+            "instructionsCulture": [
+                "• গর্ভাবস্থায় রক্তস্রাব<br>• প্রসবের সময় বা প্রসবের পর খুব বেশি রক্তস্রাব, গর্ভফুল না পড়া<br>• গর্ভাবস্থায়, প্রসবকালে ও প্রসবের পর শরীরে পানি আসা, খুব বেশি মাথাব্যথা, চোখে ঝাপসা দেখা<br>• গর্ভাবস্থায়, প্রসবের সময় বা প্রসবের পর খিঁচুনি<br>• প্রসবের সময় বাচ্চার মাথা ছাড়া অন্য কোনো অঙ্গ প্রথম বের হয়ে আসা<br>• প্রসবযন্ত্রণা ১২ ঘণ্টার বেশি থাকা<br>• গর্ভাবস্থায় বা প্রসবের পর তিন দিনের বেশি জ্বর বা দুর্গন্ধযুক্ত স্রাব"
+            ]
+        },
+        {
+            "id": "ancBirthPreparedness",
+            "family": "counselling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 3,
+            "visibility": "gone",
+            "title": "Birth preparedness and institutional delivery",
+            "titleCulture": "প্রসব পরিকল্পনা ও প্রাতিষ্ঠানিক প্রসব",
+            "instructions": [
+                "• Do not attempt to deliver the baby at home, as this can be dangerous for both the mother and the baby even if everything seems normal during pregnancy.<br>• Plan in advance which health facility you will go to for delivery.<br>• Start saving money from the beginning of pregnancy to cover expenses in case emergency medical care is needed.<br>• Determine the mother's blood group early in pregnancy and arrange for a blood donor in advance for the time of delivery.<br>• Labour can begin at any time, so arrange transportation to the health facility in advance."
+            ],
+            "instructionsCulture": [
+                "• বাড়িতে প্রসব করানোর চেষ্টা করা যাবে না কারণ তা মা ও শিশু উভয়ের জন্যই বিপদজনক।<br>• প্রসব করানোর জন্য কোন সেবা কেন্দ্রে যাবেন তা আগে থেকে পরিকল্পনা করে রাখতে হবে।<br>• গর্ভের শুরু থেকে টাকা জমানো শুরু করতে হবে যাতে জরুরি চিকিৎসার সময় খরচ করা যায়।<br>• গর্ভের শুরুতেই মায়ের রক্তের গ্রুপ জেনে প্রসবের সময় রক্তদাতা প্রস্তুত করে রাখতে হবে।<br>• প্রসব ব্যথা যেকোনো সময়েই উঠতে পারে তাই হাসপাতালে নেয়ার পরিবহণ আগেই ব্যবস্থা করে রাখতে হবে।"
+            ]
+        },
+        {
+            "id": "ancEssentialNewbornCare",
+            "family": "counselling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 4,
+            "visibility": "gone",
+            "title": "Essential newborn care",
+            "titleCulture": "নবজাতকের অত্যাবশ্যকীয় যত্ন",
+            "instructions": [
+                "• Immediately after birth, gently wipe the baby with a clean, dry, soft cotton cloth.<br>• After applying 7.1% chlorhexidine once, do not apply anything else to the baby's umbilical cord. Keep the cord clean and dry.<br>• Immediately after drying the baby, place the newborn skin-to-skin with the mother. Then wrap the baby's head and body with a cloth to keep the baby warm.<br>• Start breastfeeding within 1 hour of birth and give the baby the mother's first milk (colostrum).<br>• Do not bathe the baby during the first 3 days after birth."
+            ],
+            "instructionsCulture": [
+                "• জন্মের সাথে সাথে পরিষ্কার ও শুকনো নরম সুতি কাপড় দিয়ে মুছতে হবে।<br>• একবার ৭.১% ক্লোরহেক্সিডিন লাগানোর পর নাভিতে অন্য কিছুই না লাগানো এবং নাভি শুষ্ক রাখতে হবে।<br>• মোছানোর সাথে সাথে মায়ের ত্বকের সাথে নবজাতকের ত্বক সংস্পর্শে রাখতে হবে এবং পরবর্তীতে মাথা ও শরীর কাপড় জড়িয়ে উষ্ণ রাখতে হবে।<br>• জন্মের সাথে সাথে অবশ্যই ১ ঘণ্টার মধ্যেই মায়ের বুকের শাল দুধ খাওয়াতে হবে।<br>• জন্মের তিন দিনের মধ্যে কোনোভাবেই শিশুকে গোসল না করানো যাবে না।"
+            ],
+            "condition": [
+                {
+                    "targetId": "gestationalAgeWeeks",
+                    "greaterThanOrEqual": 29
+                }
+            ]
+        },
+        {
+            "id": "ancNewbornDangerSigns",
+            "family": "counselling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 5,
+            "visibility": "gone",
+            "title": "Newborn danger signs",
+            "titleCulture": "নবজাতকের বিপদচিহ্ন",
+            "instructions": [
+                "• Fast breathing or the chest pulling in while breathing<br>• Unable to breastfeed or unable to suck<br>• Fever or the baby's body becoming cold<br>• Baby is unusually weak or floppy<br>• Seizures<br>• Pus or infection around the umbilical cord"
+            ],
+            "instructionsCulture": [
+                "• দ্রুত শ্বাস নেওয়া বা বুকের খাঁচা ডেবে যাওয়া<br>• বুকের দুধ টানতে না পারা বা না চোষা<br>• জ্বর বা শরীর ঠান্ডা হয়ে যাওয়া<br>• নেতিয়ে পড়া<br>• খিঁচুনি<br>• নাভি পাকা"
+            ],
+            "condition": [
+                {
+                    "targetId": "gestationalAgeWeeks",
+                    "greaterThanOrEqual": 29
+                }
+            ]
+        },
+        {
+            "id": "ancColostrum",
+            "family": "counselling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 6,
+            "visibility": "gone",
+            "title": "Importance of colostrum",
+            "titleCulture": "শালদুধের গুরুত্ব",
+            "instructions": [
+                "Breastfeeding your baby with colostrum, the first breast milk, is very beneficial for both the mother and the baby. It helps reduce bleeding after childbirth and helps the placenta come out more quickly. It also helps build a strong bond between the mother and baby. Colostrum is highly nutritious for the baby. It supports the baby's growth and development, strengthens immunity, and helps the baby pass the first dark stool easily."
+            ],
+            "instructionsCulture": [
+                "শালদুধ খাওয়ানো মায়ের ও শিশুর জন্য খুবই উপকারী। এটি মায়ের প্রসব পরবর্তী রক্তক্ষরণ কমায় এবং গর্ভফুল তাড়াতাড়ি পড়ে যায়। এছাড়াও, এটি মা ও শিশুর মধ্যে ভালো সম্পর্ক গড়ে তোলে। শিশুর জন্য শালদুধ অত্যন্ত পুষ্টিকর, যা তার বুদ্ধি ও বিকাশে সহায়ক, রোগ প্রতিরোধ ক্ষমতা বাড়ায় এবং প্রথম কালো পায়খানা সহজে বের হতে সাহায্য করে।"
+            ],
+            "condition": [
+                {
+                    "targetId": "gestationalAgeWeeks",
+                    "greaterThanOrEqual": 29
+                }
+            ]
+        }
+    ]
+}
