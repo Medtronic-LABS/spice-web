@@ -38,9 +38,12 @@ import { getTaggedDistrictListSelector } from '../../store/district/selectors';
 import { getTaggedChiefdomListSelector } from '../../store/chiefdom/selectors';
 import { IHealthFacility, IHealthFacilityForm } from '../../store/healthFacility/types';
 import { roleSelector } from '../../store/user/selectors';
+import { usePermissions } from '../../hooks/usePermissions';
+import { PERMISSION_KEYS } from '../../constants/permissionKeys';
 import { formatHealthFacility } from '../../utils/formatObjectUtils';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import HealthFacilityDetailsForm from '../createHealthFacility/HealthFacilityDetailsForm';
+import { savedSummary } from './workflowItemUtils';
 import { filterByAppTypes, formatUserToastMsg } from '../../utils/commonUtils';
 import ConfirmationModalPopup from '../../components/customTable/ConfirmationModalPopup';
 import { useHistoryCompat as useHistory } from '../../utils/routerCompat';
@@ -82,7 +85,9 @@ const HealthFacilityList = (): React.ReactElement => {
   const { regionId, tenantId, districtId, chiefdomId } = useParams<IMatchParams>();
   const countryId = useCountryId({ regionId });
   const isSuperUser = [APPCONSTANTS.ROLES.SUPER_ADMIN, APPCONSTANTS.ROLES.SUPER_USER].includes(role);
-  const isReadOnly = new Set([APPCONSTANTS.ROLES.AREA_MANAGER]).has(role);
+  const { can } = usePermissions();
+  // UHIS-3797: users on permission keys need HEALTH_FACILITY_EDIT to add or edit; others keep the AM rule.
+  const isReadOnly = !can(PERMISSION_KEYS.HEALTH_FACILITY_EDIT, !new Set([APPCONSTANTS.ROLES.AREA_MANAGER]).has(role));
   const {
     isCommunity,
     appTypes,
@@ -293,13 +298,14 @@ const HealthFacilityList = (): React.ReactElement => {
     );
   };
 
-  const hfUpdateActivateSuccess = (isActivating = false) => {
+  const hfUpdateActivateSuccess = (isActivating = false, summary?: string) => {
     toastCenter.success(
       APPCONSTANTS.SUCCESS,
-      formatUserToastMsg(
-        APPCONSTANTS[`HEALTH_FACILITY_${isActivating ? 'DETAILS_UPDATE' : 'ACTIVATE'}_SUCCESS`],
-        healthFacilitySName
-      )
+      summary ||
+        formatUserToastMsg(
+          APPCONSTANTS[`HEALTH_FACILITY_${isActivating ? 'DETAILS_UPDATE' : 'ACTIVATE'}_SUCCESS`],
+          healthFacilitySName
+        )
     );
     fetchList({});
     closeHealthFacilityEditModal(true);
@@ -390,7 +396,8 @@ const HealthFacilityList = (): React.ReactElement => {
         dispatch(
           updateHFDetailsRequest({
             data: postData,
-            successCb: hfUpdateActivateSuccess,
+            successCb: () =>
+              hfUpdateActivateSuccess(false, healthFacility.workflowItems ? savedSummary(healthFacility) : undefined),
             failureCb: (e) => {
               fetchFailure(
                 e,

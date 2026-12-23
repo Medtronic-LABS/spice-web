@@ -11,6 +11,8 @@ import {
 import { ISelectFormOptions } from '../../../components/formFields/SelectInput';
 import APPCONSTANTS from '../../../constants/appConstants';
 import { camel2Title } from '../../../utils/validation';
+import { rememberOriginalTexts } from '../utils/CultureFields';
+import { normalizeConditions, rememberOriginalConditions } from '../utils/ConditionUtils';
 import { useParams } from 'react-router-dom';
 
 interface IMatchParams {
@@ -96,6 +98,10 @@ const useFormCustomization = (isRegionFormCustomization?: boolean) => {
   // format initial data by family
   const groupViewsByFamily = (obj: any) => {
     const res: { [groupName: string]: any } = {};
+    if (isRegionFormCustomization) {
+      rememberOriginalTexts(Object.values(obj));
+      rememberOriginalConditions(Object.values(obj));
+    }
     const newhashFieldIdsWithFieldName = { ...hashFieldIdsWithFieldName };
     Object.values(obj).forEach((view: any) => {
       if (view.family) {
@@ -159,7 +165,7 @@ const useFormCustomization = (isRegionFormCustomization?: boolean) => {
         } else {
           componentConfig = getConfigByViewType(obj?.viewType);
         }
-        const json = componentConfig.getJSON?.(obj);
+        const json = normalizeConditions(componentConfig.getJSON?.(obj));
         if (json) {
           familyData.push(json);
         }

@@ -4,14 +4,14 @@ import { useLocation } from 'react-router';
 import { useAppDispatch } from '../../store/hooks';
 
 import { ReactComponent as HomeIcon } from '../../assets/images/home.svg';
-import { HOME_PAGE_BY_ROLE, PROTECTED_ROUTES } from '../../constants/route';
+import { getHomePageForUser, PROTECTED_ROUTES } from '../../constants/route';
 import { useSelector } from 'react-redux';
 import { getRegionDetailsSelector } from '../../store/region/selectors';
 import { districtSelector } from '../../store/district/selectors';
 import { getChiefdomDetailSelector } from '../../store/chiefdom/selectors';
 import { healthFacilitySelector } from '../../store/healthFacility/selectors';
 import { branchSummarySelector } from '../../store/branch/selectors';
-import { roleSelector, getUserSuiteAccessSelector } from '../../store/user/selectors';
+import { roleSelector, getUserSuiteAccessSelector, permissionsSelector } from '../../store/user/selectors';
 import { clearDistrictDetails, setDistrictDetails } from '../../store/district/actions';
 import APPCONSTANTS from '../../constants/appConstants';
 
@@ -103,6 +103,7 @@ const Breadcrumb = (): React.ReactElement => {
   const branchTenantId = (branch as { tenantId?: string } | undefined)?.tenantId;
   const role = useSelector(roleSelector);
   const userSuiteAccess = useSelector(getUserSuiteAccessSelector);
+  const permissions = useSelector(permissionsSelector);
 
   const {
     district: { s: districtSName },
@@ -137,6 +138,16 @@ const Breadcrumb = (): React.ReactElement => {
     { route: PROTECTED_ROUTES.superAdmin, label: 'Super Admin' },
     { route: PROTECTED_ROUTES.deactivatedRecords, label: 'Deactivated Records' },
     { route: PROTECTED_ROUTES.lockedUsers, label: 'Locked Users' },
+    { route: PROTECTED_ROUTES.menuSettings, label: 'Menu Settings' },
+    { route: PROTECTED_ROUTES.workflows, label: 'Workflows' },
+    { route: PROTECTED_ROUTES.workflowPage, label: 'Workflows' },
+    { route: PROTECTED_ROUTES.workflowQuestions, label: 'Workflows' },
+    { route: PROTECTED_ROUTES.workflowTranslations, label: 'Workflows' },
+    { route: PROTECTED_ROUTES.workflowSettings, label: 'Workflow Settings' },
+    { route: PROTECTED_ROUTES.listValues, label: 'List Values' },
+    { route: PROTECTED_ROUTES.clinicalForms, label: 'Clinical Forms' },
+    { route: PROTECTED_ROUTES.cvdChart, label: 'CVD Risk Chart' },
+    { route: PROTECTED_ROUTES.clinicalFormEdit, label: 'Edit Form', appendParent: true },
     { route: PROTECTED_ROUTES.legalTerms, label: 'Legal Terms' },
     { route: PROTECTED_ROUTES.createProgramByRegion, label: 'Create Program', appendParent: true },
     { route: PROTECTED_ROUTES.createLabTest, label: 'Create Lab Test', appendParent: true },
@@ -432,9 +443,9 @@ const Breadcrumb = (): React.ReactElement => {
     if (suiteAccess.length > 1) {
       return PROTECTED_ROUTES.landingPage;
     } else {
-      return HOME_PAGE_BY_ROLE[currentUserRole];
+      return getHomePageForUser(currentUserRole, permissions);
     }
-  }, []);
+  }, [permissions]);
 
   return (
     <div className={`${styles.breadcrumb} d-flex align-items-center`}>

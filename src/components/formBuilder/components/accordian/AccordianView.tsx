@@ -16,6 +16,7 @@ import {
 } from '../../utils/CustomizationFieldUtils';
 import { isEditableFields, unitMeasurementFields } from '../../utils/CustomizationFieldUtils';
 import RenderFieldGroups from '../RenderFieldGroups';
+import QuestionPanelHeader from './QuestionPanelHeader';
 import { containsOnlyLettersAndNumbers } from '../../../../utils/validation';
 
 interface IAccordinaViewProps {
@@ -42,6 +43,8 @@ interface IAccordinaViewProps {
   isFieldNameChangable?: boolean;
   isCustomizationForm?: boolean;
   isWorkFlowCustomization?: boolean;
+  /** UHIS-3426: show only this question, as an edit panel; the other fields stay in the form so the saved JSON is unchanged. */
+  focusFieldId?: string;
 }
 
 export interface IFormValues {
@@ -134,7 +137,7 @@ const AccordianHeader = ({
   };
   return (
     <div className='row g-0 w-100' data-testid='accordian-header'>
-      <div className='col-lg-8 col-7'>{currentFamilyGroup[familyName].title}</div>
+      <div className='col-lg-8 col-7'>{currentFamilyGroup[familyName]?.title ?? familyName}</div>
       {collapsedGroup[familyName as keyof typeof collapsedGroup] && (
         <div className='col-lg-4 col-5 d-flex justify-content-end'>
           <div className=' dropdown me-1 d-flex' onClick={(e) => e.stopPropagation()}>
@@ -212,7 +215,8 @@ const AccordianBody = ({
   addNewFieldDisabled,
   isFieldNameChangable,
   isCustomizationForm,
-  isWorkFlowCustomization
+  isWorkFlowCustomization,
+  focusFieldId
 }: any) => {
   /**
    * Gets the delete icon condition based on the provided configuration.
@@ -231,6 +235,9 @@ const AccordianBody = ({
   };
   return (
     <div className='row' data-testid='accordian-body'>
+      {focusFieldId && (
+        <QuestionPanelHeader field={Object.values(currentFamilyGroup).find((f: any) => f?.id === focusFieldId)} />
+      )}
       {Object.keys(currentFamilyGroup)
         .sort(
           (fieldA: string, fieldB: string) =>
@@ -243,7 +250,7 @@ const AccordianBody = ({
             <Fragment key={currentFamilyGroup[fieldGroupName].id}>
               <div
                 key={`${familyName}_${currentFamilyGroup[fieldGroupName].id}` || index}
-                className={`col-12 py-1 position-relative bg-light rounded ps-2 pe-2`}
+                className={`col-12 py-1 position-relative bg-light rounded ps-2 pe-2${focusFieldId && currentFamilyGroup[fieldGroupName].id !== focusFieldId ? ' d-none' : ''}`}
                 ref={(ref) => {
                   fieldGroupRef.current[`${familyName}_${currentFamilyGroup[fieldGroupName]?.id}`] = ref;
                 }}
@@ -279,7 +286,9 @@ const AccordianBody = ({
                   </div>
                 )}
               </div>
-              {Object.keys(currentFamilyGroup).length - 1 > index && <div className='col-12 divider m-0dot125' />}
+              {!focusFieldId && Object.keys(currentFamilyGroup).length - 1 > index && (
+                <div className='col-12 divider m-0dot125' />
+              )}
             </Fragment>
           ) : null;
         })}
@@ -343,6 +352,7 @@ const AccordianView = ({
   sethashFieldIdsWithFieldName,
   culture,
   isShow,
+  focusFieldId,
   addNewFieldDisabled,
   isFieldNameChangable,
   isCustomizationForm = false,
@@ -625,12 +635,12 @@ const AccordianView = ({
                     }
                     return (
                       <div
-                        className={`${styles.viewContent}col-12`}
+                        className={`${styles.viewContent}col-12${focusFieldId && !Object.values(currentFamilyGroup).some((f: any) => f?.id === focusFieldId) ? ' d-none' : ''}`}
                         key={familyName}
                         ref={(ref) => (accordianRef.current = { ...accordianRef.current, [familyName]: ref })}
                       >
                         <Accordian
-                          collapsed={collapsedGroup[familyName as keyof typeof collapsedGroup]}
+                          collapsed={focusFieldId ? true : collapsedGroup[familyName as keyof typeof collapsedGroup]}
                           onToggle={() => onToggle(familyName as keyof typeof collapsedGroup)}
                           header={
                             <AccordianHeader
@@ -662,6 +672,7 @@ const AccordianView = ({
                               hashFieldIdsWithFieldName={hashFieldIdsWithFieldName}
                               isCustomizationForm={isCustomizationForm}
                               isWorkFlowCustomization={isWorkFlowCustomization}
+                              focusFieldId={focusFieldId}
                             />
                           }
                         />

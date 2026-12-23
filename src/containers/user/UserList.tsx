@@ -24,6 +24,7 @@ import {
   chcpRole,
   foRole,
   mobileDeviceRoles,
+  multiDistrictAdminRole,
   onlyCHWRoles,
   poRole,
   shastiyaKormiRole
@@ -33,6 +34,7 @@ import useCountryId from '../../hooks/useCountryId';
 import { useRoleOptions } from '../../hooks/roleOptionsHook';
 import { useTablePaginationHook } from '../../hooks/tablePagination';
 import {
+  AM_DM_HO,
   AREA_MANAGER,
   CHIEFDOM_ADMIN,
   DIVISIONAL_MANAGER,
@@ -76,6 +78,8 @@ import {
   offlineSyncRequest
 } from '../../store/user/actions';
 import { emailSelector, roleSelector, userRolesSelector, chwListSelector } from '../../store/user/selectors';
+import { usePermissions } from '../../hooks/usePermissions';
+import { PERMISSION_KEYS } from '../../constants/permissionKeys';
 import { IRoles } from '../../store/user/types';
 import { getUserPayload, getSSUsersPayload, hasShastiyaKormiRole } from '../../utils/formatObjectUtils';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
@@ -131,10 +135,16 @@ interface IDeviceMappingModal {
 }
 
 // Roles that sync from the app (the Sync health API answers 400 for anyone else)
-const SYNC_HEALTH_ROLES = [shastiyaKormiRole, poRole, foRole, chcpRole];
+const SYNC_HEALTH_ROLES = new Set([shastiyaKormiRole, poRole, foRole, chcpRole]);
 
 // The device-mapping APIs are restricted to these roles on the backend (DeviceBindingAdminService)
-const DEVICE_MAPPING_MANAGER_ROLES = [...SU_SA, AREA_MANAGER, DIVISIONAL_MANAGER];
+const DEVICE_MAPPING_MANAGER_ROLES = new Set([...SU_SA, AREA_MANAGER, DIVISIONAL_MANAGER]);
+
+// Roles with a geo_scope_level on the backend. Their user list hides inactive users unless includesDisabled is
+// sent, so without it a user they deactivate drops off the list and can't be activated again from here. Only
+// these roles send it: on the unscoped COMMUNITY path (SU/SA and other admins) inactive users are already
+// listed, and includesDisabled there narrows an unfiltered list down to deactivated facility users only.
+const GEO_SCOPED_ROLES = new Set([...AM_DM_HO, multiDistrictAdminRole]);
 
 /**
  * Component for User List
@@ -181,6 +191,7 @@ const UserList = (): React.ReactElement => {
   const chwList = useSelector(chwListSelector);
   const peerSupervisorLoading = useSelector(peerSupervisorLoadingSelector);
   const isSuperUser = [APPCONSTANTS.ROLES.SUPER_ADMIN, APPCONSTANTS.ROLES.SUPER_USER].includes(role);
+  const { can } = usePermissions();
   const userForEdit = useRef<{ users: any[] }>({ users: [] });
   const [selectedFacility, setSelectedFacility] = useState<string[]>();
   const [selectedRole, setSelectedRole] = useState<string[]>();
@@ -235,7 +246,7 @@ const UserList = (): React.ReactElement => {
     appTypes,
     userList: {
       filters: { available: showFilters },
-      activeToogle: { available: showActiveToggle },
+      activeToogle: { available: activeToggleAvailable },
       passwordPreference: { available: showPasswordPreference }
     },
     healthFacility: { s: healthFacilitySname, p: healthFacilityPname },
@@ -247,7 +258,14 @@ const UserList = (): React.ReactElement => {
   // district-filter behaviour for these roles - showing it to e.g. CHIEFDOM_ADMIN would both offer a
   // meaningless "every district in the country" dropdown and, once a district is selected, drop that
   // admin's tenant scoping on the backend (non-community path).
-  const showDistrictFilter = !districtId && !chiefdomId && !healthFacilityId && SU_SA_AM_DM_HO.includes(role);
+  // UHIS-3797: users on permission keys see the district filter with USER_VIEW (options come from the scoped
+  // tagged-districts API).
+  const showDistrictFilter =
+    !districtId && !chiefdomId && !healthFacilityId && can(PERMISSION_KEYS.USER_VIEW, SU_SA_AM_DM_HO.includes(role));
+  // UHIS-3797: adding, editing, changing passwords and (de)activating users need USER_EDIT for users on
+  // permission keys; others keep today's behaviour.
+  const canEditUsers = can(PERMISSION_KEYS.USER_EDIT, true);
+  const showActiveToggle = activeToggleAvailable && canEditUsers;
 
   /**
    * useCallback hook to refresh the user list.
@@ -262,6 +280,7 @@ const UserList = (): React.ReactElement => {
         roleNames: selectedRole || [],
         isSiteUsers: true,
         isFacilityUsersOnly: healthFacilityId || districtId || chiefdomId ? true : false,
+        ...(GEO_SCOPED_ROLES.has(role) ? { includesDisabled: true } : {}),
         tenantBased: role === HEALTH_FACILITY_ADMIN,
         tenantId,
         tenantIds: role === HEALTH_FACILITY_ADMIN || role === CHIEFDOM_ADMIN ? [tenantId] : selectedFacility || [],
@@ -1430,12 +1449,12 @@ const UserList = (): React.ReactElement => {
         peerSupervisorLoading) && <Loader />}
       <div className='col-12'>
         <DetailCard
-          buttonLabel='Add User'
+          buttonLabel={canEditUsers ? 'Add User' : undefined}
           header='Users'
           isSearch={true}
           onSearch={handleSearch}
           searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL_PHONE}
-          onButtonClick={handleAddUserClick}
+          onButtonClick={canEditUsers ? handleAddUserClick : undefined}
           setSelectedRole={(filterRole: any) => {
             setSelectedRole(filterRole);
             handlePage(1);
@@ -1477,7 +1496,11 @@ const UserList = (): React.ReactElement => {
               isSearchable: true,
               data: districtList,
               isShow: showDistrictFilter,
-              filterCount: selectedDistrictIds.length
+              filterCount: selectedDistrictIds.length,
+              // The filter keeps its own copy of what is ticked, so clearing selectedDistrictIds here
+              // (the 403 recovery) would leave the old tick and count badge showing. Remounting it
+              // whenever the districts are force-reloaded resets that copy to match.
+              resetKey: String(districtsReloadKey)
             },
             {
               id: 2,
@@ -1510,10 +1533,10 @@ const UserList = (): React.ReactElement => {
               (column) => !column.isHideColumn
             )}
             isDelete={isSuperUser}
-            isEdit={true}
+            isEdit={canEditUsers}
             isView={true}
             onRowView={openViewModal}
-            onRowEdit={openEditModal}
+            onRowEdit={canEditUsers ? openEditModal : undefined}
             onDeleteClick={handleUserDelete}
             page={listParams.page}
             rowsPerPage={listParams.rowsPerPage}
@@ -1524,7 +1547,7 @@ const UserList = (): React.ReactElement => {
             onCustomConfirmed={handleChangePassword}
             CustomIcon={PasswordChangeIcon}
             customTitle='Change Password'
-            isCustom={true}
+            isCustom={canEditUsers}
             fixedIconPositions={true} // each action keeps its own column, so rows with fewer actions line up
             customIconStyle={{ width: 18 }}
             showActivateHeader={showActiveToggle}
@@ -1544,7 +1567,7 @@ const UserList = (): React.ReactElement => {
             handleCustomIconClicked={handleReassignSubmit}
             extraActionIcons={[
               // Device binding feature flag (UHIS-3443) gates the action for every role.
-              ...(appEnv.deviceBindingEnabled && DEVICE_MAPPING_MANAGER_ROLES.includes(role)
+              ...(appEnv.deviceBindingEnabled && DEVICE_MAPPING_MANAGER_ROLES.has(role)
                 ? [
                     {
                       key: 'mobile-device',
@@ -1573,7 +1596,7 @@ const UserList = (): React.ReactElement => {
                         ),
                       hideIcon: (rowData: any) =>
                         !(rowData.roles || []).some((userRole: IUserRole) =>
-                          SYNC_HEALTH_ROLES.includes(userRole.name?.toUpperCase())
+                          SYNC_HEALTH_ROLES.has(userRole.name?.toUpperCase())
                         )
                     }
                   ]

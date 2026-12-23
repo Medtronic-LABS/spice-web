@@ -110,8 +110,8 @@ describe('Workflows Component', () => {
   it('should show error message when no clinical workflow is selected', () => {
     renderWithStore(store, mockFormApi as FormApi<any, Partial<any>>, 'testForm');
 
-    // Component renders "Select atleast one workflows" when no workflows are selected
-    const errorMessage = screen.getByText(/Select atleast one workflows/i);
+    // PRD AC-20: the message when no workflow is selected
+    const errorMessage = screen.getByText('Select at least one clinical workflow.');
     expect(errorMessage).toBeInTheDocument();
   });
 });

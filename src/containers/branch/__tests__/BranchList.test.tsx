@@ -26,6 +26,11 @@ jest.mock('../../../utils/routerCompat', () => ({
   })
 }));
 
+const mockFetchTaggedChiefdoms = jest.fn(() => Promise.resolve({ data: { entityList: [] } }));
+jest.mock('../../../services/chiefdomAPI', () => ({
+  fetchTaggedChiefdoms: (...args: unknown[]) => (mockFetchTaggedChiefdoms as any)(...args)
+}));
+
 jest.mock('../../../hooks/useCountryId', () => ({
   __esModule: true,
   default: () => 1
@@ -421,7 +426,7 @@ describe('BranchList', () => {
     expect(toastCenter.error).toHaveBeenCalled();
   });
 
-  it('dispatches fetchDistrictListRequest when tenantId is present and districtList is empty', async () => {
+  it('dispatches fetchTaggedDistrictsRequest when tenantId is present', async () => {
     store = mockStore({
       ...defaultStoreState,
       district: { districtList: [], loading: false }
@@ -439,11 +444,11 @@ describe('BranchList', () => {
 
     await waitFor(() => {
       const actions = store.getActions();
-      expect(actions.some((a: { type: string }) => a.type === 'FETCH_DISTRICT_LIST_REQUEST')).toBe(true);
+      expect(actions.some((a: { type: string }) => a.type === 'FETCH_TAGGED_DISTRICTS_REQUEST')).toBe(true);
     });
   });
 
-  it('calls toastCenter.error when fetchDistrictListRequest failureCb is invoked', async () => {
+  it('calls toastCenter.error when fetchTaggedDistrictsRequest failureCb is invoked', async () => {
     const toastCenter = require('../../../utils/toastCenter').default;
     store = mockStore({
       ...defaultStoreState,
@@ -462,7 +467,7 @@ describe('BranchList', () => {
 
     await waitFor(() => {
       const actions = store.getActions();
-      const fetchAction = actions.find((a: { type: string }) => a.type === 'FETCH_DISTRICT_LIST_REQUEST');
+      const fetchAction = actions.find((a: { type: string }) => a.type === 'FETCH_TAGGED_DISTRICTS_REQUEST');
       expect(fetchAction?.failureCb).toBeDefined();
       fetchAction.failureCb(new Error('District fetch failed'));
     });
@@ -603,15 +608,14 @@ describe('BranchList', () => {
     });
   });
 
-  it('dispatches fetchChiefdomListRequest when district filter is set', async () => {
+  it('loads tagged chiefdoms when district filter is set', async () => {
     renderBranchList();
 
     await waitFor(() => expect(screen.getByTestId('set-district-filter')).toBeInTheDocument());
     fireEvent.click(screen.getByTestId('set-district-filter'));
 
     await waitFor(() => {
-      const actions = store.getActions();
-      expect(actions.some((a: { type: string }) => a.type === 'FETCH_CHIEFDOM_LIST_REQUEST_FOR_HF')).toBe(true);
+      expect(mockFetchTaggedChiefdoms).toHaveBeenCalled();
     });
   });
 
@@ -636,5 +640,26 @@ describe('BranchList', () => {
     await waitFor(() => {
       expect(mockPush).not.toHaveBeenCalled();
     });
+  });
+
+  it('hides Add for a user with permission keys but no BRANCH_EDIT (UHIS-3797)', async () => {
+    store = mockStore({
+      ...defaultStoreState,
+      user: { user: { ...defaultStoreState.user.user, permissions: ['BRANCH_VIEW'] } }
+    });
+    renderBranchList();
+
+    await waitFor(() => expect(screen.getByTestId('detail-card')).toBeInTheDocument());
+    expect(screen.queryByText('Add')).not.toBeInTheDocument();
+  });
+
+  it('shows Add for a user with BRANCH_EDIT (UHIS-3797)', async () => {
+    store = mockStore({
+      ...defaultStoreState,
+      user: { user: { ...defaultStoreState.user.user, permissions: ['BRANCH_VIEW', 'BRANCH_EDIT'] } }
+    });
+    renderBranchList();
+
+    await waitFor(() => expect(screen.getByText('Add')).toBeInTheDocument());
   });
 });

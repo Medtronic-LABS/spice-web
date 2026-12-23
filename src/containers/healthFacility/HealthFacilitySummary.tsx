@@ -45,6 +45,8 @@ import {
   IVillages
 } from '../../store/healthFacility/types';
 import { countryIdSelector, roleSelector, userRolesSelector } from '../../store/user/selectors';
+import { usePermissions } from '../../hooks/usePermissions';
+import { PERMISSION_KEYS } from '../../constants/permissionKeys';
 import { formatRoles, formatUserToastMsg } from '../../utils/commonUtils';
 import {
   formatHealthFacility,
@@ -56,6 +58,7 @@ import {
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { withProgramOrganizerLabels } from '../../utils/personNameUtils';
 import HealthFacilityDetailsForm from '../createHealthFacility/HealthFacilityDetailsForm';
+import { savedSummary } from './workflowItemUtils';
 import { onlyCHWRoles, shastiyaKormiRole } from '../../constants/roleConstants';
 import ConfirmationModalPopup from '../../components/customTable/ConfirmationModalPopup';
 import { offlineSyncRequest, updateUserStatus } from '../../store/user/actions';
@@ -89,7 +92,11 @@ const HealthFacilitySummary = (): React.ReactElement => {
   const countryIdValue = countryId?.id || sessionStorageServices.getItem(APPCONSTANTS.COUNTRY_ID);
   const role = useSelector(roleSelector);
   const isSuperUser = [APPCONSTANTS.ROLES.SUPER_ADMIN, APPCONSTANTS.ROLES.SUPER_USER].includes(role);
-  const isReadOnly = new Set([APPCONSTANTS.ROLES.AREA_MANAGER]).has(role);
+  const { can } = usePermissions();
+  // UHIS-3797: users on permission keys need HEALTH_FACILITY_EDIT to edit the facility and USER_EDIT to add
+  // or edit its users; others keep today's behaviour.
+  const isReadOnly = !can(PERMISSION_KEYS.HEALTH_FACILITY_EDIT, !new Set([APPCONSTANTS.ROLES.AREA_MANAGER]).has(role));
+  const canEditUsers = can(PERMISSION_KEYS.USER_EDIT, true);
   const hfUserDetailLoading = useSelector(userDetailLoadingSelector);
   const rolesGrouped = useSelector(userRolesSelector);
   const workflows = useSelector(workflowListSelector);
@@ -382,7 +389,7 @@ const HealthFacilitySummary = (): React.ReactElement => {
         dispatch(
           updateHFDetailsRequest({
             data: postData,
-            successCb: hfUpdateSuccess,
+            successCb: () => hfUpdateSuccess(healthFacilityData),
             failureCb: (e) => {
               fetchFailure(
                 e,
@@ -399,10 +406,12 @@ const HealthFacilitySummary = (): React.ReactElement => {
   /**
    * Handles the success response after updating health facility details
    */
-  const hfUpdateSuccess = () => {
+  const hfUpdateSuccess = (saved: IHealthFacility) => {
     toastCenter.success(
       APPCONSTANTS.SUCCESS,
-      formatUserToastMsg(APPCONSTANTS.HEALTH_FACILITY_DETAILS_UPDATE_SUCCESS, healthFacilitySName)
+      saved.workflowItems
+        ? savedSummary(saved)
+        : formatUserToastMsg(APPCONSTANTS.HEALTH_FACILITY_DETAILS_UPDATE_SUCCESS, healthFacilitySName)
     );
     refreshHFDetails();
     refreshHFUserList();
@@ -747,12 +756,12 @@ const HealthFacilitySummary = (): React.ReactElement => {
         </div>
         <div className='col-12'>
           <DetailCard
-            buttonLabel='Add User'
+            buttonLabel={canEditUsers ? 'Add User' : undefined}
             header='Users'
             isSearch={true}
             onSearch={handleSearch}
             searchPlaceholder={APPCONSTANTS.SEARCH_BY_NAME_EMAIL_PHONE}
-            onButtonClick={handleAddUserClick}
+            onButtonClick={canEditUsers ? handleAddUserClick : undefined}
           >
             <CustomTable
               rowData={hfUsers.data || []}
@@ -776,12 +785,12 @@ const HealthFacilitySummary = (): React.ReactElement => {
                   cellFormatter: formatPhone
                 }
               ]}
-              isEdit={true}
+              isEdit={canEditUsers}
               isDelete={isSuperUser}
               page={listParams.page}
               rowsPerPage={listParams.rowsPerPage}
               count={hfUsers.total}
-              onRowEdit={handleEditUserClick}
+              onRowEdit={canEditUsers ? handleEditUserClick : undefined}
               onDeleteClick={handleUserDelete}
               handlePageChange={handlePage}
               confirmationTitle={formatUserToastMsg(

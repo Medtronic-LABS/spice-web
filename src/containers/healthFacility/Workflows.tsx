@@ -282,7 +282,7 @@ const Workflows: React.FC<IWorkflowsProps> = ({
       {renderWorkflowByModuleType(workflows, customized, isCommunity)}
       {(isCommunity ? formClinicalWFsLength === 0 : formClinicalWFsLength === 0 && formCustomizedWFsLength === 0) && (
         <div className='col-sm-6 col-12'>
-          <div className='mb-0dot5 input-field-label text-danger'>Select atleast one workflows</div>
+          <div className='mb-0dot5 input-field-label text-danger'>Select at least one clinical workflow.</div>
         </div>
       )}
     </>

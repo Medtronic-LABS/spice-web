@@ -26,11 +26,19 @@ import {
   workflowListSelector,
   workflowLoadingSelector
 } from '../../store/healthFacility/selectors';
-import { IClinicalWorkflows, IHFUserGet, IHealthFacility, IWorkflow } from '../../store/healthFacility/types';
+import {
+  IClinicalWorkflows,
+  IHFUserGet,
+  IHealthFacility,
+  IWorkflow,
+  IWorkflowItem
+} from '../../store/healthFacility/types';
 import { countryIdSelector, roleSelector, userRolesSelector } from '../../store/user/selectors';
 import { formatHealthFacility, getSSUsersPayload, getUserPayload, hasShastiyaKormiRole } from '../../utils/formatObjectUtils';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import Workflows from '../healthFacility/Workflows';
+import WorkflowItems from '../healthFacility/WorkflowItems';
+import { fetchNewFacilityWorkflowItems } from '../../services/healthFacilityAPI';
 import HealthFacilityDetailsForm from './HealthFacilityDetailsForm';
 import { formatUserToastMsg } from '../../utils/commonUtils';
 import IconButton from '../../components/button/IconButton';
@@ -253,6 +261,24 @@ const CreateHealthFacility = (props: IRouteProps): React.ReactElement => {
     }
   };
 
+  /**
+   * UHIS-4059: the items shown under the workflows. The admin's own choices are kept when they go back and forward;
+   * otherwise every item comes checked from the server. None while the Workflow Builder is off or the call fails, so the
+   * section is hidden and the facility is created with every item on, as before.
+   */
+  const newFacilityWorkflowItems = async (): Promise<IWorkflowItem[] | undefined> => {
+    const chosen = formInstance.current.getState?.()?.values?.healthFacility?.workflowItems;
+    if (chosen?.length) {
+      return chosen;
+    }
+    try {
+      const { data } = await fetchNewFacilityWorkflowItems();
+      return data?.entity?.length ? data.entity : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+
   useEffect(() => {
     if (!submittedData.isSubmitClicked) {
       return;
@@ -264,13 +290,15 @@ const CreateHealthFacility = (props: IRouteProps): React.ReactElement => {
       dispatch(
         fetchWorkflowListRequest({
           countryId,
-          successCb: (flows) => {
+          successCb: async (flows) => {
+            const workflowItems = await newFacilityWorkflowItems();
             setSubmittedData((prev) => ({
               ...prev,
               data: {
                 ...prev.data,
                 healthFacility: {
                   ...healthFacility,
+                  ...(workflowItems && { workflowItems }),
                   clinicalWorkflows:
                     formInstance.current.getState().values.healthFacility?.clinicalWorkflows ||
                     (isCommunity
@@ -428,6 +456,7 @@ const CreateHealthFacility = (props: IRouteProps): React.ReactElement => {
               }
             >
               <Workflows formName='healthFacility' form={form} />
+              <WorkflowItems form={form} />
             </FormContainer>
           );
 

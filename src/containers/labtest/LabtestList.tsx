@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { RouteComponentProps, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { usePermissions } from '../../hooks/usePermissions';
 import { useAppDispatch } from '../../store/hooks';
 
 import { PROTECTED_ROUTES } from '../../constants/route';
@@ -65,6 +66,10 @@ interface IMatchProps extends RouteComponentProps<IMatchParams> {}
  * @returns {React.ReactElement}
  */
 const LabTestList = (props: IMatchProps): React.ReactElement => {
+  // UHIS-3797: users on permission keys reach this list through the view key only (there is no edit key),
+  // so Add, Edit, Delete and Customize are hidden for them; other users keep today's behaviour.
+  const { usesKeys } = usePermissions();
+  const canManage = !usesKeys;
   const { listParams, handleSearch, handlePage } = useTablePaginationHook();
   const dispatch = useAppDispatch();
   const loading = useSelector(labtestLoadingSelector);
@@ -277,11 +282,11 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
       <div className='row g-0dot625'>
         <div className='col-12'>
           <DetailCard
-            buttonLabel='Add Lab Test'
+            buttonLabel={canManage ? 'Add Lab Test' : undefined}
             header='Lab/Imaging Database'
             isSearch={true}
             onSearch={handleSearch}
-            onButtonClick={openAddLabTest}
+            onButtonClick={canManage ? openAddLabTest : undefined}
           >
             <CustomTable
               rowData={labTestList.map((labTestRowData: ILabTest) => ({
@@ -289,17 +294,17 @@ const LabTestList = (props: IMatchProps): React.ReactElement => {
                 testName: labTestRowData.testName ? decodeURIText(labTestRowData.testName) : ''
               }))}
               columnsDef={columns.filter((column) => !column.isHideColumn)}
-              isEdit={true}
-              isDelete={true}
+              isEdit={canManage}
+              isDelete={canManage}
               onCustomConfirmed={(data) => onNextClicked(data, true)}
               CustomIcon={CustomizeIcon}
               customTitle='Customize Lab Test'
-              isCustom={true}
+              isCustom={canManage}
               customIconStyle={{ width: 16 }}
               page={listParams.page}
               rowsPerPage={listParams.rowsPerPage}
               count={labTestCount}
-              onRowEdit={handleEdit}
+              onRowEdit={canManage ? handleEdit : undefined}
               onDeleteClick={handleLabTestDelete}
               confirmationTitle={APPCONSTANTS.LABTEST_DELETE_CONFIRMATION}
               deleteTitle={APPCONSTANTS.LABTEST_DELETE_TITLE}

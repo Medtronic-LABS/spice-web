@@ -229,6 +229,34 @@ describe('Region Component', () => {
         expect(screen.queryByText('Download Template')).not.toBeInTheDocument();
       }
     );
+
+    // UHIS-3796: admin-service refuses region upload for Area Managers, so the empty-region drop zone is hidden.
+    it('hides the empty-region drop zone for an Area Manager', () => {
+      store = getMockStore({
+        user: { user: { role: APPCONSTANTS.ROLES.AREA_MANAGER, appTypes: [] } },
+        region: {
+          ...initialState.region,
+          detail: { ...initialState.region.detail, list: [], total: 0 }
+        }
+      });
+      renderWithProviders(<Region />, { store });
+      expect(screen.queryByTestId('drag-drop-files')).not.toBeInTheDocument();
+    });
+
+    it.each([
+      ['DIVISIONAL_MANAGER', APPCONSTANTS.ROLES.DIVISIONAL_MANAGER],
+      ['HO', APPCONSTANTS.ROLES.HO]
+    ] as const)('keeps the empty-region drop zone for %s, who may still upload in scope', (_label, role) => {
+      store = getMockStore({
+        user: { user: { role, appTypes: [] } },
+        region: {
+          ...initialState.region,
+          detail: { ...initialState.region.detail, list: [], total: 0 }
+        }
+      });
+      renderWithProviders(<Region />, { store });
+      expect(screen.getByTestId('drag-drop-files')).toBeInTheDocument();
+    });
   });
 
   it('dispatches downloadFileRequest when Download button is clicked', () => {

@@ -111,6 +111,27 @@ const UserMenu = ({ role }: { role: string }): React.ReactElement => {
       route: PROTECTED_ROUTES.profile,
       roles: Object.values(ROLES)
     },
+    // List Values (UHIS-3248) hidden from the menu for now; the screen and its route stay built
+    // {
+    //   label: 'List Values',
+    //   icon: IconProfile,
+    //   route: PROTECTED_ROUTES.listValues,
+    //   roles: SU_SA
+    // },
+    // CVD Risk Chart (UHIS-3415) hidden from the menu for now; the screen and its route /cvd-chart stay built
+    // {
+    //   label: 'CVD Risk Chart',
+    //   icon: IconProfile,
+    //   route: PROTECTED_ROUTES.cvdChart,
+    //   roles: SU_SA
+    // },
+    // Menu Settings (UHIS-3240) hidden from the menu for now; the screen and its route stay built
+    // {
+    //   label: 'Menu Settings',
+    //   icon: IconProfile,
+    //   route: PROTECTED_ROUTES.menuSettings,
+    //   roles: SU_SA
+    // },
     {
       label: 'Change Password',
       icon: PasswordChangeIcon,

@@ -71,7 +71,9 @@ const customizableFieldMeta: IBaseFieldMeta = {
  * @returns {IFieldViewType} The JSON data for the edit text fields
  */
 const getJSON = (json: any): IFieldViewType => {
-  if (json.id && !unitMeasurementFields.includes(json.id)) {
+  // UHIS-3398: the unit picker is only offered for glucose/hba1c, but bundled forms carry units on
+  // other fields (weight, pulse, ...); drop the key only when it is empty, never a real value.
+  if (json.id && !unitMeasurementFields.includes(json.id) && !json.unitMeasurement) {
     delete json.unitMeasurement;
   }
   if (json.inputType === 0) {

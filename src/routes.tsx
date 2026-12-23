@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, type ComponentType, type LazyExoticC
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 import { FAILED_SYNC_ROLES, PROTECTED_ROUTES, PUBLIC_ROUTES } from './constants/route';
+import { PERMISSION_KEYS, PermissionKey } from './constants/permissionKeys';
 import { AppLayout } from './components/appLayout/AppLayout';
 
 import APPCONSTANTS from './constants/appConstants';
@@ -13,7 +14,8 @@ import {
   initializingSelector,
   getIsLoggingInSelector,
   getIsLoggingOutSelector,
-  loadingSelector
+  loadingSelector,
+  permissionsSelector
 } from './store/user/selectors';
 import Loader from './components/loader/Loader';
 import { appEnv } from './config/env';
@@ -47,6 +49,13 @@ const CreateDistrict = lazyRoute(() => import('./containers/createDistrict/Creat
 const DistrictSummary = lazyRoute(() => import('./containers/district/DistrictSummary'));
 const DistrictDashboard = lazyRoute(() => import('./containers/district/DistrictDashboard'));
 const LockedUsers = lazyRoute(() => import('./containers/lockedUsers/LockedUsers'));
+const MenuSettings = lazyRoute(() => import('./containers/menuSettings/MenuSettings'));
+const ListValues = lazyRoute(() => import('./containers/listValues/ListValues'));
+const RedirectToWorkflows = lazyRoute(() => import('./containers/workflows/RedirectToWorkflows'));
+const CvdChart = lazyRoute(() => import('./containers/cvdChart/CvdChart'));
+const Workflows = lazyRoute(() => import('./containers/workflows/Workflows'));
+const RedirectToWorkflowQuestions = lazyRoute(() => import('./containers/workflows/RedirectToWorkflowQuestions'));
+const WorkflowPage = lazyRoute(() => import('./containers/workflows/WorkflowPage'));
 const UserList = lazyRoute(() => import('./containers/user/UserList'));
 const Admins = lazyRoute(() => import('./containers/admins/AdminList'));
 const ChiefdomDashboard = lazyRoute(() => import('./containers/chiefdom/ChiefdomDashboard'));
@@ -75,6 +84,11 @@ interface IRoute {
 
 interface IProtectedRoute extends IRoute {
   authorisedRoles?: string[];
+  /**
+   * UHIS-3797: a user holding this web permission key may open the route even when their role is not in
+   * authorisedRoles. Only MULTI_DISTRICT_ADMIN has keys today; existing roles still use authorisedRoles.
+   */
+  permissionKey?: PermissionKey;
 }
 
 const RouteElement = ({ route }: { route: IRoute }) => {
@@ -92,11 +106,15 @@ export const {
   CHIEFDOM_ADMIN,
   AREA_MANAGER,
   DIVISIONAL_MANAGER,
-  HO
+  HO,
+  PROGRAM_ADMIN
 } = APPCONSTANTS.ROLES;
 export const { REPORT_ADMIN, SPICE_INSIGHTS_DEVELOPER, SPICE_INSIGHTS_USER, FACILITY_REPORT_ADMIN } =
   APPCONSTANTS.COMMUNITY_ROLES;
 export const SU_SA = [SUPER_ADMIN, SUPER_USER];
+// Workflows (UHIS-3850): the Program Administrator and the super user only, not SUPER_ADMIN (PO, 2026-12-16).
+// The pages also check workflow.view, and the server checks the permission of every call.
+export const WORKFLOW_ROLES = [SUPER_USER, PROGRAM_ADMIN];
 export const SU_SA_RA = [...SU_SA, REGION_ADMIN];
 export const SU_SA_RA_DA = [...SU_SA_RA, DISTRICT_ADMIN];
 export const SU_SA_HFA = [...SU_SA, HEALTH_FACILITY_ADMIN];
@@ -161,16 +179,78 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       authorisedRoles: Object.values(APPCONSTANTS.ROLES)
     },
     {
+      path: PROTECTED_ROUTES.listValues,
+      exact: true,
+      component: ListValues,
+      authorisedRoles: SU_SA
+    },
+    {
+      path: PROTECTED_ROUTES.clinicalForms,
+      exact: true,
+      component: RedirectToWorkflows,
+      authorisedRoles: SU_SA
+    },
+    {
+      path: PROTECTED_ROUTES.cvdChart,
+      exact: true,
+      component: CvdChart,
+      authorisedRoles: SU_SA
+    },
+    {
+      path: PROTECTED_ROUTES.workflows,
+      exact: true,
+      component: Workflows,
+      authorisedRoles: WORKFLOW_ROLES
+    },
+    {
+      path: PROTECTED_ROUTES.workflowPage,
+      exact: true,
+      component: WorkflowPage,
+      authorisedRoles: WORKFLOW_ROLES
+    },
+    {
+      path: PROTECTED_ROUTES.workflowQuestions,
+      exact: true,
+      component: WorkflowPage,
+      authorisedRoles: WORKFLOW_ROLES
+    },
+    {
+      path: PROTECTED_ROUTES.workflowTranslations,
+      exact: true,
+      component: WorkflowPage,
+      authorisedRoles: WORKFLOW_ROLES
+    },
+    {
+      path: PROTECTED_ROUTES.clinicalFormEdit,
+      exact: true,
+      component: RedirectToWorkflowQuestions,
+      authorisedRoles: WORKFLOW_ROLES
+    },
+    {
+      path: PROTECTED_ROUTES.workflowSettings,
+      exact: true,
+      component: RedirectToWorkflows,
+      authorisedRoles: WORKFLOW_ROLES
+    },
+    {
+      path: PROTECTED_ROUTES.menuSettings,
+      exact: true,
+      component: MenuSettings,
+      authorisedRoles: SU_SA
+    },
+    {
       path: PROTECTED_ROUTES.regionDashboard,
       exact: true,
       component: RegionDashboard,
-      authorisedRoles: SU_SA_AM_DM_HO
+      authorisedRoles: SU_SA_AM_DM_HO,
+      permissionKey: PERMISSION_KEYS.REGION_VIEW
     },
     {
       path: PROTECTED_ROUTES.region,
       exact: true,
       component: Region,
-      authorisedRoles: SU_SA_RA_AM_DM_HO
+      authorisedRoles: SU_SA_RA_AM_DM_HO,
+      permissionKey: PERMISSION_KEYS.REGION_VIEW
     },
     {
       path: PROTECTED_ROUTES.createRegion,
@@ -260,13 +340,15 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.healthFacilitySummary,
       exact: true,
       component: HealthFacilitySummary,
-      authorisedRoles: SU_SA_RA_DA_CDA_HFA_AM_DM_HO
+      authorisedRoles: SU_SA_RA_DA_CDA_HFA_AM_DM_HO,
+      permissionKey: PERMISSION_KEYS.HEALTH_FACILITY_VIEW
     },
     {
       path: PROTECTED_ROUTES.healthFacilityByRegion,
       exact: true,
       component: HealthFacilityList,
-      authorisedRoles: SU_SA_AM_DM_HO
+      authorisedRoles: SU_SA_AM_DM_HO,
+      permissionKey: PERMISSION_KEYS.HEALTH_FACILITY_VIEW
     },
     {
       path: PROTECTED_ROUTES.healthFacilityByDistrict,
@@ -284,7 +366,8 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.createHealthFacilityByRegion,
       exact: true,
       component: CreateHealthFacility,
-      authorisedRoles: SU_SA_DM_HO
+      authorisedRoles: SU_SA_DM_HO,
+      permissionKey: PERMISSION_KEYS.HEALTH_FACILITY_EDIT
     },
     {
       path: PROTECTED_ROUTES.createHealthFacilityByDistrict,
@@ -314,7 +397,8 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.userByRegion,
       exact: true,
       component: UserList,
-      authorisedRoles: SU_SA_AM_DM_HO
+      authorisedRoles: SU_SA_AM_DM_HO,
+      permissionKey: PERMISSION_KEYS.USER_VIEW
     },
     {
       path: PROTECTED_ROUTES.userByDistrict,
@@ -368,13 +452,15 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.medicationByRegion,
       exact: false,
       component: MedicationList,
-      authorisedRoles: SU_SA_RA
+      authorisedRoles: SU_SA_RA,
+      permissionKey: PERMISSION_KEYS.MEDICATION_VIEW
     },
     {
       path: PROTECTED_ROUTES.labTestByRegion,
       exact: false,
       component: LabTestList,
-      authorisedRoles: SU_SA_RA
+      authorisedRoles: SU_SA_RA,
+      permissionKey: PERMISSION_KEYS.LAB_TEST_VIEW
     },
     {
       path: PROTECTED_ROUTES.customizeLabTest,
@@ -410,7 +496,8 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.branchByRegion,
       exact: true,
       component: BranchList,
-      authorisedRoles: SU_SA_RA
+      authorisedRoles: SU_SA_RA,
+      permissionKey: PERMISSION_KEYS.BRANCH_VIEW
     },
     {
       path: PROTECTED_ROUTES.failedSync,
@@ -435,7 +522,8 @@ const protectedRoutes: IProtectedRoute[] = (() => {
       path: PROTECTED_ROUTES.branchSummary,
       exact: true,
       component: BranchSummary,
-      authorisedRoles: SU_SA_RA
+      authorisedRoles: SU_SA_RA,
+      permissionKey: PERMISSION_KEYS.BRANCH_VIEW
     }
   ];
 })();
@@ -450,6 +538,20 @@ const protectedRoutes: IProtectedRoute[] = (() => {
  */
 const isRouteFeatureEnabled = (route: IProtectedRoute): boolean =>
   route.path !== PROTECTED_ROUTES.deviceWhitelist || appEnv.deviceBindingEnabled;
+
+/**
+ * A route is registered when the user's role is authorised for it, when the user holds its permission key
+ * (UHIS-3797), or when it is the landing page. Routes without a key stay role-only, so a key holder cannot
+ * reach them even by typing the URL: the catch-all redirects to the landing page.
+ * @param {IProtectedRoute} route - The route to check
+ * @param {string} role - The logged-in user's role
+ * @param {string[]} permissions - The logged-in user's permission keys
+ * @returns {boolean} True when the route may be registered for this user
+ */
+export const isRouteAllowed = (route: IProtectedRoute, role: string, permissions: readonly string[]): boolean =>
+  Boolean(route.authorisedRoles?.includes(role)) ||
+  Boolean(route.permissionKey && permissions.includes(route.permissionKey)) ||
+  route.path === PROTECTED_ROUTES.landingPage;
 
 /**
  * Public routes configuration.
@@ -491,6 +593,7 @@ export const AppRoutes = () => {
   const loading = useSelector(loadingSelector);
   const isLoggedIn = useSelector(getIsLoggedInSelector);
   const role = useSelector(roleSelector);
+  const permissions = useSelector(permissionsSelector);
   const data = useSelector(userDataSelector);
 
   const params = new URLSearchParams(document.location.search);
@@ -514,8 +617,7 @@ export const AppRoutes = () => {
       <Suspense fallback={<Loader />}>
         <Routes>
           {protectedRoutes.map((route: IProtectedRoute) =>
-            (route.authorisedRoles?.includes(role) || route.path === PROTECTED_ROUTES.landingPage) &&
-            isRouteFeatureEnabled(route) ? (
+            isRouteAllowed(route, role, permissions) && isRouteFeatureEnabled(route) ? (
               <Route path={route.path} key={route.path} element={<RouteElement route={route} />} />
             ) : null
           )}

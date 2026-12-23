@@ -18,6 +18,10 @@ import SINGLE_SELECTION_VIEW_CONFIG from '../customizationConfig/fieldGroups/cre
 import DATE_PICKER_CONFIG from '../customizationConfig/fieldGroups/creatableViews/DatePickerView';
 import DIALOG_CHECKBOX_CONFIG from '../customizationConfig/fieldGroups/creatableViews/DialogCheckbox';
 import MENTAL_HEALTH_CONFIG from '../customizationConfig/fieldGroups/MentalHealthView';
+import EXPANDABLE_INSTRUCTION_CONFIG from '../customizationConfig/fieldGroups/creatableViews/ExpandableInstruction';
+import AGE_OR_DOB_CONFIG from '../customizationConfig/fieldGroups/creatableViews/AgeOrDob';
+import MULTI_SELECT_SPINNER_CONFIG from '../customizationConfig/fieldGroups/creatableViews/MultiSelectSpinner';
+import QR_VIEW_CONFIG from '../customizationConfig/fieldGroups/creatableViews/QRView';
 
 export const creatableViews = [
   { label: 'Radio Input', value: 'RadioGroup' },
@@ -86,6 +90,14 @@ export const getConfigByViewType = (viewType: string): IComponentConfig => {
       return INFORMATION_LABEL_CONFIG;
     case 'DatePicker':
       return DATE_PICKER_CONFIG;
+    case 'ExpandableInstruction':
+      return EXPANDABLE_INSTRUCTION_CONFIG;
+    case 'AgeOrDob':
+      return AGE_OR_DOB_CONFIG;
+    case 'MultiSelectSpinner':
+      return MULTI_SELECT_SPINNER_CONFIG;
+    case 'QRView':
+      return QR_VIEW_CONFIG;
     case 'CardView':
       return CARD_VIEW_CONFIG;
     default:

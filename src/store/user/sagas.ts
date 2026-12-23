@@ -33,6 +33,7 @@ import { IUserRole } from '../healthFacility/types';
 import { setLabelName } from '../common/actions';
 import { activateUser, deactivateUser, assignPeerSupervisor, reasignCHW } from '../../services/userAPI';
 import { appEnv } from '../../config/env';
+import { multiDistrictAdminAssignableRoles, multiDistrictAdminRole } from '../../constants/roleConstants';
 
 const cryptoJsLib = (CryptoJS as typeof CryptoJS & { default?: typeof CryptoJS }).default || CryptoJS;
 
@@ -138,7 +139,8 @@ export function* login({ username, password, rememberMe, successCb, failureCb }:
           tenantId,
           country,
           organizations,
-          suiteAccess
+          suiteAccess,
+          permissions
         }
       }
     } = yield call(userService.fetchLoggedInUser);
@@ -175,7 +177,8 @@ export function* login({ username, password, rememberMe, successCb, failureCb }:
       formDataId: organizations[0]?.formDataId,
       country,
       countryId: undefined,
-      organizations
+      organizations,
+      permissions: Array.isArray(permissions) ? permissions : []
     };
     successCb?.(payload);
     yield put(userActions.loginSuccess(payload));
@@ -248,7 +251,8 @@ export function* fetchLoggedInUser(): SagaIterator {
           tenantId,
           country,
           organizations,
-          suiteAccess
+          suiteAccess,
+          permissions
         }
       }
     } = yield call(userService.fetchLoggedInUser);
@@ -278,7 +282,8 @@ export function* fetchLoggedInUser(): SagaIterator {
       suiteAccess,
       country,
       countryId: undefined,
-      organizations
+      organizations,
+      permissions: Array.isArray(permissions) ? permissions : []
     };
     yield put(userActions.fetchLoggedInUserSuccess(payload));
   } catch (e: any) {
@@ -317,6 +322,15 @@ export function* fetchUserRoles({ countryId, successCb, failureCb }: IFetchUserR
       updatedUserRoles.INSIGHTS = [SUPER_USER].includes(role)
         ? userRoles.INSIGHTS
         : userRoles.INSIGHTS.filter((r: IUserRole) => r.name !== SPICE_INSIGHTS_DEVELOPER);
+    }
+    if (role === multiDistrictAdminRole) {
+      // Role-specific UI rule (UHIS-3797): a MULTI_DISTRICT_ADMIN may assign only these roles, and no Reports
+      // or Insights roles; the server refuses anything else (UHIS-3796).
+      updatedUserRoles.SPICE = (updatedUserRoles.SPICE || []).filter((r: IUserRole) =>
+        multiDistrictAdminAssignableRoles.includes(r.name)
+      );
+      updatedUserRoles.REPORTS = [];
+      updatedUserRoles.INSIGHTS = [];
     }
     successCb?.(updatedUserRoles);
     yield put(userActions.fetchUserRolesActionSuccess(updatedUserRoles));

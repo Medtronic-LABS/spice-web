@@ -7,6 +7,8 @@ import { camel2Title, required } from '../../../../utils/validation';
 import styles from '../../styles/FormBuilder.module.scss';
 import SelectFieldWrapper from './SelectFieldWrapper';
 import TextFieldWrapper from './TextFieldWrapper';
+import { EqListSelect, ThresholdInput } from './ConditionValueFields';
+import { isConditionValuePresent } from '../../utils/ConditionUtils';
 
 const visibilityOptions = [{ ...APPCONSTANTS.VALIDITY_OPTIONS.gone }, { ...APPCONSTANTS.VALIDITY_OPTIONS.visible }];
 
@@ -33,6 +35,8 @@ const SelectInputComponent = ({
   let options: any = config?.options || [];
   let parseFn = (val: any) => val;
   let value = item[fieldName] || null;
+  // UHIS-3400: a counselling block's rule points at a measured value in another form, so its target is read-only
+  const isSummaryRule = obj?.viewType === 'ExpandableInstruction';
 
   if (fieldName === 'enabled' || fieldName === 'visibility') {
     options = config?.options;
@@ -41,9 +45,13 @@ const SelectInputComponent = ({
   }
 
   if (fieldName === 'eq') {
+    // UHIS-3401: the app compares the option id, so show and store the id (id equals name on older forms)
     options = config?.options?.filter((optionItem: any) => optionItem.name !== '');
-    parseFn = (val) => val?.name;
-    value = options?.find(({ name: optionName }: any) => item[fieldName] === optionName) || null;
+    parseFn = (val) => val?.id ?? val?.name;
+    value =
+      options?.find(({ id: optionId }: any) => optionId !== undefined && item[fieldName] === optionId) ||
+      options?.find(({ name: optionName }: any) => item[fieldName] === optionName) ||
+      null;
   }
 
   if (fieldName === 'targetId') {
@@ -59,6 +67,10 @@ const SelectInputComponent = ({
     const filteredTargetIds = targetIds.filter(({ key }: any) => obj.id !== key);
     // concat newly add fields to target Ids
     filteredOptions = filteredOptions.concat(filteredTargetIds);
+    // UHIS-3401: a stored target that is not in the usual list (for example a locked field) must still show
+    if (item.targetId && !filteredOptions.some(({ key }: any) => key === item.targetId)) {
+      filteredOptions = filteredOptions.concat([{ key: item.targetId, label: camel2Title(item.targetId) }]);
+    }
     options = filteredOptions.sort((a: any, b: any) => (a.label > b.label ? 1 : -1));
     parseFn = (val: any) => val?.key;
     value = options?.find(({ key }: any) => item[fieldName] === key) || '';
@@ -72,7 +84,7 @@ const SelectInputComponent = ({
         customError={config.error}
         customOptions={options}
         customParseFn={parseFn}
-        inputProps={config}
+        inputProps={fieldName === 'targetId' && isSummaryRule ? { ...config, disabled: true } : config}
         autoSelect={false}
       />
     </div>
@@ -145,6 +157,21 @@ const ConditionFieldsComponent = ({
                   />
                 );
               }
+              case 'THRESHOLD': {
+                return (
+                  <ThresholdInput
+                    name={name}
+                    key={fieldName}
+                    fieldName={fieldName}
+                    item={item}
+                    config={config}
+                    index={index}
+                  />
+                );
+              }
+              case 'EQ_LIST': {
+                return <EqListSelect name={name} key={fieldName} item={item} obj={obj} config={config} index={index} />;
+              }
               case 'TEXT_INPUT':
               default: {
                 return (
@@ -184,6 +211,28 @@ const ConditionConfig = ({ name, obj, field, form, targetIds, unAddedFields, new
       disabledValidation: true,
       order: 1,
       component: 'TEXT_INPUT'
+    },
+    // UHIS-3401: other checks the bundled forms use; the operator is the key the condition already has
+    greaterThanOrEqual: {
+      name: '.greaterThanOrEqual',
+      label: 'Greater Than Or Equal To',
+      error: 'Please enter a valid number',
+      order: 1,
+      component: 'THRESHOLD'
+    },
+    lessThanOrEqual: {
+      name: '.lessThanOrEqual',
+      label: 'Less Than Or Equal To',
+      error: 'Please enter a valid number',
+      order: 1,
+      component: 'THRESHOLD'
+    },
+    eqList: {
+      name: '.eqList',
+      label: 'Is One Of',
+      error: 'Please select at least one option',
+      order: 1,
+      component: 'EQ_LIST'
     },
     targetId: {
       name: '.targetId',
@@ -245,6 +294,9 @@ const ConditionConfig = ({ name, obj, field, form, targetIds, unAddedFields, new
     visibility: ''
   };
 
+  // UHIS-3400: the rules of a counselling block (ExpandableInstruction) can be edited or removed, not created here
+  const canAdd = obj.viewType !== 'ExpandableInstruction';
+
   const initialValue = obj.viewType === 'EditText' ? editTextConditionInitialValue : otherConditionInitialValue;
 
   /**
@@ -261,7 +313,7 @@ const ConditionConfig = ({ name, obj, field, form, targetIds, unAddedFields, new
           className={`d-flex mt-1 mb-0dot5 theme-text lh-1dot25 ${
             !!obj.fieldName && !obj.readOnly ? 'pointer' : 'not-allowed'
           }`}
-          onClick={!!obj.fieldName && !obj[field].length && !obj.readOnly ? onAddNewCondition : () => null}
+          onClick={canAdd && !!obj.fieldName && !obj[field].length && !obj.readOnly ? onAddNewCondition : () => null}
         >
           <CustomTooltip title={`${!!obj.fieldName ? 'Add' : 'Please select a field name'}`}>
             <span className={`${styles.label} m-0 `}>Conditions</span>
@@ -285,7 +337,7 @@ const ConditionConfig = ({ name, obj, field, form, targetIds, unAddedFields, new
               (values || []).forEach((item: any) => {
                 const errors: any = {};
                 Object.keys(item).forEach((key: any) => {
-                  const error = required(item[key]);
+                  const error = isConditionValuePresent(item[key]) ? undefined : required(item[key]);
                   if (error) {
                     errors[key] = error;
                   }
@@ -333,7 +385,7 @@ const ConditionConfig = ({ name, obj, field, form, targetIds, unAddedFields, new
                               <img className='me-0dot5' src={BinIcon} alt='delete-icon' />
                             </CustomTooltip>
                           </div>
-                          {obj[field].length - 1 === index && !meta.error && (
+                          {canAdd && obj[field].length - 1 === index && !meta.error && (
                             <div
                               className={`theme-text lh-1dot25 m-0dot5`}
                               onClick={() => {

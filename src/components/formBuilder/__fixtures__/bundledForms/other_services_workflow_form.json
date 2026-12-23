@@ -1,0 +1,315 @@
+{
+  "formLayout": [
+    {
+      "familyOrder": 0,
+      "id": "screeningQuestions",
+      "title": "Screening Questions",
+      "titleCulture": "স্ক্রিনিং প্রশ্নাবলী",
+      "viewType": "CardView"
+    },
+    {
+      "family": "screeningQuestions",
+      "id": "osQ1Fever",
+      "orderId": 1,
+      "isEnabled": true,
+      "isMandatory": true,
+      "isSummary": true,
+      "optionsList": [
+        { "cultureValue": "হ্যাঁ", "id": "yes", "name": "Yes" },
+        { "cultureValue": "না", "id": "no", "name": "No" }
+      ],
+      "optionType": "boolean",
+      "errorMessage": "Please select a valid option",
+      "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
+      "title": "Is the fever or body temperature higher than 100°F?",
+      "titleCulture": "জ্বর বা তাপমাত্রা ১০০ ডিগ্রি ফারেনহাইটের বেশি কি?",
+      "viewType": "SingleSelectionView",
+      "visibility": "visible",
+      "condition": []
+    },
+    {
+      "family": "screeningQuestions",
+      "id": "osQ2Diarrhea",
+      "orderId": 2,
+      "isEnabled": true,
+      "isMandatory": true,
+      "isSummary": true,
+      "optionsList": [
+        { "cultureValue": "হ্যাঁ", "id": "yes", "name": "Yes" },
+        { "cultureValue": "না", "id": "no", "name": "No" }
+      ],
+      "optionType": "boolean",
+      "errorMessage": "Please select a valid option",
+      "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
+      "title": "Is there diarrhea or vomiting?",
+      "titleCulture": "পাতলা পায়খানা বা বমি আছে কিনা।",
+      "viewType": "SingleSelectionView",
+      "visibility": "visible",
+      "condition": []
+    },
+    {
+      "family": "screeningQuestions",
+      "id": "osQ3HeadacheFever",
+      "orderId": 3,
+      "isEnabled": true,
+      "isMandatory": true,
+      "isSummary": true,
+      "optionsList": [
+        { "cultureValue": "হ্যাঁ", "id": "yes", "name": "Yes" },
+        { "cultureValue": "না", "id": "no", "name": "No" }
+      ],
+      "optionType": "boolean",
+      "errorMessage": "Please select a valid option",
+      "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
+      "title": "Is there a severe headache along with the fever?",
+      "titleCulture": "জ্বরের সাথে অতিরিক্ত মাথা ব্যাথা আছে কিনা।",
+      "viewType": "SingleSelectionView",
+      "visibility": "visible",
+      "condition": []
+    },
+    {
+      "family": "screeningQuestions",
+      "id": "osQ4BlistersRashes",
+      "orderId": 4,
+      "isEnabled": true,
+      "isMandatory": true,
+      "isSummary": true,
+      "optionsList": [
+        { "cultureValue": "হ্যাঁ", "id": "yes", "name": "Yes" },
+        { "cultureValue": "না", "id": "no", "name": "No" }
+      ],
+      "optionType": "boolean",
+      "errorMessage": "Please select a valid option",
+      "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
+      "title": "Are there any fluid-filled blisters or red rashes on the body?",
+      "titleCulture": "শরীরের উপরে মেঘতা ফোসকাড়ি বা লাল লাল দাগ/গাঁটা আছে কিনা।",
+      "viewType": "SingleSelectionView",
+      "visibility": "visible",
+      "condition": []
+    },
+    {
+      "family": "screeningQuestions",
+      "id": "osQ5Cough",
+      "orderId": 5,
+      "isEnabled": true,
+      "isMandatory": true,
+      "isSummary": true,
+      "optionsList": [
+        { "cultureValue": "হ্যাঁ", "id": "yes", "name": "Yes" },
+        { "cultureValue": "না", "id": "no", "name": "No" }
+      ],
+      "optionType": "boolean",
+      "errorMessage": "Please select a valid option",
+      "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
+      "title": "Is there excessive cough or sputum?",
+      "titleCulture": "অতিরিক্ত কাশি বা কফ আছে কিনা।",
+      "viewType": "SingleSelectionView",
+      "visibility": "visible",
+      "condition": []
+    },
+    {
+      "family": "screeningQuestions",
+      "id": "osQ6ChestWall",
+      "orderId": 6,
+      "isEnabled": true,
+      "isMandatory": true,
+      "isSummary": true,
+      "optionsList": [
+        { "cultureValue": "হ্যাঁ", "id": "yes", "name": "Yes" },
+        { "cultureValue": "না", "id": "no", "name": "No" }
+      ],
+      "optionType": "boolean",
+      "errorMessage": "Please select a valid option",
+      "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
+      "title": "Does the lower chest wall cave in during breathing?",
+      "titleCulture": "বুকের নিচের অংশ ভিতরে ঢেবে যায় কিনা।",
+      "viewType": "SingleSelectionView",
+      "visibility": "visible",
+      "condition": []
+    },
+    {
+      "family": "screeningQuestions",
+      "id": "osQ7RapidBreathing",
+      "orderId": 7,
+      "isEnabled": true,
+      "isMandatory": true,
+      "isSummary": true,
+      "optionsList": [
+        { "cultureValue": "হ্যাঁ", "id": "yes", "name": "Yes" },
+        { "cultureValue": "না", "id": "no", "name": "No" }
+      ],
+      "optionType": "boolean",
+      "errorMessage": "Please select a valid option",
+      "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
+      "title": "Is the person breathing very rapidly?",
+      "titleCulture": "অতি দ্রুত শ্বাস-শ্বাস নিচ্ছে কিনা।",
+      "viewType": "SingleSelectionView",
+      "visibility": "visible",
+      "condition": []
+    },
+    {
+      "family": "screeningQuestions",
+      "id": "osQ8Convulsions",
+      "orderId": 8,
+      "isEnabled": true,
+      "isMandatory": true,
+      "isSummary": true,
+      "optionsList": [
+        { "cultureValue": "হ্যাঁ", "id": "yes", "name": "Yes" },
+        { "cultureValue": "না", "id": "no", "name": "No" }
+      ],
+      "optionType": "boolean",
+      "errorMessage": "Please select a valid option",
+      "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
+      "title": "Are there convulsions/seizures with the fever?",
+      "titleCulture": "জ্বরের সাথে খিঁচুনি আছে কিনা।",
+      "viewType": "SingleSelectionView",
+      "visibility": "visible",
+      "condition": []
+    },
+    {
+      "family": "screeningQuestions",
+      "id": "osQ9Itching",
+      "orderId": 9,
+      "isEnabled": true,
+      "isMandatory": true,
+      "isSummary": true,
+      "optionsList": [
+        { "cultureValue": "হ্যাঁ", "id": "yes", "name": "Yes" },
+        { "cultureValue": "না", "id": "no", "name": "No" }
+      ],
+      "optionType": "boolean",
+      "errorMessage": "Please select a valid option",
+      "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
+      "title": "Is there itching? If yes, is it worse at night or do other family members also have itching?",
+      "titleCulture": "চুলকানি আছে কিনা, থাকলে রাতে বাড়ে কিনা বা পরিবারের অন্যান্য সদস্যের আছে কিনা।",
+      "viewType": "SingleSelectionView",
+      "visibility": "visible",
+      "condition": []
+    },
+    {
+      "family": "screeningQuestions",
+      "id": "osQ10CoughTwoWeeks",
+      "orderId": 10,
+      "isEnabled": true,
+      "isMandatory": true,
+      "isSummary": true,
+      "optionsList": [
+        { "cultureValue": "হ্যাঁ", "id": "yes", "name": "Yes" },
+        { "cultureValue": "না", "id": "no", "name": "No" }
+      ],
+      "optionType": "boolean",
+      "errorMessage": "Please select a valid option",
+      "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
+      "title": "Has the cough lasted for more than 2 weeks?",
+      "titleCulture": "২ সপ্তাহের বেশি কাশি আছে কিনা।",
+      "viewType": "SingleSelectionView",
+      "visibility": "visible",
+      "condition": []
+    },
+    {
+      "family": "screeningQuestions",
+      "id": "osQ11WeightLoss",
+      "orderId": 11,
+      "isEnabled": true,
+      "isMandatory": true,
+      "isSummary": true,
+      "optionsList": [
+        { "cultureValue": "হ্যাঁ", "id": "yes", "name": "Yes" },
+        { "cultureValue": "না", "id": "no", "name": "No" }
+      ],
+      "optionType": "boolean",
+      "errorMessage": "Please select a valid option",
+      "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
+      "title": "Is the person losing weight rapidly?",
+      "titleCulture": "দ্রুত ওজন কমে যাচ্ছে কিনা।",
+      "viewType": "SingleSelectionView",
+      "visibility": "visible",
+      "condition": []
+    },
+    {
+      "family": "screeningQuestions",
+      "id": "osQ12AfternoonFever",
+      "orderId": 12,
+      "isEnabled": true,
+      "isMandatory": true,
+      "isSummary": true,
+      "optionsList": [
+        { "cultureValue": "হ্যাঁ", "id": "yes", "name": "Yes" },
+        { "cultureValue": "না", "id": "no", "name": "No" }
+      ],
+      "optionType": "boolean",
+      "errorMessage": "Please select a valid option",
+      "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
+      "title": "Is there fever in the afternoon/evening, and does it subside after sweating?",
+      "titleCulture": "সন্ধ্যার পর অনিয়মিতভাবে জ্বর আছে কিনা এবং ঘাম দিয়ে ছেড় যায় কিনা।",
+      "viewType": "SingleSelectionView",
+      "visibility": "visible",
+      "condition": []
+    },
+    {
+      "family": "screeningQuestions",
+      "id": "osQ13EyeProblem",
+      "orderId": 13,
+      "isEnabled": true,
+      "isMandatory": true,
+      "isSummary": true,
+      "optionsList": [
+        { "cultureValue": "হ্যাঁ", "id": "yes", "name": "Yes" },
+        { "cultureValue": "না", "id": "no", "name": "No" }
+      ],
+      "optionType": "boolean",
+      "errorMessage": "Please select a valid option",
+      "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
+      "title": "Is there any eye problem?",
+      "titleCulture": "চোখের সমস্যা আছে কিনা।",
+      "viewType": "SingleSelectionView",
+      "visibility": "visible",
+      "condition": []
+    },
+    {
+      "family": "screeningQuestions",
+      "id": "osQ14Others",
+      "orderId": 14,
+      "isEnabled": true,
+      "isMandatory": true,
+      "isSummary": true,
+      "optionsList": [
+        { "cultureValue": "হ্যাঁ", "id": "yes", "name": "Yes" },
+        { "cultureValue": "না", "id": "no", "name": "No" }
+      ],
+      "optionType": "boolean",
+      "errorMessage": "Please select a valid option",
+      "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
+      "title": "Others",
+      "titleCulture": "অন্যান্য",
+      "viewType": "SingleSelectionView",
+      "visibility": "visible",
+      "condition": [
+        {
+          "eq": "yes",
+          "targetId": "osQ14OthersDescription",
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "family": "screeningQuestions",
+      "fieldName": "Others description",
+      "hint": "Describe the observation (max 250 characters)",
+      "hintCulture": "পর্যবেক্ষণ বর্ণনা করুন (সর্বোচ্চ ২৫০ অক্ষর)",
+      "id": "osQ14OthersDescription",
+      "inputType": 1,
+      "isEnabled": true,
+      "isMandatory": true,
+      "isSummary": true,
+      "maxLength": 250,
+      "orderId": 15,
+      "title": "Others - description",
+      "titleCulture": "অন্যান্য - বর্ণনা",
+      "viewType": "EditText",
+      "visibility": "gone",
+      "condition": []
+    }
+  ]
+}

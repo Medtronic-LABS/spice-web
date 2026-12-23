@@ -1,0 +1,152 @@
+{
+  "formLayout": [
+    {
+      "familyOrder": 0,
+      "id": "clientProfileAssessment",
+      "title": "Client Profile & Assessment",
+      "titleCulture": "সক্ষম দম্পতি প্রোফাইল এবং মূল্যায়ন",
+      "viewType": "CardView"
+    },
+    {
+      "family": "clientProfileAssessment",
+      "hint": "Enter Number of Living Children",
+      "hintCulture": "জীবিত সন্তানের সংখ্যা লিখুন",
+      "id": "numberOfLivingChildren",
+      "inputType": 3,
+      "isEnabled": true,
+      "isMandatory": true,
+      "isSummary": true,
+      "orderId": 1,
+      "maxLength": 2,
+      "minValue": 0,
+      "title": "Number of Living Children",
+      "titleCulture": "জীবিত বাচ্চার সংখ্যা",
+      "viewType": "EditText",
+      "visibility": "visible",
+      "condition": [
+        {
+          "greaterThanOrEqual": 1,
+          "targetId": "ageOfLastChild",
+          "visibility": "visible"
+        }
+        ]
+    },
+    {
+      "disableFutureDate": true,
+      "family": "clientProfileAssessment",
+      "id": "ageOfLastChild",
+      "isEnabled": true,
+      "maxAge": 18,
+      "isMandatory": true,
+      "isSummary": false,
+      "title": "Age of last child",
+      "hideDob": true,
+      "titleCulture": "সবচেয়ে ছোট সন্তানের বয়স কত?",
+      "hint": "DD/MM/YYYY",
+      "hintCulture": "দিন/মাস/বছর",
+      "viewType": "AgeOrDob",
+      "orderId": 2,
+      "visibility": "gone"
+    },
+    {
+      "defaultValue": null,
+      "errorMessage": "Please select Desire for children in future",
+      "cultureErrorMessage": "অনুগ্রহ করে ভবিষ্যতে সন্তান নেওয়ার ইচ্ছা নির্বাচন করুন",
+      "family": "clientProfileAssessment",
+      "id": "desireForChildrenInFuture",
+      "isEditable": true,
+      "isEnabled": true,
+      "isMandatory": true,
+      "isSummary": true,
+      "optionsList": [
+        {
+          "id": "yesWithin2Yrs",
+          "name": "Yes  within 2 yrs",
+          "cultureValue": "হ্যাঁ, ২ বছরের মধ্যে"
+        },
+        {
+          "id": "yesAfter2Yrs",
+          "name": "Yes after 2 yrs",
+          "cultureValue": "হ্যাঁ, ২ বছরের পরে"
+        },
+        {
+          "id": "noMoreChildren",
+          "name": "No",
+          "cultureValue": "না"
+        },
+        {
+          "id": "unsure",
+          "name": "Unsure",
+          "cultureValue": "সিদ্ধান্ত নেয়নি"
+        }
+      ],
+      "condition": [
+      ],
+      "title": "Desire for children in future",
+      "titleCulture": "আপনার কি ভবিষ্যতে সন্তান নেওয়ার ইচ্ছা আছে?",
+      "orderId": 3,
+      "viewType": "Spinner",
+      "visibility": "visible"
+    },
+    {
+      "condition": [
+      ],
+      "defaultValue": null,
+      "errorMessage": "Please select Current use of modern methods of Family Planning",
+      "cultureErrorMessage": "অনুগ্রহ করে বর্তমানে ব্যবহৃত আধুনিক পরিবার পরিকল্পনার পদ্ধতি নির্বাচন করুন",
+      "family": "clientProfileAssessment",
+      "id": "familyPlanningMethods",
+      "isEditable": true,
+      "isEnabled": true,
+      "isMandatory": true,
+      "isSummary": true,
+      "optionsList": [
+        {
+          "id": "pills",
+          "name": "Pills",
+          "cultureValue": "পিল"
+        },
+        {
+          "id": "injectables",
+          "name": "Injectables",
+          "cultureValue": "ইনজেকশন"
+        },
+        {
+          "id": "implant",
+          "name": "Implant",
+          "cultureValue": "নরপ্লান্ট"
+        },
+        {
+          "id": "iud",
+          "name": "IUD",
+          "cultureValue": "আই ইউ ডি  (গর্ভনিরোধক যন্ত্র)"
+        },
+        {
+          "id": "condoms",
+          "name": "Condoms",
+          "cultureValue": "কনডম"
+        },
+        {
+          "id": "sterilizationFemale",
+          "name": "Sterilization (F)",
+          "cultureValue": "মহিলা বন্ধ্যাকরণ"
+        },
+        {
+          "id": "sterilizationMale",
+          "name": "Sterilization (M)",
+          "cultureValue": "পুরুষ বন্ধ্যাকরণ"
+        },
+        {
+          "id": "none",
+          "name": "None",
+          "cultureValue": "কোনোটি নয়"
+        }
+      ],
+      "title": "Current use of modern methods of Family Planning",
+      "titleCulture": "বর্তমানে আপনি পরিবার পরিকল্পনার কোন  আধুনিক পদ্ধতি ব্যাবহার করছেন?",
+      "orderId": 4,
+      "viewType": "Spinner",
+      "visibility": "visible"
+    }
+  ]
+}

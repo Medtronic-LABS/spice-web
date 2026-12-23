@@ -1,0 +1,293 @@
+{
+    "formLayout":
+    [
+        {
+            "familyOrder": 0,
+            "id": "householdInformation",
+            "title": "Household Information",
+            "titleCulture": "পরিবারের তথ্য",
+            "viewType": "CardView"
+        },
+        {
+            "condition":
+            [],
+            "defaultValue": null,
+            "errorMessage": "Please select Union",
+            "family": "householdInformation",
+            "titleCulture": "ইউনিয়ন",
+            "id": "village_id",
+            "isEditable": true,
+            "isEnabled": true,
+            "isMandatory": true,
+            "localDataCache": "village_id",
+            "title": "Union",
+            "orderId": 1,
+            "viewType": "Spinner",
+            "visibility": "gone"
+        },
+        {
+            "condition":
+            [],
+            "defaultValue": null,
+            "errorMessage": "Please select SS",
+            "family": "householdInformation",
+            "id": "shasthya_shebika_id",
+            "isEditable": true,
+            "isEnabled": true,
+            "isMandatory": true,
+            "localDataCache": "shasthya_shebika_id",
+            "dependentID": "sub_village_id",
+            "title": "SS Name",
+            "titleCulture": "স্বাস্থ্য সেবিকার নামঃ",
+            "orderId": 2,
+            "viewType": "Spinner",
+            "visibility": "visible"
+        },
+        {
+            "condition":
+            [],
+            "defaultValue": null,
+            "errorMessage": "Please select Village",
+            "family": "householdInformation",
+            "id": "sub_village_id",
+            "isEditable": true,
+            "isEnabled": true,
+            "isMandatory": true,
+            "localDataCache": "sub_village_id",
+            "title": "Village",
+            "titleCulture": "গ্রাম",
+            "orderId": 3,
+            "viewType": "Spinner",
+            "visibility": "visible"
+        },
+        {
+            "condition":
+            [],
+            "defaultValue": null,
+            "errorMessage": "Please select Household Type",
+            "family": "householdInformation",
+            "id": "household_type",
+            "isEditable": true,
+            "isEnabled": true,
+            "isMandatory": false,
+            "optionsList":
+            [
+                {
+                    "id": "BRACVO",
+                    "name": "BRAC VO",
+                    "cultureValue": "BRAC VO"
+                },
+                {
+                    "id": "BRACNVO",
+                    "name": "NVO",
+                    "cultureValue": "NVO"
+                }
+            ],
+            "title": "Household Type",
+            "titleCulture": "খানার ধরণ",
+            "orderId": 4,
+            "viewType": "Spinner",
+            "visibility": "visible"
+        },
+        {
+            "family": "householdInformation",
+            "hint": "Enter Household Number",
+            "id": "household_number",
+            "inputType": 96,
+            "isEnabled": false,
+            "isMandatory": false,
+            "orderId": 5,
+            "title": "Household Number",
+            "titleCulture": "খানা নম্বর",
+            "viewType": "EditText",
+            "visibility": "visible"
+        },
+        {
+            "family": "householdInformation",
+            "hint": "Enter Total Members",
+            "hintCulture": "মোট সদস্য সংখ্যা লিখুন",
+            "id": "total_members",
+            "inputType": 3,
+            "isEnabled": true,
+            "isMandatory": true,
+            "isSummary": true,
+            "orderId": 6,
+            "maxLength": 2,
+            "minValue": 1,
+            "maxValue": 20,
+            "title": "Total Household Members",
+            "titleCulture": "খানার মোট সদস্য সংখ্যা",
+            "viewType": "EditText",
+            "visibility": "visible"
+        },
+        {
+            "condition":
+            [
+                {
+                    "eq": "Other",
+                    "targetId": "otherOccupation",
+                    "visibility": "visible"
+                }
+            ],
+            "defaultValue": null,
+            "errorMessage": "Please select Occupation",
+            "family": "householdInformation",
+            "id": "householdHeadOccupation",
+            "isEditable": true,
+            "isEnabled": true,
+            "isMandatory": false,
+            "optionsList":
+            [
+                {
+                    "id": "Agriculture",
+                    "name": "Agriculture",
+                    "cultureValue": "কৃষি কাজ"
+                },
+                {
+                    "id": "Garments worker",
+                    "name": "Garments worker",
+                    "cultureValue": "গার্মেন্টস কর্মী"
+                },
+                {
+                    "id": "Service/Job",
+                    "name": "Service/Job",
+                    "cultureValue": "চাকুরি"
+                },
+                {
+                    "id": "Technical worker",
+                    "name": "Technical worker",
+                    "cultureValue": "প্রযুক্তিগত কর্মী (যেমনঃ ড্রাইভার/ ইলেকট্রিশিয়ান/ ওয়েলডিং/ মেকানিক )"
+                },
+                {
+                    "id": "Day laborer",
+                    "name": "Day laborer",
+                    "cultureValue": "দিনমজুর"
+                },
+                {
+                    "id": "Vendor/Shopkeeper/Vegetable",
+                    "name": "Vendor/Shopkeeper/Vegetable",
+                    "cultureValue": "বিক্রেতা/দোকানদার/সবজি বা মাছ বিক্রেতা"
+                },
+                {
+                    "id": "Businessman",
+                    "name": "Businessman",
+                    "cultureValue": "ব্যবসায়ী"
+                },
+                {
+                    "id": "Foreign worker",
+                    "name": "Foreign worker",
+                    "cultureValue": "বিদেশে কর্মরত"
+                },
+                {
+                    "id": "Self-employed",
+                    "name": "Self-employed",
+                    "cultureValue": "স্ব-কর্মসংস্থান"
+                },
+                {
+                    "id": "Unemployed",
+                    "name": "Unemployed",
+                    "cultureValue": "বেকার"
+                },
+                {
+                    "id": "Other",
+                    "name": "Other",
+                    "cultureValue": "অন্যান্য"
+                }
+            ],
+            "title": "Household Head's Occupation",
+            "titleCulture": "খানা প্রধানের পেশা",
+            "orderId": 7,
+            "viewType": "Spinner",
+            "visibility": "visible"
+        },
+        {
+            "condition":
+            [],
+            "family": "householdInformation",
+            "hint": "Enter other occupation",
+            "hintCulture": "অন্য পেশা লিখুন",
+            "id": "otherOccupation",
+            "inputType": 1,
+            "isEditable": true,
+            "isEnabled": true,
+            "isMandatory": false,
+            "orderId": 8,
+            "title": "If Other Occupation",
+            "titleCulture": "অন্য পেশা হলে উল্লেখ করুন",
+            "viewType": "EditText",
+            "visibility": "gone"
+        },
+        {
+            "family": "householdInformation",
+            "id": "monthlyIncomeRange",
+            "isEnabled": true,
+            "isMandatory": true,
+            "orderId": 9,
+            "optionsList":
+            [
+                {
+                    "id": "<5000",
+                    "name": "< ৳5000",
+                    "cultureValue": "< ৳৫০০০"
+                },
+                {
+                    "id": "5001–10000",
+                    "name": "৳5001 – ৳10000",
+                    "cultureValue": "৳৫০০১ – ৳১০০০০"
+                },
+                {
+                    "id": "10001–15000",
+                    "name": "৳10001 – ৳15000",
+                    "cultureValue": "৳১০০০১ – ৳১৫০০০"
+                },
+                {
+                    "id": "15001–20000",
+                    "name": "৳15001 – ৳20000",
+                    "cultureValue": "৳১৫০০১ – ৳২০০০০"
+                },
+                {
+                    "id": "20001–30000",
+                    "name": "৳20001 – ৳30000",
+                    "cultureValue": "৳২০০০১ – ৳৩০০০০"
+                },
+                {
+                    "id": "30001–40000",
+                    "name": "৳30001 – ৳40000",
+                    "cultureValue": "৳৩০০০১ – ৳৪০০০০"
+                },
+                {
+                    "id": "40001–70000",
+                    "name": "৳40001 – ৳70000",
+                    "cultureValue": "৳৪০০০১ – ৳৭০০০০"
+                },
+                {
+                    "id": ">70000",
+                    "name": "> ৳70000",
+                    "cultureValue": "> ৳৭০০০০"
+                }
+            ],
+            "title": "Monthly Income Range",
+            "titleCulture": "মাসিক পারিবারিক আয়ের পরিসর",
+            "viewType": "Spinner",
+            "visibility": "visible"
+        },
+        {
+            "family": "householdInformation",
+            "hintCulture": "সংখ্যা লিখুন",
+            "id": "disability_persons_count",
+            "inputType": 3,
+            "isEnabled": true,
+            "isMandatory": true,
+            "isSummary": true,
+            "orderId": 10,
+            "minValue": 0,
+            "title": "Persons with disability in the HH",
+            "titleCulture": "খানায় বিশেষ চাহিদা সম্পন্ন ব্যক্তির সংখ্যা",
+            "viewType": "EditText",
+            "visibility": "visible",
+            "isInfo": "visible",
+            "infoTitle": "Who has great difficulty or cannot see, hear, walk, climb, do things independently, remember, concentrate, communicate, or understand others",
+            "infoTitleCulture": "যার খুব অসুবিধা হয় অথবা দেখতে, শুনতে, হাটতে, উপরে উঠতে, কিছু করতে, মনে রাখতে, মনোযোগ দিতে, যোগাযোগ করতে বা অন্যদের বোঝাতে পারে না।"
+        }
+    ]
+}

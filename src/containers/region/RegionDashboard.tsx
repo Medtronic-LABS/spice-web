@@ -37,6 +37,8 @@ import { clearHFSummary } from '../../store/healthFacility/actions';
 import { IRegionDetail } from '../../store/region/types';
 import { clearAppType, fetchTimezoneListRequest, setAppType } from '../../store/user/actions';
 import { countryIdSelector, roleSelector, timezoneListSelector } from '../../store/user/selectors';
+import { usePermissions } from '../../hooks/usePermissions';
+import { PERMISSION_KEYS } from '../../constants/permissionKeys';
 import styles from './Region.module.scss';
 
 /**
@@ -244,7 +246,11 @@ const Region = (): React.ReactElement => {
     [regions, onDashboardExit]
   );
 
-  const isManagerRole = [areaManagerRole, divisionalManagerRole, hoRole].includes(userRoles);
+  const { has, usesKeys } = usePermissions();
+  // UHIS-3797: a REGION_VIEW holder works in its own country only, like AM/DM/HO, so it opens automatically.
+  const isManagerRole = [areaManagerRole, divisionalManagerRole, hoRole].includes(userRoles) || has(PERMISSION_KEYS.REGION_VIEW);
+  // Creating a region is role-only (SU/SA); users on permission keys have no key for it.
+  const canCreateRegion = !usesKeys;
 
   useEffect(() => {
     const hasCountryMatchKey = userCountry?.id || userCountry?.tenantId || userCountry?.name;
@@ -287,6 +293,7 @@ const Region = (): React.ReactElement => {
               <span className='ms-sm-auto mb-sm-0 mb-1'>
                 <Searchbar placeholder={`Search ${regionSName}`} onSearch={onSearch} isOutlined={false} />
               </span>
+              {canCreateRegion && (
               <button
                 className='ms-sm-1dot5 btn primary-btn'
                 onClick={() => {
@@ -297,6 +304,7 @@ const Region = (): React.ReactElement => {
               >
                 Create {regionSName}
               </button>
+              )}
             </>
           )}
         </div>
@@ -312,10 +320,14 @@ const Region = (): React.ReactElement => {
         {noRegionsAvailable && !loading && (
           <div className={`col-12 text-center mt-1 py-3dot75 ${styles.noData}`}>
             <div className='fw-bold highlight-text'>Let’s Get Started!</div>
-            <div className='subtle-color fs-0dot875 lh-1dot25 mb-1'>Create a new {regionSName}</div>
-            <button className='ms-sm-1dot5 btn primary-btn' onClick={() => push(PROTECTED_ROUTES.createRegion)}>
-              Create {regionSName}
-            </button>
+            {canCreateRegion && (
+              <>
+                <div className='subtle-color fs-0dot875 lh-1dot25 mb-1'>Create a new {regionSName}</div>
+                <button className='ms-sm-1dot5 btn primary-btn' onClick={() => push(PROTECTED_ROUTES.createRegion)}>
+                  Create {regionSName}
+                </button>
+              </>
+            )}
           </div>
         )}
         {noSearchResultAvailable && (

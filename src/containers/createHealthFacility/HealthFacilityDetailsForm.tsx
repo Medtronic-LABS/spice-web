@@ -61,6 +61,7 @@ import {
   validateLongitude
 } from '../../utils/validation';
 import Workflows from '../healthFacility/Workflows';
+import WorkflowItems from '../healthFacility/WorkflowItems';
 import './HealthFacilityDetails.scss';
 import { getRegionDetailsSelector } from '../../store/region/selectors';
 import { errorMsgs } from '../../constants/erroMsgs';
@@ -474,6 +475,7 @@ const HealthFacilityDetailsForm = ({
             workflowEditedData={workflowEditedData}
             setWorkFlowEditedData={setWorkFlowEditedData}
           />
+          {isEdit && <WorkflowItems form={form} />}
         </FormContainer>
       ) : (
         <div className='row gx-1dot25 align-items-end'>

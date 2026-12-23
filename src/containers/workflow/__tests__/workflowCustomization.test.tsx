@@ -1,10 +1,14 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { MemoryRouter } from 'react-router-dom';
 import WorkflowCustomization from '../WorkflowCustomization';
 import rootReducer from '../../../store/rootReducer';
+import { resetClinicalWorkflow } from '../../../store/workflow/actions';
+import { getWorkflowPermissions } from '../../../services/workflowVersionsAPI';
+
+jest.mock('../../../services/workflowVersionsAPI', () => ({ getWorkflowPermissions: jest.fn() }));
 
 jest.mock('../../../store/workflow/actions', () => ({
   fetchClinicalWorkflow: jest.fn(),
@@ -47,30 +51,69 @@ describe('WorkflowCustomization', () => {
       }
     });
     jest.clearAllMocks();
+    (getWorkflowPermissions as jest.Mock).mockResolvedValue({ data: { entity: { enabled: false } } });
   });
 
-  it('renders without crashing and displays key elements', () => {
+  const withWorkflow = () =>
+    configureStore({
+      reducer: rootReducer,
+      preloadedState: {
+        ...store.getState(),
+        workflow: {
+          ...store.getState().workflow,
+          clinicalWorkflows: [{ id: 7, name: 'custom one', moduleType: 'customized' }]
+        }
+      }
+    });
+
+  it('hides Add and Delete while the Workflow Builder is on, and keeps Edit (UHIS-3852)', async () => {
+    (getWorkflowPermissions as jest.Mock).mockResolvedValue({ data: { entity: { enabled: true } } });
+    (resetClinicalWorkflow as unknown as jest.Mock).mockReturnValue({ type: 'test' });
+    renderComponent(withWorkflow());
+    await act(async () => undefined);
+
+    expect(screen.getByText('Custom one')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Add Workflow/i })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('delete-icon')).not.toBeInTheDocument();
+  });
+
+  it('keeps Add and Delete while the builder is off', async () => {
+    (resetClinicalWorkflow as unknown as jest.Mock).mockReturnValue({ type: 'test' });
+    renderComponent(withWorkflow());
+
+    expect(await screen.findByRole('button', { name: /Add Workflow/i })).toBeInTheDocument();
+    expect(screen.getByTestId('delete-icon')).toBeInTheDocument();
+  });
+
+  it('shows Add when the server does not know the builder', async () => {
+    (getWorkflowPermissions as jest.Mock).mockRejectedValue(new Error('404'));
+    renderComponent(store);
+
+    expect(await screen.findByRole('button', { name: /Add Workflow/i })).toBeInTheDocument();
+  });
+
+  it('renders without crashing and displays key elements', async () => {
     renderComponent(store);
 
     expect(screen.getByText(/Workflow Customization/i)).toBeInTheDocument();
-    expect(screen.getByText(/Add Workflow/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Add Workflow/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Add Workflow/i })).toBeInTheDocument();
   });
 
-  it('opens the modal when "Add Workflow" is clicked', () => {
+  it('opens the modal when "Add Workflow" is clicked', async () => {
     renderComponent(store);
 
-    const addWorkflowButtons = screen.getAllByRole('button', { name: /Add Workflow/i });
+    const addWorkflowButtons = await screen.findAllByRole('button', { name: /Add Workflow/i });
     fireEvent.click(addWorkflowButtons[0]);
 
     // Check for modal title specifically
     expect(screen.getByTestId('modal-title')).toHaveTextContent('Add Workflow');
   });
 
-  it('closes the modal when "Cancel" is clicked', () => {
+  it('closes the modal when "Cancel" is clicked', async () => {
     renderComponent(store);
 
-    const addWorkflowButtons = screen.getAllByRole('button', { name: /Add Workflow/i });
+    const addWorkflowButtons = await screen.findAllByRole('button', { name: /Add Workflow/i });
     fireEvent.click(addWorkflowButtons[0]);
 
     const cancelButton = screen.getByRole('button', { name: /Cancel/i });

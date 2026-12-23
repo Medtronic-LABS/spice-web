@@ -1,17 +1,16 @@
-import React, { useEffect, useRef } from 'react';
-import { Field } from 'react-final-form';
+import React from 'react';
+import { Field, useField } from 'react-final-form';
 import { useSelector } from 'react-redux';
-import { useAppDispatch } from '../../store/hooks';
 
 import TextInput from '../../components/formFields/TextInput';
 import SelectInput from '../../components/formFields/SelectInput';
 import { required, composeValidators, validateEntityName } from '../../utils/validation';
 import useAppTypeConfigs from '../../hooks/appTypeBasedConfigs';
-import { fetchChiefdomDropdownRequest } from '../../store/chiefdom/actions';
-import { districtLoadingSelector, getDistrictListSelector } from '../../store/district/selectors';
-import { chiefdomDropdownSelector, chiefdomDropdownLoadingSelector } from '../../store/chiefdom/selectors';
-import { IDistrict } from '../../store/district/types';
+import { getTaggedDistrictListSelector, taggedDistrictLoadingSelector } from '../../store/district/selectors';
 import { FormApi } from 'final-form';
+import APPCONSTANTS from '../../constants/appConstants';
+import { formatUserToastMsg } from '../../utils/commonUtils';
+import useTaggedChiefdoms from '../../hooks/useTaggedChiefdoms';
 import { errorMsgs } from '../../constants/erroMsgs';
 
 /** Validates non-negative number (>= 0) */
@@ -31,47 +30,27 @@ interface IBranchFormProps {
 }
 
 /**
- * Branch form component for add/edit
+ * Branch form component for add/edit. District and upazila options come from the user-scoped tagged-*
+ * APIs (UHIS-3797), so each user only sees the locations they are assigned; the server checks the saved
+ * location again (UHIS-3796).
  */
 const BranchForm = ({ form, formName = 'branch', isEdit = false }: IBranchFormProps): React.ReactElement => {
-  const dispatch = useAppDispatch();
-  const districtOptions = useSelector(getDistrictListSelector);
-  const districtOptionsLoading = useSelector(districtLoadingSelector);
-  const chiefdomOptions = useSelector(chiefdomDropdownSelector);
-  const chiefdomOptionsLoading = useSelector(chiefdomDropdownLoadingSelector);
+  const districtOptions = useSelector(getTaggedDistrictListSelector);
+  const districtOptionsLoading = useSelector(taggedDistrictLoadingSelector);
 
   const {
     district: { s: districtSName },
     chiefdom: { s: chiefdomSName }
   } = useAppTypeConfigs();
 
-  const handleDistrictChange = (value: IDistrict | null) => {
-    if (value?.tenantId != null) {
-      hasFetchedChiefdomForDistrictRef.current = true;
-      dispatch(fetchChiefdomDropdownRequest({ tenantId: String(value.tenantId) }));
-      return;
-    }
-
-    hasFetchedChiefdomForDistrictRef.current = false;
-  };
-
-  /**
-   * Fetch chiefdom dropdown when district tenant is available (supports edit + add auto-select flows)
-   */
-  const districtTenantId = form.getState().values?.[formName]?.district?.tenantId ?? null;
-  const hasFetchedChiefdomForDistrictRef = useRef(false);
-
-  useEffect(() => {
-    if (districtTenantId == null) {
-      hasFetchedChiefdomForDistrictRef.current = false;
-      return;
-    }
-
-    if (!hasFetchedChiefdomForDistrictRef.current) {
-      hasFetchedChiefdomForDistrictRef.current = true;
-      dispatch(fetchChiefdomDropdownRequest({ tenantId: String(districtTenantId) }));
-    }
-  }, [districtTenantId, dispatch]);
+  const {
+    input: { value: selectedDistrict }
+  } = useField(`${formName}.district`, { subscription: { value: true } });
+  const selectedDistrictId = selectedDistrict?.id;
+  const { options: chiefdomOptions, loading: chiefdomOptionsLoading } = useTaggedChiefdoms(
+    selectedDistrictId ? [selectedDistrictId] : [],
+    formatUserToastMsg(APPCONSTANTS.CHIEFDOM_FETCH_ERROR, chiefdomSName)
+  );
 
   return (
     <div className='row gx-1dot25'>
@@ -142,7 +121,6 @@ const BranchForm = ({ form, formName = 'branch', isEdit = false }: IBranchFormPr
               onChange={(value) => {
                 input.onChange(value);
                 form.change(`${formName}.chiefdom`, undefined);
-                handleDistrictChange(value);
               }}
             />
           )}

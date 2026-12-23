@@ -8,6 +8,8 @@ const getIsLoggingIn = (state: AppState) => state.user.loggingIn;
 const getIsLoggingOut = (state: AppState) => state.user.loggingOut;
 const getAppType = (state: AppState) => state.user.user?.appTypes;
 const getUserData = (state: AppState) => state.user.user;
+const EMPTY_PERMISSIONS: string[] = [];
+const getPermissions = (state: AppState) => state.user.user?.permissions ?? EMPTY_PERMISSIONS;
 const getFirstName = (state: AppState) => state.user.user?.firstName;
 const getLastName = (state: AppState) => state.user.user?.lastName;
 const getEmail = (state: AppState) => state.user.user?.email;
@@ -63,6 +65,7 @@ export const roleDetailSelector = createSelector(getRoleDetail, (detail) => deta
 export const getUserSuiteAccessSelector = createSelector(getUserSuiteAccess, (suites) => suites);
 export const showLoaderSelector = createSelector(getShowLoader, (loading) => loading);
 export const userDataSelector = createSelector(getUserData, (user) => user);
+export const permissionsSelector = createSelector(getPermissions, (permissions) => permissions);
 export const userRolesSelector = createSelector(getUserRoles, (roles) => roles);
 export const isUserRolesLoading = createSelector(getIsUserRolesLoading, (loading) => loading);
 export const isPasswordSetSelector = createSelector(getIsPasswordSet, (passwordSet) => passwordSet);

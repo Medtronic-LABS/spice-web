@@ -6,6 +6,8 @@ import { camel2Title, containsOnlyLettersAndNumbers } from '../../../utils/valid
 import { InputTypes } from '../labTestConfig/BaseFieldConfig';
 import { resultSwitch } from '../utils/FieldUtils';
 import { isEditableFields, unitMeasurementFields } from '../utils/CustomizationFieldUtils';
+import { CULTURE_TEXT_PAIRS, hadNoTitle } from '../utils/CultureFields';
+import { CultureTextField, OptionCultureInputs } from './fieldUI/CultureFields';
 import ConditionConfig from './fieldUI/ConditionConfig';
 import RangesConfig from './fieldUI/RangesConfig';
 import OptionList from './fieldUI/OptionList';
@@ -68,14 +70,25 @@ const getComponentsByFieldName = (
     inputProps = { ...inputProps, disabled: true };
   }
   if (isCustomizationForm && !isWorkFlowCustomization) {
-    if (
-      (obj?.isNeededDefault && ['isMandatory', 'visibility', 'isEnabled'].includes(fieldName)) ||
-      ['fieldName', 'title', 'optionsList', 'inputType'].includes(fieldName)
-    ) {
-      inputProps = { ...inputProps, ...{ disabled: true } };
-    }
+    inputProps = customizationProps(fieldName, obj, inputProps);
   }
   return inputProps;
+};
+
+/** In the region's customization form: what cannot be changed there, and labels loaded without a display name. */
+const customizationProps = (fieldName: string, obj: any, inputProps: object) => {
+  let props = inputProps;
+  if (
+    (obj?.isNeededDefault && ['isMandatory', 'visibility', 'isEnabled'].includes(fieldName)) ||
+    ['fieldName', 'optionsList', 'inputType'].includes(fieldName) // title is editable (UHIS-3399)
+  ) {
+    props = { ...props, ...{ disabled: true } };
+  }
+  // a field that was loaded without a display name (a hidden helper label such as EDD) must not block the save
+  if (fieldName === 'title' && hadNoTitle(obj?.id)) {
+    props = { ...props, required: false };
+  }
+  return props;
 };
 
 interface IComponentProps {
@@ -574,10 +587,21 @@ const RenderFields = ({
 
     if (
       fieldName === 'condition' &&
-      !['Spinner', 'RadioGroup', 'EditText', 'SingleSelectionView'].includes(obj.viewType)
+      ![
+        'Spinner',
+        'RadioGroup',
+        'EditText',
+        'SingleSelectionView',
+        'MultiSelectSpinner',
+        'ExpandableInstruction'
+      ].includes(obj.viewType)
     ) {
       return null;
     }
+  }
+
+  if (isCustomizationForm && !isWorkFlowCustomization && fieldName in CULTURE_TEXT_PAIRS) {
+    return <CultureTextField name={name} fieldName={fieldName} obj={obj} inputProps={inputProps} />;
   }
 
   switch (inputProps?.component) {
@@ -637,6 +661,9 @@ const RenderFields = ({
           data-testid='option-list-wrapper'
         >
           <OptionList field={fieldName} name={`${name}.${fieldName}`} obj={obj} form={form} inputProps={inputProps} />
+          {isCustomizationForm && !isWorkFlowCustomization && fieldName === 'optionsList' && (
+            <OptionCultureInputs name={`${name}.${fieldName}`} obj={obj} field={fieldName} />
+          )}
         </div>
       );
     }

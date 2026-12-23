@@ -47,4 +47,6 @@ $toast-message-color: var(--black);
 .Toast_body {
   color: $toast-message-color !important;
   font-size: 1rem !important;
+  // a Workflow Builder error lists one problem per line
+  white-space: pre-line;
 }

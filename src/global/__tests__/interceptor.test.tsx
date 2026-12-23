@@ -183,6 +183,24 @@ describe('setupInterceptors function', () => {
     expect(() => onResponseFulfilled(response)).toThrow(ApiError);
   });
 
+  it('keeps the server message of a 422 (UHIS-3820 Workflow Builder policy)', async () => {
+    setupInterceptors(store);
+
+    const onResponseFulfilled = (axiosInstance.interceptors.response.use as any).mock.calls[0][0];
+    const response: AxiosResponse = {
+      status: 422,
+      data: {
+        message:
+          'Not allowed in this version of the Workflow Builder: weight: isMandatory cannot change in this version'
+      },
+      config: {},
+      headers: {},
+      statusText: 'Unprocessable Entity'
+    } as AxiosResponse;
+
+    expect(() => onResponseFulfilled(response)).toThrow('weight: isMandatory cannot change in this version');
+  });
+
   it('should handle other error status codes 432', async () => {
     setupInterceptors(store);
 

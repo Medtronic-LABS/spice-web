@@ -130,6 +130,7 @@ describe('User Saga', () => {
           appTypes,
           country,
           countryId: undefined,
+          permissions: [],
           organizations
         } as any)
       ]);
@@ -182,6 +183,7 @@ describe('User Saga', () => {
           appTypes,
           country: { ...country, appTypes },
           countryId: undefined,
+          permissions: [],
           organizations
         } as any)
       ]);
@@ -232,6 +234,7 @@ describe('User Saga', () => {
           appTypes: [],
           country,
           countryId: undefined,
+          permissions: [],
           organizations
         } as any)
       ]);
@@ -290,6 +293,7 @@ describe('User Saga', () => {
           appTypes: [],
           country: { ...country, displayValues: null },
           countryId: undefined,
+          permissions: [],
           organizations
         } as any)
       ]);
@@ -356,6 +360,7 @@ describe('User Saga', () => {
           appTypes: [],
           country,
           countryId: undefined,
+          permissions: [],
           organizations
         } as any)
       ]);
@@ -542,6 +547,7 @@ describe('User Saga', () => {
           appTypes,
           country,
           countryId: undefined,
+          permissions: [],
           organizations
         } as any)
       ]);
@@ -590,6 +596,7 @@ describe('User Saga', () => {
         appTypes,
         country: { ...country, appTypes },
         countryId: undefined,
+        permissions: [],
         organizations
       };
       expect(dispatched).toEqual([userActions.fetchLoggedInUserSuccess(payload as any)]);
@@ -638,6 +645,7 @@ describe('User Saga', () => {
         appTypes,
         country: { ...country, tenantId: undefined },
         countryId: undefined,
+        permissions: [],
         organizations
       };
       expect(dispatched).toEqual([userActions.fetchLoggedInUserSuccess(payload as any)]);
@@ -693,6 +701,7 @@ describe('User Saga', () => {
           displayValues: null
         },
         countryId: undefined,
+        permissions: [],
         organizations
       };
       expect(dispatched).toEqual([userActions.fetchLoggedInUserSuccess(payload as any)]);
@@ -757,6 +766,7 @@ describe('User Saga', () => {
           displayValues: null
         },
         countryId: undefined,
+        permissions: [],
         organizations
       };
       expect(dispatched).toEqual([userActions.fetchLoggedInUserSuccess(payload as any)]);
@@ -861,6 +871,113 @@ describe('User Saga', () => {
 
       expect(userService.fetchUserRoles).toHaveBeenCalledWith(1);
       expect(dispatched).toEqual([userActions.fetchUserRolesActionFail()]);
+    });
+  });
+
+  // UHIS-3797: permission keys and MULTI_DISTRICT_ADMIN role list
+  describe('Permission keys (UHIS-3797)', () => {
+    it('Stores the permission keys returned in the profile', async () => {
+      jest.spyOn(userService, 'fetchLoggedInUser').mockImplementation(() =>
+        Promise.resolve({
+          data: {
+            entity: {
+              username: email,
+              firstName,
+              lastName,
+              id,
+              roles: [{ name: 'MULTI_DISTRICT_ADMIN', suiteAccessName: 'admin' }],
+              appTypes,
+              tenantId,
+              country,
+              organizations,
+              suiteAccess,
+              permissions: ['REGION_VIEW', 'USER_VIEW']
+            }
+          }
+        } as AxiosResponse)
+      );
+      const dispatched: any = [];
+      await runSaga(
+        { dispatch: (action) => dispatched.push(action), getState: () => mockState },
+        fetchLoggedInUser
+      ).toPromise();
+      expect(dispatched[0].type).toEqual(userActions.fetchLoggedInUserSuccess({} as any).type);
+      expect(dispatched[0].payload.permissions).toEqual(['REGION_VIEW', 'USER_VIEW']);
+      expect(dispatched[0].payload.role).toEqual('MULTI_DISTRICT_ADMIN');
+    });
+
+    it('Stores an empty list when the profile has no permission keys', async () => {
+      jest.spyOn(userService, 'fetchLoggedInUser').mockImplementation(() =>
+        Promise.resolve({
+          data: {
+            entity: {
+              username: email,
+              firstName,
+              lastName,
+              id,
+              roles,
+              appTypes,
+              tenantId,
+              country,
+              organizations,
+              suiteAccess,
+              permissions: null
+            }
+          }
+        } as AxiosResponse)
+      );
+      const dispatched: any = [];
+      await runSaga(
+        { dispatch: (action) => dispatched.push(action), getState: () => mockState },
+        fetchLoggedInUser
+      ).toPromise();
+      expect(dispatched[0].payload.permissions).toEqual([]);
+    });
+
+    it('Limits the role lists for MULTI_DISTRICT_ADMIN', async () => {
+      const role = (name: string, groupName = 'SPICE') => ({
+        id: name,
+        name,
+        displayName: name,
+        groupName,
+        level: 1,
+        suiteAccessName: 'admin'
+      });
+      jest.spyOn(userService, 'fetchUserRoles').mockImplementation(() =>
+        Promise.resolve({
+          data: {
+            entity: {
+              SPICE: [
+                role('SUPER_ADMIN'),
+                role('MULTI_DISTRICT_ADMIN'),
+                role('DIVISIONAL_MANAGER'),
+                role('HEALTH_FACILITY_ADMIN'),
+                role('AREA_MANAGER'),
+                role('SHASTIYA_KORMI')
+              ],
+              REPORTS: [role('REPORT_ADMIN', 'REPORTS'), role('REPORT_SUITE_ADMIN', 'REPORTS')],
+              INSIGHTS: [role('SPICE_INSIGHTS_USER', 'INSIGHTS')]
+            }
+          }
+        } as AxiosResponse)
+      );
+      const successCb = jest.fn();
+      const dispatched: any = [];
+      await runSaga(
+        {
+          dispatch: (action) => dispatched.push(action),
+          getState: () => ({ user: { user: { role: 'MULTI_DISTRICT_ADMIN', appTypes: ['COMMUNITY'] } } })
+        },
+        fetchUserRoles,
+        { countryId: 1, successCb, type: ACTION_TYPES.FETCH_USER_ROLES_REQUEST } as any
+      ).toPromise();
+      const expected = {
+        SPICE: [role('DIVISIONAL_MANAGER'), role('AREA_MANAGER'), role('SHASTIYA_KORMI')],
+        REPORTS: [],
+        INSIGHTS: []
+      };
+      expect(dispatched).toEqual([userActions.fetchUserRolesActionSuccess(expected as any)]);
+      expect(successCb).toHaveBeenCalledWith(expected);
     });
   });
 

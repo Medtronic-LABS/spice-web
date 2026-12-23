@@ -1,6 +1,7 @@
 import arrayMutators from 'final-form-arrays';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { usePermissions } from '../../hooks/usePermissions';
 import { useParams } from 'react-router';
 import CustomTable from '../../components/customTable/CustomTable';
 import DetailCard from '../../components/detailCard/DetailCard';
@@ -35,6 +36,10 @@ import { useHistoryCompat as useHistory } from '../../utils/routerCompat';
  * @returns {React.ReactElement} The rendered MedicationList component
  */
 const MedicationList = (): React.ReactElement => {
+  // UHIS-3797: users on permission keys reach this list through the view key only (there is no edit key),
+  // so Add, Edit, Delete and Customize are hidden for them; other users keep today's behaviour.
+  const { usesKeys } = usePermissions();
+  const canManage = !usesKeys;
   // Custom hook for table pagination
   const { listParams, handleSearch, handlePage } = useTablePaginationHook();
   // State for controlling the medication edit modal
@@ -253,7 +258,7 @@ const MedicationList = (): React.ReactElement => {
       <div className='col-lg-12'>
         <div className='mt-0'>
           <DetailCard
-            buttonLabel='Add'
+            buttonLabel={canManage ? 'Add' : undefined}
             header='Medication List'
             isFilter={true}
             updatedFilterData={filters}
@@ -292,7 +297,7 @@ const MedicationList = (): React.ReactElement => {
             onChange={handleFilterChange}
             isSearch={true}
             onSearch={handleSearch}
-            onButtonClick={handleAddMedication}
+            onButtonClick={canManage ? handleAddMedication : undefined}
           >
             <CustomTable
               rowData={medicationList}
@@ -317,9 +322,9 @@ const MedicationList = (): React.ReactElement => {
                   width: '150px'
                 }
               ]}
-              isEdit={true}
-              isDelete={true}
-              onRowEdit={openEditModal}
+              isEdit={canManage}
+              isDelete={canManage}
+              onRowEdit={canManage ? openEditModal : undefined}
               page={listParams.page}
               rowsPerPage={listParams.rowsPerPage}
               count={listCount}

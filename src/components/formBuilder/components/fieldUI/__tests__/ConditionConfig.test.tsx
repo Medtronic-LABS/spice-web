@@ -400,4 +400,94 @@ describe('ConditionConfig Component', () => {
       );
     });
   });
+  describe('condition shapes used by the bundled forms (UHIS-3401)', () => {
+    const optionsList = [
+      { id: 'combined', name: 'Combined' },
+      { id: 'single', name: 'Single' }
+    ];
+    const renderConditions = (conditions: any[], extra: any = {}) =>
+      render(
+        <Form
+          onSubmit={() => undefined}
+          mutators={{ ...arrayMutators }}
+          initialValues={{ conditions }}
+          render={() => (
+            <ConditionConfig {...defaultProps} obj={{ ...defaultProps.obj, conditions, optionsList, ...extra }} />
+          )}
+        />
+      );
+
+    it('shows eq by its option id, not only by name', () => {
+      renderConditions([{ eq: 'combined', targetId: 'target1', visibility: 'visible' }]);
+      expect(screen.getByText('Combined')).toBeInTheDocument();
+    });
+
+    it('shows eqList with the selected options', () => {
+      renderConditions([{ eqList: ['single'], targetId: 'target1', visibility: 'visible' }]);
+      expect(screen.getByTestId('eq-list-select')).toBeInTheDocument();
+      expect(screen.getByText('Is One Of')).toBeInTheDocument();
+      expect(screen.getByText('Single')).toBeInTheDocument();
+    });
+
+    it('marks a stored eqList value that is no longer an option instead of dropping it', () => {
+      renderConditions([{ eqList: ['gone'], targetId: 'target1', visibility: 'visible' }]);
+      expect(screen.getByText('gone (not an option)')).toBeInTheDocument();
+    });
+
+    it('shows greaterThanOrEqual and lessThanOrEqual values, including 0 and decimals', () => {
+      renderConditions([
+        { greaterThanOrEqual: 0, targetId: 'target1' },
+        { lessThanOrEqual: 3.9, targetId: 'target1' }
+      ]);
+      const inputs = screen
+        .getAllByTestId('threshold-input')
+        .map((el) => el.querySelector('input') as HTMLInputElement);
+      expect(inputs.map((input) => input.value)).toEqual(['0', '3.9']);
+    });
+
+    it('lets the admin type a decimal threshold', () => {
+      renderConditions([{ greaterThanOrEqual: 1, targetId: 'target1' }]);
+      const input = screen.getByTestId('threshold-input').querySelector('input') as HTMLInputElement;
+      fireEvent.change(input, { target: { value: '3.9' } });
+      expect(input.value).toBe('3.9');
+    });
+
+    it('still shows a stored target that is not in the usual target list', () => {
+      renderConditions([{ eq: 'combined', targetId: 'lockedField', visibility: 'visible' }]);
+      expect(screen.getByText('Locked Field')).toBeInTheDocument();
+    });
+      describe('counselling blocks (ExpandableInstruction, UHIS-3400)', () => {
+      const rule = [{ targetId: 'avgSystolic', greaterThanOrEqual: 140 }];
+      const renderRule = () =>
+        render(
+          <Form
+            onSubmit={() => undefined}
+            mutators={{ ...arrayMutators }}
+            initialValues={{ conditions: rule }}
+            render={() => (
+              <ConditionConfig
+                {...defaultProps}
+                obj={{ ...defaultProps.obj, viewType: 'ExpandableInstruction', conditions: rule, optionsList: undefined }}
+              />
+            )}
+          />
+        );
+
+      it('shows the threshold of the rule and keeps its target read-only', () => {
+        renderRule();
+        const input = screen.getByTestId('threshold-input').querySelector('input') as HTMLInputElement;
+        expect(input.value).toBe('140');
+        expect(screen.getByText('Avg Systolic')).toBeInTheDocument();
+      });
+
+      it('does not offer to add another rule', () => {
+        renderRule();
+        expect(screen.queryByAltText('plus-icon')).toBeInTheDocument();
+        const plusIcons = screen.getAllByAltText('plus-icon');
+        // the header plus is hidden (invisible class) and there is no "add after the last row" plus
+        expect(plusIcons).toHaveLength(1);
+        expect(plusIcons[0].className).toContain('invisible');
+      });
+    });
+});
 });

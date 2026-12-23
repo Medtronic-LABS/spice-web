@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useAppDispatch } from '../../store/hooks';
 
 import { useSelector } from 'react-redux';
-import { roleSelector, getUserSuiteAccessSelector } from '../../store/user/selectors';
-import { HOME_PAGE_BY_ROLE } from '../../constants/route';
+import { roleSelector, getUserSuiteAccessSelector, permissionsSelector } from '../../store/user/selectors';
+import { getHomePageForUser } from '../../constants/route';
 import { ReactComponent as AdminPortalLogo } from '../../assets/images/admin.svg';
 import { ReactComponent as ReportingPortalLogo } from '../../assets/images/reports.svg';
 import { ReactComponent as InsightsLogo } from '../../assets/images/insights.svg';
@@ -43,6 +43,7 @@ const LandingPage = (): React.ReactElement => {
   const dispatch = useAppDispatch();
   const role = useSelector(roleSelector);
   const userSuiteAccess = useSelector(getUserSuiteAccessSelector);
+  const permissions = useSelector(permissionsSelector);
   const [suites, setSuites] = useState<ISpiceSuite[]>([]);
 
   /**
@@ -56,7 +57,7 @@ const LandingPage = (): React.ReactElement => {
         icon: AdminPortalLogo,
         hasDomain: false,
         suiteAccessName: ADMIN,
-        domainUrl: HOME_PAGE_BY_ROLE[role],
+        domainUrl: getHomePageForUser(role, permissions),
         disabled: false
       },
       {
@@ -77,7 +78,7 @@ const LandingPage = (): React.ReactElement => {
         domainUrl: appEnv.insightWebUrl
       }
     ],
-    [role]
+    [role, permissions]
   );
 
   /**

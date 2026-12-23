@@ -21,3 +21,53 @@ $no-data-message-border-color: var(--black-30);
 .detailCard {
   min-height: 18.75rem;
 }
+
+// Facility KPIs and service recipients (UHIS-3834): hint under each group, workflow tag next to each item.
+.workflowItemHint {
+  font-size: 0.8125rem;
+  color: var(--black-65);
+}
+
+.workflowItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-radius: 0.25rem;
+
+  > label {
+    margin-bottom: 0;
+  }
+}
+
+.workflowTag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: #ecebfb;
+  color: #1d12b8;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1rem;
+  white-space: nowrap;
+}
+
+// the workflow is off: the item cannot be used
+.workflowTagOff {
+  background-color: #efeff2;
+  color: #666772; // 4.9:1 on the background, readable (WCAG AA)
+}
+
+// an item just changed by turning its workflow off or on
+.workflowItemFlash {
+  animation: workflowItemFlash 1.2s ease-out;
+}
+
+@keyframes workflowItemFlash {
+  from {
+    background-color: #e3f5e8;
+  }
+  to {
+    background-color: transparent;
+  }
+}

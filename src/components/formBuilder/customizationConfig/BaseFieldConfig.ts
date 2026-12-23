@@ -60,6 +60,7 @@ export const baseFieldMeta: IBaseFieldMeta = {
   maxLength: { order: 2.4, label: 'Max Length', type: 'number', required: true, component: 'TEXT_FIELD' },
   contentLength: { order: 2.5, label: 'Field Length', type: 'number', required: true, component: 'TEXT_FIELD' },
   startsWith: { order: 2.6, label: 'Starts With', required: true, component: 'OPTION_LIST' },
+  maxAge: { order: 2.45, label: 'Maximum Age (years)', type: 'number', required: false, component: 'TEXT_FIELD' },
   pulseMinValue: { order: 2.7, label: 'Min Pulse Value', type: 'number', required: true, component: 'TEXT_FIELD' },
   pulseMaxValue: { order: 2.8, label: 'Max Pulse Value', type: 'number', required: true, component: 'TEXT_FIELD' },
   inputType: {
@@ -161,6 +162,29 @@ export const baseFieldMeta: IBaseFieldMeta = {
     component: 'SELECT_INPUT'
   },
   hint: { order: 10, label: 'Placeholder', type: 'text', required: false, component: 'TEXT_FIELD' },
+  // Second-language text (UHIS-3399): ordered right after its English counterpart; {language} is the culture's name
+  titleCulture: {
+    order: 1.31,
+    label: 'Display Name ({language})',
+    type: 'text',
+    required: false,
+    component: 'TEXT_FIELD'
+  },
+  hintCulture: {
+    order: 10.1,
+    label: 'Placeholder ({language})',
+    type: 'text',
+    required: false,
+    component: 'TEXT_FIELD'
+  },
+  cultureErrorMessage: {
+    order: 12.1,
+    label: 'Error Message ({language})',
+    type: 'text',
+    required: false,
+    component: 'TEXT_FIELD'
+  },
+  instructionsCulture: { order: 15.51, label: 'Instructions ({language})', component: 'INSTRUCTIONS' },
   startValue: {
     order: 11.0,
     label: 'Start Value',

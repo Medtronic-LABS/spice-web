@@ -29,6 +29,10 @@ import {
 } from '../../store/region/selectors';
 import { IMatchParams, IRegionDetailList, IRegionDetailsFilters } from '../../store/region/types';
 import { getAppTypeSelector, roleSelector } from '../../store/user/selectors';
+import { usePermissions } from '../../hooks/usePermissions';
+import { PERMISSION_KEYS } from '../../constants/permissionKeys';
+import ModalViewer from '../../components/modal/ModalViewer';
+import RegionUploadResult, { getRegionUploadResult, IRegionUploadResult } from './RegionUploadResult';
 import { fileDownload, formatUserToastMsg } from '../../utils/commonUtils';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import styles from './Region.module.scss';
@@ -104,8 +108,12 @@ const Region = (): React.ReactElement => {
   const appTypes = useSelector(getAppTypeSelector);
   const { REGION_ADMIN, AREA_MANAGER, DIVISIONAL_MANAGER, HO, SUPER_USER, SUPER_ADMIN } = APPCONSTANTS.ROLES;
 
-  // Filters under onFilterData are visible only to Super User and Super Admin roles
-  const canViewFilters = new Set([SUPER_USER, SUPER_ADMIN]).has(role);
+  const { can, usesKeys } = usePermissions();
+  const [uploadResult, setUploadResult] = useState<IRegionUploadResult | null>(null);
+
+  // Filters under onFilterData are visible to Super User and Super Admin, and to REGION_VIEW holders
+  // (UHIS-3797), whose filter options come from the scoped tagged-* APIs.
+  const canViewFilters = can(PERMISSION_KEYS.REGION_VIEW, new Set([SUPER_USER, SUPER_ADMIN]).has(role));
 
   const {
     isCommunity,
@@ -119,6 +127,12 @@ const Region = (): React.ReactElement => {
 
   // Check if the current user role is Region Admin to set read-only access
   const isReadOnly = new Set([REGION_ADMIN, AREA_MANAGER, DIVISIONAL_MANAGER, HO]).has(role);
+  // UHIS-3797: users on permission keys get Download and Upload from separate keys.
+  const canDownload = can(PERMISSION_KEYS.REGION_DOWNLOAD, !isReadOnly);
+  const canUpload = can(PERMISSION_KEYS.REGION_UPLOAD, !isReadOnly);
+  // The empty-region drop zone always showed; for users on keys it needs the upload key. Area Managers may not
+  // upload regions at all (UHIS-3796: admin-service refuses them with 403), so it is hidden for them.
+  const showDropZone = usesKeys ? canUpload : role !== AREA_MANAGER;
 
   const [filters, setFilters] = useState<IRegionDetailsFilters>(EMPTY_FILTERS);
   const hasActiveFilters = FILTER_HIERARCHY.some((key) => filters[key].length > 0);
@@ -214,15 +228,21 @@ const Region = (): React.ReactElement => {
         file,
         appTypes: appTypes[0],
         countryId: Number(regionId),
-        successCb: (_) => {
+        successCb: (response) => {
           dispatch(clearChiefdomList());
           dispatch(clearDistrictList());
           fetchRegionDetails(); // Fetch updated region details after successful upload
+          setUploadClicked(false); // Reset upload button state
+          const result = getRegionUploadResult(response);
+          if (result?.rejected) {
+            // Some rows were outside the user's scope or invalid: the rest were saved (UHIS-3796).
+            setUploadResult(result);
+            return;
+          }
           toastCenter.success(
             APPCONSTANTS.SUCCESS,
             formatUserToastMsg(APPCONSTANTS.REGION_UPLOAD_SUCCESS, regionSName)
           );
-          setUploadClicked(false); // Reset upload button state
         },
         failureCb: (e) => {
           toastCenter.error(
@@ -344,7 +364,7 @@ const Region = (): React.ReactElement => {
               event.preventDefault();
             }}
           >
-            {!isReadOnly && (
+            {canDownload && (
               <div className='mb-3'>
                 <IconButton
                   customIcon={DownloadIcon}
@@ -354,15 +374,15 @@ const Region = (): React.ReactElement => {
                 />
               </div>
             )}
-            <DragDropFiles onUploadSubmit={onSubmit} />
+            {showDropZone && <DragDropFiles onUploadSubmit={onSubmit} />}
           </div>
         ) : (
           <div className='col-12'>
             <DetailCard
               buttonIcon={DownloadIcon}
-              buttonLabel={isReadOnly ? undefined : 'Download'}
+              buttonLabel={canDownload ? 'Download' : undefined}
               buttonCustomClass={styles.regionDetailIcons}
-              customLabel={isReadOnly ? undefined : 'Upload'}
+              customLabel={canUpload ? 'Upload' : undefined}
               customButtonIcon={UploadIcon}
               onCustomClick={() => setUploadClicked(true)}
               header={regionSName}
@@ -457,6 +477,14 @@ const Region = (): React.ReactElement => {
         mutators={arrayMutators}
         render={() => <DragDropFiles onUploadSubmit={onSubmit} />}
       />
+      <ModalViewer
+        show={Boolean(uploadResult)}
+        title={`${regionSName} upload summary`}
+        size='modal-lg'
+        handleCancel={() => setUploadResult(null)}
+      >
+        {uploadResult ? <RegionUploadResult result={uploadResult} /> : undefined}
+      </ModalViewer>
     </>
   );
 };

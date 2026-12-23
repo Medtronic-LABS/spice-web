@@ -41,7 +41,8 @@ import {
   areaManagerRole,
   divisionalManagerRole,
   hoRole,
-  multiDistrictAdminRole
+  multiDistrictAdminRole,
+  programAdminRole
 } from '../constants/roleConstants';
 import { IRoles } from '../store/user/types';
 import useAppTypeConfigs from './appTypeBasedConfigs';
@@ -131,7 +132,7 @@ export const filterSPICERoles = (
     const isManagerRole = [areaManagerRole, divisionalManagerRole, hoRole, multiDistrictAdminRole].includes(name);
     const siteUserCondition = !adminFormRoles || isManagerRole;
     const isHFCondition = siteUserCondition || name === hfAdminRole;
-    const isCommunityCondition = isHFCondition || name === superAdminRole;
+    const isCommunityCondition = isHFCondition || [superAdminRole, programAdminRole].includes(name);
     const isHFCreateCondition = isHFCondition && !villageBasedRoles.includes(name);
     const isReports = groupName === REPORTS;
     const isReportAdmin = name === reportAdminRole[0];

@@ -115,6 +115,19 @@ export interface IHealthFacility {
   workflows: number[];
   customizedWorkflows?: IClinicalWorkflows[];
   defaultTrueWorkflows?: IClinicalWorkflows[];
+  /** Absent while the Workflow Builder is off. */
+  workflowItems?: IWorkflowItem[];
+}
+
+/** A dashboard KPI, service recipient or tele support item that follows a workflow (UHIS-3834, PRD UC-09). */
+export interface IWorkflowItem {
+  key: string;
+  clinicalWorkflowId: number;
+  type: 'KPI' | 'SERVICE' | 'TELE_SUPPORT';
+  name: string;
+  /** The key of the item this one needs, e.g. NCD's tele support needs the NCD service recipient; null for none. */
+  dependsOn?: string | null;
+  selected: boolean;
 }
 
 export interface IObjectData {
@@ -147,6 +160,7 @@ export interface IHealthFacilityPost {
   linkedSupervisorIds?: number[];
   linkedVillageIds: number[];
   clinicalWorkflowIds?: number[];
+  unselectedItems?: string[];
 }
 
 export interface IVillages {

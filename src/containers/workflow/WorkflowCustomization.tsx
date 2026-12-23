@@ -21,6 +21,7 @@ import {
 } from '../../store/workflow/selectors';
 import { IClinicalWorkflow } from '../../store/workflow/types';
 import { convertToCaptilize } from '../../utils/validation';
+import { getWorkflowPermissions } from '../../services/workflowVersionsAPI';
 import WorkflowForm from './WorkflowForm';
 import { ReactComponent as CustomizeIcon } from '../../assets/images/account-customize.svg';
 import { useTablePaginationHook } from '../../hooks/tablePagination';
@@ -67,7 +68,22 @@ const WorkflowCustomization = (): React.ReactElement => {
   const loading: boolean = useSelector(workflowLoadingSelector);
   const appTypes = useSelector(getAppTypeSelector);
 
+  // UHIS-3852: while the Workflow Builder is on, workflows cannot be added or removed (the server refuses it), so Add and
+  // Delete are hidden; they also stay hidden until the server has said whether it is on
+  const [canAddOrRemove, setCanAddOrRemove] = useState(false);
+
   const { regionId, tenantId } = useParams<IMatchParams>();
+
+  useEffect(() => {
+    let cancelled = false;
+    getWorkflowPermissions()
+      .then(({ data }) => !cancelled && setCanAddOrRemove(data?.entity?.enabled !== true))
+      // a server without the builder: the page is as before
+      .catch(() => !cancelled && setCanAddOrRemove(true));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   /**
    * Fetches clinical workflows
@@ -229,7 +245,7 @@ const WorkflowCustomization = (): React.ReactElement => {
     <div className='col-12'>
       <DetailCard
         header='Workflow Customization'
-        buttonLabel='Add Workflow'
+        buttonLabel={canAddOrRemove ? 'Add Workflow' : undefined}
         onButtonClick={addWorkFlow}
         isSearch={true}
         onSearch={handleSearch}
@@ -265,7 +281,7 @@ const WorkflowCustomization = (): React.ReactElement => {
           customTitle='Customize Workflow'
           isCustom={true}
           customIconStyle={{ width: 16 }}
-          isDelete={true}
+          isDelete={canAddOrRemove}
           onDeleteClick={handleWorkflowDelete}
           confirmationTitle={APPCONSTANTS.WORKFLOW_DELETE_CONFIRMATION}
           deleteTitle={APPCONSTANTS.WORKFLOW_DELETE_TITLE}
