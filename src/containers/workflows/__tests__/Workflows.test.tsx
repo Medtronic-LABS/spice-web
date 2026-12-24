@@ -83,7 +83,7 @@ describe('Workflows list', () => {
       expect(await screen.findByText('ANC')).toBeInTheDocument();
       expect(shownNames()).toEqual(['Member registration', 'ANC']);
       expect(screen.getByRole('table')).toHaveTextContent('Workflow nameVersionLast updatedActions');
-      expect(screen.getAllByTestId('workflow-version').map((v) => v.textContent)).toEqual(['v1', 'v7draft']);
+      expect(screen.getAllByTestId('workflow-version').map((v) => v.textContent)).toEqual(['1', '7draft']);
       expect(rowOf('ANC')).toHaveTextContent('9 Dec 2026 by Asha Rahman');
       expect(rowOf('Member registration')).toHaveTextContent('1 Dec 2026');
       expect(screen.queryByTestId('workflow-roles')).not.toBeInTheDocument();
@@ -145,7 +145,7 @@ describe('Workflows list', () => {
       expect(screen.getByTestId('history')).toBeInTheDocument();
       expect(getWorkflowVersions).toHaveBeenCalledWith('anc');
       expect(screen.getAllByTestId('history-row')).toHaveLength(2);
-      expect(screen.getAllByTestId('history-row')[0]).toHaveTextContent('v7Liveby Asha Rahman');
+      expect(screen.getAllByTestId('history-row')[0]).toHaveTextContent('Version 7Liveby Asha Rahman');
       expect(screen.getAllByTestId('history-row')[0]).toHaveTextContent('anc: "Weight" → "Body weight"');
       expect(screen.queryByText('Restore')).not.toBeInTheDocument();
       expect(mockPush).not.toHaveBeenCalled();

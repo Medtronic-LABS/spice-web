@@ -114,7 +114,7 @@ export const WORKFLOW_KEYS = {
 export interface IWorkflowSummary {
   key: string;
   name: string;
-  /** The live version, shown as "v7". */
+  /** The live version, shown as "7". */
   version: number;
   /** True when there are unpublished changes. */
   hasDraft: boolean;

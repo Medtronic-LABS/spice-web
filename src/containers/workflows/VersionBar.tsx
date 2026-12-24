@@ -177,11 +177,11 @@ const VersionBar = ({
     <div className='pb-0dot75' data-testid='version-bar'>
       <div className='d-flex align-items-center gap-0dot5 flex-wrap'>
         <span className='badge bg-success' data-testid='live-version'>
-          Live v{draft.liveVersion}
+          Live version {draft.liveVersion}
         </span>
         {draft.hasDraft ? (
           <span className='badge bg-warning text-dark' data-testid='draft-badge'>
-            Draft v{draft.draftVersion}
+            Draft version {draft.draftVersion}
           </span>
         ) : (
           <span className='fs-0dot75 charcoal-grey-text'>No unpublished changes</span>
@@ -276,9 +276,9 @@ const VersionBar = ({
 
       <ModalForm
         show={confirm === 'publish'}
-        title={`Publish v${draft.draftVersion}?`}
+        title={`Publish version ${draft.draftVersion}?`}
         cancelText='Cancel'
-        submitText={`Publish v${draft.draftVersion}`}
+        submitText={`Publish version ${draft.draftVersion}`}
         submitTestId='publish-confirm-button'
         submitDisabled={busy || (draft.problems || []).length > 0}
         size='modal-md'
@@ -286,7 +286,7 @@ const VersionBar = ({
         handleFormSubmit={() =>
           run(
             () => publishWorkflow(workflowKey, draft.liveVersion),
-            `Published v${draft.draftVersion}. Health workers will see it on their next sync.`
+            `Published version ${draft.draftVersion}. Health workers will see it on their next sync.`
           )
         }
       >
@@ -314,7 +314,7 @@ const VersionBar = ({
       <ConfirmationModalPopup
         isOpen={confirm === 'discard'}
         popupTitle='Discard draft?'
-        confirmationMessage={`Throw away every unpublished change? The live version v${draft.liveVersion} stays as it is.`}
+        confirmationMessage={`Throw away every unpublished change? The live version ${draft.liveVersion} stays as it is.`}
         cancelText='Cancel'
         submitText='Discard draft'
         submitTestId='discard-confirm-button'
@@ -344,7 +344,7 @@ const VersionBar = ({
                   onClick={() =>
                     run(
                       () => restoreWorkflowVersion(workflowKey, v.version),
-                      `v${v.version} restored into a draft. Publish it to make it live.`
+                      `Version ${v.version} restored into a draft. Publish it to make it live.`
                     )
                   }
                 >

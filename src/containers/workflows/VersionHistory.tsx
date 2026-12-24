@@ -14,7 +14,7 @@ const VersionHistory = ({ versions, renderAction }: IProps): React.ReactElement 
     {versions.map((v) => (
       <div key={v.version} className='border-top py-0dot5' data-testid='history-row'>
         <div className='d-flex align-items-center gap-0dot5'>
-          <strong>v{v.version}</strong>
+          <strong>Version {v.version}</strong>
           {v.status === 'PUBLISHED' && <span className='badge bg-success'>Live</span>}
           <span className='fs-0dot75 charcoal-grey-text'>
             {v.publishedByName ? `by ${v.publishedByName} · ` : ''}
