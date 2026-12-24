@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
+import DetailCard from '../../components/detailCard/DetailCard';
+import TextInput from '../../components/formFields/TextInput';
 import {
   getWorkflowDraft,
   IDisplayName,
@@ -46,6 +48,7 @@ const errorText = (e: unknown) => builderErrorText(e, 'Something went wrong');
  * (its code and name come from the culture table, through the draft). It is saved into the workflow's draft and reaches
  * the phones only when the draft is published. The English name may not be empty (Selva on UHIS-3821); an empty
  * second-language name shows the English one.
+ * UHIS-4043: a DetailCard with the shared TextInput fields.
  */
 const DisplayNameSection = ({ workflowKey, appName, permissions, refreshKey, onSaved }: IProps): React.ReactElement => {
   const [draft, setDraft] = useState<IWorkflowDraft | undefined>();
@@ -106,10 +109,11 @@ const DisplayNameSection = ({ workflowKey, appName, permissions, refreshKey, onS
   }
   if (!draft.displayNameEditable) {
     return (
-      <section data-testid='display-name'>
-        <h5>Display name</h5>
-        <p className='text-muted'>Not shown as a tile, so it has no display name.</p>
-      </section>
+      <DetailCard header='Display name'>
+        <section data-testid='display-name' className='px-1dot25 py-1'>
+          <p className='fs-0dot875 charcoal-grey-text mb-0'>Not shown as a tile, so it has no display name.</p>
+        </section>
+      </DetailCard>
     );
   }
 
@@ -154,46 +158,50 @@ const DisplayNameSection = ({ workflowKey, appName, permissions, refreshKey, onS
 
   const input = (lang: string, label: string, enabled: boolean) => (
     <div className='col-sm-6'>
-      <label className='form-label' htmlFor={`display-name-${lang}`}>
-        {label}
-      </label>
-      <input
-        id={`display-name-${lang}`}
+      <TextInput
+        name={`display-name-${lang}`}
         data-testid={`display-name-${lang}`}
-        className={`form-control ${fieldError(lang) ? 'is-invalid' : ''}`}
+        label={label}
+        // the English name is required (Selva on UHIS-3821)
+        required={lang === EN}
         value={name[lang] || ''}
         placeholder={placeholder(lang)}
         disabled={!enabled || busy}
+        error={fieldError(lang)}
+        helpertext={
+          fieldError(lang) ? null : (
+            <span className='fs-0dot75 charcoal-grey-text ms-auto' data-testid={`display-name-${lang}-count`}>
+              {length(name[lang])}/{MAX_DISPLAY_NAME}
+            </span>
+          )
+        }
         onChange={(e) => setName({ ...name, [lang]: e.target.value })}
       />
-      <div className={`small ${fieldError(lang) ? 'invalid-feedback d-block' : 'text-muted'}`}>
-        {fieldError(lang) || `${length(name[lang])}/${MAX_DISPLAY_NAME}`}
-      </div>
     </div>
   );
 
   return (
-    <section data-testid='display-name' className='mb-3'>
-      <h5>Display name</h5>
-      <p className='text-muted small mb-2'>
-        What health workers see in the app{appName ? <>, e.g. &ldquo;{appName}&rdquo;</> : ''}. Saving changes creates a
-        new draft version; phones get it only after you publish.
-      </p>
-      <div className='row g-2'>
-        {input(EN, 'English', canEnglish)}
-        {second && input(second, draft.languageName || second, canSecond)}
-      </div>
-      {canSecond && (
-        <div className='d-flex gap-2 mt-2'>
-          <button
-            type='button'
-            className='btn btn-outline-secondary btn-sm'
-            disabled={busy || !changed}
-            onClick={() => setName(saved)}
-          >
-            Undo
-          </button>
-          {/* PRD V1 UC-06: autosave + the header's Save draft replace this button
+    <DetailCard header='Display name'>
+      <section data-testid='display-name' className='px-1dot25 py-1'>
+        <p className='fs-0dot875 charcoal-grey-text mb-0dot5'>
+          What health workers see in the app{appName ? <>, e.g. &ldquo;{appName}&rdquo;</> : ''}. Saving changes creates
+          a new draft version; phones get it only after you publish.
+        </p>
+        <div className='row g-0dot625'>
+          {input(EN, 'English', canEnglish)}
+          {second && input(second, draft.languageName || second, canSecond)}
+        </div>
+        {canSecond && (
+          <div className='d-flex align-items-center gap-0dot5 mt-0dot5'>
+            <button
+              type='button'
+              className='btn secondary-btn'
+              disabled={busy || !changed}
+              onClick={() => setName(saved)}
+            >
+              Undo
+            </button>
+            {/* PRD V1 UC-06: autosave + the header's Save draft replace this button
           <button
             type='button'
             className='btn btn-primary btn-sm'
@@ -204,10 +212,11 @@ const DisplayNameSection = ({ workflowKey, appName, permissions, refreshKey, onS
             Save display name to draft
           </button>
           */}
-          <AutosaveStatus {...autosave} />
-        </div>
-      )}
-    </section>
+            <AutosaveStatus {...autosave} />
+          </div>
+        )}
+      </section>
+    </DetailCard>
   );
 };
 

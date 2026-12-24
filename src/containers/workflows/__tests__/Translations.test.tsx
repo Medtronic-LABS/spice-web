@@ -29,9 +29,9 @@ describe('Translations', () => {
   it('shows coverage and filters', async () => {
     render(<Translations formTypes={['anc']} />);
     expect(await screen.findByTestId('coverage-summary')).toHaveTextContent('Bangla 50%, 1 done, 1 missing');
-    fireEvent.click(screen.getByRole('button', { name: 'Missing' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Missing' }));
     expect(screen.getAllByTestId('translation-row')).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Done' }));
     expect(screen.getByText('ওজন')).toBeInTheDocument();
   });
 

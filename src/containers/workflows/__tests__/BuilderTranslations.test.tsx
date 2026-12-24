@@ -121,23 +121,26 @@ describe('BuilderTranslations (UHIS-3823)', () => {
   it('filters by status', async () => {
     show();
     await screen.findByTestId('coverage-summary');
-    fireEvent.click(screen.getByRole('button', { name: 'Outdated' }));
+    // UHIS-4043: the filters are the app's tabs
+    fireEvent.click(screen.getByRole('tab', { name: 'Outdated' }));
     expect(screen.getAllByTestId('translation-row')).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Missing' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Missing' }));
     expect(screen.getAllByTestId('translation-row')[0]).toHaveTextContent('Height');
   });
 
   it('searches the place, English, Bangla and key, and says when nothing matches', async () => {
     show();
     await screen.findByTestId('coverage-summary');
-    fireEvent.change(screen.getByLabelText('Search translations'), { target: { value: 'blood' } });
-    expect(screen.getAllByTestId('translation-row')).toHaveLength(1);
+    // UHIS-4043: the card's shared search box, which searches after a short pause in typing
+    const search = (value: string) => fireEvent.change(screen.getByTestId('table-search-input'), { target: { value } });
+    search('blood');
+    await waitFor(() => expect(screen.getAllByTestId('translation-row')).toHaveLength(1));
     expect(screen.getAllByTestId('translation-row')[0]).toHaveTextContent('Blood pressure');
-    fireEvent.change(screen.getByLabelText('Search translations'), { target: { value: 'ওজন' } });
-    expect(screen.getAllByTestId('translation-row')[0]).toHaveTextContent('Body weight');
-    fireEvent.change(screen.getByLabelText('Search translations'), { target: { value: 'zzz' } });
-    expect(screen.queryAllByTestId('translation-row')).toHaveLength(0);
-    expect(screen.getByTestId('translations-no-match')).toHaveTextContent('No texts match.');
+    search('ওজন');
+    await waitFor(() => expect(screen.getAllByTestId('translation-row')[0]).toHaveTextContent('Body weight'));
+    search('zzz');
+    await waitFor(() => expect(screen.queryAllByTestId('translation-row')).toHaveLength(0));
+    expect(screen.getByText('No texts match.')).toBeInTheDocument();
   });
 
   it('saves the Bangla when the user leaves the field, but not when they cancel', async () => {
@@ -147,12 +150,12 @@ describe('BuilderTranslations (UHIS-3823)', () => {
       </DraftSaverProvider>
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Edit Bangla for Height' }));
-    fireEvent.change(screen.getByLabelText('Bangla for Height'), { target: { value: 'উচ্চতা' } });
-    fireEvent.blur(screen.getByLabelText('Bangla for Height'), {
+    fireEvent.change(screen.getByLabelText('translation-anc|height|title'), { target: { value: 'উচ্চতা' } });
+    fireEvent.blur(screen.getByLabelText('translation-anc|height|title'), {
       relatedTarget: screen.getByRole('button', { name: 'Cancel' })
     });
     expect(saveWorkflowTranslations).not.toHaveBeenCalled();
-    fireEvent.blur(screen.getByLabelText('Bangla for Height'));
+    fireEvent.blur(screen.getByLabelText('translation-anc|height|title'));
     await waitFor(() =>
       expect(saveWorkflowTranslations).toHaveBeenCalledWith(
         'anc',
@@ -166,7 +169,7 @@ describe('BuilderTranslations (UHIS-3823)', () => {
   it('saves an edited Bangla into the draft by its key and live version', async () => {
     show();
     fireEvent.click(await screen.findByRole('button', { name: 'Edit Bangla for Height' }));
-    fireEvent.change(screen.getByLabelText('Bangla for Height'), { target: { value: 'উচ্চতা' } });
+    fireEvent.change(screen.getByLabelText('translation-anc|height|title'), { target: { value: 'উচ্চতা' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(saveWorkflowTranslations).toHaveBeenCalledWith(
@@ -182,7 +185,7 @@ describe('BuilderTranslations (UHIS-3823)', () => {
   it('does not let a Bangla longer than its limit be saved', async () => {
     show();
     fireEvent.click(await screen.findByRole('button', { name: 'Edit Bangla for Height' }));
-    fireEvent.change(screen.getByLabelText('Bangla for Height'), { target: { value: 'ক'.repeat(301) } });
+    fireEvent.change(screen.getByLabelText('translation-anc|height|title'), { target: { value: 'ক'.repeat(301) } });
     expect(screen.getByText('Use 300 characters or fewer.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
@@ -201,8 +204,8 @@ describe('BuilderTranslations (UHIS-3823)', () => {
     await screen.findByTestId('coverage-summary');
     expect(screen.queryByRole('button', { name: /Edit Bangla/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Mark reviewed/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Upload Excel' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Download Excel' }));
+    expect(screen.queryByRole('button', { name: /Upload Excel/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Download Excel/ }));
     await waitFor(() =>
       expect(fileDownload).toHaveBeenCalledWith(
         'bytes',
@@ -232,10 +235,26 @@ describe('BuilderTranslations (UHIS-3823)', () => {
     expect(importWorkflowTranslations).toHaveBeenCalledWith('anc', file, false, 3);
     expect(saveWorkflowTranslations).not.toHaveBeenCalled();
 
-    fireEvent.click(within(panel).getByRole('button', { name: 'Apply 1 change to the draft' }));
+    // UHIS-4043: the check opens in the shared modal; Apply is its main button
+    expect(screen.getByTestId('modal-title')).toHaveTextContent('Check of anc-translations.xlsx');
+    fireEvent.click(screen.getByRole('button', { name: 'Apply 1 change to the draft' }));
     await waitFor(() => expect(importWorkflowTranslations).toHaveBeenLastCalledWith('anc', file, true, 3));
     await waitFor(() => expect(screen.queryByTestId('upload-check')).not.toBeInTheDocument());
     expect(toastCenter.success).toHaveBeenCalledWith(expect.anything(), '1 Bangla text applied to the draft.');
+  });
+
+  it('closes the upload check on Cancel without applying it (UHIS-4043)', async () => {
+    (importWorkflowTranslations as jest.Mock).mockResolvedValueOnce({ data: { entity: CHECK } });
+    show();
+    await screen.findByTestId('coverage-summary');
+    fireEvent.change(screen.getByTestId('translation-upload'), {
+      target: { files: [new File(['x'], 'anc-translations.xlsx')] }
+    });
+    await screen.findByTestId('upload-check');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByTestId('upload-check')).not.toBeInTheDocument();
+    expect(importWorkflowTranslations).toHaveBeenCalledTimes(1);
   });
 
   it('shows why an upload was rejected', async () => {

@@ -22,6 +22,8 @@ import { clearChiefdomDetail, setChiefdomDetails } from '../../store/chiefdom/ac
 import { clearHFSummary, setHFSummary } from '../../store/healthFacility/actions';
 import { setBranchSummary, clearBranchSummary } from '../../store/branch/actions';
 import { clearSideMenu } from '../../store/common/actions';
+import { workflowTitleSelector } from '../../store/common/selectors';
+import { IWorkflowTitle } from '../../store/common/types';
 import useAppTypeConfigs from '../../hooks/appTypeBasedConfigs';
 import { matchPathCompat as matchPath } from '../../utils/routerCompat';
 
@@ -30,6 +32,45 @@ interface ISection {
   label: string;
   appendParent?: boolean;
 }
+
+/** The pages of one workflow: the breadcrumb is Workflows / <its name> (UHIS-4043). */
+const workflowRoutes = [
+  PROTECTED_ROUTES.workflowPage,
+  PROTECTED_ROUTES.workflowQuestions,
+  PROTECTED_ROUTES.workflowTranslations
+];
+
+/**
+ * The trail for a Workflow Builder route: Workflows, then the workflow's own name once its page has set one.
+ * `undefined` when the open page is not a workflow route.
+ */
+const workflowSections = (pathname: string, workflowTitle: IWorkflowTitle | null): ISection[] | undefined => {
+  const match = workflowRoutes
+    .map((route) => matchPath<{ workflow: string }>(pathname, { path: route, exact: true }))
+    .find(Boolean);
+  if (!match) {
+    return undefined;
+  }
+  // the name the workflow page set, only while it is this workflow's: no other workflow's name is ever shown
+  const named = workflowTitle?.key === match.params.workflow ? workflowTitle.name : '';
+  return [
+    { label: 'Workflows', route: PROTECTED_ROUTES.workflows },
+    ...(named ? [{ label: named, route: pathname }] : [])
+  ];
+};
+
+/** One level of the place hierarchy, as the trail shows it. `route` is read only when the level is shown. */
+interface ILevel {
+  show: boolean;
+  name?: string;
+  route: () => string;
+}
+
+/** The levels that have a name and sit above the open page, in the order given. */
+const levelSections = (levels: ILevel[]): ISection[] =>
+  levels
+    .filter((level) => Boolean(level.name) && level.show)
+    .map((level) => ({ label: String(level.name), route: level.route() }));
 
 const chiefdomRoutes = [
   PROTECTED_ROUTES.chiefdomSummary,
@@ -100,6 +141,7 @@ const Breadcrumb = (): React.ReactElement => {
   const chiefdom = useSelector(getChiefdomDetailSelector);
   const healthFacility = useSelector(healthFacilitySelector);
   const branch = useSelector(branchSummarySelector);
+  const workflowTitle = useSelector(workflowTitleSelector);
   const branchTenantId = (branch as { tenantId?: string } | undefined)?.tenantId;
   const role = useSelector(roleSelector);
   const userSuiteAccess = useSelector(getUserSuiteAccessSelector);
@@ -172,10 +214,10 @@ const Breadcrumb = (): React.ReactElement => {
             path: PROTECTED_ROUTES.accordianViewRegionCustomizationForm,
             exact: true
           }) ||
-            matchPath(pathname, {
-              path: PROTECTED_ROUTES.workflowCustomization,
-              exact: true
-            })
+          matchPath(pathname, {
+            path: PROTECTED_ROUTES.workflowCustomization,
+            exact: true
+          })
         )
       ) {
         const pathArray = pathname.split('/');
@@ -205,56 +247,58 @@ const Breadcrumb = (): React.ReactElement => {
     (showDistrict || activeRoute.includes(':regionId') || showBranch);
 
   const sections: ISection[] = useMemo(() => {
-    const result = [];
+    const workflow = workflowSections(pathname, workflowTitle);
+    if (workflow) {
+      return workflow;
+    }
     if (customBreadcrumb && !customBreadcrumb.appendParent) {
       // we have a custom breadcrumb for certain routes
       // this if block executes when current route is one of customBreadcrumb routes
-      result.push(customBreadcrumb);
-      return result; // function execution ends here
+      return [customBreadcrumb]; // function execution ends here
     }
-    if (region?.name && showRegion) {
-      result.push({
-        label: region.name,
-        route: PROTECTED_ROUTES.regionSummary.replace(':regionId', region.id).replace(':tenantId', region.tenantId)
-      });
-    }
-    if (district?.name && showDistrict) {
-      result.push({
-        label: district.name,
-        route: PROTECTED_ROUTES.districtSummary
-          .replace(':districtId', district.id)
-          .replace(':tenantId', district.tenantId)
-      });
-    }
-    if (chiefdom?.name && showOU) {
-      result.push({
-        label: chiefdom.name,
-        route: PROTECTED_ROUTES.chiefdomSummary
-          .replace(':chiefdomId', chiefdom.id)
-          .replace(':tenantId', chiefdom.tenantId)
-      });
-    }
-    if (healthFacility?.name && showSite) {
-      result.push({
-        label: healthFacility.name,
-        route: PROTECTED_ROUTES.healthFacilitySummary
-          .replace(':healthFacilityId', healthFacility.id?.toString())
-          .replace(':tenantId', healthFacility.tenantId?.toString())
-      });
-    }
-    if (branch?.name && showBranch) {
+    const branchTenant = () => {
       const branchParams = matchPath(pathname, {
         path: PROTECTED_ROUTES.branchSummary,
         exact: true
       })?.params as { tenantId?: string } | undefined;
-      const currentBranchTenantId = branchTenantId ?? branchParams?.tenantId;
-      result.push({
-        label: branch.name,
-        route: PROTECTED_ROUTES.branchSummary
-          .replace(':branchId', branch.id?.toString())
-          .replace(':tenantId', currentBranchTenantId?.toString() ?? '')
-      });
-    }
+      return (branchTenantId ?? branchParams?.tenantId)?.toString() ?? '';
+    };
+    const result: ISection[] = levelSections([
+      {
+        show: showRegion,
+        name: region?.name,
+        route: () =>
+          PROTECTED_ROUTES.regionSummary.replace(':regionId', region.id).replace(':tenantId', region.tenantId)
+      },
+      {
+        show: showDistrict,
+        name: district?.name,
+        route: () =>
+          PROTECTED_ROUTES.districtSummary.replace(':districtId', district.id).replace(':tenantId', district.tenantId)
+      },
+      {
+        show: showOU,
+        name: chiefdom?.name,
+        route: () =>
+          PROTECTED_ROUTES.chiefdomSummary.replace(':chiefdomId', chiefdom.id).replace(':tenantId', chiefdom.tenantId)
+      },
+      {
+        show: showSite,
+        name: healthFacility?.name,
+        route: () =>
+          PROTECTED_ROUTES.healthFacilitySummary
+            .replace(':healthFacilityId', healthFacility.id?.toString())
+            .replace(':tenantId', healthFacility.tenantId?.toString())
+      },
+      {
+        show: showBranch,
+        name: branch?.name,
+        route: () =>
+          PROTECTED_ROUTES.branchSummary
+            .replace(':branchId', String(branch?.id ?? ''))
+            .replace(':tenantId', branchTenant())
+      }
+    ]);
     if (customBreadcrumb && customBreadcrumb.appendParent) {
       // we have a custom breadcrumb for certain routes
       // this if block executes when current route is one of customBreadcrumb routes
@@ -269,6 +313,7 @@ const Breadcrumb = (): React.ReactElement => {
     return result;
   }, [
     customBreadcrumb,
+    workflowTitle,
     region.name,
     region.id,
     region.tenantId,
@@ -375,21 +420,11 @@ const Breadcrumb = (): React.ReactElement => {
         )
       };
       const currRoute = {
-        isSiteRoute: healthFacilityRoutes.some((route) =>
-          Boolean(matchPath(pathname, { path: route, exact: true }))
-        ),
-        isBranchRoute: branchRoutes.some((route) =>
-          Boolean(matchPath(pathname, { path: route, exact: true }))
-        ),
-        isOURoute: chiefdomRoutes.some((route) =>
-          Boolean(matchPath(pathname, { path: route, exact: true }))
-        ),
-        isDistrictRoute: districtRoutes.some((route) =>
-          Boolean(matchPath(pathname, { path: route, exact: true }))
-        ),
-        isRegionRoute: regionRoutes.some((route) =>
-          Boolean(matchPath(pathname, { path: route, exact: true }))
-        ),
+        isSiteRoute: healthFacilityRoutes.some((route) => Boolean(matchPath(pathname, { path: route, exact: true }))),
+        isBranchRoute: branchRoutes.some((route) => Boolean(matchPath(pathname, { path: route, exact: true }))),
+        isOURoute: chiefdomRoutes.some((route) => Boolean(matchPath(pathname, { path: route, exact: true }))),
+        isDistrictRoute: districtRoutes.some((route) => Boolean(matchPath(pathname, { path: route, exact: true }))),
+        isRegionRoute: regionRoutes.some((route) => Boolean(matchPath(pathname, { path: route, exact: true }))),
         isDashboardRoute: dashboardRoutes.some((route) =>
           Boolean(matchPath(prevPathname.current, { path: route, exact: true }))
         )
@@ -439,13 +474,16 @@ const Breadcrumb = (): React.ReactElement => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const redirectBasedOnUser = useCallback((currentUserRole: string, suiteAccess: string[]) => {
-    if (suiteAccess.length > 1) {
-      return PROTECTED_ROUTES.landingPage;
-    } else {
-      return getHomePageForUser(currentUserRole, permissions);
-    }
-  }, [permissions]);
+  const redirectBasedOnUser = useCallback(
+    (currentUserRole: string, suiteAccess: string[]) => {
+      if (suiteAccess.length > 1) {
+        return PROTECTED_ROUTES.landingPage;
+      } else {
+        return getHomePageForUser(currentUserRole, permissions);
+      }
+    },
+    [permissions]
+  );
 
   return (
     <div className={`${styles.breadcrumb} d-flex align-items-center`}>

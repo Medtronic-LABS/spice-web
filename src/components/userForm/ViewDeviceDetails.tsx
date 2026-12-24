@@ -1,6 +1,6 @@
 import React from 'react';
 import APPCONSTANTS from '../../constants/appConstants';
-import styles from './ViewDeviceDetails.module.scss';
+import destructiveStyles from '../button/DestructiveButton.module.scss';
 
 // GET /user-service/user/device-mapping/{userId} entity (UserDeviceDetailsDTO)
 export interface IUserDeviceDetails {
@@ -56,7 +56,7 @@ const ViewDeviceDetails = ({
       </button>
       <button
         type='button'
-        className={`btn primary-btn ${styles.deleteBtn}`}
+        className={`btn primary-btn ${destructiveStyles.destructive}`}
         data-testid='delete-device-mapping'
         disabled={deleteDisabled}
         onClick={onDelete}

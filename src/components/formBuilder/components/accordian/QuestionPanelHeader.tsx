@@ -10,7 +10,7 @@ const QuestionPanelHeader = ({ field }: { field?: any }): React.ReactElement | n
   }
   const options: any[] = Array.isArray(field.optionsList) ? field.optionsList : [];
   return (
-    <div className='col-12 mb-2' data-testid='question-panel-header'>
+    <div className='col-12 mb-0dot5' data-testid='question-panel-header'>
       <div className='fw-bold'>Edit question</div>
       <div className='text-muted'>
         Field key <code>{field.id}</code> · Field type {typeOf(field)} (locked)

@@ -34,6 +34,8 @@ export interface IExtraActionIcon {
   iconStyle?: React.CSSProperties;
   onClick: (data: any) => void;
   hideIcon?: (rowData: any) => boolean;
+  /** The icon's accessible name for one row. Defaults to title, which is the same for every row. */
+  getAriaLabel?: (rowData: any) => string;
 }
 
 interface ICustomTableProps {
@@ -80,6 +82,11 @@ interface ICustomTableProps {
   activateTitle?: string;
   isRowDisabledStyle?: boolean;
   handleRowClick?: (data: any) => void;
+  /**
+   * The row's accessible name, used when handleRowClick makes the row open something. Without it a
+   * screen reader reads the row's cells, which is enough for a list whose first cell names the row.
+   */
+  rowAriaLabel?: (rowData: any) => string;
   handleCustomIconClicked?: (data: any) => void;
   /** Additional action icons rendered after the custom icon, each with its own click handler. */
   extraActionIcons?: IExtraActionIcon[];
@@ -146,6 +153,7 @@ const CustomTable = (props: ICustomTableProps) => {
     deleteTitle,
     activateTitle,
     handleRowClick,
+    rowAriaLabel,
     peerSupervisorList = [],
     isRowDisabledStyle = false,
     fixedIconPositions = false,
@@ -154,7 +162,8 @@ const CustomTable = (props: ICustomTableProps) => {
     rowIdKey = 'id',
     onSelectionChange,
     isRowSelectable,
-    extraActionIcons = []
+    extraActionIcons = [],
+    noDataText
   } = props;
 
   const [openDialog, setOpenDialog] = useState(false);
@@ -330,6 +339,21 @@ const CustomTable = (props: ICustomTableProps) => {
     if (handleRowClick) {
       handleRowClick(rowDataValue);
     }
+  };
+
+  /**
+   * Opens a row from the keyboard, as a click does with the mouse: Enter and Space are the keys a row
+   * that acts as a control is expected to answer to. Space is stopped so the page does not scroll.
+   * A key pressed inside a cell's own control belongs to that control, so the row ignores it.
+   * @param {React.KeyboardEvent<HTMLTableRowElement>} event - The keyboard event on the row
+   * @param {IAnyObject} rowDataValue - The data of the row
+   */
+  const handleRowKeyDown = (event: React.KeyboardEvent<HTMLTableRowElement>, rowDataValue: IAnyObject) => {
+    if (!handleRowClick || (event.key !== 'Enter' && event.key !== ' ') || event.target !== event.currentTarget) {
+      return;
+    }
+    event.preventDefault();
+    handleRowClick(rowDataValue);
   };
 
   /**
@@ -634,13 +658,18 @@ const CustomTable = (props: ICustomTableProps) => {
    * @param {number} rowIndex - The index of the row
    */
   const handleShowExtraActionIcons = (rowDataValue: IAnyObject, rowIndex: number) =>
-    extraActionIcons.map(({ key, title, Icon, iconStyle, onClick, hideIcon }) => {
+    extraActionIcons.map(({ key, title, Icon, iconStyle, onClick, hideIcon, getAriaLabel }) => {
       const isShowIcon = !hideIcon || !hideIcon(rowDataValue);
       return fixedIconPositions || isShowIcon ? (
-        <div
+        <button
+          type='button'
           key={key}
           className={`${styles.customIcon} ${fixedIconPositions && !isShowIcon ? styles.iconHidden : ''}`}
           data-testid={`${key}-icon`}
+          aria-label={getAriaLabel ? getAriaLabel(rowDataValue) : title}
+          // a hidden icon keeps the row's layout, so it is kept out of the tab order instead
+          tabIndex={isShowIcon ? 0 : -1}
+          aria-hidden={!isShowIcon}
           onClick={(e) => {
             e.stopPropagation();
             if (isShowIcon) {
@@ -649,9 +678,9 @@ const CustomTable = (props: ICustomTableProps) => {
           }}
         >
           <CustomTooltip title={title}>
-            <Icon style={iconStyle} aria-labelledby={`${key}-icon`} />
+            <Icon style={iconStyle} aria-hidden={true} />
           </CustomTooltip>
-        </div>
+        </button>
       ) : null;
     });
 
@@ -784,8 +813,14 @@ const CustomTable = (props: ICustomTableProps) => {
                 const isLastChild = (rowData.length || 0) === rowIndex + 1;
                 return (
                   <tr
-                    key={`row-${rowDataItem.id ?? 'idx'}-${rowIndex}`}
+                    key={
+                      // the row's own id keeps its element across a reorder; without one, its position
+                      rowDataItem[rowIdKey] !== undefined ? `row-${rowDataItem[rowIdKey]}` : `row-idx-${rowIndex}`
+                    }
                     onClick={() => navigateToDetail(rowDataItem)}
+                    onKeyDown={(e) => handleRowKeyDown(e, rowDataItem)}
+                    tabIndex={handleRowClick ? 0 : undefined}
+                    aria-label={rowAriaLabel ? rowAriaLabel(rowDataItem) : undefined}
                     className={handleRowStyle(isLastChild, rowDataItem)}
                     data-testid={`row-${rowDataItem.id || rowIndex}`}
                   >
@@ -818,7 +853,7 @@ const CustomTable = (props: ICustomTableProps) => {
             <tr className='cursor-default'>
               <td colSpan={getActionsLength(isAction())}>
                 {loading && <Loader isFullScreen={false} />}
-                {!loading && <div className='text-center'>{APPCONSTANTS.NO_RECORDS_FOUND}</div>}
+                {!loading && <div className='text-center'>{noDataText || APPCONSTANTS.NO_RECORDS_FOUND}</div>}
               </td>
             </tr>
           )}

@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import DownloadIcon from '../../assets/images/download.svg';
+import UploadIcon from '../../assets/images/upload_blue.svg';
+import CustomTable from '../../components/customTable/CustomTable';
+import DetailCard from '../../components/detailCard/DetailCard';
+import TextInput from '../../components/formFields/TextInput';
 import Loader from '../../components/loader/Loader';
+import ModalForm from '../../components/modal/ModalForm';
+import Tabs from '../../components/tabs/Tabs';
 import APPCONSTANTS from '../../constants/appConstants';
 import {
   exportWorkflowTranslations,
@@ -13,7 +20,7 @@ import {
   saveWorkflowTranslations,
   TranslationStatus
 } from '../../services/workflowVersionsAPI';
-import { fileDownload } from '../../utils/commonUtils';
+import { fileDownload, plural } from '../../utils/commonUtils';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { AutosaveStatus, useAutosave } from './DraftSaver';
 import { toastBuilderError } from './builderErrors';
@@ -36,7 +43,7 @@ export const STATUS_LABEL: Record<TranslationStatus, string> = {
 
 const STATUS_CLASS: Record<TranslationStatus, string> = {
   DONE: 'text-success',
-  MISSING: 'text-muted',
+  MISSING: 'charcoal-grey-text',
   OUTDATED: 'text-warning'
 };
 
@@ -51,6 +58,9 @@ export const RESULT_LABEL: Record<ImportResult, string> = {
   BLOCKED: 'Blocked (drops a {placeholder})',
   TOO_LONG: 'Too long'
 };
+
+/** One row of an upload's check. */
+type IUploadRow = ITranslationImport['rows'][number];
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -68,7 +78,53 @@ interface IBuilderTranslationsProps {
  * Outdated), the coverage, inline edit, Mark reviewed for an outdated text whose translation is still right, and Excel
  * download and upload (checked first, then applied to the draft). Everything is saved into the draft; phones see it
  * only after Publish.
+ * UHIS-4043: a DetailCard with the app's search, Download and Upload buttons and tabs, the texts in CustomTable, and the
+ * upload check in ModalForm, like the Region page.
  */
+/** Cell renderers for the texts and upload-check tables, at module scope so they are not rebuilt inside the page on
+ * every render (SonarQube S6478). CustomTable calls a cellFormatter, so these are plain functions, not components. */
+const whereCell = (row: ITranslationText) => <span data-testid='translation-row'>{row.where}</span>;
+
+const englishCell = (language: string) => (row: ITranslationText) => (
+  <>
+    {row.en}
+    {row.status === 'OUTDATED' && row.translatedFrom && (
+      <div className='fs-0dot75 charcoal-grey-text'>
+        {language} was written for: {row.translatedFrom}
+      </div>
+    )}
+  </>
+);
+
+const statusCell =
+  (canEdit: boolean, busy: boolean, markReviewed: (row: ITranslationText) => void) => (row: ITranslationText) => (
+    <>
+      <span className={STATUS_CLASS[row.status]} data-testid='translation-status'>
+        {STATUS_LABEL[row.status]}
+      </span>
+      {row.status === 'OUTDATED' && canEdit && (
+        <button
+          type='button'
+          className='btn btn-link p-0 d-block'
+          disabled={busy}
+          aria-label={`Mark reviewed: ${row.en}`}
+          onClick={() => markReviewed(row)}
+        >
+          Mark reviewed
+        </button>
+      )}
+    </>
+  );
+
+const uploadWhereCell = (r: IUploadRow) => <span data-testid='upload-row'>{r.where || r.key}</span>;
+
+const uploadResultCell = (r: IUploadRow) => (
+  <>
+    {RESULT_LABEL[r.result]}
+    {r.message && <div className='fs-0dot75 charcoal-grey-text'>{r.message}</div>}
+  </>
+);
+
 const BuilderTranslations = ({
   workflowKey,
   onSaved,
@@ -123,7 +179,7 @@ const BuilderTranslations = ({
   );
 
   if (!data) {
-    return <Loader />;
+    return <Loader isFullScreen={false} />;
   }
   // PRD UC-05: filter by status, and search the place, English, translation or key
   const query = search.trim().toLowerCase();
@@ -207,39 +263,78 @@ const BuilderTranslations = ({
     }
   };
 
+  /** The translation cell: the text (or Add), or the inline editor of the text being edited. */
+  const translationCell = (row: ITranslationText) => {
+    if (editing?.key !== row.key) {
+      return (
+        <TranslationValue
+          value={row.bn}
+          canEdit={canEdit}
+          label={`Edit ${language} for ${row.en}`}
+          addText={`Add ${language}`}
+          onEdit={() => setEditing({ key: row.key, value: row.bn })}
+        />
+      );
+    }
+    const tooLong = [...editing.value].length > row.maxLength;
+    return (
+      <div className='d-flex flex-column gap-0dot25'>
+        <TextInput
+          name={`translation-${row.key}`}
+          isShowLabel={false}
+          value={editing.value}
+          autoFocus
+          error={tooLong ? `Use ${row.maxLength} characters or fewer.` : ''}
+          onChange={(e) => setEditing({ key: row.key, value: e.target.value })}
+          // PRD UC-05: leaving the field saves it (and updates the status); Save and Cancel do their own
+          onBlur={(e) => {
+            if (!(e.relatedTarget as HTMLElement | null)?.dataset?.translationAction) {
+              autosave.saveNow();
+            }
+          }}
+        />
+        <div className='d-flex gap-0dot5'>
+          <button
+            type='button'
+            className='btn primary-btn'
+            data-translation-action='save'
+            disabled={busy || tooLong}
+            onClick={() => save(row, editing.value)}
+          >
+            Save
+          </button>
+          <button
+            type='button'
+            className='btn secondary-btn'
+            data-translation-action='cancel'
+            disabled={busy}
+            onClick={() => setEditing(undefined)}
+          >
+            Cancel
+          </button>
+        </div>
+        <AutosaveStatus {...autosave} />
+      </div>
+    );
+  };
+
   return (
     <div data-testid='translations'>
-      <p className='text-muted small mb-2' data-testid='translations-intro'>
-        Translators work in Excel: download the file, fill in the language column, upload it. Every text has a permanent
-        key, so renaming or moving a question never breaks a translation.
-        {canEdit && ' Uploading only changes translations. It never adds or removes questions and never changes logic.'}
-      </p>
-      <div className='d-flex align-items-center gap-3 mb-2 flex-wrap'>
-        <span data-testid='coverage-summary'>
-          {language} {data.coverage}%: {data.done} done, {data.missing} missing, {data.outdated} outdated
-        </span>
-        <span className='flex-grow-1' />
-        <input
-          type='search'
-          className='form-control form-control-sm w-auto'
-          placeholder='Search texts'
-          aria-label='Search translations'
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <button type='button' className='btn btn-sm btn-outline-primary' onClick={download}>
-          Download Excel
-        </button>
-        {canEdit && (
-          <>
-            <button
-              type='button'
-              className='btn btn-sm btn-outline-primary'
-              disabled={busy}
-              onClick={() => fileInput.current?.click()}
-            >
-              Upload Excel
-            </button>
+      <DetailCard
+        header='Translations'
+        isSearch={true}
+        searchPlaceholder='Search texts'
+        onSearch={setSearch}
+        buttonIcon={DownloadIcon}
+        buttonLabel='Download Excel'
+        onButtonClick={download}
+        customLabel={canEdit ? 'Upload Excel' : undefined}
+        customButtonIcon={UploadIcon}
+        customButtonDisabled={busy}
+        onCustomClick={() => fileInput.current?.click()}
+      >
+        <>
+          {canEdit && (
             <input
               ref={fileInput}
               type='file'
@@ -248,184 +343,117 @@ const BuilderTranslations = ({
               data-testid='translation-upload'
               onChange={(e) => check(e.target.files?.[0])}
             />
-          </>
-        )}
-        <fieldset className='btn-group' aria-label='Filter'>
-          {FILTERS.map((f) => (
-            <button
-              key={f.value}
-              type='button'
-              className={`btn btn-sm ${filter === f.value ? 'btn-primary' : 'btn-outline-secondary'}`}
-              aria-pressed={filter === f.value}
-              onClick={() => setFilter(f.value)}
-            >
-              {f.label}
-            </button>
-          ))}
-        </fieldset>
-      </div>
-
-      {upload && (
-        <div className='border rounded p-3 mb-3' data-testid='upload-check'>
-          <div className='fw-bold mb-2'>Check of {upload.file.name}</div>
-          <ul className='mb-2' data-testid='upload-summary'>
-            {(Object.keys(RESULT_LABEL) as ImportResult[])
-              .filter((r) => upload.check.summary[r] > 0)
-              .map((r) => (
-                <li key={r}>
-                  {RESULT_LABEL[r]}: {upload.check.summary[r]}
-                </li>
-              ))}
-          </ul>
-          {!!upload.check.ignoredColumns?.length && (
-            <p className='text-muted small mb-2' data-testid='upload-ignored-columns'>
-              Columns not read: {upload.check.ignoredColumns.join(', ')}. Only the {language} column is used.
-            </p>
           )}
-          {upload.check.rows.some((r) => r.result !== 'BLANK') && (
-            <table className='table table-sm mb-2'>
-              <thead>
-                <tr>
-                  <th>Row</th>
-                  <th>Where</th>
-                  <th>{language} now</th>
-                  <th>{language} in the file</th>
-                  <th>Result</th>
-                </tr>
-              </thead>
-              <tbody>
-                {upload.check.rows
-                  .filter((r) => r.result !== 'BLANK')
-                  .map((r) => (
-                    <tr key={`${r.line}-${r.key}`} data-testid='upload-row'>
-                      <td>{r.line}</td>
-                      <td>{r.where || r.key}</td>
-                      <td>{r.currentBn}</td>
-                      <td>{r.fileBn}</td>
-                      <td>
-                        {RESULT_LABEL[r.result]}
-                        {r.message && <div className='text-muted small'>{r.message}</div>}
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          )}
-          <div className='d-flex gap-2'>
-            <button
-              type='button'
-              className='btn btn-sm btn-primary'
-              disabled={busy || upload.check.applicable === 0}
-              onClick={apply}
-            >
-              Apply {upload.check.applicable} change{upload.check.applicable === 1 ? '' : 's'} to the draft
-            </button>
-            <button type='button' className='btn btn-sm btn-link' disabled={busy} onClick={() => setUpload(undefined)}>
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
+          <p className='px-1dot25 pt-0dot75 mb-0dot5 fs-0dot875 charcoal-grey-text' data-testid='translations-intro'>
+            Translators work in Excel: download the file, fill in the language column, upload it. Every text has a
+            permanent key, so renaming or moving a question never breaks a translation.
+            {canEdit &&
+              ' Uploading only changes translations. It never adds or removes questions and never changes logic.'}
+          </p>
+          <p className='px-1dot25 mb-0dot5 primary-title' data-testid='coverage-summary'>
+            {language} {data.coverage}%: {data.done} done, {data.missing} missing, {data.outdated} outdated
+          </p>
+          <Tabs
+            tabs={FILTERS.map((f) => ({ key: f.value, label: f.label }))}
+            active={filter}
+            onChange={setFilter}
+            ariaLabel='Filter'
+          />
+          <CustomTable
+            rowData={shown}
+            rowIdKey='key'
+            columnsDef={[
+              {
+                id: 1,
+                name: 'where',
+                label: 'Where',
+                width: '22%',
+                cellFormatter: whereCell
+              },
+              { id: 2, name: 'type', label: 'Type', width: '10%' },
+              {
+                id: 3,
+                name: 'en',
+                label: 'English',
+                width: '24%',
+                cellFormatter: englishCell(language)
+              },
+              {
+                id: 4,
+                name: 'bn',
+                label: language,
+                width: '30%',
+                cellFormatter: translationCell
+              },
+              {
+                id: 5,
+                name: 'status',
+                label: 'Status',
+                width: '14%',
+                cellFormatter: statusCell(canEdit, busy, markReviewed)
+              }
+            ]}
+            isEdit={false}
+            isDelete={false}
+            noDataText='No texts match.'
+          />
+        </>
+      </DetailCard>
 
-      <div className='d-flex fw-bold border-bottom py-1 gap-3' data-testid='translations-header'>
-        <span style={{ flex: 2 }}>Where</span>
-        <span style={{ width: 110 }}>Type</span>
-        <span style={{ flex: 2 }}>English</span>
-        <span style={{ flex: 2 }}>{language}</span>
-        <span style={{ width: 120 }}>Status</span>
-      </div>
-      {!shown.length && (
-        <p className='text-muted mt-2' data-testid='translations-no-match'>
-          No texts match.
-        </p>
-      )}
-      {shown.map((row) => {
-        const isEditing = editing?.key === row.key;
-        const tooLong = isEditing && [...editing.value].length > row.maxLength;
-        return (
-          <div
-            key={row.key}
-            className='d-flex gap-3 py-2 border-bottom align-items-start'
-            data-testid='translation-row'
-          >
-            <span style={{ flex: 2, minWidth: 0 }}>{row.where}</span>
-            <span style={{ width: 110 }}>{row.type}</span>
-            <span style={{ flex: 2 }}>
-              {row.en}
-              {row.status === 'OUTDATED' && row.translatedFrom && (
-                <div className='text-muted small'>
-                  {language} was written for: {row.translatedFrom}
-                </div>
-              )}
-            </span>
-            <span style={{ flex: 2 }}>
-              {isEditing ? (
-                <span className='d-flex flex-column gap-1'>
-                  <span className='d-flex gap-1'>
-                    <input
-                      className={`form-control form-control-sm ${tooLong ? 'is-invalid' : ''}`}
-                      aria-label={`${language} for ${row.en}`}
-                      value={editing.value}
-                      autoFocus
-                      onChange={(e) => setEditing({ key: row.key, value: e.target.value })}
-                      // PRD UC-05: leaving the field saves it (and updates the status); Save and Cancel do their own
-                      onBlur={(e) => {
-                        if (!(e.relatedTarget as HTMLElement | null)?.dataset?.translationAction) {
-                          autosave.saveNow();
-                        }
-                      }}
-                    />
-                    <button
-                      type='button'
-                      className='btn btn-sm btn-primary'
-                      data-translation-action='save'
-                      disabled={busy || tooLong}
-                      onClick={() => save(row, editing.value)}
-                    >
-                      Save
-                    </button>
-                    <button
-                      type='button'
-                      className='btn btn-sm btn-link'
-                      data-translation-action='cancel'
-                      disabled={busy}
-                      onClick={() => setEditing(undefined)}
-                    >
-                      Cancel
-                    </button>
-                  </span>
-                  {tooLong && <span className='text-danger small'>Use {row.maxLength} characters or fewer.</span>}
-                  <AutosaveStatus {...autosave} />
-                </span>
-              ) : (
-                <TranslationValue
-                  value={row.bn}
-                  canEdit={canEdit}
-                  label={`Edit ${language} for ${row.en}`}
-                  addText={`Add ${language}`}
-                  onEdit={() => setEditing({ key: row.key, value: row.bn })}
-                />
-              )}
-            </span>
-            <span style={{ width: 120 }}>
-              <span className={STATUS_CLASS[row.status]} data-testid='translation-status'>
-                {STATUS_LABEL[row.status]}
-              </span>
-              {row.status === 'OUTDATED' && canEdit && (
-                <button
-                  type='button'
-                  className='btn btn-link btn-sm p-0 d-block'
-                  disabled={busy}
-                  aria-label={`Mark reviewed: ${row.en}`}
-                  onClick={() => markReviewed(row)}
-                >
-                  Mark reviewed
-                </button>
-              )}
-            </span>
+      <ModalForm
+        show={!!upload}
+        title={upload ? `Check of ${upload.file.name}` : ''}
+        cancelText='Cancel'
+        submitText={upload ? `Apply ${plural(upload.check.applicable, 'change')} to the draft` : ''}
+        submitDisabled={busy || !upload || upload.check.applicable === 0}
+        size='modal-xl'
+        handleCancel={() => setUpload(undefined)}
+        handleFormSubmit={apply}
+      >
+        {upload ? (
+          <div data-testid='upload-check'>
+            <ul className='mb-0dot5' data-testid='upload-summary'>
+              {(Object.keys(RESULT_LABEL) as ImportResult[])
+                .filter((r) => upload.check.summary[r] > 0)
+                .map((r) => (
+                  <li key={r}>
+                    {RESULT_LABEL[r]}: {upload.check.summary[r]}
+                  </li>
+                ))}
+            </ul>
+            {!!upload.check.ignoredColumns?.length && (
+              <p className='fs-0dot875 charcoal-grey-text mb-0dot5' data-testid='upload-ignored-columns'>
+                Columns not read: {upload.check.ignoredColumns.join(', ')}. Only the {language} column is used.
+              </p>
+            )}
+            {upload.check.rows.some((r) => r.result !== 'BLANK') && (
+              <CustomTable
+                rowData={upload.check.rows.filter((r) => r.result !== 'BLANK')}
+                columnsDef={[
+                  { id: 1, name: 'line', label: 'Row', width: '8%' },
+                  {
+                    id: 2,
+                    name: 'where',
+                    label: 'Where',
+                    width: '24%',
+                    cellFormatter: uploadWhereCell
+                  },
+                  { id: 3, name: 'currentBn', label: `${language} now`, width: '22%' },
+                  { id: 4, name: 'fileBn', label: `${language} in the file`, width: '22%' },
+                  {
+                    id: 5,
+                    name: 'result',
+                    label: 'Result',
+                    cellFormatter: uploadResultCell
+                  }
+                ]}
+                isEdit={false}
+                isDelete={false}
+              />
+            )}
           </div>
-        );
-      })}
+        ) : undefined}
+      </ModalForm>
     </div>
   );
 };

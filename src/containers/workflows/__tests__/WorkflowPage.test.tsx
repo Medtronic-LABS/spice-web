@@ -1,10 +1,13 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { Provider } from 'react-redux';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import configureStore from 'redux-mock-store';
 
 import WorkflowPage from '../WorkflowPage';
 import { PROTECTED_ROUTES } from '../../../constants/route';
 import { getClinicalWorkflows } from '../../../services/clinicalFormsAPI';
 import { getWorkflowPermissions } from '../../../services/workflowVersionsAPI';
+import { setWorkflowTitle } from '../../../store/common/actions';
 
 const mockPush = jest.fn();
 jest.mock('../../../utils/routerCompat', () => ({ useHistoryCompat: () => ({ push: mockPush }) }));
@@ -17,9 +20,13 @@ jest.mock('../../../services/workflowVersionsAPI', () => ({
 }));
 jest.mock('../VersionBar', () => {
   const { useEffect } = jest.requireActual('react');
-  const MockVersionBar = ({ workflowKey, onLoaded }: any) => {
+  const MockVersionBar = ({ workflowKey, onLoaded, refreshKey }: any) => {
     useEffect(() => onLoaded?.({ liveDisplayName: { en: mockLiveName, bn: '' } }), [onLoaded]);
-    return <div data-testid='version-bar'>versions of {workflowKey}</div>;
+    return (
+      <div data-testid='version-bar' data-refresh={refreshKey}>
+        versions of {workflowKey}
+      </div>
+    );
   };
   return { __esModule: true, default: MockVersionBar };
 });
@@ -40,17 +47,22 @@ jest.mock('../WorkflowDetails', () => ({
 }));
 jest.mock('../QuestionsList', () => ({
   __esModule: true,
-  default: ({ formType, onEdit, workflowKey }: any) => (
-    <button data-testid='editor' onClick={() => onEdit('fam', 'q1')}>
-      editing {formType} {workflowKey ? `draft of ${workflowKey}` : 'live form'}
-    </button>
+  default: ({ formType, onEdit, workflowKey, formTabs, reloadKey }: any) => (
+    <div>
+      {formTabs}
+      <button data-testid='editor' data-reload={reloadKey} onClick={() => onEdit('fam', 'q1')}>
+        editing {formType} {workflowKey ? `draft of ${workflowKey}` : 'live form'}
+      </button>
+    </div>
   )
 }));
 jest.mock('../QuestionRename', () => ({
   __esModule: true,
-  default: ({ formType, fieldId }: any) => (
+  default: ({ formType, fieldId, onSaved, onDone }: any) => (
     <div data-testid='question-rename'>
       renaming {formType} {fieldId}
+      <button onClick={onSaved}>rename autosaved</button>
+      <button onClick={onDone}>rename done</button>
     </div>
   )
 }));
@@ -68,19 +80,23 @@ jest.mock('../Translations', () => {
   return { __esModule: true, default: MockTranslations };
 });
 
+let store = configureStore([])({});
 const open = (path: string) =>
   render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path={PROTECTED_ROUTES.workflowPage} element={<WorkflowPage />} />
-        <Route path={PROTECTED_ROUTES.workflowQuestions} element={<WorkflowPage />} />
-        <Route path={PROTECTED_ROUTES.workflowTranslations} element={<WorkflowPage />} />
-      </Routes>
-    </MemoryRouter>
+    <Provider store={store}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path={PROTECTED_ROUTES.workflowPage} element={<WorkflowPage />} />
+          <Route path={PROTECTED_ROUTES.workflowQuestions} element={<WorkflowPage />} />
+          <Route path={PROTECTED_ROUTES.workflowTranslations} element={<WorkflowPage />} />
+        </Routes>
+      </MemoryRouter>
+    </Provider>
   );
 
 describe('WorkflowPage', () => {
   beforeEach(() => {
+    store = configureStore([])({});
     mockPush.mockClear();
     (getWorkflowPermissions as jest.Mock).mockResolvedValue({
       data: { entity: { enabled: true }, entityList: ['workflow.view', 'workflow.edit'] }
@@ -93,8 +109,23 @@ describe('WorkflowPage', () => {
     open('/workflows/anc');
 
     expect(await screen.findByText('Antenatal care')).toBeInTheDocument();
-    expect(screen.getByTestId('workflow-shown-as')).toHaveTextContent('Shown to health workers as “ANC”');
+    expect(screen.getByTestId('workflow-shown-as')).toHaveTextContent(/^ANC$/);
     expect(screen.getByTestId('step-details')).toHaveTextContent('details of anc');
+  });
+
+  it('gives the breadcrumb its name: Workflows / Antenatal care (UHIS-4043)', async () => {
+    open('/workflows/anc/questions');
+    await screen.findByText('Antenatal care');
+
+    expect(store.getActions()).toContainEqual(setWorkflowTitle({ key: 'anc', name: 'Antenatal care' }));
+  });
+
+  it('gives the breadcrumb no name for a workflow that cannot be opened', async () => {
+    (getWorkflowPermissions as jest.Mock).mockResolvedValue({ data: { entity: { enabled: true }, entityList: [] } });
+    open('/workflows/anc');
+    await screen.findByTestId('no-view-permission');
+
+    expect(store.getActions()).toEqual([]);
   });
 
   it('goes to the questions step from Next in step 1', async () => {
@@ -162,6 +193,24 @@ describe('WorkflowPage', () => {
 
     fireEvent.click(await screen.findByTestId('editor'));
     expect(await screen.findByTestId('question-rename')).toHaveTextContent('renaming cataract q1');
+    // UHIS-4043: the rename opens over the list, which stays on the page
+    expect(screen.getByTestId('editor')).toBeInTheDocument();
+  });
+
+  it('reads only the version bar again on an autosave of a name, and the list again when the rename closes', async () => {
+    open('/workflows/cataract/questions');
+    fireEvent.click(await screen.findByTestId('editor'));
+    const list = () => screen.getByTestId('editor').getAttribute('data-reload');
+    const bar = () => screen.getByTestId('version-bar').getAttribute('data-refresh');
+    const [listBefore, barBefore] = [list(), bar()];
+
+    fireEvent.click(screen.getByText('rename autosaved'));
+    expect(list()).toBe(listBefore);
+    expect(bar()).not.toBe(barBefore);
+
+    fireEvent.click(screen.getByText('rename done'));
+    expect(list()).not.toBe(listBefore);
+    expect(screen.queryByTestId('question-rename')).not.toBeInTheDocument();
   });
 
   it('shows no tabs when the workflow has one form', async () => {
@@ -171,12 +220,11 @@ describe('WorkflowPage', () => {
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
   });
 
-  it('says so for a workflow that does not exist, and goes back to the list', async () => {
+  it('says so for a workflow that does not exist', async () => {
     open('/workflows/nope');
 
     expect(await screen.findByText('This workflow was not found.')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Back to Workflows'));
-    expect(mockPush).toHaveBeenCalledWith(PROTECTED_ROUTES.workflows);
+    expect(screen.queryByText(/Back to Workflows/)).not.toBeInTheDocument();
   });
 
   describe('Workflow Builder switch (config.version.enabled)', () => {
@@ -209,12 +257,12 @@ describe('WorkflowPage', () => {
       expect(screen.getByTestId('version-bar')).toHaveTextContent('versions of anc');
     });
 
-    it('while on, goes back with "Back to Workflows" (UHIS-3849)', async () => {
+    it('while on, has no Back to Workflows button: the breadcrumb goes back (UHIS-4043)', async () => {
       builder(true, ['workflow.view']);
       open('/workflows/anc/questions?form=anc');
 
-      fireEvent.click(await screen.findByText('Back to Workflows'));
-      expect(mockPush).toHaveBeenCalledWith(PROTECTED_ROUTES.workflows);
+      await screen.findByTestId('version-bar');
+      expect(screen.queryByText(/Back to Workflows/)).not.toBeInTheDocument();
     });
 
     it('while on, shows the published display name to health workers (UHIS-3821)', async () => {
@@ -222,9 +270,7 @@ describe('WorkflowPage', () => {
       mockLiveName = 'Antenatal care';
       open('/workflows/anc');
 
-      await waitFor(() =>
-        expect(screen.getByTestId('workflow-shown-as')).toHaveTextContent('Shown to health workers as “Antenatal care”')
-      );
+      await waitFor(() => expect(screen.getByTestId('workflow-shown-as')).toHaveTextContent(/^Antenatal care$/));
       mockLiveName = '';
     });
 
@@ -233,7 +279,7 @@ describe('WorkflowPage', () => {
       open('/workflows/anc');
 
       await screen.findByTestId('version-bar');
-      expect(screen.getByTestId('workflow-shown-as')).toHaveTextContent('Shown to health workers as “ANC”');
+      expect(screen.getByTestId('workflow-shown-as')).toHaveTextContent(/^ANC$/);
     });
 
     it('while on, hides the workflow ID and roles and keeps the name and what health workers see', async () => {
@@ -241,9 +287,10 @@ describe('WorkflowPage', () => {
       open('/workflows/anc');
 
       await screen.findByTestId('version-bar');
-      expect(screen.getByRole('heading', { name: 'Antenatal care' })).toBeInTheDocument();
+      expect(screen.getByText('Antenatal care')).toBeInTheDocument();
       expect(screen.queryByTestId('workflow-status')).not.toBeInTheDocument();
-      expect(screen.getByTestId('workflow-shown-as')).toHaveTextContent('Shown to health workers as “ANC”');
+      expect(screen.getByText('Shown to health workers as')).toBeInTheDocument();
+      expect(screen.getByTestId('workflow-shown-as')).toHaveTextContent(/^ANC$/);
       expect(screen.queryByTestId('workflow-id')).not.toBeInTheDocument();
       expect(screen.queryByTestId('workflow-roles')).not.toBeInTheDocument();
     });
@@ -274,7 +321,7 @@ describe('WorkflowPage', () => {
     open('/workflows/maternal/questions');
 
     expect(await screen.findByTestId('editor')).toHaveTextContent('editing rmnch_anc_summary draft of maternal');
-    expect(screen.getByRole('heading', { name: 'Maternal visit' })).toBeInTheDocument();
+    expect(screen.getByText('Maternal visit')).toBeInTheDocument();
   });
 
   it("hides the forms the server's list marks view-only", async () => {

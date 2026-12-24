@@ -1,0 +1,12 @@
+// A red filled primary button for a destructive action (delete a device, discard a workflow draft).
+// primary-btn reads its colours from these variables; point them at the theme red.
+// Use with primary-btn: `btn primary-btn ${styles.destructive}`.
+.destructive {
+  --primary-btn-background: var(--red);
+  --primary-btn-hover-background: var(--red);
+  --primary-btn-active-background: var(--red);
+  --primary-btn-outline: var(--red);
+  &:hover:not(:disabled) {
+    filter: brightness(0.9);
+  }
+}

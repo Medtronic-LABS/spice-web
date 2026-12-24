@@ -1,4 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { Form } from 'react-final-form';
+
+import DetailCard from '../../components/detailCard/DetailCard';
+import SelectInput from '../../components/formFields/SelectInput';
+import TextInput from '../../components/formFields/TextInput';
+import Tabs from '../../components/tabs/Tabs';
 
 import {
   getWorkflowDraft,
@@ -13,6 +19,7 @@ import {
 import toastCenter from '../../utils/toastCenter';
 import { AutosaveStatus, useAutosave } from './DraftSaver';
 import { builderErrorText } from './builderErrors';
+import styles from './WorkflowBuilder.module.scss';
 
 interface IProps {
   workflowKey: string;
@@ -101,6 +108,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
  * operator and the value of each existing line change (Selva, UHIS-3822: ≥ or > first, ≤ or < second); gender is shown locked, and no
  * line is added or removed. The
  * change goes into the workflow's draft and reaches the phones only when the draft is published.
+ * UHIS-4043: a DetailCard with the app's tabs, SelectInput for the operator and TextInput for the years.
  */
 const DraftEligibilitySection = ({ workflowKey, permissions, refreshKey, onSaved }: IProps): React.ReactElement => {
   const [draft, setDraft] = useState<IWorkflowDraft | undefined>();
@@ -150,10 +158,13 @@ const DraftEligibilitySection = ({ workflowKey, permissions, refreshKey, onSaved
   }
   if (!draft.eligibilityEditable) {
     return (
-      <section data-testid='eligibility'>
-        <h5>Eligibility</h5>
-        <p className='text-muted'>Not editable in V1: this workflow&apos;s ages stay as the app sets them today.</p>
-      </section>
+      <DetailCard header='Eligibility'>
+        <section data-testid='eligibility' className='px-1dot25 py-1'>
+          <p className='fs-0dot875 charcoal-grey-text mb-0'>
+            Not editable in V1: this workflow&apos;s ages stay as the app sets them today.
+          </p>
+        </section>
+      </DetailCard>
     );
   }
 
@@ -165,16 +176,17 @@ const DraftEligibilitySection = ({ workflowKey, permissions, refreshKey, onSaved
   const setLine = (side: 'lower' | 'upper', next: Partial<IAgeLine>) =>
     setLines({ ...lines, [side]: { ...(lines[side] as IAgeLine), ...next } });
 
-  const yearsInput = (side: 'lower' | 'upper', label: string, invalid: boolean) => (
-    <input
-      aria-label={label}
+  const yearsInput = (side: 'lower' | 'upper', error: string | undefined) => (
+    <TextInput
+      name={`eligibility-${side}-years`}
+      isShowLabel={false}
       type='number'
       min={0}
       max={MAX_YEARS}
       step={1}
-      className={`form-control ${invalid ? 'is-invalid' : ''}`}
       value={lines[side]?.value ?? ''}
       disabled={!canEdit || busy}
+      error={error}
       onChange={(e) => setLine(side, { value: e.target.value === '' ? null : Math.trunc(Number(e.target.value)) })}
     />
   );
@@ -201,92 +213,87 @@ const DraftEligibilitySection = ({ workflowKey, permissions, refreshKey, onSaved
       return null;
     }
     const label = side === 'lower' ? 'First age criterion' : 'Second age criterion';
+    const option = (op: string) => ({ value: op, label: OP_SYMBOL[op] || op });
     return (
-      <div className='d-flex gap-2 align-items-start mb-2' data-testid={`eligibility-${side}`}>
-        <span className='form-control-plaintext' style={{ width: 60 }}>
-          Age
-        </span>
-        <select
-          aria-label={`${label} operator`}
-          className='form-select'
-          style={{ width: 110 }}
-          value={line.op}
-          disabled={!canEdit || busy}
-          onChange={(e) => setLine(side, { op: e.target.value })}
-        >
-          {AGE_OPS[side].map((op) => (
-            <option key={op} value={op}>
-              {OP_SYMBOL[op]}
-            </option>
-          ))}
-        </select>
-        <div style={{ width: 110 }}>
-          {yearsInput(side, `${label} in years`, !!errors[side])}
-          {errors[side] && <div className='invalid-feedback d-block'>{errors[side]}</div>}
+      <div className='d-flex gap-0dot5 align-items-start mb-0dot5' data-testid={`eligibility-${side}`}>
+        <span className={`form-control-plaintext ${styles.criterionWord}`}>Age</span>
+        <div className={styles.criterionField}>
+          <SelectInput
+            label={`${label} operator`}
+            showOnlyDropdown={true}
+            input={undefined}
+            options={AGE_OPS[side].map(option)}
+            value={option(line.op)}
+            disabled={!canEdit || busy}
+            // the menu opens over the card, which clips what overflows it
+            isModel={true}
+            onChange={(next: { value: string }) => setLine(side, { op: next.value })}
+          />
         </div>
+        <div className={styles.criterionField}>{yearsInput(side, errors[side])}</div>
         <span className='form-control-plaintext'>years</span>
       </div>
     );
   };
 
   return (
-    <section data-testid='eligibility' className='mb-3'>
-      <h5>Eligibility</h5>
-      <p className='mb-2' data-testid='eligibility-sentence'>
-        {summaryOf(draft.eligibilityGender, lines)}
-      </p>
-      {draft.eligibilitySharedWith && (
-        <p className='text-muted small' data-testid='eligibility-shared'>
-          {draft.name} and {draft.eligibilitySharedWith} share this age rule on the phone: changing it here changes it
-          for {draft.eligibilitySharedWith} too.
+    <DetailCard header='Eligibility'>
+      <section data-testid='eligibility' className='pb-1'>
+        <p className='px-1dot25 pt-1 mb-0dot5' data-testid='eligibility-sentence'>
+          {summaryOf(draft.eligibilityGender, lines)}
         </p>
-      )}
-      {/* PRD V1 UC-02: Inclusion and Exclusion tabs. No workflow has exclusion criteria, and V1 cannot add any */}
-      <div className='nav nav-tabs mb-2' role='tablist' aria-label='Eligibility criteria'>
-        {(['inclusion', 'exclusion'] as const).map((name) => (
-          <button
-            key={name}
-            type='button'
-            role='tab'
-            aria-selected={tab === name}
-            className={`nav-link ${tab === name ? 'active' : ''}`}
-            onClick={() => setTab(name)}
-          >
-            {name === 'inclusion' ? 'Inclusion' : 'Exclusion'}
-          </button>
-        ))}
-      </div>
-      {tab === 'exclusion' ? (
-        <p className='text-muted' role='tabpanel' data-testid='eligibility-exclusion'>
-          This workflow has no exclusion criteria. Criteria cannot be added in this version.
-        </p>
-      ) : (
-        <div role='tabpanel' data-testid='eligibility-inclusion'>
-          <div className='fw-bold mb-1'>All must match</div>
-          <div className='d-flex gap-2 mb-2' data-testid='eligibility-gender'>
-            <span className='form-control-plaintext' style={{ width: 60 }}>
-              Gender
-            </span>
-            <span className='form-control-plaintext'>
-              {draft.eligibilityGender ? `= ${draft.eligibilityGender}` : 'Any'}
-            </span>
-            <span className='form-control-plaintext text-muted small'>(locked)</span>
-          </div>
-          {row('lower')}
-          {row('upper')}
-        </div>
-      )}
-      {canEdit && (
-        <div className='d-flex gap-2 mt-2'>
-          <button
-            type='button'
-            className='btn btn-outline-secondary btn-sm'
-            disabled={busy || !changed}
-            onClick={() => setLines(saved)}
-          >
-            Undo
-          </button>
-          {/* PRD V1 UC-06: autosave + the header's Save draft replace this button
+        {draft.eligibilitySharedWith && (
+          <p className='px-1dot25 fs-0dot875 charcoal-grey-text' data-testid='eligibility-shared'>
+            {draft.name} and {draft.eligibilitySharedWith} share this age rule on the phone: changing it here changes it
+            for {draft.eligibilitySharedWith} too.
+          </p>
+        )}
+        {/* PRD V1 UC-02: Inclusion and Exclusion tabs. No workflow has exclusion criteria, and V1 cannot add any */}
+        <Tabs
+          tabs={[
+            { key: 'inclusion' as const, label: 'Inclusion' },
+            { key: 'exclusion' as const, label: 'Exclusion' }
+          ]}
+          active={tab}
+          onChange={setTab}
+          ariaLabel='Eligibility criteria'
+          className='mb-1'
+        />
+        {tab === 'exclusion' ? (
+          <p className='px-1dot25 fs-0dot875 charcoal-grey-text' role='tabpanel' data-testid='eligibility-exclusion'>
+            This workflow has no exclusion criteria. Criteria cannot be added in this version.
+          </p>
+        ) : (
+          // SelectInput needs a react-final-form form around it; the values stay in this section's own state
+          <Form
+            onSubmit={() => undefined}
+            render={() => (
+              <div className='px-1dot25' role='tabpanel' data-testid='eligibility-inclusion'>
+                <div className='fw-bold mb-0dot25'>All must match</div>
+                <div className='d-flex gap-0dot5 mb-0dot5' data-testid='eligibility-gender'>
+                  <span className={`form-control-plaintext ${styles.criterionWord}`}>Gender</span>
+                  <span className='form-control-plaintext'>
+                    {draft.eligibilityGender ? `= ${draft.eligibilityGender}` : 'Any'}
+                  </span>
+                  <span className='form-control-plaintext fs-0dot875 charcoal-grey-text'>(locked)</span>
+                </div>
+                {row('lower')}
+                {row('upper')}
+              </div>
+            )}
+          />
+        )}
+        {canEdit && (
+          <div className='d-flex align-items-center gap-0dot5 mt-0dot5 px-1dot25'>
+            <button
+              type='button'
+              className='btn secondary-btn'
+              disabled={busy || !changed}
+              onClick={() => setLines(saved)}
+            >
+              Undo
+            </button>
+            {/* PRD V1 UC-06: autosave + the header's Save draft replace this button
           <button
             type='button'
             className='btn btn-primary btn-sm'
@@ -297,10 +304,11 @@ const DraftEligibilitySection = ({ workflowKey, permissions, refreshKey, onSaved
             Save eligibility to draft
           </button>
           */}
-          <AutosaveStatus {...autosave} />
-        </div>
-      )}
-    </section>
+            <AutosaveStatus {...autosave} />
+          </div>
+        )}
+      </section>
+    </DetailCard>
   );
 };
 

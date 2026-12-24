@@ -9,6 +9,7 @@ export const initialState: ICommanState = {
   },
   labelName: null,
   labelNameLoading: false,
+  workflowTitle: null,
   error: null
 };
 
@@ -51,6 +52,11 @@ const regionReducer = (state = initialState, action = {} as CommonActions): ICom
         ...state,
         labelNameLoading: false,
         labelName: null
+      };
+    case COMMON_TYPES.SET_WORKFLOW_TITLE:
+      return {
+        ...state,
+        workflowTitle: action.title
       };
     default:
       return {

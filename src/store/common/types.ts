@@ -28,6 +28,12 @@ export interface ILabelName {
     p: string;
   };
 }
+/** UHIS-4043: the open workflow's name for the breadcrumb, with its key so another workflow's name is never shown. */
+export interface IWorkflowTitle {
+  key: string;
+  name: string;
+}
+
 export interface ICommanState {
   loading: boolean;
   sideMenu: {
@@ -35,6 +41,7 @@ export interface ICommanState {
   };
   labelName: ILabelName | null;
   labelNameLoading: boolean;
+  workflowTitle: IWorkflowTitle | null;
   error: string | null | Error;
 }
 
@@ -99,10 +106,16 @@ export interface IClearLabelName {
   type: typeof ACTION_TYPES.CLEAR_LABELNAME;
 }
 
+export interface ISetWorkflowTitle {
+  type: typeof ACTION_TYPES.SET_WORKFLOW_TITLE;
+  title: IWorkflowTitle;
+}
+
 export type CommonActions =
   | IFetchSideMenuRequest
   | IFetchSideMenuSuccess
   | IFetchSideMenuFailure
   | IClearSideMenu
   | ISetLabelName
-  | IClearLabelName;
+  | IClearLabelName
+  | ISetWorkflowTitle;

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 import Workflows from '../Workflows';
 import { getWorkflowList, getWorkflowPermissions, getWorkflowVersions } from '../../../services/workflowVersionsAPI';
@@ -71,22 +71,28 @@ describe('Workflows list', () => {
       (getWorkflowList as jest.Mock).mockResolvedValue({ data: { entityList: summaries } });
     });
 
-    it('lists the builder workflows with Version and Last updated, and no roles', async () => {
+    /** The names of the rows the table shows, in order. */
+    const shownNames = () => screen.getAllByTestId('workflow-name').map((n) => n.textContent);
+    const rowOf = (name: string) => screen.getByText(name).closest('tr') as HTMLElement;
+    const searchFor = (text: string) =>
+      fireEvent.change(screen.getByTestId('table-search-input'), { target: { value: text } });
+
+    it('lists the builder workflows in the table with Version and Last updated, and no roles', async () => {
       render(<Workflows />);
 
-      expect(await screen.findByLabelText('Open ANC')).toBeInTheDocument();
-      expect(screen.getAllByTestId('workflow-row')).toHaveLength(2);
-      expect(screen.getByTestId('workflow-header')).toHaveTextContent('Workflow nameVersionLast updated');
+      expect(await screen.findByText('ANC')).toBeInTheDocument();
+      expect(shownNames()).toEqual(['Member registration', 'ANC']);
+      expect(screen.getByRole('table')).toHaveTextContent('Workflow nameVersionLast updatedActions');
       expect(screen.getAllByTestId('workflow-version').map((v) => v.textContent)).toEqual(['v1', 'v7draft']);
-      expect(screen.getByLabelText('Open ANC')).toHaveTextContent('9 Dec 2026 by Asha Rahman');
-      expect(screen.getByLabelText('Open Member registration')).toHaveTextContent('1 Dec 2026');
+      expect(rowOf('ANC')).toHaveTextContent('9 Dec 2026 by Asha Rahman');
+      expect(rowOf('Member registration')).toHaveTextContent('1 Dec 2026');
       expect(screen.queryByTestId('workflow-roles')).not.toBeInTheDocument();
-      expect(screen.getAllByTestId('workflow-open-arrow')).toHaveLength(2);
+      expect(screen.getAllByTestId('workflow-history-icon')).toHaveLength(2);
     });
 
     it('opens with workflow.view, and not without it (UHIS-3850)', async () => {
       const { unmount } = render(<Workflows />);
-      expect(await screen.findByLabelText('Open ANC')).toBeInTheDocument();
+      expect(await screen.findByText('ANC')).toBeInTheDocument();
       unmount();
 
       (getWorkflowList as jest.Mock).mockClear();
@@ -98,7 +104,7 @@ describe('Workflows list', () => {
 
     it('marks a workflow with unpublished changes', async () => {
       render(<Workflows />);
-      await screen.findByLabelText('Open ANC');
+      await screen.findByText('ANC');
 
       expect(screen.getAllByTestId('workflow-draft')).toHaveLength(1);
       expect(screen.getByTestId('workflow-draft')).toHaveTextContent('draft');
@@ -131,9 +137,9 @@ describe('Workflows list', () => {
         }
       });
       render(<Workflows />);
-      await screen.findByLabelText('Open ANC');
+      await screen.findByText('ANC');
 
-      fireEvent.click(screen.getByLabelText('History of ANC'));
+      fireEvent.click(within(rowOf('ANC')).getByTestId('workflow-history-icon'));
 
       expect(await screen.findByTestId('history-drawer')).toHaveTextContent('History · ANC');
       expect(screen.getByTestId('history')).toBeInTheDocument();
@@ -150,34 +156,64 @@ describe('Workflows list', () => {
 
     it('searches by name and opens a workflow', async () => {
       render(<Workflows />);
-      await screen.findByLabelText('Open ANC');
+      await screen.findByText('ANC');
 
-      fireEvent.change(screen.getByLabelText('Search workflows'), { target: { value: 'member' } });
-      expect(screen.getAllByTestId('workflow-row')).toHaveLength(1);
-      fireEvent.click(screen.getByLabelText('Open Member registration'));
+      searchFor('member');
+      await waitFor(() => expect(shownNames()).toEqual(['Member registration']));
+      fireEvent.click(rowOf('Member registration'));
       expect(mockPush).toHaveBeenCalledWith('/workflows/member-registration/questions');
     });
 
-    it('opens a workflow with Enter', async () => {
+    it('opens a workflow with Enter on the focused row (UHIS-3849)', async () => {
       render(<Workflows />);
-      fireEvent.keyDown(await screen.findByLabelText('Open ANC'), { key: 'Enter' });
+      await screen.findByText('ANC');
+
+      const row = screen.getByLabelText('Open ANC');
+      expect(row).toBe(rowOf('ANC'));
+      expect(row).toHaveAttribute('tabindex', '0');
+
+      fireEvent.keyDown(row, { key: 'Enter' });
+
       expect(mockPush).toHaveBeenCalledWith('/workflows/anc/questions');
+    });
+
+    it('names every row and its History button for a screen reader', async () => {
+      render(<Workflows />);
+      await screen.findByText('ANC');
+
+      expect(screen.getAllByTestId('workflow-name').map((n) => n.closest('tr')?.getAttribute('aria-label'))).toEqual([
+        'Open Member registration',
+        'Open ANC'
+      ]);
+      expect(screen.getByRole('button', { name: 'History of ANC' })).toBe(
+        within(rowOf('ANC')).getByTestId('workflow-history-icon')
+      );
+      expect(screen.getByRole('button', { name: 'History of Member registration' })).toBeInTheDocument();
     });
 
     it('says when no workflow matches the search, ignoring case, and shows all again when cleared', async () => {
       render(<Workflows />);
-      await screen.findByLabelText('Open ANC');
-      const search = screen.getByLabelText('Search workflows');
+      await screen.findByText('ANC');
 
-      fireEvent.change(search, { target: { value: 'anc' } });
-      expect(screen.getAllByTestId('workflow-row')).toHaveLength(1);
-      fireEvent.change(search, { target: { value: 'xyz' } });
-      expect(screen.getByTestId('workflow-no-match')).toHaveTextContent('No workflows match "xyz".');
-      fireEvent.change(search, { target: { value: '' } });
-      expect(screen.getAllByTestId('workflow-row').map((r) => r.getAttribute('aria-label'))).toEqual([
-        'Open Member registration',
-        'Open ANC'
-      ]);
+      searchFor('anc');
+      await waitFor(() => expect(shownNames()).toEqual(['ANC']));
+      searchFor('xyz');
+      expect(await screen.findByText('No workflows match "xyz".')).toBeInTheDocument();
+      searchFor('');
+      await waitFor(() => expect(shownNames()).toEqual(['Member registration', 'ANC']));
+    });
+
+    it('pages the list ten rows at a time', async () => {
+      (getWorkflowList as jest.Mock).mockResolvedValue({
+        data: {
+          entityList: Array.from({ length: 12 }, (_, i) => ({ ...summaries[0], key: `wf-${i}`, name: `Workflow ${i}` }))
+        }
+      });
+      render(<Workflows />);
+      await screen.findByText('Workflow 0');
+
+      expect(screen.getAllByTestId('workflow-name')).toHaveLength(10);
+      expect(screen.queryByText('Workflow 10')).not.toBeInTheDocument();
     });
 
     it('shows an error banner with Retry when the list cannot be loaded, and Retry loads it', async () => {
@@ -187,7 +223,7 @@ describe('Workflows list', () => {
       expect(await screen.findByTestId('workflow-list-error')).toHaveTextContent('The workflows could not be loaded.');
       fireEvent.click(screen.getByText('Retry'));
 
-      expect(await screen.findByLabelText('Open ANC')).toBeInTheDocument();
+      expect(await screen.findByText('ANC')).toBeInTheDocument();
       expect(screen.queryByTestId('workflow-list-error')).not.toBeInTheDocument();
     });
   });

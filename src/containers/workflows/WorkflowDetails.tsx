@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import DetailCard from '../../components/detailCard/DetailCard';
 import APPCONSTANTS from '../../constants/appConstants';
 import {
   getAllWorkflows,
@@ -42,6 +43,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
  * Step 1 of the workflow page (UHIS-3424): About (read-only), Eligibility, Follow-up and the read-only built-in rules.
  * Eligibility and the visit rules are saved through the same two admin APIs as the old Workflow Settings page, only
  * what changed; nothing about what the server stores is different.
+ * UHIS-4043: each section is a DetailCard like the other admin pages, and the buttons are the app's own.
  */
 const WorkflowDetails = ({
   row,
@@ -151,41 +153,48 @@ const WorkflowDetails = ({
   const eligibilityWithoutBuilder = row.workflowName ? (
     workflow && <EligibilitySection all={conditions} rowKey={row.key} onChange={setConditions} />
   ) : (
-    <section data-testid='eligibility'>
-      <h5>Eligibility</h5>
-      <p className='text-muted'>Not set: this form has no workflow of its own, so it is shown to every member.</p>
-    </section>
+    <DetailCard header='Eligibility'>
+      <section data-testid='eligibility' className='px-1dot25 py-1'>
+        <p className='fs-0dot875 charcoal-grey-text mb-0'>
+          Not set: this form has no workflow of its own, so it is shown to every member.
+        </p>
+      </section>
+    </DetailCard>
+  );
+
+  // a label and its value, as the summary pages show them
+  const fact = (label: string, value: React.ReactNode, testId?: string) => (
+    <div className='col-lg-4 col-sm-6'>
+      <div className='fs-0dot875 charcoal-grey-text'>{label}</div>
+      <div className='primary-title' data-testid={testId}>
+        {value}
+      </div>
+    </div>
   );
 
   return (
-    <div data-testid='step-details'>
-      <section data-testid='about'>
-        <h5>About this workflow</h5>
-        <dl className='row mb-3'>
-          <dt className='col-sm-3'>Workflow name</dt>
-          <dd className='col-sm-9'>{row.name}</dd>
+    <div className='d-flex flex-column gap-0dot625' data-testid='step-details'>
+      <DetailCard header='About this workflow'>
+        <div className='row gy-1 mt-0dot25 mb-1dot25 mx-0dot5' data-testid='about'>
+          {fact('Workflow name', row.name)}
           {/* PRD V1 hides the workflow ID, roles and frequency: shown only while the builder is off */}
           {!workflowKey && (
             <>
-              <dt className='col-sm-3'>Workflow ID</dt>
-              <dd className='col-sm-9' data-testid='about-workflow-id'>
-                <code>{row.openFormType}</code>{' '}
-                <span className='text-muted'>(permanent: reports and other workflows use it)</span>
-              </dd>
-              <dt className='col-sm-3'>Display name</dt>
-              <dd className='col-sm-9'>{row.shownAs ?? 'Not shown as a tile'}</dd>
-              <dt className='col-sm-3'>User roles</dt>
-              <dd className='col-sm-9' data-testid='about-roles'>
-                {row.roleLabels.length ? row.roleLabels.join(', ') : 'Not set'}
-              </dd>
-              <dt className='col-sm-3'>How often it is filled</dt>
-              <dd className='col-sm-9' data-testid='about-frequency'>
-                Set by the app for now: see Built-in rules below.
-              </dd>
+              {fact(
+                'Workflow ID',
+                <>
+                  <code>{row.openFormType}</code>{' '}
+                  <span className='charcoal-grey-text'>(permanent: reports and other workflows use it)</span>
+                </>,
+                'about-workflow-id'
+              )}
+              {fact('Display name', row.shownAs ?? 'Not shown as a tile')}
+              {fact('User roles', row.roleLabels.length ? row.roleLabels.join(', ') : 'Not set', 'about-roles')}
+              {fact('How often it is filled', 'Set by the app for now: see Built-in rules below.', 'about-frequency')}
             </>
           )}
-        </dl>
-      </section>
+        </div>
+      </DetailCard>
       {workflowKey && (
         <DisplayNameSection
           workflowKey={workflowKey}
@@ -213,11 +222,11 @@ const WorkflowDetails = ({
       ) : (
         <BuiltInRules rowKey={row.key} />
       )}
-      <div className='d-flex gap-2 mt-3'>
+      <div className='d-flex align-items-center gap-0dot75'>
         {!workflowKey && (
           <button
             type='button'
-            className='btn btn-outline-secondary'
+            className='btn secondary-btn'
             disabled={!conditionsChanged && !rulesChanged}
             onClick={discard}
           >
@@ -226,18 +235,18 @@ const WorkflowDetails = ({
         )}
         {canEditDraft && (
           // leaving Step 1 drops what has not been autosaved yet; what is already in the draft stays
-          <button type='button' className='btn btn-outline-secondary' disabled={busy} onClick={onNext}>
+          <button type='button' className='btn secondary-btn' disabled={busy} onClick={onNext}>
             Discard changes
           </button>
         )}
-        <span className='text-muted small ms-auto align-self-center' data-testid='next-hint'>
+        <span className='fs-0dot875 charcoal-grey-text ms-auto' data-testid='next-hint'>
           Questions are on the next step.
         </span>
-        <button type='button' className='btn btn-outline-primary' onClick={onNext}>
+        <button type='button' className='btn secondary-btn' onClick={onNext}>
           Next: questions ›
         </button>
         {canEditDraft && (
-          <button type='button' className='btn btn-primary' disabled={busy} onClick={saveDetails}>
+          <button type='button' className='btn primary-btn' disabled={busy} onClick={saveDetails}>
             Save details
           </button>
         )}
@@ -245,7 +254,7 @@ const WorkflowDetails = ({
         {!workflowKey && (
           <button
             type='button'
-            className='btn btn-primary'
+            className='btn primary-btn'
             disabled={busy || (!conditionsChanged && !rulesChanged)}
             onClick={save}
           >

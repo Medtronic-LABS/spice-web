@@ -169,3 +169,15 @@ export const removeRedRiskFromRoleArray = (roleArray = []) => {
     (role: { name: string; displayName: string | null }) => role?.name !== redRisk && role?.displayName !== null
   );
 };
+
+/**
+ * `count` followed by `noun`, pluralised with a trailing 's' unless there is exactly one:
+ * `plural(1, 'value')` is '1 value', `plural(2, 'value')` is '2 values'.
+ * Written out so a count in a template literal needs no inline ternary (SonarQube S3358).
+ * @param count how many
+ * @param noun the singular noun
+ * @param suffix the plural ending, for a noun that does not simply take 's'
+ * @return {string} the count and the noun
+ */
+export const plural = (count: number, noun: string, suffix = 's'): string =>
+  `${count} ${noun}${count === 1 ? '' : suffix}`;

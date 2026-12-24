@@ -1,5 +1,6 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { builderErrorText } from './builderErrors';
+import styles from './WorkflowBuilder.module.scss';
 
 /**
  * PRD V1 UC-06: "Every change autosaves to the draft. Save draft forces a save and shows 'Draft saved.'"
@@ -152,19 +153,19 @@ export const AutosaveStatus = ({
   switch (state) {
     case 'saving':
       return (
-        <span className='text-muted small' data-testid='autosave-status'>
+        <span className='fs-0dot75 charcoal-grey-text' data-testid='autosave-status'>
           Saving…
         </span>
       );
     case 'saved':
       return (
-        <span className='text-muted small' data-testid='autosave-status'>
+        <span className='fs-0dot75 charcoal-grey-text' data-testid='autosave-status'>
           Saved to draft
         </span>
       );
     case 'error':
       return (
-        <span className='text-danger small' style={{ whiteSpace: 'pre-line' }} data-testid='autosave-status'>
+        <span className={`text-danger fs-0dot75 ${styles.autosaveError}`} data-testid='autosave-status'>
           Not saved: {error}
         </span>
       );

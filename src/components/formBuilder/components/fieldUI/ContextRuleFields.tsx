@@ -45,12 +45,12 @@ export const ContextRuleFields = ({ name, obj }: any) => {
   const disabled = obj?.readOnly === true;
   const context = CONTEXTS[obj?.contextRule?.context] ?? CONTEXTS.gestationalWeeks;
   return (
-    <div className='col-12 mb-2' data-testid='context-rule-fields'>
+    <div className='col-12 mb-0dot5' data-testid='context-rule-fields'>
       <div className='fw-bold'>{context.title}</div>
       <small className='text-muted'>
         The field shows when the {context.subject} passes every limit set here. Leave a limit blank for no limit.
       </small>
-      <div className='row g-2 mt-1'>
+      <div className='row g-0dot625 mt-0dot25'>
         {BOUNDS.map(({ key, label }) => (
           <div className='col-3' key={key}>
             <Field

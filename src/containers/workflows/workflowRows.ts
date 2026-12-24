@@ -56,7 +56,6 @@ export const ROLE_LABELS: Record<string, string> = {
 export interface IWorkflowRow {
   key: string;
   name: string;
-  initials: string;
   forms: IClinicalForm[];
   /** Role names for the chips; empty when the workflow has no manifest roles ("not set"). */
   roleLabels: string[];
@@ -89,12 +88,6 @@ const FORM_LABELS: Record<string, string> = {
 };
 
 export const formLabel = (formType: string): string => FORM_LABELS[formType] ?? formType;
-
-/** "Member registration" gives "MR"; one word gives its first two letters. */
-export const initialsOf = (name: string): string => {
-  const words = name.split(/\s+/).filter(Boolean);
-  return (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase();
-};
 
 /** The server's rows (key, name, forms, what health workers see, what is view-only, visit tabs, App rules); a failed read is passed on. */
 export const loadRowDefs = (): Promise<IRowDef[]> =>
@@ -151,7 +144,6 @@ export const buildRows = (forms: IClinicalForm[], defs: IRowDef[]): IWorkflowRow
       {
         key: def.key,
         name: def.name,
-        initials: initialsOf(def.name),
         forms: found,
         roleLabels: codes.map((code) => ROLE_LABELS[code] ?? code),
         lastEditedAt: latestOf(edited),

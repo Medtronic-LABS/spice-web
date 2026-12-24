@@ -1,0 +1,55 @@
+@use '../../styles/variables' as *;
+
+// UHIS-4043: the Workflow Builder screens use the app's own looks: the shared tabs (components/tabs) and the SS village
+// chips
+
+// the › between the workflow steps
+.stepSeparator {
+  color: $field-label-color;
+}
+
+.chipGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  border: 1px solid var(--secondary-btn-border-color);
+  background-color: var(--white-color, #fff);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.questionKey {
+  color: $field-label-color;
+  font-size: 0.8125rem;
+}
+
+// the eligibility line "Age [operator] [years] years": fixed widths so the lines line up
+.criterionWord {
+  width: 4rem;
+}
+
+.criterionField {
+  width: 7rem;
+}
+
+// the version history drawer: a <dialog> shown as Bootstrap's right offcanvas, so the dialog's own sizing is undone
+.historyDrawer:global(.offcanvas) {
+  --bs-offcanvas-width: 30rem;
+  visibility: visible;
+  left: auto;
+  height: auto;
+  max-height: none;
+}
+
+// an autosave error can run to several lines (the server's message)
+.autosaveError {
+  white-space: pre-line;
+}

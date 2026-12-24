@@ -41,6 +41,16 @@ const rows = () => [
   }
 ];
 
+/** The risk level a cell shows: the SelectInput's chosen option, in the cell's level box. */
+const levelOf = (label: string) => screen.getByLabelText(label).closest('[data-testid="cvd-level"]')?.textContent;
+
+/** Opens a SelectInput, which opens its menu on ArrowDown, and picks the option with that index or text. */
+const choose = async (label: string, pick: number | string) => {
+  fireEvent.keyDown(screen.getByLabelText(label), { key: 'ArrowDown' });
+  const options = await screen.findAllByRole('option');
+  fireEvent.click(typeof pick === 'number' ? options[pick] : (options.find((o) => o.textContent === pick) as Element));
+};
+
 const renderScreen = () =>
   render(
     <Provider store={configureStore({ reducer: (s = {}) => s })}>
@@ -58,7 +68,8 @@ describe('CvdChart', () => {
   it('shows the first entry as a grid of scores and levels, with no changes yet', async () => {
     renderScreen();
     expect(await screen.findByLabelText('Score for BMI <20, SBP >=180')).toHaveValue('24');
-    expect(screen.getByLabelText('Risk level for BMI <20, SBP <120')).toHaveValue('Low risk');
+    expect(levelOf('Risk level for BMI <20, SBP <120')).toBe('Low risk');
+    expect(screen.getByText('CVD Risk Chart')).toBeInTheDocument();
     expect(screen.getByText('No changes')).toBeInTheDocument();
     expect(screen.getByText('Save')).toBeDisabled();
   });
@@ -84,8 +95,21 @@ describe('CvdChart', () => {
     fireEvent.click(screen.getByText('Discard changes'));
     expect(screen.getByLabelText('Score for BMI <20, SBP >=180')).toHaveValue('24');
 
-    fireEvent.change(screen.getByLabelText('Age, gender and smoking'), { target: { value: '1' } });
+    await choose('Age, gender and smoking', 1);
     expect(screen.getByLabelText('Score for BMI <20, SBP <120')).toHaveValue('5');
+  });
+
+  it('changes a risk level and saves it (UHIS-4043)', async () => {
+    renderScreen();
+    await screen.findByLabelText('Score for BMI <20, SBP <120');
+
+    await choose('Risk level for BMI <20, SBP <120', 'High risk');
+    expect(levelOf('Risk level for BMI <20, SBP <120')).toBe('High risk');
+    expect(screen.getByText(/level Low risk to High risk/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Save'));
+
+    await waitFor(() => expect(saveCvdChart).toHaveBeenCalledTimes(1));
+    expect((saveCvdChart as jest.Mock).mock.calls[0][1].non_lab[0].risk_factors[0].risk_level).toBe('High risk');
   });
 
   it('shows nothing to a role that may not edit', async () => {

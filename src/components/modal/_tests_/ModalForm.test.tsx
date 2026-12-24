@@ -50,6 +50,16 @@ describe('<ModalForm />', () => {
     expect(screen.getByText('Deactivate')).toBeInTheDocument();
   });
 
+  it('adds the submit class to the submit button, e.g. the red destructive look', () => {
+    render(<ModalForm {...props} submitClassName='destructive' />);
+    expect(screen.getByText('Submit')).toHaveClass('btn', 'primary-btn', 'destructive');
+  });
+
+  it('keeps the plain primary submit button without a submit class', () => {
+    render(<ModalForm {...props} />);
+    expect(screen.getByText('Submit')).toHaveAttribute('class', 'btn primary-btn');
+  });
+
   it('should disable submit button when submitDisabled prop is true', () => {
     render(<ModalForm {...props} submitDisabled={true} />);
     expect(screen.getByText('Submit')).toBeDisabled();

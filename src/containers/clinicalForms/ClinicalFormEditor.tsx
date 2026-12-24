@@ -109,7 +109,7 @@ const ClinicalFormEditor = ({
 
   return ready && Object.keys(formData || {}).length ? (
     <>
-      <div className='d-flex justify-content-between align-items-center my-1'>
+      <div className='d-flex justify-content-between align-items-center my-0dot25'>
         <h5 className='m-0'>{formType}</h5>
         <IconButton label='Edit family order' isEdit={true} handleClick={() => setFamilyOrderModelOpen(true)} />
       </div>

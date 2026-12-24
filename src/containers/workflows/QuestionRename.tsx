@@ -1,4 +1,7 @@
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import TextInput from '../../components/formFields/TextInput';
+import Loader from '../../components/loader/Loader';
+import ModalForm from '../../components/modal/ModalForm';
 import APPCONSTANTS from '../../constants/appConstants';
 import { loadForm, saveForm, WORKFLOW_KEYS } from '../../services/workflowVersionsAPI';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
@@ -10,6 +13,7 @@ import { toastBuilderError } from './builderErrors';
  * Workflow Builder V1 (PRD UC-04, edit policy v1): with the builder on, a question's display name is the only thing
  * that changes, in English and the server's second language (culture table). Type, options, rules, mandatory, visibility and order stay as they are, so
  * they are shown read-only here. The change goes into the workflow's draft; phones get it only on Publish.
+ * UHIS-4043: it opens in the shared ModalForm with TextInput fields, like the other edit screens.
  */
 export const MAX_QUESTION_NAME = 300;
 /** Information and warning texts may be longer (PRD V1 VR-4); same types and limit as the server. */
@@ -107,16 +111,36 @@ const QuestionRename = ({
   );
 
   if (!form) {
-    return <div data-testid='question-rename-loading' />;
+    return (
+      <ModalForm
+        show={true}
+        title='Edit display name'
+        cancelText='Cancel'
+        submitText='Save to draft'
+        submitDisabled={true}
+        size='modal-lg'
+        handleCancel={onDone}
+        handleFormSubmit={onDone}
+      >
+        <div className='py-1dot5' data-testid='question-rename-loading'>
+          <Loader isFullScreen={false} />
+        </div>
+      </ModalForm>
+    );
   }
   if (!field) {
     return (
-      <div data-testid='question-rename'>
-        <p className='text-muted'>This question is not in the form.</p>
-        <button type='button' className='btn btn-outline-secondary' onClick={onDone}>
-          Back
-        </button>
-      </div>
+      <ModalForm
+        show={true}
+        title='Edit display name'
+        submitText='Back'
+        handleCancel={onDone}
+        handleFormSubmit={onDone}
+      >
+        <p className='mb-0' data-testid='question-rename'>
+          This question is not in the form.
+        </p>
+      </ModalForm>
     );
   }
 
@@ -138,64 +162,63 @@ const QuestionRename = ({
   };
 
   return (
-    <div data-testid='question-rename'>
-      <h5>Edit display name</h5>
-      <p className='text-muted'>
-        In this version only the display name of an existing question can change. Its type, options, rules and whether
-        it is mandatory stay as they are.
-      </p>
-      <dl className='row small'>
-        {questionFacts(form.formLayout || [], fieldId).map(({ label, values }) => (
-          <Fragment key={label}>
-            <dt className='col-3'>{label}</dt>
-            <dd className='col-9' data-testid={`question-fact-${label}`}>
-              {values.map((value) => (
-                <div key={value}>{value}</div>
-              ))}
-            </dd>
-          </Fragment>
-        ))}
-      </dl>
-      <div className='mb-3'>
-        <label className='form-label' htmlFor='question-name-en'>
-          Display name (English)
-        </label>
-        <input
-          id='question-name-en'
-          className={`form-control ${enError ? 'is-invalid' : ''}`}
-          value={en}
-          disabled={!canEditEnglish}
-          onChange={(e) => setEn(e.target.value)}
-        />
-        {enError && <div className='invalid-feedback'>{enError}</div>}
+    <ModalForm
+      show={true}
+      title='Edit display name'
+      cancelText='Cancel'
+      submitText='Save to draft'
+      submitDisabled={busy || !changed}
+      size='modal-lg'
+      handleCancel={onDone}
+      handleFormSubmit={save}
+    >
+      <div data-testid='question-rename'>
+        <p className='fs-0dot875 charcoal-grey-text'>
+          In this version only the display name of an existing question can change. Its type, options, rules and whether
+          it is mandatory stay as they are.
+        </p>
+        <div className='row gy-1 mb-1dot25'>
+          {questionFacts(form.formLayout || [], fieldId).map(({ label, values }) => (
+            <div key={label} className='col-sm-6'>
+              <div className='fs-0dot875 charcoal-grey-text'>{label}</div>
+              <div className='primary-title' data-testid={`question-fact-${label}`}>
+                {values.map((value) => (
+                  <div key={value}>{value}</div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className='row'>
+          <div className='col-sm-6'>
+            <TextInput
+              name='question-name-en'
+              label='Display name (English)'
+              value={en}
+              disabled={!canEditEnglish}
+              error={enError}
+              onChange={(e) => setEn(e.target.value)}
+            />
+          </div>
+          <div className='col-sm-6'>
+            <TextInput
+              name='question-name-translation'
+              label={`Display name (${languageName})`}
+              required={false}
+              value={translated}
+              lang={languageCode}
+              disabled={!canTranslate}
+              error={translatedError}
+              placeholder='Not translated: the app shows the English name'
+              onChange={(e) => setTranslated(e.target.value)}
+            />
+          </div>
+        </div>
+        <div className='text-end'>
+          <AutosaveStatus {...autosave} />
+        </div>
       </div>
-      <div className='mb-3'>
-        <label className='form-label' htmlFor='question-name-translation'>
-          Display name ({languageName})
-        </label>
-        <input
-          id='question-name-translation'
-          className={`form-control ${translatedError ? 'is-invalid' : ''}`}
-          value={translated}
-          lang={languageCode}
-          disabled={!canTranslate}
-          placeholder='Not translated: the app shows the English name'
-          onChange={(e) => setTranslated(e.target.value)}
-        />
-        {translatedError && <div className='invalid-feedback'>{translatedError}</div>}
-      </div>
-      <div className='d-flex gap-2'>
-        <button type='button' className='btn btn-outline-secondary' onClick={onDone}>
-          Cancel
-        </button>
-        <button type='button' className='btn btn-primary ms-auto' disabled={busy || !changed} onClick={save}>
-          Save to draft
-        </button>
-      </div>
-      <div className='mt-1 text-end'>
-        <AutosaveStatus {...autosave} />
-      </div>
-    </div>
+    </ModalForm>
   );
 };
 

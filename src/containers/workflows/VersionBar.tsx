@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import destructiveStyles from '../../components/button/DestructiveButton.module.scss';
+import ConfirmationModalPopup from '../../components/customTable/ConfirmationModalPopup';
+import ModalForm from '../../components/modal/ModalForm';
 import { PROTECTED_ROUTES } from '../../constants/route';
 import {
   discardWorkflowDraft,
@@ -64,6 +67,7 @@ const errorText = (e: unknown) => builderErrorText(e, 'Something went wrong');
  * once. Publish first lists the problems to fix, each linking to its place, or asks for confirmation with the change
  * list and translation warnings. History opens as a drawer, newest version first; an older one can be restored into
  * a draft, which is then published.
+ * UHIS-4043: the app's own buttons, and the Publish and Discard confirmations in the shared modals.
  */
 const VersionBar = ({
   workflowKey,
@@ -163,15 +167,15 @@ const VersionBar = ({
   };
 
   if (!draft) {
-    return <div className='text-muted small mb-2'>Loading version…</div>;
+    return <div className='fs-0dot75 charcoal-grey-text mb-0dot5'>Loading version…</div>;
   }
   const newName = draft.displayName?.en || '';
   // the tile name health workers will see after publishing: the new display name, else the live one, else the app's
   const shownName = newName || draft.liveDisplayName?.en || appName || '';
 
   return (
-    <div className='border rounded p-2 mb-3' data-testid='version-bar'>
-      <div className='d-flex align-items-center gap-2 flex-wrap'>
+    <div className='pb-0dot75' data-testid='version-bar'>
+      <div className='d-flex align-items-center gap-0dot5 flex-wrap'>
         <span className='badge bg-success' data-testid='live-version'>
           Live v{draft.liveVersion}
         </span>
@@ -180,39 +184,30 @@ const VersionBar = ({
             Draft v{draft.draftVersion}
           </span>
         ) : (
-          <span className='text-muted small'>No unpublished changes</span>
+          <span className='fs-0dot75 charcoal-grey-text'>No unpublished changes</span>
         )}
         {draft.hasDraft && draft.updatedByName && (
-          <span className='text-muted small'>
+          <span className='fs-0dot75 charcoal-grey-text'>
             last saved by {draft.updatedByName} · {when(draft.updatedAt)}
           </span>
         )}
         <span className='flex-grow-1' />
         {onEditDetails && (
-          <button
-            type='button'
-            className='btn btn-sm btn-outline-secondary'
-            onClick={onEditDetails}
-            data-testid='edit-details'
-          >
+          <button type='button' className='btn secondary-btn' onClick={onEditDetails} data-testid='edit-details'>
             Edit details
           </button>
         )}
-        <button
-          type='button'
-          className='btn btn-sm btn-outline-secondary'
-          onClick={() => loadHistory()}
-          data-testid='history-toggle'
-        >
-          <span className='d-inline-flex align-items-center gap-1'>
-            <ClockIcon />
+        <button type='button' className='btn secondary-btn' onClick={() => loadHistory()} data-testid='history-toggle'>
+          <span className='d-inline-flex align-items-center gap-0dot375'>
+            {/* smaller than the list's clock, to sit with the button text */}
+            <ClockIcon size={12} />
             History
           </span>
         </button>
         {canSave && (
           <button
             type='button'
-            className='btn btn-sm btn-outline-primary'
+            className='btn secondary-btn'
             disabled={busy}
             onClick={saveDraft}
             data-testid='save-draft'
@@ -223,7 +218,7 @@ const VersionBar = ({
         {draft.hasDraft && canPublish && (
           <button
             type='button'
-            className='btn btn-sm btn-outline-danger'
+            className={`btn primary-btn ${destructiveStyles.destructive}`}
             disabled={busy}
             onClick={() => setConfirm('discard')}
             data-testid='discard'
@@ -235,7 +230,7 @@ const VersionBar = ({
         {canPublish && (
           <button
             type='button'
-            className='btn btn-sm btn-primary'
+            className='btn primary-btn'
             disabled={busy || !draft.hasDraft}
             title={draft.hasDraft ? undefined : 'There are no changes to publish'}
             onClick={startPublish}
@@ -247,7 +242,7 @@ const VersionBar = ({
       </div>
 
       {draft.hasDraft && (draft.problems || []).length > 0 && (
-        <div className='alert alert-danger mt-2 mb-0 py-2' data-testid='draft-problems'>
+        <div className='alert alert-danger mt-0dot5 mb-0 py-0dot5' data-testid='draft-problems'>
           <strong>Fix these before publishing:</strong>
           <ul className='small mb-0'>
             {draft.problems.map((p) => {
@@ -272,69 +267,67 @@ const VersionBar = ({
       )}
 
       {draft.hasDraft && !confirm && draft.changes.length > 0 && (
-        <ul className='small mb-0 mt-2' data-testid='draft-changes'>
+        <ul className='small mb-0 mt-0dot5' data-testid='draft-changes'>
           {draft.changes.map((c) => (
             <li key={c}>{c}</li>
           ))}
         </ul>
       )}
 
-      {confirm === 'publish' && (
-        <div className='alert alert-primary mt-2 mb-0' data-testid='publish-confirm'>
-          <strong>Publish v{draft.draftVersion}?</strong>{' '}
-          {draft.displayNameEditable && shownName ? (
-            <span data-testid='publish-name'>Health workers will start seeing &ldquo;{shownName}&rdquo;.</span>
-          ) : (
-            'Health workers will get it on their next sync.'
-          )}
-          <ul className='small my-2'>
+      <ModalForm
+        show={confirm === 'publish'}
+        title={`Publish v${draft.draftVersion}?`}
+        cancelText='Cancel'
+        submitText={`Publish v${draft.draftVersion}`}
+        submitTestId='publish-confirm-button'
+        submitDisabled={busy || (draft.problems || []).length > 0}
+        size='modal-md'
+        handleCancel={() => setConfirm(undefined)}
+        handleFormSubmit={() =>
+          run(
+            () => publishWorkflow(workflowKey, draft.liveVersion),
+            `Published v${draft.draftVersion}. Health workers will see it on their next sync.`
+          )
+        }
+      >
+        <div data-testid='publish-confirm'>
+          <p>
+            {draft.displayNameEditable && shownName ? (
+              <span data-testid='publish-name'>Health workers will start seeing &ldquo;{shownName}&rdquo;.</span>
+            ) : (
+              'Health workers will get it on their next sync.'
+            )}
+          </p>
+          <ul className='fs-0dot875'>
             {draft.changes.map((c) => (
               <li key={c}>{c}</li>
             ))}
           </ul>
           {(draft.warnings || []).map((w) => (
-            <div key={w} className='small text-warning-emphasis mb-1' data-testid='publish-warning'>
+            <div key={w} className='fs-0dot875 text-warning-emphasis mb-0dot25' data-testid='publish-warning'>
               ⚠ {w}
             </div>
           ))}
-          <button
-            type='button'
-            className='btn btn-sm btn-primary me-2'
-            disabled={busy || (draft.problems || []).length > 0}
-            data-testid='publish-confirm-button'
-            onClick={() =>
-              run(
-                () => publishWorkflow(workflowKey, draft.liveVersion),
-                `Published v${draft.draftVersion}. Health workers will see it on their next sync.`
-              )
-            }
-          >
-            Publish v{draft.draftVersion}
-          </button>
-          <button type='button' className='btn btn-sm btn-link' onClick={() => setConfirm(undefined)}>
-            Cancel
-          </button>
         </div>
-      )}
+      </ModalForm>
 
-      {confirm === 'discard' && (
-        <div className='alert alert-warning mt-2 mb-0' data-testid='discard-confirm'>
-          Throw away every unpublished change? The live version v{draft.liveVersion} stays as it is.
-          <div className='mt-2'>
-            <button
-              type='button'
-              className='btn btn-sm btn-danger me-2'
-              disabled={busy}
-              onClick={() => run(() => discardWorkflowDraft(workflowKey), 'Draft discarded.')}
-            >
-              Discard draft
-            </button>
-            <button type='button' className='btn btn-sm btn-link' onClick={() => setConfirm(undefined)}>
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
+      <ConfirmationModalPopup
+        isOpen={confirm === 'discard'}
+        popupTitle='Discard draft?'
+        confirmationMessage={`Throw away every unpublished change? The live version v${draft.liveVersion} stays as it is.`}
+        cancelText='Cancel'
+        submitText='Discard draft'
+        submitTestId='discard-confirm-button'
+        submitClassName={destructiveStyles.destructive}
+        popupSize='modal-md'
+        handleCancel={() => setConfirm(undefined)}
+        handleSubmit={() => {
+          // the shared popup cannot grey out its button, so a second click while discarding does nothing
+          if (!busy) {
+            run(() => discardWorkflowDraft(workflowKey), 'Draft discarded.');
+          }
+        }}
+      />
 
       {history && (
         <HistoryDrawer onClose={() => setHistory(undefined)}>
@@ -346,7 +339,7 @@ const VersionBar = ({
               canRestore && (
                 <button
                   type='button'
-                  className='btn btn-sm btn-outline-secondary'
+                  className='btn secondary-btn'
                   disabled={busy}
                   onClick={() =>
                     run(

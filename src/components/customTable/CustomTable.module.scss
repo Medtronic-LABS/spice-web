@@ -43,6 +43,11 @@
       }
       tr {
         height: 3.25rem;
+        // a row that opens something is reachable with the keyboard, so it needs a visible focus ring
+        &:focus-visible {
+          outline: 2px solid $app-primary-color;
+          outline-offset: -2px;
+        }
         &.showRowHover:hover {
           background-color: $menu-item-hover-background;
           td {
@@ -93,6 +98,9 @@
     margin-right: 0.5rem;
     min-width: 1.5rem;
     width: 1.5rem;
+    padding: 0;
+    border: none;
+    background: transparent;
     display: flex;
     justify-content: center;
     align-items: center;

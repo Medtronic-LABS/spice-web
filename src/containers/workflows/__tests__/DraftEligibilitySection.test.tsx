@@ -60,7 +60,7 @@ describe('DraftEligibilitySection (UHIS-3822)', () => {
     );
     expect(screen.getByTestId('eligibility-gender')).toHaveTextContent('= Female');
     expect(screen.getByTestId('eligibility-shared')).toHaveTextContent('changes it for PNC too');
-    expect(screen.getByLabelText('First age criterion in years')).toHaveValue(14);
+    expect(screen.getByLabelText('eligibility-lower-years')).toHaveValue(14);
     expect(screen.queryByTestId('eligibility-save')).not.toBeInTheDocument();
   });
 
@@ -69,7 +69,7 @@ describe('DraftEligibilitySection (UHIS-3822)', () => {
       data: { entity: draft({ hasDraft: true, eligibility: { ...LIVE, lower: { op: '>=', value: 15 } } }) }
     });
     show();
-    fireEvent.change(await screen.findByLabelText('First age criterion in years'), { target: { value: '15' } });
+    fireEvent.change(await screen.findByLabelText('eligibility-lower-years'), { target: { value: '15' } });
 
     expect(screen.getByTestId('eligibility-sentence')).toHaveTextContent('Age ≥ 15 years');
 
@@ -88,31 +88,46 @@ describe('DraftEligibilitySection (UHIS-3822)', () => {
   it('has Inclusion and Exclusion tabs; Exclusion is empty and an unsaved age survives switching (PRD V1 UC-02)', async () => {
     (saveWorkflowDetailsDraft as jest.Mock).mockReturnValue(new Promise(() => undefined));
     show();
-    fireEvent.change(await screen.findByLabelText('First age criterion in years'), { target: { value: '15' } });
+    fireEvent.change(await screen.findByLabelText('eligibility-lower-years'), { target: { value: '15' } });
 
     fireEvent.click(screen.getByRole('tab', { name: 'Exclusion' }));
     expect(screen.getByTestId('eligibility-exclusion')).toHaveTextContent('no exclusion criteria');
-    expect(screen.queryByLabelText('First age criterion in years')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('eligibility-lower-years')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Inclusion' }));
-    expect(screen.getByLabelText('First age criterion in years')).toHaveValue(15);
+    expect(screen.getByLabelText('eligibility-lower-years')).toHaveValue(15);
   });
 
   it('offers ≥ or > on the first line and ≤ or < on the second, as symbols (Selva, UHIS-3822: no =, ≠ or between in V1)', async () => {
     show();
 
-    const lower = await screen.findByLabelText('First age criterion operator');
-    expect(Array.from((lower as HTMLSelectElement).options).map((o) => o.textContent)).toEqual(['≥', '>']);
-    const upper = screen.getByLabelText('Second age criterion operator');
-    expect(Array.from((upper as HTMLSelectElement).options).map((o) => o.textContent)).toEqual(['≤', '<']);
+    // UHIS-4043: the operator is the shared SelectInput; its options show once its menu is open
+    const optionsOf = (label: string) => {
+      fireEvent.keyDown(screen.getByLabelText(label), { key: 'ArrowDown' });
+      const shown = screen.getAllByRole('option').map((o) => o.textContent);
+      fireEvent.keyDown(screen.getByLabelText(label), { key: 'Escape' });
+      return shown;
+    };
+    await screen.findByLabelText('First age criterion operator');
+    expect(optionsOf('First age criterion operator')).toEqual(['≥', '>']);
+    expect(optionsOf('Second age criterion operator')).toEqual(['≤', '<']);
+  });
+
+  it('changes the operator from the menu and autosaves it (UHIS-4043)', async () => {
+    (saveWorkflowDetailsDraft as jest.Mock).mockResolvedValue({ data: { entity: draft() } });
+    show();
+
+    fireEvent.keyDown(await screen.findByLabelText('First age criterion operator'), { key: 'ArrowDown' });
+    fireEvent.click(screen.getByRole('option', { name: '>' }));
+    expect(screen.getByTestId('eligibility-sentence')).toHaveTextContent('Age > 14 years');
   });
 
   it('shows a missing value and a first value that is not smaller (PRD V2, V3)', async () => {
     show();
-    fireEvent.change(await screen.findByLabelText('First age criterion in years'), { target: { value: '' } });
+    fireEvent.change(await screen.findByLabelText('eligibility-lower-years'), { target: { value: '' } });
     expect(screen.getByText('Complete every eligibility criterion.')).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText('First age criterion in years'), { target: { value: '60' } });
+    fireEvent.change(screen.getByLabelText('eligibility-lower-years'), { target: { value: '60' } });
     expect(screen.getByText('The first value must be smaller.')).toBeInTheDocument();
   });
 
@@ -122,7 +137,7 @@ describe('DraftEligibilitySection (UHIS-3822)', () => {
       data: { entity: draft({ hasDraft: true, eligibility: half }) }
     });
     show();
-    fireEvent.change(await screen.findByLabelText('First age criterion in years'), { target: { value: '' } });
+    fireEvent.change(await screen.findByLabelText('eligibility-lower-years'), { target: { value: '' } });
 
     await waitFor(() => expect(saveWorkflowDetailsDraft).toHaveBeenCalledWith('anc', { eligibility: half }, 3), {
       timeout: 3000
@@ -133,7 +148,7 @@ describe('DraftEligibilitySection (UHIS-3822)', () => {
   it('a user without workflow.edit sees the criteria but cannot change them', async () => {
     show(['workflow.view', 'workflow.translate']);
 
-    expect(await screen.findByLabelText('First age criterion in years')).toBeDisabled();
+    expect(await screen.findByLabelText('eligibility-lower-years')).toBeDisabled();
     expect(screen.queryByTestId('eligibility-save')).not.toBeInTheDocument();
   });
 
@@ -149,7 +164,7 @@ describe('DraftEligibilitySection (UHIS-3822)', () => {
       response: { data: { errors: [{ message: 'The eligibility of ANC was changed elsewhere.' }] } }
     });
     show();
-    fireEvent.change(await screen.findByLabelText('First age criterion in years'), { target: { value: '15' } });
+    fireEvent.change(await screen.findByLabelText('eligibility-lower-years'), { target: { value: '15' } });
 
     await waitFor(
       () =>

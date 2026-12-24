@@ -172,6 +172,8 @@ interface IModalPopupTypes {
   cancelText: string;
   submitText: string;
   submitTestId?: string;
+  /** Extra classes for the submit button, e.g. the red destructive look. */
+  submitClassName?: string;
   handleCancel: () => void;
   handleSubmit: () => void;
   popupSize: IModalSize;
@@ -193,6 +195,7 @@ const ConfirmationModalPopup: React.FC<IModalPopupTypes> = ({
   handleSubmit,
   popupSize,
   submitTestId,
+  submitClassName,
   customButtonLabel,
   handleCustomButton,
   WarningMessage,
@@ -208,6 +211,7 @@ const ConfirmationModalPopup: React.FC<IModalPopupTypes> = ({
       handleFormSubmit={handleSubmit}
       size={popupSize}
       submitTestId={submitTestId}
+      submitClassName={submitClassName}
       customButtonLabel={customButtonLabel}
       handleCustomButton={handleCustomButton}
     >

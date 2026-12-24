@@ -53,6 +53,11 @@ describe('Common Reducer', () => {
     const newState = commonReducer(mainInitialState, action);
     expect(newState).toEqual(expectedState);
   });
+  it('keeps the open workflow name for the breadcrumb: SET_WORKFLOW_TITLE', () => {
+    const action: any = { type: COMMON_TYPES.SET_WORKFLOW_TITLE, title: { key: 'anc', name: 'Antenatal care' } };
+    const newState = commonReducer(mainInitialState, action);
+    expect(newState).toEqual({ ...mainInitialState, workflowTitle: { key: 'anc', name: 'Antenatal care' } });
+  });
   it('should handle default case', () => {
     const action: any = { type: 'UNKNOWN_ACTION_TYPE' };
     const newState = commonReducer(mainInitialState, action);

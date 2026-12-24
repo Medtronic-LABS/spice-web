@@ -66,15 +66,29 @@ describe('VersionBar (UHIS-3819 draft, publish, history)', () => {
     render(<VersionBar workflowKey='anc' refreshKey={0} onChanged={onChanged} permissions={ALL} />);
     fireEvent.click(await screen.findByTestId('publish'));
 
+    // UHIS-4043: the confirmation is the shared modal
     expect(await screen.findByTestId('publish-confirm')).toHaveTextContent(
-      'Publish v4? Health workers will get it on their next sync.'
+      'Health workers will get it on their next sync.'
     );
+    expect(screen.getByTestId('modal-title')).toHaveTextContent('Publish v4?');
+    expect(screen.getByTestId('modal-form')).toContainElement(screen.getByTestId('publish-confirm'));
     (getWorkflowDraft as jest.Mock).mockResolvedValue({ data: { entity: { ...noDraft, liveVersion: 4 } } });
     fireEvent.click(screen.getByTestId('publish-confirm-button'));
 
     await waitFor(() => expect(publishWorkflow).toHaveBeenCalledWith('anc', 3));
     expect(await screen.findByTestId('live-version')).toHaveTextContent('Live v4');
     expect(onChanged).toHaveBeenCalled();
+    expect(screen.queryByTestId('modal-form')).not.toBeInTheDocument();
+  });
+
+  it('closes the publish confirmation on Cancel without publishing', async () => {
+    render(<VersionBar workflowKey='anc' refreshKey={0} onChanged={onChanged} permissions={ALL} />);
+    fireEvent.click(await screen.findByTestId('publish'));
+    await screen.findByTestId('publish-confirm');
+
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(screen.queryByTestId('publish-confirm')).not.toBeInTheDocument();
+    expect(publishWorkflow).not.toHaveBeenCalled();
   });
 
   it('says which name health workers will start seeing when the display name changes (UHIS-3821)', async () => {
@@ -213,10 +227,25 @@ describe('VersionBar (UHIS-3819 draft, publish, history)', () => {
 
   it('discards the draft after confirming', async () => {
     render(<VersionBar workflowKey='anc' refreshKey={0} onChanged={onChanged} permissions={ALL} />);
-    fireEvent.click(await screen.findByTestId('discard'));
-    fireEvent.click(screen.getAllByText('Discard draft')[1]);
+    // a red filled primary button in the bar and in the modal (UHIS-4043)
+    expect(await screen.findByTestId('discard')).toHaveClass('primary-btn', 'destructive');
+    fireEvent.click(screen.getByTestId('discard'));
+    expect(screen.getByTestId('modal-title')).toHaveTextContent('Discard draft?');
+    expect(screen.getByTestId('discard-confirm-button')).toHaveClass('primary-btn', 'destructive');
+    expect(screen.getByText(/The live version v3 stays as it is/)).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('discard-confirm-button'));
 
     await waitFor(() => expect(discardWorkflowDraft).toHaveBeenCalledWith('anc'));
+    await waitFor(() => expect(screen.queryByTestId('modal-form')).not.toBeInTheDocument());
+  });
+
+  it('closes the discard confirmation on Cancel without discarding', async () => {
+    render(<VersionBar workflowKey='anc' refreshKey={0} onChanged={onChanged} permissions={ALL} />);
+    fireEvent.click(await screen.findByTestId('discard'));
+
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(screen.queryByTestId('modal-form')).not.toBeInTheDocument();
+    expect(discardWorkflowDraft).not.toHaveBeenCalled();
   });
 
   it('has Edit details, History, Save draft and Publish in the header (PRD UC-06)', async () => {
