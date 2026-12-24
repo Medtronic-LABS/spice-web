@@ -6,7 +6,7 @@
   "dependencies": {
     "@babel/core": "^7.29.0",
     "@reduxjs/toolkit": "^2.11.2",
-    "axios": "^1.13.6",
+    "axios": "^1.23.0",
     "axios-mock-adapter": "^2.1.0",
     "bootstrap": "^5.3.8",
     "browserslist": "^4.28.1",
@@ -75,7 +75,7 @@
     "jest-environment-jsdom": "^30.3.0",
     "jest-sonar-reporter": "^2.0.0",
     "sass": "^1.98.0",
-    "sonarqube-scanner": "^5.0.0",
+    "sonarqube-scanner": "^5.1.0",
     "typescript": "^5.9.3",
     "vite": "^8.0.0"
   },
