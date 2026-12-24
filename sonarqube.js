@@ -6,7 +6,7 @@ const { scan } = require('sonarqube-scanner');
 //   SONAR_TOKEN=<token> npm run sonar
 //
 // SONAR_TOKEN / SONAR_HOST_URL are the same names bitbucket-pipelines.yml already uses for the
-// CI Sonar step. Do not rename them to REACT_APP_* - vite.config.ts inlines every REACT_APP_
+// CI Sonar step. Do not rename them to REACT_APP_* - vite.config.mts inlines every REACT_APP_
 // variable into the client bundle, which would publish the token.
 const serverUrl = process.env.SONAR_HOST_URL || 'http://localhost:9000/';
 const token = process.env.SONAR_TOKEN;

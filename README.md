@@ -17,8 +17,8 @@
    Before start the application need to configure the environment variables.
    Sample environment config file `.env.example` rename the file to `.env` and customize the variable `REACT_APP_BASE_URL`.
 
-   - Npm version 8.0.0
-   - Node version 22.x.x
+   - Node version 24.x.x
+   - Npm version 11.x.x
 
 3. Install your dependencies
 
