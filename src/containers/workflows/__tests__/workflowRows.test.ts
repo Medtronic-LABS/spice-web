@@ -1,13 +1,5 @@
 import { getClinicalWorkflows, IClinicalForm } from '../../../services/clinicalFormsAPI';
-import {
-  buildRows,
-  formatEdited,
-  formLabel,
-  initialsOf,
-  loadRowDefs,
-  matchesSearch,
-  rowKeyForForm
-} from '../workflowRows';
+import { buildRows, formatEdited, formLabel, loadRowDefs, matchesSearch, rowKeyForForm } from '../workflowRows';
 
 import { SEEDED_ROWS as ROW_DEFS } from '../../../tests/mockData/workflowCatalogConstants';
 
@@ -91,9 +83,7 @@ describe('workflowRows', () => {
     expect(rowKeyForForm('pncNeonatal', ROW_DEFS)).toBeUndefined();
   });
 
-  it('makes initials, searches by name or role ignoring case, and formats a date in UTC', () => {
-    expect(initialsOf('Member registration')).toBe('MR');
-    expect(initialsOf('NCD')).toBe('NC');
+  it('searches by name or role ignoring case, and formats a date in UTC', () => {
     const [row] = buildRows([form('cataract', { tileRoles: ['FO_PO'] })], ROW_DEFS);
 
     expect(matchesSearch(row, 'CATA')).toBe(true);

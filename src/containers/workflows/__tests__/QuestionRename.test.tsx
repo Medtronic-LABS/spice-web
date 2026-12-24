@@ -59,8 +59,8 @@ describe('QuestionRename (PRD V1: only the question name changes)', () => {
   it('shows the names to edit and the rest of the question read-only', async () => {
     show(EDIT);
 
-    expect(await screen.findByLabelText('Display name (English)')).toHaveValue('Blood pressure');
-    expect(screen.getByLabelText('Display name (Bangla)')).toHaveValue('রক্তচাপ');
+    expect(await screen.findByLabelText(/Display name \(English\)/)).toHaveValue('Blood pressure');
+    expect(screen.getByLabelText(/Display name \(Bangla\)/)).toHaveValue('রক্তচাপ');
     expect(screen.getByTestId('question-fact-Type')).toHaveTextContent('Text');
     expect(screen.getByTestId('question-fact-Section')).toHaveTextContent('Section');
     expect(screen.getByText('Yes')).toBeInTheDocument();
@@ -68,9 +68,20 @@ describe('QuestionRename (PRD V1: only the question name changes)', () => {
     expect(screen.queryByText('Edit family order')).not.toBeInTheDocument();
   });
 
+  it('opens in the shared modal and closes on Cancel without saving (UHIS-4043)', async () => {
+    show(EDIT);
+
+    const body = await screen.findByTestId('question-rename');
+    expect(screen.getByTestId('modal-title')).toHaveTextContent('Edit display name');
+    expect(screen.getByTestId('modal-form')).toContainElement(body);
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(onDone).toHaveBeenCalled();
+    expect(saveForm).not.toHaveBeenCalled();
+  });
+
   it('saves only the new name into the draft and keeps everything else of the question', async () => {
     show(EDIT);
-    fireEvent.change(await screen.findByLabelText('Display name (English)'), { target: { value: 'BP reading' } });
+    fireEvent.change(await screen.findByLabelText(/Display name \(English\)/), { target: { value: 'BP reading' } });
     fireEvent.click(screen.getByText('Save to draft'));
 
     await waitFor(() => expect(saveForm).toHaveBeenCalled());
@@ -85,7 +96,7 @@ describe('QuestionRename (PRD V1: only the question name changes)', () => {
 
   it('removes the Bangla name when it is cleared, so the app shows English', async () => {
     show(EDIT);
-    fireEvent.change(await screen.findByLabelText('Display name (Bangla)'), { target: { value: '' } });
+    fireEvent.change(await screen.findByLabelText(/Display name \(Bangla\)/), { target: { value: '' } });
     fireEvent.click(screen.getByText('Save to draft'));
 
     await waitFor(() => expect(saveForm).toHaveBeenCalled());
@@ -94,7 +105,7 @@ describe('QuestionRename (PRD V1: only the question name changes)', () => {
 
   it('saves an empty or too long name with its warning; only Publish is blocked (UHIS-3852 VR-4)', async () => {
     show(EDIT);
-    const english = await screen.findByLabelText('Display name (English)');
+    const english = await screen.findByLabelText(/Display name \(English\)/);
     fireEvent.change(english, { target: { value: 'a'.repeat(301) } });
     expect(screen.getByText('Use 300 characters or fewer.')).toBeInTheDocument();
     expect(screen.getByText('Save to draft')).not.toBeDisabled();
@@ -108,7 +119,7 @@ describe('QuestionRename (PRD V1: only the question name changes)', () => {
 
   it('allows up to 1000 characters for an information text', async () => {
     show(EDIT, 'note');
-    const english = await screen.findByLabelText('Display name (English)');
+    const english = await screen.findByLabelText(/Display name \(English\)/);
     fireEvent.change(english, { target: { value: 'a'.repeat(1000) } });
     expect(screen.getByText('Save to draft')).not.toBeDisabled();
     fireEvent.change(english, { target: { value: 'a'.repeat(1001) } });
@@ -118,8 +129,8 @@ describe('QuestionRename (PRD V1: only the question name changes)', () => {
   it('lets a translator change the Bangla name only', async () => {
     show(TRANSLATE);
 
-    expect(await screen.findByLabelText('Display name (English)')).toBeDisabled();
-    expect(screen.getByLabelText('Display name (Bangla)')).not.toBeDisabled();
+    expect(await screen.findByLabelText(/Display name \(English\)/)).toBeDisabled();
+    expect(screen.getByLabelText(/Display name \(Bangla\)/)).not.toBeDisabled();
   });
 
   it('says so when the question is not in the form', async () => {

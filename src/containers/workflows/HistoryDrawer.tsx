@@ -1,17 +1,12 @@
 import { ReactNode } from 'react';
 
-/** PRD V1: the History clock on the list and in the workflow header. */
-export const ClockIcon = (): React.ReactElement => (
-  <svg width='16' height='16' viewBox='0 0 16 16' fill='none' aria-hidden='true' focusable='false'>
+import styles from './WorkflowBuilder.module.scss';
+
+/** PRD V1: the History clock on the list and in the workflow header; `size` in pixels (16 by default). */
+export const ClockIcon = ({ size = 16 }: { size?: number }): React.ReactElement => (
+  <svg width={size} height={size} viewBox='0 0 16 16' fill='none' aria-hidden='true' focusable='false'>
     <circle cx='8' cy='8' r='6.5' stroke='currentColor' strokeWidth='1.5' />
     <path d='M8 4.5V8l2.5 1.5' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' />
-  </svg>
-);
-
-/** The open arrow at the end of a list row. */
-export const OpenArrowIcon = (): React.ReactElement => (
-  <svg width='16' height='16' viewBox='0 0 16 16' fill='none' aria-hidden='true' focusable='false'>
-    <path d='M6 3.5L10.5 8 6 12.5' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' />
   </svg>
 );
 
@@ -34,14 +29,13 @@ const HistoryDrawer = ({ subtitle, onClose, children }: IProps): React.ReactElem
     />
     <dialog
       open
-      className='offcanvas offcanvas-end show p-0 m-0 border-0 border-start'
-      style={{ visibility: 'visible', width: 480, left: 'auto', height: 'auto', maxHeight: 'none' }}
+      className={`offcanvas offcanvas-end show p-0 m-0 border-0 border-start ${styles.historyDrawer}`}
       aria-label='Version history'
       data-testid='history-drawer'
     >
       <div className='offcanvas-header'>
         <h5 className='offcanvas-title'>
-          History{subtitle ? <span className='text-muted fw-normal'> · {subtitle}</span> : null}
+          History{subtitle ? <span className='charcoal-grey-text fw-normal'> · {subtitle}</span> : null}
         </h5>
         <button type='button' className='btn-close' aria-label='Close history' onClick={onClose} />
       </div>

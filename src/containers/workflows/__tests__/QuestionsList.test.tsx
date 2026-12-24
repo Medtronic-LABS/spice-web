@@ -45,14 +45,15 @@ const form = {
   ]
 };
 
-const renderList = (workflowKey?: string) =>
+const renderList = (workflowKey?: string, onEdit = jest.fn(), canEdit = true) =>
   render(
     <QuestionsList
       formType='cataract'
       workflowKey={workflowKey}
       hiddenSections={['referralInformation']}
       reloadKey={0}
-      onEdit={jest.fn()}
+      onEdit={onEdit}
+      canEdit={canEdit}
     />
   );
 
@@ -63,7 +64,7 @@ describe('QuestionsList', () => {
 
   it('shows rules, help text and every section with the builder off (Phase 3)', async () => {
     renderList();
-    expect(await screen.findByText('Referral Information')).toBeInTheDocument();
+    expect(await screen.findByText('Referral Information · 1 question')).toBeInTheDocument();
     expect(screen.getByTestId('question-shown-when')).toBeInTheDocument();
     expect(screen.getByText('Help text')).toBeInTheDocument();
     expect(screen.getByTestId('questions-summary')).toHaveTextContent('3 questions in 2 sections');
@@ -71,12 +72,51 @@ describe('QuestionsList', () => {
 
   it('hides "Shown when", Help text and the Referral section with the builder on (V1)', async () => {
     renderList('cataract');
-    expect(await screen.findByText('Eye examination')).toBeInTheDocument();
-    expect(screen.queryByText('Referral Information')).not.toBeInTheDocument();
+    expect(await screen.findByText('Eye examination · 2 questions')).toBeInTheDocument();
+    expect(screen.queryByText(/^Referral Information/)).not.toBeInTheDocument();
     expect(screen.queryByText('Referred to')).not.toBeInTheDocument();
     expect(screen.queryByTestId('question-shown-when')).not.toBeInTheDocument();
     expect(screen.queryByText('Help text')).not.toBeInTheDocument();
     expect(screen.getByTestId('questions-summary')).toHaveTextContent('2 questions in 1 section');
+  });
+
+  it('shows each section as a card with its questions in the table, and the tags as chips (UHIS-4043)', async () => {
+    renderList('cataract');
+    await screen.findByText('Eye examination · 2 questions');
+
+    expect(screen.getAllByTestId('question-section')).toHaveLength(1);
+    expect(screen.getAllByTestId('question-name').map((n) => n.textContent)).toEqual(['Cataract seen?', 'Which eye']);
+    expect(screen.getByTestId('row-side')).toHaveTextContent('Hidden until shown');
+    expect(screen.getByTestId('row-cataract')).toHaveTextContent('Controls 1 question');
+  });
+
+  it("opens the question's section from the table's Edit icon", async () => {
+    const onEdit = jest.fn();
+    renderList('cataract', onEdit);
+    await screen.findByText('Eye examination · 2 questions');
+
+    fireEvent.click(screen.getAllByTestId('edit-icon')[1]);
+    expect(onEdit).toHaveBeenCalledWith('eye', 'side');
+  });
+
+  it('has no Edit icon without the right to change a question', async () => {
+    renderList('cataract', jest.fn(), false);
+    await screen.findByText('Eye examination · 2 questions');
+
+    expect(screen.queryByTestId('edit-icon')).not.toBeInTheDocument();
+  });
+
+  it('shows the form tabs it is given at the top of the Questions card', async () => {
+    render(
+      <QuestionsList
+        formType='cataract'
+        workflowKey='cataract'
+        reloadKey={0}
+        onEdit={jest.fn()}
+        formTabs={<div data-testid='form-tabs' />}
+      />
+    );
+    expect(await screen.findByTestId('form-tabs')).toBeInTheDocument();
   });
 
   describe('visit tabs (UHIS-3832)', () => {
@@ -116,7 +156,7 @@ describe('QuestionsList', () => {
       );
     };
 
-    const names = () => screen.getAllByTestId('question-row').map((row) => row.querySelector('.fw-bold')?.textContent);
+    const names = () => screen.getAllByTestId('question-name').map((name) => name.textContent);
 
     beforeEach(() => {
       (loadForm as jest.Mock).mockResolvedValue({ data: { entity: { formInput: JSON.stringify(ncd) } } });
@@ -126,7 +166,7 @@ describe('QuestionsList', () => {
       render(<Page />);
       expect(await screen.findByRole('tab', { name: 'NCD screening' })).toHaveAttribute('aria-selected', 'true');
       expect(names()).toEqual(['Smoker?', 'Blood pressure']);
-      expect(screen.queryByText('Medicines')).not.toBeInTheDocument();
+      expect(screen.queryByText(/^Medicines/)).not.toBeInTheDocument();
       expect(screen.getAllByTestId('question-visit-only')).toHaveLength(1);
       expect(screen.getByTestId('questions-summary')).toHaveTextContent('2 questions in 1 section');
       expect(screen.getByTestId('questions-summary')).toHaveTextContent('is in every tab and has one name');

@@ -8,7 +8,9 @@ import {
   IClearSideMenu,
   IClearLabelName,
   ISetLabelName,
-  ILabelName
+  ILabelName,
+  ISetWorkflowTitle,
+  IWorkflowTitle
 } from './types';
 
 export const fetchSideMenuRequest = (payload: IFetchSideMenuPayload): IFetchSideMenuRequest => ({
@@ -37,4 +39,10 @@ export const setLabelName = (values: ILabelName): ISetLabelName => ({
 
 export const clearLabelName = (): IClearLabelName => ({
   type: COMMON_TYPES.CLEAR_LABELNAME
+});
+
+/** The open workflow's name for the breadcrumb (UHIS-4043). */
+export const setWorkflowTitle = (title: IWorkflowTitle): ISetWorkflowTitle => ({
+  type: COMMON_TYPES.SET_WORKFLOW_TITLE,
+  title
 });

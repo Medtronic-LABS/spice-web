@@ -13,11 +13,11 @@ const TranslationValue = ({
   onEdit: () => void;
 }): React.ReactElement => {
   if (!canEdit) {
-    return <span>{value || <span className='text-muted'>Missing</span>}</span>;
+    return <span>{value || <span className='charcoal-grey-text'>Missing</span>}</span>;
   }
   return (
     <button type='button' className='btn btn-link p-0 text-start' aria-label={label} onClick={onEdit}>
-      {value || <span className='text-muted'>{addText}</span>}
+      {value || <span className='charcoal-grey-text'>{addText}</span>}
     </button>
   );
 };

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import DetailCard from '../../components/detailCard/DetailCard';
 import { getWorkflowRules } from '../../services/workflowSettingsAPI';
 import { appRules, IRuleValues, needsValues, valuesOf } from './appRuleTexts';
 
@@ -46,31 +47,36 @@ const AppRules = ({ workflowKey, rules: templates, inputs }: IAppRulesProps): Re
     return null;
   }
   return (
-    <section data-testid='app-rules' className='mb-3'>
-      <h5>Rules in the mobile app</h5>
-      <p className='text-muted mb-2'>The app also applies these rules. They are read-only in this version.</p>
-      {failed ? (
-        <p className='text-danger'>These rules could not be loaded. Reload the page to try again.</p>
-      ) : (
-        <ul>
-          {rules.map((rule) => (
-            <li key={rule}>{rule}</li>
-          ))}
-        </ul>
-      )}
-      {/* PRD V1 4.4: what those rules read from the member's records; read-only, nothing here is configured */}
-      {inputs.length > 0 && (
-        <div data-testid='app-rule-inputs'>
-          <h6 className='mb-1'>Inputs these rules use</h6>
-          <p className='text-muted mb-1'>Read-only. They come from the member&apos;s records in the app.</p>
-          <ul className='mb-0'>
-            {inputs.map((input) => (
-              <li key={input}>{input}</li>
+    <DetailCard header='Rules in the mobile app'>
+      <section data-testid='app-rules' className='px-1dot25 py-1'>
+        <p className='fs-0dot875 charcoal-grey-text mb-0dot5'>
+          The app also applies these rules. They are read-only in this version.
+        </p>
+        {failed ? (
+          <p className='text-danger'>These rules could not be loaded. Reload the page to try again.</p>
+        ) : (
+          <ul>
+            {rules.map((rule) => (
+              <li key={rule}>{rule}</li>
             ))}
           </ul>
-        </div>
-      )}
-    </section>
+        )}
+        {/* PRD V1 4.4: what those rules read from the member's records; read-only, nothing here is configured */}
+        {inputs.length > 0 && (
+          <div data-testid='app-rule-inputs'>
+            <h6 className='mb-0dot25'>Inputs these rules use</h6>
+            <p className='fs-0dot875 charcoal-grey-text mb-0dot25'>
+              Read-only. They come from the member&apos;s records in the app.
+            </p>
+            <ul className='mb-0'>
+              {inputs.map((input) => (
+                <li key={input}>{input}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+    </DetailCard>
   );
 };
 

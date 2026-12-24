@@ -37,6 +37,17 @@ describe('EligibilitySection', () => {
     expect(next[0]).toEqual(rmnch()[0]);
   });
 
+  it('changes the gender of a rule in its SelectInput (UHIS-4043)', () => {
+    const onChange = jest.fn();
+    render(<EligibilitySection all={rmnch()} rowKey='anc' onChange={onChange} />);
+    const rule = screen.getAllByTestId('eligibility-rule')[0];
+    expect(rule).toHaveTextContent('Female');
+
+    fireEvent.keyDown(screen.getByLabelText('Gender of rule 1'), { key: 'ArrowDown' });
+    fireEvent.click(screen.getByRole('option', { name: 'Both' }));
+    expect(onChange.mock.calls[0][0][2]).toMatchObject({ gender: 'both', minAge: 168 });
+  });
+
   it('adds a child rule with the child sub-module, an ANC rule without one, and removes the rule it is asked to', () => {
     const onChange = jest.fn();
     const { rerender } = render(<EligibilitySection all={rmnch()} rowKey='child' onChange={onChange} />);

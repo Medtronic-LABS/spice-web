@@ -143,7 +143,7 @@ const WorkflowItems = ({ form }: { form: FormApi<any, Partial<any>> }) => {
   return (
     <>
       {GROUPS.filter(({ type }) => items.some((item) => item.type === type)).map(({ type, title, hint }) => (
-        <fieldset className='col-12 mb-1' key={type} aria-label={title}>
+        <fieldset className='col-12 mb-0dot25' key={type} aria-label={title}>
           <div className='input-field-label'>{title}</div>
           <div className={`mb-0dot5 ${styles.workflowItemHint}`}>{hint}</div>
           <div className='row'>

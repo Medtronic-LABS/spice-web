@@ -453,6 +453,97 @@ describe('CustomTable', () => {
     expect(handleRowClickMock).toHaveBeenCalledWith(rowData[0]);
   });
 
+  it('opens a row with Enter and with Space when handleRowClick is set, and names it with rowAriaLabel', () => {
+    const handleRowClickMock = jest.fn();
+    render(
+      <CustomTable {...props} handleRowClick={handleRowClickMock} rowAriaLabel={(row: any) => `Open ${row.name}`} />
+    );
+
+    const firstRow = screen.getByLabelText('Open John Doe');
+    expect(firstRow.tagName).toBe('TR');
+    expect(firstRow).toHaveAttribute('tabindex', '0');
+
+    fireEvent.keyDown(firstRow, { key: 'Enter' });
+    fireEvent.keyDown(firstRow, { key: ' ' });
+    expect(handleRowClickMock).toHaveBeenCalledTimes(2);
+    expect(handleRowClickMock).toHaveBeenCalledWith(rowData[0]);
+
+    fireEvent.keyDown(firstRow, { key: 'a' });
+    expect(handleRowClickMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves a row without handleRowClick out of the tab order and deaf to Enter', () => {
+    render(<CustomTable {...props} />);
+
+    const firstRow = screen.getByText('John Doe').closest('tr') as HTMLElement;
+    expect(firstRow).not.toHaveAttribute('tabindex');
+    expect(() => fireEvent.keyDown(firstRow, { key: 'Enter' })).not.toThrow();
+  });
+
+  it('ignores Enter pressed inside a cell control, so the row does not open as well', () => {
+    const handleRowClickMock = jest.fn();
+    const cellColumns: any = [
+      { id: 1, name: 'name', label: 'Name', cellFormatter: () => <input data-testid='cell-input' /> }
+    ];
+    render(<CustomTable {...props} columnsDef={cellColumns} handleRowClick={handleRowClickMock} />);
+
+    fireEvent.keyDown(screen.getAllByTestId('cell-input')[0], { key: 'Enter' });
+    expect(handleRowClickMock).not.toHaveBeenCalled();
+  });
+
+  it('gives each extra action icon a button role and an accessible name, per row when asked', () => {
+    render(
+      <CustomTable
+        {...props}
+        isEdit={false}
+        isDelete={false}
+        extraActionIcons={[
+          {
+            key: 'extra',
+            title: 'Extra',
+            Icon: () => <svg data-testid='extra-icon-svg' />,
+            onClick: jest.fn(),
+            getAriaLabel: (row: any) => `Extra for ${row.name}`
+          },
+          {
+            key: 'plain',
+            title: 'Plain',
+            Icon: () => <svg data-testid='plain-icon-svg' />,
+            onClick: jest.fn()
+          }
+        ]}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Extra for John Doe' })).toHaveAttribute('data-testid', 'extra-icon');
+    expect(screen.getAllByRole('button', { name: 'Plain' })).toHaveLength(2);
+  });
+
+  it('keeps an extra action icon hidden for a row out of the tab order', () => {
+    render(
+      <CustomTable
+        {...props}
+        isEdit={false}
+        isDelete={false}
+        fixedIconPositions={true}
+        extraActionIcons={[
+          {
+            key: 'extra',
+            title: 'Extra',
+            Icon: () => <svg data-testid='extra-icon-svg' />,
+            onClick: jest.fn(),
+            hideIcon: (row: any) => row.name === 'Jane Doe'
+          }
+        ]}
+      />
+    );
+
+    const icons = screen.getAllByTestId('extra-icon');
+    expect(icons[0]).toHaveAttribute('tabindex', '0');
+    expect(icons[1]).toHaveAttribute('tabindex', '-1');
+    expect(icons[1]).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('should render Loading component when loading prop is true', () => {
     const newProps = { ...props, loading: true };
     render(<CustomTable {...newProps} />);

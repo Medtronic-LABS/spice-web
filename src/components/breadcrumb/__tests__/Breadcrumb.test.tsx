@@ -195,6 +195,37 @@ describe('Breadcrumb Component', () => {
     expect(mockClearBranchSummaryType).toBeTruthy();
   });
 
+  describe('a workflow page (UHIS-4043)', () => {
+    const withTitle = (title: { key: string; name: string } | null) =>
+      mockStore({ ...initialState, common: { ...initialState.common, workflowTitle: title } });
+
+    it('shows Workflows / the workflow name on each of its steps, Workflows linking to the list', () => {
+      store = withTitle({ key: 'anc', name: 'Antenatal care' });
+      ['/workflows/anc', '/workflows/anc/questions', '/workflows/anc/translations'].forEach((path) => {
+        const { unmount } = renderComponent(path);
+        expect(screen.getByTestId('Workflows')).toHaveAttribute('href', PROTECTED_ROUTES.workflows);
+        expect(screen.getByTestId('Antenatal care')).toHaveAttribute('href', path);
+        unmount();
+      });
+    });
+
+    it('shows only Workflows until the page has given its name', () => {
+      store = withTitle(null);
+      const { unmount } = renderComponent('/workflows/anc/questions');
+      expect(screen.getByTestId('Workflows')).toBeInTheDocument();
+      expect(screen.getAllByRole('link')).toHaveLength(2);
+      unmount();
+    });
+
+    it("never shows another workflow's name", () => {
+      store = withTitle({ key: 'ncd', name: 'NCD' });
+      const { unmount } = renderComponent('/workflows/anc');
+      expect(screen.queryByText('NCD')).not.toBeInTheDocument();
+      expect(screen.getByTestId('Workflows')).toBeInTheDocument();
+      unmount();
+    });
+  });
+
   it('displays custom breadcrumb for special routes', () => {
     const { unmount } = renderComponent(PROTECTED_ROUTES.createMedication);
     expect(screen.getByText('Add Medication')).toBeInTheDocument();
@@ -209,9 +240,7 @@ describe('Breadcrumb Component', () => {
   });
 
   it('renders without error when on branch by region route', () => {
-    const branchPath = PROTECTED_ROUTES.branchByRegion
-      .replace(':regionId', '1')
-      .replace(':tenantId', '1');
+    const branchPath = PROTECTED_ROUTES.branchByRegion.replace(':regionId', '1').replace(':tenantId', '1');
     const { unmount, getByLabelText } = renderComponent(branchPath);
     expect(getByLabelText('Home')).toBeInTheDocument();
     unmount();

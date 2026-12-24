@@ -1,0 +1,28 @@
+@use '../../styles/variables' as *;
+
+// The app's tab strip (Failed Sync, the Workflow Builder pages): a list of buttons on a bottom border, the open one
+// underlined in the primary colour. Use on a `nav` element: `nav ${styles.tabs}`, `${styles.tab} ${styles.active}`.
+.tabs {
+  border-bottom: 1px solid rgba(var(--black-rgb), 0.1);
+  padding: 0 1.25rem;
+
+  .tab {
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: $field-label-color;
+    font-size: 0.875rem;
+    margin-bottom: -1px;
+    padding: 0.75rem 1rem;
+
+    &:hover {
+      color: $app-primary-color;
+    }
+
+    &.active {
+      border-bottom-color: $app-primary-color;
+      color: $app-primary-color;
+      font-weight: 600;
+    }
+  }
+}

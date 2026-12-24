@@ -19,6 +19,8 @@ export interface IModalProps {
   submitTestId?: string;
   submitText: string;
   submitDisabled?: boolean;
+  /** Extra classes for the submit button, e.g. the red destructive look. */
+  submitClassName?: string;
   children?: React.ReactElement;
   show: boolean;
   handleCancel: (val?: boolean) => void;
@@ -55,6 +57,7 @@ const ModalForm = React.memo(
     submitText,
     submitTestId,
     submitDisabled = false,
+    submitClassName = '',
     deactivateLabel,
     handleForceSubmit = false,
     handleFormSubmit,
@@ -158,7 +161,7 @@ const ModalForm = React.memo(
                         )}
                         <button
                           type='submit'
-                          className='btn primary-btn'
+                          className={`btn primary-btn ${submitClassName}`.trim()}
                           data-testid={submitTestId}
                           disabled={submitDisabled}
                           onClick={

@@ -23,6 +23,7 @@ import {
 } from '../../store/failedSync/selectors';
 import { IFailedSync, IFailedSyncRetryResult } from '../../store/failedSync/types';
 import { useAppDispatch } from '../../store/hooks';
+import Tabs from '../../components/tabs/Tabs';
 import styles from './FailedSync.module.scss';
 
 const DETERMINISTIC_CATEGORY = 'DETERMINISTIC';
@@ -608,21 +609,7 @@ const FailedSync = (): React.ReactElement => {
           ]}
         >
           <>
-            <ul className={`nav ${styles.tabs}`} role='tablist'>
-              {TABS.map(({ id, label }) => (
-                <li className='nav-item' key={id} role='presentation'>
-                  <button
-                    type='button'
-                    role='tab'
-                    aria-selected={tab === id}
-                    className={`${styles.tab} ${tab === id ? styles.active : ''}`}
-                    onClick={() => handleTabChange(id)}
-                  >
-                    {label}
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <Tabs tabs={TABS.map(({ id, label }) => ({ key: id, label }))} active={tab} onChange={handleTabChange} />
             {spiceUserId && (
               <div className={styles.tabHint}>
                 {`Showing uploads of user ${spiceUserId} only. `}

@@ -84,7 +84,8 @@ describe('DisplayNameSection (UHIS-3821)', () => {
     fireEvent.change(await screen.findByTestId('display-name-en'), { target: { value: '  ' } });
 
     expect(screen.getByText('Add a display name.')).toBeInTheDocument();
-    expect(screen.getByTestId('display-name-en')).toHaveClass('is-invalid');
+    // UHIS-4043: the shared TextInput marks the field in error on its wrapper
+    expect(screen.getByTestId('display-name-en').closest('[data-testid="text-input"]')).toHaveClass('danger');
     await new Promise((resolve) => setTimeout(resolve, 2000));
     expect(saveWorkflowDetailsDraft).not.toHaveBeenCalled();
   });

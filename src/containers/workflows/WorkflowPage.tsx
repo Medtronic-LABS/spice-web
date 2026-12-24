@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 
+import DetailCard from '../../components/detailCard/DetailCard';
 import APPCONSTANTS from '../../constants/appConstants';
 import { PROTECTED_ROUTES } from '../../constants/route';
+import { setWorkflowTitle } from '../../store/common/actions';
+import { useAppDispatch } from '../../store/hooks';
 import { IClinicalForm } from '../../services/clinicalFormsAPI';
 import toastCenter, { getErrorToastArgs } from '../../utils/toastCenter';
 import { useHistoryCompat as useHistory } from '../../utils/routerCompat';
@@ -14,6 +17,9 @@ import VersionBar from './VersionBar';
 import { getWorkflowPermissions, WORKFLOW_KEYS } from '../../services/workflowVersionsAPI';
 import WorkflowDetails from './WorkflowDetails';
 import { buildRows, formLabel, formsOfDefs, IRowDef, IWorkflowRow, loadRowDefs } from './workflowRows';
+import Tabs from '../../components/tabs/Tabs';
+import tabStyles from '../../components/tabs/Tabs.module.scss';
+import styles from './WorkflowBuilder.module.scss';
 
 type Step = 'details' | 'questions' | 'translations';
 
@@ -27,6 +33,7 @@ const STEPS: { step: Step; label: string; route: string }[] = [
  * The page of one workflow (UHIS-3423): a header (name, whether it is on, its id, what health workers see, its roles) and
  * three steps: Workflow details, Questions, Translations. Everything in the header is read-only. The steps still hold the
  * existing screens until UHIS-3424 (details), UHIS-3425 and UHIS-3426 (questions) and UHIS-3427 (translations) rebuild them.
+ * UHIS-4043: the header is a DetailCard like the other summary pages, and the steps are the app's tabs.
  * @return {React.ReactElement}
  */
 /** The step the address points at: Questions, Translations, or else Details. */
@@ -39,6 +46,7 @@ const stepOf = (pathname: string): Step => {
 
 const WorkflowPage = (): React.ReactElement => {
   const history = useHistory();
+  const dispatch = useAppDispatch();
   const { workflow = '' } = useParams<{ workflow: string }>();
   const { pathname, search } = useLocation();
   const [forms, setForms] = useState<IClinicalForm[]>([]);
@@ -106,7 +114,14 @@ const WorkflowPage = (): React.ReactElement => {
   const row: IWorkflowRow | undefined =
     found && shown.length ? { ...found, forms: shown, openFormType: shown[0].formType } : undefined;
 
-  const goToList = () => history.push(PROTECTED_ROUTES.workflows);
+  // UHIS-4043: the breadcrumb shows Workflows / <this workflow's name>
+  const rowName = canOpen ? row?.name : undefined;
+  useEffect(() => {
+    if (rowName) {
+      dispatch(setWorkflowTitle({ key: workflow, name: rowName }));
+    }
+  }, [dispatch, workflow, rowName]);
+
   const stepPath = (route: string) => route.replace(':workflow', encodeURIComponent(workflow));
 
   if (!builder) {
@@ -117,7 +132,7 @@ const WorkflowPage = (): React.ReactElement => {
   if (!canOpen) {
     return (
       <div data-testid='workflow-page'>
-        <p className='text-muted' data-testid='no-view-permission'>
+        <p className='fs-0dot875 charcoal-grey-text' data-testid='no-view-permission'>
           {builder.enabled
             ? 'You need the permission workflow.view to open this workflow.'
             : 'Workflows are not available right now.'}
@@ -126,14 +141,11 @@ const WorkflowPage = (): React.ReactElement => {
     );
   }
 
+  // UHIS-4043: no Back to Workflows button; the breadcrumb's Workflows link goes back to the list
   if (!row) {
     return (
       <div data-testid='workflow-page'>
-        <button type='button' className='btn btn-link ps-0' onClick={goToList}>
-          {/* UHIS-3849: the builder's label */}
-          Back to Workflows
-        </button>
-        {loaded && <p className='text-muted'>This workflow was not found.</p>}
+        {loaded && <p className='fs-0dot875 charcoal-grey-text'>This workflow was not found.</p>}
       </div>
     );
   }
@@ -145,116 +157,98 @@ const WorkflowPage = (): React.ReactElement => {
   const shownAs = liveName || row.shownAs;
   const formType = row.forms.some((form) => form.formType === formParam) ? (formParam as string) : row.openFormType;
 
+  const formTabs =
+    row.forms.length > 1 ? (
+      <Tabs
+        tabs={row.forms.map((form) => ({ key: form.formType, label: formLabel(form.formType) }))}
+        active={formType}
+        onChange={(key) =>
+          history.push(`${stepPath(PROTECTED_ROUTES.workflowQuestions)}?form=${encodeURIComponent(key)}`)
+        }
+        ariaLabel='Forms'
+      />
+    ) : undefined;
+
   return (
     // PRD V1 UC-06: the builder's sections autosave, and Save draft in the version bar saves them all
     <DraftSaverProvider>
-      <div data-testid='workflow-page'>
-        <button type='button' className='btn btn-link ps-0' onClick={goToList}>
-          {/* UHIS-3849: the builder's label */}
-          Back to Workflows
-        </button>
-        <div className='d-flex align-items-center gap-2 mb-1'>
-          <h4 className='m-0'>{row.name}</h4>
-        </div>
-        {/* PRD V1 hides the workflow ID and roles: only what health workers see is shown. Live / Draft is in the bar below */}
-        {shownAs && (
-          <div className='text-muted' data-testid='workflow-shown-as'>
-            Shown to health workers as &ldquo;{shownAs}&rdquo;
-          </div>
-        )}
-        <VersionBar
-          workflowKey={workflow}
-          refreshKey={reloadKey + savedKey}
-          onChanged={() => setReloadKey((k) => k + 1)}
-          permissions={permissions}
-          onLoaded={(draft) => {
-            setLiveName(draft.liveDisplayName?.en || '');
-            setLanguageCode(draft.languageCode || undefined);
-            setLanguageName(draft.languageName || undefined);
-          }}
-          onEditDetails={() => history.push(stepPath(PROTECTED_ROUTES.workflowPage))}
-          appName={row.shownAs}
-        />
-        <nav className='d-flex gap-2 align-items-center mb-3' aria-label='Workflow steps'>
-          {STEPS.map(({ step, label, route }, index) => (
-            <span key={step} className='d-flex align-items-center gap-2'>
-              {index > 0 && <span aria-hidden='true'>›</span>}
-              <button
-                type='button'
-                className={`btn ${current === step ? 'btn-primary' : 'btn-outline-secondary'}`}
-                aria-current={current === step ? 'step' : undefined}
-                onClick={() =>
-                  history.push(
-                    stepPath(route) +
-                      (step === 'questions' && row.forms.length > 1 ? `?form=${encodeURIComponent(formType)}` : '')
-                  )
-                }
-              >
-                {index + 1}. {label}
-              </button>
-            </span>
-          ))}
-        </nav>
-        {current === 'details' && (
-          <WorkflowDetails
-            row={row}
-            workflowKey={workflow}
-            permissions={permissions}
-            refreshKey={reloadKey}
-            onDraftSaved={() => setReloadKey((k) => k + 1)}
-            onNext={() =>
-              history.push(
-                stepPath(PROTECTED_ROUTES.workflowQuestions) +
-                  (row.forms.length > 1 ? `?form=${encodeURIComponent(formType)}` : '')
-              )
-            }
-          />
-        )}
-        {current === 'questions' && (
-          <div data-testid='step-questions'>
-            {row.forms.length > 1 && (
-              <div className='d-flex gap-2 mb-2' role='tablist' aria-label='Forms'>
-                {row.forms.map((form) => (
-                  <button
-                    key={form.formType}
-                    type='button'
-                    role='tab'
-                    aria-selected={form.formType === formType}
-                    className={`btn ${form.formType === formType ? 'btn-primary' : 'btn-outline-secondary'}`}
-                    onClick={() =>
-                      history.push(
-                        `${stepPath(PROTECTED_ROUTES.workflowQuestions)}?form=${encodeURIComponent(form.formType)}`
-                      )
-                    }
-                  >
-                    {formLabel(form.formType)}
-                  </button>
-                ))}
+      <div className='row g-0dot625' data-testid='workflow-page'>
+        <div className='col-12'>
+          <DetailCard header={row.name}>
+            <>
+              {/* PRD V1 hides the workflow ID and roles: only what health workers see is shown. Live / Draft is in the bar below */}
+              {shownAs && (
+                <div className='row gy-1 mt-0dot25 mx-0dot5'>
+                  <div className='col-lg-4 col-sm-6'>
+                    <div className='fs-0dot875 charcoal-grey-text'>Shown to health workers as</div>
+                    <div className='primary-title text-ellipsis' data-testid='workflow-shown-as'>
+                      {shownAs}
+                    </div>
+                  </div>
+                </div>
+              )}
+              <div className='px-1dot25 pt-0dot75'>
+                <VersionBar
+                  workflowKey={workflow}
+                  refreshKey={reloadKey + savedKey}
+                  onChanged={() => setReloadKey((k) => k + 1)}
+                  permissions={permissions}
+                  onLoaded={(draft) => {
+                    setLiveName(draft.liveDisplayName?.en || '');
+                    setLanguageCode(draft.languageCode || undefined);
+                    setLanguageName(draft.languageName || undefined);
+                  }}
+                  onEditDetails={() => history.push(stepPath(PROTECTED_ROUTES.workflowPage))}
+                  appName={row.shownAs}
+                />
               </div>
-            )}
-            {editing?.formType === formType ? (
-              // PRD V1: only the question name changes
-              <QuestionRename
-                key={`${formType}-${editing.fieldId}`}
-                workflowKey={workflow}
-                formType={formType}
-                fieldId={editing.fieldId}
-                permissions={permissions}
-                languageCode={languageCode}
-                languageName={languageName}
-                onSaved={() => setReloadKey((k) => k + 1)}
-                onDone={() => {
-                  setEditing(undefined);
-                  setReloadKey((k) => k + 1);
-                  if (editParam) {
-                    // opened from a publish problem: back to the plain questions step
-                    history.push(
-                      `${stepPath(PROTECTED_ROUTES.workflowQuestions)}?form=${encodeURIComponent(formType)}`
-                    );
-                  }
-                }}
-              />
-            ) : (
+              <nav className={`nav ${tabStyles.tabs}`} aria-label='Workflow steps'>
+                {STEPS.map(({ step, label, route }, index) => (
+                  <span key={step} className='d-flex align-items-center'>
+                    {index > 0 && (
+                      <span className={styles.stepSeparator} aria-hidden='true'>
+                        ›
+                      </span>
+                    )}
+                    <button
+                      type='button'
+                      className={`${tabStyles.tab} ${current === step ? tabStyles.active : ''}`}
+                      aria-current={current === step ? 'step' : undefined}
+                      onClick={() =>
+                        history.push(
+                          stepPath(route) +
+                            (step === 'questions' && row.forms.length > 1
+                              ? `?form=${encodeURIComponent(formType)}`
+                              : '')
+                        )
+                      }
+                    >
+                      {index + 1}. {label}
+                    </button>
+                  </span>
+                ))}
+              </nav>
+            </>
+          </DetailCard>
+        </div>
+        <div className='col-12'>
+          {current === 'details' && (
+            <WorkflowDetails
+              row={row}
+              workflowKey={workflow}
+              permissions={permissions}
+              refreshKey={reloadKey}
+              onDraftSaved={() => setReloadKey((k) => k + 1)}
+              onNext={() =>
+                history.push(
+                  stepPath(PROTECTED_ROUTES.workflowQuestions) +
+                    (row.forms.length > 1 ? `?form=${encodeURIComponent(formType)}` : '')
+                )
+              }
+            />
+          )}
+          {current === 'questions' && (
+            <div data-testid='step-questions'>
               <QuestionsList
                 key={formType}
                 formType={formType}
@@ -270,19 +264,44 @@ const WorkflowPage = (): React.ReactElement => {
                 reloadKey={reloadKey}
                 canEdit={canChange}
                 onEdit={(family, fieldId) => setEditing({ formType, family, fieldId })}
+                formTabs={formTabs}
               />
-            )}
-          </div>
-        )}
-        {current === 'translations' && (
-          <Translations
-            key={reloadKey}
-            formTypes={row.forms.map((form) => form.formType)}
-            workflowKey={workflow}
-            onSaved={() => setSavedKey((k) => k + 1)}
-            canEdit={canChange}
-          />
-        )}
+              {editing?.formType === formType && (
+                // PRD V1: only the question name changes; it opens in a modal over the list (UHIS-4043)
+                <QuestionRename
+                  key={`${formType}-${editing.fieldId}`}
+                  workflowKey={workflow}
+                  formType={formType}
+                  fieldId={editing.fieldId}
+                  permissions={permissions}
+                  languageCode={languageCode}
+                  languageName={languageName}
+                  // an autosave reads only the version bar again; the list behind the modal is read again on close
+                  onSaved={() => setSavedKey((k) => k + 1)}
+                  onDone={() => {
+                    setEditing(undefined);
+                    setReloadKey((k) => k + 1);
+                    if (editParam) {
+                      // opened from a publish problem: back to the plain questions step
+                      history.push(
+                        `${stepPath(PROTECTED_ROUTES.workflowQuestions)}?form=${encodeURIComponent(formType)}`
+                      );
+                    }
+                  }}
+                />
+              )}
+            </div>
+          )}
+          {current === 'translations' && (
+            <Translations
+              key={reloadKey}
+              formTypes={row.forms.map((form) => form.formType)}
+              workflowKey={workflow}
+              onSaved={() => setSavedKey((k) => k + 1)}
+              canEdit={canChange}
+            />
+          )}
+        </div>
       </div>
     </DraftSaverProvider>
   );
