@@ -1739,11 +1739,15 @@ const UserForm = ({
                               isModel={true}
                               disabled={isProfile}
                               onChange={(hf: IHealthFacility) => {
+                                // UHIS-3727: a PO/FO's unions and branches hang off the Upazila/Union, not the
+                                // health facility, so changing the facility leaves both alone. Every other role
+                                // (SK) has its unions filled from the facility, and its branches from those
+                                // unions, so for them both still clear and refill.
                                 if (!(isPoSelected || isFoSelected)) {
                                   form.change(`${formName}[${index}].villages`, []);
+                                  form.change(`${formName}[${index}].branches`, []);
                                 }
                                 form.change(`${formName}[${index}].selectedVillages`, []);
-                                form.change(`${formName}[${index}].branches`, []);
                                 setVillages((prevVillages) => {
                                   const updatedVillages = [...prevVillages];
                                   updatedVillages[index] = [];
@@ -1769,7 +1773,12 @@ const UserForm = ({
                                 }
 
                                 input.onChange(hf);
-                                dispatch(clearBranchesByUnion());
+                                // Dropping the options too would leave a PO/FO with the branches they picked
+                                // but nothing to pick from: the fetch is keyed on the unions, which have not
+                                // changed, so nothing would refill the list.
+                                if (!(isPoSelected || isFoSelected)) {
+                                  dispatch(clearBranchesByUnion());
+                                }
                               }}
                             />
                           );

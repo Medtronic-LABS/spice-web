@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { Form } from 'react-final-form';
 import arrayMutators from 'final-form-arrays';
 import { Provider } from 'react-redux';
@@ -685,11 +685,7 @@ describe('UserForm', () => {
       });
     });
 
-    it.each([
-      { roleName: 'PO' },
-      { roleName: 'FO' },
-      { roleName: chcpRole }
-    ])(
+    it.each([{ roleName: chcpRole }])(
       'renders assigned health facility selector and dispatches clearBranchesByUnion when %s user changes it',
       async ({ roleName }) => {
         const storeStateWithRole = {
@@ -739,6 +735,77 @@ describe('UserForm', () => {
             expect.arrayContaining([expect.objectContaining(clearBranchesByUnion())])
           );
         });
+      }
+    );
+
+    // UHIS-3727: a PO/FO's branches follow the Upazila/Union, so changing the health facility must leave
+    // both the picked branches and the options they were picked from alone.
+    it.each([{ roleName: 'PO' }, { roleName: 'FO' }])(
+      'keeps the branches a %s user picked when the assigned health facility changes',
+      async ({ roleName }) => {
+        const storeStateWithRole = {
+          ...defaultStoreState,
+          user: {
+            ...defaultStoreState.user,
+            userRoles: {
+              SPICE: [
+                { id: 1, name: 'Admin', groupName: 'SPICE', displayName: 'Admin', appTypes: ['web'] },
+                { id: 2, name: roleName, groupName: 'SPICE', displayName: roleName, appTypes: ['web'] }
+              ]
+            }
+          }
+        };
+        const branches = [{ id: 101, name: 'Branch 1' }];
+        const villages = [{ id: 11, name: 'Union 1' }];
+        const initialValues = {
+          users: [
+            {
+              role: [{ id: 2, name: roleName }],
+              suiteAccess: [{ groupName: 'SPICE', label: 'SPICE' }]
+            }
+          ]
+        };
+        const store = mockStore(storeStateWithRole);
+        let formApi: any;
+
+        render(
+          <Provider store={store}>
+            <MemoryRouter>
+              <Form onSubmit={jest.fn()} mutators={{ ...arrayMutators }} initialValues={initialValues}>
+                {({ form }) => {
+                  formApi = form;
+                  return (
+                    <UserForm
+                      {...defaultProps}
+                      form={form}
+                      userFormParams={{ ...defaultProps.userFormParams, isAdminForm: true }}
+                      defaultSelectedRole={roleName}
+                    />
+                  );
+                }}
+              </Form>
+            </MemoryRouter>
+          </Provider>
+        );
+
+        // the form seeds its own users array, so stand in for the user having picked a union and a branch
+        act(() => {
+          formApi.change('users[0].villages', villages);
+          formApi.change('users[0].branches', branches);
+        });
+
+        fireEvent.click(screen.getByTestId('select-trigger-Assigned-Health-Facility'));
+
+        await waitFor(() => {
+          expect(formApi.getState().values.users[0].healthfacility).toBeTruthy();
+        });
+        expect(formApi.getState().values.users[0].branches).toEqual(branches);
+        // the unions the branches hang off are untouched too
+        expect(formApi.getState().values.users[0].villages).toEqual(villages);
+        // and the options survive, so the field still has something to offer
+        expect(store.getActions()).not.toEqual(
+          expect.arrayContaining([expect.objectContaining(clearBranchesByUnion())])
+        );
       }
     );
   });
