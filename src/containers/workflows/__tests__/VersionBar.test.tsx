@@ -56,8 +56,8 @@ describe('VersionBar (UHIS-3819 draft, publish, history)', () => {
   it('shows the live version, the draft and what it changes', async () => {
     render(<VersionBar workflowKey='anc' refreshKey={0} onChanged={onChanged} permissions={ALL} />);
 
-    expect(await screen.findByTestId('live-version')).toHaveTextContent('Live v3');
-    expect(screen.getByTestId('draft-badge')).toHaveTextContent('Draft v4');
+    expect(await screen.findByTestId('live-version')).toHaveTextContent('Live version 3');
+    expect(screen.getByTestId('draft-badge')).toHaveTextContent('Draft version 4');
     expect(screen.getByTestId('draft-changes')).toHaveTextContent('anc: "Weight" → "Body weight"');
     expect(screen.getByText(/last saved by Asha Rahman/)).toBeInTheDocument();
   });
@@ -70,13 +70,13 @@ describe('VersionBar (UHIS-3819 draft, publish, history)', () => {
     expect(await screen.findByTestId('publish-confirm')).toHaveTextContent(
       'Health workers will get it on their next sync.'
     );
-    expect(screen.getByTestId('modal-title')).toHaveTextContent('Publish v4?');
+    expect(screen.getByTestId('modal-title')).toHaveTextContent('Publish version 4?');
     expect(screen.getByTestId('modal-form')).toContainElement(screen.getByTestId('publish-confirm'));
     (getWorkflowDraft as jest.Mock).mockResolvedValue({ data: { entity: { ...noDraft, liveVersion: 4 } } });
     fireEvent.click(screen.getByTestId('publish-confirm-button'));
 
     await waitFor(() => expect(publishWorkflow).toHaveBeenCalledWith('anc', 3));
-    expect(await screen.findByTestId('live-version')).toHaveTextContent('Live v4');
+    expect(await screen.findByTestId('live-version')).toHaveTextContent('Live version 4');
     expect(onChanged).toHaveBeenCalled();
     expect(screen.queryByTestId('modal-form')).not.toBeInTheDocument();
   });
@@ -195,7 +195,7 @@ describe('VersionBar (UHIS-3819 draft, publish, history)', () => {
     const rows = await screen.findAllByTestId('history-row');
     expect(screen.getByTestId('history-drawer')).toContainElement(rows[0]);
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveTextContent('v3Liveby Asha Rahman');
+    expect(rows[0]).toHaveTextContent('Version 3Liveby Asha Rahman');
     fireEvent.click(screen.getByText('Restore'));
 
     await waitFor(() => expect(restoreWorkflowVersion).toHaveBeenCalledWith('anc', 2));
@@ -232,7 +232,7 @@ describe('VersionBar (UHIS-3819 draft, publish, history)', () => {
     fireEvent.click(screen.getByTestId('discard'));
     expect(screen.getByTestId('modal-title')).toHaveTextContent('Discard draft?');
     expect(screen.getByTestId('discard-confirm-button')).toHaveClass('primary-btn', 'destructive');
-    expect(screen.getByText(/The live version v3 stays as it is/)).toBeInTheDocument();
+    expect(screen.getByText(/The live version 3 stays as it is/)).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('discard-confirm-button'));
 
     await waitFor(() => expect(discardWorkflowDraft).toHaveBeenCalledWith('anc'));

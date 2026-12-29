@@ -25,7 +25,7 @@ const workflowNameCell = (row: IWorkflowSummary) => <span data-testid='workflow-
 
 const workflowVersionCell = (row: IWorkflowSummary) => (
   <span data-testid='workflow-version'>
-    v{row.version}
+    {row.version}
     {row.hasDraft && (
       <div className='small text-warning fw-bold' data-testid='workflow-draft'>
         draft
