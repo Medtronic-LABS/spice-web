@@ -16,7 +16,7 @@ Keys are validated against `config.schema.json` by `scripts/validate-deploy-conf
 three must stay in sync with each other and with the keys `src/config/env.ts`'s `appEnv`
 actually reads.
 
-`staging`/`prod` are deployed via a separate GitLab CI / AWS pipeline (BRAC), not yet updated
+`staging`/`prod` are deployed via a separate GitLab CI / AWS pipeline, not yet updated
 for this approach - their files exist so the contract covers all five environments, but the
 pipeline-side work to actually use them is a follow-up, not part of UHIS-2650's Bitbucket/GCP
 scope (dev/QA/training).
