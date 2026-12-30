@@ -11,5 +11,9 @@ country before you deploy it.
 This material contains content from LOINC (http://loinc.org). LOINC is copyright Regenstrief Institute, Inc. and
 the LOINC Committee, and is available at no cost under the licence at http://loinc.org/license.
 
+PHQ and GAD-7 screeners were developed by Drs. Robert L. Spitzer, Janet B.W. Williams, Kurt Kroenke and
+colleagues, with an educational grant from Pfizer Inc. No permission is required to reproduce, translate, display
+or distribute them (https://www.phqscreeners.com).
+
 This software does not replace clinical judgement. Validate all clinical content locally before use.
 
