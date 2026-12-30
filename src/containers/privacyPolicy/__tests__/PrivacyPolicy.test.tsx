@@ -33,15 +33,10 @@ describe('PrivacyPolicy', () => {
     expect(title).toHaveClass(styles.privacyTitle);
   });
 
-  it('should render two h3 elements with the correct class name and text', () => {
-    render(<PrivacyPolicy />);
+  it('should point to the organisation running the installation and not name a company', () => {
+    const { container } = render(<PrivacyPolicy />);
 
-    const headers = screen.getAllByRole('heading', { level: 3 });
-
-    expect(headers).toHaveLength(11);
-    expect(headers[0]).toHaveClass(styles.privacyHeader);
-    expect(headers[0]).toHaveTextContent('Please read this privacy statement carefully.');
-    expect(headers[1]).toHaveClass(styles.privacyHeader);
-    expect(headers[1]).toHaveTextContent('INTRODUCTION');
+    expect(container).toHaveTextContent('The organisation that runs this installation decides');
+    expect(container).not.toHaveTextContent(/medtronic|uhis/i);
   });
 });
