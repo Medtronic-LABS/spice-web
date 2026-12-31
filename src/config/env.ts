@@ -41,6 +41,15 @@ const readBooleanEnv = (key: keyof AppConfig, fallback = false): boolean => {
   return value.trim().toLowerCase() === 'true';
 };
 
+/** Parses 'a=b,c=d' into a map; entries without both a name and a value are ignored. */
+const readMapEnv = (key: keyof AppConfig): Record<string, string> =>
+  Object.fromEntries(
+    (readEnv(key) ?? '')
+      .split(',')
+      .map((entry) => entry.split('=').map((part) => part.trim()))
+      .filter(([name, value]) => name && value)
+  );
+
 const isLocalHostname = (hostname?: string): boolean => hostname === 'localhost' || hostname === '127.0.0.1';
 
 const parseUrl = (value?: string): URL | undefined => {
@@ -83,6 +92,18 @@ export const appEnv = {
   },
   get insightWebUrl(): string | undefined {
     return readEnv('REACT_APP_INSIGHT_WEB_URL');
+  },
+  /** Commit link on the Info page, with {repo} and {commit} placeholders. Unset means no link. */
+  get commitUrlTemplate(): string | undefined {
+    return readEnv('REACT_APP_COMMIT_URL_TEMPLATE')?.trim() || undefined;
+  },
+  /** Service name to repository name, overriding the built-in names on the Info page. */
+  get repoNames(): Record<string, string> {
+    return readMapEnv('REACT_APP_REPO_NAMES');
+  },
+  /** Service name to actuator path name, for deployments where the two differ. */
+  get serviceAliases(): Record<string, string> {
+    return readMapEnv('REACT_APP_SERVICE_ALIASES');
   },
   get passwordHashKey(): string | undefined {
     return readEnv('REACT_APP_PASSWORD_HASH_KEY');

@@ -22,7 +22,6 @@ const getHttpsConfig = () => {
 const localServicePorts: Record<string, number> = {
   '/admin-service': 8086,
   '/auth-service': 8089,
-  '/cql-service': 8094,
   '/fhir-mapper': 8092,
   '/fhir-server': 8091,
   '/notification-service': 8084,
@@ -92,7 +91,6 @@ const buildServiceProxies = (target?: string) => {
     '/notification-service': proxyConfig,
     '/fhir-mapper': proxyConfig,
     '/fhir-server': proxyConfig,
-    '/cql-service': proxyConfig,
     '/simple-integration-service': proxyConfig,
   };
 };

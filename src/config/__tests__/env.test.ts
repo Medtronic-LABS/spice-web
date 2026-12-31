@@ -29,4 +29,11 @@ describe('appEnv / readEnv precedence', () => {
   it('returns undefined when neither source has the key', () => {
     expect(appEnv.baseUrl).toBeUndefined();
   });
+
+  it('parses name=value lists, ignoring spaces and incomplete entries', () => {
+    window.__APP_CONFIG__ = { REACT_APP_SERVICE_ALIASES: ' fhir-mapper = fhirmapper-service ,broken,=x,y=,' };
+
+    expect(appEnv.serviceAliases).toEqual({ 'fhir-mapper': 'fhirmapper-service' });
+    expect(appEnv.repoNames).toEqual({});
+  });
 });

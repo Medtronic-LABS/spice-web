@@ -591,7 +591,6 @@ export const COMMON_INSIGHTS_USERROLE = ['CFR_HEALTH_FACILITY_USER'];
 export const BACKEND_SERVICES = [
   'admin-service',
   'auth-service',
-  'cql-service',
   'fhir-mapper',
   'fhir-server',
   'notification-service',
