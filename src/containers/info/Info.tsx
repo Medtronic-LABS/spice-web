@@ -30,59 +30,18 @@ const SERVICE_REPO_MAP: Record<string, string> = {
   'user-service': 'user-service'
 };
 
-const BRAC_DEPLOYMENT_HOSTS = ['uhis-staging.brac.net', 'uhis.brac.net'] as const;
-const TRAINING_DEPLOYMENT_HOSTS = ['uhis-training.labsplatform.com'];
-const DEV_DEPLOYMENT_HOSTS = ['uhis-dev.labsplatform.com'];
+export const resolveActuatorServiceName = (serviceName: string): string =>
+  appEnv.serviceAliases[serviceName] ?? serviceName;
 
-const GITLAB_HOSTS = new Set<string>(BRAC_DEPLOYMENT_HOSTS);
-const FHIR_SERVICE_ACTUATOR_HOSTS = new Set<string>([
-  ...BRAC_DEPLOYMENT_HOSTS,
-  ...TRAINING_DEPLOYMENT_HOSTS,
-  ...DEV_DEPLOYMENT_HOSTS
-]);
+export const getCommitUrl = (serviceName: string, commitId: string): string | null => {
+  const template = appEnv.commitUrlTemplate;
+  const repoName = appEnv.repoNames[serviceName] ?? SERVICE_REPO_MAP[serviceName];
 
-const FHIR_SERVICE_ACTUATOR_NAME_MAP: Record<string, string> = {
-  'fhir-mapper': 'fhirmapper-service',
-  'fhir-server': 'fhirserver-service'
-};
-
-const normalizeHost = (hostOrUrl: string): string =>
-  hostOrUrl.replace(/^https?:\/\//, '').replace(/\/$/, '').split('/')[0];
-
-const isFhirServiceActuatorHost = (host: string = globalThis.location.host): boolean =>
-  FHIR_SERVICE_ACTUATOR_HOSTS.has(normalizeHost(host));
-
-export const resolveActuatorServiceName = (
-  serviceName: string,
-  host: string = globalThis.location.host
-): string => {
-  if (!isFhirServiceActuatorHost(host)) {
-    return serviceName;
-  }
-
-  return FHIR_SERVICE_ACTUATOR_NAME_MAP[serviceName] ?? serviceName;
-};
-
-export const getCommitUrl = (
-  serviceName: string,
-  commitId: string,
-  host: string = globalThis.location.host
-): string | null => {
-  if (commitId === APPCONSTANTS.NOT_AVAILABLE) {
+  if (!template || !repoName || commitId === APPCONSTANTS.NOT_AVAILABLE) {
     return null;
   }
 
-  const repoName = SERVICE_REPO_MAP[serviceName];
-
-  if (!repoName) {
-    return null;
-  }
-
-  if (GITLAB_HOSTS.has(normalizeHost(host))) {
-    return `https://gitlab.brac.net/non-erp/${repoName}/-/commit/${commitId}`;
-  }
-
-  return `https://bitbucket.org/MDTLabs/${repoName}/commits/${commitId}`;
+  return template.replaceAll('{repo}', repoName).replaceAll('{commit}', commitId);
 };
 
 const getBackendBaseUrl = (): string => (appEnv.apiBaseUrl || '').replace(/\/$/, '');

@@ -39,6 +39,19 @@
       "type": "string",
       "enum": ["true", "false"],
       "description": "Feature flag gating the device whitelist screen (UHIS-3229)."
+    },
+    "REACT_APP_COMMIT_URL_TEMPLATE": {
+      "type": "string",
+      "format": "uri",
+      "description": "Commit link on the Info page, with {repo} and {commit} placeholders. Unset shows plain text."
+    },
+    "REACT_APP_REPO_NAMES": {
+      "type": "string",
+      "description": "Overrides the built-in service to repository names: 'service=repo,service=repo'."
+    },
+    "REACT_APP_SERVICE_ALIASES": {
+      "type": "string",
+      "description": "Actuator path names that differ from the service name: 'service=alias,service=alias'."
     }
   }
 }

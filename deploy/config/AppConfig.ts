@@ -10,4 +10,7 @@ export interface AppConfig {
   REACT_APP_GA_TRACKING_ID?: string;
   REACT_APP_ORG_SUCCESS_DELAY_TIME?: string;
   REACT_APP_DEVICE_BINDING_ENABLED?: string;
+  REACT_APP_COMMIT_URL_TEMPLATE?: string;
+  REACT_APP_REPO_NAMES?: string;
+  REACT_APP_SERVICE_ALIASES?: string;
 }

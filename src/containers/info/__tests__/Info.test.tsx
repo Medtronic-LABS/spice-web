@@ -3,15 +3,24 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import APPCONSTANTS, { BACKEND_SERVICES } from '../../../constants/appConstants';
-import Info, { getCommitUrl, resolveActuatorServiceName } from '../Info';
+import Info, { getCommitUrl } from '../Info';
 
 jest.mock('../../../assets/images/app-logo-name.png', () => 'logo.png');
 
+const mockAppEnv: {
+  apiBaseUrl: string;
+  commitUrlTemplate?: string;
+  repoNames: Record<string, string>;
+  serviceAliases: Record<string, string>;
+} = { apiBaseUrl: '/', repoNames: {}, serviceAliases: {} };
+
 jest.mock('../../../config/env', () => ({
-  appEnv: {
-    apiBaseUrl: '/',
+  get appEnv() {
+    return mockAppEnv;
   },
 }));
+
+const TEMPLATE = 'https://git.example.org/group/{repo}/commit/{commit}';
 
 const buildActuatorResponse = (name: string, commit = `${name}-commit`) => ({
   ok: true,
@@ -24,6 +33,9 @@ describe('Info', () => {
   const mockFetch = jest.fn();
 
   beforeEach(() => {
+    mockAppEnv.commitUrlTemplate = TEMPLATE;
+    mockAppEnv.repoNames = {};
+    mockAppEnv.serviceAliases = {};
     mockFetch.mockReset();
     global.fetch = mockFetch as unknown as typeof fetch;
 
@@ -106,7 +118,7 @@ describe('Info', () => {
     expect(within(spiceWebRow).getByText('spice-web')).toBeInTheDocument();
     expect(within(spiceWebRow).getByRole('link', { name: 'spice-web-commit' })).toHaveAttribute(
       'href',
-      'https://bitbucket.org/MDTLabs/spice_web/commits/spice-web-commit'
+      'https://git.example.org/group/spice_web/commit/spice-web-commit'
     );
   });
 
@@ -122,7 +134,7 @@ describe('Info', () => {
     expect(within(userServiceRow).getByText('user-service')).toBeInTheDocument();
     expect(within(userServiceRow).getByRole('link', { name: 'user-service-commit' })).toHaveAttribute(
       'href',
-      'https://bitbucket.org/MDTLabs/user-service/commits/user-service-commit'
+      'https://git.example.org/group/user-service/commit/user-service-commit'
     );
   });
 
@@ -156,38 +168,35 @@ describe('Info', () => {
     expect(within(adminServiceRow).queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('links commits to GitLab on staging and production hosts', () => {
-    expect(getCommitUrl('spice-web', 'abc123', 'uhis.brac.net')).toBe(
-      'https://gitlab.brac.net/non-erp/spice_web/-/commit/abc123'
-    );
-    expect(getCommitUrl('spice-web', 'abc123', 'uhis-staging.brac.net')).toBe(
-      'https://gitlab.brac.net/non-erp/spice_web/-/commit/abc123'
+  it('builds commit links from the template, mapping auth-service to the user-service repository', () => {
+    expect(getCommitUrl('auth-service', 'abc123')).toBe('https://git.example.org/group/user-service/commit/abc123');
+  });
+
+  it('uses configured repository names over the built-in ones', () => {
+    mockAppEnv.repoNames = { 'user-service': 'spice-user-service' };
+
+    expect(getCommitUrl('user-service', 'abc123')).toBe(
+      'https://git.example.org/group/spice-user-service/commit/abc123'
     );
   });
 
-  it('links commits to Bitbucket on other hosts', () => {
-    expect(getCommitUrl('spice-web', 'abc123', 'localhost')).toBe(
-      'https://bitbucket.org/MDTLabs/spice_web/commits/abc123'
-    );
+  it('shows commit IDs as plain text when no template is configured', async () => {
+    mockAppEnv.commitUrlTemplate = undefined;
+
+    render(<Info />);
+
+    expect(await screen.findByText('spice-web-commit')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('maps auth-service commits to the user-service repository', () => {
-    expect(getCommitUrl('auth-service', 'auth-commit-id', 'localhost')).toBe(
-      'https://bitbucket.org/MDTLabs/user-service/commits/auth-commit-id'
-    );
-  });
+  it('calls actuators by their configured alias', async () => {
+    mockAppEnv.serviceAliases = { 'fhir-mapper': 'fhirmapper-service' };
 
-  it('maps simple-integration-service commits to its own repository', () => {
-    expect(getCommitUrl('simple-integration-service', 'sis-commit-id', 'uhis-dev.labsplatform.com')).toBe(
-      'https://bitbucket.org/MDTLabs/simple-integration-service/commits/sis-commit-id'
-    );
-  });
+    render(<Info />);
+    await screen.findByRole('table');
 
-  it('keeps the simple-integration-service actuator name on dev and other hosts', () => {
-    expect(resolveActuatorServiceName('simple-integration-service', 'uhis-dev.labsplatform.com')).toBe(
-      'simple-integration-service'
-    );
-    expect(resolveActuatorServiceName('simple-integration-service', 'localhost')).toBe('simple-integration-service');
+    expect(mockFetch).toHaveBeenCalledWith('/fhirmapper-service/actuator/info');
+    expect(mockFetch).toHaveBeenCalledWith('/fhir-server/actuator/info');
   });
 
   it('displays the simple-integration-service commit with a link to its repository', async () => {
@@ -208,7 +217,7 @@ describe('Info', () => {
     expect(mockFetch).toHaveBeenCalledWith('/simple-integration-service/actuator/info');
     expect(link).toHaveAttribute(
       'href',
-      'https://bitbucket.org/MDTLabs/simple-integration-service/commits/sis-full-commit-id'
+      'https://git.example.org/group/simple-integration-service/commit/sis-full-commit-id'
     );
   });
 
@@ -230,47 +239,9 @@ describe('Info', () => {
   });
 
   it('returns null when commit is unavailable', () => {
-    expect(getCommitUrl('spice-web', APPCONSTANTS.NOT_AVAILABLE, 'localhost')).toBeNull();
+    expect(getCommitUrl('spice-web', APPCONSTANTS.NOT_AVAILABLE)).toBeNull();
   });
 
-  describe('resolveActuatorServiceName', () => {
-    it('maps fhir services on staging, production, training, and dev hosts', () => {
-      const hosts = [
-        'uhis.brac.net',
-        'uhis-staging.brac.net',
-        'uhis-training.labsplatform.com',
-        'uhis-dev.labsplatform.com'
-      ];
-
-      hosts.forEach((host) => {
-        expect(resolveActuatorServiceName('fhir-mapper', host)).toBe('fhirmapper-service');
-        expect(resolveActuatorServiceName('fhir-server', host)).toBe('fhirserver-service');
-      });
-    });
-
-    it('accepts training and dev hosts with protocol prefix', () => {
-      const nonProdHosts = [
-        'https://uhis-training.labsplatform.com',
-        'https://uhis-dev.labsplatform.com'
-      ];
-
-      nonProdHosts.forEach((host) => {
-        expect(resolveActuatorServiceName('fhir-mapper', host)).toBe('fhirmapper-service');
-        expect(resolveActuatorServiceName('fhir-server', host)).toBe('fhirserver-service');
-      });
-    });
-
-    it('keeps original service names on the removed training host', () => {
-      expect(resolveActuatorServiceName('fhir-mapper', 'spice-training.uhis.labsplatform.com')).toBe('fhir-mapper');
-      expect(resolveActuatorServiceName('fhir-server', 'spice-training.uhis.labsplatform.com')).toBe('fhir-server');
-    });
-
-    it('keeps original service names on other hosts', () => {
-      expect(resolveActuatorServiceName('fhir-mapper', 'localhost')).toBe('fhir-mapper');
-      expect(resolveActuatorServiceName('fhir-server', 'localhost')).toBe('fhir-server');
-      expect(resolveActuatorServiceName('user-service', 'uhis.brac.net')).toBe('user-service');
-    });
-  });
 
   it('renders one row for spice-web and each backend service', async () => {
     render(<Info />);
