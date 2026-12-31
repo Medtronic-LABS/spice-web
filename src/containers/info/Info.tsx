@@ -20,7 +20,6 @@ export interface IServiceBuildRow {
 const SERVICE_REPO_MAP: Record<string, string> = {
   'admin-service': 'spice-service',
   'auth-service': 'user-service',
-  'cql-service': 'spice-service',
   'fhir-mapper': 'fhir-mapper',
   'fhir-server': 'fhir-server',
   'notification-service': 'notification-service',
