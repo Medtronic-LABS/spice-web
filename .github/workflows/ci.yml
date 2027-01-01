@@ -1,8 +1,7 @@
 name: CI
 
 on:
-  pull_request:
-    paths-ignore: ["**.md"]
+  pull_request: # no paths-ignore: build is a required check, so it must report on every PR
   push:
     branches: [main]
     paths-ignore: ["**.md"]
@@ -17,8 +16,13 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Sonar needs history to tell new code from old
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
@@ -26,6 +30,20 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # Fork and Dependabot PRs cannot get an OIDC token, so they are built and tested but not scanned.
+      - uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1, short-lived SONAR_TOKEN via GitHub OIDC
+        if: github.actor != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+      - uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        if: github.actor != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+        with:
+          args: >
+            -Dsonar.organization=medtronic-labs
+            -Dsonar.projectKey=Medtronic-LABS_spice-web
+            -Dsonar.sources=src
+            -Dsonar.tests=src
+            -Dsonar.test.inclusions=src/**/*.test.ts,src/**/*.test.tsx,src/**/__tests__/**
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+            -Dsonar.qualitygate.wait=true
 
   secret-scan:
     runs-on: ubuntu-latest
@@ -37,7 +55,7 @@ jobs:
       # Scans new commits only: the imported history is rotated, not rewritten.
       - name: gitleaks
         run: |
-          curl -sSfL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          curl -sSfL --proto '=https' -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
           tar -xzf gitleaks.tar.gz gitleaks
           if [ "${{ github.event_name }}" = "pull_request" ]; then
